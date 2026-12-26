@@ -197,7 +197,7 @@ public sealed record ShippedDefinition(string Kind, string Key, string AppKey, s
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created themselves (never touched), and what could not be shipped.</summary>
 /// <param name="KeptMembers">SCRUM-1316: the members of customized containers that stayed the customer's while the rest of the container was upgraded ("container kind key: old kind key").</param>
-public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, int PlatformFieldsMerged = 0, IReadOnlyList<string>? KeptMembers = null)
+public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, IReadOnlyList<string>? KeptMembers = null)
 {
     public bool Ok => Problems.Count == 0;
 }
@@ -255,19 +255,6 @@ public interface IDefinitionShipper
     /// itself is never archived. A customized or customer row archived is added to <paramref name="archivedCustomized"/>. Idempotent; returns how many were archived.
     /// </summary>
     Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
-}
-
-/// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>
-public sealed record OwnershipProblem(string Kind, string AppKey, string Key, string Field, string Code, string Message)
-{
-    /// <summary>The line the shipping result and the logs use.</summary>
-    public string Line => $"{Kind}/{AppKey}/{Key}: field '{Field}' ({Code}) {Message}";
-}
-
-/// <summary>The ownership preflight of an update without writing anything: which customised forms the shipped package would collide with (SCRUM-797).</summary>
-public interface IDefinitionPreflight
-{
-    Task<IReadOnlyList<OwnershipProblem>> CheckOwnershipAsync(IReadOnlyList<ShippedDefinition> items, CancellationToken ct = default);
 }
 
 /// <summary>The definitions that ship as JSON files in the data layer (ADR-0014): read once, validated, reloaded when a file changes.</summary>

@@ -238,7 +238,7 @@ public sealed class PurchaseOrderShippedTests
         foreach (var column in new[] { "purchaseOrderLineId", "lineNo", "description", "partNumber", "inCatalogue", "quantity", "unit", "unitPrice", "lineAmount", "requiredDate", "isStockLine", "commodityGroup", "warehouse", "freeTextReason" })
             Assert.Contains(column, Shown(lines));
         // the pages read these sources and post these actions
-        var page = System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.purchase-order-details.json"));
+        var page = ShippedDefinitions.Text("page", "purchase-order-details");
         foreach (var used in new[] { "/d/purchase-order-detail", "/d/purchase-order-lines", "/f/po-submit", "/f/po-approve", "/f/po-reject", "/f/po-route", "/f/po-issue", "/f/po-add-lines", "/f/po-update-line", "/f/po-remove-line" })
             Assert.Contains(used, page);
         Assert.Equal("record-options", (string)Section("sources", "po-requisitions")["provider"]!);

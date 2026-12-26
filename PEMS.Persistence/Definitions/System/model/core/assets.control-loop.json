@@ -48,6 +48,36 @@
       ]
     },
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "list": {
+      "instrument-control-loop": {
+        "title": { "en": "Control loop", "fa": "حلقه کنترل" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" }, "width": 120 },
+          { "key": "description", "width": 240, "header": null },
+          "processArea",
+          "controllerType",
+          "controllerSystem"
+        ],
+        "width": 150,
+        "args": { "id": "control-loop", "idField": "loopId" },
+        "rows": {
+          "title": { "en": "Instrument control loop", "fa": "حلقه کنترل ابزار" },
+          "fields": ["instrument", "loop-number", "description", "process-area", "controller-type", "controller-system", "is-active"],
+          "as": {
+            "instrumentId": "instrument",
+            "loopNumber": "loop-number",
+            "processArea": "process-area",
+            "controllerType": "controller-type",
+            "controllerSystem": "controller-system",
+            "isActive": "is-active",
+            "loopId": "id"
+          },
+          "search": ["loop-number", "description", "process-area"],
+          "where": { "is-active": true }
+        }
+      }
+    },
     "actions": {
       "instrument-assign-control-loop": {
         "version": 1,

@@ -12,11 +12,7 @@
     "fa": "استانداردهایی که داده‌های نگهداری به آن‌ها ارجاع می‌دهد، روی جدول StandardReferences."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "standard-reference",
-      "titleField": "title"
-    },
+    "model": { "module": "maintenance", "slug": "standard-reference", "titleField": "title" },
     "storage": {
       "adopt": {
         "table": { "name": "StandardReferences", "key": "StandardReferenceId" },
@@ -40,26 +36,112 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
-      { "slug": "organization", "type": "text", "title": {"en": "Organization", "fa": "سازمان"}, "maxLength": 50, "required": true },
-      { "slug": "standard-number", "type": "text", "title": {"en": "Standard number", "fa": "شماره استاندارد"}, "maxLength": 50, "required": true },
-      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "maxLength": 300, "required": true },
-      { "slug": "title-fa", "type": "text", "title": {"en": "Title (Persian)", "fa": "عنوان (فارسی)"}, "maxLength": 300 },
-      { "slug": "category", "type": "text", "title": {"en": "Category", "fa": "دسته"}, "maxLength": 100 },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true },
-      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false },
-      { "slug": "edition", "type": "text", "title": {"en": "Edition", "fa": "ویرایش"}, "multiline": true },
-      { "slug": "published-date", "type": "datetime", "title": {"en": "Published on", "fa": "تاریخ انتشار"} },
-      { "slug": "effective-from", "type": "datetime", "title": {"en": "Effective from", "fa": "از تاریخ"} },
-      { "slug": "effective-to", "type": "datetime", "title": {"en": "Effective to", "fa": "تا تاریخ"} },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "maxLength": 30, "default": "Current" }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "organization", "type": "text", "title": { "en": "Organization", "fa": "سازمان" }, "maxLength": 50, "required": true },
+      { "slug": "standard-number", "type": "text", "title": { "en": "Standard number", "fa": "شماره استاندارد" }, "maxLength": 50, "required": true },
+      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
+      { "slug": "title-fa", "type": "text", "title": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "maxLength": 300 },
+      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
+      { "slug": "edition", "type": "text", "title": { "en": "Edition", "fa": "ویرایش" }, "multiline": true },
+      { "slug": "published-date", "type": "datetime", "title": { "en": "Published on", "fa": "تاریخ انتشار" } },
+      { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "از تاریخ" } },
+      { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Current" }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "permission": "Equipment.View", "fields": ["code", "title"] }]
+    },
+    "list": {
+      "mmd-standards": {
+        "title": { "en": "Standard references", "fa": "استانداردهای مرجع" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "title", "width": 260, "header": null },
+          "organization",
+          "standardNumber",
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 150,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-standards", "idField": "standardReferenceId" },
+        "rows": {
+          "fields": ["code", "title", "organization", "standard-number", "is-active"],
+          "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+          "search": ["code", "title", "organization", "standard-number"],
+          "sort": ["organization", "standard-number"],
+          "where": { "is-active": true },
+          "asStored": true
+        }
+      }
+    },
+    "form": {
+      "mmd-create-standard-reference": {
+        "title": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "organization": "organization", "standardNumber": "standard-number", "title": "title", "category": "category", "description": "description" },
+          "required": ["code", "organization", "standard-number", "title"],
+          "unique": [
+            {
+              "fields": ["code"],
+              "message": {
+                "en": "This standard (its code, or its organization and number) is already registered.",
+                "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+              }
+            },
+            {
+              "fields": ["organization", "standard-number"],
+              "message": {
+                "en": "This standard (its code, or its organization and number) is already registered.",
+                "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "organization", "maxLength": 500 },
+          { "name": "standardNumber", "label": { "en": "Standard number", "fa": "شماره استاندارد" }, "required": true, "maxLength": 500 },
+          { "name": "title", "maxLength": 500 },
+          { "name": "category", "maxLength": 500 },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      },
+      "mmd-toggle-standard-reference-active": {
+        "title": { "en": "Activate or deactivate standard reference", "fa": "فعال یا غیرفعال کردن استاندارد مرجع" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Standard reference status updated.", "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
     }
   }
 }

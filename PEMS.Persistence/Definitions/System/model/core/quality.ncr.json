@@ -196,6 +196,141 @@
             "closedDate": "closed-date"
           }
         }
+      },
+      "qc-kpi-totals": {
+        "title": { "fa": "شاخص‌های NCR", "en": "NCR indicators" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 120 },
+        "columns": [
+          { "key": "totalNcr", "header": { "en": "NCRs raised", "fa": "NCR های ثبت‌شده" }, "width": 160, "type": "number" },
+          { "key": "closedOnTimeRate", "header": { "en": "Closed within 14 days (%)", "fa": "درصد بسته‌شده در ۱۴ روز" }, "width": 200, "type": "number" }
+        ],
+        "args": { "id": "totals", "url": "/d/qc-kpi", "idField": "totalNcr" }
+      },
+      "qc-kpi-by-discipline": {
+        "title": { "fa": "NCR به تفکیک دیسیپلین", "en": "NCRs by discipline" },
+        "table": "data-grid",
+        "settings": { "pageSize": 20, "height": 300 },
+        "columns": [
+          { "key": "group", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 200 },
+          { "key": "total", "header": { "en": "Total", "fa": "کل" }, "type": "number" },
+          { "key": "open", "header": { "en": "Open", "fa": "باز" }, "type": "number" },
+          { "key": "critical", "header": { "en": "Critical", "fa": "بحرانی" }, "type": "number" },
+          { "key": "avgDaysToClose", "header": { "en": "Average days to close", "fa": "میانگین روز تا بسته‌شدن" }, "width": 200, "type": "number" }
+        ],
+        "width": 90,
+        "args": { "id": "by-discipline", "idField": "group" }
+      },
+      "qc-kpi-by-severity": {
+        "title": { "fa": "NCR به تفکیک شدت", "en": "NCRs by severity" },
+        "table": "data-grid",
+        "settings": { "pageSize": 20, "height": 300 },
+        "columns": [
+          { "key": "group", "header": { "en": "Severity", "fa": "شدت" }, "width": 200 },
+          { "key": "total", "header": { "en": "Count", "fa": "تعداد" }, "width": 90, "type": "number" }
+        ],
+        "args": { "id": "by-severity", "idField": "group" }
+      },
+      "qc-kpi-by-month": {
+        "title": { "fa": "NCR به تفکیک ماه", "en": "NCRs by month" },
+        "table": "data-grid",
+        "settings": { "pageSize": 20, "height": 300 },
+        "columns": [
+          { "key": "raised-date", "header": { "en": "Month", "fa": "ماه" }, "width": 200, "type": null },
+          { "key": "total", "header": { "en": "Count", "fa": "تعداد" }, "width": 90, "type": "number" }
+        ],
+        "args": { "id": "by-month", "idField": "raised-date" }
+      },
+      "equipment-ncrs": {
+        "title": { "en": "Non-conformance reports", "fa": "گزارش‌های عدم انطباق" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+          { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+          { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+          { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+          { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "type": "bool" },
+          { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+          "priority"
+        ],
+        "width": 100,
+        "args": { "id": "ncrs", "idField": "nodeId" },
+        "rows": {
+          "title": { "en": "Non-conformance reports of an equipment", "fa": "گزارش‌های عدم انطباق یک تجهیز" },
+          "description": { "en": "The active non-conformance reports of one equipment, newest first.", "fa": "گزارش‌های فعال عدم انطباق یک تجهیز، جدیدترین اول." },
+          "fields": ["id", "ncr-number", "severity", "status", "raised-date"],
+          "where": { "equipment": "param:id", "is-active": true },
+          "sort": ["-raised-date"],
+          "lookups": [{ "name": "severityName", "field": "severity" }, { "name": "statusName", "field": "status" }],
+          "computed": [
+            { "name": "nodeType", "expression": "'NCR'" },
+            { "name": "subLabel", "expression": "text(row.severityName) + ' — ' + text(row.statusName)" },
+            { "name": "priority", "expression": "row.severity == 'critical' ? 'Urgent' : (row.severity == 'major' ? 'High' : null)" },
+            { "name": "isAIProposed", "expression": "false" },
+            { "name": "isConfirmed", "expression": "false" }
+          ],
+          "allRows": true,
+          "as": { "nodeId": "id", "label": "ncr-number", "plannedOrDueDate": "raised-date" }
+        }
+      },
+      "qc-open-ncr-count": {
+        "title": { "fa": "NCR های باز", "en": "Open NCRs" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 120 },
+        "columns": [{ "key": "openNcrCount", "header": { "en": "Open NCRs", "fa": "NCR باز" }, "width": 140, "type": "number" }],
+        "args": { "id": "counts", "idField": "openNcrCount" },
+        "rows": {
+          "description": { "fa": "شمار گزارش‌های فعالی که بسته نشده‌اند.", "en": "The number of active reports that are not closed." },
+          "permission": "Inspection.View",
+          "provider": "record-aggregate",
+          "where": { "is-active": true, "status": { "ne": "closed" } },
+          "measures": [{ "name": "openNcrCount", "fn": "count" }]
+        }
+      },
+      "qc-recent-ncrs": {
+        "title": { "fa": "تازه‌ترین NCR ها", "en": "Newest NCRs" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 320 },
+        "columns": [
+          { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
+          { "key": "discipline", "width": 160, "header": null },
+          { "key": "equipment", "width": 150, "header": null },
+          { "key": "severity", "width": 100 },
+          { "key": "status", "header": null },
+          { "key": "disposition", "header": { "en": "Disposition", "fa": "Disposition" } },
+          { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
+          { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
+        ],
+        "width": 130,
+        "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
+        "buttonsWidth": 100,
+        "args": { "id": "recent-ncrs", "idField": "id" },
+        "rows": {
+          "description": { "fa": "ده گزارش فعال تازه.", "en": "The ten newest active reports." },
+          "permission": "Inspection.View",
+          "fields": ["ncr-number", "discipline", "equipment", "severity", "status", "disposition", "raised-date", "closed-date"],
+          "where": { "is-active": true },
+          "sort": ["-raised-date"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+            { "name": "severityName", "field": "severity" },
+            { "name": "statusName", "field": "status" },
+            { "name": "dispositionName", "field": "disposition" }
+          ],
+          "as": {
+            "ncrNumber": "ncr-number",
+            "discipline": "disciplineName",
+            "equipment": "equipmentName",
+            "severity": "severityName",
+            "status": "statusName",
+            "disposition": "dispositionName",
+            "raisedDate": "raised-date",
+            "closedDate": "closed-date"
+          },
+          "limit": 10
+        }
       }
     },
     "form": {
@@ -335,11 +470,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true },
-          {
-            "name": "disposition",
-            "label": { "en": "Disposition", "fa": "Disposition" },
-            "required": true
-          },
+          { "name": "disposition", "label": { "en": "Disposition", "fa": "Disposition" }, "required": true },
           { "name": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "kind": "textArea", "maxLength": 2000 },
           { "name": "correctiveAction", "label": { "en": "Corrective action", "fa": "اقدام اصلاحی" }, "kind": "textArea", "maxLength": 2000 },
           { "name": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "kind": "textArea", "maxLength": 2000 }
@@ -358,65 +489,10 @@
               "component": "content-blocks",
               "inputs": { "id": "links", "blocks": [{ "type": "link", "href": "/p/qc", "text": { "en": "Back to QC / QA", "fa": "بازگشت به QC / QA" } }] }
             },
-            {
-              "id": "totals",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 120, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "totals",
-                "url": "/d/qc-kpi",
-                "idField": "totalNcr",
-                "columns": [
-                  { "key": "totalNcr", "header": { "en": "NCRs raised", "fa": "NCR های ثبت‌شده" }, "width": 160, "type": "number" },
-                  { "key": "closedOnTimeRate", "header": { "en": "Closed within 14 days (%)", "fa": "درصد بسته‌شده در ۱۴ روز" }, "width": 200, "type": "number" }
-                ]
-              }
-            },
-            {
-              "id": "by-discipline",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-discipline",
-                "url": "/d/qc-kpi-by-discipline",
-                "idField": "group",
-                "columns": [
-                  { "key": "group", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 200 },
-                  { "key": "total", "header": { "en": "Total", "fa": "کل" }, "width": 90, "type": "number" },
-                  { "key": "open", "header": { "en": "Open", "fa": "باز" }, "width": 90, "type": "number" },
-                  { "key": "critical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 90, "type": "number" },
-                  { "key": "avgDaysToClose", "header": { "en": "Average days to close", "fa": "میانگین روز تا بسته‌شدن" }, "width": 200, "type": "number" }
-                ]
-              }
-            },
-            {
-              "id": "by-severity",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-severity",
-                "url": "/d/qc-kpi-by-severity",
-                "idField": "group",
-                "columns": [
-                  { "key": "group", "header": { "en": "Severity", "fa": "شدت" }, "width": 200 },
-                  { "key": "total", "header": { "en": "Count", "fa": "تعداد" }, "width": 90, "type": "number" }
-                ]
-              }
-            },
-            {
-              "id": "by-month",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-month",
-                "url": "/d/qc-kpi-by-month",
-                "idField": "raised-date",
-                "columns": [
-                  { "key": "raised-date", "header": { "en": "Month", "fa": "ماه" }, "width": 200 },
-                  { "key": "total", "header": { "en": "Count", "fa": "تعداد" }, "width": 90, "type": "number" }
-                ]
-              }
-            }
+            { "id": "totals", "component": "def:qc-kpi-totals" },
+            { "id": "by-discipline", "component": "def:qc-kpi-by-discipline" },
+            { "id": "by-severity", "component": "def:qc-kpi-by-severity" },
+            { "id": "by-month", "component": "def:qc-kpi-by-month" }
           ]
         },
         "reads": {
@@ -580,33 +656,6 @@
               "dispositionedDate": "dispositioned-date"
             },
             "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }]
-          }
-        }
-      }
-    },
-    "sources": {
-      "equipment-ncrs": {
-        "version": 1,
-        "title": { "en": "Non-conformance reports of an equipment", "fa": "گزارش‌های عدم انطباق یک تجهیز" },
-        "description": { "en": "The active non-conformance reports of one equipment, newest first.", "fa": "گزارش‌های فعال عدم انطباق یک تجهیز، جدیدترین اول." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "quality.ncr",
-            "fields": ["id", "ncr-number", "severity", "status", "raised-date"],
-            "where": { "equipment": "param:id", "is-active": true },
-            "sort": ["-raised-date"],
-            "lookups": [{ "name": "severityName", "field": "severity" }, { "name": "statusName", "field": "status" }],
-            "computed": [
-              { "name": "nodeType", "expression": "'NCR'" },
-              { "name": "subLabel", "expression": "text(row.severityName) + ' — ' + text(row.statusName)" },
-              { "name": "priority", "expression": "row.severity == 'critical' ? 'Urgent' : (row.severity == 'major' ? 'High' : null)" },
-              { "name": "isAIProposed", "expression": "false" },
-              { "name": "isConfirmed", "expression": "false" }
-            ],
-            "allRows": true,
-            "as": { "nodeId": "id", "label": "ncr-number", "plannedOrDueDate": "raised-date" }
           }
         }
       }

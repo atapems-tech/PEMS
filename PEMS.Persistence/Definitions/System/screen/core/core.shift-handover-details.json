@@ -12,21 +12,11 @@
     "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shift-handover-details",
-      "origin": {
-        "kind": "page",
-        "key": "shift-handover-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "shift-handover-details", "origin": { "kind": "page", "key": "shift-handover-details" } },
     "pages": {
       "shift-handover-details": {
         "version": 1,
-        "title": {
-          "en": "Shift handover",
-          "fa": "تحویل شیفت"
-        },
+        "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
         "description": {
           "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands (page definition)",
           "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
@@ -42,82 +32,18 @@
                 "inputs": {
                   "id": "shift-handover-record",
                   "fields": [
-                    {
-                      "key": "shiftLabel",
-                      "label": {
-                        "en": "Shift",
-                        "fa": "شیفت"
-                      }
-                    },
-                    {
-                      "key": "handoverDate",
-                      "label": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "outgoing",
-                      "label": {
-                        "en": "Outgoing",
-                        "fa": "تحویل‌دهنده"
-                      }
-                    },
-                    {
-                      "key": "incoming",
-                      "label": {
-                        "en": "Incoming",
-                        "fa": "تحویل‌گیرنده"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "notes",
-                      "label": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      }
-                    },
-                    {
-                      "key": "preparedDate",
-                      "label": {
-                        "en": "Prepared",
-                        "fa": "آماده"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "acknowledgedDate",
-                      "label": {
-                        "en": "Acknowledged",
-                        "fa": "تأیید"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "completedDate",
-                      "label": {
-                        "en": "Completed",
-                        "fa": "نهایی"
-                      },
-                      "type": "date"
-                    }
+                    { "key": "shiftLabel", "label": { "en": "Shift", "fa": "شیفت" } },
+                    { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
+                    { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
+                    { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
+                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                    { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                    { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
+                    { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
+                    { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }
                   ]
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/shift-handover-head",
-                    "idField": "shiftHandoverId",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } }
               },
               {
                 "id": "actions",
@@ -125,143 +51,15 @@
                 "inputs": {
                   "id": "actions",
                   "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/shift-handover-prepare?id={{params.id}}",
-                      "text": {
-                        "en": "Prepare",
-                        "fa": "آماده‌سازی"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/shift-handover-acknowledge?id={{params.id}}",
-                      "text": {
-                        "en": "Acknowledge",
-                        "fa": "تأیید"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/shift-handover-complete?id={{params.id}}",
-                      "text": {
-                        "en": "Complete",
-                        "fa": "نهایی‌سازی"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/shift-handovers",
-                      "text": {
-                        "en": "Back to the list",
-                        "fa": "بازگشت به فهرست"
-                      }
-                    }
+                    { "type": "link", "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
+                    { "type": "link", "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
+                    { "type": "link", "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
+                    { "type": "link", "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                   ]
                 }
               },
-              {
-                "id": "items",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "items",
-                  "title": {
-                    "en": "Carried items",
-                    "fa": "اقلام منتقل‌شده"
-                  },
-                  "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}",
-                  "idField": "shiftHandoverItemId",
-                  "columns": [
-                    {
-                      "key": "itemType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "referenceType",
-                      "header": {
-                        "en": "Reference",
-                        "fa": "مرجع"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "referenceId",
-                      "header": {
-                        "en": "Id",
-                        "fa": "شناسه"
-                      },
-                      "width": 80,
-                      "type": "number"
-                    },
-                    {
-                      "key": "description",
-                      "header": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      },
-                      "width": 400
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "history",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "history",
-                  "title": {
-                    "en": "Status history",
-                    "fa": "تاریخچه‌ی وضعیت"
-                  },
-                  "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}",
-                  "idField": "shiftHandoverStatusHistoryId",
-                  "columns": [
-                    {
-                      "key": "changedDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 140,
-                      "type": "date"
-                    },
-                    {
-                      "key": "fromStatus",
-                      "header": {
-                        "en": "From",
-                        "fa": "از"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "toStatus",
-                      "header": {
-                        "en": "To",
-                        "fa": "به"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "changedBy",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "reason",
-                      "width": 260
-                    }
-                  ],
-                  "density": "compact"
-                }
-              }
+              { "id": "items", "component": "def:shift-handover-items", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } },
+              { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
             ]
           },
           "permission": "ShiftHandover.View"
@@ -271,137 +69,55 @@
     "forms": {
       "shift-handover-acknowledge": {
         "version": 1,
-        "title": {
-          "en": "Acknowledge the handover",
-          "fa": "تأیید تحویل"
-        },
-        "description": {
-          "en": "Acknowledge the handover",
-          "fa": "تأیید تحویل"
-        },
+        "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
+        "description": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
         "payload": {
           "id": "shift-handover-acknowledge",
-          "title": {
-            "en": "Acknowledge the handover",
-            "fa": "تأیید تحویل"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
+          "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
+          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
           "actionKey": "shift-handover-acknowledge",
           "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Handover id",
-                "fa": "شناسه‌ی تحویل"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
+          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
         }
       },
       "shift-handover-complete": {
         "version": 1,
-        "title": {
-          "en": "Complete the handover",
-          "fa": "نهایی‌سازی تحویل"
-        },
-        "description": {
-          "en": "Complete the handover",
-          "fa": "نهایی‌سازی تحویل"
-        },
+        "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
+        "description": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
         "payload": {
           "id": "shift-handover-complete",
-          "title": {
-            "en": "Complete the handover",
-            "fa": "نهایی‌سازی تحویل"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
+          "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
+          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
           "actionKey": "shift-handover-complete",
           "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Handover id",
-                "fa": "شناسه‌ی تحویل"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
+          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
         }
       },
       "shift-handover-prepare": {
         "version": 1,
-        "title": {
-          "en": "Prepare the handover",
-          "fa": "آماده‌سازی تحویل"
-        },
-        "description": {
-          "en": "Prepare the handover",
-          "fa": "آماده‌سازی تحویل"
-        },
+        "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
+        "description": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
         "payload": {
           "id": "shift-handover-prepare",
-          "title": {
-            "en": "Prepare the handover",
-            "fa": "آماده‌سازی تحویل"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
+          "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
+          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
           "actionKey": "shift-handover-prepare",
           "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Handover id",
-                "fa": "شناسه‌ی تحویل"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
+          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
         }
       }
     },
     "sources": {
       "shift-handover-head": {
         "version": 1,
-        "title": {
-          "en": "Shift handover",
-          "fa": "Shift handover"
-        },
-        "description": {
-          "en": "Shift handover",
-          "fa": "Shift handover"
-        },
+        "title": { "en": "Shift handover", "fa": "Shift handover" },
+        "description": { "en": "Shift handover", "fa": "Shift handover" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "work.shift-handover",
-            "fields": [
-              "outgoing-employee",
-              "incoming-employee",
-              "shift-label",
-              "handover-date",
-              "status",
-              "notes",
-              "prepared-date",
-              "acknowledged-date",
-              "completed-date"
-            ],
+            "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
             "as": {
               "outgoingEmployeeId": "outgoing-employee",
               "incomingEmployeeId": "incoming-employee",
@@ -418,68 +134,13 @@
             ]
           }
         }
-      },
-      "shift-handover-history": {
-        "version": 1,
-        "title": {
-          "en": "Status history",
-          "fa": "تاریخچه وضعیت"
-        },
-        "description": {
-          "en": "Status history",
-          "fa": "تاریخچه وضعیت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.shift-handover-history",
-            "fields": ["shift-handover", "from-status", "to-status", "changed-by", "changed-date", "reason"],
-            "as": {
-              "shiftHandoverId": "shift-handover",
-              "fromStatus": "from-status",
-              "toStatus": "to-status",
-              "changedById": "changed-by",
-              "changedDate": "changed-date",
-              "shiftHandoverStatusHistoryId": "id"
-            },
-            "sort": ["-changed-date"],
-            "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}" }]
-          }
-        }
-      },
-      "shift-handover-items": {
-        "version": 1,
-        "title": {
-          "en": "Carried items",
-          "fa": "اقلام منتقل‌شده"
-        },
-        "description": {
-          "en": "Carried items",
-          "fa": "اقلام منتقل‌شده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.shift-handover-item",
-            "fields": ["handover", "item-type", "reference-type", "reference", "description"],
-            "as": { "shiftHandoverId": "handover", "itemType": "item-type", "referenceType": "reference-type", "referenceId": "reference", "shiftHandoverItemId": "id" }
-          }
-        }
       }
     },
     "actions": {
       "shift-handover-acknowledge": {
         "version": 1,
-        "title": {
-          "en": "Acknowledge the handover",
-          "fa": "تأیید تحویل"
-        },
-        "description": {
-          "en": "Acknowledge the handover",
-          "fa": "تأیید تحویل"
-        },
+        "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
+        "description": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -508,10 +169,7 @@
                   "deny": [
                     {
                       "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)",
-                      "message": {
-                        "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.",
-                        "en": "Only the incoming employee may acknowledge this shift handover."
-                      }
+                      "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
                     },
                     {
                       "when": "row['status'] == 'Draft'",
@@ -519,10 +177,7 @@
                     },
                     {
                       "when": "row['status'] == 'Acknowledged'",
-                      "message": {
-                        "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.",
-                        "en": "The step from «Acknowledged» to «Acknowledged» is not allowed."
-                      }
+                      "message": { "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
                     },
                     {
                       "when": "row['status'] == 'Completed'",
@@ -554,23 +209,14 @@
               }
             ]
           },
-          "success": {
-            "en": "The handover was acknowledged.",
-            "fa": "تحویل شیفت تایید شد."
-          },
+          "success": { "en": "The handover was acknowledged.", "fa": "تحویل شیفت تایید شد." },
           "redirect": "/ShiftHandover/Details/{id}"
         }
       },
       "shift-handover-complete": {
         "version": 1,
-        "title": {
-          "en": "Complete the handover",
-          "fa": "نهایی‌سازی تحویل"
-        },
-        "description": {
-          "en": "Complete the handover",
-          "fa": "نهایی‌سازی تحویل"
-        },
+        "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
+        "description": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -639,23 +285,14 @@
               }
             ]
           },
-          "success": {
-            "en": "The handover is complete.",
-            "fa": "تحویل شیفت نهایی شد."
-          },
+          "success": { "en": "The handover is complete.", "fa": "تحویل شیفت نهایی شد." },
           "redirect": "/ShiftHandover/Details/{id}"
         }
       },
       "shift-handover-prepare": {
         "version": 1,
-        "title": {
-          "en": "Prepare the handover",
-          "fa": "آماده‌سازی تحویل"
-        },
-        "description": {
-          "en": "Prepare the handover",
-          "fa": "آماده‌سازی تحویل"
-        },
+        "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
+        "description": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -813,10 +450,7 @@
               }
             ]
           },
-          "success": {
-            "en": "The handover is prepared.",
-            "fa": "تحویل شیفت آماده شد."
-          },
+          "success": { "en": "The handover is prepared.", "fa": "تحویل شیفت آماده شد." },
           "redirect": "/ShiftHandover/Details/{id}"
         }
       }

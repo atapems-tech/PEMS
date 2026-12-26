@@ -532,37 +532,7 @@
               },
               {
                 "id": "list-top-equipment",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "list-top-equipment",
-                  "url": "/d/report-cmms-top-equipment?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "name",
-                  "columns": [
-                    {
-                      "key": "name",
-                      "header": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      },
-                      "width": 320
-                    },
-                    {
-                      "key": "number",
-                      "header": {
-                        "en": "Count",
-                        "fa": "تعداد"
-                      },
-                      "type": "number",
-                      "width": 120
-                    }
-                  ]
-                },
+                "component": "def:report-cmms-top-equipment",
                 "col": {
                   "lg": 6
                 },
@@ -571,6 +541,9 @@
                     "en": "Top Equipment (by Work Order count)",
                     "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
                   }
+                },
+                "inputs": {
+                  "asked": "?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
                 }
               }
             ]
@@ -803,55 +776,6 @@
             "sort": [
               "-number"
             ]
-          }
-        }
-      },
-      "report-cmms-top-equipment": {
-        "version": 1,
-        "title": {
-          "en": "Top equipment",
-          "fa": "تجهیزات برتر"
-        },
-        "description": {
-          "en": "The ten pieces of equipment with the most active work orders",
-          "fa": "ده تجهیز با بیشترین دستورکار فعال"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.work-order",
-            "groupBy": "equipment",
-            "where": {
-              "is-active": true,
-              "status": "param:status?",
-              "priority": "param:priority?",
-              "created-at": {
-                "gte": "param:fromDate?",
-                "lte": "param:toDate?"
-              },
-              "equipment": {
-                "null": false
-              }
-            },
-            "lookups": [
-              {
-                "name": "name",
-                "field": "equipment",
-                "label": "TagNumber"
-              }
-            ],
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "sort": [
-              "-number"
-            ],
-            "limit": 10
           }
         }
       }

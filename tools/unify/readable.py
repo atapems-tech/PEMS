@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SCRUM-1328: writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py), and proves that nothing changed.
 
-    python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules, with the screens that show one of these models only
+    python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules (or one model by its key), with the screens that show one of these models only
     python tools/unify/readable.py --compare <git revision>        # every definition and menu link now against that revision; answers 1 on a difference
     python tools/unify/readable.py --stays                         # tools/unify/old-members.md: every old member a model still has, with the reason
 
@@ -49,6 +49,14 @@ def fold_member(old: dict, title, description=None) -> dict:
     return out
 
 
+def short_lookups(given: dict) -> None:
+    """The lookups as name: field.label, when each says only that. Names of two letters alone stay a list: such an object reads as a text by language."""
+    rows = given.get("lookups")
+    if isinstance(rows, list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values()) and "." not in x["field"] for x in rows) \
+            and len({x["name"] for x in rows}) == len(rows) and any(len(x["name"]) != 2 for x in rows):
+        given["lookups"] = {x["name"]: x["field"] + "." + x["label"] for x in rows}
+
+
 def fold_source(m: ms.Model, p: dict) -> dict | None:
     out = {k: v for k, v in p.items() if k in ms.SOURCE - {"kind", "provider"}}
     if p.get("kind") != "grid":
@@ -57,10 +65,7 @@ def fold_source(m: ms.Model, p: dict) -> dict | None:
         out["provider"] = p.get("provider")
     given = dict(p.get("parameters") or {})
     given = without(m.asked(p.get("provider")), given)
-    rows = given.get("lookups")
-    if isinstance(rows, list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values()) and "." not in x["field"] for x in rows) \
-            and len({x["name"] for x in rows}) == len(rows):
-        given["lookups"] = {x["name"]: x["field"] + "." + x["label"] for x in rows}
+    short_lookups(given)
     out.update({"parameters": given} if set(given) & ms.SOURCE_OWN else given)
     return out if ms.same(ms.source(m, out), p) else None
 
@@ -81,6 +86,58 @@ def fold_action(m: ms.Model, p: dict, names: dict | None = None) -> dict | None:
 
 
 
+def shown_list(regions) -> dict | None:
+    """The part of a page that is its list: its one list page, else its one grid. None on a page of one record, or when the page is about rows of another record."""
+    parts = ms.parts_of(regions)
+    if any(p.get("component") in ONE_RECORD for p in parts):
+        return None
+    grids = [p for p in parts if p.get("component") in LISTS and isinstance((p.get("inputs") or {}).get("columns"), list)]
+    chosen = [p for p in grids if p["component"] == ms.LIST_PAGE] or grids
+    return chosen[0] if len(chosen) == 1 and "params.id" not in str(chosen[0]["inputs"].get("url")) else None
+
+
+def list_url(page: dict) -> str | None:
+    """The source of the rows of a list page or a table, by key."""
+    if "instances" in page:
+        return str((page["instances"][0].get("inputs") or {}).get("url") or "").removeprefix("/d/").removesuffix(ASKED) or None
+    args = page.get("args") if page.get("template") == "entity-list" else (shown_list(page.get("regions")) or {}).get("inputs")
+    return str((args or {}).get("url") or "").removeprefix("/d/").split("?")[0] or None
+
+
+def fold_list(m: ms.Model, key: str, out: dict, args: dict, names: dict, place: dict | None) -> None:
+    """Writes what the component of a list is given into its entry: columns, buttons, and the rest as `args`."""
+    args, columns = dict(args), list(args["columns"])
+    args.pop("columns")
+    if columns and columns[-1].get("key") == "_actions" and ms.same({k: v for k, v in columns[-1].items() if k not in ("actions", "width")},
+                                                                 {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}):
+        last = columns.pop()
+        out["buttons"] = [fold_line(b, lambda n: m.button(n, key), "key") for b in last["actions"]]
+        if last.get("width") != 260:
+            out["buttonsWidth"] = last.get("width")
+    widths = [c.get("width") for c in columns]
+    width = max(set(widths), key=widths.count) if widths else None
+    if width is not None and widths.count(width) > 1:
+        out["width"] = width
+    out["columns"] = [fold_line(c, lambda n: m.list_column(n, names, out.get("width")), "key") for c in columns]
+    if args.get("newUrl") == "/f/" + key and "newLabel" in args:
+        out["new"] = args.pop("newLabel")
+        args.pop("newUrl")
+    rest = without(ms.list_args(key, out, place), args)
+    if rest:
+        out["args"] = rest
+
+
+def fold_table(m: ms.Model, key: str, old: dict, rows: dict | None) -> dict:
+    """The entry of a table, which pages show by its key."""
+    (part,) = old["payload"]["instances"]
+    out = fold_member(old, None) | {ms.TABLE: part["component"]} | ({"rows": rows} if rows is not None else {})
+    settings = without(ms.LOOK.get(part["component"], {}), part.get("settings") or {})
+    if settings:
+        out["settings"] = settings
+    fold_list(m, key, out, {**part["inputs"], "url": part["inputs"]["url"].removesuffix(ASKED)}, m.names(key, rows), {ms.LIST: part["component"]})
+    return out
+
+
 def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None) -> dict:
     """The entry of a page; `rows` is the folded source of its rows when the entry holds it."""
     p, own = dict(old["payload"]), ms.details_of(key)
@@ -88,28 +145,13 @@ def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None)
     if rows is not None:
         out["rows"] = rows
     names = m.names(key, rows)
-    args, regions = p.pop("args", None), p.pop("regions", None)
-    if p.get("template") == "entity-list" and isinstance(args, dict) and isinstance(args.get("columns"), list):
-        p.pop("template")
-        args, columns = dict(args), list(args["columns"])
-        args.pop("columns")
-        if columns and columns[-1].get("key") == "_actions" and ms.same({k: v for k, v in columns[-1].items() if k not in ("actions", "width")},
-                                                                     {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}):
-            last = columns.pop()
-            out["buttons"] = [fold_line(b, lambda n: m.button(n, key), "key") for b in last["actions"]]
-            if last.get("width") != 260:
-                out["buttonsWidth"] = last.get("width")
-        widths = [c.get("width") for c in columns]
-        width = max(set(widths), key=widths.count) if widths else None
-        if width is not None and widths.count(width) > 1:
-            out["width"] = width
-        out["columns"] = [fold_line(c, lambda n: m.list_column(n, names, out.get("width")), "key") for c in columns]
-        if args.get("newUrl") == "/f/" + key and "newLabel" in args:
-            out["new"] = args.pop("newLabel")
-            args.pop("newUrl")
-        rest = without({"url": "/d/" + (rows or {}).get("key", key + "-grid"), "viewsKey": key, "variant": "minimal", "fit": "viewport", "density": "compact"}, args)
-        if rest:
-            out["args"] = rest
+    args, regions, place = p.pop("args", None), p.pop("regions", None), None
+    if section == "list" and (shown := shown_list(regions)) is not None:
+        place = {ms.LIST if k == "component" else k: v for k, v in shown.items() if k != "inputs"}
+        args, regions = shown["inputs"], {n: [place if x is shown else x for x in parts] if isinstance(parts, list) else parts for n, parts in regions.items()}
+    if (place or p.get("template") == "entity-list") and isinstance(args, dict) and isinstance(args.get("columns"), list):
+        p.pop("template", None)
+        fold_list(m, key, out, args, names, place)
     elif args is not None:
         out["args"] = args
     if regions is not None:
@@ -148,8 +190,13 @@ URL = re.compile(r"(?:^|[^A-Za-z0-9_])/(p|f|d|a|x)/([A-Za-z0-9][A-Za-z0-9._-]*)"
 URL_SECTION = {"p": "pages", "f": "forms", "d": "sources", "a": "actions", "x": "sources"}
 BUILT = re.compile(r"/(p|f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)")   # an address the page puts together from a parameter
 GIVEN = re.compile(r"[?&;](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)")   # a parameter an address hands over
+DEF = "def:"   # a component that is a definition
+ASKED = "${%s}" % ms.ASKED
 NO_KEY = {"recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value"}   # properties that never hold the key of a source, an action or a form
-MEMBERS = ["pages", "forms", "sources", "actions"]
+LISTS = (ms.LIST_PAGE, "data-grid")
+ONE_RECORD = ("record-view", "state-bar")
+MEMBERS = ["pages", "forms", "sources", "actions", ms.TABLES]
+TABLES = (*LISTS, ms.TITLED)   # the components that show rows of a model beside other parts of a page
 
 
 def texts(node):
@@ -167,6 +214,8 @@ def named(node, prop=None) -> set[tuple[str, str]]:
         return set().union(*(named(v, k) for k, v in node.items()) if isinstance(node, dict) else (named(v, prop) for v in node))
     if not isinstance(node, str):
         return set()
+    if node.startswith(DEF):
+        return {(ms.TABLES, node.removeprefix(DEF))}
     return {(URL_SECTION[a], b.rstrip(".")) for a, b in URL.findall(node)} | ({("", node)} if prop not in NO_KEY else set())
 
 
@@ -219,12 +268,12 @@ def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, di
     m, home = ms.Model(doc["key"], doc), {}
 
     def section_of(old: dict) -> str:
-        return next((s for s, layout in ms.PAGES.items() if layout == old["payload"].get("layout")), "views")
+        return "list" if shown_list(old["payload"].get("regions")) else next((s for s, layout in ms.PAGES.items() if layout == old["payload"].get("layout")), "views")
 
-    places = sorted((("pages", k) for k in held["pages"]), key=lambda p: list(ms.PAGES).index(section_of(held["pages"][p[1]]))) + [("forms", k) for k in held["forms"]]
+    places = sorted((("pages", k) for k in held["pages"]), key=lambda p: list(ms.PAGES).index(section_of(held["pages"][p[1]]))) + [(ms.TABLES, k) for k in held[ms.TABLES]] + [("forms", k) for k in held["forms"]]
     for at in places:   # the rows of a list and the action a form saves with stand in it
         p = held[at[0]][at[1]]["payload"]
-        asked = {("sources", ((p.get("args") or {}).get("url") or "")[3:])} if at[0] == "pages" and p.get("template") == "entity-list" else set()
+        asked = {("sources", list_url(p))} if at[0] != "forms" else set()
         if at[0] == "forms":
             asked = {("actions", b.get("actionKey")) for b in [p, *(p.get("modes") or {}).values()] if isinstance(b, dict)}
         for what in asked:
@@ -245,7 +294,7 @@ def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, di
         entry = fold_source(m, held[s][k]["payload"]) if s == "sources" else fold_action(m, held[s][k]["payload"], old_names(m, at, held))
         if entry is not None:
             folded[(s, k)] = (at, entry)
-    sections = {at: section_of(held["pages"][at[1]]) if at[0] == "pages" else ms.FORM for at in places}
+    sections = {at: section_of(held["pages"][at[1]]) if at[0] == "pages" else "list" if at[0] == ms.TABLES else ms.FORM for at in places}
     for section in ms.SECTIONS:
         for at in (a for a in places if sections[a] == section):
             old = held[at[0]][at[1]]
@@ -269,13 +318,13 @@ def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, di
             payload[s] = held[s]
         for k in held[s]:
             by = used.get((s, k), set()) - {(s, k)}
-            stays[(s, k)] = "not equal when folded" if s in ("pages", "forms") or (s, k) in home else "no definition names it" if not by else "named by another container"
+            stays[(s, k)] = "not equal when folded" if s in ("pages", "forms", ms.TABLES) or (s, k) in home else "no definition names it" if not by else "named by another container"
     return new, stays
 
 
 def old_names(m: ms.Model, at: tuple[str, str], held: dict) -> dict:
     """The names of the rows of the old page `at`, as its entry will know them."""
-    url = ((held[at[0]][at[1]]["payload"].get("args") or {}).get("url") or "")[3:] if at[0] == "pages" else ""
+    url = list_url(held[at[0]][at[1]]["payload"]) if at[0] != "forms" else None
     return ms.names_of(held["sources"][url]["payload"].get("parameters") or {}) if url in held["sources"] else {}
 
 
@@ -284,13 +333,13 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
 
     def written(what):
         return fold_member(held[what[0]][what[1]], title) | mine[what]
-    main, rows = None, None
+    main, rows, table = None, None, "instances" in old["payload"]
     if section != ms.FORM:
-        url = ((old["payload"].get("args") or {}).get("url") or "")[3:]
+        url = list_url(old["payload"])
         main = ("sources", url)
         if main in mine:
-            rows = ({} if url == ms.details_of(key) + "-grid" else {"key": url}) | written(main)
-        out = fold_page(m, section, key, old, rows)
+            rows = ({} if url == ms.rows_key(key, {ms.TABLE: ""} if table else {}) else {"key": url}) | written(main)
+        out = fold_table(m, key, old, rows) if table else fold_page(m, section, key, old, rows)
     else:
         saves = []
         def save_of(action_key):
@@ -305,7 +354,7 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
         lines = {k: written((s, k)) for s, k in rest if s == kind}
         if lines:
             out[name] = lines
-    last = ["create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows", "reads", "actions"]
+    last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows", "reads", "actions"]
     return {k: out[k] for k in sorted(out, key=lambda k: last.index(k) if k in last else -2 if k in ("name", "title", "description") else -1)}
 
 
@@ -339,9 +388,11 @@ def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, d
         home, source = sources[key]
         record = (source.get("parameters") or {}).get("recordType")
         found.add(records.get(record) if record else home if home.startswith("model/") else None)
-    model = found.pop() if len(found) == 1 else None
-    # a menu link goes with the switch of its module: a screen of another module with a place in the menu stays
-    return model if model and ("menu" not in p or model.split("/")[-1].split(".")[0] == head["module"]) else None
+    if len(found) == 1:
+        return found.pop()
+    # a page about one model may read others beside it, for a filter or a tile: its list says whose page it is
+    source = sources.get(list_url(page["payload"]), (None, {}))[1]
+    return records.get((source.get("parameters") or {}).get("recordType")) if source.get("provider", "record") == "record" else None
 
 
 def places(doc: dict) -> list[dict]:
@@ -367,6 +418,102 @@ def move_screen(screen: dict, model: dict) -> None:
         model["payload"]["menu"] = linked[0] if len(linked) == 1 else {"links": linked}
 
 
+def written_records(action: dict, records: dict[str, str]) -> set[str | None]:
+    """The models an action writes field by field: itself, or its steps."""
+    p = action.get("parameters") or {}
+    blocks = [p, *((s.get("parameters") or {}) for s in p.get("steps") or [] if isinstance(s, dict))]
+    return {records.get(b["recordType"]) for b in blocks if "recordType" in b and isinstance(b.get("map"), dict)}
+
+
+def bring_tables(docs: dict[str, dict], records: dict[str, str], chosen: set[str]) -> set[str]:
+    """
+    A table a page shows beside other parts belongs to the model of its rows (chapter 14, section 2a): it becomes a table of that model and the page names it, with what it asks of the rows.
+    A page that shows one record keeps its tabs and cards. Two pages with the same table name one. Answers the containers with a changed page.
+    """
+    sources, made, changed = sources_of(docs), {}, set()
+    taken = {k for doc in docs.values() for k in ms.pages_of(doc["kind"], doc["payload"])}
+    for path, doc in docs.items():
+        entries = [(k, e["payload"], e["payload"].get("regions")) for k, e in (doc["payload"].get("pages") or {}).items()]
+        entries += [(k + ms.DETAILS, p["details"]["payload"], p["details"]["payload"].get("regions")) for k, p, _ in entries if p.get("details")]
+        if doc["kind"] == "model":
+            entries += [(k, e, e.get("parts")) for s in ms.PAGES for k, e in (doc["payload"].get(s) or {}).items() if isinstance(e, dict)]
+        for page, holder, regions in entries:
+            own = shown_list(regions) if path in chosen and "columns" not in holder else None   # the list the page is
+            for part in ms.parts_of(regions):
+                inputs = part.get("inputs") or {}
+                key, _, asked = str(inputs.get("url") or "").removeprefix("/d/").partition("?")
+                if part.get("component") not in TABLES or part is own or not isinstance(inputs.get("columns"), list) or key not in sources:
+                    continue
+                source_of, source = sources[key]
+                home = records.get((source.get("parameters") or {}).get("recordType"))
+                if home not in chosen or "${" in ms.norm(part):
+                    continue
+                title = inputs.get("title") or next(e["title"] for e in cv.unpack(docs[source_of]) if (e["kind"], e["key"]) == ("data-source", key))
+                shown = {"id": ms.TABLE, "component": part["component"]} | ({"settings": part["settings"]} if part.get("settings") else {}) | {"inputs": {**inputs, "url": f"/d/{key}{ASKED}"}}
+                table = {"version": 1, "title": title, "description": title, "payload": {"parameters": {ms.ASKED: {"type": "string"}}, "instances": [shown]}}
+                name = next(n for n in (key, f"{page}-{part['id']}", f"{page}-{part['id']}-table") if n not in taken and ms.same(made.get(n, table), table))
+                if name not in made:
+                    made[name] = docs[home]["payload"].setdefault(ms.TABLES, {})[name] = table
+                part["component"] = DEF + name
+                part.pop("settings", None)
+                part.pop("inputs")
+                if asked:
+                    part["inputs"] = {ms.ASKED: "?" + asked}
+                changed.add(path)
+    return changed
+
+
+def bring_members(docs: dict[str, dict], records: dict[str, str], chosen: set[str]) -> dict[str, set[tuple[str, str]]]:
+    """
+    The ownership rules (chapter 14, section 7) for what stands in a module or a screen: a form goes to the one model it saves, with its actions; the rows of a list go to the model of the list;
+    what only one model names goes to that model. Answers what left each container.
+    """
+    left: dict[str, set[tuple[str, str]]] = {}
+    held = {(s, k): path for path, doc in docs.items() if doc["kind"] in ("module", "screen") for s in ("forms", "sources", "actions") for k in doc["payload"].get(s) or {}}
+
+    def bring(what: tuple[str, str], home: str) -> None:
+        path = held.pop(what)
+        members_of = docs[path]["payload"][what[0]]
+        docs[home]["payload"].setdefault(what[0], {})[what[1]] = members_of.pop(what[1])
+        if not members_of:
+            docs[path]["payload"].pop(what[0])
+        left.setdefault(path, set()).add(what)
+
+    for what in [w for w in held if w[0] == "forms"]:
+        p = docs[held[what]]["payload"]["forms"][what[1]]["payload"]
+        saves = [("actions", b["actionKey"]) for b in [p, *(p.get("modes") or {}).values()] if isinstance(b, dict) and b.get("actionKey")]
+        homes = set().union(*(written_records(docs[held[a]]["payload"]["actions"][a[1]]["payload"], records) for a in saves if a in held)) if saves else set()
+        if len(homes) == 1 and (home := homes.pop()) in chosen and all(held.get(a) == held[what] for a in saves):
+            for member in [what, *dict.fromkeys(saves)]:
+                bring(member, home)
+    for home in sorted(chosen):
+        for section in ("pages", ms.TABLES):
+            for url in filter(None, (list_url(e["payload"]) for e in (docs[home]["payload"].get(section) or {}).values())):
+                if ("sources", url) in held:
+                    bring(("sources", url), home)
+    while True:   # what a member that left names may have one user now
+        inside = {(s, k): path for path in chosen for s in MEMBERS for k in docs[path]["payload"].get(s) or {}}
+        inside |= {(s, k): path for path in chosen for s, k, _, _ in ms.expand(docs[path]["key"], docs[path])}
+        used = users(docs)
+        alone = {what: {inside.get(u, u) if isinstance(u, tuple) else u for u in used.get(what, ())} for what, path in held.items()}
+        ready = {what: by.copy().pop() for what, by in alone.items() if len(by) == 1 and by <= chosen}
+        if not ready:
+            return left
+        for what, home in ready.items():
+            bring(what, home)
+
+
+def open_lists(doc: dict) -> None:
+    """Writes out the list entries that hold their columns inside a part, so that they are folded again with `columns` of their own."""
+    lists = doc["payload"].get("list") or {}
+    hidden = {k for k, e in lists.items() if isinstance(e, dict) and "columns" not in e and shown_list(e.get("parts"))}
+    for section, key, member, at in ms.expand(doc["key"], doc):
+        if at.startswith("/list/") and at.removeprefix("/list/") in hidden:
+            doc["payload"].setdefault(section, {})[key] = member
+    for key in hidden:
+        lists.pop(key)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the files
 def written(node, room: int = 170, indent: str = "") -> str:
     """JSON with one line for what fits in it, so a column, a field or a button reads as one line."""
@@ -383,6 +530,12 @@ def written(node, room: int = 170, indent: str = "") -> str:
     return ("{" if pairs else "[") + "\n" + ",\n".join(inner + i for i in items) + "\n" + indent + ("}" if pairs else "]")
 
 
+def as_before(text: str, doc: dict) -> str:
+    """The document written the way its file is: one value on a line, or lines for what fits."""
+    plain = json.dumps(json.loads(text), ensure_ascii=False, indent=2) == text.rstrip()
+    return (json.dumps(doc, ensure_ascii=False, indent=2) if plain else written(doc)) + "\n"
+
+
 def without_screens(text: str, keys: list[str]) -> str:
     """The file of a module whose `contents` no longer lists these screens; the rest of the text stays as it is."""
     doc = json.loads(text)
@@ -395,6 +548,29 @@ def without_screens(text: str, keys: list[str]) -> str:
     text = text[:start] + part + text[end:]
     if not ms.same(json.loads(text), doc):
         raise cv.ConvertError(f"the screens {keys} could not be taken out of the module {doc['key']}")
+    return text
+
+
+def without_members(text: str, gone: set[tuple[str, str]]) -> str:
+    """The file of a container without these members; the rest of the text stays as it is."""
+    doc, decoder = json.loads(text), json.JSONDecoder()
+
+    def cut(name: str, value) -> None:
+        nonlocal text
+        for hit in re.finditer(re.escape(json.dumps(name, ensure_ascii=False)) + r"\s*:\s*", text):
+            found, end = decoder.raw_decode(text, hit.end())
+            if found == value:
+                rest, head = text[end:], text[:hit.start()].rstrip()
+                text = head + (re.sub(r"^\s*,", "", rest) if re.match(r"\s*,", rest) else rest) if not head.endswith(",") or re.match(r"\s*,", rest) else head[:-1] + rest
+                return
+        raise cv.ConvertError(f"{name} was not found in {doc['key']}")
+
+    for section, key in sorted(gone):
+        cut(key, doc["payload"][section].pop(key))
+        if not doc["payload"][section]:
+            cut(section, doc["payload"].pop(section))
+    if not ms.same(json.loads(text), doc):
+        raise cv.ConvertError(f"the members {sorted(gone)} could not be taken out of {doc['key']}")
     return text
 
 
@@ -416,11 +592,21 @@ def load(ref: str | None = None) -> dict[str, dict]:
 def convert_modules(modules: list[str]) -> None:
     base, docs = cv.ROOT / cv.DEFS, load()
     records, sources, gone = record_names(docs), sources_of(docs), {}
-    chosen = {path for path, doc in docs.items() if doc["kind"] == "model" and doc["key"].split(".")[0] in modules}
+    chosen = {path for path, doc in docs.items() if doc["kind"] == "model" and {doc["key"], doc["key"].split(".")[0]} & {*modules}}
     for path in [p for p, d in docs.items() if d["kind"] == "screen"]:
         if (home := model_of(docs[path], records, sources)) in chosen:
             move_screen(docs[path], docs[home])
             gone[path] = docs.pop(path)
+    pages = bring_tables(docs, records, chosen)
+    left = bring_members(docs, records, chosen)
+    for path in chosen:
+        open_lists(docs[path])
+    for path in {*pages, *left} - chosen:
+        if docs[path]["kind"] == "screen":
+            left.pop(path, None)
+            (base / path).write_text(as_before((base / path).read_text(encoding="utf-8-sig"), docs[path]), encoding="utf-8", newline="\n")
+    for path, members_gone in left.items():
+        (base / path).write_text(without_members((base / path).read_text(encoding="utf-8-sig"), members_gone), encoding="utf-8", newline="\n")
     used, count = users(docs), Counter()
     for path in sorted(chosen):
         if any(docs[path]["payload"].get(s) for s in MEMBERS):
@@ -436,15 +622,24 @@ def convert_modules(modules: list[str]) -> None:
         if keys := [d["key"] for d in gone.values() if d["key"] in listed]:
             file = base / path
             file.write_text(without_screens(file.read_text(encoding="utf-8-sig"), keys), encoding="utf-8", newline="\n")
-    print(f"{count['models']} models written, {len(gone)} screens moved into their model, {count['members that stay']} members stay")
+    print(f"{count['models']} models written, {len(gone)} screens and {sum(map(len, left.values()))} members moved into their model, {count['members that stay']} members stay")
 
 
 # ------------------------------------------------------------------------------------------------------------------------- the comparison
 def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     """Everything the containers serve: each definition by kind and key, each menu link by its key, and what a container says beside them."""
-    out = {}
+    out, unpacked = {}, {path: cv.unpack(doc) for path, doc in containers.items()}
+    tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"}
+
+    def drawn(part: dict) -> dict:
+        shown = tables.get(part.get("component"))
+        asked = (part.get("inputs") or {}).get(ms.ASKED, "")
+        return part if shown is None else {**{k: v for k, v in part.items() if k != "inputs"}, **{k: v for k, v in shown.items() if k != "id"},
+                                           "inputs": {**shown["inputs"], "url": shown["inputs"]["url"].removesuffix(ASKED) + asked}}
+
     for path, doc in containers.items():
-        held = [d for d in cv.unpack(doc) if d["kind"] in ("page", "form", "data-source", "action")]
+        held = [{**d, "payload": {**d["payload"], "regions": {n: [drawn(p) for p in parts] if isinstance(parts, list) else parts for n, parts in d["payload"]["regions"].items()}}}
+                if d["kind"] == "page" and isinstance(d["payload"].get("regions"), dict) else d for d in unpacked[path] if d["kind"] in ("page", "form", "data-source", "action")]
         pages = split_details({d["key"]: d for d in held if d["kind"] == "page"})
         for d in [*({**p, "kind": "page", "key": k, "appKey": doc.get("appKey", "core")} for k, p in pages.items()), *(d for d in held if d["kind"] != "page")]:
             if (d["kind"], d["key"]) in out:

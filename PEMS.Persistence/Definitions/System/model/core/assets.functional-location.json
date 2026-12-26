@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "functional-location", "titleField": "code" },
+    "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": { "en": "Functional Locations", "fa": "محل‌های عملکردی" }, "icon": "bi-diagram-3" },
     "storage": {
       "adopt": {
         "entity": "FunctionalLocation",
@@ -53,6 +54,86 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "grants": [{ "permission": "FunctionalLocation.View" }, { "permission": "Production.View", "fields": ["code", "name"] }]
     },
+    "list": {
+      "functional-locations": {
+        "title": { "en": "Functional locations", "fa": "محل‌های عملکردی" },
+        "permission": "FunctionalLocation.View",
+        "columns": [
+          { "key": "code", "width": 150, "header": null },
+          { "key": "name", "width": 220, "header": null },
+          { "key": "plant", "header": { "en": "Plant", "fa": "واحد" } },
+          "area",
+          { "key": "unit", "header": { "en": "Unit", "fa": "یونیت" } },
+          { "key": "parentCode", "width": 130 },
+          { "key": "path", "header": { "en": "Path", "fa": "مسیر" }, "width": 320 },
+          { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
+          { "key": "assetCount", "header": { "en": "Assets", "fa": "دارایی" }, "width": 90, "type": "number" },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 110,
+        "buttons": [{ "key": "edit", "url": "/f/functional-location/{id}" }],
+        "buttonsWidth": 120,
+        "args": { "newUrl": "/f/functional-location", "newLabel": { "en": "New functional location", "fa": "محل عملکردی جدید" } },
+        "rows": {
+          "key": "functional-location-grid",
+          "title": { "en": "functional location grid", "fa": "functional location grid" },
+          "permission": "FunctionalLocation.View",
+          "fields": ["id", "code", "name", "plant", "area", "unit", "parent", "is-active"],
+          "where": { "is-active": true },
+          "sort": ["path"],
+          "lookups": [{ "name": "parentCode", "field": "parent", "label": "code" }, { "name": "path", "field": "id", "label": "code", "path": true }],
+          "counts": [
+            { "name": "equipmentCount", "recordType": "assets.equipment", "parent": "functional-location", "where": { "is-active": true } },
+            { "name": "assetCount", "recordType": "assets.asset", "parent": "functional-location", "where": { "is-active": true } }
+          ],
+          "as": { "isActive": "is-active" }
+        }
+      }
+    },
+    "form": {
+      "functional-location": {
+        "description": {
+          "en": "New functional location / Edit functional location (one form, create and edit modes)",
+          "fa": "محل عملکردی جدید / ویرایش محل عملکردی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New functional location", "fa": "محل عملکردی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "title": { "en": "Create functional location", "fa": "ایجاد محل عملکردی" },
+            "permission": "FunctionalLocation.Create",
+            "success": { "en": "Functional location created.", "fa": "محل عملکردی ایجاد شد." },
+            "redirect": "/p/functional-locations",
+            "handler": "record.create",
+            "map": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" },
+            "required": ["code", "name"]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit functional location", "fa": "ویرایش محل عملکردی" },
+          "save": {
+            "title": { "en": "Edit functional location", "fa": "ویرایش محل عملکردی" },
+            "permission": "FunctionalLocation.Edit",
+            "success": { "en": "Functional location updated.", "fa": "محل عملکردی به‌روز شد." },
+            "redirect": "/p/functional-locations",
+            "handler": "record.update",
+            "map": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" },
+            "required": ["code", "name"]
+          }
+        },
+        "fields": [
+          "code",
+          "name",
+          { "name": "parentId", "label": { "en": "Parent", "fa": "والد" }, "kind": "select", "optionsFrom": "asset-location-options", "searched": true },
+          { "name": "plant", "label": { "en": "Plant", "fa": "واحد" } },
+          "area",
+          { "name": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
+          { "name": "description", "kind": "textArea", "span": null }
+        ]
+      }
+    },
     "import": {
       "fl-import": {
         "label": { "en": "Functional locations", "fa": "محل‌های عملکردی" },
@@ -87,28 +168,6 @@
       }
     },
     "sources": {
-      "functional-location-grid": {
-        "version": 1,
-        "title": { "en": "functional location grid", "fa": "functional location grid" },
-        "description": { "en": "functional location grid", "fa": "functional location grid" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "FunctionalLocation.View",
-          "parameters": {
-            "recordType": "assets.functional-location",
-            "fields": ["id", "code", "name", "plant", "area", "unit", "parent", "is-active"],
-            "where": { "is-active": true },
-            "sort": ["path"],
-            "lookups": [{ "name": "parentCode", "field": "parent", "label": "code" }, { "name": "path", "field": "id", "label": "code", "path": true }],
-            "counts": [
-              { "name": "equipmentCount", "recordType": "assets.equipment", "parent": "functional-location", "where": { "is-active": true } },
-              { "name": "assetCount", "recordType": "assets.asset", "parent": "functional-location", "where": { "is-active": true } }
-            ],
-            "as": { "isActive": "is-active" }
-          }
-        }
-      },
       "asset-location-options": {
         "version": 1,
         "title": { "en": "asset location options", "fa": "asset location options" },

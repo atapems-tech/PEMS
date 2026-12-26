@@ -110,8 +110,9 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_named_queries_of_the_material_pages_are_gone()
     {
-        foreach (var screen in new[] { "core.inventory", "core.material-items", "core.material-item-details" })
+        foreach (var screen in new[] { "core.inventory", "core.material-item-details" })
             Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", screen));
+        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("model", "warehouse.material-item"));
     }
 
     // ------------------------------------------------------------------ IRN: list, head, lines, history, disposition records, options, create and add line
@@ -203,8 +204,8 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_receipt_pages_read_the_models_and_keep_only_the_operations_of_the_lifecycle()
     {
-        Assert.DoesNotContain("\"provider\": \"operation\"", ShippedDefinitions.ContainerText("screen", "core.irn-receipts"));
-        Assert.DoesNotContain("operation.invoke", ShippedDefinitions.ContainerText("screen", "core.irn-receipts"));
+        Assert.DoesNotContain("\"provider\": \"operation\"", ShippedDefinitions.ContainerText("model", "warehouse.irn"));
+        Assert.DoesNotContain("operation.invoke", ShippedDefinitions.ContainerText("model", "warehouse.irn"));
         var details = ShippedDefinitions.ContainerText("screen", "core.irn-details");
         foreach (var gone in new[] { "\"Lines\"", "\"History\"", "\"Dispositions\"", "\"StockMaterials\"", "\"AddLine\"" }) Assert.DoesNotContain("\"action\": " + gone, details);
     }

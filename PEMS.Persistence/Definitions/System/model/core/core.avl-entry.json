@@ -35,6 +35,13 @@
       },
       "origin": { "kind": "model", "key": "core.avl-entry", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
+    "menu": {
+      "in": "proc.sub.avl",
+      "order": 10,
+      "key": "proc.avl.entries",
+      "title": { "en": "Approved Vendor List (AVL)", "fa": "فهرست تأمین‌کنندگان مجاز (AVL)" },
+      "icon": "bi-patch-check"
+    },
     "fields": [
       { "slug": "list-version", "type": "lookup", "title": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "target": "core.avl-version", "required": true },
       {
@@ -106,7 +113,121 @@
       "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" },
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
     },
-    "list": { "page": "/p/avl" },
+    "list": {
+      "page": "/p/avl",
+      "avl": {
+        "title": { "fa": "فهرست تأمین‌کنندگان مجاز صنعت نفت و گاز (AVL)", "en": "Oil & Gas Approved Vendor List (AVL)" },
+        "description": {
+          "fa": "رجیستر رسمی سازندگان و تأمین‌کنندگان مجاز صنعت نفت، گاز و پتروشیمی به تفکیک نسخه، دیسیپلین و گروه تجهیز.",
+          "en": "Official Oil, Gas & Petrochemical Approved Vendor List register by edition, discipline and equipment group."
+        },
+        "permission": "Avl.View",
+        "columns": [
+          { "key": "listVersionIdName", "header": { "fa": "نسخه", "en": "Edition" }, "width": 130 },
+          { "key": "discipline", "width": 160, "header": null },
+          { "key": "equipmentGroupCode", "header": { "fa": "کد گروه", "en": "Group code" } },
+          { "key": "equipmentGroupName", "header": { "fa": "گروه تجهیز / کالا", "en": "Equipment / Material group" }, "width": 230 },
+          { "key": "companyName", "header": { "fa": "شرکت / سازنده", "en": "Company / Manufacturer" }, "width": 230 },
+          { "key": "origin", "header": { "fa": "کشور مبدأ", "en": "Origin" }, "width": 120 },
+          { "key": "brandModel", "width": 140 },
+          { "key": "approvalStatus", "header": { "fa": "وضعیت", "en": "Status" } },
+          { "key": "expiryDate", "header": { "fa": "انقضا", "en": "Expiry" } },
+          { "key": "sourcePage", "header": { "fa": "صفحه", "en": "Page" }, "width": 80 },
+          { "key": "matchStatus", "header": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "width": 120 }
+        ],
+        "width": 110,
+        "buttons": [{ "key": "edit", "url": "/f/avl-entry/{id}" }],
+        "buttonsWidth": 100,
+        "args": {
+          "id": "avl-entries",
+          "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}",
+          "idField": "id",
+          "viewsKey": "avl-entries"
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "avl-links",
+                "blocks": [
+                  { "type": "link", "href": "/f/avl-entry", "text": { "fa": "ثبت ردیف جدید", "en": "New AVL entry" } },
+                  { "type": "link", "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت مرحله‌ای (Excel / CSV)", "en": "Staged import (Excel / CSV)" } },
+                  { "type": "link", "href": "/p/avl-versions", "text": { "fa": "نسخه‌ها و فایل‌های PDF مرجع", "en": "AVL versions & source PDFs" } },
+                  { "type": "link", "href": "/p/avl-imports", "text": { "fa": "تاریخچه‌ی ایمپورت‌ها", "en": "Import history" } }
+                ]
+              }
+            },
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "avl-filters",
+                "resetUrl": "/p/avl",
+                "fields": [
+                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "kind": "select", "value": "{{params.listVersionId}}" },
+                  { "name": "discipline", "label": { "fa": "دیسیپلین", "en": "Discipline" }, "kind": "select", "value": "{{params.discipline}}" },
+                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "kind": "select", "value": "{{params.approvalStatus}}" },
+                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "value": "{{params.matchStatus}}" }
+                ]
+              },
+              "bindings": {
+                "filterOptions": [
+                  { "field": "listVersionId", "source": "/d/avl-versions-grid", "valueField": "id", "labelField": "edition" },
+                  { "field": "discipline", "source": "/d/core.avl-entry.discipline.options", "valueField": "value" },
+                  { "field": "approvalStatus", "source": "/d/core.avl-entry.approval-status.options", "valueField": "value" },
+                  { "field": "matchStatus", "source": "/d/core.avl-entry.match-status.options", "valueField": "value" }
+                ]
+              },
+              "settings": { "variant": "minimal" }
+            },
+            { "id": "entries", "list": "data-grid", "settings": { "pageSize": 50, "height": 580, "variant": "minimal", "fit": "viewport", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "avl-entries-grid",
+          "title": { "fa": "ردیف‌های فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) entries" },
+          "description": {
+            "fa": "فهرست سازندگان و تأمین‌کنندگان مجاز صنعت نفت و گاز به تفکیک نسخه، دیسیپلین و گروه تجهیز.",
+            "en": "Oil & Gas approved manufacturers and suppliers by AVL version, discipline and equipment group."
+          },
+          "fields": [
+            "list-version",
+            "discipline",
+            "equipment-group-code",
+            "equipment-group-name",
+            "company-name",
+            "origin",
+            "brand-model",
+            "approval-status",
+            "expiry-date",
+            "source-page",
+            "source-row",
+            "vendor-id",
+            "match-status",
+            "is-active"
+          ],
+          "search": ["company-name", "equipment-group-name", "equipment-group-code", "discipline", "origin", "brand-model"],
+          "sort": ["discipline", "equipment-group-code", "company-name"],
+          "lookups": { "listVersionIdName": "list-version.edition" },
+          "as": {
+            "listVersionId": "list-version",
+            "equipmentGroupCode": "equipment-group-code",
+            "equipmentGroupName": "equipment-group-name",
+            "companyName": "company-name",
+            "brandModel": "brand-model",
+            "approvalStatus": "approval-status",
+            "expiryDate": "expiry-date",
+            "sourcePage": "source-page",
+            "sourceRow": "source-row",
+            "vendorId": "vendor-id",
+            "matchStatus": "match-status",
+            "isActive": "is-active"
+          }
+        }
+      }
+    },
     "form": {
       "avl-entry": {
         "description": { "en": "New AVL entry / Edit AVL entry (one form, create and edit modes)", "fa": "ثبت ردیف AVL / ویرایش ردیف AVL (یک فرم، حالت ایجاد و ویرایش)" },
@@ -122,28 +243,18 @@
         },
         "fields": [
           "list-version",
-          {
-            "name": "discipline",
-            "maxLength": null
-          },
+          { "name": "discipline", "maxLength": null },
           "equipment-group-code",
           "equipment-group-name",
           "company-name",
           "origin",
           "brand-model",
-          {
-            "name": "approval-status",
-            "maxLength": null
-          },
+          { "name": "approval-status", "maxLength": null },
           "expiry-date",
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
           { "name": "vendor-id", "label": null },
-          {
-            "name": "match-status",
-            "label": { "fa": "وضعیت تطبیق", "en": "Vendor match status" },
-            "maxLength": null
-          },
+          { "name": "match-status", "label": { "fa": "وضعیت تطبیق", "en": "Vendor match status" }, "maxLength": null },
           "notes"
         ]
       },
@@ -241,56 +352,6 @@
           { "name": "file", "label": { "fa": "فایل اکسل (.xlsx) یا CSV", "en": "Spreadsheet (.xlsx) or CSV file" }, "kind": "file", "required": true, "span": 2 },
           { "name": "notes", "label": { "fa": "یادداشت دسته‌ی ایمپورت", "en": "Import batch notes" } }
         ]
-      }
-    },
-    "sources": {
-      "avl-entries-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) entries" },
-        "description": {
-          "fa": "فهرست سازندگان و تأمین‌کنندگان مجاز صنعت نفت و گاز به تفکیک نسخه، دیسیپلین و گروه تجهیز.",
-          "en": "Oil & Gas approved manufacturers and suppliers by AVL version, discipline and equipment group."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.avl-entry",
-            "fields": [
-              "list-version",
-              "discipline",
-              "equipment-group-code",
-              "equipment-group-name",
-              "company-name",
-              "origin",
-              "brand-model",
-              "approval-status",
-              "expiry-date",
-              "source-page",
-              "source-row",
-              "vendor-id",
-              "match-status",
-              "is-active"
-            ],
-            "search": ["company-name", "equipment-group-name", "equipment-group-code", "discipline", "origin", "brand-model"],
-            "sort": ["discipline", "equipment-group-code", "company-name"],
-            "lookups": [{ "name": "listVersionIdName", "field": "list-version", "label": "edition" }],
-            "as": {
-              "listVersionId": "list-version",
-              "equipmentGroupCode": "equipment-group-code",
-              "equipmentGroupName": "equipment-group-name",
-              "companyName": "company-name",
-              "brandModel": "brand-model",
-              "approvalStatus": "approval-status",
-              "expiryDate": "expiry-date",
-              "sourcePage": "source-page",
-              "sourceRow": "source-row",
-              "vendorId": "vendor-id",
-              "matchStatus": "match-status",
-              "isActive": "is-active"
-            }
-          }
-        }
       }
     }
   }

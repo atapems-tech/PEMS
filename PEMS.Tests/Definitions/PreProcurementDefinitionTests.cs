@@ -69,7 +69,7 @@ public sealed class PreProcurementDefinitionTests
         Assert.All(new[] { "canConvert", "canAccept", "canDismiss" }, f => Assert.StartsWith("hasPermission('PreProcurement.Edit') && row.status == 'Open'", flags[f]));
 
         // the page reads the model's sources and calls no operation
-        var screen = System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.pre-procurement.json"));
+        var screen = ShippedDefinitions.Text("page", "pre-procurement");
         Assert.DoesNotContain("operation", screen, StringComparison.Ordinal);
         Assert.Contains("/d/pre-procurement-queue", screen, StringComparison.Ordinal);
     }

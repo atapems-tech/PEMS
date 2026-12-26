@@ -102,6 +102,23 @@
             "isActive": "is-active"
           }
         }
+      },
+      "supply-plan-package-grid": {
+        "title": { "fa": "فهرست بسته‌ی برنامه‌ی تأمین", "en": "Plan package list" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 360 },
+        "columns": [
+          "title",
+          { "key": "titleFa", "header": { "fa": "بسته (فارسی)", "en": "Package (fa)" } },
+          { "key": "purchaseModelIdName", "header": { "fa": "مدل خرید", "en": "Purchase model" } },
+          { "key": "dealLevelIdName", "header": { "fa": "سطح معامله", "en": "Deal level" } },
+          { "key": "estimatedValue", "header": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "type": "number" },
+          { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
+          { "key": "leadTimeDays", "header": { "fa": "زمان تدارک (روز)", "en": "Lead time (days)" }, "type": "number" },
+          { "key": "safetyMarginDays", "header": { "fa": "حاشیه‌ی اطمینان (روز)", "en": "Safety margin (days)" }, "type": "number" }
+        ],
+        "width": 160,
+        "args": { "id": "supply-packages", "idField": "id" }
       }
     },
     "form": {

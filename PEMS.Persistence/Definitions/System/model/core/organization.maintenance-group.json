@@ -59,6 +59,258 @@
       },
       "grants": [{ "permission": "MaintenanceMasterData.View" }]
     },
+    "list": {
+      "maintenance-groups": {
+        "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
+        "description": { "en": "Maintenance groups list (page definition)", "fa": "فهرست گروه‌های تعمیراتی (تعریف صفحه)" },
+        "columns": [
+          { "key": "code", "width": 140, "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "discipline", "width": 180, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          { "key": "isActive", "width": 100 }
+        ],
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New maintenance group", "fa": "گروه تعمیراتی جدید" },
+        "args": { "idField": "maintenanceGroupId" },
+        "rows": {
+          "title": { "en": "Maintenance groups rows", "fa": "ردیف‌های گروه‌های تعمیراتی" },
+          "description": { "en": "The rows of the maintenance groups grid", "fa": "ردیف‌های جدول گروه‌های تعمیراتی" },
+          "parameters": {
+            "fields": ["code", "name", "description", "is-active", "discipline"],
+            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "maintenanceGroupId": "id" },
+            "search": ["code", "name", "description"],
+            "lookups": { "disciplineText": "discipline.Name" },
+            "permission": "MaintenanceMasterData.View"
+          }
+        },
+        "actions": {
+          "maintenance-groups-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/maintenance-groups",
+            "handler": "record.toggle",
+            "parameters": { "permission": "MaintenanceMasterData.Edit" }
+          }
+        }
+      },
+      "mmd-groups": {
+        "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 260, "header": null },
+          { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
+          { "key": "isActive", "width": 80 }
+        ],
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-group-active?id={maintenanceGroupId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-groups", "idField": "maintenanceGroupId" },
+        "rows": {
+          "parameters": {
+            "fields": ["code", "name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "maintenanceGroupId": "id" },
+            "search": ["code", "name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": { "detail": "discipline.Name" },
+            "permission": "MaintenanceMasterData.View"
+          }
+        }
+      }
+    },
+    "form": {
+      "maintenance-groups": {
+        "name": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
+        "description": {
+          "en": "Create maintenance group / Edit maintenance group (one form, create and edit modes)",
+          "fa": "ایجاد گروه تعمیراتی / ویرایش گروه تعمیراتی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New maintenance group", "fa": "گروه تعمیراتی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
+          "save": {
+            "success": { "en": "Maintenance group created.", "fa": "گروه تعمیراتی ایجاد شد." },
+            "redirect": "/p/maintenance-groups",
+            "handler": "record.create",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["code", "name", "discipline"],
+            "unique": [
+              { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
+              { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit maintenance group", "fa": "ویرایش گروه تعمیراتی" },
+          "fields": { "code": { "readOnly": true } },
+          "save": {
+            "title": { "en": "Edit maintenance group", "fa": "ویرایش گروه تعمیراتی" },
+            "success": { "en": "Maintenance group saved.", "fa": "گروه تعمیراتی ذخیره شد." },
+            "redirect": "/p/maintenance-groups",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "MaintenanceMasterData.Edit",
+              "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+              "required": ["name", "discipline"],
+              "unique": [
+                { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
+                { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
+              ]
+            }
+          }
+        },
+        "fields": [
+          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
+          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          {
+            "name": "disciplineId",
+            "label": { "en": "Discipline", "fa": "دیسیپلین" },
+            "kind": "select",
+            "required": true,
+            "messages": { "required": { "en": "Discipline is required.", "fa": "دیسیپلین الزامی است." } },
+            "optionsFrom": "skills-discipline-id-options"
+          },
+          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+        ]
+      },
+      "mmd-create-group": {
+        "title": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance group created.", "fa": "گروه تعمیراتی ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+          "required": ["code", "name", "discipline"],
+          "unique": [
+            {
+              "fields": ["code"],
+              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+            },
+            {
+              "fields": ["name"],
+              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "name", "maxLength": 500 },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "mmd-disciplines-choices" },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      },
+      "mmd-create-sub-group": {
+        "title": { "en": "Create maintenance sub-group", "fa": "ایجاد زیرگروه تعمیراتی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance sub-group created.", "fa": "زیرگروه تعمیراتی ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "disciplineId": "discipline", "parentMaintenanceGroupId": "parent-group", "description": "description" },
+          "required": ["discipline", "parent-group"],
+          "unique": [
+            {
+              "fields": ["name"],
+              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+            },
+            {
+              "fields": ["code"],
+              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+            }
+          ],
+          "deny": [
+            {
+              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+              "message": { "en": "The code and the name of the maintenance group are required.", "fa": "کد و نام گروه تعمیراتی الزامی هستند." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "name", "maxLength": 500 },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "mmd-disciplines-choices" },
+          {
+            "name": "parentMaintenanceGroupId",
+            "label": { "en": "Parent group", "fa": "گروه والد" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "mmd-groups-choices"
+          },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      },
+      "mmd-move-group": {
+        "title": { "en": "Move maintenance group", "fa": "جابه‌جایی گروه تعمیراتی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance group moved.", "fa": "گروه تعمیراتی جابه‌جا شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.update",
+          "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "newParentMaintenanceGroupId": "parent-group" } }
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Maintenance group", "fa": "گروه تعمیراتی" }, "kind": "select", "required": true, "optionsFrom": "mmd-groups-choices" },
+          { "name": "newParentMaintenanceGroupId", "label": { "en": "New parent group", "fa": "گروه والد جدید" }, "kind": "select", "optionsFrom": "mmd-groups-choices" }
+        ],
+        "columns": 1
+      },
+      "mmd-toggle-group-active": {
+        "title": { "en": "Activate or deactivate maintenance group", "fa": "فعال یا غیرفعال کردن گروه تعمیراتی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance group status updated.", "fa": "وضعیت گروه تعمیراتی به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
+    },
+    "detail": {
+      "maintenance-groups-details": {
+        "title": { "en": "Maintenance groups details", "fa": "جزئیات گروه‌های تعمیراتی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "maintenance-groups-record",
+          "url": "/d/maintenance-groups-grid",
+          "idField": "maintenanceGroupId",
+          "fields": [
+            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/maintenance-groups",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/maintenance-groups",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
+    },
     "sources": {
       "team-chart-groups": {
         "version": 1,

@@ -166,156 +166,16 @@
               },
               {
                 "id": "items",
-                "component": "def:related-table",
+                "component": "def:mr-items",
                 "inputs": {
-                  "id": "items",
-                  "title": {
-                    "en": "Items",
-                    "fa": "اقلام"
-                  },
-                  "url": "/d/mr-items?f.id={{params.id|url}}",
-                  "idField": "mrItemId",
-                  "columns": [
-                    {
-                      "key": "description",
-                      "header": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      },
-                      "width": 320
-                    },
-                    {
-                      "key": "partNumber",
-                      "header": {
-                        "en": "Part no",
-                        "fa": "شماره قطعه"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "en": "Qty",
-                        "fa": "تعداد"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
-                    {
-                      "key": "unit",
-                      "width": 80
-                    },
-                    {
-                      "key": "inCatalogue",
-                      "header": {
-                        "en": "Catalogued",
-                        "fa": "ثبت در کاتالوگ"
-                      },
-                      "width": 120,
-                      "type": "bool"
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
                 "id": "quotations",
-                "component": "def:related-table",
+                "component": "def:mr-details-quotations",
                 "inputs": {
-                  "id": "quotations",
-                  "title": {
-                    "en": "Quotations (MRQ)",
-                    "fa": "استعلام‌ها (MRQ)"
-                  },
-                  "url": "/d/mr-quotations?f.id={{params.id|url}}",
-                  "idField": "mrqId",
-                  "columns": [
-                    {
-                      "key": "mrqNumber",
-                      "header": {
-                        "en": "MRQ",
-                        "fa": "MRQ"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "vendor",
-                      "width": 180
-                    },
-                    {
-                      "key": "inquiryDate",
-                      "header": {
-                        "en": "Inquiry",
-                        "fa": "تاریخ استعلام"
-                      },
-                      "width": 130,
-                      "type": "date"
-                    },
-                    {
-                      "key": "quotedAmount",
-                      "header": {
-                        "en": "Amount",
-                        "fa": "مبلغ"
-                      },
-                      "width": 120,
-                      "type": "number"
-                    },
-                    {
-                      "key": "currency",
-                      "header": {
-                        "en": "Currency",
-                        "fa": "ارز"
-                      },
-                      "width": 80
-                    },
-                    {
-                      "key": "status",
-                      "width": 120
-                    },
-                    {
-                      "key": "technical",
-                      "header": {
-                        "en": "Technical",
-                        "fa": "فنی"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "commercial",
-                      "header": {
-                        "en": "Commercial",
-                        "fa": "بازرگانی"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "approval",
-                      "header": {
-                        "en": "Approval",
-                        "fa": "تأیید"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "evaluate",
-                          "label": {
-                            "en": "Evaluate",
-                            "fa": "ارزیابی"
-                          },
-                          "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
@@ -557,73 +417,6 @@
                   }
                 }
               ]
-            }
-          ]
-        }
-      },
-      "mr-update-quotation": {
-        "version": 1,
-        "title": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
-        "description": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
-        "payload": {
-          "id": "mr-update-quotation",
-          "title": {
-            "en": "Evaluate a quotation",
-            "fa": "ارزیابی استعلام"
-          },
-          "actionKey": "mr-update-quotation",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "mrId",
-              "label": {
-                "en": "MR id",
-                "fa": "شناسه‌ی MR"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "mrqId",
-              "label": {
-                "en": "Quotation id",
-                "fa": "شناسه‌ی استعلام"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "technical",
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "kind": "text",
-              "required": true
-            },
-            {
-              "name": "commercial",
-              "label": {
-                "en": "Commercial",
-                "fa": "بازرگانی"
-              },
-              "kind": "text",
-              "required": true
-            },
-            {
-              "name": "approval",
-              "label": {
-                "en": "Approval status",
-                "fa": "وضعیت تأیید"
-              },
-              "kind": "text",
-              "required": true
             }
           ]
         }

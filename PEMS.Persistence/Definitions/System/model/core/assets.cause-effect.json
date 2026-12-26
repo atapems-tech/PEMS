@@ -41,21 +41,29 @@
       { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
-    "sources": {
+    "list": {
       "instrument-cause-effects": {
-        "version": 1,
-        "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
-        "description": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.cause-effect",
-            "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],
-            "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
-            "lookups": [{ "name": "alarmTag", "field": "alarm", "label": "{alarm-tag}" }],
-            "as": { "actionType": "action-type", "tripSignal": "trip-signal" }
+        "title": { "en": "Cause and effect", "fa": "علت و معلول" },
+        "table": "def:related-table",
+        "columns": [{ "key": "alarmTag", "width": 130 }, "cause", "effect", { "key": "actionType", "width": 100 }, { "key": "tripSignal", "width": 130 }],
+        "width": 200,
+        "buttons": [
+          {
+            "key": "raise",
+            "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" },
+            "url": "/a/instrument-raise-work-request",
+            "method": "post",
+            "confirm": { "en": "Create a work request from this cause and effect?", "fa": "از این علت و معلول درخواست کار ساخته شود؟" }
           }
+        ],
+        "buttonsWidth": 180,
+        "args": { "id": "cause-effects", "idField": "id" },
+        "rows": {
+          "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
+          "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],
+          "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
+          "lookups": { "alarmTag": "alarm.{alarm-tag}" },
+          "as": { "actionType": "action-type", "tripSignal": "trip-signal" }
         }
       }
     },

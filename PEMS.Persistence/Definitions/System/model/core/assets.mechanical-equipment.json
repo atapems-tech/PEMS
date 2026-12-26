@@ -54,16 +54,75 @@
       { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
-    "sources": {
-      "mechanical-equipment-counts": {
-        "version": 1,
-        "title": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
-        "description": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "assets.mechanical-equipment",
+    "list": {
+      "mechanical-equipments": {
+        "title": { "en": "Mechanical equipment", "fa": "تجهیزات مکانیکی" },
+        "columns": [
+          { "key": "tagNumber", "width": 160, "header": null },
+          { "key": "equipmentType", "width": 180 },
+          { "key": "manufacturer", "width": 180 },
+          { "key": "model", "width": 160 },
+          { "key": "rotating", "header": { "en": "Rotating", "fa": "دوار" }, "type": "number" },
+          { "key": "staticCount", "header": { "en": "Static", "fa": "ثابت" }, "type": "number" },
+          "isActive"
+        ],
+        "width": 90,
+        "buttons": [
+          { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/mechanical-equipment-passport?id={id}" },
+          { "key": "edit", "url": "/f/mechanical-equipment/{id}" },
+          { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active" }
+        ],
+        "buttonsWidth": 300,
+        "args": {
+          "id": "mechanical-equipments",
+          "idField": "mechanicalEquipmentId",
+          "newUrl": "/f/mechanical-equipment",
+          "newLabel": { "en": "New mechanical equipment", "fa": "تجهیز مکانیکی جدید" }
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "k-total",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
+              "bindings": { "record": { "source": "/d/mechanical-equipment-counts", "map": { "value": "total" }, "first": true } }
+            },
+            {
+              "id": "k-rotating",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Rotating", "fa": "دوار" }, "icon": "bi-arrow-repeat" },
+              "bindings": { "record": { "source": "/d/mechanical-equipment-counts", "map": { "value": "rotating" }, "first": true } }
+            },
+            {
+              "id": "k-static",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Static", "fa": "ثابت" }, "icon": "bi-box" },
+              "bindings": { "record": { "source": "/d/mechanical-equipment-counts", "map": { "value": "static" }, "first": true } }
+            },
+            {
+              "id": "k-unclassified",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" }, "icon": "bi-question-circle" },
+              "bindings": { "record": { "source": "/d/mechanical-equipment-counts", "map": { "value": "unclassified" }, "first": true } }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "mechanical-equipment-grid",
+          "fields": ["tag-number", "equipment-type", "manufacturer", "model", "is-active"],
+          "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type", "isActive": "is-active", "mechanicalEquipmentId": "id" },
+          "search": ["tag-number", "equipment-type", "manufacturer", "model"],
+          "sort": ["tag-number"],
+          "counts": [
+            { "name": "rotating", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+            { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
+          ]
+        },
+        "reads": {
+          "mechanical-equipment-counts": {
+            "title": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
+            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -80,8 +139,181 @@
               { "name": "unclassified", "fn": "expr", "expr": "max(0, measures.total - measures.rotating - measures.static)" }
             ]
           }
+        },
+        "actions": {
+          "mechanical-equipment-toggle-active": {
+            "title": { "en": "Activate or deactivate mechanical equipment", "fa": "فعال یا غیرفعال کردن تجهیز مکانیکی" },
+            "success": { "en": "Mechanical equipment updated.", "fa": "وضعیت تجهیز مکانیکی به‌روزرسانی شد." },
+            "redirect": "/p/mechanical-equipments",
+            "handler": "record.toggle"
+          }
         }
       },
+      "equipment-mechanical": {
+        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "tagNumber", "header": null },
+          "equipmentType",
+          { "key": "subType", "header": { "en": "Sub-class", "fa": "زیررده" }, "width": 110 },
+          "designPressure",
+          { "key": "designTemperature", "width": 130 },
+          { "key": "material", "width": 110 },
+          { "key": "flowRate", "header": { "en": "Flow rate", "fa": "دبی" }, "width": 90, "type": "number" },
+          { "key": "speedRPM", "header": { "en": "Speed (RPM)", "fa": "دور" }, "width": 100, "type": "number" },
+          { "key": "rotatingPowerKW", "header": { "en": "Power (kW)", "fa": "توان" }, "width": 100, "type": "number" },
+          { "key": "volume", "header": { "en": "Volume", "fa": "حجم" }, "width": 90, "type": "number" }
+        ],
+        "width": 120,
+        "buttons": [
+          {
+            "key": "passport",
+            "label": { "en": "Full mechanical passport", "fa": "شناسنامه‌ی کامل مکانیکال" },
+            "url": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+          }
+        ],
+        "buttonsWidth": 170,
+        "args": { "id": "mechanical", "idField": "tagNumber" },
+        "rows": {
+          "fields": ["id", "tag-number", "equipment-type", "design-pressure", "design-temperature", "material"],
+          "where": { "equipment": "param:id", "is-active": true },
+          "sort": ["id"],
+          "limit": 1,
+          "counts": [
+            { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            {
+              "name": "flowRate",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "flow-rate",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "speedRPM",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "speed-rpm",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "rotatingPowerKW",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "power-kw",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "staticVolume",
+              "recordType": "assets.static-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "volume",
+              "where": { "is-active": true },
+              "everyRow": true
+            }
+          ],
+          "computed": [
+            { "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" },
+            { "name": "volume", "expression": "row.rotatingCount > 0 ? null : row.staticVolume" }
+          ],
+          "allRows": true,
+          "as": {
+            "mechanicalEquipmentId": "id",
+            "tagNumber": "tag-number",
+            "equipmentType": "equipment-type",
+            "designPressure": "design-pressure",
+            "designTemperature": "design-temperature"
+          }
+        }
+      }
+    },
+    "form": {
+      "mechanical-equipment": {
+        "description": {
+          "en": "New mechanical equipment / Edit mechanical equipment (one form, create and edit modes)",
+          "fa": "تجهیز مکانیکی جدید / ویرایش تجهیز مکانیکی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "warnOnLeave": true,
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New mechanical equipment", "fa": "تجهیز مکانیکی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": { "material": null, "designPressure": null, "designTemperature": null, "operatingPressure": null, "operatingTemperature": null },
+          "save": {
+            "title": { "en": "Create mechanical equipment", "fa": "ایجاد تجهیز مکانیکی" },
+            "success": { "en": "Mechanical equipment created.", "fa": "Mechanical Equipment ساخته شد." },
+            "redirect": "/p/mechanical-equipments",
+            "handler": "record.create",
+            "map": {
+              "equipmentId": "equipment",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "description": "description"
+            },
+            "required": ["tag-number", "equipment-type"],
+            "unique": [
+              {
+                "fields": ["equipment"],
+                "message": { "en": "This equipment already has a mechanical equipment profile.", "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد." },
+                "ignoreEmpty": true
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit mechanical equipment", "fa": "ویرایش تجهیز مکانیکی" },
+          "fields": { "equipmentId": null, "tagNumber": null },
+          "save": {
+            "title": { "en": "Edit mechanical equipment", "fa": "ویرایش تجهیز مکانیکی" },
+            "success": { "en": "Mechanical equipment updated.", "fa": "Mechanical Equipment به‌روزرسانی شد." },
+            "redirect": "/p/mechanical-equipment-passport?id={id}",
+            "handler": "record.update",
+            "map": {
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "material": "material",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "operatingPressure": "operating-pressure",
+              "operatingTemperature": "operating-temperature",
+              "description": "description"
+            },
+            "required": ["equipment-type"]
+          }
+        },
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment record (optional)", "fa": "رکورد تجهیز (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "equipment-options",
+            "searched": true
+          },
+          { "name": "tagNumber", "label": { "en": "Tag number", "fa": "شماره تگ" }, "required": true, "maxLength": 100 },
+          { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "required": true, "maxLength": 100 },
+          "manufacturer",
+          "model",
+          "material",
+          { "name": "designPressure", "label": { "en": "Design pressure", "fa": "فشار طراحی" }, "kind": "number" },
+          { "name": "designTemperature", "label": { "en": "Design temperature", "fa": "دمای طراحی" }, "kind": "number" },
+          { "name": "operatingPressure", "label": { "en": "Operating pressure", "fa": "فشار عملیاتی" }, "kind": "number" },
+          { "name": "operatingTemperature", "label": { "en": "Operating temperature", "fa": "دمای عملیاتی" }, "kind": "number" },
+          { "name": "description", "kind": "textArea", "span": null }
+        ]
+      }
+    },
+    "sources": {
       "mechanical-equipment-head": {
         "version": 1,
         "title": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
@@ -122,74 +354,6 @@
               "operatingPressure": "operating-pressure",
               "operatingTemperature": "operating-temperature",
               "isActive": "is-active"
-            }
-          }
-        }
-      },
-      "equipment-mechanical": {
-        "version": 1,
-        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
-        "description": { "en": "equipment mechanical", "fa": "equipment mechanical" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.mechanical-equipment",
-            "fields": ["id", "tag-number", "equipment-type", "design-pressure", "design-temperature", "material"],
-            "where": { "equipment": "param:id", "is-active": true },
-            "sort": ["id"],
-            "limit": 1,
-            "counts": [
-              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
-              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
-              {
-                "name": "flowRate",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "flow-rate",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "speedRPM",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "speed-rpm",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "rotatingPowerKW",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "power-kw",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "staticVolume",
-                "recordType": "assets.static-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "volume",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
-            "computed": [
-              { "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" },
-              { "name": "volume", "expression": "row.rotatingCount > 0 ? null : row.staticVolume" }
-            ],
-            "allRows": true,
-            "as": {
-              "mechanicalEquipmentId": "id",
-              "tagNumber": "tag-number",
-              "equipmentType": "equipment-type",
-              "designPressure": "design-pressure",
-              "designTemperature": "design-temperature"
             }
           }
         }

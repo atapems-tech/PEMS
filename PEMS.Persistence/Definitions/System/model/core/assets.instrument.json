@@ -13,6 +13,14 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "instrument", "titleField": "instrument-type" },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 20,
+      "key": "cmms.instrument",
+      "title": { "en": "Instrument Passport", "fa": "شناسنامه ابزار دقیق" },
+      "icon": "bi-cpu",
+      "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"]
+    },
     "storage": {
       "adopt": {
         "entity": "Instrument",
@@ -132,49 +140,84 @@
         }
       }
     },
-    "sources": {
-      "instrument-grid": {
-        "version": 1,
-        "title": { "en": "Instrument list", "fa": "ابزار List" },
-        "description": { "en": "Instrument list", "fa": "ابزار List" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.instrument",
-            "fields": ["id", "equipment", "instrument-type", "loop-number", "system", "last-calibration-date", "next-calibration-due"],
-            "where": { "is-active": true },
-            "sort": ["equipment.TagNumber"],
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
-              { "name": "manufacturer", "field": "equipment", "label": "Manufacturer" },
-              { "name": "model", "field": "equipment", "label": "Model" }
-            ],
-            "computed": [
-              {
-                "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-              }
-            ],
-            "as": {
-              "instrumentType": "instrument-type",
-              "loopNumber": "loop-number",
-              "lastCalibrationDate": "last-calibration-date",
-              "nextCalibrationDue": "next-calibration-due",
-              "equipmentId": "equipment"
+    "list": {
+      "instruments": {
+        "title": { "en": "Master instrument list", "fa": "فهرست اصلی ابزار دقیق" },
+        "columns": [
+          "equipmentTag",
+          { "key": "manufacturer", "header": { "en": "Manufacturer", "fa": "سازنده" } },
+          { "key": "model", "header": { "en": "Model", "fa": "مدل" }, "width": 140 },
+          { "key": "instrumentType", "header": { "en": "Type", "fa": "نوع" }, "width": 150 },
+          { "key": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" }, "width": 110 },
+          { "key": "system", "width": 130 },
+          { "key": "lastCalibrationDate", "width": 150, "type": "date" },
+          { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 130, "type": "date" },
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 120 }
+        ],
+        "width": 160,
+        "buttons": [
+          { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/instrument-passport?id={id}" },
+          { "key": "edit", "url": "/f/instrument-edit/{id}" },
+          { "key": "toggle", "url": "/a/instrument-toggle-active" }
+        ],
+        "buttonsWidth": 300,
+        "args": { "id": "instruments", "idField": "id", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
+        "parts": {
+          "content": [
+            {
+              "id": "k-total",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
+              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "total" }, "first": true } }
+            },
+            {
+              "id": "k-overdue",
+              "component": "kpi-tile",
+              "settings": { "tone": "danger" },
+              "inputs": { "label": { "en": "Calibration overdue", "fa": "کالیبراسیون عقب‌افتاده" }, "icon": "bi-clock-history" },
+              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "overdue" }, "first": true } }
+            },
+            {
+              "id": "k-due-soon",
+              "component": "kpi-tile",
+              "settings": { "tone": "warning" },
+              "inputs": { "label": { "en": "Due within 30 days", "fa": "سررسید تا ۳۰ روز" }, "icon": "bi-hourglass-split" },
+              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "dueSoon" }, "first": true } }
+            },
+            {
+              "id": "export",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "instrument-export", "label": { "en": "Export", "fa": "خروجی" }, "icon": "bi-download" }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "instrument-grid",
+          "title": { "en": "Instrument list", "fa": "ابزار List" },
+          "fields": ["id", "equipment", "instrument-type", "loop-number", "system", "last-calibration-date", "next-calibration-due"],
+          "where": { "is-active": true },
+          "sort": ["equipment.TagNumber"],
+          "lookups": { "equipmentTag": "equipment.TagNumber", "manufacturer": "equipment.Manufacturer", "model": "equipment.Model" },
+          "computed": [
+            {
+              "name": "calibrationStatus",
+              "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
             }
+          ],
+          "as": {
+            "instrumentType": "instrument-type",
+            "loopNumber": "loop-number",
+            "lastCalibrationDate": "last-calibration-date",
+            "nextCalibrationDue": "next-calibration-due",
+            "equipmentId": "equipment"
           }
-        }
-      },
-      "instrument-counts": {
-        "version": 1,
-        "title": { "en": "instrument-counts", "fa": "instrument-counts" },
-        "description": { "en": "instrument-counts", "fa": "instrument-counts" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "assets.instrument",
+        },
+        "reads": {
+          "instrument-counts": {
+            "title": { "en": "instrument-counts", "fa": "instrument-counts" },
+            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -182,14 +225,257 @@
               {
                 "name": "dueSoon",
                 "fn": "count",
-                "where": { "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)" }
+                "where": {
+                  "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)"
+                }
               },
               { "name": "unknown", "fn": "count", "where": { "next-calibration-due": null } },
               { "name": "ok", "fn": "expr", "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)" }
             ]
           }
+        },
+        "actions": {
+          "instrument-export": {
+            "title": { "en": "Export instruments", "fa": "خروجی ابزار دقیق" },
+            "handler": "file.export",
+            "dataSource": "instrument-grid",
+            "format": "xlsx",
+            "fileName": "Instruments",
+            "columns": [
+              "equipmentTag",
+              "instrumentType",
+              { "field": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" } },
+              "system",
+              { "field": "manufacturer", "header": { "en": "Manufacturer", "fa": "سازنده" } },
+              { "field": "model", "header": { "en": "Model", "fa": "مدل" } },
+              "lastCalibrationDate",
+              { "field": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" } },
+              { "field": "calibrationStatus", "header": { "en": "Status", "fa": "وضعیت" } }
+            ]
+          },
+          "instrument-toggle-active": {
+            "title": { "en": "Activate or deactivate instrument", "fa": "فعال یا غیرفعال کردن ابزار" },
+            "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
+            "redirect": "/p/instruments",
+            "handler": "record.toggle"
+          }
         }
       },
+      "equipment-instrument": {
+        "title": { "en": "equipment instrument", "fa": "equipment instrument" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "instrumentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+          { "key": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" } },
+          "system",
+          { "key": "processVariable", "header": { "en": "Process variable", "fa": "متغیر فرآیند" }, "width": 140 },
+          { "key": "unit", "width": 70, "header": null },
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110 },
+          { "key": "lastCalibrationDate", "width": 120, "type": "date" },
+          { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
+          { "key": "currentStatus", "header": { "en": "Status", "fa": "وضعیت" } }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "passport", "url": "/p/instrument-passport?id={id}", "icon": "bi-card-text", "label": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" } }],
+        "buttonsWidth": 140,
+        "args": { "id": "instrument", "idField": "instrumentId" },
+        "rows": {
+          "fields": ["id", "instrument-type", "loop-number", "system", "process-variable", "unit", "last-calibration-date", "next-calibration-due", "current-status"],
+          "where": { "equipment": "param:id" },
+          "sort": ["id"],
+          "limit": 1,
+          "computed": [
+            {
+              "name": "calibrationStatus",
+              "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+            }
+          ],
+          "allRows": true,
+          "as": {
+            "instrumentId": "id",
+            "instrumentType": "instrument-type",
+            "loopNumber": "loop-number",
+            "processVariable": "process-variable",
+            "lastCalibrationDate": "last-calibration-date",
+            "nextCalibrationDue": "next-calibration-due",
+            "currentStatus": "current-status"
+          }
+        }
+      }
+    },
+    "form": {
+      "instrument-create": {
+        "title": { "en": "New instrument", "fa": "ابزار جدید" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Create instrument", "fa": "ایجاد ابزار" },
+          "success": { "en": "Instrument created.", "fa": "ابزار ایجاد شد." },
+          "redirect": "/p/instruments",
+          "handler": "record.create",
+          "map": {
+            "equipmentId": "equipment",
+            "instrumentType": "instrument-type",
+            "loopNumber": "loop-number",
+            "system": "system",
+            "signalClass": "signal-class",
+            "rangeMin": "range-min",
+            "rangeMax": "range-max",
+            "unit": "unit",
+            "signalType": "signal-type",
+            "processVariable": "process-variable",
+            "accuracy": "accuracy",
+            "calibrationInterval": "calibration-interval"
+          },
+          "required": ["equipment", "instrument-type"],
+          "defaults": { "current-status": "InService" },
+          "unique": [{ "fields": ["equipment"], "message": { "en": "This equipment already has an instrument profile.", "fa": "این تجهیز از قبل پروفایل ابزار دارد." } }]
+        },
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "equipment-options",
+            "searched": true
+          },
+          { "name": "instrumentType", "label": { "en": "Instrument type", "fa": "نوع ابزار" }, "required": true, "maxLength": 100 },
+          { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "maxLength": 100 },
+          { "name": "system", "maxLength": 100 },
+          { "name": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" }, "maxLength": 100 },
+          { "name": "rangeMin", "label": { "en": "Range min", "fa": "حداقل محدوده" }, "kind": "number" },
+          { "name": "rangeMax", "label": { "en": "Range max", "fa": "حداکثر محدوده" }, "kind": "number" },
+          { "name": "unit", "maxLength": 50 },
+          { "name": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" }, "maxLength": 100 },
+          { "name": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 100 },
+          { "name": "accuracy", "maxLength": 100 },
+          { "name": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" }, "kind": "number" }
+        ]
+      },
+      "instrument-edit": {
+        "title": { "en": "Edit instrument", "fa": "ویرایش ابزار" },
+        "warnOnLeave": true,
+        "sections": [
+          { "key": "general", "title": { "en": "General", "fa": "عمومی" }, "fields": ["instrumentType", "loopNumber", "system", "signalClass", "currentStatus"] },
+          {
+            "key": "process",
+            "title": { "en": "Process / signal", "fa": "فرآیند / سیگنال" },
+            "fields": [
+              "processVariable",
+              "accuracy",
+              "rangeMin",
+              "rangeMax",
+              "unit",
+              "signalType",
+              "outputSignal",
+              "powerSupply",
+              "communication",
+              "ipRating",
+              "processConnection",
+              "electricalConnection",
+              "alarmSetpoint",
+              "tripSetpoint"
+            ]
+          },
+          {
+            "key": "hazardous",
+            "title": { "en": "Hazardous area / safety", "fa": "منطقه خطرناک / ایمنی" },
+            "fields": ["hazardousArea", "exProtection", "zone", "gasGroup", "tempClass", "failAction", "sil"]
+          },
+          {
+            "key": "wiring",
+            "title": { "en": "Wiring / location", "fa": "سیم‌کشی / محل" },
+            "fields": ["junctionBox", "marshallingCabinet", "cableNumber", "barrierRelay", "ioCardChannel", "systemCabinet"]
+          },
+          { "key": "calibration", "title": { "en": "Calibration", "fa": "کالیبراسیون" }, "fields": ["calibrationInterval"] }
+        ],
+        "save": {
+          "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
+          "redirect": "/p/instrument-passport?id={id}",
+          "handler": "record.update",
+          "map": {
+            "instrumentType": "instrument-type",
+            "rangeMin": "range-min",
+            "rangeMax": "range-max",
+            "alarmSetpoint": "alarm-setpoint",
+            "tripSetpoint": "trip-setpoint",
+            "calibrationInterval": "calibration-interval",
+            "loopNumber": "loop-number",
+            "system": "system",
+            "signalClass": "signal-class",
+            "unit": "unit",
+            "signalType": "signal-type",
+            "processVariable": "process-variable",
+            "accuracy": "accuracy",
+            "outputSignal": "output-signal",
+            "powerSupply": "power-supply",
+            "communication": "communication",
+            "ipRating": "ip-rating",
+            "processConnection": "process-connection",
+            "electricalConnection": "electrical-connection",
+            "hazardousArea": "hazardous-area",
+            "exProtection": "ex-protection",
+            "zone": "zone",
+            "gasGroup": "gas-group",
+            "tempClass": "temp-class",
+            "failAction": "fail-action",
+            "sil": "sil",
+            "junctionBox": "junction-box",
+            "marshallingCabinet": "marshalling-cabinet",
+            "cableNumber": "cable-number",
+            "barrierRelay": "barrier-relay",
+            "ioCardChannel": "io-card-channel",
+            "systemCabinet": "system-cabinet",
+            "currentStatus": "current-status"
+          },
+          "required": ["instrument-type"]
+        },
+        "fields": [
+          { "name": "instrumentType", "label": { "en": "Instrument type", "fa": "نوع ابزار" }, "required": true, "maxLength": 100 },
+          { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "maxLength": 200 },
+          { "name": "system", "maxLength": 200 },
+          { "name": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" }, "maxLength": 200 },
+          {
+            "name": "currentStatus",
+            "label": { "en": "Current status", "fa": "وضعیت فعلی" },
+            "kind": "select",
+            "optionsFrom": "assets.instrument.current-status.options"
+          },
+          { "name": "unit", "maxLength": 200 },
+          { "name": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" }, "maxLength": 200 },
+          { "name": "rangeMin", "label": { "en": "Range min", "fa": "حداقل محدوده" }, "kind": "number" },
+          { "name": "rangeMax", "label": { "en": "Range max", "fa": "حداکثر محدوده" }, "kind": "number" },
+          { "name": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 200 },
+          { "name": "accuracy", "maxLength": 200 },
+          { "name": "outputSignal", "label": { "en": "Output signal", "fa": "سیگنال خروجی" }, "maxLength": 200 },
+          { "name": "powerSupply", "label": { "en": "Power supply", "fa": "تغذیه" }, "maxLength": 200 },
+          { "name": "communication", "label": { "en": "Communication", "fa": "ارتباط" }, "maxLength": 200 },
+          { "name": "ipRating", "label": { "en": "IP rating", "fa": "درجه IP" }, "maxLength": 200 },
+          { "name": "processConnection", "label": { "en": "Process connection", "fa": "اتصال فرآیند" }, "maxLength": 200 },
+          { "name": "electricalConnection", "label": { "en": "Electrical connection", "fa": "اتصال الکتریکی" }, "maxLength": 200 },
+          { "name": "hazardousArea", "label": { "en": "Hazardous area", "fa": "منطقه خطرناک" }, "maxLength": 200 },
+          { "name": "exProtection", "label": { "en": "Ex protection", "fa": "حفاظت Ex" }, "maxLength": 200 },
+          { "name": "zone", "maxLength": 200 },
+          { "name": "gasGroup", "label": { "en": "Gas group", "fa": "گروه گاز" }, "maxLength": 200 },
+          { "name": "tempClass", "label": { "en": "Temperature class", "fa": "کلاس دما" }, "maxLength": 200 },
+          { "name": "failAction", "label": { "en": "Fail action", "fa": "اقدام خرابی" }, "maxLength": 200 },
+          { "name": "sil", "maxLength": 200 },
+          { "name": "junctionBox", "label": { "en": "Junction box", "fa": "جانکشن باکس" }, "maxLength": 200 },
+          { "name": "marshallingCabinet", "label": { "en": "Marshalling cabinet", "fa": "کابینت مارشالینگ" }, "maxLength": 200 },
+          { "name": "cableNumber", "label": { "en": "Cable number", "fa": "شماره کابل" }, "maxLength": 200 },
+          { "name": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" }, "maxLength": 200 },
+          { "name": "ioCardChannel", "label": { "en": "IO card channel", "fa": "کانال کارت IO" }, "maxLength": 200 },
+          { "name": "systemCabinet", "label": { "en": "System cabinet", "fa": "کابینت سیستم" }, "maxLength": 200 },
+          { "name": "alarmSetpoint", "label": { "en": "Alarm setpoint", "fa": "نقطه آلارم" }, "kind": "number" },
+          { "name": "tripSetpoint", "label": { "en": "Trip setpoint", "fa": "نقطه تریپ" }, "kind": "number" },
+          { "name": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" }, "kind": "number" }
+        ]
+      }
+    },
+    "sources": {
       "instrument-head": {
         "version": 1,
         "title": { "en": "Instrument head", "fa": "ابزار Head" },
@@ -322,38 +608,6 @@
               "barrierRelay": "barrier-relay",
               "ioCardChannel": "io-card-channel",
               "systemCabinet": "system-cabinet"
-            }
-          }
-        }
-      },
-      "equipment-instrument": {
-        "version": 1,
-        "title": { "en": "equipment instrument", "fa": "equipment instrument" },
-        "description": { "en": "equipment instrument", "fa": "equipment instrument" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.instrument",
-            "fields": ["id", "instrument-type", "loop-number", "system", "process-variable", "unit", "last-calibration-date", "next-calibration-due", "current-status"],
-            "where": { "equipment": "param:id" },
-            "sort": ["id"],
-            "limit": 1,
-            "computed": [
-              {
-                "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-              }
-            ],
-            "allRows": true,
-            "as": {
-              "instrumentId": "id",
-              "instrumentType": "instrument-type",
-              "loopNumber": "loop-number",
-              "processVariable": "process-variable",
-              "lastCalibrationDate": "last-calibration-date",
-              "nextCalibrationDue": "next-calibration-due",
-              "currentStatus": "current-status"
             }
           }
         }

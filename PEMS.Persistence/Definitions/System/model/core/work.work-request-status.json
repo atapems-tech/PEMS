@@ -12,17 +12,10 @@
     "en": "The status history of a work request on the WorkRequestStatusHistories table; each step of the flow writes a row."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "work-request-status",
-      "titleField": "to-status"
-    },
+    "model": { "module": "work", "slug": "work-request-status", "titleField": "to-status" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "WorkRequestStatusHistories",
-          "key": "WorkRequestStatusHistoryId"
-        },
+        "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" },
         "columns": {
           "work-request": "WorkRequestId",
           "from-status": "FromStatus",
@@ -31,97 +24,52 @@
           "changed-date": "ChangedDate",
           "reason": "Reason"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "work-request",
-        "type": "lookup",
-        "title": {
-          "en": "Work request",
-          "fa": "درخواست کار"
-        },
-        "target": "work.work-request"
-      },
-      {
-        "slug": "from-status",
-        "type": "text",
-        "title": {
-          "en": "From status",
-          "fa": "از وضعیت"
-        }
-      },
-      {
-        "slug": "to-status",
-        "type": "text",
-        "title": {
-          "en": "To status",
-          "fa": "به وضعیت"
-        }
-      },
+      { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
+      { "slug": "from-status", "type": "text", "title": { "en": "From status", "fa": "از وضعیت" } },
+      { "slug": "to-status", "type": "text", "title": { "en": "To status", "fa": "به وضعیت" } },
       {
         "slug": "changed-by",
         "type": "lookup",
-        "title": {
-          "en": "Changed by",
-          "fa": "تغییردهنده"
-        },
+        "title": { "en": "Changed by", "fa": "تغییردهنده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "default": "$employee"
       },
-      {
-        "slug": "changed-date",
-        "type": "datetime",
-        "title": {
-          "en": "Date",
-          "fa": "تاریخ"
-        },
-        "default": "$now"
-      },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "en": "Reason",
-          "fa": "دلیل"
-        }
-      }
+      { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
+      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "WorkRequest.View"
-          }
-        ]
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkRequest.View" }] }
+    },
+    "list": {
+      "work-request-status-history": {
+        "title": { "en": "Business audit of the work request", "fa": "ممیزی کسب‌وکاری درخواست کار" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "fromStatus", "header": { "en": "From", "fa": "از" }, "sortable": false, "filterable": false },
+          { "key": "toStatus", "header": { "en": "To", "fa": "به" }, "sortable": false, "filterable": false },
+          { "key": "changedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
+          { "key": "changedDate", "width": 170, "sortable": false, "filterable": false },
+          { "key": "reason", "width": 320, "sortable": false, "filterable": false, "header": null }
+        ],
+        "width": 120,
+        "args": { "id": "status-history", "idField": "id" },
+        "rows": {
+          "permission": "WorkRequest.View",
+          "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],
+          "where": { "work-request": "param:id" },
+          "sort": ["-changed-date"],
+          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+          "as": { "fromStatus": "from-status", "toStatus": "to-status", "changedDate": "changed-date" }
+        }
       }
     }
   }

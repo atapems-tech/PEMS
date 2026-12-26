@@ -139,6 +139,7 @@ public sealed class ModelSectionsTests
         string? Opens(string target) => (string?)JsonNode.Parse(Of(payload, "menu", "shop.order-model-menu").PayloadJson)!["items"]![0]![target];
         Assert.Equal(Key, Opens("model"));   // a list and a board: the address of the model
         payload.Remove("views");
+        foreach (var other in new[] { "shop-order-late", "shop-order-mine" }) ((JsonObject)payload["list"]!).Remove(other);
         Assert.Equal("shop-order", Opens("page"));
     }
 }

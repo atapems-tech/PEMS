@@ -78,6 +78,20 @@
           "en": "Official Oil & Gas AVL editions with immutable source PDF evidence and SHA-256 audit checksums."
         },
         "permission": "Avl.View",
+        "columns": [
+          { "key": "code", "header": { "fa": "کد نسخه", "en": "Code" } },
+          { "key": "authority", "header": { "fa": "مرجع صادرکننده", "en": "Authority" }, "width": 140 },
+          { "key": "listType", "width": 200 },
+          { "key": "edition", "header": { "fa": "ویرایش / نسخه", "en": "Edition" } },
+          { "key": "effectiveDate", "header": { "fa": "تاریخ انتشار", "en": "Effective date" }, "width": 120 },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "entryCount", "header": { "fa": "تعداد ردیف", "en": "Entries" }, "width": 100 },
+          { "key": "sourceSha256", "header": { "fa": "هش SHA-256", "en": "SHA-256" }, "width": 160 }
+        ],
+        "width": 130,
+        "buttons": [{ "key": "entries", "label": { "fa": "ردیف‌ها", "en": "Entries" }, "url": "/p/avl?listVersionId={id}" }, { "key": "edit", "url": "/f/avl-version/{id}" }],
+        "buttonsWidth": 170,
+        "args": { "id": "avl-versions", "idField": "id", "viewsKey": "avl-versions" },
         "parts": {
           "content": [
             {
@@ -92,39 +106,26 @@
                 ]
               }
             },
-            {
-              "id": "versions",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport", "density": "compact" },
-              "inputs": {
-                "id": "avl-versions",
-                "url": "/d/avl-versions-grid",
-                "idField": "id",
-                "viewsKey": "avl-versions",
-                "columns": [
-                  { "key": "code", "header": { "fa": "کد نسخه", "en": "Code" }, "width": 130 },
-                  { "key": "authority", "header": { "fa": "مرجع صادرکننده", "en": "Authority" }, "width": 140 },
-                  { "key": "listType", "header": { "fa": "نوع فهرست", "en": "List type" }, "width": 200 },
-                  { "key": "edition", "header": { "fa": "ویرایش / نسخه", "en": "Edition" }, "width": 130 },
-                  { "key": "effectiveDate", "header": { "fa": "تاریخ انتشار", "en": "Effective date" }, "width": 120, "type": "date" },
-                  { "key": "status", "width": 110 },
-                  { "key": "entryCount", "header": { "fa": "تعداد ردیف", "en": "Entries" }, "width": 100, "type": "number" },
-                  { "key": "sourceSha256", "header": { "fa": "هش SHA-256", "en": "SHA-256" }, "width": 160 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 170,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "entries", "label": { "fa": "ردیف‌ها", "en": "Entries" }, "url": "/p/avl?listVersionId={id}", "method": "get" },
-                      { "key": "edit", "url": "/f/avl-version/{id}", "method": "get" }
-                    ]
-                  }
-                ]
-              }
-            }
+            { "id": "versions", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]
+        },
+        "rows": {
+          "title": { "fa": "نسخه‌های AVL صنعت نفت و گاز", "en": "Oil & Gas AVL versions" },
+          "description": {
+            "fa": "فهرست نسخه‌ها و ویرایش‌های ثبت‌شده‌ی AVL همراه با فایل PDF مرجع و تعداد ردیف‌ها.",
+            "en": "List of registered AVL versions with source PDF evidence and approved entry counts."
+          },
+          "fields": ["code", "authority", "list-type", "edition", "effective-date", "status", "source-pdf", "source-sha256", "entry-count", "is-active"],
+          "search": ["code", "authority", "list-type", "edition"],
+          "sort": ["-effective-date"],
+          "as": {
+            "listType": "list-type",
+            "effectiveDate": "effective-date",
+            "sourcePdf": "source-pdf",
+            "sourceSha256": "source-sha256",
+            "entryCount": "entry-count",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -161,43 +162,12 @@
           "list-type",
           { "name": "edition", "label": null },
           "effective-date",
-          {
-            "name": "status",
-            "maxLength": null
-          },
+          { "name": "status", "maxLength": null },
           "source-url",
           { "name": "source-sha256", "span": 2, "label": null },
           { "name": "source-pdf", "label": { "fa": "فایل PDF مرجع رسمی", "en": "Official source PDF evidence" }, "kind": "file", "span": 2 },
           "notes"
         ]
-      }
-    },
-    "sources": {
-      "avl-versions-grid": {
-        "version": 1,
-        "title": { "fa": "نسخه‌های AVL صنعت نفت و گاز", "en": "Oil & Gas AVL versions" },
-        "description": {
-          "fa": "فهرست نسخه‌ها و ویرایش‌های ثبت‌شده‌ی AVL همراه با فایل PDF مرجع و تعداد ردیف‌ها.",
-          "en": "List of registered AVL versions with source PDF evidence and approved entry counts."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.avl-version",
-            "fields": ["code", "authority", "list-type", "edition", "effective-date", "status", "source-pdf", "source-sha256", "entry-count", "is-active"],
-            "search": ["code", "authority", "list-type", "edition"],
-            "sort": ["-effective-date"],
-            "as": {
-              "listType": "list-type",
-              "effectiveDate": "effective-date",
-              "sourcePdf": "source-pdf",
-              "sourceSha256": "source-sha256",
-              "entryCount": "entry-count",
-              "isActive": "is-active"
-            }
-          }
-        }
       }
     }
   }

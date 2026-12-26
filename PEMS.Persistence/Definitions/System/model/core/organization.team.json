@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "team" },
+    "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": { "en": "Teams", "fa": "تیم‌ها" }, "icon": "bi-people" },
     "storage": {
       "adopt": {
         "entity": "Team",
@@ -77,17 +78,51 @@
       },
       "grants": [{ "permission": "WorkOrder.View", "fields": ["name", "is-active"] }]
     },
-    "sources": {
-      "team-list-base": {
-        "version": 1,
-        "title": { "en": "Teams, all rows", "fa": "تیم‌ها، همه‌ی ردیف‌ها" },
-        "description": { "en": "Teams, all rows", "fa": "تیم‌ها، همه‌ی ردیف‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+    "list": {
+      "teams": {
+        "title": { "en": "Maintenance Teams", "fa": "تیم‌های نگهداری" },
+        "description": { "en": "Maintenance teams: create and open a team (page definition)", "fa": "تیم‌های نگهداری: ساخت و باز کردن تیم (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Team.View",
+        "columns": [
+          { "key": "code", "width": 110, "header": null },
+          { "key": "name", "header": { "en": "Team", "fa": "تیم" }, "width": 220 },
+          { "key": "group", "header": { "en": "Group", "fa": "گروه" } },
+          { "key": "discipline", "width": 160 },
+          { "key": "shift", "width": 120 },
+          "supervisor",
+          { "key": "members", "header": { "en": "Members", "fa": "اعضا" }, "width": 100, "type": "number" }
+        ],
+        "width": 180,
+        "buttons": [{ "key": "open", "url": "/p/team-details?teamId={id}" }],
+        "buttonsWidth": 110,
+        "args": { "idField": "teamId" },
+        "parts": {
+          "content": [
+            {
+              "id": "add",
+              "component": "content-blocks",
+              "inputs": { "id": "add", "blocks": [{ "type": "link", "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] }
+            },
+            {
+              "id": "chart",
+              "component": "content-blocks",
+              "inputs": { "id": "chart", "blocks": [{ "type": "link", "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] }
+            },
+            { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "title": { "en": "Maintenance teams", "fa": "تیم‌های نگهداری" },
           "permission": "Team.View",
-          "parameters": {
-            "recordType": "organization.team",
+          "provider": "rows-union",
+          "sources": ["team-list-base"],
+          "sort": ["name"]
+        },
+        "reads": {
+          "team-list-base": {
+            "title": { "en": "Teams, all rows", "fa": "تیم‌ها، همه‌ی ردیف‌ها" },
+            "permission": "Team.View",
             "fields": ["code", "name", "maintenance-group", "shift", "supervisor"],
             "where": { "is-active": true },
             "sort": ["name"],
@@ -100,13 +135,69 @@
             "counts": [{ "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true }]
           }
         }
-      },
-      "teams-grid": {
-        "version": 1,
-        "title": { "en": "Maintenance teams", "fa": "تیم‌های نگهداری" },
-        "description": { "en": "Maintenance teams", "fa": "تیم‌های نگهداری" },
-        "payload": { "kind": "grid", "provider": "rows-union", "permission": "Team.View", "parameters": { "sources": ["team-list-base"], "sort": ["name"] } }
-      },
+      }
+    },
+    "form": {
+      "team-create": {
+        "title": { "en": "Create a team", "fa": "ساخت تیم" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Create", "fa": "ساخت" },
+        "save": {
+          "permission": "Team.Create",
+          "success": { "en": "Team created.", "fa": "تیم ساخته شد." },
+          "redirect": "/p/teams",
+          "steps": [
+            {
+              "as": "group",
+              "handler": "record.read",
+              "parameters": { "recordType": "organization.maintenance-group", "gate": "scope" },
+              "values": { "id": "field:maintenanceGroupId" }
+            },
+            {
+              "as": "team",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "organization.team",
+                "map": { "code": "code", "name": "name", "maintenanceGroupId": "maintenance-group", "shift": "shift", "supervisorEmployeeId": "supervisor" },
+                "unique": [
+                  { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
+                  { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
+                ],
+                "deny": [
+                  {
+                    "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+                    "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
+                  }
+                ]
+              },
+              "values": { "id": "literal:" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
+          { "name": "name", "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          {
+            "name": "maintenanceGroupId",
+            "label": { "en": "Maintenance group", "fa": "گروه نگهداری" },
+            "kind": "select",
+            "optionsFrom": "team-groups",
+            "required": true,
+            "messages": { "required": { "en": "Maintenance group is required.", "fa": "گروه نگهداری الزامی است." } }
+          },
+          "shift",
+          {
+            "name": "supervisorEmployeeId",
+            "label": { "en": "Supervisor", "fa": "سرپرست" },
+            "kind": "select",
+            "optionsFrom": "team-employees",
+            "searched": true,
+            "span": 2
+          }
+        ]
+      }
+    },
+    "sources": {
       "team-profile": {
         "version": 1,
         "title": { "en": "Team", "fa": "تیم" },
@@ -205,47 +296,6 @@
       }
     },
     "actions": {
-      "team-create": {
-        "version": 1,
-        "title": { "en": "Create a team", "fa": "ساخت تیم" },
-        "description": { "en": "Create a team", "fa": "ساخت تیم" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Team.Create",
-          "parameters": {
-            "steps": [
-              {
-                "as": "group",
-                "handler": "record.read",
-                "parameters": { "recordType": "organization.maintenance-group", "gate": "scope" },
-                "values": { "id": "field:maintenanceGroupId" }
-              },
-              {
-                "as": "team",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "organization.team",
-                  "map": { "code": "code", "name": "name", "maintenanceGroupId": "maintenance-group", "shift": "shift", "supervisorEmployeeId": "supervisor" },
-                  "unique": [
-                    { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
-                    { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
-                  ],
-                  "deny": [
-                    {
-                      "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                      "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                    }
-                  ]
-                },
-                "values": { "id": "literal:" }
-              }
-            ]
-          },
-          "success": { "en": "Team created.", "fa": "تیم ساخته شد." },
-          "redirect": "/p/teams"
-        }
-      },
       "team-sub-create": {
         "version": 1,
         "title": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" },

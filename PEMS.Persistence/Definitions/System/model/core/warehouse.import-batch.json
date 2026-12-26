@@ -12,11 +12,7 @@
     "fa": "برگه‌های درخواست کالا که وارد شده‌اند، روی جدول MrsImportBatches؛ فقط خواندنی."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "import-batch",
-      "titleField": "source-file-name"
-    },
+    "model": { "module": "warehouse", "slug": "import-batch", "titleField": "source-file-name" },
     "storage": {
       "adopt": {
         "table": { "name": "MrsImportBatches", "key": "MrsImportBatchId" },
@@ -26,16 +22,84 @@
       }
     },
     "fields": [
-      { "slug": "source-file-name", "type": "text", "title": {"en": "File", "fa": "فایل"}, "maxLength": 255, "required": true },
-      { "slug": "source-sheet", "type": "text", "title": {"en": "Sheet", "fa": "برگه"}, "maxLength": 255 },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "maxLength": 30, "required": true },
-      { "slug": "total-rows", "type": "number", "title": {"en": "Rows", "fa": "ردیف‌ها"} },
-      { "slug": "import-date", "type": "datetime", "title": {"en": "Imported on", "fa": "تاریخ ورود"} }
+      { "slug": "source-file-name", "type": "text", "title": { "en": "File", "fa": "فایل" }, "maxLength": 255, "required": true },
+      { "slug": "source-sheet", "type": "text", "title": { "en": "Sheet", "fa": "برگه" }, "maxLength": 255 },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "required": true },
+      { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" } },
+      { "slug": "import-date", "type": "datetime", "title": { "en": "Imported on", "fa": "تاریخ ورود" } }
     ],
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MrsImport.View"}] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MrsImport.View" }] }
+    },
+    "list": {
+      "mrs-import-batch": {
+        "title": { "en": "MRS import batch", "fa": "دسته‌ی ورود MRS" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 520 },
+        "columns": [
+          { "key": "sourceFileName", "width": 240 },
+          { "key": "sourceSheet", "header": { "en": "Sheet", "fa": "شیت" }, "width": 120 },
+          { "key": "status", "width": 120, "header": null },
+          { "key": "totalRows", "width": 90 },
+          { "key": "newCount", "header": { "en": "New", "fa": "جدید" }, "width": 80, "type": "number" },
+          { "key": "matchedCount", "header": { "en": "Matched", "fa": "منطبق" }, "width": 90, "type": "number" },
+          { "key": "duplicateCount", "header": { "en": "Duplicate", "fa": "تکراری" }, "type": "number" },
+          { "key": "invalidCount", "header": { "en": "Invalid", "fa": "نامعتبر" }, "type": "number" },
+          { "key": "approvedCount", "header": { "en": "Approved", "fa": "تأییدشده" }, "type": "number" },
+          { "key": "importDate", "header": { "en": "Imported", "fa": "تاریخ" }, "width": 140, "type": "date" }
+        ],
+        "width": 100,
+        "args": { "id": "earlier", "idField": "mrsImportBatchId" },
+        "rows": {
+          "fields": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
+          "as": { "sourceFileName": "source-file-name", "sourceSheet": "source-sheet", "totalRows": "total-rows", "importDate": "import-date", "mrsImportBatchId": "id" },
+          "sort": ["-import-date"],
+          "counts": [
+            {
+              "name": "newCount",
+              "recordType": "warehouse.import-row",
+              "parent": "batch",
+              "on": "id",
+              "where": { "match-status": "New" },
+              "permission": "MrsImport.View"
+            },
+            {
+              "name": "matchedCount",
+              "recordType": "warehouse.import-row",
+              "parent": "batch",
+              "on": "id",
+              "where": { "match-status": "MatchedExisting" },
+              "permission": "MrsImport.View"
+            },
+            {
+              "name": "duplicateCount",
+              "recordType": "warehouse.import-row",
+              "parent": "batch",
+              "on": "id",
+              "where": { "match-status": "DuplicateInBatch" },
+              "permission": "MrsImport.View"
+            },
+            {
+              "name": "invalidCount",
+              "recordType": "warehouse.import-row",
+              "parent": "batch",
+              "on": "id",
+              "where": { "match-status": "Invalid" },
+              "permission": "MrsImport.View"
+            },
+            {
+              "name": "approvedCount",
+              "recordType": "warehouse.import-row",
+              "parent": "batch",
+              "on": "id",
+              "where": { "review-status": "Approved" },
+              "permission": "MrsImport.View"
+            }
+          ]
+        }
+      }
     }
   }
 }

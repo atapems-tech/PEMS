@@ -229,93 +229,7 @@
               },
               {
                 "id": "stocks",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "stocks",
-                  "title": {
-                    "en": "Stock by warehouse",
-                    "fa": "موجودی به تفکیک انبار"
-                  },
-                  "url": "/d/material-item-stocks?f.materialItemId={{params.id|url}}",
-                  "idField": "materialStockId",
-                  "columns": [
-                    {
-                      "key": "warehouseCode",
-                      "header": {
-                        "en": "Warehouse",
-                        "fa": "انبار"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "locationCode",
-                      "header": {
-                        "en": "Location",
-                        "fa": "محل"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "onHand",
-                      "header": {
-                        "en": "On hand",
-                        "fa": "موجودی"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "reserved",
-                      "header": {
-                        "en": "Reserved",
-                        "fa": "رزرو"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "available",
-                      "header": {
-                        "en": "Available",
-                        "fa": "در دسترس"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "minimum",
-                      "header": {
-                        "en": "Minimum",
-                        "fa": "حداقل"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "maximum",
-                      "header": {
-                        "en": "Maximum",
-                        "fa": "حداکثر"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "reorderPoint",
-                      "header": {
-                        "en": "Reorder point",
-                        "fa": "نقطه سفارش"
-                      },
-                      "width": 120,
-                      "type": "number"
-                    },
-                    {
-                      "key": "status",
-                      "width": 110
-                    }
-                  ],
-                  "density": "compact"
-                },
+                "component": "def:material-item-stocks",
                 "tab": {
                   "key": "stock",
                   "label": {
@@ -325,69 +239,14 @@
                   "icon": "bi-boxes",
                   "default": true,
                   "showCount": true
+                },
+                "inputs": {
+                  "asked": "?f.materialItemId={{params.id|url}}"
                 }
               },
               {
                 "id": "transactions",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "transactions",
-                  "title": {
-                    "en": "Recent transactions",
-                    "fa": "تراکنش‌های اخیر"
-                  },
-                  "url": "/d/material-item-transactions?f.materialItemId={{params.id|url}}",
-                  "idField": "inventoryTransactionId",
-                  "columns": [
-                    {
-                      "key": "date",
-                      "width": 160,
-                      "type": "date"
-                    },
-                    {
-                      "key": "type",
-                      "width": 120
-                    },
-                    {
-                      "key": "warehouseCode",
-                      "header": {
-                        "en": "Warehouse",
-                        "fa": "انبار"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "en": "Qty",
-                        "fa": "تعداد"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "reference",
-                      "header": {
-                        "en": "Reference",
-                        "fa": "مرجع"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "by",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "reasonText",
-                      "width": 240
-                    }
-                  ],
-                  "density": "compact"
-                },
+                "component": "def:material-item-transactions",
                 "tab": {
                   "key": "tx",
                   "label": {
@@ -395,65 +254,14 @@
                     "fa": "تراکنش‌های اخیر"
                   },
                   "icon": "bi-list-ul"
+                },
+                "inputs": {
+                  "asked": "?f.materialItemId={{params.id|url}}"
                 }
               },
               {
                 "id": "imports",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "imports",
-                  "title": {
-                    "en": "Import sources",
-                    "fa": "منابع ورود"
-                  },
-                  "url": "/d/material-item-imports?f.materialItemId={{params.id|url}}",
-                  "idField": "mrsImportBatchId",
-                  "columns": [
-                    {
-                      "key": "sourceFile",
-                      "header": {
-                        "en": "File",
-                        "fa": "فایل"
-                      },
-                      "width": 240,
-                      "href": "/p/mrs-import"
-                    },
-                    {
-                      "key": "importDate",
-                      "header": {
-                        "en": "Imported",
-                        "fa": "تاریخ ورود"
-                      },
-                      "width": 140,
-                      "type": "date"
-                    },
-                    {
-                      "key": "mrsNo",
-                      "header": {
-                        "en": "MRS no",
-                        "fa": "شماره MRS"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "supplier",
-                      "header": {
-                        "en": "Supplier",
-                        "fa": "تأمین‌کننده"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "poNo",
-                      "header": {
-                        "en": "PO no",
-                        "fa": "شماره PO"
-                      },
-                      "width": 140
-                    }
-                  ],
-                  "density": "compact"
-                },
+                "component": "def:material-item-imports",
                 "tab": {
                   "key": "source",
                   "label": {
@@ -463,6 +271,9 @@
                   "icon": "bi-file-earmark-excel",
                   "showCount": true,
                   "hideWhenEmpty": true
+                },
+                "inputs": {
+                  "asked": "?f.materialItemId={{params.id|url}}"
                 }
               },
               {

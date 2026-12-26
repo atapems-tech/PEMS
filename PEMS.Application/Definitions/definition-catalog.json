@@ -180,7 +180,8 @@
         "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources this model owns, by key.", "fa": "منبع‌های داده این مدل، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } }
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } },
+        "components": { "$ref": "#/definitions/members", "description": { "en": "The tables of this model that pages show, by key.", "fa": "جدول‌های این مدل که صفحه‌ها نشان می‌دهند، به تفکیک کلید." } }
       }
     },
     "flow": {
@@ -212,7 +213,8 @@
         "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions of the screen, by key.", "fa": "کنش‌های صفحه، به تفکیک کلید." } }
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions of the screen, by key.", "fa": "کنش‌های صفحه، به تفکیک کلید." } },
+        "components": { "$ref": "#/definitions/members", "description": { "en": "The components of the screen that pages show, by key.", "fa": "مؤلفه‌های این صفحه که صفحه‌ها نشان می‌دهند، به تفکیک کلید." } }
       }
     },
     "module": {
@@ -239,7 +241,8 @@
         "pages": { "$ref": "#/definitions/members", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/members", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/members", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } }
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } },
+        "components": { "$ref": "#/definitions/members", "description": { "en": "Components shared across the module, by key.", "fa": "مؤلفه‌های مشترک ماژول، به تفکیک کلید." } }
       }
     }
   },
@@ -712,8 +715,13 @@
       "buttons": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/rowButton" }, "description": { "en": "The buttons of a row: open, edit, toggle, delete by name, or an object.", "fa": "دکمه‌های هر ردیف: open، edit، toggle و delete با نام، یا یک شیء." } },
       "buttonsWidth": { "type": "integer", "description": { "en": "The width of the column of the buttons; 260 when left out.", "fa": "پهنای ستون دکمه‌ها؛ بدون آن ۲۶۰." } },
       "new": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that opens an empty form.", "fa": "متن دکمه‌ای که فرم خالی را باز می‌کند." } },
+      "table": { "type": "string", "enum": [ "def:related-table", "data-grid", "def:entity-list" ], "description": { "en": "The list is no page of its own: a page shows it with the component def:{key of the list}, and this component draws it. A page of one record hands over the question in the input asked.", "fa": "این فهرست صفحه‌ی خودش را ندارد: هر صفحه با مؤلفه‌ی ‎def:{کلید فهرست}‎ آن را نشان می‌دهد و همین مؤلفه آن را رسم می‌کند. صفحه‌ی یک رکورد پرسش خود را در ورودی asked می‌دهد." } },
+      "settings": { "type": "object", "description": { "en": "The settings of the component of a table: page size, height, look.", "fa": "تنظیمات مؤلفه‌ی یک جدول: اندازه‌ی صفحه، ارتفاع، ظاهر." } },
       "record": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/shownValue" }, "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
-      "parts": { "type": "object", "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
+      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
+    } },
+    "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
+      "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } }
     } },
     "form": { "type": "object", "description": { "en": "How a form looks.", "fa": "ظاهر یک فرم." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } },
@@ -2758,7 +2766,6 @@
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
       "path": { "type": "string", "description": { "en": "The path to the value: a lookup, then a field.", "fa": "مسیر به مقدار: یک جست‌وجو، سپس یک فیلد." } }
     } },
-    "source:ownership-preflight": { "type": "object", "description": { "en": "The parameters of the data provider ownership-preflight.", "fa": "پارامترهای فراهم‌کننده داده ownership-preflight." } },
     "source:pdf": { "type": "object", "description": { "en": "The parameters of the data provider pdf.", "fa": "پارامترهای فراهم‌کننده داده pdf." }, "properties": {
       "datasets": { "type": "object", "description": { "en": "Named data read for the document.", "fa": "داده‌های نام‌داری که برای سند خوانده می‌شوند." } },
       "layout": { "type": "object", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },

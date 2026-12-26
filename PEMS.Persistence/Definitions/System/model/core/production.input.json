@@ -105,6 +105,59 @@
         "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
+    "list": {
+      "production-run-inputs": {
+        "title": { "en": "Inputs", "fa": "ورودی‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" } },
+          { "key": "quantity", "width": 100 },
+          { "key": "uom", "width": 70 },
+          "sourceBatch",
+          { "key": "postedToInventory", "header": { "en": "Posted", "fa": "ارسال‌شده" }, "width": 90, "type": "bool" },
+          { "key": "employee", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "transactionDate", "width": 130, "type": "date" }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "post",
+            "label": { "en": "Post to inventory", "fa": "ارسال به موجودی" },
+            "url": "/f/production-run-post-input?productionInputId={id}&productionRunId={{params.id}}"
+          }
+        ],
+        "buttonsWidth": 180,
+        "args": { "id": "inputs", "idField": "productionInputId" },
+        "rows": {
+          "title": { "en": "Production: Run inputs", "fa": "تولید: Run inputs" },
+          "parameters": {
+            "fields": ["run", "material", "quantity", "uom", "source-batch", "inventory-transaction", "employee", "transaction-date", "notes"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "uomId": "uom",
+              "sourceProductionBatchId": "source-batch",
+              "inventoryTransactionId": "inventory-transaction",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionInputId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [
+              { "name": "materialText", "field": "material", "label": "MaterialCode" },
+              { "name": "uomText", "field": "uom", "label": "Code" },
+              { "name": "sourceBatch", "field": "source-batch", "label": "batch-number", "permission": "Production.View" },
+              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
+            ],
+            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+            "permission": "Production.View"
+          }
+        }
+      }
+    },
     "form": {
       "production-run-record-input": {
         "title": { "en": "Record an input", "fa": "ثبت ورودی" },

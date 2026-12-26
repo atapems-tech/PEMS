@@ -64,6 +64,39 @@
       ]
     },
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "list": {
+      "mechanical-equipment-rotating": {
+        "title": { "en": "Rotating equipment", "fa": "تجهیز دوار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "equipmentType", "width": 140 },
+          { "key": "flowRate", "width": 100, "type": null },
+          { "key": "head", "width": 90, "type": null },
+          { "key": "speedRPM", "width": 110, "type": null },
+          { "key": "powerKW", "width": 100, "type": null },
+          { "key": "driverType", "header": { "en": "Driver", "fa": "محرک" } },
+          { "key": "bearingType", "header": { "en": "Bearing", "fa": "یاتاقان" } },
+          { "key": "lubricationType", "header": { "en": "Lubrication", "fa": "روانکاری" } },
+          { "key": "description", "width": 220, "header": null }
+        ],
+        "width": 120,
+        "args": { "id": "rotating", "idField": "id" },
+        "rows": {
+          "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
+          "fields": ["id", "equipment-type", "flow-rate", "head", "speed-rpm", "power-kw", "driver-type", "bearing-type", "lubrication-type", "description"],
+          "where": { "mechanical-equipment": "param:id", "is-active": true },
+          "as": {
+            "equipmentType": "equipment-type",
+            "flowRate": "flow-rate",
+            "speedRPM": "speed-rpm",
+            "powerKW": "power-kw",
+            "driverType": "driver-type",
+            "bearingType": "bearing-type",
+            "lubricationType": "lubrication-type"
+          }
+        }
+      }
+    },
     "form": {
       "mechanical-equipment-classify-rotating": {
         "title": { "en": "Classify as rotating equipment", "fa": "ثبت زیررده Rotating" },
@@ -101,31 +134,6 @@
           { "name": "lubricationType", "label": { "en": "Lubrication type", "fa": "نوع روانکاری" }, "maxLength": 100 },
           { "name": "description", "kind": "textArea", "span": null }
         ]
-      }
-    },
-    "sources": {
-      "mechanical-equipment-rotating": {
-        "version": 1,
-        "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
-        "description": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.rotating-equipment",
-            "fields": ["id", "equipment-type", "flow-rate", "head", "speed-rpm", "power-kw", "driver-type", "bearing-type", "lubrication-type", "description"],
-            "where": { "mechanical-equipment": "param:id", "is-active": true },
-            "as": {
-              "equipmentType": "equipment-type",
-              "flowRate": "flow-rate",
-              "speedRPM": "speed-rpm",
-              "powerKW": "power-kw",
-              "driverType": "driver-type",
-              "bearingType": "bearing-type",
-              "lubricationType": "lubrication-type"
-            }
-          }
-        }
       }
     }
   }

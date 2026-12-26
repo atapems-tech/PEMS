@@ -59,23 +59,27 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
       "grants": [{ "permission": "MrsImport.View" }]
     },
-    "sources": {
+    "list": {
       "material-item-imports": {
-        "version": 1,
-        "title": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },
-        "description": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Import sources", "fa": "منابع ورود" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "sourceFile", "header": { "en": "File", "fa": "فایل" }, "width": 240, "href": "/p/mrs-import" },
+          { "key": "importDate", "header": { "en": "Imported", "fa": "تاریخ ورود" }, "type": "date" },
+          { "key": "mrsNo", "header": { "en": "MRS no", "fa": "شماره MRS" } },
+          { "key": "supplier", "width": 160 },
+          { "key": "poNo", "header": { "en": "PO no", "fa": "شماره PO" } }
+        ],
+        "width": 140,
+        "args": { "id": "imports", "idField": "mrsImportBatchId" },
+        "rows": {
+          "title": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },
           "permission": "MaterialItem.View",
-          "parameters": {
-            "recordType": "warehouse.import-row",
-            "fields": ["id", "batch", "raw-mrs-no", "raw-supplier", "raw-po-no"],
-            "where": { "result-material-item": "param:materialItemId" },
-            "sort": ["-batch.ImportDate", "-id"],
-            "lookups": [{ "name": "sourceFile", "field": "batch", "label": "SourceFileName", "columns": { "importDate": "ImportDate" } }],
-            "as": { "mrsImportBatchId": "batch", "mrsNo": "raw-mrs-no", "supplier": "raw-supplier", "poNo": "raw-po-no" }
-          }
+          "fields": ["id", "batch", "raw-mrs-no", "raw-supplier", "raw-po-no"],
+          "where": { "result-material-item": "param:materialItemId" },
+          "sort": ["-batch.ImportDate", "-id"],
+          "lookups": [{ "name": "sourceFile", "field": "batch", "label": "SourceFileName", "columns": { "importDate": "ImportDate" } }],
+          "as": { "mrsImportBatchId": "batch", "mrsNo": "raw-mrs-no", "supplier": "raw-supplier", "poNo": "raw-po-no" }
         }
       }
     }

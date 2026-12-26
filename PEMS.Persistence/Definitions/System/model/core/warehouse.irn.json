@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number", "workflow": "irn" },
+    "menu": { "in": "proc.sub.warehouse", "order": 30, "key": "proc.wh.irn", "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای دریافت کالا (IRN)" }, "icon": "bi-truck" },
     "storage": {
       "adopt": {
         "entity": "IrnReceipt",
@@ -98,51 +99,146 @@
         "resolve-hold": { "permission": "IRN.Edit", "message": { "fa": "مجوز «IRN.Edit» را ندارید.", "en": "You do not hold the permission IRN.Edit." } }
       }
     },
-    "sources": {
-      "irn-grid": {
-        "version": 1,
-        "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
-        "description": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "IRN.View",
-          "parameters": {
-            "recordType": "warehouse.irn",
-            "fields": [
-              "id",
-              "irn-number",
-              { "name": "state", "hidden": true },
-              "receiving-date",
-              { "name": "vendor", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "received-by", "hidden": true }
-            ],
-            "where": { "is-active": true, "state": "param:status?" },
-            "sort": ["-receiving-date", "-id"],
-            "lookups": [
-              { "name": "vendorName", "field": "vendor", "label": "Name" },
-              { "name": "warehouseCode", "field": "warehouse", "label": "Code" },
-              { "name": "receivedBy", "field": "received-by", "label": "{FirstName} {LastName}" }
-            ],
-            "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "Draft", "en": "Draft" },
-                  "submitted": { "fa": "Submitted", "en": "Submitted" },
-                  "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-                  "closed": { "fa": "Closed", "en": "Closed" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-                }
+    "list": {
+      "irn-receipts": {
+        "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای ورودی (IRN)" },
+        "description": { "en": "Material receipts with the QC and disposition gate (page definition)", "fa": "رسید مواد با گیت QC و Disposition (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "IRN.View",
+        "columns": [
+          { "key": "irnNumber", "header": { "en": "IRN", "fa": "IRN" } },
+          {
+            "key": "status",
+            "type": "badge",
+            "tones": { "Submitted": "warning", "PendingApproval": "info", "Closed": "success", "Cancelled": "danger", "Draft": "neutral" }
+          },
+          { "key": "vendorName", "width": 220, "header": null },
+          { "key": "warehouseCode", "width": 110 },
+          { "key": "receivedBy", "width": 180 },
+          { "key": "receivingDate", "header": { "en": "Received", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "lineCount", "header": { "en": "Lines", "fa": "اقلام" }, "width": 80, "type": "number" }
+        ],
+        "width": 150,
+        "buttons": [{ "key": "open", "url": "/p/irn-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": {
+          "url": "/d/irn-grid?f.status={{params.status|url}}",
+          "idField": "irnReceiptId",
+          "texts": { "empty": { "en": "No incoming receipts found.", "fa": "رسید ورودی یافت نشد." } }
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "irn-filters",
+                "resetUrl": "/p/irn-receipts",
+                "fields": [
+                  {
+                    "name": "status",
+                    "label": { "en": "Status", "fa": "وضعیت" },
+                    "kind": "select",
+                    "value": "{{params.status}}",
+                    "options": [
+                      { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+                      { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+                      { "value": "PendingApproval", "label": { "en": "PendingApproval", "fa": "در انتظار تأیید" } },
+                      { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+                      { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
+                    ],
+                    "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
+                  }
+                ]
               }
-            ],
-            "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+            },
+            {
+              "id": "new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "new",
+                "blocks": [
+                  { "type": "link", "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
+                  { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                ]
+              }
+            },
+            { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "irn-grid",
+          "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
+          "permission": "IRN.View",
+          "fields": [
+            "id",
+            "irn-number",
+            { "name": "state", "hidden": true },
+            "receiving-date",
+            { "name": "vendor", "hidden": true },
+            { "name": "warehouse", "hidden": true },
+            { "name": "received-by", "hidden": true }
+          ],
+          "where": { "is-active": true, "state": "param:status?" },
+          "sort": ["-receiving-date", "-id"],
+          "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "receivedBy": "received-by.{FirstName} {LastName}" },
+          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }],
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "fa": "Draft", "en": "Draft" },
+                "submitted": { "fa": "Submitted", "en": "Submitted" },
+                "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
+                "closed": { "fa": "Closed", "en": "Closed" },
+                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+              }
+            }
+          ],
+          "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+        }
+      }
+    },
+    "form": {
+      "irn-create": {
+        "title": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
+          "permission": "IRN.Create",
+          "success": { "fa": "رسید به‌صورت پیش‌نویس ساخته شد.", "en": "The receipt was created as a Draft." },
+          "redirect": "/p/irn-receipts",
+          "handler": "record.create",
+          "map": { "vendorId": "vendor", "warehouseId": "warehouse", "receivingDate": "receiving-date", "purchaseOrderId": "purchase-order", "notes": "notes" }
+        },
+        "fields": [
+          { "name": "vendorId", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "select", "required": true, "optionsFrom": "irn-vendors", "searched": true },
+          { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "required": true, "optionsFrom": "irn-warehouses" },
+          { "name": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "kind": "date" },
+          {
+            "name": "purchaseOrderId",
+            "label": { "en": "Issued purchase order (optional)", "fa": "سفارش صادرشده (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "irn-purchase-orders",
+            "searched": true
+          },
+          { "name": "notes", "kind": "textArea", "maxLength": 1000 }
+        ],
+        "reads": {
+          "irn-warehouses": {
+            "title": { "en": "Warehouses", "fa": "انبارها" },
+            "version": 2,
+            "permission": "IRN.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "label": "code"
           }
         }
-      },
+      }
+    },
+    "sources": {
       "irn-detail": {
         "version": 1,
         "title": { "fa": "رسید ورودی", "en": "Incoming receipt" },
@@ -207,32 +303,11 @@
           "kind": "provider",
           "provider": "record-options",
           "permission": "IRN.Create",
-          "parameters": {
-            "recordType": "warehouse.material-item",
-            "label": "{material-code} - {description}",
-            "order": "material-code",
-            "where": { "is-stock-item": true }
-          }
+          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } }
         }
       }
     },
     "actions": {
-      "irn-create": {
-        "version": 1,
-        "title": { "fa": "رسید ورودی جدید", "en": "New incoming receipt" },
-        "description": { "fa": "رسید ورودی جدید", "en": "New incoming receipt" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "IRN.Create",
-          "parameters": {
-            "recordType": "warehouse.irn",
-            "map": { "vendorId": "vendor", "warehouseId": "warehouse", "receivingDate": "receiving-date", "purchaseOrderId": "purchase-order", "notes": "notes" }
-          },
-          "success": { "fa": "رسید به‌صورت پیش‌نویس ساخته شد.", "en": "The receipt was created as a Draft." },
-          "redirect": "/p/irn-receipts"
-        }
-      },
       "irn-submit": {
         "version": 1,
         "title": { "fa": "ارسال برای بازرسی", "en": "Submit for inspection" },

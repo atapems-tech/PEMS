@@ -297,6 +297,7 @@ public sealed class DefinitionStudioTests
         Done(await world.Studio.MoveToAsync(Model + "|/fields|0", 1, User));
         Assert.Contains("Draft: 1 change", ((JsonArray)Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)))["marks"]!).Select(m => (string)m!["label"]!));
         Assert.Equal("/p/its-list", ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-list": { "columns": [] } } }""")!));
+        Assert.Null(ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-table": { "table": "data-grid", "columns": [] } } }""")!));   // a table stands in other pages
         Assert.Equal(["work-orders", "backlog"], ModelUsersPage.InOrder(["backlog", "work-orders"], "work.work-order"));
     }
 }

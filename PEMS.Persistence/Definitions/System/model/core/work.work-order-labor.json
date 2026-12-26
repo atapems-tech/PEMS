@@ -12,17 +12,10 @@
     "fa": "ساعت، نرخ و هزینه‌ی افراد یک دستور کار؛ هزینه هنگام ثبت ساعت محاسبه می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "work-order-labor",
-      "titleField": "work-date"
-    },
+    "model": { "module": "work", "slug": "work-order-labor", "titleField": "work-date" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "WorkOrderLabors",
-          "key": "WorkOrderLaborId"
-        },
+        "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
         "columns": {
           "work-order": "WorkOrderId",
           "employee": "EmployeeId",
@@ -35,153 +28,360 @@
           "labor-cost": "LaborCost",
           "notes": "Notes"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": {
-          "en": "Work order",
-          "fa": "دستور کار"
-        },
-        "target": "work.work-order",
-        "required": true
-      },
+      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
       {
         "slug": "employee",
         "type": "lookup",
-        "title": {
-          "en": "Employee",
-          "fa": "کارمند"
-        },
+        "title": { "en": "Employee", "fa": "کارمند" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "team",
-        "type": "lookup",
-        "title": {
-          "en": "Team",
-          "fa": "گروه کاری"
-        },
-        "target": "entity:Team",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
-      {
-        "slug": "work-date",
-        "type": "datetime",
-        "title": {
-          "en": "Work date",
-          "fa": "تاریخ کار"
-        },
-        "required": true
-      },
-      {
-        "slug": "regular-hours",
-        "type": "decimal",
-        "title": {
-          "en": "Regular hours",
-          "fa": "ساعت عادی"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "overtime-hours",
-        "type": "decimal",
-        "title": {
-          "en": "Overtime hours",
-          "fa": "ساعت اضافه‌کاری"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "rate",
-        "type": "decimal",
-        "title": {
-          "en": "Rate",
-          "fa": "نرخ"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "overtime-rate",
-        "type": "decimal",
-        "title": {
-          "en": "Overtime rate",
-          "fa": "نرخ اضافه‌کاری"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "labor-cost",
-        "type": "decimal",
-        "title": {
-          "en": "Labor cost",
-          "fa": "هزینه نیروی کار"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "en": "Notes",
-          "fa": "یادداشت"
-        },
-        "multiline": true
-      }
+      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "work-date", "type": "datetime", "title": { "en": "Work date", "fa": "تاریخ کار" }, "required": true },
+      { "slug": "regular-hours", "type": "decimal", "title": { "en": "Regular hours", "fa": "ساعت عادی" }, "precision": 18, "scale": 2 },
+      { "slug": "overtime-hours", "type": "decimal", "title": { "en": "Overtime hours", "fa": "ساعت اضافه‌کاری" }, "precision": 18, "scale": 2 },
+      { "slug": "rate", "type": "decimal", "title": { "en": "Rate", "fa": "نرخ" }, "precision": 18, "scale": 2 },
+      { "slug": "overtime-rate", "type": "decimal", "title": { "en": "Overtime rate", "fa": "نرخ اضافه‌کاری" }, "precision": 18, "scale": 2 },
+      { "slug": "labor-cost", "type": "decimal", "title": { "en": "Labor cost", "fa": "هزینه نیروی کار" }, "precision": 18, "scale": 2 },
+      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "gates": {
+        "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." } }
+      }
+    },
+    "list": {
+      "work-order-labor": {
+        "title": { "en": "Work order labor", "fa": "ساعت‌کار دستورکار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "workDate", "width": 120, "type": "date", "header": { "en": "Work Date", "fa": "تاریخ کار" } },
+          { "key": "employee", "width": 180 },
+          { "key": "team", "width": 150, "header": { "en": "Team", "fa": "تیم" } },
+          { "key": "regularHours", "header": { "en": "Regular Hours", "fa": "ساعت عادی" } },
+          { "key": "overtimeHours", "header": { "en": "Overtime Hours", "fa": "اضافه‌کار (ساعت)" } },
+          { "key": "laborCost", "width": 120, "header": { "en": "Cost", "fa": "هزینه" } },
+          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+        ],
+        "width": 100,
+        "args": { "id": "labor", "idField": "workOrderLaborId", "title": null },
+        "rows": {
+          "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
+          "as": {
+            "employee": "employeeText",
+            "team": "teamText",
+            "workOrderId": "work-order",
+            "employeeId": "employee",
+            "teamId": "team",
+            "workDate": "work-date",
+            "regularHours": "regular-hours",
+            "overtimeHours": "overtime-hours",
+            "laborCost": "labor-cost",
+            "workOrderLaborId": "id"
+          },
+          "sort": ["-work-date"],
+          "where": { "is-active": true },
+          "lookups": { "employeeText": "employee.{FirstName} {LastName}", "teamText": "team.Name" }
+        }
+      }
+    },
+    "form": {
+      "work-order-add-labor": {
+        "title": { "en": "Add a labor entry", "fa": "ثبت ساعت‌کار" },
+        "submitLabel": { "en": "Add a labor entry", "fa": "ثبت ساعت‌کار" },
+        "save": {
+          "title": { "en": "Add a labor entry", "fa": "ثبت ساعت کار" },
+          "success": { "en": "The labor hours were recorded.", "fa": "ساعت کار ثبت شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "permission": "WorkOrder.Edit",
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "Labor", "action": "Add" },
+              "values": { "recordId": "field:workOrderId", "reason": "field:correctionReason" }
+            },
+            {
+              "as": "hours",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not hasPermission('WorkOrder.Execute')",
+                    "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." }
+                  },
+                  {
+                    "when": "coalesce(number(values.regularHours), 0) < 0 or coalesce(number(values.overtimeHours), 0) < 0",
+                    "message": { "en": "The hours cannot be negative.", "fa": "ساعت کار نمی‌تواند منفی باشد." }
+                  },
+                  {
+                    "when": "coalesce(number(values.regularHours), 0) == 0 and coalesce(number(values.overtimeHours), 0) == 0",
+                    "message": { "en": "The regular or the overtime hours must be greater than zero.", "fa": "حداقل یکی از ساعت عادی یا اضافه‌کاری باید بزرگ‌تر از صفر باشد." }
+                  }
+                ],
+                "values": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" }
+              },
+              "values": { "regularHours": "field:regularHours", "overtimeHours": "field:overtimeHours" }
+            },
+            {
+              "as": "order",
+              "handler": "record.read",
+              "parameters": { "recordType": "work.work-order", "permission": "WorkOrder.Edit", "missing": { "en": "The work order was not found.", "fa": "WorkOrder یافت نشد." } },
+              "values": { "id": "field:workOrderId" }
+            },
+            {
+              "as": "employee",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "organization.employee",
+                "permission": "WorkOrder.Edit",
+                "match": { "id": "employeeId" },
+                "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." }
+              },
+              "values": { "employeeId": "field:employeeId" }
+            },
+            {
+              "as": "team",
+              "when": "not isEmpty(values.teamId)",
+              "handler": "record.read",
+              "parameters": { "recordType": "organization.team", "permission": "WorkOrder.Edit", "match": { "id": "teamId" }, "optional": true },
+              "values": { "teamId": "field:teamId" }
+            },
+            {
+              "as": "group",
+              "when": "not isEmpty(values.teamId)",
+              "handler": "record.read",
+              "parameters": { "recordType": "organization.maintenance-group", "permission": "WorkOrder.Edit", "match": { "id": "groupId" }, "optional": true },
+              "values": { "groupId": "step:team.maintenance-group" }
+            },
+            { "as": "actor", "handler": "person.read", "values": { "employee": "context:employeeId" } },
+            {
+              "as": "scope",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status != 'InProgress' and values.status != 'Completed'",
+                    "message": {
+                      "en": "Actual labor can only be recorded during execution (or as an allowed correction before the final approval).",
+                      "fa": "ثبت ساعت کار واقعی فقط در مرحله‌ی «در حال اجرا» (یا اصلاح مجاز پیش از تصویب نهایی) مجاز است."
+                    }
+                  },
+                  { "when": "values.active != 'true'", "message": { "en": "This employee is inactive.", "fa": "این کارمند غیرفعال است." } },
+                  {
+                    "when": "isEmpty(values.responsible)",
+                    "message": {
+                      "en": "The responsible maintenance discipline of this Work Order has not been set.",
+                      "fa": "دیسیپلین مسئول نگهداری این WorkOrder هنوز تعیین نشده است."
+                    }
+                  },
+                  {
+                    "when": "values.employeeDiscipline != values.responsible",
+                    "message": {
+                      "en": "The employee must belong to the responsible maintenance discipline of this Work Order.",
+                      "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    }
+                  },
+                  {
+                    "when": "isEmpty(values.actor)",
+                    "message": { "en": "The employee of the current user is not known.", "fa": "کارمند مرتبط با کاربر جاری مشخص نیست." }
+                  },
+                  {
+                    "when": "values.actorDomain != 'Maintenance'",
+                    "message": { "en": "Actual labor is recorded by the Maintenance organization only.", "fa": "ثبت ساعت کار واقعی فقط برای سازمان نگهداری و تعمیرات مجاز است." }
+                  },
+                  {
+                    "when": "values.actorDiscipline != values.responsible",
+                    "message": {
+                      "en": "You are not a member of the responsible maintenance discipline of this Work Order.",
+                      "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
+                    }
+                  },
+                  {
+                    "when": "not isEmpty(values.teamId) and values.teamDiscipline != values.responsible",
+                    "message": {
+                      "en": "The team must belong to the responsible maintenance discipline of this Work Order.",
+                      "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    }
+                  }
+                ],
+                "values": { "responsible": "values.responsible" }
+              },
+              "values": {
+                "status": "step:order.status",
+                "responsible": "step:order.responsible-discipline",
+                "employeeDiscipline": "step:employee.discipline",
+                "actor": "context:employeeId",
+                "actorDomain": "step:actor.domain",
+                "actorDiscipline": "step:actor.discipline",
+                "teamId": "field:teamId",
+                "teamDiscipline": "step:group.discipline",
+                "active": "step:employee.is-active"
+              }
+            },
+            {
+              "as": "normal",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "organization.employee-labor-rate",
+                "permission": "WorkOrder.Edit",
+                "match": { "employee": "employeeId" },
+                "where": {
+                  "is-active": true,
+                  "rate-type": "Normal",
+                  "effective-from": { "lte": "param:workDate" },
+                  "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
+                },
+                "order": "effective-from",
+                "desc": true,
+                "optional": true
+              },
+              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
+            },
+            {
+              "as": "extra",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "organization.employee-labor-rate",
+                "permission": "WorkOrder.Edit",
+                "match": { "employee": "employeeId" },
+                "where": {
+                  "is-active": true,
+                  "rate-type": "Overtime",
+                  "effective-from": { "lte": "param:workDate" },
+                  "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
+                },
+                "order": "effective-from",
+                "desc": true,
+                "optional": true
+              },
+              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
+            },
+            {
+              "as": "cost",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "number(values.regular) > 0 and coalesce(number(values.regularRate), 0) <= 0",
+                    "message": {
+                      "en": "No normal hourly rate is defined for employee {employeeId} on {workDate}; labor cannot be recorded at a zero rate. Set the rate in the employee profile first.",
+                      "fa": "برای کارمند (شناسه {employeeId}) در تاریخ {workDate} نرخ ساعتی عادی تعریف نشده است؛ ثبت ساعت‌کار با نرخ صفر مجاز نیست. ابتدا نرخ را در پروفایل کارمند تعریف کنید."
+                    }
+                  },
+                  {
+                    "when": "number(values.overtime) > 0 and coalesce(number(values.overtimeRate), 0) <= 0",
+                    "message": {
+                      "en": "No overtime hourly rate is defined for employee {employeeId} on {workDate}; labor cannot be recorded at a zero rate. Set the rate in the employee profile first.",
+                      "fa": "برای کارمند (شناسه {employeeId}) در تاریخ {workDate} نرخ ساعتی اضافه‌کاری تعریف نشده است؛ ثبت ساعت‌کار با نرخ صفر مجاز نیست. ابتدا نرخ را در پروفایل کارمند تعریف کنید."
+                    }
+                  }
+                ],
+                "values": {
+                  "rate": "coalesce(number(values.regularRate), 0)",
+                  "overtimeRate": "coalesce(number(values.overtimeRate), 0)",
+                  "total": "number(values.regular) * coalesce(number(values.regularRate), 0) + number(values.overtime) * coalesce(number(values.overtimeRate), 0)"
+                }
+              },
+              "values": {
+                "employeeId": "field:employeeId",
+                "workDate": "field:workDate",
+                "regular": "step:hours.regular",
+                "overtime": "step:hours.overtime",
+                "regularRate": "step:normal.rate",
+                "overtimeRate": "step:extra.rate"
+              }
+            },
+            {
+              "as": "entry",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "work.work-order-labor",
+                "gate": "create",
+                "map": {
+                  "workOrderId": "work-order",
+                  "employeeId": "employee",
+                  "teamId": "team",
+                  "workDate": "work-date",
+                  "regular": "regular-hours",
+                  "overtime": "overtime-hours",
+                  "rate": "rate",
+                  "overtimeRate": "overtime-rate",
+                  "total": "labor-cost",
+                  "notes": "notes"
+                }
+              },
+              "values": {
+                "workOrderId": "field:workOrderId",
+                "employeeId": "field:employeeId",
+                "teamId": "field:teamId",
+                "workDate": "field:workDate",
+                "regular": "step:hours.regular",
+                "overtime": "step:hours.overtime",
+                "rate": "step:cost.rate",
+                "overtimeRate": "step:cost.overtimeRate",
+                "total": "step:cost.total",
+                "notes": "field:notes"
+              }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": {
+                "recordType": "work.work-order",
+                "part": "Labor",
+                "action": "Add",
+                "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}"
+              },
+              "values": {
+                "recordId": "field:workOrderId",
+                "reason": "field:correctionReason",
+                "employeeId": "field:employeeId",
+                "teamId": "field:teamId",
+                "workDate": "field:workDate",
+                "regularHours": "field:regularHours",
+                "overtimeHours": "field:overtimeHours"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
           {
-            "roles": [
-              "SystemAdmin"
-            ]
+            "name": "correctionReason",
+            "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
+            "maxLength": 500
           },
           {
-            "permission": "WorkOrder.View"
-          }
+            "name": "employeeId",
+            "label": { "en": "Employee", "fa": "کارمند" },
+            "kind": "select",
+            "optionsFrom": "work-order-employee-options-opts",
+            "searched": true,
+            "optionsArgs": { "id": "workOrderId" },
+            "required": true
+          },
+          {
+            "name": "teamId",
+            "label": { "en": "Team (optional)", "fa": "تیم (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "work-order-team-options-opts",
+            "searched": true,
+            "optionsArgs": { "id": "workOrderId" }
+          },
+          { "name": "workDate", "label": { "en": "Work date", "fa": "تاریخ کار" }, "kind": "date", "required": true },
+          { "name": "regularHours", "label": { "en": "Regular hours", "fa": "ساعت عادی" }, "kind": "number", "step": "0.5", "min": 0 },
+          { "name": "overtimeHours", "label": { "en": "Overtime hours", "fa": "اضافه‌کار" }, "kind": "number", "step": "0.5", "min": 0 },
+          { "name": "notes", "label": { "en": "Notes (optional)", "fa": "توضیحات (اختیاری)" }, "kind": "text", "maxLength": 500, "span": null }
         ]
-      },
-      "gates": {
-        "create": {
-          "permission": "WorkOrder.Execute",
-          "message": {
-            "en": "You do not have Work Order execution authority.",
-            "fa": "شما اختیار اجرای این Work Order را ندارید."
-          }
-        }
       }
     }
   }

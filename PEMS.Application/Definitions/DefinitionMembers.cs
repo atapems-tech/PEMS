@@ -13,7 +13,7 @@ public sealed record ChangedDefinition(string Kind, string Key, SectionedDefinit
 /// SCRUM-1316 (customization per member, docs/guidelines/14-four-kinds-structure.md section 10): a stored container holds many old definitions, so a customer who changed one of them
 /// must not stop the product upgrades of the others. Customization is told per member: a member (an entry of a member section, keyed by its old key) or the head (the container's
 /// other sections) is customized when the published container differs from the version shipped before in that member. A product upgrade takes the new shipped container and keeps
-/// only the customized members (a three-way merge, member by member). A customized form member keeps the product's platform fields as before (<see cref="FormOwnership.Merge"/>).
+/// only the customized members (a three-way merge, member by member).
 /// Pure: the definition store calls it when it ships a container over a customized row.
 /// </summary>
 public static class DefinitionMembers
@@ -121,8 +121,7 @@ public static class DefinitionMembers
             if (value is null) target.Remove(unit.Key);
             else target[unit.Key] = value;
             if (target.Count == 0) result.Remove(unit.Section);
-            if (value is not null) TakePlatformFields(kind, unit, result, shippedNow);
-            kept.Add((held ?? ModelSections.KindOf(unit.Section)) + " " + unit.Key);
+            kept.Add((held ?? ModelSections.KindOf(unit.Section, value)) + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
     }
@@ -159,36 +158,6 @@ public static class DefinitionMembers
         var head = HeadOf(target);
         DefinitionAdditions.Take(head, HeadOf(before), HeadOf(now));
         foreach (var (name, value) in head) target[name] = value?.DeepClone();
-    }
-
-    /// <summary>SCRUM-515: the product's platform fields reach a form the customer changed, whether it stands as a member or as an entry of the section <c>form</c>.</summary>
-    private static void TakePlatformFields(string kind, Unit unit, JsonObject result, JsonObject shippedNow)
-    {
-        if (!IsForm(unit) || FormsOf(kind, result).GetValueOrDefault(unit.Key) is not { } mine || FormsOf(kind, shippedNow).GetValueOrDefault(unit.Key) is not { } shipped) return;
-        if (FormOwnership.Merge(mine.PayloadJson, shipped.PayloadJson) is { Ok: true, MergedJson: { } merged } && !SameJson(merged, mine.PayloadJson))
-            DefinitionSections.Replace(kind, result, mine, (JsonObject)JsonNode.Parse(merged)!);
-    }
-
-    private static bool IsForm(Unit unit) => unit.Section is "forms" or ModelSections.Form;
-
-    /// <summary>
-    /// SCRUM-1317: the conflicts (<see cref="FormOwnership.Merge"/>) that stop the product upgrade of a customized container: those of every form member the customer changed and the product
-    /// changes now, by the form's old key. A form the customer did not change is the product's, and one the product ships as before gets no update, so neither can conflict. None when a
-    /// version is not sectioned (a flat row is the head, which holds no form).
-    /// </summary>
-    public static IReadOnlyList<(string? AppKey, string Form, OwnershipConflict Conflict)> OwnershipConflicts(string kind, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
-    {
-        var found = new List<(string?, string, OwnershipConflict)>();
-        if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, published) || !DefinitionSections.IsSectioned(kind, shippedNow)) return found;
-        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? FormsOf(kind, shippedBefore) : null;
-        var (mine, now) = (FormsOf(kind, published), FormsOf(kind, shippedNow));
-        foreach (var key in Customized(kind, shippedBefore, published, shippedNow).Where(IsForm).Select(u => u.Key).Distinct())
-        {
-            if (mine.GetValueOrDefault(key) is not { } customer || now.GetValueOrDefault(key) is not { } shipped) continue;
-            if (before is not null && SameJson(before.GetValueOrDefault(key)?.PayloadJson, shipped.PayloadJson)) continue;
-            found.AddRange(FormOwnership.Merge(customer.PayloadJson, shipped.PayloadJson).Conflicts.Select(c => (customer.AppKey, key, c)));
-        }
-        return found;
     }
 
     /// <summary>
@@ -331,36 +300,9 @@ public static class DefinitionMembers
         catch (System.Text.Json.JsonException) { return false; }
     }
 
-    /// <summary>
-    /// SCRUM-767: the platform fields (<see cref="FormOwnership.Protect"/>, SCRUM-515) of every form of a container, as before the containers: each form of <paramref name="payloadJson"/> against
-    /// the same form of the shipped container, at its place; a form the product does not ship in it may not declare a platform field, and a shipped form with platform fields may not be taken out.
-    /// None when the payload is not sectioned (a flat document is the head, which holds no form).
-    /// </summary>
-    /// <param name="shippedJson">The shipped container; null for a container of the customer's own, where only <paramref name="elsewhere"/> is protected.</param>
-    /// <param name="elsewhere">The shipped documents, by form key, of the forms the product ships in another place: a form that moved keeps its platform fields.</param>
-    public static IReadOnlyList<DefinitionFieldError> OwnershipErrors(string kind, string? shippedJson, string payloadJson, IReadOnlyDictionary<string, string>? elsewhere = null)
-    {
-        if (Sectioned(kind, payloadJson) is not { } edited) return [];
-        var shipped = shippedJson is null ? new() : FormsIn(kind, shippedJson);
-        var mine = FormsOf(kind, edited);
-        var errors = new List<DefinitionFieldError>();
-        foreach (var (key, form) in mine)
-            if ((shipped.GetValueOrDefault(key)?.PayloadJson ?? elsewhere?.GetValueOrDefault(key) ?? (shippedJson is null ? null : "{}")) is { } product)
-                errors.AddRange(FormOwnership.Protect(product, form.PayloadJson).Select(e => e with { Pointer = form.At(e.Pointer) }));
-        foreach (var (key, form) in shipped.Where(f => !mine.ContainsKey(f.Key)))
-            errors.AddRange(FormOwnership.Protect(form.PayloadJson, "{}").Select(e => e with { Pointer = EntryOf(form) }));
-        return errors;
-    }
-
     /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
     public static string EntryOf(SectionedDefinition held, string containerKind = "")
         => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer : held.Pointer[..held.Pointer.LastIndexOf('/')];
-
-    /// <summary>SCRUM-767: the forms a payload holds, by old key; none when it is not a sectioned container.</summary>
-    public static Dictionary<string, SectionedDefinition> FormsIn(string kind, string payloadJson) => Sectioned(kind, payloadJson) is { } container ? FormsOf(kind, container) : new();
-
-    private static Dictionary<string, SectionedDefinition> FormsOf(string kind, JsonObject container)
-        => DefinitionSections.Expand(kind, "", container).Definitions.Where(d => d.Kind == "form").DistinctBy(d => d.Key).ToDictionary(d => d.Key, StringComparer.Ordinal);
 
     private static JsonObject? Sectioned(string kind, string payloadJson)
     {

@@ -164,17 +164,15 @@ public sealed class CmmsOperationsShippedTests
     [Fact]
     public void The_pages_read_the_sources_of_their_screen_and_the_old_code_is_gone()
     {
-        foreach (var screen in new[] { "core.cmms-operations", "core.maintenance-backlog" })
-        {
-            var payload = ShippedDefinitions.ContainerPayload("screen", screen);
-            var sources = (JsonObject)payload["sources"]!;
-            Assert.All(sources, s => Assert.NotEqual("operation", (string?)s.Value!["payload"]!["provider"]));
-            var asked = System.Text.RegularExpressions.Regex.Matches(payload["pages"]!.ToJsonString(), "\"/d/([a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
-            Assert.NotEmpty(asked);
-            Assert.All(asked, key => Assert.True(sources.ContainsKey(key), key));
-            Assert.All(sources, s => Assert.Contains(s.Key, asked));
-        }
-        var record = ShippedDefinitions.ContainerPayload("screen", "core.cmms-operations")["pages"]!["cmms-operations"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>()
+        Assert.NotEqual("operation", (string?)ShippedDefinitions.Payload("data-source", "maintenance-backlog-grid")["provider"]);
+        var payload = ShippedDefinitions.ContainerPayload("screen", "core.cmms-operations");
+        var sources = (JsonObject)payload["sources"]!;
+        Assert.All(sources, s => Assert.NotEqual("operation", (string?)s.Value!["payload"]!["provider"]));
+        var asked = System.Text.RegularExpressions.Regex.Matches(payload["pages"]!.ToJsonString(), "\"/d/([a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(asked);
+        Assert.All(asked, key => Assert.True(sources.ContainsKey(key), key));
+        Assert.All(sources, s => Assert.Contains(s.Key, asked));
+        var record = payload["pages"]!["cmms-operations"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>()
             .Single(r => (string?)r["id"] == "pm");
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
         Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));

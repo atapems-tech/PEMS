@@ -134,6 +134,24 @@
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
         "description": { "en": "Purchase orders with status and value (page definition)", "fa": "سفارش‌های خرید با وضعیت و مبلغ (تعریف صفحه)" },
         "permission": "PurchaseOrder.View",
+        "columns": [
+          { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش" }, "width": 140 },
+          { "key": "project", "width": 180, "header": null },
+          { "key": "vendor", "width": 200, "header": null },
+          { "key": "contract", "width": 130 },
+          { "key": "description", "width": 260 },
+          "value",
+          {
+            "key": "status",
+            "type": "badge",
+            "tones": { "Issued": "success", "Approved": "success", "Submitted": "warning", "Closed": "info", "Cancelled": "danger", "Draft": "neutral", "Rejected": "neutral" }
+          },
+          { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 100, "type": "number" }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "details", "url": "/p/purchase-order-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "idField": "poId", "pageSize": 25, "height": 560, "newUrl": "/f/po-create", "newLabel": { "en": "New purchase order", "fa": "سفارش خرید جدید" } },
         "parts": {
           "content": [
             {
@@ -141,90 +159,41 @@
               "component": "content-blocks",
               "inputs": { "id": "go", "blocks": [{ "type": "link", "href": "/p/material-requisitions", "text": { "en": "Material requisitions", "fa": "درخواست‌های مواد" } }] }
             },
-            {
-              "id": "orders",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "orders",
-                "url": "/d/purchase-orders-grid",
-                "idField": "poId",
-                "columns": [
-                  { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش" }, "width": 140 },
-                  { "key": "project", "width": 180 },
-                  { "key": "vendor", "width": 200 },
-                  { "key": "contract", "header": { "en": "Contract", "fa": "قرارداد" }, "width": 130 },
-                  { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 260 },
-                  { "key": "value", "header": { "en": "Value", "fa": "مبلغ" }, "width": 120, "type": "number" },
-                  {
-                    "key": "status",
-                    "width": 120,
-                    "type": "badge",
-                    "tones": {
-                      "Issued": "success",
-                      "Approved": "success",
-                      "Submitted": "warning",
-                      "Closed": "info",
-                      "Cancelled": "danger",
-                      "Draft": "neutral",
-                      "Rejected": "neutral"
-                    }
-                  },
-                  { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 100, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "details", "url": "/p/purchase-order-details?id={id}", "method": "get" }]
-                  }
-                ],
-                "pageSize": 25,
-                "height": 560,
-                "viewsKey": "purchase-orders",
-                "newUrl": "/f/po-create",
-                "newLabel": { "en": "New purchase order", "fa": "سفارش خرید جدید" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
-            }
+            { "id": "orders", "list": "def:entity-list" }
           ]
         },
-        "reads": {
-          "purchase-orders-grid": {
-            "permission": "PurchaseOrder.View",
-            "fields": [
-              "id",
-              "po-number",
-              "description",
-              "value",
-              { "name": "created-at", "hidden": true },
-              { "name": "state", "hidden": true },
-              { "name": "project-id", "hidden": true },
-              { "name": "vendor-id", "hidden": true },
-              { "name": "contract-id", "hidden": true }
-            ],
-            "sort": ["-created-at", "-id"],
-            "search": ["po-number", "description"],
-            "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
-            "lookups": { "project": "project-id.ProjectName", "vendor": "vendor-id.Name", "contract": "contract-id.ContractNo" },
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "submitted": { "en": "Submitted", "fa": "Submitted" },
-                  "approved": { "en": "Approved", "fa": "Approved" },
-                  "issued": { "en": "Issued", "fa": "Issued" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
-                }
+        "rows": {
+          "permission": "PurchaseOrder.View",
+          "fields": [
+            "id",
+            "po-number",
+            "description",
+            "value",
+            { "name": "created-at", "hidden": true },
+            { "name": "state", "hidden": true },
+            { "name": "project-id", "hidden": true },
+            { "name": "vendor-id", "hidden": true },
+            { "name": "contract-id", "hidden": true }
+          ],
+          "sort": ["-created-at", "-id"],
+          "search": ["po-number", "description"],
+          "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
+          "lookups": { "project": "project-id.ProjectName", "vendor": "vendor-id.Name", "contract": "contract-id.ContractNo" },
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "en": "Draft", "fa": "Draft" },
+                "submitted": { "en": "Submitted", "fa": "Submitted" },
+                "approved": { "en": "Approved", "fa": "Approved" },
+                "issued": { "en": "Issued", "fa": "Issued" },
+                "closed": { "en": "Closed", "fa": "Closed" },
+                "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
               }
-            ],
-            "as": { "poId": "id", "poNumber": "po-number" }
-          }
+            }
+          ],
+          "as": { "poId": "id", "poNumber": "po-number" }
         }
       }
     },

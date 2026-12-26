@@ -12,11 +12,7 @@
     "fa": "الگوهایی که برنامه‌ی نگهداری از آن‌ها ساخته می‌شود، روی جدول PMTemplates."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "pm-template",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "pm-template", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "PMTemplates", "key": "PMTemplateId" },
@@ -43,32 +39,90 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 50, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 200, "required": true },
-      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true },
-      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class" },
-      { "slug": "maintenance-strategy-type", "type": "lookup", "title": {"en": "Strategy type", "fa": "نوع استراتژی"}, "target": "maintenance.strategy-type" },
-      { "slug": "maintenance-type", "type": "lookup", "title": {"en": "Maintenance type", "fa": "نوع تعمیرات"}, "target": "maintenance.type" },
-      { "slug": "job-plan", "type": "lookup", "title": {"en": "Job plan", "fa": "طرح کار"}, "target": "work.job-plan" },
-      { "slug": "trigger-type", "type": "text", "title": {"en": "Trigger type", "fa": "نوع محرک"}, "maxLength": 20, "default": "Calendar" },
-      { "slug": "interval-days", "type": "number", "title": {"en": "Interval (days)", "fa": "بازه (روز)"} },
-      { "slug": "meter-type", "type": "text", "title": {"en": "Meter type", "fa": "نوع کنتور"}, "maxLength": 30 },
-      { "slug": "meter-interval", "type": "decimal", "title": {"en": "Meter interval", "fa": "بازه‌ی کنتور"}, "precision": 18, "scale": 2 },
-      { "slug": "applicable-criticality-classes", "type": "text", "title": {"en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن"}, "maxLength": 30 },
-      { "slug": "standard-reference", "type": "lookup", "title": {"en": "Standard reference", "fa": "استاندارد مرجع"}, "target": "maintenance.standard-reference" },
-      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false },
-      { "slug": "display-order", "type": "number", "title": {"en": "Order", "fa": "ترتیب"}, "default": 0 }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
+      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
+      { "slug": "job-plan", "type": "lookup", "title": { "en": "Job plan", "fa": "طرح کار" }, "target": "work.job-plan" },
+      { "slug": "trigger-type", "type": "text", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
+      { "slug": "interval-days", "type": "number", "title": { "en": "Interval (days)", "fa": "بازه (روز)" } },
+      { "slug": "meter-type", "type": "text", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
+      { "slug": "meter-interval", "type": "decimal", "title": { "en": "Meter interval", "fa": "بازه‌ی کنتور" }, "precision": 18, "scale": 2 },
+      { "slug": "applicable-criticality-classes", "type": "text", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
+      { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 }
     ],
     "access": {
       "everyone": ["read", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [
         { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] },
         { "permission": "Equipment.View", "fields": ["equipment-class", "code", "name", "trigger-type", "interval-days", "is-active"] }
       ]
+    },
+    "list": {
+      "mmd-pm-templates": {
+        "title": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 260, "header": null },
+          "equipmentClass",
+          "maintenanceStrategyType",
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 150,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-p-m-template-active?id={pMTemplateId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-pm-templates", "idField": "pMTemplateId" },
+        "rows": {
+          "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
+          "as": {
+            "equipmentClassId": "equipment-class",
+            "maintenanceStrategyTypeId": "maintenance-strategy-type",
+            "isActive": "is-active",
+            "displayOrder": "display-order",
+            "pMTemplateId": "id"
+          },
+          "search": ["code", "name"],
+          "sort": ["equipment-class", "display-order", "name"],
+          "where": { "is-active": true },
+          "lookups": [
+            { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
+            { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
+          ],
+          "asStored": true
+        }
+      }
+    },
+    "form": {
+      "mmd-toggle-p-m-template-active": {
+        "title": { "en": "Activate or deactivate PM template", "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
     }
   }
 }

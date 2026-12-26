@@ -174,17 +174,6 @@ public sealed class KindDesignerTests
     }
 
     [Fact]
-    public async Task A_row_is_retired_and_restored()
-    {
-        var (designer, service, _) = await WorldAsync(("model", "shop.order", Order));
-        Assert.True((await designer.RetireRowAsync(Model + "|/fields|0", User)).Success);
-        Assert.True((bool)Field(await DraftAsync(service, "shop.order"), "code")["retired"]!);
-        Assert.True((await designer.RetireRowAsync(Model + "|/fields|0", User)).Success);
-        Assert.False(Field(await DraftAsync(service, "shop.order"), "code").ContainsKey("retired"));
-        Assert.False((await designer.RetireRowAsync(Model + "|/fields|9", User)).Success);
-    }
-
-    [Fact]
     public async Task SCRUM_1265_an_item_that_is_not_published_takes_the_slug_of_its_new_name_and_a_published_one_keeps_its_slug()
     {
         var (designer, service, workbench) = await WorldAsync(("model", "shop.order", """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ], "titleField": "code" }"""));

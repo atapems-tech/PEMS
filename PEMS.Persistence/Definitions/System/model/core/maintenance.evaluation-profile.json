@@ -12,11 +12,7 @@
     "fa": "چگونگی ارزیابی یک متغیر اندازه‌گیری برای یک کلاس تجهیز، روی جدول EvaluationProfiles."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "evaluation-profile",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "evaluation-profile", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" },
@@ -37,22 +33,135 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "multiline": true, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "multiline": true, "required": true },
-      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "multiline": true },
-      { "slug": "standard-reference", "type": "lookup", "title": {"en": "Standard reference", "fa": "استاندارد مرجع"}, "target": "maintenance.standard-reference" },
-      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class" },
-      { "slug": "variable-type", "type": "text", "title": {"en": "Variable type", "fa": "نوع متغیر"}, "multiline": true, "required": true },
-      { "slug": "operating-condition", "type": "text", "title": {"en": "Operating condition", "fa": "شرایط بهره‌برداری"}, "multiline": true },
-      { "slug": "version", "type": "number", "title": {"en": "Version", "fa": "نسخه"}, "default": 1 },
-      { "slug": "effective-from", "type": "datetime", "title": {"en": "Effective from", "fa": "تاریخ اثر"}, "default": "$now" },
-      { "slug": "effective-to", "type": "datetime", "title": {"en": "Effective to", "fa": "تا تاریخ"} }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "multiline": true },
+      { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
+      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "variable-type", "type": "text", "title": { "en": "Variable type", "fa": "نوع متغیر" }, "multiline": true, "required": true },
+      { "slug": "operating-condition", "type": "text", "title": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "multiline": true },
+      { "slug": "version", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1 },
+      { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "تاریخ اثر" }, "default": "$now" },
+      { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "list": {
+      "mmd-evaluation-profiles": {
+        "title": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 260, "header": null },
+          "variableType",
+          "standardReference",
+          { "key": "equipmentClass", "width": 140 },
+          { "key": "limitCount", "header": { "en": "Limits", "fa": "تعداد آستانه‌ها" }, "width": 90, "type": "number" },
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 120,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-evaluation-profile-active?id={evaluationProfileId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-evaluation-profiles", "idField": "evaluationProfileId" },
+        "rows": {
+          "fields": ["code", "name", "variable-type", "standard-reference", "equipment-class", "is-active"],
+          "as": {
+            "variableType": "variable-type",
+            "standardReferenceId": "standard-reference",
+            "equipmentClassId": "equipment-class",
+            "isActive": "is-active",
+            "evaluationProfileId": "id"
+          },
+          "search": ["code", "name", "variable-type"],
+          "sort": ["variable-type", "code"],
+          "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
+          "counts": [{ "name": "limitCount", "recordType": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
+          "asStored": true
+        }
+      }
+    },
+    "form": {
+      "mmd-create-evaluation-profile": {
+        "title": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": {
+            "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
+            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+          },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": {
+            "code": "code",
+            "name": "name",
+            "nameFa": "name-fa",
+            "variableType": "variable-type",
+            "standardReferenceId": "standard-reference",
+            "equipmentClassId": "equipment-class",
+            "operatingCondition": "operating-condition",
+            "effectiveFrom": "effective-from"
+          },
+          "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }],
+          "deny": [
+            {
+              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",
+              "message": { "en": "The code, name and variable type are required.", "fa": "کد، نام و نوع متغیر الزامی هستند." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "name", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
+          { "name": "variableType", "label": { "en": "Variable type", "fa": "نوع متغیر" }, "required": true, "maxLength": 500 },
+          { "name": "standardReferenceId", "label": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "kind": "select", "optionsFrom": "mmd-standards-choices" },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "optionsFrom": "mmd-equipment-classes-choices" },
+          { "name": "operatingCondition", "label": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "maxLength": 500 },
+          { "name": "effectiveFrom", "label": { "en": "Effective from", "fa": "تاریخ اثر" }, "maxLength": 500 }
+        ],
+        "columns": 1
+      },
+      "mmd-toggle-evaluation-profile-active": {
+        "title": { "en": "Activate or deactivate evaluation profile", "fa": "فعال یا غیرفعال کردن پروفایل ارزیابی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Evaluation profile status updated.", "fa": "وضعیت پروفایل ارزیابی به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
+    },
+    "sources": {
+      "mmd-equipment-classes-choices": {
+        "version": 1,
+        "title": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
+        "description": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "assets.equipment-class", "label": "name" } }
+      },
+      "mmd-standards-choices": {
+        "version": 1,
+        "title": { "en": "Standards", "fa": "استانداردها" },
+        "description": { "en": "Standards", "fa": "استانداردها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.standard-reference", "label": "code" } }
+      }
     }
   }
 }

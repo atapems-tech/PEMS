@@ -12,135 +12,69 @@
     "en": "The trail of the production module on the ProductionEvents table: one row per create and per status change of an order, a run and a batch."
   },
   "payload": {
-    "model": {
-      "module": "production",
-      "slug": "event",
-      "titleField": "event-type"
-    },
+    "model": { "module": "production", "slug": "event", "titleField": "event-type" },
     "storage": {
       "adopt": {
         "entity": "ProductionEvent",
-        "table": {
-          "name": "ProductionEvents",
-          "key": "ProductionEventId"
-        },
+        "table": { "name": "ProductionEvents", "key": "ProductionEventId" },
         "write": true,
-        "columns": {
-          "order": "ProductionOrderId",
-          "run": "ProductionRunId",
-          "event-type": "EventType",
-          "event-date": "EventDate",
-          "employee": "EmployeeId",
-          "details": "Details"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "columns": { "order": "ProductionOrderId", "run": "ProductionRunId", "event-type": "EventType", "event-date": "EventDate", "employee": "EmployeeId", "details": "Details" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "order",
-        "type": "lookup",
-        "title": {
-          "fa": "سفارش تولید",
-          "en": "Production order"
-        },
-        "target": "production.order"
-      },
-      {
-        "slug": "run",
-        "type": "lookup",
-        "title": {
-          "fa": "اجرای تولید",
-          "en": "Production run"
-        },
-        "target": "production.run"
-      },
-      {
-        "slug": "event-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع رویداد",
-          "en": "Event type"
-        },
-        "maxLength": 50,
-        "required": true
-      },
-      {
-        "slug": "event-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "default": "$now"
-      },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": {
-          "fa": "کاربر",
-          "en": "Employee"
-        },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
-      {
-        "slug": "details",
-        "type": "text",
-        "title": {
-          "fa": "جزئیات",
-          "en": "Details"
-        },
-        "maxLength": 1000
-      }
+      { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order" },
+      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
+      { "slug": "event-type", "type": "text", "title": { "fa": "نوع رویداد", "en": "Event type" }, "maxLength": 50, "required": true },
+      { "slug": "event-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
+      { "slug": "employee", "type": "lookup", "title": { "fa": "کاربر", "en": "Employee" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "details", "type": "text", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
         "rules": [
-          {
-            "permission": "Production.View"
-          },
-          {
-            "permission": "Production.Create"
-          },
-          {
-            "permission": "Production.Edit"
-          },
-          {
-            "permission": "Production.Approve"
-          },
-          {
-            "permission": "Production.Hold"
-          },
-          {
-            "permission": "Production.ReleaseHold"
-          },
-          {
-            "permission": "Production.Delete"
-          }
+          { "permission": "Production.View" },
+          { "permission": "Production.Create" },
+          { "permission": "Production.Edit" },
+          { "permission": "Production.Approve" },
+          { "permission": "Production.Hold" },
+          { "permission": "Production.ReleaseHold" },
+          { "permission": "Production.Delete" }
         ]
+      }
+    },
+    "list": {
+      "production-run-events": {
+        "title": { "en": "Events", "fa": "رویدادها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "eventDate", "type": "date" },
+          { "key": "eventType", "header": { "en": "Event", "fa": "رویداد" } },
+          { "key": "employee", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "details", "width": 320 }
+        ],
+        "width": 140,
+        "args": { "id": "events", "idField": "productionEventId" },
+        "rows": {
+          "title": { "en": "Production: Run events", "fa": "تولید: Run events" },
+          "parameters": {
+            "fields": ["run", "event-type", "event-date", "employee", "details"],
+            "as": {
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "eventType": "event-type",
+              "eventDate": "event-date",
+              "employeeId": "employee",
+              "productionEventId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": { "employeeText": "employee.{FirstName} {LastName}" },
+            "permission": "Production.View"
+          }
+        }
       }
     }
   }

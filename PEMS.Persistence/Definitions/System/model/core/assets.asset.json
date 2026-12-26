@@ -13,6 +13,13 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "asset", "titleField": "asset-number" },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 30,
+      "key": "cmms.asset",
+      "icon": "bi-diagram-2",
+      "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"]
+    },
     "storage": {
       "adopt": {
         "entity": "Asset",
@@ -53,49 +60,194 @@
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
-    "sources": {
-      "asset-grid": {
-        "version": 1,
+    "list": {
+      "assets": {
         "title": { "en": "Assets", "fa": "دارایی‌ها" },
-        "description": { "en": "Assets", "fa": "دارایی‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.asset",
-            "fields": ["id", "asset-number", "equipment", "maintenance-class", "status", "commissioning-date", "functional-location"],
-            "where": { "is-active": true },
-            "sort": ["asset-number", "id"],
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
-              { "name": "equipmentName", "field": "equipment", "label": "name" },
-              { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
-            ],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "openWorkOrderCount",
-                "recordType": "work.work-order",
-                "parent": "equipment",
-                "on": "equipment",
-                "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
-                "everyRow": true
-              }
-            ],
-            "as": { "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" },
-            "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"]
+        "columns": [
+          { "key": "assetNumber", "header": { "en": "Asset", "fa": "دارایی" }, "width": 140 },
+          { "key": "equipmentTag", "width": 150 },
+          { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
+          { "key": "maintenanceClass", "width": 140 },
+          { "key": "status", "header": null },
+          { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
+          { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
+          { "key": "openWorkOrderCount", "header": { "en": "Open work orders", "fa": "دستور کار باز" }, "width": 120, "type": "number" },
+          { "key": "functionalLocation", "width": 260 }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "details", "url": "/p/asset-details?id={id}" }, { "key": "edit", "url": "/f/asset/{id}" }, { "key": "toggle", "url": "/a/asset-toggle-active" }],
+        "buttonsWidth": 300,
+        "args": { "newUrl": "/f/asset", "newLabel": { "en": "New asset", "fa": "دارایی جدید" } },
+        "rows": {
+          "key": "asset-grid",
+          "fields": ["id", "asset-number", "equipment", "maintenance-class", "status", "commissioning-date", "functional-location"],
+          "where": { "is-active": true },
+          "sort": ["asset-number", "id"],
+          "lookups": [
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
+            { "name": "equipmentName", "field": "equipment", "label": "name" },
+            { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
+          ],
+          "counts": [
+            {
+              "name": "criticalityClass",
+              "recordType": "assets.equipment-criticality",
+              "parent": "equipment",
+              "on": "equipment",
+              "measure": "latest",
+              "field": "criticality-class",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "openWorkOrderCount",
+              "recordType": "work.work-order",
+              "parent": "equipment",
+              "on": "equipment",
+              "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
+              "everyRow": true
+            }
+          ],
+          "as": { "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" },
+          "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"]
+        },
+        "actions": {
+          "asset-toggle-active": {
+            "title": { "en": "Asset status", "fa": "وضعیت دارایی" },
+            "success": { "en": "Asset status updated", "fa": "وضعیت دارایی به‌روز شد" },
+            "redirect": "/p/assets",
+            "redirectBack": true,
+            "handler": "record.toggle"
           }
         }
       },
+      "equipment-asset": {
+        "title": { "en": "equipment asset", "fa": "equipment asset" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "assetNumber", "header": { "en": "Asset", "fa": "دارایی" }, "width": 130 },
+          { "key": "functionalLocationBreadcrumb", "width": 260 },
+          { "key": "maintenanceClass", "width": 140 },
+          { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 110 }
+        ],
+        "args": { "id": "asset", "idField": "assetNumber" },
+        "rows": {
+          "fields": ["id", "asset-number", "functional-location", "maintenance-class", "commissioning-date", "status", "equipment"],
+          "where": { "equipment": "param:id", "is-active": true },
+          "sort": ["id"],
+          "limit": 1,
+          "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
+          "counts": [
+            {
+              "name": "criticalityClass",
+              "recordType": "assets.equipment-criticality",
+              "parent": "equipment",
+              "on": "equipment",
+              "measure": "latest",
+              "field": "criticality-class",
+              "where": { "is-active": true },
+              "everyRow": true
+            }
+          ],
+          "allRows": true,
+          "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
+        }
+      }
+    },
+    "form": {
+      "asset": {
+        "description": { "en": "New asset / Edit asset (one form, create and edit modes)", "fa": "دارایی جدید / ویرایش دارایی (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New asset", "fa": "دارایی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "title": { "en": "Create asset", "fa": "ایجاد دارایی" },
+            "success": { "en": "Asset created.", "fa": "دارایی ایجاد شد." },
+            "redirect": "/p/assets",
+            "handler": "record.create",
+            "map": {
+              "assetNumber": "asset-number",
+              "status": "status",
+              "functionalLocationId": "functional-location",
+              "maintenanceClass": "maintenance-class",
+              "functionalLocation": "location-text",
+              "commissioningDate": "commissioning-date",
+              "description": "description",
+              "equipmentId": "equipment"
+            },
+            "required": ["equipment", "asset-number"],
+            "unique": [
+              {
+                "fields": ["equipment"],
+                "where": { "is-active": true },
+                "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
+              },
+              {
+                "fields": ["asset-number"],
+                "where": { "is-active": true },
+                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit asset", "fa": "ویرایش دارایی" },
+          "fields": { "equipmentId": null },
+          "save": {
+            "title": { "en": "Edit asset", "fa": "ویرایش دارایی" },
+            "success": { "en": "Asset updated.", "fa": "دارایی به‌روز شد." },
+            "redirect": "/p/assets",
+            "handler": "record.update",
+            "map": {
+              "assetNumber": "asset-number",
+              "status": "status",
+              "functionalLocationId": "functional-location",
+              "maintenanceClass": "maintenance-class",
+              "functionalLocation": "location-text",
+              "commissioningDate": "commissioning-date",
+              "description": "description"
+            },
+            "required": ["asset-number"],
+            "unique": [
+              {
+                "fields": ["asset-number"],
+                "where": { "is-active": true },
+                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+              }
+            ]
+          }
+        },
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "equipment-options",
+            "searched": true
+          },
+          { "name": "assetNumber", "label": { "en": "Asset number", "fa": "شماره دارایی" }, "required": true, "maxLength": 100 },
+          { "name": "status", "required": true },
+          {
+            "name": "functionalLocationId",
+            "label": { "en": "Functional location", "fa": "محل عملکردی" },
+            "kind": "select",
+            "optionsFrom": "asset-location-options",
+            "searched": true
+          },
+          { "name": "maintenanceClass", "label": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "maxLength": 100 },
+          { "name": "functionalLocation", "label": { "en": "Functional location (raw text, legacy)", "fa": "محل عملکردی (متن خام)" }, "maxLength": 200 },
+          { "name": "commissioningDate", "label": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" }, "kind": "date" },
+          { "name": "description", "kind": "textArea", "maxLength": 2000, "span": null }
+        ]
+      }
+    },
+    "sources": {
       "asset-failures": {
         "version": 1,
         "title": { "en": "Failures of the asset", "fa": "خرابی‌های دارایی" },
@@ -279,37 +431,6 @@
             "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } } },
             "sort": ["-created-at"],
             "as": { "workOrderNo": "work-order-number", "createdDate": "created-at" }
-          }
-        }
-      },
-      "equipment-asset": {
-        "version": 1,
-        "title": { "en": "equipment asset", "fa": "equipment asset" },
-        "description": { "en": "equipment asset", "fa": "equipment asset" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.asset",
-            "fields": ["id", "asset-number", "functional-location", "maintenance-class", "commissioning-date", "status", "equipment"],
-            "where": { "equipment": "param:id", "is-active": true },
-            "sort": ["id"],
-            "limit": 1,
-            "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
-            "allRows": true,
-            "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
           }
         }
       }

@@ -21,6 +21,13 @@ SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
     (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
     (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
 MODES = ("create", "edit")
+LIST = "list"   # the property of a part that shows the list of its entry: the component it is shown with
+LIST_PAGE = "def:entity-list"
+TITLED = "def:related-table"
+TABLE = "table"   # the property of a list that is no page: the component it is shown with, where a page names it (`def:<key>`)
+TABLES = "components"   # the member section of what such a list gives
+ASKED = "asked"   # the one parameter of such a list: what the page asks of its rows, as the query of their address
+LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the settings of a table that says nothing else
 INPUTS = json.loads((Path(__file__).resolve().parents[2] / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 
 
@@ -165,13 +172,35 @@ def action(m: Model, entry: dict, names: dict | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------------------- pages and forms
+def rows_key(key: str, entry: dict) -> str:
+    """The key of the source of the rows: its own, else that of the table, or of the page with -grid."""
+    return (entry.get("rows") or {}).get("key") or (key if TABLE in entry else details_of(key) + "-grid")
+
+
 def attached(m: Model, key: str, entry: dict, title) -> list[tuple[str, str, dict]]:
     """The sources and actions written in an entry: `rows` (the source of its rows), `reads` and `actions`, each by its key."""
     out = []
     if "rows" in entry:
-        out.append(("sources", entry["rows"].get("key", details_of(key) + "-grid"), member(entry["rows"], source(m, entry["rows"]), title)))
+        out.append(("sources", rows_key(key, entry), member(entry["rows"], source(m, entry["rows"]), title)))
     out += [("sources", k, member(e, source(m, e), title)) for k, e in (entry.get("reads") or {}).items()]
     return out + [("actions", k, member(e, action(m, e, m.names(key, entry.get("rows"))), title)) for k, e in (entry.get("actions") or {}).items()]
+
+
+def shown_as(m: Model, key: str, e: dict, names: dict, place: dict | None) -> dict:
+    """What the component of a list is given: its rows, columns and buttons, and what the entry says in `args`."""
+    columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
+    if "buttons" in e:
+        columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
+                        "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
+    return over(list_args(key, e, place) | {"columns": columns} | ({"newUrl": "/f/" + key, "newLabel": e["new"]} if "new" in e else {}), e.get("args") or {})
+
+
+def table(m: Model, key: str, e: dict) -> dict:
+    """A list that is no page: a component the pages name, with what they ask of its rows."""
+    args = shown_as(m, key, e, m.names(key, e.get("rows")), {LIST: e[TABLE]})
+    args["url"] += "${%s}" % ASKED
+    settings = over(LOOK.get(e[TABLE], {}), e.get("settings") or {})
+    return {"parameters": {ASKED: {"type": "string"}}, "instances": [over({"id": TABLE, "component": e[TABLE], "settings": settings or None, "inputs": args}, {})]}
 
 
 def page(m: Model, section: str, key: str, e: dict) -> dict:
@@ -179,14 +208,12 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
     out = over({"layout": PAGES[section], "route": key}, {k: v for k, v in e.items() if k not in PAGE_OWN})
     names = m.names(key, e.get("rows"))
     if "columns" in e:
-        columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
-        if "buttons" in e:
-            columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
-                            "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
-        args = {"url": "/d/" + e.get("rows", {}).get("key", key + "-grid"), "viewsKey": key, "columns": columns, "variant": "minimal", "fit": "viewport", "density": "compact"}
-        if "new" in e:
-            args |= {"newUrl": "/f/" + key, "newLabel": e["new"]}
-        out |= {"template": "entity-list", "args": over(args, e.get("args") or {})}
+        place = list_part(e.get("parts"))
+        args = shown_as(m, key, e, names, place)
+        if place is None:
+            out |= {"template": "entity-list", "args": args}
+        else:
+            e = {**e, "parts": with_list(e["parts"], args)}
     elif "args" in e:
         out["args"] = e["args"]
     if "record" in e:
@@ -199,6 +226,31 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
     elif "parts" in e:
         out["regions"] = shown_parts(e["parts"], lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
     return out
+
+
+def parts_of(regions) -> list[dict]:
+    """Every part of the regions of a page."""
+    return [p for parts in regions.values() if isinstance(parts, list) for p in parts if isinstance(p, dict)] if isinstance(regions, dict) else []
+
+
+def list_part(regions) -> dict | None:
+    """The part that shows the list of its entry; None when the page is the list alone."""
+    return next((p for p in parts_of(regions) if LIST in p), None)
+
+
+def list_args(key: str, e: dict, place: dict | None) -> dict:
+    """What a list is given when its entry says nothing else: its rows, and as a list page also its look and the key of its saved views; a titled table its title."""
+    args = {"url": "/d/" + ((e.get("rows") or {}).get("key") or key + ("" if TABLE in e else "-grid"))} | ({"id": place["id"]} if place and "id" in place else {})
+    if place and place[LIST] == TITLED:
+        return args | {"title": e["title"], "density": "compact"}
+    return args | ({"viewsKey": key, "variant": "minimal", "fit": "viewport", "density": "compact"} if place is None or place[LIST] == LIST_PAGE else {})
+
+
+def with_list(regions: dict, args: dict) -> dict:
+    """The regions with the list where its part stands."""
+    def part(p):
+        return {**{k: v for k, v in p.items() if k != LIST}, "component": p[LIST], "inputs": args} if isinstance(p, dict) and LIST in p else p
+    return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()}
 
 
 def shown_parts(regions, change):
@@ -241,14 +293,15 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
         for k, e in (doc["payload"].get(section) or {}).items():
             if not isinstance(e, dict):
                 continue   # list.page, detail.page: an address
-            given = form(m, k, e) if section == FORM else [("pages", k, member(e, page(m, section, k, e), None)), *attached(m, k, e, e["title"])]
+            made = None if section == FORM else (TABLES, k, member(e, table(m, k, e), None)) if TABLE in e else ("pages", k, member(e, page(m, section, k, e), None))
+            given = [made, *attached(m, k, e, e["title"])] if made else form(m, k, e)
             out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
     return out
 
 
 def pages_of(kind: str, payload: dict) -> list[str]:
     """The addresses of the pages a container holds, as members or as entries."""
-    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict))]
+    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict) and TABLE not in e)]
 
 
 def own_page(kind: str, payload: dict) -> str | None:

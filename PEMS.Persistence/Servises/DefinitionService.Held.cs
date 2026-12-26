@@ -78,7 +78,7 @@ public sealed partial class DefinitionService
         var canonical = Canonicalize(payload, out var error);
         if (error != null) return DetailOutcome.Invalid(new[] { error });
         if (DefinitionMembers.Changed(def.Kind, def.Key, current.PayloadJson, canonical!).Count == 0) return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
-        var errors = Check(def.Kind, canonical!).Concat(await OwnershipErrorsAsync(def, canonical!, ct)).ToList();   // as an old-key publish that goes into the container (FoldAsync)
+        var errors = Check(def.Kind, canonical!).ToList();   // as an old-key publish that goes into the container (FoldAsync)
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
 
         Touch(def, expectedEnvelopeRevision);
@@ -111,42 +111,6 @@ public sealed partial class DefinitionService
         => Err("", "draft-exists", "Def_Err_DraftExists", $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.");
 
     // ------------------------------------------------------------------ one owner per definition
-
-    /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>); SCRUM-767: nor those of a form a shipped container holds, wherever it is put.</summary>
-    /// <param name="product">SCRUM-1273: the product's version the payload brings (<see cref="ProductOf"/>): the platform fields are those of it.</param>
-    private async Task<IReadOnlyList<DefinitionFieldError>> OwnershipErrorsAsync(Definition def, string payloadJson, CancellationToken ct, DefinitionVersion? product = null)
-    {
-        var shipped = (product ?? (def.Origin == DefinitionOrigin.System ? ShippedOf(def) : null))?.PayloadJson;
-        if (DefinitionSections.IsContainerKind(def.Kind)) return DefinitionMembers.OwnershipErrors(def.Kind, shipped, payloadJson, await ShippedElsewhereAsync(def, shipped, payloadJson, ct));
-        return def.Kind == "form" && shipped != null ? FormOwnership.Protect(shipped, payloadJson) : [];
-    }
-
-    /// <summary>
-    /// SCRUM-767: the shipped documents, by form key, of the forms <paramref name="payloadJson"/> holds and the product ships in another container or as a row of its own. Asked for a form that comes
-    /// in now, or that came in with its platform fields (only the product declares one); a form of the customer's own whose key the product ships later is left alone. A query per such form: a
-    /// draft brings in few, most often none.
-    /// </summary>
-    private async Task<IReadOnlyDictionary<string, string>> ShippedElsewhereAsync(Definition def, string? shippedJson, string payloadJson, CancellationToken ct)
-    {
-        var found = new Dictionary<string, string>(StringComparer.Ordinal);
-        var own = shippedJson is null ? new() : DefinitionMembers.FormsIn(def.Kind, shippedJson);
-        var published = def.PublishedVersion is { } now ? DefinitionMembers.FormsIn(def.Kind, now.PayloadJson) : new();
-        var containers = DefinitionSections.ContainerKinds.ToList();
-        foreach (var (key, form) in DefinitionMembers.FormsIn(def.Kind, payloadJson).Where(f => !own.ContainsKey(f.Key)))
-        {
-            if (published.GetValueOrDefault(key) is { } was && FormOwnership.Protect("{}", was.PayloadJson).Count == 0) continue;
-            var appKey = form.AppKey ?? def.AppKey;
-            var named = "\"" + key + "\":";   // a stored payload has no white space
-            var shipped = await _db.DefinitionVersions.AsNoTracking()
-                .Where(v => v.DefinitionId != def.DefinitionId && v.Definition!.Origin == DefinitionOrigin.System && v.Definition.ShippedVersionId == v.DefinitionVersionId
-                    && ((v.Definition.Kind == "form" && v.Definition.Key == key && v.Definition.AppKey == appKey) || (containers.Contains(v.Definition.Kind) && v.PayloadJson.Contains(named))))
-                .OrderByDescending(v => v.DefinitionVersionId).Select(v => new { v.Definition!.Kind, v.Definition.AppKey, v.PayloadJson }).ToListAsync(ct);   // the one shipped last comes first
-            var product = shipped.Select(v => v.Kind == "form" ? v.PayloadJson : DefinitionMembers.FormsIn(v.Kind, v.PayloadJson).GetValueOrDefault(key) is { } held && (held.AppKey ?? v.AppKey) == appKey ? held.PayloadJson : null)
-                .FirstOrDefault(p => p != null);
-            if (product != null) found[key] = product;
-        }
-        return found;
-    }
 
     /// <summary>
     /// SCRUM-767 (one owner per definition): a definition a container's payload brings in while another container holds it, at its place there: only one of the two would be served, and which one
@@ -242,8 +206,6 @@ public sealed partial class DefinitionService
         if (JsonNode.Parse(current.PayloadJson) is not JsonObject payload || DefinitionSections.Locate(container.Kind, container.Key, payload, def.Kind, def.Key) is not { } place) return (null, null);
         if (version.TitleJson is { } title) DefinitionMembers.Retitle(payload, place, title, version.DescriptionJson);
         var (canonical, problem) = PutBack(container.Kind, payload, place, version.PayloadJson);
-        // SCRUM-767: the platform fields too: an old-key row that was imported is a customer's row, so its own check does not know the shipped form
-        if (ProductOf(def, version) is null) problem ??= (await OwnershipErrorsAsync(container, canonical!, ct)).FirstOrDefault();
         return problem != null ? (null, problem) : (new Fold(container, canonical!, place.Own), null);
     }
 

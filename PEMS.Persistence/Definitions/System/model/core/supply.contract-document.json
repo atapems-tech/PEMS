@@ -12,11 +12,7 @@
     "fa": "سندهای فهرست‌شده زیر یک قرارداد، روی جدول ContractDocuments."
   },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "contract-document",
-      "titleField": "title"
-    },
+    "model": { "module": "supply", "slug": "contract-document", "titleField": "title" },
     "storage": {
       "adopt": {
         "table": {
@@ -25,7 +21,21 @@
           "base": {
             "name": "Documents",
             "key": "DocumentId",
-            "columns": ["AIWorkflowStage", "CreatedBy", "CreatedDate", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedBy", "ProjectId", "Status", "Title"]
+            "columns": [
+              "AIWorkflowStage",
+              "CreatedBy",
+              "CreatedDate",
+              "DocumentKind",
+              "DocumentNo",
+              "DocumentType",
+              "IsActive",
+              "IsFrozen",
+              "IsOnHold",
+              "ModifiedBy",
+              "ProjectId",
+              "Status",
+              "Title"
+            ]
           }
         },
         "write": true,
@@ -44,29 +54,116 @@
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       },
-      "attachments": {
-        "link": "DocumentId", "folder": "contracts/documents",
-        "access": { "rules": [{ "everyone": true }] }
-      }
+      "attachments": { "link": "DocumentId", "folder": "contracts/documents", "access": { "rules": [{ "everyone": true }] } }
     },
     "fields": [
-      { "slug": "contract", "type": "lookup", "title": {"en": "Contract", "fa": "قرارداد"}, "target": "supply.contract", "required": true },
-      { "slug": "document-no", "type": "text", "title": {"en": "Document no", "fa": "شماره سند"}, "multiline": true, "required": true },
-      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "multiline": true, "required": true },
-      { "slug": "document-type", "type": "text", "title": {"en": "Document type", "fa": "نوع سند"}, "multiline": true, "required": true },
-      { "slug": "clause-reference", "type": "text", "title": {"en": "Clause reference", "fa": "ارجاع بند"}, "multiline": true },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "default": "Draft" },
-      { "slug": "project", "type": "lookup", "title": {"en": "Project", "fa": "پروژه"}, "target": "core.project", "required": true },
-      { "slug": "document-kind", "type": "text", "title": {"en": "Document kind", "fa": "گونه مدرک"}, "multiline": true, "default": "Engineering" },
-      { "slug": "ai-stage", "type": "text", "title": {"en": "AI stage", "fa": "مرحله‌ی هوش مصنوعی"}, "multiline": true, "default": "Uploaded" },
-      { "slug": "frozen", "type": "bool", "title": {"en": "Frozen", "fa": "منجمد"}, "default": false },
-      { "slug": "on-hold", "type": "bool", "title": {"en": "On hold", "fa": "متوقف"}, "default": false }
+      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "document-no", "type": "text", "title": { "en": "Document no", "fa": "شماره سند" }, "multiline": true, "required": true },
+      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "multiline": true, "required": true },
+      { "slug": "document-type", "type": "text", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true, "required": true },
+      { "slug": "clause-reference", "type": "text", "title": { "en": "Clause reference", "fa": "ارجاع بند" }, "multiline": true },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Draft" },
+      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "core.project", "required": true },
+      { "slug": "document-kind", "type": "text", "title": { "en": "Document kind", "fa": "گونه مدرک" }, "multiline": true, "default": "Engineering" },
+      { "slug": "ai-stage", "type": "text", "title": { "en": "AI stage", "fa": "مرحله‌ی هوش مصنوعی" }, "multiline": true, "default": "Uploaded" },
+      { "slug": "frozen", "type": "bool", "title": { "en": "Frozen", "fa": "منجمد" }, "default": false },
+      { "slug": "on-hold", "type": "bool", "title": { "en": "On hold", "fa": "متوقف" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "Contracts.View"}] },
-      "gates": { "create": {"permission": "Contracts.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
+      "gates": { "create": { "permission": "Contracts.Edit" } }
+    },
+    "list": {
+      "contract-documents": {
+        "title": { "en": "Documents", "fa": "اسناد" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "documentNo", "header": { "en": "No", "fa": "شماره" }, "width": 140 },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "documentType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "clauseReference", "header": { "en": "Clause", "fa": "بند" }, "width": 110 },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
+        ],
+        "width": 120,
+        "args": { "id": "documents", "idField": "documentId" },
+        "rows": {
+          "title": { "en": "Contract: Documents", "fa": "قرارداد: اسناد" },
+          "version": 2,
+          "permission": "Contracts.View",
+          "fields": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "created-at"],
+          "as": {
+            "contractId": "contract",
+            "documentNo": "document-no",
+            "documentType": "document-type",
+            "clauseReference": "clause-reference",
+            "createdDate": "created-at",
+            "documentId": "id"
+          },
+          "sort": ["-created-at"]
+        }
+      }
+    },
+    "form": {
+      "contract-add-document": {
+        "title": { "en": "Add a contract document", "fa": "افزودن سند قرارداد" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": {
+          "version": 2,
+          "success": { "en": "The contract document was recorded.", "fa": "سند قرارداد ثبت شد." },
+          "redirect": "/Contract/Details/{contractId}",
+          "steps": [
+            {
+              "as": "c",
+              "handler": "record.read",
+              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" }, "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." } },
+              "values": { "contractId": "field:contractId" }
+            },
+            {
+              "as": "doc",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "supply.contract-document",
+                "gate": "create",
+                "map": {
+                  "contractId": "contract",
+                  "projectId": "project",
+                  "documentNo": "document-no",
+                  "title": "title",
+                  "documentType": "document-type",
+                  "clauseReference": "clause-reference"
+                },
+                "required": ["contract", "project", "document-no", "title", "document-type"],
+                "defaults": { "document-kind": "Contract" }
+              },
+              "values": {
+                "contractId": "field:contractId",
+                "documentNo": "field:documentNo",
+                "title": "field:title",
+                "documentType": "field:documentType",
+                "clauseReference": "field:clauseReference",
+                "projectId": "step:c.project"
+              }
+            },
+            {
+              "as": "event",
+              "handler": "access.record",
+              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Added a contract document" },
+              "values": { "resourceId": "field:contractId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
+          { "name": "documentNo", "label": { "en": "Document no", "fa": "شماره سند" }, "required": true, "maxLength": 100 },
+          { "name": "title", "kind": "text", "maxLength": 300, "span": null },
+          { "name": "documentType", "label": { "en": "Document type", "fa": "نوع سند" }, "required": true, "maxLength": 100 },
+          { "name": "clauseReference", "label": { "en": "Clause reference", "fa": "ارجاع بند" }, "maxLength": 100 }
+        ],
+        "columns": 1
+      }
     }
   }
 }

@@ -61,6 +61,49 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
     },
+    "list": {
+      "employee-skills": {
+        "title": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [{ "key": "skill", "width": 240 }, "proficiency", { "key": "certifiedDate", "header": { "en": "Certified", "fa": "تاریخ گواهی" } }],
+        "width": 140,
+        "buttons": [{ "key": "remove", "url": "/a/employee-skill-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
+        "buttonsWidth": 110,
+        "args": { "id": "skills", "idField": "id" },
+        "rows": {
+          "fields": ["skill", "proficiency-level", "certified-date"],
+          "where": { "employee": "param:id", "is-active": true },
+          "sort": ["skill.Name"],
+          "lookups": { "skillName": "skill.Name" },
+          "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
+          "as": { "skill": "skillName", "proficiency": "proficiency-level" }
+        },
+        "actions": {
+          "employee-skill-remove": {
+            "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
+            "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." },
+            "steps": [
+              {
+                "as": "row",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee-skill",
+                  "map": { "isActive": "is-active" },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                    }
+                  ]
+                },
+                "values": { "id": "field:id", "isActive": "literal:false" }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "employee-skill-add": {
         "title": { "en": "Skill", "fa": "مهارت" },
@@ -142,57 +185,6 @@
           },
           { "name": "certifiedDate", "label": { "en": "Certified on", "fa": "تاریخ گواهی" }, "kind": "date" }
         ]
-      }
-    },
-    "sources": {
-      "employee-skills": {
-        "version": 1,
-        "title": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
-        "description": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.employee-skill",
-            "fields": ["skill", "proficiency-level", "certified-date"],
-            "where": { "employee": "param:id", "is-active": true },
-            "sort": ["skill.Name"],
-            "lookups": [{ "name": "skillName", "field": "skill", "label": "Name" }],
-            "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
-            "as": { "skill": "skillName", "proficiency": "proficiency-level" }
-          }
-        }
-      }
-    },
-    "actions": {
-      "employee-skill-remove": {
-        "version": 1,
-        "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
-        "description": { "en": "Remove a skill", "fa": "حذف مهارت" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "organization.employee-skill",
-                  "map": { "isActive": "is-active" },
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "isActive": "literal:false" }
-              }
-            ]
-          },
-          "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." }
-        }
       }
     }
   }

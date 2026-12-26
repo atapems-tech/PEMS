@@ -28,6 +28,42 @@
           "actions": {
             "shop-order-export": { "title": { "en": "Export", "fa": "خروجی" }, "handler": "file.export", "columns": ["code", "unitName", { "field": "amount", "format": "n0" }] }
           }
+        },
+        "shop-order-late": {
+          "title": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
+          "permission": "Shop.View",
+          "columns": ["code", { "key": "due", "width": 90 }],
+          "buttons": ["edit"],
+          "args": { "url": "/d/shop-order-late-grid?f.unit={{params.unit|url}}", "idField": "id" },
+          "parts": {
+            "content": [
+              { "id": "filters", "component": "page-filters", "inputs": { "id": "late-filters" } },
+              { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25 } }
+            ]
+          },
+          "rows": { "where": { "due": "param:unit?" } }
+        },
+        "shop-order-of-unit": {
+          "title": { "en": "Orders of a unit", "fa": "سفارش‌های یک واحد" },
+          "table": "def:related-table",
+          "columns": ["code", "due"],
+          "buttons": ["open"],
+          "args": { "id": "unit-orders" },
+          "rows": { "where": { "unitId": "param:unit" } }
+        },
+        "shop-order-sums": {
+          "title": { "en": "Sums", "fa": "جمع‌ها" },
+          "table": "data-grid",
+          "columns": ["unitName", "amount"],
+          "settings": { "pageSize": 10, "density": null },
+          "args": { "url": "/d/shop-order-count", "id": "sums" }
+        },
+        "shop-order-mine": {
+          "title": { "fa": "سفارش‌های من", "en": "My orders" },
+          "columns": ["code"],
+          "new": { "fa": "سفارش تازه", "en": "New order" },
+          "parts": { "content": [{ "id": "mine", "list": "def:entity-list" }] },
+          "rows": { "key": "shop-order-own" }
         }
       },
       "detail": { "shop-order-details": { "title": { "en": "Order: details", "fa": "جزئیات سفارش" }, "record": ["code", "unitName", "note", "createdAt"] } },
@@ -258,6 +294,94 @@
       "payload": { "success": { "en": "Closed", "fa": "بسته شد" }, "kind": "handler", "handler": "action.steps", "parameters": { "steps": [{ "kind": "set" }] } },
       "description": { "en": "Close an order", "fa": "بستن یک سفارش" },
       "at": "/form/shop-order-close"
-    }
+    },
+    "pages shop-order-late": {
+      "version": 1,
+      "title": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
+      "payload": {
+        "layout": "list-page",
+        "route": "shop-order-late",
+        "permission": "Shop.View",
+        "regions": {
+          "content": [
+            { "id": "filters", "component": "page-filters", "inputs": { "id": "late-filters" } },
+            {
+              "id": "orders",
+              "settings": { "pageSize": 25 },
+              "component": "data-grid",
+              "inputs": {
+                "url": "/d/shop-order-late-grid?f.unit={{params.unit|url}}",
+                "id": "orders",
+                "columns": [
+                  { "key": "code", "header": { "en": "Code", "fa": "کد" } },
+                  { "key": "due", "header": { "en": "Due", "fa": "موعد" }, "type": "date", "width": 90 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 260,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "url": "/f/shop-order-late/{id}", "method": "get", "key": "edit" }]
+                  }
+                ],
+                "idField": "id"
+              }
+            }
+          ]
+        }
+      },
+      "description": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
+      "at": "/list/shop-order-late"
+    },
+    "sources shop-order-late-grid": {
+      "version": 1,
+      "title": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
+      "payload": {
+        "kind": "grid",
+        "provider": "record",
+        "parameters": { "recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": { "due": "param:unit?" } }
+      },
+      "description": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
+      "at": "/list/shop-order-late"
+    },
+    "pages shop-order-mine": {
+      "version": 1,
+      "title": { "fa": "سفارش‌های من", "en": "My orders" },
+      "payload": {
+        "layout": "list-page",
+        "route": "shop-order-mine",
+        "regions": {
+          "content": [
+            {
+              "id": "mine",
+              "component": "def:entity-list",
+              "inputs": {
+                "url": "/d/shop-order-own",
+                "id": "mine",
+                "viewsKey": "shop-order-mine",
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact",
+                "columns": [{ "key": "code", "header": { "en": "Code", "fa": "کد" } }],
+                "newUrl": "/f/shop-order-mine",
+                "newLabel": { "fa": "سفارش تازه", "en": "New order" }
+              }
+            }
+          ]
+        }
+      },
+      "description": { "fa": "سفارش‌های من", "en": "My orders" },
+      "at": "/list/shop-order-mine"
+    },
+    "sources shop-order-own": {
+      "version": 1,
+      "title": { "fa": "سفارش‌های من", "en": "My orders" },
+      "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"] } },
+      "description": { "fa": "سفارش‌های من", "en": "My orders" },
+      "at": "/list/shop-order-mine"
+    },
+    "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "density": "compact", "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": {"unitId": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"variant": "embedded", "pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
   }
 }

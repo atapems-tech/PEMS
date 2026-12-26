@@ -472,42 +472,6 @@
           "redirect": "/p/findings?f.equipmentId={equipmentId}"
         }
       },
-      "inspection-raise-work-request": {
-        "version": 1,
-        "title": {
-          "en": "Raise a work request",
-          "fa": "ایجاد درخواست کار"
-        },
-        "description": {
-          "en": "Raise a work request",
-          "fa": "ایجاد درخواست کار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "WorkRequest.Create",
-          "parameters": {
-            "recordType": "work.work-request",
-            "map": {
-              "title": "title",
-              "description": "description",
-              "equipmentId": "equipment",
-              "reportedCondition": "reported-condition"
-            },
-            "required": [
-              "title"
-            ],
-            "defaults": {
-              "requested-priority": "High"
-            }
-          },
-          "success": {
-            "en": "The work request was created.",
-            "fa": "Work Request ساخته شد."
-          },
-          "redirect": "/p/equipments"
-        }
-      },
       "meeting-add-attendee": {
         "version": 1,
         "title": {

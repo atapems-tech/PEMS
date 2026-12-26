@@ -61,198 +61,243 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }, { "permission": "IRN.Create" }, { "permission": "PurchaseOrder.View" }] }
     },
-    "sources": {
+    "list": {
       "irn-po-lines": {
-        "version": 1,
-        "title": { "en": "Order lines of an incoming receipt", "fa": "ردیف‌های سفارش یک رسید ورودی" },
-        "description": { "en": "Order lines of an incoming receipt", "fa": "ردیف‌های سفارش یک رسید ورودی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "IRN.View",
-          "parameters": {
-            "recordType": "warehouse.order-line",
-            "fields": [
-              "id",
-              "line-no",
-              "description",
-              "quantity",
-              "inspection-released-at",
-              { "name": "material-item", "hidden": true },
-              { "name": "warehouse-id", "hidden": true },
-              { "name": "tender", "hidden": true },
-              { "name": "inspection-plan", "hidden": true }
-            ],
-            "where": { "exists": { "model": "warehouse.irn", "match": { "purchase-order": "order" }, "where": { "id": "param:id" } } },
-            "sort": ["line-no", "id"],
-            "lookups": [
-              { "name": "material", "field": "material-item", "label": "MaterialCode" },
-              { "name": "warehouse", "field": "warehouse-id", "label": "Code" },
-              { "name": "inspectionPlan", "field": "inspection-plan", "label": "itp-number" }
-            ],
-            "counts": [
-              {
-                "name": "received",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "received-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval", "closed"] } },
-                "everyRow": true
-              },
-              {
-                "name": "inQc",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "received-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval"] } },
-                "everyRow": true
-              },
-              {
-                "name": "accepted",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
-                "everyRow": true
-              },
-              {
-                "name": "onHold",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "hold-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed", "hold-resolved-at": null },
-                "everyRow": true
-              },
-              {
-                "name": "replaced",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
-                "everyRow": true
-              },
-              {
-                "name": "inspectedTenders",
-                "recordType": "core.tender",
-                "parent": "id",
-                "on": "tender",
-                "where": { "package.requires-inspection": true },
-                "everyRow": true
-              }
-            ],
-            "computed": [
-              { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
-              { "name": "overReceived", "expression": "max(0, row.received - row.quantity - row.replaced)" },
-              { "name": "inspectionRequired", "expression": "row.inspectedTenders > 0" },
-              { "name": "inspectionPending", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null" },
-              { "name": "inspectionReleased", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null" },
-              { "name": "canReceive", "expression": "row['material-item'] != null" },
-              { "name": "notCatalogued", "expression": "row['material-item'] == null" }
-            ],
-            "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
+        "title": { "en": "Order lines", "fa": "خطوط سفارش" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "lineNo", "header": { "en": "No", "fa": "ردیف" } },
+          { "key": "description", "width": 260 },
+          { "key": "material", "width": 140 },
+          { "key": "warehouse", "width": 130 },
+          { "key": "ordered", "width": 90 },
+          { "key": "received", "header": { "en": "Received", "fa": "دریافتی" }, "width": 90, "type": "number" },
+          { "key": "inQc", "header": { "en": "In QC", "fa": "در QC" }, "width": 80, "type": "number" },
+          { "key": "accepted", "header": { "en": "Accepted", "fa": "پذیرفته" }, "width": 90, "type": "number" },
+          { "key": "onHold", "header": { "en": "On hold", "fa": "معلق" }, "width": 80, "type": "number" },
+          { "key": "outstanding", "header": { "en": "Outstanding", "fa": "باقی‌مانده" }, "width": 100, "type": "number" },
+          {
+            "key": "inspectionPending",
+            "header": { "en": "Inspection required, not released", "fa": "بازرسی لازم است، آزاد نشده" },
+            "type": "icon",
+            "icon": "bi-hourglass-split"
+          },
+          { "key": "inspectionReleased", "header": { "en": "Released", "fa": "آزاد شده" }, "type": "icon", "icon": "bi-check-circle" },
+          { "key": "notCatalogued", "header": { "en": "Not catalogued", "fa": "بدون کد کالا" }, "type": "icon", "icon": "bi-slash-circle" }
+        ],
+        "width": 70,
+        "buttons": [
+          {
+            "key": "receive",
+            "label": { "en": "Receive this line", "fa": "دریافت این خط" },
+            "url": "/f/irn-receive-from-po?id={{params.id}}&purchaseOrderLineId={id}&quantity={raw.outstanding}",
+            "showWhen": "row.canReceive == true"
           }
+        ],
+        "buttonsWidth": 180,
+        "args": { "id": "irnPoLines", "idField": "purchaseOrderLineId" },
+        "rows": {
+          "title": { "en": "Order lines of an incoming receipt", "fa": "ردیف‌های سفارش یک رسید ورودی" },
+          "permission": "IRN.View",
+          "fields": [
+            "id",
+            "line-no",
+            "description",
+            "quantity",
+            "inspection-released-at",
+            { "name": "material-item", "hidden": true },
+            { "name": "warehouse-id", "hidden": true },
+            { "name": "tender", "hidden": true },
+            { "name": "inspection-plan", "hidden": true }
+          ],
+          "where": { "exists": { "model": "warehouse.irn", "match": { "purchase-order": "order" }, "where": { "id": "param:id" } } },
+          "sort": ["line-no", "id"],
+          "lookups": { "material": "material-item.MaterialCode", "warehouse": "warehouse-id.Code", "inspectionPlan": "inspection-plan.itp-number" },
+          "counts": [
+            {
+              "name": "received",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "received-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval", "closed"] } },
+              "everyRow": true
+            },
+            {
+              "name": "inQc",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "received-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval"] } },
+              "everyRow": true
+            },
+            {
+              "name": "accepted",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
+              "everyRow": true
+            },
+            {
+              "name": "onHold",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "hold-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed", "hold-resolved-at": null },
+              "everyRow": true
+            },
+            {
+              "name": "replaced",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
+              "everyRow": true
+            },
+            {
+              "name": "inspectedTenders",
+              "recordType": "core.tender",
+              "parent": "id",
+              "on": "tender",
+              "where": { "package.requires-inspection": true },
+              "everyRow": true
+            }
+          ],
+          "computed": [
+            { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
+            { "name": "overReceived", "expression": "max(0, row.received - row.quantity - row.replaced)" },
+            { "name": "inspectionRequired", "expression": "row.inspectedTenders > 0" },
+            { "name": "inspectionPending", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null" },
+            { "name": "inspectionReleased", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null" },
+            { "name": "canReceive", "expression": "row['material-item'] != null" },
+            { "name": "notCatalogued", "expression": "row['material-item'] == null" }
+          ],
+          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
         }
       },
       "purchase-order-receiving": {
-        "version": 1,
-        "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
-        "description": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Receiving", "fa": "دریافت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "lineNo", "header": { "en": "No", "fa": "ردیف" }, "width": 70 },
+          { "key": "description", "width": 240 },
+          { "key": "material", "width": 140 },
+          { "key": "warehouse", "header": { "en": "Warehouse", "fa": "انبار" }, "width": 100 },
+          "ordered",
+          { "key": "received", "header": { "en": "Received", "fa": "دریافتی" }, "type": "number" },
+          { "key": "inQc", "header": { "en": "In QC", "fa": "در QC" }, "width": 80, "type": "number" },
+          { "key": "accepted", "header": { "en": "Accepted", "fa": "پذیرفته" }, "type": "number" },
+          { "key": "onHold", "header": { "en": "On hold", "fa": "معلق" }, "width": 80, "type": "number" },
+          { "key": "outstanding", "header": { "en": "Outstanding", "fa": "باقی‌مانده" }, "width": 100, "type": "number" },
+          { "key": "overReceived", "header": { "en": "Over", "fa": "اضافه" }, "width": 80, "type": "number" },
+          { "key": "inspectionRequired", "header": { "en": "Inspection", "fa": "بازرسی" }, "type": "bool" },
+          { "key": "inspectionReleasedAt", "width": 120, "type": "date" },
+          { "key": "inspectionPlan", "header": { "en": "ITP", "fa": "ITP" }, "width": 120 }
+        ],
+        "width": 90,
+        "buttons": [{ "key": "release", "label": { "en": "Release inspection", "fa": "آزادسازی بازرسی" }, "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}" }],
+        "buttonsWidth": 180,
+        "args": { "id": "receiving", "idField": "purchaseOrderLineId" },
+        "rows": {
+          "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
           "permission": "PurchaseOrder.View",
-          "parameters": {
-            "recordType": "warehouse.order-line",
-            "fields": [
-              "id",
-              "line-no",
-              "description",
-              "quantity",
-              "inspection-released-at",
-              { "name": "material-item", "hidden": true },
-              { "name": "warehouse-id", "hidden": true },
-              { "name": "tender", "hidden": true },
-              { "name": "inspection-plan", "hidden": true }
-            ],
-            "where": { "order": "param:id" },
-            "sort": ["line-no", "id"],
-            "lookups": [
-              { "name": "material", "field": "material-item", "label": "MaterialCode" },
-              { "name": "warehouse", "field": "warehouse-id", "label": "Code" },
-              { "name": "inspectionPlan", "field": "inspection-plan", "label": "itp-number" }
-            ],
-            "counts": [
-              {
-                "name": "received",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "received-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval", "closed"] } },
-                "everyRow": true
-              },
-              {
-                "name": "inQc",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "received-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval"] } },
-                "everyRow": true
-              },
-              {
-                "name": "accepted",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
-                "everyRow": true
-              },
-              {
-                "name": "onHold",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "field": "hold-quantity",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed", "hold-resolved-at": null },
-                "everyRow": true
-              },
-              {
-                "name": "replaced",
-                "recordType": "warehouse.irn-line",
-                "parent": "order-line",
-                "measure": "sum",
-                "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
-                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
-                "everyRow": true
-              },
-              {
-                "name": "inspectedTenders",
-                "recordType": "core.tender",
-                "parent": "id",
-                "on": "tender",
-                "where": { "package.requires-inspection": true },
-                "everyRow": true
-              }
-            ],
-            "computed": [
-              { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
-              { "name": "overReceived", "expression": "max(0, row.received - row.quantity - row.replaced)" },
-              { "name": "inspectionRequired", "expression": "row.inspectedTenders > 0" },
-              { "name": "inspectionPending", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null" },
-              { "name": "inspectionReleased", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null" },
-              { "name": "canReceive", "expression": "row['material-item'] != null" },
-              { "name": "notCatalogued", "expression": "row['material-item'] == null" }
-            ],
-            "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
-          }
+          "fields": [
+            "id",
+            "line-no",
+            "description",
+            "quantity",
+            "inspection-released-at",
+            { "name": "material-item", "hidden": true },
+            { "name": "warehouse-id", "hidden": true },
+            { "name": "tender", "hidden": true },
+            { "name": "inspection-plan", "hidden": true }
+          ],
+          "where": { "order": "param:id" },
+          "sort": ["line-no", "id"],
+          "lookups": { "material": "material-item.MaterialCode", "warehouse": "warehouse-id.Code", "inspectionPlan": "inspection-plan.itp-number" },
+          "counts": [
+            {
+              "name": "received",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "received-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval", "closed"] } },
+              "everyRow": true
+            },
+            {
+              "name": "inQc",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "received-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval"] } },
+              "everyRow": true
+            },
+            {
+              "name": "accepted",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
+              "everyRow": true
+            },
+            {
+              "name": "onHold",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "field": "hold-quantity",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed", "hold-resolved-at": null },
+              "everyRow": true
+            },
+            {
+              "name": "replaced",
+              "recordType": "warehouse.irn-line",
+              "parent": "order-line",
+              "measure": "sum",
+              "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+              "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
+              "everyRow": true
+            },
+            {
+              "name": "inspectedTenders",
+              "recordType": "core.tender",
+              "parent": "id",
+              "on": "tender",
+              "where": { "package.requires-inspection": true },
+              "everyRow": true
+            }
+          ],
+          "computed": [
+            { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
+            { "name": "overReceived", "expression": "max(0, row.received - row.quantity - row.replaced)" },
+            { "name": "inspectionRequired", "expression": "row.inspectedTenders > 0" },
+            { "name": "inspectionPending", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null" },
+            { "name": "inspectionReleased", "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null" },
+            { "name": "canReceive", "expression": "row['material-item'] != null" },
+            { "name": "notCatalogued", "expression": "row['material-item'] == null" }
+          ],
+          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
         }
+      }
+    },
+    "form": {
+      "po-release-inspection": {
+        "title": { "en": "Release the inspection before shipment", "fa": "آزادسازی بازرسی پیش از حمل" },
+        "submitLabel": { "en": "Release", "fa": "آزادسازی" },
+        "fields": [
+          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
+          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
+          { "name": "inspectionTestPlanId", "label": { "en": "Inspection test plan id", "fa": "شناسه‌ی ITP" }, "kind": "number" }
+        ],
+        "columns": 1
       }
     }
   }

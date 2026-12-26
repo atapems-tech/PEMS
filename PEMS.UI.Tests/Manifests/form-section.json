@@ -90,9 +90,9 @@
                   "type": "boolean"
                 },
                 "owner": {
-                  "enum": [
-                    "application",
-                    "platform"
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
                 "helpText": {
