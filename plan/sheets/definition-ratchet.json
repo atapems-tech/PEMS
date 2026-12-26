@@ -2,10 +2,8 @@
   "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request. entityEngine (SCRUM-1398): the platform tables without a model that definitions still read or write through the entity handlers; the list only gets shorter.",
   "views": [
     "PEMS.Web/Views/PageHost/Index.cshtml",
-    "PEMS.Web/Views/Shared/Error.cshtml",
     "PEMS.Web/Views/Shared/_AuthLayout.cshtml",
     "PEMS.Web/Views/Shared/_Layout.cshtml",
-    "PEMS.Web/Views/Shared/_LayoutEmbed.cshtml",
     "PEMS.Web/Views/_ViewImports.cshtml",
     "PEMS.Web/Views/_ViewStart.cshtml"
   ],

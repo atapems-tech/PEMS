@@ -53,8 +53,7 @@ public sealed class SlugInputTests
         Assert.Contains("'f.' + encodeURIComponent(name) + '=eq:'", js);   // the data-source filters of the check (SCRUM-1252)
         Assert.Contains("filter('self', own)", js);          // an edited draft is not its own sibling
         Assert.Contains("slug-cases.json", Read("tools", "js-tests", "pems-slug.test.js"));
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
-            Assert.Contains("pems-slug.js", Read("PEMS.Web", "Views", "Shared", layout));
+        Assert.Contains("pems-slug.js", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
     }
 
     [Fact]

@@ -11,8 +11,6 @@ public class MainLayoutAssetsTests
     [InlineData("_Layout.cshtml", "~/css/pems-stage-diagram.css")]
     [InlineData("_Layout.cshtml", "~/js/pems-actions.js")]
     [InlineData("_Layout.cshtml", "<pems-script-templates set=\"shell\">")]
-    [InlineData("_LayoutEmbed.cshtml", "~/js/pems-actions.js")]
-    [InlineData("_LayoutEmbed.cshtml", "<pems-script-templates set=\"shell\">")]
     [InlineData("_AuthLayout.cshtml", "~/js/pems-actions.js")]
     public void Layout_LoadsWhatItsPagesUse(string layout, string asset) =>
         Assert.Contains(asset, File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout)));
@@ -28,7 +26,6 @@ public class MainLayoutAssetsTests
 
     [Theory]
     [InlineData("_Layout.cshtml", "~/_content/PEMS.UI/pems-errors.js", "~/js/pems-sidebar-search.js", "~/_content/PEMS.UI/pems-command-palette.js", "~/js/pems-template.js")]
-    [InlineData("_LayoutEmbed.cshtml", "~/_content/PEMS.UI/pems-errors.js", "~/_content/PEMS.UI/pems-confirm.js", "~/js/pems-template.js")]
     public void ScriptTemplates_ComeBeforeTheScriptsThatCloneThemAtStartUp(string layout, params string[] scripts)
     {
         // SCRUM-536: the shell set came after pems-sidebar-search.js, whose auto-start threw "no <template sb-search>" on every page

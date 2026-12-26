@@ -44,10 +44,9 @@ public class ThemeSystemTests
     [InlineData("pems-workspace.css")]
     [InlineData("pems-themes.css")]
     [InlineData("site.css")]
-    [InlineData("administration-design-system.css")]
     public void TheShared_stylesheets_hold_no_literal_hex_colours_only_palette_tokens(string file)
     {
-        // SCRUM-476: a colour is a token (tokens.css), never a literal in these four files; comments and url(...) are not colours
+        // SCRUM-476: a colour is a token (tokens.css), never a literal in these three files; comments and url(...) are not colours
         var css = System.Text.RegularExpressions.Regex.Replace(Web("wwwroot", "css", file), @"/\*.*?\*/|url\([^)]*\)", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var hits = System.Text.RegularExpressions.Regex.Matches(css, @"(?<![\w&%#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])[^{;}]*[;}]").Select(m => m.Value.Trim()).ToList();
         Assert.True(hits.Count == 0, file + " has literal hex colours: " + string.Join(" | ", hits.Take(5)));
@@ -61,7 +60,7 @@ public class ThemeSystemTests
         // SCRUM-347 (strict Content-Security-Policy): a style goes in a component or a stylesheet; the static ones became generated classes (pems-inline-styles.css).
         var root = Path.Combine(Root(), "PEMS.Web");
         Assert.Empty(SourceTree.Files(Path.Combine(root, "Views"), "*.cshtml").Where(f => System.Text.RegularExpressions.Regex.IsMatch(SourceTree.Text(f), "\\sstyle=\"")));
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml", "_AuthLayout.cshtml" })
+        foreach (var layout in new[] { "_Layout.cshtml", "_AuthLayout.cshtml" })
             Assert.Contains("~/css/pems-inline-styles.css", SourceTree.Text(Path.Combine(root, "Views", "Shared", layout)));
     }
 

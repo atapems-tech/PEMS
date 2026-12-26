@@ -3,19 +3,17 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-483 / #483: the shared confirm dialog (pems-confirm.js) is loaded once by both layouts, its texts are inputs from the layout, and it stays inline-handler free.</summary>
+/// <summary>SCRUM-483 / #483: the shared confirm dialog (pems-confirm.js) is loaded once by the layout, its texts are inputs from the layout, and it stays inline-handler free.</summary>
 public sealed class ConfirmScriptTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Root() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root() }.Concat(parts).ToArray()));
 
-    [Theory]
-    [InlineData("_Layout.cshtml")]
-    [InlineData("_LayoutEmbed.cshtml")]
-    public void The_layouts_load_the_script_once_after_the_overlay_script_and_carry_the_texts(string layout)
+    [Fact]
+    public void The_layout_loads_the_script_once_after_the_overlay_script_and_carry_the_texts()
     {
-        var html = Read("PEMS.Web", "Views", "Shared", layout);
+        var html = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
         Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-confirm.js")).Count);
         Assert.True(html.IndexOf("pems-overlay.js", StringComparison.Ordinal) < html.IndexOf("pems-confirm.js", StringComparison.Ordinal));
         foreach (var name in new[] { "title", "ok", "cancel" }) Assert.Contains($"data-pems-confirm-{name}=\"@Localizer[\"Confirm_", html);
@@ -72,33 +70,13 @@ public sealed class ConfirmScriptTests
         Assert.True(offenders.Count == 0, "Use data-pems-confirm or window.PemsDialog.confirm in: " + string.Join(", ", offenders));
     }
 
-    [Fact]
-    public void The_shared_modal_script_fills_the_modal_from_the_opening_button_and_resets_it_first()
-    {
-        var js = Read("PEMS.UI", "wwwroot", "pems-modal-fill.js");
-        Assert.Contains("show.bs.modal", js);
-        Assert.Contains("relatedTarget", js);
-        Assert.Contains("data-fill-", js);
-        Assert.Contains("data-fill-text", js);
-        Assert.Contains("form.reset()", js);
-        Assert.DoesNotContain("innerHTML", js);   // values are text, never markup
-    }
-
-    [Theory]
-    [InlineData("_Layout.cshtml")]
-    [InlineData("_LayoutEmbed.cshtml")]
-    public void The_layouts_load_the_shared_modal_script_once(string layout)
-        => Assert.Equal(1, Regex.Matches(Read("PEMS.Web", "Views", "Shared", layout), Regex.Escape("_content/PEMS.UI/pems-modal-fill.js")).Count);
-
     // ---- SCRUM-467: the one client error script (fetch wrapper, toast, global capture)
     private static readonly string[] ErrorKeys = { "Generic", "Offline", "Timeout", "SignIn", "Forbidden", "NotFound", "Conflict", "Invalid", "TooMany", "Unavailable", "Server", "Reference", "Copy", "Copied", "Close" };
 
-    [Theory]
-    [InlineData("_Layout.cshtml")]
-    [InlineData("_LayoutEmbed.cshtml")]
-    public void The_layouts_load_the_error_script_and_style_once_and_carry_every_text(string layout)
+    [Fact]
+    public void The_layout_loads_the_error_script_and_style_once_and_carry_every_text()
     {
-        var html = Read("PEMS.Web", "Views", "Shared", layout);
+        var html = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
         Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-errors.js")).Count);
         Assert.Equal(1, Regex.Matches(html, Regex.Escape("_content/PEMS.UI/pems-errors.css")).Count);
         foreach (var key in ErrorKeys) Assert.Contains($"=\"@Localizer[\"Err_{key}\"]\"", html);
