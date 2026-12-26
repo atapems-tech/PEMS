@@ -119,6 +119,7 @@ public static class ModelSchemaPlanner
             changes.Add(new("move-table", model.Module, model.Slug, target, $"ALTER SCHEMA {ModelSql.Name(model.Module)} TRANSFER {RecordSql.Quoted(legacy.RecordType)};"));
         changes.Add(new("rename-table", model.Module, model.Slug, target, $"EXEC sp_rename N'{moved}', N'{model.Slug}';"));
         var has = oldColumns.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (has.Contains(RecordKeyColumn)) changes.Add(FreeRecordKey(model, legacy));
         var renames = ModelLegacy.SystemColumns.Select(c => (c.Old, c.Slug)).Concat(legacy.Columns.Select(c => (Old: c.Key, Slug: c.Value)));
         foreach (var (column, slug) in renames)
         {
@@ -126,6 +127,15 @@ public static class ModelSchemaPlanner
             changes.Add(new("rename-column", model.Module, model.Slug, target + "." + ModelSql.Name(slug), $"EXEC sp_rename N'{target}.[{column}]', N'{slug}', N'COLUMN';"));
         }
         return changes;
+    }
+
+    private const string RecordKeyColumn = "RecordKey";
+
+    /// <summary>SCRUM-1420: the index of the record keys names its column in its filter, and SQL Server renames no such column: it goes first, and the plan of the model makes its own.</summary>
+    private static SchemaChange FreeRecordKey(ModelTable model, ModelLegacy legacy)
+    {
+        var target = ModelSql.Table(model.Module, model.Slug);
+        return new("drop-index", model.Module, model.Slug, target, $"DROP INDEX IF EXISTS [UX_{RecordSql.TableName(legacy.RecordType)}_RecordKey] ON {target};");
     }
 
     /// <summary>SCRUM-1270 (recovery): the name a record table has in the module's schema after its transfer and before its rename, <c>[module].[old_name]</c>.</summary>
@@ -141,8 +151,9 @@ public static class ModelSchemaPlanner
         var target = ModelSql.Table(model.Module, model.Slug);
         var renames = ModelLegacy.SystemColumns.Select(c => (c.Old, c.Slug)).Concat(legacy.Columns.Select(c => (Old: c.Key, Slug: c.Value)));
         var actual = existing.Columns.Keys.ToDictionary(k => k, k => k, StringComparer.OrdinalIgnoreCase);
-        return renames.Where(r => actual.ContainsKey(r.Old) && !actual.ContainsKey(r.Slug))
-            .Select(r => new SchemaChange("rename-column", model.Module, model.Slug, target + "." + ModelSql.Name(r.Slug), $"EXEC sp_rename N'{target}.[{actual[r.Old]}]', N'{r.Slug}', N'COLUMN';"))
+        var left = renames.Where(r => actual.ContainsKey(r.Old) && !actual.ContainsKey(r.Slug)).ToList();
+        return (left.Any(r => r.Old == RecordKeyColumn) ? [FreeRecordKey(model, legacy)] : Enumerable.Empty<SchemaChange>())
+            .Concat(left.Select(r => new SchemaChange("rename-column", model.Module, model.Slug, target + "." + ModelSql.Name(r.Slug), $"EXEC sp_rename N'{target}.[{actual[r.Old]}]', N'{r.Slug}', N'COLUMN';")))
             .ToList();
     }
 

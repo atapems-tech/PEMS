@@ -470,7 +470,7 @@
           "en": "Author"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "submitted-by-employee",
@@ -480,7 +480,7 @@
           "en": "Submitted by"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "submitted-at",
@@ -498,7 +498,7 @@
           "en": "Approved by (employee)"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "supersedes",

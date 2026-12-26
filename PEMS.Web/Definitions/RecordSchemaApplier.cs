@@ -167,7 +167,9 @@ public static class RecordSchemaApplier
             {
                 if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                overrides["recordType"] = typeKey;
+                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key;   // SCRUM-1420: the key of a record type that is a model now
+                if (named is null) { problems.Add(InstallNote.Kept($"action {d.Key}: its record type '{typeKey}' is not published (its module may be off), so nobody is offered the action.")); continue; }
+                overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
             root = ParameterSettings.Checked(root);
@@ -198,12 +200,12 @@ public static class RecordSchemaApplier
 
     public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
-        var key = EntityJson.Str(parameters?["recordType"]);
-        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
+        if (EntityJson.Str(parameters?["recordType"]) is not { } key) yield break;   // a step that reads several models or none (record.measure); the handler tells at publish when it needs one
+        if (!types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
         var names = new List<string>();
         names.AddRange(EntityJson.Names(parameters!["fields"]));
         names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
-        names.AddRange(EntityJson.Names(parameters["required"]));
+        names.AddRange(EntityJson.Names(parameters["required"]).Except(EntityJson.Names(parameters["transient"])));   // transient: a column of the file that is no field
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
         if (EntityJson.Str(parameters[RecordChoicesOf.Model]) is { } asked)   // SCRUM-1398: the field is one of that model
         {

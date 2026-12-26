@@ -198,9 +198,9 @@ public static class RecordRules
             if (rule.Settings is { } s && !types.ContainsKey(s)) yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
-                if (c.Entity is not null || c.Subordinate is not null) continue;   // an entity's names are checked against the model when the count is read
+                if (c.Entity is not null || c.Subordinate is not null || c.HolderField is not null) continue;   // a holder counts no record; an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
-                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();   // "$or" is a word of the where, its branches are checked when the count is read
+                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(RecordWhere.FieldNames(c.Where)).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 if (c.Of is not null) names.Add(c.Of);
                 foreach (var n in names.Where(n => RecordFields.Of(counted, n) is null).Distinct(StringComparer.Ordinal))
