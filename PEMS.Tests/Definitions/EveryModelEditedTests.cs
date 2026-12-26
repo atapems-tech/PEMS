@@ -128,7 +128,13 @@ public sealed class EveryModelEditedTests
             foreach (var (list, entry) in (stored["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray columns && columns.Any(c => DefinitionStudio.NameOf(c) == "trial-word")))
             {
                 var given = made[$"/list/{list}"].ToList();
-                var page = given.Single(d => d.Kind is "page" or "component").PayloadJson;
+                var shown = given.Single(d => d.Kind is "page" or "component" or DefinitionSections.Screen);
+                var page = shown.PayloadJson;
+                if (shown.Kind == DefinitionSections.Screen && JsonNode.Parse(page)!["page"] is null)   // it arranges the derived list, which heads its columns and reads its rows by the model
+                {
+                    if (JsonNode.Parse(page)!["fields"]!.AsArray().Any(f => (string?)f == "trial-word")) Done.Add("list shows"); else Refused.Add($"{kind} {key}, list {list} does not show the new column: {page}");
+                    continue;
+                }
                 var rows = (entry!["rows"] as JsonObject)?["fields"] is JsonArray ? given.Where(d => d.Kind == "data-source").Any(d => d.PayloadJson.Contains("\"trial-word\"", StringComparison.Ordinal)) : true;
                 if (rows && Regex.IsMatch(page, "\"key\":\"trial-word\",\"header\":\\{[^}]*\"Trial word\"")) Done.Add("list shows"); else Refused.Add($"{kind} {key}, list {list} does not show the new column: {page}");
             }
