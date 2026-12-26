@@ -151,21 +151,12 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "permit-filters",
-                "resetUrl": "/p/permits",
-                "fields": [
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
-                  {
-                    "name": "pendingMyApproval",
-                    "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" },
-                    "kind": "text",
-                    "value": "{{params.pendingMyApproval}}"
-                  }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/permits.permit.state.options", "valueField": "value" }] }
+              "filters": [
+                { "name": "status", "kind": "select", "source": "/d/permits.permit.state.options" },
+                { "name": "pendingMyApproval", "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" }, "kind": "text" }
+              ],
+              "inputs": { "id": "permit-filters" },
+              "resetUrl": "/p/permits"
             },
             {
               "id": "new",

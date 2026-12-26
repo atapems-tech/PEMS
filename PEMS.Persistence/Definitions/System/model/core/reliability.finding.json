@@ -73,16 +73,12 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "finding-filters",
-                "resetUrl": "/p/findings",
-                "fields": [
-                  { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.finding.status.options", "valueField": "value" }] }
+              "filters": [
+                { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" },
+                { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" }
+              ],
+              "inputs": { "id": "finding-filters" },
+              "resetUrl": "/p/findings"
             },
             {
               "id": "findings",

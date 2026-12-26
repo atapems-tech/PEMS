@@ -141,15 +141,19 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "document-revisions-filters",
-                "resetUrl": "/p/document-revisions",
-                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "select", "value": "{{params.documentId}}", "options": [] }]
-              },
-              "bindings": {
-                "filterOptions": [{ "field": "documentId", "source": "/d/document-revisions-documents-filter", "valueField": "value", "labelField": "label", "searched": true }]
-              }
+              "filters": [
+                {
+                  "name": "documentId",
+                  "label": { "en": "Document", "fa": "مدرک" },
+                  "kind": "select",
+                  "options": [],
+                  "source": "/d/document-revisions-documents-filter",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
+              "inputs": { "id": "document-revisions-filters" },
+              "resetUrl": "/p/document-revisions"
             },
             {
               "id": "revisions",

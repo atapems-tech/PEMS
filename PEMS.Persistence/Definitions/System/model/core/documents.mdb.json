@@ -61,19 +61,12 @@
           "content": [
             {
               "id": "mdb-filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "mdb-filters",
-                "resetUrl": "/p/mdb",
-                "fields": [{ "name": "projectId", "kind": "select", "value": "{{params.projectId}}" }, { "name": "vendorId", "kind": "select", "value": "{{params.vendorId}}" }]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "projectId", "source": "/d/mdb-projects", "valueField": "projectId", "labelField": "projectName" },
-                  { "field": "vendorId", "source": "/d/mdb-vendors", "valueField": "vendorId", "labelField": "name" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                { "name": "projectId", "kind": "select", "source": "/d/mdb-projects", "valueField": "projectId", "labelField": "projectName" },
+                { "name": "vendorId", "kind": "select", "source": "/d/mdb-vendors", "valueField": "vendorId", "labelField": "name" }
+              ],
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/mdb"
             },
             {
               "id": "list",

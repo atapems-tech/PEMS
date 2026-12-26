@@ -776,38 +776,35 @@
           "filters": [
             {
               "id": "letters-filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "letters-filters",
-                "resetUrl": "/p/letters",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "letterType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.letterType}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
-                  { "name": "priority", "kind": "select", "value": "{{params.priority}}" },
-                  { "name": "confidentiality", "label": { "en": "Confidentiality", "fa": "محرمانگی" }, "kind": "select", "value": "{{params.confidentiality}}" },
-                  { "name": "tagId", "label": { "en": "Tag", "fa": "برچسب" }, "kind": "select", "value": "{{params.tagId}}" },
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  { "name": "letterNumber", "label": { "en": "Letter no.", "fa": "شماره نامه" }, "kind": "text", "value": "{{params.letterNumber}}" },
-                  { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "kind": "text", "value": "{{params.subject}}" },
-                  { "name": "sender", "label": { "en": "Sender", "fa": "فرستنده" }, "kind": "text", "value": "{{params.sender}}" },
-                  { "name": "receiver", "label": { "en": "Receiver", "fa": "گیرنده" }, "kind": "text", "value": "{{params.receiver}}" },
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "letterType", "source": "/d/correspondence.letter.letter-type.options", "valueField": "value" },
-                  { "field": "status", "source": "/d/correspondence.letter.state.options", "valueField": "value" },
-                  { "field": "priority", "source": "/d/correspondence.letter.priority.options", "valueField": "value" },
-                  { "field": "confidentiality", "source": "/d/correspondence.letter.confidentiality.options", "valueField": "value" },
-                  { "field": "tagId", "source": "/d/cartable-tag-list", "valueField": "tagId", "labelField": "name" },
-                  { "field": "projectId", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" },
-                  { "field": "disciplineId", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" }
-                ]
-              }
+              "filters": [
+                { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                { "name": "letterType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/correspondence.letter.letter-type.options" },
+                { "name": "status", "kind": "select", "source": "/d/correspondence.letter.state.options" },
+                { "name": "priority", "kind": "select", "source": "/d/correspondence.letter.priority.options" },
+                {
+                  "name": "confidentiality",
+                  "label": { "en": "Confidentiality", "fa": "محرمانگی" },
+                  "kind": "select",
+                  "source": "/d/correspondence.letter.confidentiality.options"
+                },
+                {
+                  "name": "tagId",
+                  "label": { "en": "Tag", "fa": "برچسب" },
+                  "kind": "select",
+                  "source": "/d/cartable-tag-list",
+                  "valueField": "tagId",
+                  "labelField": "name"
+                },
+                { "name": "projectId", "kind": "select", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" },
+                { "name": "letterNumber", "label": { "en": "Letter no.", "fa": "شماره نامه" }, "kind": "text" },
+                { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "kind": "text" },
+                { "name": "sender", "label": { "en": "Sender", "fa": "فرستنده" }, "kind": "text" },
+                { "name": "receiver", "label": { "en": "Receiver", "fa": "گیرنده" }, "kind": "text" },
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "resetUrl": "/p/letters"
             }
           ],
           "footer": [
@@ -3052,37 +3049,32 @@
             },
             {
               "id": "timeline-filters",
-              "component": "page-filters",
+              "filters": [
+                { "name": "id", "label": { "en": "Letter", "fa": "نامه" }, "hidden": true },
+                {
+                  "name": "historyOrder",
+                  "label": { "en": "Order", "fa": "ترتیب" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "asc", "label": { "en": "Oldest first", "fa": "قدیمی‌ترین اول" } },
+                    { "value": "desc", "label": { "en": "Newest first", "fa": "جدیدترین اول" } }
+                  ]
+                },
+                {
+                  "name": "historyRole",
+                  "label": { "en": "Who", "fa": "چه کسی" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "all", "label": { "en": "All", "fa": "همه" } },
+                    { "value": "me", "label": { "en": "Me", "fa": "من" } },
+                    { "value": "manager", "label": { "en": "My manager", "fa": "مدیر من" } },
+                    { "value": "subordinates", "label": { "en": "My subordinates", "fa": "زیردستان من" } }
+                  ]
+                }
+              ],
               "tab": { "key": "timeline", "label": { "en": "Activity", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true, "countInTab": false },
-              "inputs": {
-                "id": "letter-timeline-filters",
-                "resetUrl": "/p/letter-details?id={{params.id|url}}",
-                "fields": [
-                  { "name": "id", "label": { "en": "Letter", "fa": "نامه" }, "hidden": true, "value": "{{params.id}}" },
-                  {
-                    "name": "historyOrder",
-                    "label": { "en": "Order", "fa": "ترتیب" },
-                    "kind": "select",
-                    "value": "{{params.historyOrder}}",
-                    "options": [
-                      { "value": "asc", "label": { "en": "Oldest first", "fa": "قدیمی‌ترین اول" } },
-                      { "value": "desc", "label": { "en": "Newest first", "fa": "جدیدترین اول" } }
-                    ]
-                  },
-                  {
-                    "name": "historyRole",
-                    "label": { "en": "Who", "fa": "چه کسی" },
-                    "kind": "select",
-                    "value": "{{params.historyRole}}",
-                    "options": [
-                      { "value": "all", "label": { "en": "All", "fa": "همه" } },
-                      { "value": "me", "label": { "en": "Me", "fa": "من" } },
-                      { "value": "manager", "label": { "en": "My manager", "fa": "مدیر من" } },
-                      { "value": "subordinates", "label": { "en": "My subordinates", "fa": "زیردستان من" } }
-                    ]
-                  }
-                ]
-              }
+              "inputs": { "id": "letter-timeline-filters" },
+              "resetUrl": "/p/letter-details?id={{params.id|url}}"
             },
             {
               "id": "timeline",
@@ -3749,15 +3741,11 @@
             },
             {
               "id": "letter-report-filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "letter-report-filters",
-                "resetUrl": "/p/letter-cartable-report",
-                "fields": [
-                  { "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.from}}" },
-                  { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.to}}" }
-                ]
-              }
+              "filters": [
+                { "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "resetUrl": "/p/letter-cartable-report"
             }
           ],
           "main": [
@@ -4599,23 +4587,14 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "report-correspondence-filters",
-                "resetUrl": "/p/report-correspondence",
-                "fields": [
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "projectId", "source": "/d/report-projects", "valueField": "value", "labelField": "label" },
-                  { "field": "disciplineId", "source": "/d/report-disciplines", "valueField": "value", "labelField": "label" }
-                ]
-              }
+              "filters": [
+                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "inputs": { "id": "report-correspondence-filters" },
+              "resetUrl": "/p/report-correspondence"
             },
             {
               "id": "kpi-TotalLetters",

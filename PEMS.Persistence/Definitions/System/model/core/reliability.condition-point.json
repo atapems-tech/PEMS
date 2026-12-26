@@ -70,12 +70,9 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "cm-filters",
-                "resetUrl": "/p/reliability-condition-monitoring",
-                "fields": [{ "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" }]
-              }
+              "filters": [{ "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text" }],
+              "inputs": { "id": "cm-filters" },
+              "resetUrl": "/p/reliability-condition-monitoring"
             },
             {
               "id": "links",
@@ -824,29 +821,25 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "trend-filters",
-                "resetUrl": "/p/reliability-trend?pointId={{params.pointId}}",
-                "fields": [
-                  { "name": "pointId", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "kind": "text", "value": "{{params.pointId}}" },
-                  {
-                    "name": "range",
-                    "label": { "en": "Range (days)", "fa": "بازه (روز)" },
-                    "kind": "select",
-                    "value": "{{params.range}}",
-                    "options": [
-                      { "value": "7", "label": { "fa": "۷ روز", "en": "7 days" } },
-                      { "value": "30", "label": { "fa": "۳۰ روز", "en": "30 days" } },
-                      { "value": "90", "label": { "fa": "۹۰ روز", "en": "90 days" } },
-                      { "value": "365", "label": { "fa": "۳۶۵ روز", "en": "365 days" } },
-                      { "value": "custom", "label": { "fa": "بازه‌ی دلخواه", "en": "Chosen dates" } }
-                    ]
-                  },
-                  { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date", "value": "{{params.from}}" },
-                  { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date", "value": "{{params.to}}" }
-                ]
-              }
+              "filters": [
+                { "name": "pointId", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "kind": "text" },
+                {
+                  "name": "range",
+                  "label": { "en": "Range (days)", "fa": "بازه (روز)" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "7", "label": { "fa": "۷ روز", "en": "7 days" } },
+                    { "value": "30", "label": { "fa": "۳۰ روز", "en": "30 days" } },
+                    { "value": "90", "label": { "fa": "۹۰ روز", "en": "90 days" } },
+                    { "value": "365", "label": { "fa": "۳۶۵ روز", "en": "365 days" } },
+                    { "value": "custom", "label": { "fa": "بازه‌ی دلخواه", "en": "Chosen dates" } }
+                  ]
+                },
+                { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date" },
+                { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date" }
+              ],
+              "inputs": { "id": "trend-filters" },
+              "resetUrl": "/p/reliability-trend?pointId={{params.pointId}}"
             },
             {
               "id": "head",

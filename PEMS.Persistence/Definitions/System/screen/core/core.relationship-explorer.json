@@ -15,29 +15,25 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "relationship-filters",
-                "resetUrl": "/p/relationship-explorer",
-                "fields": [
-                  { "name": "q", "label": { "en": "Tag, document number or vendor", "fa": "شماره تگ، شماره مدرک یا فروشنده" }, "kind": "text", "value": "{{params.q}}" },
-                  {
-                    "name": "kind",
-                    "label": { "en": "Search type", "fa": "نوع جستجو" },
-                    "kind": "select",
-                    "value": "{{params.kind}}",
-                    "options": [
-                      { "value": "search", "label": { "en": "Free text", "fa": "متن آزاد" } },
-                      { "value": "equipment", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" } },
-                      { "value": "document", "label": { "en": "Document id", "fa": "شناسه مدرک" } },
-                      { "value": "vendor", "label": { "en": "Vendor id", "fa": "شناسه فروشنده" } },
-                      { "value": "package", "label": { "en": "Procurement package id", "fa": "شناسه بسته تدارکات" } },
-                      { "value": "contract", "label": { "en": "Contract id", "fa": "شناسه قرارداد" } }
-                    ]
-                  },
-                  { "name": "id", "label": { "en": "Id (for the id types)", "fa": "شناسه (برای نوع‌های شناسه‌ای)" }, "kind": "text", "value": "{{params.id}}" }
-                ]
-              }
+              "filters": [
+                { "name": "q", "label": { "en": "Tag, document number or vendor", "fa": "شماره تگ، شماره مدرک یا فروشنده" }, "kind": "text" },
+                {
+                  "name": "kind",
+                  "label": { "en": "Search type", "fa": "نوع جستجو" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "search", "label": { "en": "Free text", "fa": "متن آزاد" } },
+                    { "value": "equipment", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" } },
+                    { "value": "document", "label": { "en": "Document id", "fa": "شناسه مدرک" } },
+                    { "value": "vendor", "label": { "en": "Vendor id", "fa": "شناسه فروشنده" } },
+                    { "value": "package", "label": { "en": "Procurement package id", "fa": "شناسه بسته تدارکات" } },
+                    { "value": "contract", "label": { "en": "Contract id", "fa": "شناسه قرارداد" } }
+                  ]
+                },
+                { "name": "id", "label": { "en": "Id (for the id types)", "fa": "شناسه (برای نوع‌های شناسه‌ای)" }, "kind": "text" }
+              ],
+              "inputs": { "id": "relationship-filters" },
+              "resetUrl": "/p/relationship-explorer"
             },
             {
               "id": "links",

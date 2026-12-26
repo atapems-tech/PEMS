@@ -79,9 +79,9 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "ai-filters", "resetUrl": "/p/reliability-ai-insights", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.ai-insight.status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/reliability.ai-insight.status.options" }],
+              "inputs": { "id": "ai-filters" },
+              "resetUrl": "/p/reliability-ai-insights"
             },
             {
               "id": "generate",

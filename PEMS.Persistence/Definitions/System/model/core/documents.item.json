@@ -342,25 +342,14 @@
             },
             {
               "id": "document-register-filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "document-register-filters",
-                "resetUrl": "/p/document-register",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "project", "kind": "select", "value": "{{params.project}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "project", "source": "/d/document-register-projects", "valueField": "project", "labelField": "projectName" },
-                  { "field": "discipline", "source": "/d/document-register-disciplines", "valueField": "value", "labelField": "label" },
-                  { "field": "status", "source": "/d/document-register-statuses", "valueField": "value", "labelField": "label" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                { "name": "project", "kind": "select", "source": "/d/document-register-projects", "valueField": "project", "labelField": "projectName" },
+                { "name": "discipline", "kind": "select", "source": "/d/document-register-disciplines", "labelField": "label" },
+                { "name": "status", "kind": "select", "source": "/d/document-register-statuses", "labelField": "label" }
+              ],
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/document-register"
             },
             {
               "id": "list",
@@ -598,37 +587,31 @@
             },
             {
               "id": "eng-docs-filters",
-              "component": "page-filters",
+              "filters": [
+                { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/eng-docs-disciplines", "valueField": "disciplineId", "labelField": "name" },
+                {
+                  "name": "status",
+                  "kind": "select",
+                  "options": [
+                    { "value": "", "label": { "en": "All", "fa": "همه" } },
+                    { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+                    { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+                    { "value": "IDC Review", "label": { "en": "IDC Review", "fa": "بازبینی IDC" } },
+                    { "value": "Checked", "label": { "en": "Checked", "fa": "بررسی‌شده" } },
+                    { "value": "Approved", "label": { "en": "Approved", "fa": "تاییدشده" } },
+                    { "value": "Issued", "label": { "en": "Issued", "fa": "صادرشده" } },
+                    { "value": "Rejected", "label": { "en": "Rejected", "fa": "ردشده" } },
+                    { "value": "Revise & Resubmit", "label": { "en": "Revise & Resubmit", "fa": "اصلاح و ارسال مجدد" } },
+                    { "value": "Client Approved", "label": { "en": "Client Approved", "fa": "تایید کارفرما" } },
+                    { "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } },
+                    { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }
+                  ]
+                },
+                { "name": "area", "label": { "en": "Area", "fa": "ناحیه" }, "kind": "text" }
+              ],
               "settings": { "variant": "minimal" },
-              "inputs": {
-                "id": "eng-docs-filters",
-                "resetUrl": "/p/eng-docs",
-                "fields": [
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  {
-                    "name": "status",
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "", "label": { "en": "All", "fa": "همه" } },
-                      { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
-                      { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
-                      { "value": "IDC Review", "label": { "en": "IDC Review", "fa": "بازبینی IDC" } },
-                      { "value": "Checked", "label": { "en": "Checked", "fa": "بررسی‌شده" } },
-                      { "value": "Approved", "label": { "en": "Approved", "fa": "تاییدشده" } },
-                      { "value": "Issued", "label": { "en": "Issued", "fa": "صادرشده" } },
-                      { "value": "Rejected", "label": { "en": "Rejected", "fa": "ردشده" } },
-                      { "value": "Revise & Resubmit", "label": { "en": "Revise & Resubmit", "fa": "اصلاح و ارسال مجدد" } },
-                      { "value": "Client Approved", "label": { "en": "Client Approved", "fa": "تایید کارفرما" } },
-                      { "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } },
-                      { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }
-                    ]
-                  },
-                  { "name": "area", "label": { "en": "Area", "fa": "ناحیه" }, "kind": "text", "value": "{{params.area}}" }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "disciplineId", "source": "/d/eng-docs-disciplines", "valueField": "disciplineId", "labelField": "name" }] }
+              "resetUrl": "/p/eng-docs"
             },
             {
               "id": "eng-docs-counts",
@@ -2861,26 +2844,22 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "document-workflow-filters",
-                "resetUrl": "/p/document-workflow",
-                "fields": [
-                  {
-                    "name": "status",
-                    "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
-                      { "value": "Checked", "label": { "fa": "بررسی‌شده", "en": "Checked" } },
-                      { "value": "Approved", "label": { "fa": "تاییدشده", "en": "Approved" } },
-                      { "value": "Rejected", "label": { "fa": "ردشده", "en": "Rejected" } },
-                      { "value": "Issued", "label": { "fa": "صادرشده", "en": "Issued" } }
-                    ]
-                  }
-                ]
-              }
+              "filters": [
+                {
+                  "name": "status",
+                  "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
+                    { "value": "Checked", "label": { "fa": "بررسی‌شده", "en": "Checked" } },
+                    { "value": "Approved", "label": { "fa": "تاییدشده", "en": "Approved" } },
+                    { "value": "Rejected", "label": { "fa": "ردشده", "en": "Rejected" } },
+                    { "value": "Issued", "label": { "fa": "صادرشده", "en": "Issued" } }
+                  ]
+                }
+              ],
+              "inputs": { "id": "document-workflow-filters" },
+              "resetUrl": "/p/document-workflow"
             },
             { "id": "queue-heading", "blocks": [{ "type": "heading", "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
             {
@@ -3158,23 +3137,14 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "report-engineering-filters",
-                "resetUrl": "/p/report-engineering",
-                "fields": [
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "projectId", "source": "/d/report-projects", "valueField": "value", "labelField": "label" },
-                  { "field": "disciplineId", "source": "/d/report-disciplines", "valueField": "value", "labelField": "label" }
-                ]
-              }
+              "filters": [
+                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "inputs": { "id": "report-engineering-filters" },
+              "resetUrl": "/p/report-engineering"
             },
             {
               "source": "/d/report-engineering-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",

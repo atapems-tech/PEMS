@@ -626,21 +626,13 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "intel-filters",
-                "resetUrl": "/p/reliability-intelligence",
-                "fields": [
-                  { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date", "value": "{{params.from}}" },
-                  { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date", "value": "{{params.to}}" },
-                  {
-                    "name": "equipmentClassId",
-                    "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" },
-                    "kind": "text",
-                    "value": "{{params.equipmentClassId}}"
-                  }
-                ]
-              }
+              "filters": [
+                { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date" },
+                { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date" },
+                { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "text" }
+              ],
+              "inputs": { "id": "intel-filters" },
+              "resetUrl": "/p/reliability-intelligence"
             },
             {
               "id": "links",
@@ -953,15 +945,9 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "rel-filters",
-                "resetUrl": "/p/reliability",
-                "fields": [
-                  { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date", "value": "{{params.from}}" },
-                  { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date", "value": "{{params.to}}" }
-                ]
-              }
+              "filters": [{ "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date" }, { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date" }],
+              "inputs": { "id": "rel-filters" },
+              "resetUrl": "/p/reliability"
             },
             {
               "id": "links",
@@ -1301,16 +1287,13 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "sim-filters",
-                "resetUrl": "/p/reliability-simulation?id={{params.id}}",
-                "fields": [
-                  { "name": "id", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text", "value": "{{params.id}}" },
-                  { "name": "iterations", "label": { "en": "Iterations", "fa": "تعداد تکرار" }, "kind": "text", "value": "{{params.iterations}}" },
-                  { "name": "horizonHours", "label": { "en": "Horizon (hours)", "fa": "افق (ساعت)" }, "kind": "text", "value": "{{params.horizonHours}}" }
-                ]
-              }
+              "filters": [
+                { "name": "id", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text" },
+                { "name": "iterations", "label": { "en": "Iterations", "fa": "تعداد تکرار" }, "kind": "text" },
+                { "name": "horizonHours", "label": { "en": "Horizon (hours)", "fa": "افق (ساعت)" }, "kind": "text" }
+              ],
+              "inputs": { "id": "sim-filters" },
+              "resetUrl": "/p/reliability-simulation?id={{params.id}}"
             },
             {
               "id": "simulation",

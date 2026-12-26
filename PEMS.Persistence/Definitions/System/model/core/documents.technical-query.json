@@ -132,23 +132,13 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "tq-filters",
-                "resetUrl": "/p/technical-queries",
-                "fields": [
-                  { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.queryType}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "queryType", "source": "/d/documents.technical-query.query-type.options", "valueField": "value" },
-                  { "field": "status", "source": "/d/documents.technical-query.status.options", "valueField": "value" },
-                  { "field": "projectId", "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }
-                ]
-              }
+              "filters": [
+                { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
+                { "name": "status", "kind": "select", "source": "/d/documents.technical-query.status.options" },
+                { "name": "projectId", "kind": "select", "options": [], "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }
+              ],
+              "inputs": { "id": "tq-filters" },
+              "resetUrl": "/p/technical-queries"
             },
             { "id": "new", "blocks": [{ "type": "link", "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
             {

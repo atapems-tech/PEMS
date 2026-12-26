@@ -286,9 +286,9 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "ocr-filters", "resetUrl": "/p/ocr-processing", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/ai.file.ai-status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/ai.file.ai-status.options" }],
+              "inputs": { "id": "ocr-filters" },
+              "resetUrl": "/p/ocr-processing"
             },
             {
               "id": "attachments",
@@ -619,16 +619,13 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "table-extraction-hint",
-                "resetUrl": "/p/table-extraction",
-                "fields": [
-                  { "name": "attachmentId", "label": { "en": "File id", "fa": "شناسه فایل" }, "kind": "text", "value": "{{params.attachmentId}}" },
-                  { "name": "mode", "label": { "en": "Mode (ai or nai)", "fa": "حالت (ai یا nai)" }, "kind": "text", "value": "{{params.mode}}" },
-                  { "name": "hint", "label": { "en": "Document hint (optional)", "fa": "راهنمای مدرک (اختیاری)" }, "kind": "text", "value": "{{params.hint}}" }
-                ]
-              }
+              "filters": [
+                { "name": "attachmentId", "label": { "en": "File id", "fa": "شناسه فایل" }, "kind": "text" },
+                { "name": "mode", "label": { "en": "Mode (ai or nai)", "fa": "حالت (ai یا nai)" }, "kind": "text" },
+                { "name": "hint", "label": { "en": "Document hint (optional)", "fa": "راهنمای مدرک (اختیاری)" }, "kind": "text" }
+              ],
+              "inputs": { "id": "table-extraction-hint" },
+              "resetUrl": "/p/table-extraction"
             },
             {
               "id": "head",

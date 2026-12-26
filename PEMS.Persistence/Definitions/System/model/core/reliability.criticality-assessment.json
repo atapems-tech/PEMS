@@ -79,27 +79,29 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "criticality-assessment-filters",
-                "resetUrl": "/p/criticality-assessments",
-                "fields": [
-                  {
-                    "name": "status",
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "DRAFT", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
-                      { "value": "UNDER_REVIEW", "label": { "en": "Under review", "fa": "در حال بازبینی" } },
-                      { "value": "APPROVED", "label": { "en": "Approved", "fa": "تأییدشده" } },
-                      { "value": "SUPERSEDED", "label": { "en": "Superseded", "fa": "جایگزین‌شده" } }
-                    ]
-                  },
-                  { "name": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.equipmentClass}}" }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "equipmentClass", "source": "/d/equipment-class-filter", "valueField": "label", "labelField": "label" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                {
+                  "name": "status",
+                  "kind": "select",
+                  "options": [
+                    { "value": "DRAFT", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+                    { "value": "UNDER_REVIEW", "label": { "en": "Under review", "fa": "در حال بازبینی" } },
+                    { "value": "APPROVED", "label": { "en": "Approved", "fa": "تأییدشده" } },
+                    { "value": "SUPERSEDED", "label": { "en": "Superseded", "fa": "جایگزین‌شده" } }
+                  ]
+                },
+                {
+                  "name": "equipmentClass",
+                  "label": { "en": "Equipment class", "fa": "کلاس تجهیز" },
+                  "kind": "select",
+                  "source": "/d/equipment-class-filter",
+                  "valueField": "label",
+                  "labelField": "label"
+                }
+              ],
+              "settings": { "variant": "minimal" },
+              "inputs": { "id": "criticality-assessment-filters" },
+              "resetUrl": "/p/criticality-assessments"
             },
             {
               "id": "links",

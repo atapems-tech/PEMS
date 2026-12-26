@@ -388,41 +388,29 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "task-all-work-filters",
-                "resetUrl": "/p/task-all-work",
-                "fields": [
-                  { "name": "text", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.text}}" },
-                  { "name": "spaceKey", "label": { "en": "Space", "fa": "فضا" }, "kind": "select", "value": "{{params.spaceKey}}" },
-                  { "name": "assignee", "label": { "en": "Assignee", "fa": "مسئول" }, "kind": "select", "value": "{{params.assignee}}" },
-                  {
-                    "name": "statusCategory",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.statusCategory}}",
-                    "options": [
-                      { "value": "", "label": { "en": "Any", "fa": "همه" } },
-                      { "value": "NotDone", "label": { "en": "Not done", "fa": "انجام‌نشده" } },
-                      { "value": "ToDo", "label": { "en": "To do", "fa": "برای انجام" } },
-                      { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
-                      { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
-                    ]
-                  },
-                  { "name": "priority", "kind": "select", "value": "{{params.priority}}" },
-                  { "name": "typeId", "kind": "select", "value": "{{params.typeId}}" },
-                  { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select", "value": "{{params.includeArchived}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "spaceKey", "source": "/d/tm-space-options", "valueField": "value" },
-                  { "field": "assignee", "source": "/d/tm-all-assignee-options", "valueField": "value" },
-                  { "field": "priority", "source": "/d/tasks.item.priority.options", "valueField": "value" },
-                  { "field": "typeId", "source": "/d/tm-all-type-options", "valueField": "value" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                { "name": "text", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                { "name": "spaceKey", "label": { "en": "Space", "fa": "فضا" }, "kind": "select", "source": "/d/tm-space-options" },
+                { "name": "assignee", "label": { "en": "Assignee", "fa": "مسئول" }, "kind": "select", "source": "/d/tm-all-assignee-options" },
+                {
+                  "name": "statusCategory",
+                  "label": { "en": "Status", "fa": "وضعیت" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "", "label": { "en": "Any", "fa": "همه" } },
+                    { "value": "NotDone", "label": { "en": "Not done", "fa": "انجام‌نشده" } },
+                    { "value": "ToDo", "label": { "en": "To do", "fa": "برای انجام" } },
+                    { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
+                    { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
+                  ]
+                },
+                { "name": "priority", "kind": "select", "source": "/d/tasks.item.priority.options" },
+                { "name": "typeId", "kind": "select", "source": "/d/tm-all-type-options" },
+                { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select" }
+              ],
+              "settings": { "variant": "minimal" },
+              "inputs": { "id": "task-all-work-filters" },
+              "resetUrl": "/p/task-all-work"
             },
             {
               "id": "items",

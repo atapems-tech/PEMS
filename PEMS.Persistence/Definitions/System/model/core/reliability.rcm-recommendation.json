@@ -76,9 +76,9 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "rcm-filters", "resetUrl": "/p/reliability-rcm-feedback", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.rcm-recommendation.status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/reliability.rcm-recommendation.status.options" }],
+              "inputs": { "id": "rcm-filters" },
+              "resetUrl": "/p/reliability-rcm-feedback"
             },
             {
               "id": "generate",

@@ -23,24 +23,14 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "ai-search-filters",
-                "resetUrl": "/p/ai-search",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "value": "{{params.documentType}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "discipline", "source": "/d/ai-search-disciplines", "valueField": "value" },
-                  { "field": "documentType", "source": "/d/ai-search-document-types", "valueField": "value" },
-                  { "field": "status", "source": "/d/ai-search-statuses", "valueField": "value" }
-                ]
-              }
+              "filters": [
+                { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text" },
+                { "name": "discipline", "kind": "select", "source": "/d/ai-search-disciplines" },
+                { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "source": "/d/ai-search-document-types" },
+                { "name": "status", "kind": "select", "source": "/d/ai-search-statuses" }
+              ],
+              "inputs": { "id": "ai-search-filters" },
+              "resetUrl": "/p/ai-search"
             },
             {
               "id": "intro",
