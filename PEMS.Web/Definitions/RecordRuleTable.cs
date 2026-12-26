@@ -38,7 +38,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     public static RuleTable? Of(JsonObject? p)
     {
-        if (EntityJson.Str(p?["recordType"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result || p["tiers"] is not JsonArray tiers || p["fill"] is not JsonObject fill) return null;
+        if (EntityJson.Str(p?["recordType"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result || p["tiers"] is not JsonArray tiers || p["fill"] is not JsonObject fill)
+            return null;
         return new(type, where, EntityJson.Str(result["recordType"]) ?? "", EntityJson.Str(result["code"]) ?? "", tiers.OfType<JsonObject>().Select(Tier).ToList(), fill, p["suggest"] as JsonObject);
     }
 
@@ -67,7 +68,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
         {
             var (field, starts) = tier.Match[i];
             var text = Text(row, field);
-            if (starts ? !text.StartsWith(rule.When[i], StringComparison.OrdinalIgnoreCase) : !text.Equals(rule.When[i], StringComparison.OrdinalIgnoreCase)) return false;
+            if (starts ? !text.StartsWith(rule.When[i], StringComparison.OrdinalIgnoreCase) : !text.Equals(rule.When[i], StringComparison.OrdinalIgnoreCase))
+                return false;
         }
         return true;
     }
@@ -173,23 +175,28 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
         {
             if (node is not JsonObject { Count: > 0 } set) { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, code or literal:text."); return; }
             foreach (var (name, value) in set)
-                if (!RecordSql.IsName(name) || EntityJson.Str(value) is not { } text || !(RuleTable.Values.Contains(text) || text.StartsWith("literal:", StringComparison.Ordinal))) errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
+                if (!RecordSql.IsName(name) || EntityJson.Str(value) is not { } text || !(RuleTable.Values.Contains(text) || text.StartsWith("literal:", StringComparison.Ordinal)))
+                    errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
         }
 
         errors.ExpectKnown(parameters, Properties, "", "an input here");
         if (parameters["start"] is { } start && !IsYesNo(start)) errors.WrongType("/start", "start is true or false.");
-        if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where)) errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
-        if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(EntityJson.Str(result["recordType"])) || !RecordSql.IsName(EntityJson.Str(result["code"]))) errors.Required("/result", "result is { recordType, code }: the coded list the rules give a row of.");
+        if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
+            errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
+        if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(EntityJson.Str(result["recordType"])) || !RecordSql.IsName(EntityJson.Str(result["code"])))
+            errors.Required("/result", "result is { recordType, code }: the coded list the rules give a row of.");
         else errors.ExpectKnown(result, Result, "/result", "an input here");
         Set(parameters["fill"], "/fill");
         if (parameters["suggest"] is { } s)
         {
-            if (s is not JsonObject suggest || !RecordSql.IsTypeKey(EntityJson.Str(suggest["recordType"]))) errors.WrongType("/suggest", "suggest is { recordType, once, set }.");
+            if (s is not JsonObject suggest || !RecordSql.IsTypeKey(EntityJson.Str(suggest["recordType"])))
+                errors.WrongType("/suggest", "suggest is { recordType, once, set }.");
             else
             {
                 errors.ExpectKnown(suggest, Suggest, "/suggest", "an input here");
                 Set(suggest["set"], "/suggest/set");
-                if (suggest["once"] is { } once && (once is not JsonArray names || names.Any(n => EntityJson.Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true))) errors.WrongType("/suggest/once", "once is a list of fields of set.");
+                if (suggest["once"] is { } once && (once is not JsonArray names || names.Any(n => EntityJson.Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true)))
+                    errors.WrongType("/suggest/once", "once is a list of fields of set.");
             }
         }
         if (parameters["tiers"] is not JsonArray { Count: > 0 and <= 20 } tiers) { errors.Required("/tiers", "tiers is a list of 1 to 20 tiers."); return errors; }
@@ -200,7 +207,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
             errors.ExpectKnown(tier, Tier, at, "an input here");
             if (string.IsNullOrWhiteSpace(EntityJson.Str(tier["name"]))) errors.Required(at + "/name", "A tier has a name.");
             if (EntityJson.Str(tier["do"]) is not ("fill" or "suggest") and var act) errors.WrongType(at + "/do", $"do is fill or suggest, not '{act}'.");
-            else if (EntityJson.Str(tier["do"]) == "suggest" && parameters["suggest"] is null) errors.Required("/suggest", "A tier that suggests needs suggest.");
+            else if (EntityJson.Str(tier["do"]) == "suggest" && parameters["suggest"] is null)
+                errors.Required("/suggest", "A tier that suggests needs suggest.");
             var fields = tier["match"] as JsonObject;
             if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || EntityJson.Str(m.Value) is not ("equals" or "starts"))) { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); continue; }
             if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules) { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); continue; }
@@ -227,7 +235,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null) return RecordRefusals.NotSetUp();
+        if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
+            return RecordRefusals.NotSetUp();
         if (!await MayAsync(invocation, ct)) return RecordRefusals.NotAllowed();
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0) return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));

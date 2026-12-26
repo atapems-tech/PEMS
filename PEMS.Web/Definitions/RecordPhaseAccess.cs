@@ -271,7 +271,8 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
         // SCRUM-1350: the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
-        if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position) return new State(stored, status, null);
+        if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position)
+            return new State(stored, status, null);
         if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;
         return new State(stored, status, position.Started ? position.Stage : null, position.Running);
     }
@@ -489,7 +490,8 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
         errors.AddRange(PhaseGuard.CheckNames(parameters, ""));
         errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false: a row that belongs to no record is not guarded.");
         foreach (var name in new[] { "audit", "before" })
-            if (parameters[name] is { } text && EntityJson.Str(text) is not { Length: > 0 and <= 500 }) errors.WrongType("/" + name, $"{name} is a text with {{value}} placeholders of the step's values.");
+            if (parameters[name] is { } text && EntityJson.Str(text) is not { Length: > 0 and <= 500 })
+                errors.WrongType("/" + name, $"{name} is a text with {{value}} placeholders of the step's values.");
         return errors;
     }
 
@@ -554,7 +556,9 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters!;
-        if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var recordId)) return Passed();   // nothing to write the row on
+        // nothing to write the row on
+        if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var recordId))
+            return Passed();
         var values = invocation.Values.AsRoot();
         var plan = new PhaseGuardPlan(EntityJson.Str(p["recordType"])!, recordId, EntityJson.Str(p["part"])!, PhaseGuard.LogWord(p),
             invocation.Values.GetValueOrDefault("reason"), invocation.Values.GetValueOrDefault("recordRef"), EntityJson.Str(p["audit"]), Status: invocation.Values.GetValueOrDefault("status"));
@@ -587,7 +591,8 @@ public static class PhaseColumns
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType(at, "phase is { recordType, record, columns }."); return; }
         KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
-        if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _)) errors.Required(at + "/recordType", "recordType is the address of the model with the phase access (module.model).");
+        if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _))
+            errors.Required(at + "/recordType", "recordType is the address of the model with the phase access (module.model).");
         if (EntityJson.Str(o["record"]) is not { } record || record != "id" && !fields.Contains(record, StringComparer.Ordinal))
             errors.NotExposed(at + "/record", "record is the field of this data source that holds the id of the record.");
         if (o["columns"] is not JsonObject { Count: > 0 } columns) { errors.Required(at + "/columns", "columns names the columns: { name: controls:Part }."); return; }

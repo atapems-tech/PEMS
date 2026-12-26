@@ -46,7 +46,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
             errors.ExpectExpression(node, at, Roots, "An expression over row and values is expected.", 4000);
         }
         if (parameters["where"] is { } where) Expression(where, "/where");
-        if (parameters["values"] is not JsonObject { Count: > 0 } values) errors.Required("/values", "values maps a field of the record to an expression over row and values.");
+        if (parameters["values"] is not JsonObject { Count: > 0 } values)
+            errors.Required("/values", "values maps a field of the record to an expression over row and values.");
         else foreach (var (field, node) in values)
         {
             if (!RecordSql.IsName(field)) errors.InvalidName("/values/" + field, "values names fields of the record.");
@@ -106,7 +107,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         var services = scope.ServiceProvider;
         if (await TypeAsync(services, invocation, ct) is not { } type) return true;   // refused by the run as not set up
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return false;
-        if (EntityJson.Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named)) return false;
+        if (EntityJson.Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
+            return false;
         return EntityJson.Str(invocation.Parameters?["source"]) is not { } source
             || await services.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }

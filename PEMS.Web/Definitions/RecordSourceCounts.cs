@@ -30,7 +30,8 @@ public static class RecordSourceCounts
             if (asked is not JsonObject { Count: > 0 } map || count["column"] is not null || count["on"] is not null || map.Any(m => !RecordLookups.ColumnName.IsMatch(m.Key) || !fields.Contains(EntityJson.Str(m.Value) ?? "")))
                 errors.WrongType(at + "/match", "match maps a request parameter of the source to one of the fields of the rows; it stands instead of column and on.");
         }
-        else if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(count["column"]) ?? "")) errors.Required(at + "/column", "A source count names the column of the counted rows that holds the id of the row (column).");
+        else if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(count["column"]) ?? ""))
+            errors.Required(at + "/column", "A source count names the column of the counted rows that holds the id of the row (column).");
         if (count["on"] is { } on && !fields.Contains(EntityJson.Str(on) ?? "")) errors.NotExposed(at + "/on", "on is one of the fields of the rows.");
         if (count["where"] is { } where && !RowsUnionList.IsWhere(where))
             errors.Add(new(at + "/where", "expression", "Def_Err_Type", "where is an expression over row, a row of the counted source."));

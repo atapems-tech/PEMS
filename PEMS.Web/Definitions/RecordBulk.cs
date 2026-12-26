@@ -42,7 +42,8 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
             if (!IsValueName(EntityJson.Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax)) errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
+        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax))
+            errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
         if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 200 })))
             errors.Required("/actions", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition.");
         if (parameters["pass"] is { } pass && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(EntityJson.Str(x.Value)))))
@@ -51,7 +52,8 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             errors.WrongType("/label", "label is { recordType, field }: what a failed row is called in the answer.");
         if (parameters["results"] is { } results)   // SCRUM-1080
         {
-            if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true)) errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
+            if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true))
+                errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
             else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
         }
         foreach (var name in new[] { "result", "unknown", "none" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);

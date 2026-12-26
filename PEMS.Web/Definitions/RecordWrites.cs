@@ -40,7 +40,8 @@ public static class RecordWrites
     /// </summary>
     private static string[] Formats(RecordType type, string step) => step switch
     {
-        Html when type.Fields.Any(f => RecordHtml.IsHtml(f.Format) || f.Sanitize is not null) => [Html],   // SCRUM-1250 (wave 2, P16): or a field cleaned on every write
+        // SCRUM-1250 (wave 2, P16): or a field cleaned on every write
+        Html when type.Fields.Any(f => RecordHtml.IsHtml(f.Format) || f.Sanitize is not null) => [Html],
         Next when type.Fields.Any(f => f.NextScope is not null) => [Next],   // SCRUM-1250 (wave 2, P13): the next order number of a scope
         Codec when type.Fields.Any(f => f.Codec is not null) => [Codec],   // SCRUM-1250 (wave 2, P15): the stored form of an edited text
         Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
@@ -69,7 +70,8 @@ public static class RecordWrites
     {
         var flow = await ModelFlows.ForAsync(services, type, ct);
         Task<ActionOutcome?> Create() => CreateRowAsync(services, db, type, row, userName, roles, gate, flow, parameters, rollups: true, ct);
-        return flow is null ? await Create() : await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);   // SCRUM-1264: the row and its start in the history together
+        // SCRUM-1264: the row and its start in the history together
+        return flow is null ? await Create() : await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);
     }
 
     /// <summary>
@@ -183,8 +185,10 @@ public static class RecordWrites
         // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
         var version = expectedVersion is null ? null : Version(expectedVersion);
         KeepSameLinks(type, id, current, changes);
-        var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
-        if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);   // SCRUM-1311: no version column, nothing to check against
+        // SCRUM-1250 (Tasks): the action's own refusal text
+        var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? Stale;
+        // SCRUM-1311: no version column, nothing to check against
+        if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);
         var written = 0;
         var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
         if (unlinked is not null || written != 0) return unlinked;
@@ -339,7 +343,8 @@ public static class RecordWrites
         }
         // SCRUM-1250 (wave 2): a lookup to an entity that must exist; its own message, for the form (as the check it replaces answered)
         foreach (var field in type.Fields.Where(f => f.MustExist is not null && row.ContainsKey(f.Name)))
-            if (await EntityLookupProblemAsync(db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing) return ActionOutcome.Refused(missing);
+            if (await EntityLookupProblemAsync(db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing)
+                return ActionOutcome.Refused(missing);
         return null;
     }
 
@@ -452,7 +457,8 @@ public static class RecordWrites
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
         var actionRules = (parameters?["unique"] as JsonArray ?? []).OfType<JsonObject>();
-        rules.AddRange((type.UniqueRules ?? []).Concat(actionRules).Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));   // SCRUM-1233: the record type's rules, then the action's
+        // SCRUM-1233: the record type's rules, then the action's
+        rules.AddRange((type.UniqueRules ?? []).Concat(actionRules).Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
         var taken = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var (fields, rule) in rules)
         {
@@ -502,15 +508,18 @@ public static class RecordWrites
         var columns = new List<string>();
         var values = new List<string>();
         void Set(string column, string value) { columns.Add(column); values.Add(value); }
-        if (ModelAdoptions.HasSystem(type, "createdBy")) Set(RecordSql.Sys(type, "createdBy"), "@p0");   // SCRUM-1323 (G-WA): only where the table has it (an adopted table may not)
+        // SCRUM-1323 (G-WA): only where the table has it (an adopted table may not)
+        if (ModelAdoptions.HasSystem(type, "createdBy")) Set(RecordSql.Sys(type, "createdBy"), "@p0");
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
                 if (named.Add(column)) Set(column, RecordDb.Param(parameters, stored));
-        if (type.Adopt is { Write: true })   // SCRUM-1302 (A7): the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
+        // SCRUM-1302 (A7): the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
+        if (type.Adopt is { Write: true })
         {
             // SCRUM-1250 (P2): only the columns the table has
             if (ModelAdoptions.HasSystem(type, "isActive") && !row.ContainsKey(RecordSql.SystemName(type, "isActive"))) Set(RecordSql.Sys(type, "isActive"), "1");
-            if (ModelAdoptions.HasSystem(type, "createdAtUtc")) Set(RecordSql.Sys(type, "createdAtUtc"), ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
+            // SCRUM-1250: local time, as the entity's own services
+            if (ModelAdoptions.HasSystem(type, "createdAtUtc")) Set(RecordSql.Sys(type, "createdAtUtc"), ModelAdoptions.Now(type));
         }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
@@ -523,7 +532,8 @@ public static class RecordWrites
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
         var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
-        var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split   // SCRUM-1250 (P1): the base row, then the child row
+        // SCRUM-1250 (P1): the base row, then the child row
+        var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split
             ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null : RecordSql.Column(type, numbered.Name), numbered?.Name, userName, ct)
             : await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct);
         row["id"] = RecordDb.IdOf(inserted);
@@ -564,10 +574,12 @@ public static class RecordWrites
             row[numbered.Name] = number;
             return (null, null);
         }
-        if (RecordNumbers.IsComposed(numbered.Numbering))   // SCRUM-1250 (wave 2, P11): a composed pattern (platform counter, tails, codes) is worked out whole, before the insert
+        // SCRUM-1250 (wave 2, P11): a composed pattern (platform counter, tails, codes) is worked out whole, before the insert
+        if (RecordNumbers.IsComposed(numbered.Numbering))
         {
             var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct, userName, numbered.Name);
-            if (refusal is not null || composed is null) return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
+            if (refusal is not null || composed is null)
+                return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
             row[numbered.Name] = composed;
             return (null, null);
         }
@@ -590,7 +602,8 @@ public static class RecordWrites
     {
         var field = type.Field(lookup);
         var id = RecordLookups.Id(row.GetValueOrDefault(lookup));
-        if (name == RecordNumbering.IdToken && field?.Type == "lookup") return id?.ToString(CultureInfo.InvariantCulture) ?? "";   // SCRUM-1250 (E10): the id is the lookup's own value
+        // SCRUM-1250 (E10): the id is the lookup's own value
+        if (name == RecordNumbering.IdToken && field?.Type == "lookup") return id?.ToString(CultureInfo.InvariantCulture) ?? "";
         if (field?.Target is not { } key || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } target) return "";
         if (id is not { } targetId || RecordFields.Of(target, name) is null) return "";
         return (await RecordFields.RowAsync(db, target, targetId, ct))?.GetValueOrDefault(name) is { } value ? EntityJson.Show(value).Trim() : "";
@@ -664,16 +677,19 @@ public static class RecordWrites
     {
         var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName), id };
         var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
-        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));   // SCRUM-1250: local time on an adopted table
+        // SCRUM-1250: local time on an adopted table
+        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));
         if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
                 sets.Add($"{column} = {RecordDb.Param(parameters, stored)}");
         // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]; SCRUM-1311: an adopted table's mapped one
         var still = version is not null && ModelViews.VersionColumnOf(type) is { } versionColumn ? $" AND {versionColumn} = {RecordDb.Param(parameters, version)}" : "";
-        if (sets.Count == 0)   // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
+        // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
+        if (sets.Count == 0)
             return RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
-        return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p1{still}", parameters, changes, userName, ct);   // SCRUM-1250: with its audit row
+        // SCRUM-1250: with its audit row
+        return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p1{still}", parameters, changes, userName, ct);
     }
 
     /// <summary>SCRUM-35: the rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>

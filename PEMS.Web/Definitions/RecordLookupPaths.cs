@@ -82,8 +82,10 @@ public static class RecordLookupPaths
         var fieldName = EntityJson.Str(lookup["field"]);
         var source = type.Field(fieldName);
         var target = await TargetAsync(services, type, fieldName, ct);
-        if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
-        var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);   // SCRUM-1364: or under the permission the lookup names
+        if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null)
+            throw new GridQueryException($"The lookup '{column}' is not set up.");
+        // SCRUM-1364: or under the permission the lookup names
+        var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);
         target = seen ?? target;
         var key = fieldName == "id" ? "id" : source!.Name;
         var depth = parent.TreeDepth ?? RecordTrees.DefaultDepth;

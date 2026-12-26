@@ -29,8 +29,10 @@ public static class RecordBulkSource
         if (!Is(parameters)) return;
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
-        if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 200 }) errors.Required("/action", "action is the key of the action that runs for each row.");
-        if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && EntityJson.Str(l["column"]) is { Length: > 0 })) errors.WrongType("/label", "label is { column }: the column of the source a failed row is called by.");
+        if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 200 })
+            errors.Required("/action", "action is the key of the action that runs for each row.");
+        if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && EntityJson.Str(l["column"]) is { Length: > 0 }))
+            errors.WrongType("/label", "label is { column }: the column of the source a failed row is called by.");
         if (parameters["partial"] is { } partial) DataSourceDefinitionKind.CheckLabel(partial, "/partial", errors);
     }
 

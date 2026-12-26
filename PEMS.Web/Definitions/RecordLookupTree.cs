@@ -18,7 +18,8 @@ public static class RecordLookupTree
     {
         if (EntityJson.Str(lookup["target"]) is not { } target) return (type, lookup);
         var chained = lookup["from"] is not null;
-        if (RecordLookups.SourceOf(type, lookup) is not { Type: "lookup" } source || !chained && !SameRows(source.Target, target)) throw new GridQueryException($"The lookup '{EntityJson.Str(lookup["name"])}' is not set up.");
+        if (RecordLookups.SourceOf(type, lookup) is not { Type: "lookup" } source || !chained && !SameRows(source.Target, target))
+            throw new GridQueryException($"The lookup '{EntityJson.Str(lookup["name"])}' is not set up.");
         var over = (JsonObject)lookup.DeepClone();
         over.Remove("from");
         over["field"] = source.Name;

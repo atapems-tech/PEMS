@@ -31,7 +31,8 @@ public static class RecordCreateFromValues
     {
         if (parameters[Values] is { } node)
         {
-            if (node is not JsonObject { Count: > 0 and <= MaxValues } values) errors.WrongType("/" + Values, $"values is an object of 1 to {MaxValues} child fields, each with an expression over source and values.");
+            if (node is not JsonObject { Count: > 0 and <= MaxValues } values)
+                errors.WrongType("/" + Values, $"values is an object of 1 to {MaxValues} child fields, each with an expression over source and values.");
             else foreach (var (name, expression) in values)
             {
                 if (!RecordSql.IsName(name)) errors.InvalidName($"/{Values}/{name}", "values names fields of the child record.");

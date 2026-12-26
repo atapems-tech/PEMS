@@ -29,8 +29,10 @@ public static class RecordChanges
         if (changes[Fields] is not JsonObject { Count: > 0 and <= MaxFields } fields || fields.Any(f => string.IsNullOrWhiteSpace(EntityJson.Str(f.Value))))
             errors.Required($"/{Parameter}/{Fields}", $"fields is an object of 1 to {MaxFields} fields of the record, each with the label of its line.");
         else RecordFields.CheckNames(fields.Select(f => f.Key), $"/{Parameter}/{Fields}", errors);
-        if (changes[Empty] is { } empty && EntityJson.Str(empty) is null) errors.WrongType($"/{Parameter}/{Empty}", "empty is the text of a field without a value.");
-        if (changes[Against] is { } against && EntityJson.Str(against) is not { Length: > 0 }) errors.WrongType($"/{Parameter}/{Against}", "against names the value that holds the id of the row to compare with.");
+        if (changes[Empty] is { } empty && EntityJson.Str(empty) is null)
+            errors.WrongType($"/{Parameter}/{Empty}", "empty is the text of a field without a value.");
+        if (changes[Against] is { } against && EntityJson.Str(against) is not { Length: > 0 })
+            errors.WrongType($"/{Parameter}/{Against}", "against names the value that holds the id of the row to compare with.");
     }
 
     /// <summary>A value as a line shows it: a date without its empty time, a number without trailing zeros.</summary>
@@ -60,8 +62,10 @@ public static class RecordChanges
     /// <summary>The text of a create: the new row against the row the value <see cref="Against"/> names; null when the step asks none, or the user sees no such row.</summary>
     public static async Task<string?> AgainstAsync(PEMSDbContext db, RecordType type, JsonObject parameters, IReadOnlyDictionary<string, object?> row, ActionInvocation invocation, CancellationToken ct)
     {
-        if (parameters[Parameter] is not JsonObject changes || EntityJson.Str(changes[Against]) is not { } name || RecordLookups.Id(invocation.Values.GetValueOrDefault(name)) is not { } id) return null;
-        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } other) return null;
+        if (parameters[Parameter] is not JsonObject changes || EntityJson.Str(changes[Against]) is not { } name || RecordLookups.Id(invocation.Values.GetValueOrDefault(name)) is not { } id)
+            return null;
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } other)
+            return null;
         return Text(parameters, other, row, type.HiddenFrom(invocation.Roles));
     }
 }

@@ -33,11 +33,13 @@ public static partial class RecordListTexts
             if (RecordFields.Of(model, part.Groups[2].Value) is null) return null;
             var value = RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
             if (!part.Groups[3].Success) return value;
-            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;   // SCRUM-1420: a lookup of that model ({post.team.Name})
+            // SCRUM-1420: a lookup of that model ({post.team.Name})
+            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;
         }
         var first = RecordGridProvider.EntityLabelOrderSql(child, name, part.Groups[2].Value);
         if (!part.Groups[3].Success) return first;
-        if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);   // a reference of the entity by its name ({buyer.Department.Name})
+        // a reference of the entity by its name ({buyer.Department.Name})
+        if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);
         return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity ? Of(RecordWhere.PointedTable(entity, part.Groups[2].Value), part, first) : null;
     }
 

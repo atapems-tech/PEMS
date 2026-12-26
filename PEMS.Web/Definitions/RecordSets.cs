@@ -65,7 +65,8 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             CheckSource(set, s, others, errors);
             CheckSteps(set, s, others, errors);
             var asked = Named(Expressions(set), "sets", out var whole);
-            if (whole || asked.Any(n => !others.Contains(n))) errors.Add(new(s, "unknown-name", "Def_Err_Unknown", "An expression reads the other row sets by name: sets.<name>.size or sets.<name>.first."));
+            if (whole || asked.Any(n => !others.Contains(n)))
+                errors.Add(new(s, "unknown-name", "Def_Err_Unknown", "An expression reads the other row sets by name: sets.<name>.size or sets.<name>.first."));
         }
         InOrder(names, n => SetsOf(sets[n]), out var circle);
         if (circle.Count > 0) errors.WrongType(at, $"These row sets read each other in a circle: {string.Join(", ", circle)}.");
@@ -174,13 +175,15 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         {
             var from = From(set);
             if (set["rows"] is { } rows) { if (!IsRows(rows)) errors.WrongType(s + "/rows", $"rows is a list of 1 to {MaxRows} fixed rows: a column to a value."); }
-            else if (from.Count == 0 || from.Any(f => !known.Contains(f))) errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more other row sets."));
+            else if (from.Count == 0 || from.Any(f => !known.Contains(f)))
+                errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more other row sets."));
             foreach (var key in new[] { "fields", "where", "by" }) if (set.ContainsKey(key)) errors.Unknown($"{s}/{key}", $"{key} belongs to a set that reads a model or an entity.");
             return;
         }
         var model = set["model"] is not null;
         if (model && !RecordSql.IsTypeKey(EntityJson.Str(set["model"]))) errors.InvalidName(s + "/model", "model is a model (module.slug).");
-        if (!model && !RecordSql.IsProperty(EntityJson.Str(set["entity"]))) errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
+        if (!model && !RecordSql.IsProperty(EntityJson.Str(set["entity"])))
+            errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
         if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !(model ? RecordSql.IsName(EntityJson.Str(f.Value)) : RecordSql.IsProperty(EntityJson.Str(f.Value)))))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
@@ -207,7 +210,8 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                 {
                     var node = joins[alias];
                     var j = $"{s}/join/{alias}";
-                    if (!RecordSql.IsProperty(alias) || roots.Contains(alias)) errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
+                    if (!RecordSql.IsProperty(alias) || roots.Contains(alias))
+                        errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
                     if (node is not JsonObject join || CatalogInputs.Of("sets.join").Unknown(join).Any() || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
                         errors.WrongType(j, "A join is { set, on }: another row set, and its columns to expressions over this row.");
                     else foreach (var (column, expression) in on)
@@ -254,9 +258,12 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                     if (measure["when"] is { } only) CheckExpression(only, m + "/when", roots, errors);
                 }
         }
-        if (set["sort"] is { } sort && (sort is not JsonArray || !EntityJson.Names(sort).All(n => IsColumn(n.TrimStart('-'))))) errors.WrongType(s + "/sort", "sort is a list of columns (-column for the largest first).");
-        if (set["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var most) && most > 0)) errors.WrongType(s + "/limit", "limit is a whole number above 0.");
-        if (set["number"] is { } number && !IsColumn(EntityJson.Str(number))) errors.InvalidName(s + "/number", "number is the column that takes the running number of the row.");
+        if (set["sort"] is { } sort && (sort is not JsonArray || !EntityJson.Names(sort).All(n => IsColumn(n.TrimStart('-')))))
+            errors.WrongType(s + "/sort", "sort is a list of columns (-column for the largest first).");
+        if (set["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var most) && most > 0))
+            errors.WrongType(s + "/limit", "limit is a whole number above 0.");
+        if (set["number"] is { } number && !IsColumn(EntityJson.Str(number)))
+            errors.InvalidName(s + "/number", "number is the column that takes the running number of the row.");
     }
 
     /// <summary>Checks an object of columns, each to an expression over <paramref name="roots"/>.</summary>

@@ -81,7 +81,8 @@ public static class RecordWhereGroups
     public static string? UserCondition(JsonObject exists, string userName, Func<object?, string> param)
     {
         if (exists[OnBehalf] is not JsonObject behalf) return $"w_u.[UserName] = {param(userName)}";
-        if (EntityJson.Str(behalf["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(behalf["giver"])) is not { } giver || Column(model, EntityJson.Str(behalf["taker"])) is not { } taker) return null;
+        if (EntityJson.Str(behalf["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(behalf["giver"])) is not { } giver || Column(model, EntityJson.Str(behalf["taker"])) is not { } taker)
+            return null;
         var held = "";
         if (EntityJson.Str(behalf["expr"]) is { } text)
         {
@@ -98,7 +99,8 @@ public static class RecordWhereGroups
     /// </summary>
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
-        if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id) return "1 = 0";
+        if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id)
+            return "1 = 0";
         if (RecordLookups.Id(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)

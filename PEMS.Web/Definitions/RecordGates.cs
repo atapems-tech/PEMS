@@ -71,7 +71,8 @@ public static class RecordGates
 
     private static void ValidateConditions(JsonNode conditions, JsonNode? gates, RecordType type, HashSet<string> conditionNames, List<DefinitionFieldError> errors)
     {
-        if (conditions is not JsonObject c || c.Count is 0 or > MaxGates) errors.WrongType("/conditions", $"conditions is an object of 1 to {MaxGates} named wheres.");
+        if (conditions is not JsonObject c || c.Count is 0 or > MaxGates)
+            errors.WrongType("/conditions", $"conditions is an object of 1 to {MaxGates} named wheres.");
         else
             foreach (var (name, where) in c)
             {
@@ -104,10 +105,12 @@ public static class RecordGates
         if (o["values"] is { } values)
         {
             // a create gate: memberships matched on the posted values (no row yet), so it takes exists and $or of exists only, and no row parts
-            if (values is not JsonObject v || !ValuesShape(v)) errors.WrongType($"{at}/values", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values.");
+            if (values is not JsonObject v || !ValuesShape(v))
+                errors.WrongType($"{at}/values", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values.");
             else if (WithoutBlank(v) is { } checkedShape) RecordRowAccess.ValidateWhere(checkedShape, type, $"{at}/values", errors);
             if (values is JsonObject vb) foreach (var blankName in BlankNames(vb).Where(n => RecordFields.Of(type, n) is null)) errors.UnknownField($"{at}/values", $"blank '{blankName}' is not a field of the model.");
-            if (o["where"] is not null || o["any"] is not null || o["anyOf"] is JsonArray anyEntries && anyEntries.Any(a => a is not JsonObject)) errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where or any (there is no row yet), and its anyOf entries are { on, gate } only."));
+            if (o["where"] is not null || o["any"] is not null || o["anyOf"] is JsonArray anyEntries && anyEntries.Any(a => a is not JsonObject))
+                errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where or any (there is no row yet), and its anyOf entries are { on, gate } only."));
         }
     }
 
@@ -181,7 +184,8 @@ public static class RecordGates
             all.Add("(" + string.Join(" OR ", gate.AnyOf.Select(r =>
             {
                 if (r.On is null) return r.Gate == gateName ? "1 = 0" : Sql(type, r.Gate, userName, param, depth + 1);
-                if (type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
+                if (type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key)
+                    return "1 = 0";
                 return $"{RecordSql.Column(type, r.On)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {Sql(target, r.Gate, userName, param, depth + 1)})";
             })) + ")");
         return all.Count == 0 ? "1 = 1" : string.Join(" AND ", all);
@@ -201,7 +205,8 @@ public static class RecordGates
         if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";
         string OnPosted(GateRef r)   // SCRUM-1250 (wave 2d): { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model
         {
-            if (r.On is null || type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
+            if (r.On is null || type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key)
+                return "1 = 0";
             var posted = values.GetValueOrDefault(r.On);
             if (posted is null or "") return "1 = 0";
             return $"{param(posted)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {Sql(target, r.Gate, userName, param, 1)})";
@@ -278,7 +283,8 @@ public static class RecordGates
     /// <summary>The definition check of an action's <c>gate</c> parameter (a name; the model is checked at the run: an unknown gate lets nothing through).</summary>
     public static void CheckParameter(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["gate"] is { } gate && !IsName(EntityJson.Str(gate))) errors.WrongType("/gate", "gate is the name of a gate of the model (access.gates).");
+        if (parameters?["gate"] is { } gate && !IsName(EntityJson.Str(gate)))
+            errors.WrongType("/gate", "gate is the name of a gate of the model (access.gates).");
     }
 
     /// <summary>The gate an action names (<c>"gate"</c>) for the row <paramref name="id"/>: null when it names none or the gate lets the row through, else the gate's refusal.</summary>

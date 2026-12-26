@@ -60,7 +60,8 @@ public static class RecordSearch
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
         var typed = RecordSearchTyped.Parse(node as JsonObject);
-        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? typed?.Urls.FirstOrDefault() ?? defaultUrl ?? (typed is null ? null : "")) is not { } url) return null;
+        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? typed?.Urls.FirstOrDefault() ?? defaultUrl ?? (typed is null ? null : "")) is not { } url)
+            return null;
         var fields = (o["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         if (fields.Count == 0) return null;
         TranslatableText? title = null;

@@ -98,7 +98,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         {
             // no groupBy: one row of totals over all the rows read (a count of 0 when there are none)
             const string all = "\u001Fall";
-            var shiftedUp = measures.Select(m => m with { ValueIndex = m.ValueIndex + 1, FilterIndex = m.FilterIndex + 1 }).ToList();   // SCRUM-1250 (E13): a measure's where column too
+            // SCRUM-1250 (E13): a measure's where column too
+            var shiftedUp = measures.Select(m => m with { ValueIndex = m.ValueIndex + 1, FilterIndex = m.FilterIndex + 1 }).ToList();
             result = AggregateGroups.Aggregate(rows.Select(r => new object?[] { "" }.Concat(r).ToArray()), all, shiftedUp)
                 .Select(row => row.Where(kv => kv.Key != all).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal)).ToList();
             if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
@@ -115,7 +116,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                 originals.TryAdd(k, (r[0], r[1]));
                 return new object?[] { k }.Concat(r.Skip(2)).ToArray();
             }).ToList();
-            var shifted = measures.Select(m => m with { ValueIndex = m.ValueIndex - 1, FilterIndex = m.FilterIndex - 1 }).ToList();   // SCRUM-1250 (E13): a measure's where column too
+            // SCRUM-1250 (E13): a measure's where column too
+            var shifted = measures.Select(m => m with { ValueIndex = m.ValueIndex - 1, FilterIndex = m.FilterIndex - 1 }).ToList();
             result = AggregateGroups.Aggregate(keyed, key, shifted).Select(row =>
             {
                 var (a, b) = originals[(string)row[key]!];
@@ -196,20 +198,23 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         {
             if (measures[i] is not JsonObject m) { errors.WrongType($"/measures/{i}", "A measure is an object."); continue; }
             var name = EntityJson.Str(m["name"]);
-            if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
+            if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name))
+                errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
             var fn = EntityJson.Str(m["fn"]);
             if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
             // SCRUM-1250 (E13): a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
             if (m["where"] is { } measureWhere && !RecordFilter.IsWhere(measureWhere, requireEntry: true))
                 errors.WrongType($"/measures/{i}/where", "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
-            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
+            if (fn is null || !Functions.Contains(fn))
+                errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
             else if (m["days"] is { } daysNode)   // SCRUM-1250 (wave 2c)
             {
                 if (fn is "count" or "countDistinct" || daysNode is not JsonObject { Count: 2 } days || !RecordSql.IsName(EntityJson.Str(days["from"])) || !RecordSql.IsName(EntityJson.Str(days["to"])))
                     errors.WrongType($"/measures/{i}/days", "days is { from, to }: two date fields (or aliases of with) of a sum, avg, min or max measure; its value is the days from the first to the second.");
                 else if (name is not null) measured.Add(name);
             }
-            else if (fn != "count" && !RecordSql.IsName(EntityJson.Str(m["field"]))) errors.Required($"/measures/{i}/field", $"{fn} reads a number field (field).");
+            else if (fn != "count" && !RecordSql.IsName(EntityJson.Str(m["field"])))
+                errors.Required($"/measures/{i}/field", $"{fn} reads a number field (field).");
             else if (name is not null) measured.Add(name);
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.WrongType("/where", "where is an object: field to value.");
@@ -234,8 +239,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         const string Earlier = "an earlier count, sum, avg, min or max measure";
         if (fn != "expr")
         {
-            if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of)) errors.Add(new(at + "/of", "unknown-measure", "Def_Err_Type", $"{fn} names {Earlier} (of)."));
-            if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by))) errors.Add(new(at + "/by", "unknown-measure", "Def_Err_Type", $"ratio divides by {Earlier} (by)."));
+            if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of))
+                errors.Add(new(at + "/of", "unknown-measure", "Def_Err_Type", $"{fn} names {Earlier} (of)."));
+            if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by)))
+                errors.Add(new(at + "/by", "unknown-measure", "Def_Err_Type", $"ratio divides by {Earlier} (by)."));
             return;
         }
         if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
@@ -247,7 +254,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var type = (await OpenCounts.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).Readable();   // SCRUM-1283: the gate MayAsync asks
+        // SCRUM-1283: the gate MayAsync asks
+        var type = (await OpenCounts.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).Readable();
         var reads = Read(request.Parameters);
         var (groups, allNodes, valueFields, filterable) = reads;
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
@@ -256,14 +264,17 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             .Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         var bucket = BucketOf(request.Parameters);   // SCRUM-1250 (E6)
-        if (bucket is not null && groups.Count == 1 && RecordFields.Of(type, groups[0]) is not { Type: "date" or "datetime" }) throw new GridQueryException($"'{groups[0]}' is not a date field of {type.Key}: a month bucket groups a date.");
-        if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
+        if (bucket is not null && groups.Count == 1 && RecordFields.Of(type, groups[0]) is not { Type: "date" or "datetime" })
+            throw new GridQueryException($"'{groups[0]}' is not a date field of {type.Key}: a month bucket groups a date.");
+        if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber)
+            throw new GridQueryException($"'{notNumber}' is not a number field.");
         // SCRUM-1250 (E13): each distinct measure where is one bit column after the values; its measure counts or totals the rows where it is 1
         var measureWheres = measureNodes.Select(m => m["where"]).OfType<JsonObject>().Select(w => w.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
         // SCRUM-1250 (wave 2c): after the measure wheres come one column for each days measure (the days from one date to another, worked out by the database) and each distinct count (the field)
         var extra = new List<(JsonObject Node, string Sql)>();
         var picks = RecordChildPick.Read(request.Parameters.GetValueOrDefault("with"));
-        if (RecordFields.Unknown(type, RecordChildPick.OwnFields(picks)) is { } notTied) throw new GridQueryException($"'{notTied}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, RecordChildPick.OwnFields(picks)) is { } notTied)
+            throw new GridQueryException($"'{notTied}' is not a field of {type.Key}.");
         if (RecordFields.Unknown(type, reads.Other) is { } notRead) throw new GridQueryException($"'{notRead}' is not a field of {type.Key}.");
         string DateColumn(string name)
             => picks.TryGetValue(name, out var pick) ? RecordChildPick.Sql(type, pick) ?? throw new GridQueryException($"The pick '{name}' of with is not set up.")
@@ -286,13 +297,15 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f, filterable);
         if (ReadsHidden(type, request.Roles, reads)) throw new UnauthorizedAccessException();   // SCRUM-1263, SCRUM-1301: the check MayAsync asks
-        if (RecordFields.Unknown(type, reads.Conditioned) is { } notTested) throw new GridQueryException($"'{notTested}' is not a field of {type.Key}.");   // SCRUM-1250 (E13)
+        if (RecordFields.Unknown(type, reads.Conditioned) is { } notTested)   // SCRUM-1250 (E13)
+            throw new GridQueryException($"'{notTested}' is not a field of {type.Key}.");
         var columns = groups.Concat(valueFields).ToList();
         var selected = columns.Select(c => RecordSql.Column(type, c)).ToList();
         foreach (var measureWhere in measureWheres)   // SCRUM-1250 (E13): the measure's where as a bit, its values parameters of the same read
         {
             var tested = new RecordFilter(type, parameters);
-            await tested.WhereAsync(scope.ServiceProvider, JsonNode.Parse(measureWhere) as JsonObject, request.Asked, request.UserName, ct);   // SCRUM-1087: a measure may test a path, and its parameters
+            // SCRUM-1087: a measure may test a path, and its parameters
+            await tested.WhereAsync(scope.ServiceProvider, JsonNode.Parse(measureWhere) as JsonObject, request.Asked, request.UserName, ct);
             selected.Add($"CAST(CASE WHEN {tested.Condition} THEN 1 ELSE 0 END AS bit)");
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -316,13 +329,15 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     private static IEnumerable<GridFilter> PageFilters(GridDataRequest request)
     {
         var (shape, second) = (AggregateMeasureRows.Of(request.Parameters), request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject);
-        return request.Grid.Filters.Where(f => shape is null || !AggregateMeasureRows.IsColumn(shape, f.Field)).Select(f => f with { Field = EntityJson.Str(second?[f.Field]) ?? f.Field });   // SCRUM-1425: a page filters by the name it shows (as)
+        // SCRUM-1425: a page filters by the name it shows (as)
+        return request.Grid.Filters.Where(f => shape is null || !AggregateMeasureRows.IsColumn(shape, f.Field)).Select(f => f with { Field = EntityJson.Str(second?[f.Field]) ?? f.Field });
     }
 
     // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order
     private static (IReadOnlyList<object> Items, int Total) Shaped(List<Dictionary<string, object?>> grouped, GridDataRequest request)
     {
-        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])   // SCRUM-1398: "as", a second name of a group field, as in a grid
+        // SCRUM-1398: "as", a second name of a group field, as in a grid
+        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])
             foreach (var row in grouped) row[second] = row.GetValueOrDefault(EntityJson.Str(group) ?? "");
         var sortRequest = request.Grid;
         if (sortRequest.Sort.Count == 0 && JsonNode.Parse(request.Parameters.GetValueOrDefault("sort") ?? "[]") is JsonArray defaultSort && defaultSort.Count > 0)

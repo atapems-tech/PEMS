@@ -41,7 +41,8 @@ public static class RecordOtherSide
     {
         if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || EntityJson.Str(other["name"]) is not { } name) return type;
         var of = EntityJson.Names(other["of"]);
-        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target) return type;
+        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target)
+            return type;
         var self = RecordLookups.Id(parameter((EntityJson.Str(other["self"]) ?? "")[Math.Min(6, (EntityJson.Str(other["self"]) ?? "").Length)..]));
         foreach (var row in rows)
         {

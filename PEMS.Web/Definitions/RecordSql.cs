@@ -64,7 +64,8 @@ public static class RecordSql
     /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. SCRUM-1258: in a model every name is a slug and so is its column.</summary>
     public static string Column(RecordType type, string name)
     {
-        if (type.Adopt is not null)   // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+        // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+        if (type.Adopt is not null)
             return ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(name) ?? throw new ArgumentException($"'{name}' is not a mapped column of the adopted model {type.Key}.", nameof(name));
         if (type.IsModel)
         {

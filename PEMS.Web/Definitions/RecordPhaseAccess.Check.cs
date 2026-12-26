@@ -43,7 +43,8 @@ public static partial class RecordPhaseAccess
         private void Tokens(string? text, string where, params string[] known)
         {
             foreach (Match m in Token().Matches(text ?? ""))
-                if (!known.Contains(m.Groups[1].Value, StringComparer.Ordinal)) errors.Add(new(where, "unknown-placeholder", "Def_Err_UnknownField", $"{m.Value} is not a value here ({string.Join(", ", known)})."));
+                if (!known.Contains(m.Groups[1].Value, StringComparer.Ordinal))
+                    errors.Add(new(where, "unknown-placeholder", "Def_Err_UnknownField", $"{m.Value} is not a value here ({string.Join(", ", known)})."));
         }
         private void Flag(JsonNode? flag, string where) { if (flag is not null && !IsYesNo(flag)) errors.WrongType(where, "It is true or false."); }
 
@@ -53,14 +54,16 @@ public static partial class RecordPhaseAccess
             if (o["phases"] is not JsonArray { Count: > 0 } phases) { errors.Required(At + "/phases", "phases is the list of the phases of a record."); return; }
             var taken = new HashSet<string>(StringComparer.Ordinal);
             for (var i = 0; i < phases.Count; i++) Phase(phases[i], $"{At}/phases/{i}", taken);
-            if (phases.OfType<JsonObject>().Count(p => On(p["default"])) != 1) errors.Required(At + "/phases", "Exactly one phase is the default: the phase of a record no other phase fits.");
+            if (phases.OfType<JsonObject>().Count(p => On(p["default"])) != 1)
+                errors.Required(At + "/phases", "Exactly one phase is the default: the phase of a record no other phase fits.");
         }
 
         private void Phase(JsonNode? node, string here, HashSet<string> taken)
         {
             if (node is not JsonObject p) { errors.WrongType(here, "A phase is an object."); return; }
             KindChecks.UnknownProperties(p, here, PhaseInputs.Phases, errors);
-            if (KindChecks.Str(p["key"]) is not { } key || !IsName(key)) errors.InvalidName(here + "/key", "A phase has a key: letters, digits, - and _, starting with a letter.");
+            if (KindChecks.Str(p["key"]) is not { } key || !IsName(key))
+                errors.InvalidName(here + "/key", "A phase has a key: letters, digits, - and _, starting with a letter.");
             else if (!_keys.Add(key)) errors.Add(new(here + "/key", "duplicate", "Def_Err_Type", $"The phase '{key}' is listed twice."));
             Texts(p["title"], here + "/title");
             Flag(p["final"], here + "/final");
@@ -74,7 +77,8 @@ public static partial class RecordPhaseAccess
                 else if (!taken.Add(name + "|" + text)) errors.Add(new($"{here}/{name}", "duplicate", "Def_Err_Type", $"Another phase already answers to {name} '{text}'."));
             }
             if (On(p["final"]) && p["status"] is null) errors.Required(here + "/status", "A final phase is known by its status.");
-            if (rules == 0 && !On(p["default"])) errors.Add(new(here, "unreachable", "Def_Err_Required", "No record gets into this phase: name its status or its stage, or make it the default."));
+            if (rules == 0 && !On(p["default"]))
+                errors.Add(new(here, "unreachable", "Def_Err_Required", "No record gets into this phase: name its status or its stage, or make it the default."));
         }
 
         /// <summary>The parts of a record and their access in each phase; true when one is corrected in a phase.</summary>
@@ -90,7 +94,8 @@ public static partial class RecordPhaseAccess
                 KindChecks.UnknownProperties(p, here, PhaseInputs.Parts, errors);
                 Texts(p["title"], here + "/title");
                 Permission(p["permission"], here + "/permission");
-                if (Level(KindChecks.Str(p["default"])) is not { } other) errors.Required(here + "/default", "default is the access in every phase not listed. " + Levels);
+                if (Level(KindChecks.Str(p["default"])) is not { } other)
+                    errors.Required(here + "/default", "default is the access in every phase not listed. " + Levels);
                 else corrects |= other == PhaseLevel.Correct;
                 if (p["access"] is null) continue;
                 if (p["access"] is not JsonObject access) { errors.WrongType(here + "/access", "access is { phase: access }. " + Levels); continue; }
@@ -111,7 +116,8 @@ public static partial class RecordPhaseAccess
                 KindChecks.UnknownProperties(correct, At + "/correct", PhaseInputs.Correct, errors);
                 Permission(correct["permission"], At + "/correct/permission");
             }
-            else if (o["correct"] is not null || corrects) errors.Required(At + "/correct", "A part that is corrected in a phase needs correct: { permission }.");
+            else if (o["correct"] is not null || corrects)
+                errors.Required(At + "/correct", "A part that is corrected in a phase needs correct: { permission }.");
         }
 
         private void Flags()
@@ -151,7 +157,8 @@ public static partial class RecordPhaseAccess
             if (o["log"] is JsonObject log)
             {
                 KindChecks.UnknownProperties(log, At + "/log", PhaseInputs.Log, errors);
-                if (!Tables.Value.TryGetValue(KindChecks.Str(log["entity"]) ?? "", out var entity)) errors.Add(new(At + "/log/entity", "unknown-entity", "Def_Err_UnknownEntity", "entity is the entity of the change log."));
+                if (!Tables.Value.TryGetValue(KindChecks.Str(log["entity"]) ?? "", out var entity))
+                    errors.Add(new(At + "/log/entity", "unknown-entity", "Def_Err_UnknownEntity", "entity is the entity of the change log."));
                 var map = log["map"] as JsonObject ?? [];
                 foreach (var (property, source) in map)
                 {

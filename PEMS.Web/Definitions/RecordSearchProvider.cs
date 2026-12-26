@@ -49,7 +49,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     {
         var term = query?.Trim() ?? "";
         if (term.Length == 0 || !currentUser.UserId.HasValue) return ([], 0);
-        if ((await SearchedAsync(ct)).FirstOrDefault(t => string.Equals(t.Search?.Typed?.Type, type, StringComparison.OrdinalIgnoreCase)) is not { } model) return ([], 0);
+        if ((await SearchedAsync(ct)).FirstOrDefault(t => string.Equals(t.Search?.Typed?.Type, type, StringComparison.OrdinalIgnoreCase)) is not { } model)
+            return ([], 0);
         var hits = await FindAsync(model, model.Search!, term, projectId, pick, ct);
         return Paged(hits.OrderByDescending(h => h.Score), page, pageSize);   // a stable order: rows of one score keep the order of the definition
     }
@@ -57,7 +58,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private async Task<IReadOnlyList<RecordType>> SearchedAsync(CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();   // SCRUM-1260: the models [m].[x] that declare search too
+        // SCRUM-1260: the models [m].[x] that declare search too
+        return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();
     }
 
     private static (List<GlobalSearchResultItemDto> Items, int TotalCount) Paged(IEnumerable<GlobalSearchResultItemDto> ordered, int page, int pageSize)
@@ -203,7 +205,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         if (score <= 0) return null;
 
         var values = columns.Address.Select((c, i) => (c.Field, Value: Text("url", i))).ToDictionary(v => v.Field, v => v.Value, StringComparer.Ordinal);
-        var group = spec.Typed is null ? spec.Title?.Resolve(CultureInfo.CurrentUICulture) : null;   // a typed search has a group of its own, which shows its title
+        // a typed search has a group of its own, which shows its title
+        var group = spec.Typed is null ? spec.Title?.Resolve(CultureInfo.CurrentUICulture) : null;
         return new GlobalSearchResultItemDto
         {
             EntityType = spec.Typed?.Type ?? EntityType,

@@ -45,7 +45,8 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(EntityJson.Str(pair["recordType"])) || !RecordSql.IsName(EntityJson.Str(pair["from"])) || !RecordSql.IsName(EntityJson.Str(pair["to"]))
             || pair.Any(p => !CatalogInputs.Of("source:record-pairs.pair").Contains(p.Key)) || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
             errors.Required("/pair", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups.");
-        if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id))) errors.WrongType("/id", "id names the request parameter each cell carries as its id.");
+        if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id)))
+            errors.WrongType("/id", "id names the request parameter each cell carries as its id.");
         return errors;
     }
 
@@ -130,11 +131,13 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
                     errors.UnknownField("/employee/" + name, $"'{asked}' is not one of {string.Join(", ", EmployeeFields)}.");
         }
         if (parameters?["computed"] is null && parameters?["employee"] is not null) return errors;
-        if (parameters?["computed"] is not JsonArray computed || computed.Count == 0) errors.Required("/computed", "computed is the list of the row's columns: { name, expression over user, texts }.");
+        if (parameters?["computed"] is not JsonArray computed || computed.Count == 0)
+            errors.Required("/computed", "computed is the list of the row's columns: { name, expression over user, texts }.");
         else
         {
             RecordReadColumns.Check(new JsonObject { ["computed"] = computed.DeepClone() }, [], errors);
-            if (computed.OfType<JsonObject>().Any(c => c["gate"] is not null)) errors.WrongType("/computed", "A column of user-row is an expression; it has no row to ask a gate for.");
+            if (computed.OfType<JsonObject>().Any(c => c["gate"] is not null))
+                errors.WrongType("/computed", "A column of user-row is an expression; it has no row to ask a gate for.");
         }
         return errors;
     }

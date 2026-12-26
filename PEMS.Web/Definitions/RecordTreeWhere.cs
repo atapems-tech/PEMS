@@ -34,7 +34,8 @@ public static class RecordTreeWhere
     /// <summary>The value of the field of the row the form names; null when no row holds the where or its field is empty.</summary>
     private static async Task<string?> RowFieldAsync(IServiceProvider services, JsonObject of, Func<string, string?>? parameter, CancellationToken ct)
     {
-        if (!IsRowField(of) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(of["recordType"]), ct) is not { } type) return null;
+        if (!IsRowField(of) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(of["recordType"]), ct) is not { } type)
+            return null;
         var field = EntityJson.Str(of["field"])!;
         if (RecordFields.Of(type, field) is null) return null;
         var parameters = new List<object?>();

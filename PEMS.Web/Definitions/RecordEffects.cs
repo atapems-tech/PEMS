@@ -41,7 +41,8 @@ public static class RecordNotify
     {
         if (effect["to"] is { } to)
         {
-            if (to is not JsonArray list || list.Count is 0 or > MaxTargets) errors.WrongType(at + "/to", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}.");
+            if (to is not JsonArray list || list.Count is 0 or > MaxTargets)
+                errors.WrongType(at + "/to", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}.");
             else for (var i = 0; i < list.Count; i++)
                 if (!Target(list[i], true)) errors.WrongType($"{at}/to/{i}", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }.");
         }
@@ -50,9 +51,11 @@ public static class RecordNotify
         {
             errors.ExpectExpression(when, at + "/when", Roots, "when is an expression over row and values.");
         }
-        if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about))) errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");   // SCRUM-1080
+        if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about)))   // SCRUM-1080
+            errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
-        if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
+        if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+            errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 
     private static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
@@ -80,7 +83,8 @@ public static class RecordNotify
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
     public static string Fill(string template, int id, IReadOnlyDictionary<string, object?> record, bool escape = false)
     {
-        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";   // SCRUM-1080: a day without its midnight
+        // SCRUM-1080: a day without its midnight
+        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";
             return escape ? Uri.EscapeDataString(text) : text; }
         template = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         foreach (var (name, value) in record) if (template.Contains('{')) template = template.Replace("{" + name + "}", Of(value), StringComparison.Ordinal);
@@ -177,7 +181,8 @@ public static class RecordNotify
         }
         if (employees.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)), ct));
         if (userIds.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => userIds.Contains(u.Id)), ct));   // SCRUM-1080
-        if (departments.Count > 0 || disciplines.Count > 0)   // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+        // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+        if (departments.Count > 0 || disciplines.Count > 0)
             found.AddRange(await ReadAsync(db.Users.Where(u => db.Employees.Any(e => u.EmployeeId == e.EmployeeId && e.IsActive
                 && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))), ct));
         if (roleNames.Count > 0) found.AddRange(await InRolesAsync(db, roleNames, ct));
@@ -191,11 +196,13 @@ public static class RecordNotify
     {
         try { if (!Holds(effect, before, after, DateTime.Now)) return null; }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
-        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));   // roles: the old input, united with "to"
+        // roles: the old input, united with "to"
+        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));
         var exceptActor = On(effect["exceptActor"]);
         var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return null;
-        if (EntityJson.Str(effect["about"]) is { } about)   // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
+        // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
+        if (EntityJson.Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
                 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;

@@ -56,7 +56,8 @@ public static class RecordTrees
     /// <summary>The parent of every row of a model whose <paramref name="lookup"/> points to the model itself, by the id of the row.</summary>
     public static async Task<Dictionary<int, int?>> ParentsAsync(IServiceProvider services, RecordType type, string lookup, bool activeOnly, CancellationToken ct)
     {
-        if (type.Field(lookup) is not { Type: "lookup" } field || field.Target != type.Key) throw new GridQueryException($"'{lookup}' is not a lookup of {type.Key} to itself.");
+        if (type.Field(lookup) is not { Type: "lookup" } field || field.Target != type.Key)
+            throw new GridQueryException($"'{lookup}' is not a lookup of {type.Key} to itself.");
         var active = activeOnly ? $" WHERE {RecordSql.Sys(type, "is-active")} = 1" : "";
         var sql = $"SELECT {RecordSql.Sys(type, "id")} AS [k], {RecordSql.Column(type, lookup)} AS [p] FROM {RecordSql.Quoted(type.Key)}{active};";
         var parents = new Dictionary<int, int?>();

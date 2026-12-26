@@ -141,7 +141,8 @@ public static class RecordAudit
     internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
         var columns = Columns(type, changes);
-        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split) return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);   // SCRUM-1250 (P1)
+        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split)   // SCRUM-1250 (P1)
+            return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);
         return RunAsync(db, type, columns, $"UPDATE {RecordSql.Quoted(type.Key)} SET {set}{Output(type, columns)} WHERE {where};", parameters, userName, ct);
     }
 
@@ -293,7 +294,8 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
         if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
             errors.WrongType("/fields", "fields is a list of 1 to 20 column names as the audit log writes them.");
-        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 }) errors.WrongType("/gate", "gate is the name of a row gate of the model.");
+        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 })
+            errors.WrongType("/gate", "gate is the name of a row gate of the model.");
         if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
             errors.WrongType("/roles", "roles is a list of role names: who may read the history beside the read right of the record.");
         return errors;
@@ -350,9 +352,11 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         // the gate, in order: the read right of the record type, the record (it exists and the reader may see it), then the named roles
         var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
+        if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct))
+            return ([], 0);
         if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();
-        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id)) return ([], 0);   // SCRUM-1082
+        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id))   // SCRUM-1082
+            return ([], 0);
         var parameters = new List<object?>();
         var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);

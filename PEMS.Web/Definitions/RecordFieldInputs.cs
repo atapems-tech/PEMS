@@ -53,7 +53,8 @@ public static class FieldNormalize
         var cases = new List<(IReadOnlyDictionary<string, string>, string)>();
         foreach (var item in list)
         {
-            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || EntityJson.Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => EntityJson.Str(w.Value) is null)) return null;
+            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || EntityJson.Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => EntityJson.Str(w.Value) is null))
+                return null;
             cases.Add((when.ToDictionary(w => w.Key, w => EntityJson.Str(w.Value)!, StringComparer.Ordinal), pattern));
         }
         return cases;

@@ -16,9 +16,12 @@ public static class RecordRootsOnly
         if (node is null) return;
         if (node is not JsonObject roots) { errors.WrongType("/rootsOnly", "rootsOnly is an object: parent, param, equals."); return; }
         errors.ExpectKnown(roots, CatalogInputs.Of("source:record.rootsOnly"), "/rootsOnly", "a property of rootsOnly");
-        if (EntityJson.Str(roots["parent"]) is not { } parent || !fields.Contains(parent)) errors.NotExposed("/rootsOnly/parent", "parent is one of the fields: the one that holds the id of the row above.");
-        if (EntityJson.Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param)) errors.Required("/rootsOnly/param", "param names the request parameter that asks for the first rows only.");
-        if (roots["equals"] is { } equals && EntityJson.Str(equals) is not { Length: > 0 }) errors.WrongType("/rootsOnly/equals", "equals is the text the parameter must have (true when left out).");
+        if (EntityJson.Str(roots["parent"]) is not { } parent || !fields.Contains(parent))
+            errors.NotExposed("/rootsOnly/parent", "parent is one of the fields: the one that holds the id of the row above.");
+        if (EntityJson.Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param))
+            errors.Required("/rootsOnly/param", "param names the request parameter that asks for the first rows only.");
+        if (roots["equals"] is { } equals && EntityJson.Str(equals) is not { Length: > 0 })
+            errors.WrongType("/rootsOnly/equals", "equals is the text the parameter must have (true when left out).");
     }
 
     /// <summary>Adds the condition when the request asks for it; <paramref name="filter"/> holds the row access and the fixed where already.</summary>

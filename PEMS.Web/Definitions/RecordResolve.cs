@@ -80,13 +80,15 @@ public static class RecordResolve
         var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);
         foreach (var (name, node) in entries)
         {
-            if (node is not JsonObject o || EntityJson.Str(o["from"]) is not { } from || !invocation.Values.ContainsKey(from)) continue;   // not posted: the lookup stays as it is
+            // not posted: the lookup stays as it is
+            if (node is not JsonObject o || EntityJson.Str(o["from"]) is not { } from || !invocation.Values.ContainsKey(from)) continue;
             var text = invocation.Values[from]?.Trim();
             if (string.IsNullOrEmpty(text)) { values[name] = ""; continue; }
             var message = o["message"] is JsonObject m && EntityJson.Str(m["en"]) is { } en && EntityJson.Str(m["fa"]) is { } fa
                 ? Msg(en, fa) : Msg("No row has this value.", "ردیفی با این مقدار وجود ندارد.");
             var refused = ActionOutcome.Refused(message);
-            if (type.Field(EntityJson.Str(o["field"]) ?? "") is not { Type: "lookup", Target: { } target } lookup || RecordEntityLookups.EntityName(target) is not { } entityName) return (refused, invocation);
+            if (type.Field(EntityJson.Str(o["field"]) ?? "") is not { Type: "lookup", Target: { } target } lookup || RecordEntityLookups.EntityName(target) is not { } entityName)
+                return (refused, invocation);
             var prefer = (o["prefer"] as JsonObject)?.FirstOrDefault();
             var parameters = new List<object?> { text };
             if (prefer is { Value: { } own })
@@ -99,7 +101,9 @@ public static class RecordResolve
             if (found.Count == 0)
             {
                 if (o["create"] is not JsonObject create) return (refused, invocation);
-                if (EntityJson.Str(create["permission"]) is { } needed && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(needed, invocation.Roles, ct)) return (ActionOutcome.Refused(RecordGates.Forbidden), invocation);   // asked here: the bound permissions of the type are those of its own rules and gates, never this one
+                // asked here: the bound permissions of the type are those of its own rules and gates, never this one
+                if (EntityJson.Str(create["permission"]) is { } needed && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(needed, invocation.Roles, ct))
+                    return (ActionOutcome.Refused(RecordGates.Forbidden), invocation);
                 var spec = new JsonObject { ["name"] = EntityJson.Str(o["by"]), ["create"] = new JsonObject { ["values"] = create["values"]!.DeepClone() } };
                 var (made, why) = await new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>()).EnsureAsync(lookup, spec, text, n => invocation.Values.GetValueOrDefault(n), ct);
                 if (why is not null) return (ActionOutcome.Refused(why), invocation);
@@ -137,7 +141,8 @@ public static class RecordAuditNote
 
     public static Task WriteAsync(PEMSDbContext db, RecordType type, JsonObject p, int id, ActionInvocation invocation, CancellationToken ct)
     {
-        if (p[Parameter] is not JsonObject o || EntityJson.Str(o["action"]) is not { } action || EntityJson.Str(o["text"]) is not { } text) return Task.CompletedTask;
+        if (p[Parameter] is not JsonObject o || EntityJson.Str(o["action"]) is not { } action || EntityJson.Str(o["text"]) is not { } text)
+            return Task.CompletedTask;
         var max = WholeNumber(o["max"]) ?? 1000;
         return RecordAudit.WriteAsync(db, [new RecordAuditRow(RecordAudit.EntityOf(type), id.ToString(CultureInfo.InvariantCulture), action, Text(text, invocation.Values, max))], invocation.UserName, ct);
     }

@@ -81,7 +81,8 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         errors.ExpectKnown(parameters, Properties, "", "a parameter of record-similar");
         errors.ExpectWhere(parameters["where"], "/where");
         if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
-        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized))) errors.WrongType("/normalized", "normalized names the field that stores the letters and digits of the name in upper case.");
+        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized)))
+            errors.WrongType("/normalized", "normalized names the field that stores the letters and digits of the name in upper case.");
         if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
             errors.WrongType("/text", "text names the request parameter that carries the typed name (letters and digits).");
         errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
@@ -113,7 +114,8 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         if (typed.Length < Number("min", 2) || key.Length == 0) return ([], 0);
         var field = request.Parameters.GetValueOrDefault("field") ?? "";
         var normalized = request.Parameters.GetValueOrDefault("normalized");
-        if (RecordFields.Of(type, field) is null || normalized is not null && RecordFields.Of(type, normalized) is null) throw new GridQueryException("unknown name field");
+        if (RecordFields.Of(type, field) is null || normalized is not null && RecordFields.Of(type, normalized) is null)
+            throw new GridQueryException("unknown name field");
         var hidden = type.HiddenFrom(request.Roles);
         if (hidden.Contains(field) || normalized is not null && hidden.Contains(normalized)) return ([], 0);
 

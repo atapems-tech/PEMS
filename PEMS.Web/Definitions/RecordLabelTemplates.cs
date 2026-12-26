@@ -24,7 +24,8 @@ public static class RecordLabelTemplates
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every label of it.</summary>
     public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name, IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
-        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup) return null;
+        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
+            return null;
         var names = RecordLookups.Names(column.Label);
         var own = RecordSql.Column(type, column.Field);
         if (RecordEntityLookups.EntityName(targetKey) is { } entity)

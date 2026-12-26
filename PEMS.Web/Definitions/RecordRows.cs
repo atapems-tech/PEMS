@@ -35,7 +35,8 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var type = await TypeAsync(recordType, ct);
         var names = fields.Append("id").Distinct(StringComparer.Ordinal).ToList();
-        if (RecordFields.Unknown(type, names.Concat(sort is null ? [] : [sort.TrimStart('-')])) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, names.Concat(sort is null ? [] : [sort.TrimStart('-')])) is { } unknown)
+            throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         var (from, parameters) = await FromAsync(type, where, ct, search);
         var order = string.Join(", ", RecordGridProvider.WithId(sort is null ? [] : [RecordSql.Column(type, sort.TrimStart('-')) + (sort.StartsWith('-') ? " DESC" : " ASC")], RecordSql.Sys(type, "id")));
         var sql = $"SELECT TOP ({Math.Clamp(take, 1, MaxRows).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}{from} ORDER BY {order};";

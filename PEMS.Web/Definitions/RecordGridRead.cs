@@ -19,16 +19,20 @@ internal sealed class RecordGridRead
     private readonly PEMSDbContext _db;
     private readonly List<string> _fields;
     private readonly IReadOnlyList<string> _searched;
-    private readonly IReadOnlySet<string> _hidden;      // SCRUM-1263: a field the reader may not read is read as empty and is never filtered, searched or sorted by, so no value of it leaks
+    // SCRUM-1263: a field the reader may not read is read as empty and is never filtered, searched or sorted by, so no value of it leaks
+    private readonly IReadOnlySet<string> _hidden;   
     private readonly List<string> _open;                // the fields without the hidden ones
-    private readonly string? _shownIn;                  // the culture the fields are shown in; null ("asStored") reads and sorts them as they are stored, without the Persian twin
+    // the culture the fields are shown in; null ("asStored") reads and sorts them as they are stored, without the Persian twin
+    private readonly string? _shownIn;               
     private readonly List<(string Name, string Source)> _aliases;
     private readonly JsonArray? _lookups, _counts;
-    private readonly int? _cap;                         // SCRUM-1250 (P5): "limit" caps the rows under the fixed conditions; what the user adds then filters within them
+    // SCRUM-1250 (P5): "limit" caps the rows under the fixed conditions; what the user adds then filters within them
+    private readonly int? _cap;                      
     private readonly List<string> _defaultOrder;
     private readonly RecordComputedSql _computed;
     private readonly List<object?> _parameters = [];
-    private readonly HashSet<string> _consumed = new(StringComparer.OrdinalIgnoreCase);   // the names whose url filter is a parameter of the definition, not a column filter
+    // the names whose url filter is a parameter of the definition, not a column filter
+    private readonly HashSet<string> _consumed = new(StringComparer.OrdinalIgnoreCase);
     private RecordFilter _filter;
     private JsonObject? _where;
 
@@ -77,7 +81,8 @@ internal sealed class RecordGridRead
 
     public async Task<(IReadOnlyList<object> Items, int Total)> RunAsync()
     {
-        if (RecordFields.Unknown(_type, _fields.Concat(_searched.Where(n => !n.Contains('.')))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {_type.Key}.");
+        if (RecordFields.Unknown(_type, _fields.Concat(_searched.Where(n => !n.Contains('.')))) is { } unknown)
+            throw new GridQueryException($"'{unknown}' is not a field of {_type.Key}.");
         await FixedAsync();
         var fixedSql = _filter.Sql;
         if (_cap is not null) _filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };
@@ -125,11 +130,14 @@ internal sealed class RecordGridRead
     /// <summary>The row access of the reader, then the conditions of the definition.</summary>
     private async Task FixedAsync()
     {
-        if (!RecordAccess.AllRows(_request.Parameters)) RecordRowAccess.Apply(_filter, _type, _request.Roles, _request.UserName);   // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
-        if (Text("gate") is { } gate) _filter.Add(RecordGates.Sql(_type, gate, _request.UserName, _filter.Param));   // SCRUM-1111 (ERP finish B3): only the rows the named gate of the model lets through
+        // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
+        if (!RecordAccess.AllRows(_request.Parameters)) RecordRowAccess.Apply(_filter, _type, _request.Roles, _request.UserName);
+        // SCRUM-1111 (ERP finish B3): only the rows the named gate of the model lets through
+        if (Text("gate") is { } gate) _filter.Add(RecordGates.Sql(_type, gate, _request.UserName, _filter.Param));
         // SCRUM-1250 (wave 2c): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
         if (Text("inactiveParam") is { Length: > 0 } inactive && !string.Equals(Consumed(inactive)?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) _filter.Add(RecordSql.Sys(_type, "isActive") + " = 1");
-        if (Text("searchParam") is { Length: > 0 } search) _consumed.Add(search);   // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
+        // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
+        if (Text("searchParam") is { Length: > 0 } search) _consumed.Add(search);
         _where = await RecordWhere.PrepareAsync(_services, _filter, _type, Json("where") as JsonObject, Consumed, _ct);
         _filter.Fixed(_where, _request.UserName);
         RecordRootsOnly.Apply(_filter, _type, Json(RecordRootsOnly.Parameter) as JsonObject, Consumed);
@@ -232,7 +240,8 @@ internal sealed class RecordGridRead
     private async Task<string?> SortedAsync(string name, bool asked)
     {
         if ((await LabelSqlAsync(name) ?? (await ShownAsync(name))?.Sql) is { } value) return value;
-        if (!asked && !_fields.Contains(Source(name)) && RecordShownColumns.Is(_counts, _lookups, name)) return null;   // a default sort by a label the reader may not see
+        // a default sort by a label the reader may not see
+        if (!asked && !_fields.Contains(Source(name)) && RecordShownColumns.Is(_counts, _lookups, name)) return null;
         // SCRUM-1250 (wave 2): a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
         var field = RecordGridProvider.SortField(_fields, Source(name), name) ?? throw new GridQueryException($"'{name}' cannot be sorted.");
         return _hidden.Contains(field) ? null : Read(field);
@@ -319,7 +328,8 @@ internal sealed class RecordGridRead
         var withChildren = new HashSet<int?>();
         if (ids.Count > 0)
         {
-            var filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };   // over the parameters of the page: an inRows of the where was looked up with them
+            // over the parameters of the page: an inRows of the where was looked up with them
+            var filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };
             RecordRowAccess.Apply(filter, _type, _request.Roles, _request.UserName);
             filter.Fixed(_where, _request.UserName);   // SCRUM-1250 (P8): the where the page was read with (its parameters bound)
             var column = RecordSql.Column(_type, parent);

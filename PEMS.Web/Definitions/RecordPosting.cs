@@ -50,7 +50,8 @@ public static class RecordPosting
     {
         if (node is not JsonObject spec) { errors.Required(at, "A posting is an object { refuse, each, legs }."); return; }
         foreach (var p in spec) if (!Properties.Contains(p.Key) || (p.Key == "recordType" && !action)) errors.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of a posting.");
-        if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(EntityJson.Str(rt))) errors.InvalidName(at + "/recordType", "recordType is the model of the record the posted id names.");
+        if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(EntityJson.Str(rt)))
+            errors.InvalidName(at + "/recordType", "recordType is the model of the record the posted id names.");
         var hasLine = spec["each"] is not null;
         if (spec["refuse"] is { } refuse) Refusals(refuse, at + "/refuse", HeadRoots, errors);
         if (spec["each"] is { } eachNode)
@@ -69,9 +70,11 @@ public static class RecordPosting
             errors.ExpectKnown(leg, LegProperties, l, "a property of a leg");
             if (!RecordSql.IsTypeKey(EntityJson.Str(leg["balance"]))) errors.Required(l + "/balance", "A leg names the model of its balance rows (balance).");
             if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
-            if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey) errors.Required(l + "/key", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row.");
+            if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey)
+                errors.Required(l + "/key", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row.");
             else Expressions(key, l + "/key", roots, errors);
-            if (leg["key"]?[RowId] is not null && On(leg["create"])) errors.WrongType(l + "/create", "A key that names the row by its id finds a row; it never creates one.");
+            if (leg["key"]?[RowId] is not null && On(leg["create"]))
+                errors.WrongType(l + "/create", "A key that names the row by its id finds a row; it never creates one.");
             foreach (var flag in new[] { "activeOnly", "create" })
                 errors.Expect(leg[flag], IsYesNo, $"{l}/{flag}", flag + " is true or false.");
             var legRoots = hasLine ? LegRoots : LegRoots.Where(r => r != "line").ToList();
@@ -84,8 +87,10 @@ public static class RecordPosting
                 Expressions(map, $"{l}/{name}", roots.Append("balance").ToList(), errors);
             }
             if (changes == 0) errors.Required(l + "/add", "A leg changes its balance row: add or set.");
-            if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key))) errors.WrongType(l + "/set", "A field is in add or in set, not in both.");
-            if (leg["stamp"] is { } stamp && !RecordSql.IsName(EntityJson.Str(stamp))) errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
+            if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key)))
+                errors.WrongType(l + "/set", "A field is in add or in set, not in both.");
+            if (leg["stamp"] is { } stamp && !RecordSql.IsName(EntityJson.Str(stamp)))
+                errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
             if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
             if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
             if (leg["ledger"] is { } ledgerNode)
@@ -195,7 +200,8 @@ public static class RecordPosting
     {
         foreach (var rule in (rules as JsonArray ?? []).OfType<JsonObject>())
         {
-            if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", roots.Keys.ToList()).EvaluateCondition(new ExpressionContext(roots, now))) return Message(rule["message"], roots, hidden);
+            if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", roots.Keys.ToList()).EvaluateCondition(new ExpressionContext(roots, now)))
+                return Message(rule["message"], roots, hidden);
         }
         return null;
     }
@@ -324,7 +330,8 @@ public static class RecordPosting
         var key = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (slug, node) in leg["key"] as JsonObject ?? [])
         {
-            if ((slug == RowId ? RecordFields.Of(type, slug) : type.Field(slug)) is not { } field || EntityJson.Str(node) is not { } expression) return NotSetUp();
+            if ((slug == RowId ? RecordFields.Of(type, slug) : type.Field(slug)) is not { } field || EntityJson.Str(node) is not { } expression)
+                return NotSetUp();
             var value = RecordValues.ConvertHeld(field, Text(ExpressionCompiler.Compile(expression, allowed).Evaluate(context)), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
             key[slug] = value;
@@ -385,7 +392,8 @@ public static class RecordPosting
             entry[slug] = value;
         }
         if (await RecordWrites.CreateAsync(services, db, ledgerType, entry, invocation.UserName, invocation.Roles, null, ct) is { } unlogged) return unlogged;
-        if (ledgers is not null && RecordLookups.Id(entry.GetValueOrDefault("id")) is { } ledgerId) ledgers.Add(ledgerId);   // the ledger rows written, for the step's answer (record.post returns the last as "ledger")
+        // the ledger rows written, for the step's answer (record.post returns the last as "ledger")
+        if (ledgers is not null && RecordLookups.Id(entry.GetValueOrDefault("id")) is { } ledgerId) ledgers.Add(ledgerId);
         return null;
     }
 }

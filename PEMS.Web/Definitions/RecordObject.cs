@@ -51,7 +51,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         if (parameters is null) return errors;
         errors.ExpectKnown(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
-        if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where)) errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);
+        if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
+            errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);
         if (parameters["require"] is { } require && (require is not JsonArray names || names.Count is 0 or > 5 || names.Any(n => EntityJson.Str(n) is not { Length: > 0 } name || !JsonName.IsMatch(name))))
             errors.WrongType("/require", "require is a list of 1 to 5 request parameter names that must not be blank.");
         if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))
@@ -59,7 +60,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             errors.WrongType("/sort", "sort is a list of 1 to 5 entries: a field, \"-field\", or { \"first\": { field: value } }.");
         if (parameters["add"] is { } add && (add is not JsonObject added || added.Count is 0 or > MaxNames || added.Any(a => !JsonName.IsMatch(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 500 })))
             errors.WrongType("/add", "add is an object: a JSON name to a text with {field} slots ({field|url} escaped), or \"$language\".");
-        if (parameters["found"] is { } found && (EntityJson.Str(found) is not { } foundName || !JsonName.IsMatch(foundName))) errors.WrongType("/found", "found is the JSON name of the yes/no answer (found when left out).");
+        if (parameters["found"] is { } found && (EntityJson.Str(found) is not { } foundName || !JsonName.IsMatch(foundName)))
+            errors.WrongType("/found", "found is the JSON name of the yes/no answer (found when left out).");
         if (parameters["lists"] is { } lists)
         {
             if (lists is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/lists", $"lists is an object of 1 to {MaxLists} lists.");
@@ -144,7 +146,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     internal static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) return null;
+        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
+            return null;
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
         var foundName = EntityJson.Str(p["found"]) ?? "found";
         var none = new JsonObject { [foundName] = false };

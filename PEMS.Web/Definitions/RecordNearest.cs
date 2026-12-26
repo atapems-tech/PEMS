@@ -27,10 +27,13 @@ public static class RecordNearest
     {
         errors.ExpectKnown(nearest, Properties, at, "a property of a nearest column");
         if (!fields.Contains(EntityJson.Str(nearest["field"]) ?? "")) errors.NotExposed(at + "/field", "field is one of the fields of the rows: the text that is compared.");
-        if (!RecordSql.IsTypeKey(EntityJson.Str(nearest["recordType"]))) errors.Required(at + "/recordType", "A nearest column names the record type or model it looks in (recordType).");
+        if (!RecordSql.IsTypeKey(EntityJson.Str(nearest["recordType"])))
+            errors.Required(at + "/recordType", "A nearest column names the record type or model it looks in (recordType).");
         if (!RecordSql.IsName(EntityJson.Str(nearest["code"]))) errors.Required(at + "/code", "A nearest column names the field of the other record that holds its number (code).");
-        if (nearest["list"] is { } list && !RecordSql.IsName(EntityJson.Str(list))) errors.WrongType(at + "/list", "list is the field of the other record whose texts are shown.");
-        if (nearest["list"] is not null && nearest["everyRow"] is not null) errors.Add(new(at + "/everyRow", "not-allowed", "Def_Err_Type", "everyRow gives an id only: a list shows only records the reader may see."));
+        if (nearest["list"] is { } list && !RecordSql.IsName(EntityJson.Str(list)))
+            errors.WrongType(at + "/list", "list is the field of the other record whose texts are shown.");
+        if (nearest["list"] is not null && nearest["everyRow"] is not null)
+            errors.Add(new(at + "/everyRow", "not-allowed", "Def_Err_Type", "everyRow gives an id only: a list shows only records the reader may see."));
         if (nearest["match"] is { } same && (same is not JsonObject { Count: > 0 } map || map.Any(m => !RecordSql.IsName(m.Key) || !fields.Contains(EntityJson.Str(m.Value) ?? ""))))
             errors.WrongType(at + "/match", "match maps a field of the other record to one of the fields of the rows.");
         errors.ExpectWhere(nearest["where"], at + "/where");

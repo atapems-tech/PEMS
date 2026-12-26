@@ -23,7 +23,8 @@ public static class RecordNumberScheme
     public static NumberScheme? Parse(JsonNode? node)
     {
         if (node is not JsonObject o || o.Any(p => !Known.Contains(p.Key))) return null;
-        if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= 100 } type || !type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_')) return null;
+        if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= 100 } type || !type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
+            return null;
         string? Field(string key, out bool ok) { var name = EntityJson.Str(o[key]); ok = o[key] is null || name is not null && Slug.IsValid(name); return name; }
         var project = Field("project", out var projectOk);
         var discipline = Field("discipline", out var disciplineOk);

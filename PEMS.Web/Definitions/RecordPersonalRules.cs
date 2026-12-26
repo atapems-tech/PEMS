@@ -29,7 +29,8 @@ public static class RecordPersonalRules
 
     public static void Check(JsonObject effect, string at, List<DefinitionFieldError> errors, Action<JsonNode, string> effects)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
+        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _))
+            errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
         KindChecks.UnknownProperties(rules, at + "/rules", Properties, errors);
@@ -40,13 +41,15 @@ public static class RecordPersonalRules
         if (rules["when"] is { } when) CheckWhen(when, at + "/rules/when", errors);
         if (rules["lookups"] is { } lookups && !(lookups is JsonObject { Count: >= 1 and <= MaxLookups } named && named.All(l => RecordLookups.IsName(l.Key) && Slug.IsValid(KindChecks.Str(l.Value)))))
             errors.WrongType(at + "/rules/lookups", $"lookups is an object of 1 to {MaxLookups} names, each a lookup field of a rule.");
-        if (rules["set"] is { } set && set is not JsonObject { Count: > 0 }) errors.WrongType(at + "/rules/set", "set is an object: a field of the rule to an expression.");
+        if (rules["set"] is { } set && set is not JsonObject { Count: > 0 })
+            errors.WrongType(at + "/rules/set", "set is an object: a field of the rule to an expression.");
         if (rules["then"] is not JsonArray { Count: >= 1 and <= MaxThen } then) { errors.Required(at + "/rules/then", $"then is a list of 1 to {MaxThen} effects."); return; }
         for (var i = 0; i < then.Count; i++)
         {
             var e = $"{at}/rules/then/{i}";
             if (then[i] is not JsonObject one || !ThenKinds.Contains(KindChecks.Str(one["kind"]))) { errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ThenKinds) + ".")); continue; }
-            if (one["subordinate"] is { } below && !Slug.IsValid(KindChecks.Str(below))) errors.InvalidName(e + "/subordinate", "subordinate is the field of the rule that holds an employee.");
+            if (one["subordinate"] is { } below && !Slug.IsValid(KindChecks.Str(below)))
+                errors.InvalidName(e + "/subordinate", "subordinate is the field of the rule that holds an employee.");
             if (one["when"] is { } only && KindChecks.Str(one["kind"]) != "notify") CheckWhen(only, e + "/when", errors);
         }
         effects(new JsonArray(then.OfType<JsonObject>().Select(t => { var copy = (JsonObject)t.DeepClone(); copy.Remove("subordinate"); if (KindChecks.Str(copy["kind"]) != "notify") copy.Remove("when"); return (JsonNode)copy; }).ToArray()), at + "/rules/then");
@@ -143,11 +146,13 @@ public static class RecordPersonalRules
             }
             var run = (JsonObject)then.DeepClone();
             if (!notify) run.Remove("when");
-            if (await effect(run, rule, asOwner) is { Ok: false } refused) throw new InvalidOperationException(refused.FormError?.Texts.Select(t => t.Value).FirstOrDefault() ?? "An effect of a personal rule was refused.");
+            if (await effect(run, rule, asOwner) is { Ok: false } refused)
+                throw new InvalidOperationException(refused.FormError?.Texts.Select(t => t.Value).FirstOrDefault() ?? "An effect of a personal rule was refused.");
         }
         if (rules["set"] is not JsonObject set) return;
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (ModelFlows.Worked(set, record, ruleType, changes, name, [], person, asOwner.Values, null, rule) is { } problem) throw new InvalidOperationException(problem.Texts.Select(t => t.Value).FirstOrDefault());
+        if (ModelFlows.Worked(set, record, ruleType, changes, name, [], person, asOwner.Values, null, rule) is { } problem)
+            throw new InvalidOperationException(problem.Texts.Select(t => t.Value).FirstOrDefault());
         await RecordWrites.UpdateAsync(services, db, ruleType, one, rule, changes, name, ct);
     }
 }

@@ -34,7 +34,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
                 errors.InvalidName("/" + k, $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\".");
         errors.Expect(parameters?["activeOnly"], IsYesNo, "/activeOnly", "activeOnly is true or false.");
         RecordFilter.CheckWhere(parameters, errors);
-        if (parameters?["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxOptions)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a number from 1 to {MaxOptions}."));   // SCRUM-1069
+        if (parameters?["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxOptions))   // SCRUM-1069
+            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a number from 1 to {MaxOptions}."));
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         // SCRUM-1250 (wave 2, P7)
         OptionInputs.CheckFirst(parameters, errors);
@@ -111,7 +112,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
         var order = OptionInputs.Order(request.Parameters.GetValueOrDefault("order"));
         var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), out var most) ? Math.Clamp(most, 1, MaxOptions) : RecordOptionRows.Of(request.Parameters);
-        if (RecordFields.Unknown(type, Reads(value).Concat(RecordOptionLabels.Own(label)).Concat(order.Select(o => o.Field))) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, Reads(value).Concat(RecordOptionLabels.Own(label)).Concat(order.Select(o => o.Field))) is { } unknown)
+            throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         // SCRUM-1263: a value field the reader may not read gives no options; a hidden label or order falls back to the id
         var hidden = type.HiddenFrom(request.Roles);
         if (Reads(value).Any(hidden.Contains)) return [];
@@ -123,7 +125,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
+        // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
+        await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         if (request.Search is { } search)   // SCRUM-1384

@@ -44,11 +44,13 @@ public static class RecordFieldGrants
     {
         if (parameters.GetValueOrDefault(ByGrant) is "true")
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct) is not { } asked) return (null, true);
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct) is not { } asked)
+                return (null, true);
             return SourceNames(asked, parameters) is { } read && await CoverAsync(services, asked, read, roles, ct) ? (await EveryRowAsync(services, asked, roles, ct), true) : (asked, false);
         }
         var gate = await RecordAccess.ReadGateAsync(services, parameters, roles, ct);
-        if (gate.Type is not { Grants.Count: > 0 } type || !string.IsNullOrEmpty(parameters.GetValueOrDefault(RecordAccess.Permission)) || gate.May && Open(type, roles)) return gate;
+        if (gate.Type is not { Grants.Count: > 0 } type || !string.IsNullOrEmpty(parameters.GetValueOrDefault(RecordAccess.Permission)) || gate.May && Open(type, roles))
+            return gate;
         return SourceNames(type, parameters) is { } names && await CoverAsync(services, type, names, roles, ct) ? (await EveryRowAsync(services, type, roles, ct), true) : gate;
     }
 
@@ -96,8 +98,10 @@ public static class RecordFieldGrants
         var names = new List<string>();
         foreach (var key in new[] { "fields", "search", "sort" }) names.AddRange(EntityJson.Names(parameters.Json(key)).Select(n => n.TrimStart('-')));
         foreach (var key in new[] { "value", "groupBy" }) if (parameters.GetValueOrDefault(key) is { Length: > 0 } text) names.AddRange(RecordLookups.Names(text));
-        if (parameters.GetValueOrDefault("label") is { Length: > 0 } label) names.AddRange(RecordOptionLabels.Own(label));   // the label of a looked-up row asks the rights of that row
-        if (!parameters.ContainsKey("fields") && !parameters.ContainsKey("measures"))   // a choice list: without a label it shows the title, and it says which rows are active
+        // the label of a looked-up row asks the rights of that row
+        if (parameters.GetValueOrDefault("label") is { Length: > 0 } label) names.AddRange(RecordOptionLabels.Own(label));
+        // a choice list: without a label it shows the title, and it says which rows are active
+        if (!parameters.ContainsKey("fields") && !parameters.ContainsKey("measures"))
         {
             if (!parameters.ContainsKey("label")) names.Add(type.TitleField ?? "id");
             if (parameters.GetValueOrDefault("activeOnly") is not "false") names.Add("is-active");

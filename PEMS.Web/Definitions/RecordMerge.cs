@@ -94,7 +94,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
             if (one["note"] is { } note) RecordSets.CheckExpression(note, c + "/note", CaseRoots, errors);
             if (one["write"] is { } write && !Writes.Contains(EntityJson.Str(write))) errors.WrongType(c + "/write", "write is create, update or none.");
             if (one["count"] is { } && Counts(one) is not { Count: > 0 } ) errors.WrongType(c + "/count", "count is the name of a counter, or a list of them.");
-            if (one["step"] is { } step && !RecordSql.IsName(EntityJson.Str(step))) errors.InvalidName(c + "/step", "step is a transition of the model's flow.");
+            if (one["step"] is { } step && !RecordSql.IsName(EntityJson.Str(step)))
+                errors.InvalidName(c + "/step", "step is a transition of the model's flow.");
             RecordSets.CheckColumns(one["set"], c + "/set", CaseRoots, errors);
             if (one["children"] is not { } childNode) continue;
             if (childNode is not JsonArray children) { errors.WrongType(c + "/children", "children is a list."); continue; }
@@ -133,7 +134,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (invocation.Parameters is not { } spec || await registry.GetAsync(EntityJson.Str(spec["recordType"]), ct) is not { IsModel: true } type) return RecordRefusals.NotSetUp();
+        if (invocation.Parameters is not { } spec || await registry.GetAsync(EntityJson.Str(spec["recordType"]), ct) is not { IsModel: true } type)
+            return RecordRefusals.NotSetUp();
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return RecordRefusals.NotAllowed();
         var db = services.GetRequiredService<PEMSDbContext>();
         var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, RecordSets.Texts(spec), ct);
@@ -189,7 +191,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
             if (await FirstAsync(log, logType, keyField, key) is { } first) return first;
             if (Fill(log["start"], logType, head, row) is { } startRefused) return startRefused;
             try { if (await RecordWrites.CreateAsync(services, db, logType, row, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return uncreated; }
-            catch (SqlException e) when (e.Number is 2601 or 2627) { return await FirstAsync(log, logType, keyField, key) ?? RecordRefusals.NotSetUp(); }   // the same request at the same moment
+            // the same request at the same moment
+            catch (SqlException e) when (e.Number is 2601 or 2627) { return await FirstAsync(log, logType, keyField, key) ?? RecordRefusals.NotSetUp(); }
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id) return RecordRefusals.NotSetUp();
             var started = new Dictionary<string, object?>(RecordPosting.Shown(row), StringComparer.Ordinal) { ["id"] = id };
 
@@ -241,13 +244,15 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
             var resource = RecordSets.TextOf(Evaluate(spec["lock"], ["posted", "user"], Context(head)));
             var granted = await RecordDb.ScalarAsync(db, "DECLARE @r int; EXEC @r = sp_getapplock @Resource = @p0, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @p1; SELECT @r;",
                 [resource.Length > 255 ? resource[..255] : resource, LockTimeoutMs], ct);
-            if (granted is not int and not long || Convert.ToInt32(granted, CultureInfo.InvariantCulture) < 0) return ActionOutcome.Refused(Msg("Another user is doing the same; try again shortly.", "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."));
+            if (granted is not int and not long || Convert.ToInt32(granted, CultureInfo.InvariantCulture) < 0)
+                return ActionOutcome.Refused(Msg("Another user is doing the same; try again shortly.", "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."));
 
             var sets = new RecordSets(services, db, (IReadOnlyDictionary<string, object?>)head["posted"]!, (IReadOnlyDictionary<string, object?>)head["user"]!, _now, permissions);
             await sets.RunAsync((JsonObject)spec["sets"]!, ct);
             var roots = new Dictionary<string, object?>(head, StringComparer.Ordinal) { ["sets"] = sets.Root() };
             foreach (var rule in (spec["refuse"] as JsonArray ?? []).OfType<JsonObject>())
-                if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"])!, HeadRoots).EvaluateCondition(Context(roots))) return ActionOutcome.Refused(RecordPosting.Message(rule["message"], roots));
+                if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"])!, HeadRoots).EvaluateCondition(Context(roots)))
+                    return ActionOutcome.Refused(RecordPosting.Message(rule["message"], roots));
 
             roots["run"] = log?.Shown;
             Dictionary<string, object?>? saved = null;
@@ -298,7 +303,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 ["row"] = row, ["current"] = current is null ? null : RecordPosting.Shown(current), ["counts"] = _counts, ["notes"] = "",
             };
             var context = Context(roots);
-            if ((cases as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(c => EntityJson.Str(c["when"]) is not { } when || ExpressionCompiler.Compile(when, CaseRoots).EvaluateCondition(context)) is not { } one) return (null, null);
+            if ((cases as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(c => EntityJson.Str(c["when"]) is not { } when || ExpressionCompiler.Compile(when, CaseRoots).EvaluateCondition(context)) is not { } one)
+                return (null, null);
             foreach (var name in Counts(one)) _counts[name] = (decimal)_counts[name]! + 1m;
             if (one["note"] is { } note && _notes.Count < MaxNotes && RecordSets.TextOf(Evaluate(note, CaseRoots, context)) is { Length: > 0 } text) _notes.Add(text);
 
@@ -310,7 +316,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 if (Fill(one["set"], type, roots, values) is { } unfit) return (unfit, null);
                 if (write == "create")
                 {
-                    if (await RecordWrites.CreateAsync(services, db, type, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return (uncreated, null);
+                    if (await RecordWrites.CreateAsync(services, db, type, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated)
+                        return (uncreated, null);
                     saved = values;
                 }
                 else
@@ -318,7 +325,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                     if (current is null || RecordLookups.Id(current.GetValueOrDefault("id")) is not { } id) return (RecordRefusals.NotSetUp(), null);
                     foreach (var (name, value) in values) saved![name] = value;
                     var changes = values.Where(v => !RecordWriteAction.Same(v.Value, current.GetValueOrDefault(v.Key))).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
-                    if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct) is { } unwritten) return (unwritten, null);
+                    if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct) is { } unwritten)
+                        return (unwritten, null);
                 }
             }
             if (EntityJson.Str(one["step"]) is { } step)
@@ -334,7 +342,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
 
         private async Task<ActionOutcome?> ChildAsync(JsonObject child, Dictionary<string, object?> roots, Dictionary<string, object?>? saved, RecordSets sets)
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(child["model"]), ct) is not { IsModel: true } target || saved?.GetValueOrDefault("id") is not { } parent) return RecordRefusals.NotSetUp();
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(child["model"]), ct) is not { IsModel: true } target || saved?.GetValueOrDefault("id") is not { } parent)
+                return RecordRefusals.NotSetUp();
             IEnumerable<Dictionary<string, object?>?> rows = [null];
             if (EntityJson.Str(child["from"]) is { } from)
             {
@@ -346,7 +355,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 var values = new Dictionary<string, object?>(StringComparer.Ordinal) { [EntityJson.Str(child["link"])!] = RecordLookups.Id(parent) };
                 var at = new Dictionary<string, object?>(roots, StringComparer.Ordinal) { ["saved"] = RecordPosting.Shown(saved), ["child"] = row };
                 if (Fill(child["values"], target, at, values) is { } unfit) return unfit;
-                if (await RecordWrites.CreateAsync(services, db, target, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return uncreated;
+                if (await RecordWrites.CreateAsync(services, db, target, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated)
+                    return uncreated;
             }
             return null;
         }

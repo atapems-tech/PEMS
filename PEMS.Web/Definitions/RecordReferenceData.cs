@@ -35,7 +35,8 @@ public static class RecordReferenceDataApplier
     /// </summary>
     public static bool IsForeign(string listKey, string recordTypeKey)
     {
-        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);   // SCRUM-1303: a model's module
+        // SCRUM-1303: a model's module
+        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
         var dash = recordTypeKey.IndexOf('-');
         var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
@@ -156,18 +157,21 @@ public static class RecordReferenceDataApplier
         foreach (var (name, shipped) in row.Values)
         {
             var field = RecordFields.Of(type, name)!;
-            var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;   // SCRUM-1070: a key that is a number itself
+            // SCRUM-1070: a key that is a number itself
+            var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;
             var text = named ? shipped![KeyPrefix.Length..] : shipped;
             if (field.Type == "lookup" && text is not null && (named || RecordLookups.Id(text) is null))
             {
                 var target = await registry.GetAsync(field.Target, ct);
-                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));   // a model with no unique field: its record-key
+                // a model with no unique field: its record-key
+                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));
                 var id = targetKey is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;", [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
                 continue;
             }
-            if (!RecordValues.TryConvert(field, text, "system", out var value)) throw new ArgumentException($"row {row.Key}: the value of '{name}' does not fit its field.");
+            if (!RecordValues.TryConvert(field, text, "system", out var value))
+                throw new ArgumentException($"row {row.Key}: the value of '{name}' does not fit its field.");
             values[name] = Canon(value);
         }
         return values;
@@ -198,7 +202,8 @@ public static class RecordReferenceDataApplier
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
             var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
-            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);   // SCRUM-1420: a converted record type kept its rows and got slugs
+            // SCRUM-1420: a converted record type kept its rows and got slugs
+            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);
             return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
     }
@@ -344,7 +349,8 @@ public static class RecordReferenceDataApplier
             var data = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (keyName is not null) data[keyName] = KeyValue(type, keyName, row.Key);
             foreach (var (name, text) in all) data[name] = Value(type, name, text);
-            if (await RecordWrites.InsertAsync(db, type, data, "system", ct) is { } refused) throw new ArgumentException($"row {row.Key}: {refused.Message?.Resolve(CultureInfo.InvariantCulture, "en") ?? "refused"}");
+            if (await RecordWrites.InsertAsync(db, type, data, "system", ct) is { } refused)
+                throw new ArgumentException($"row {row.Key}: {refused.Message?.Resolve(CultureInfo.InvariantCulture, "en") ?? "refused"}");
             return;
         }
         var parameters = new List<object?> { KeyValue(type, keyName!, row.Key) };
@@ -370,7 +376,8 @@ public static class RecordReferenceDataApplier
         if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // SCRUM-1323 (G-WA): an adopted table may have no stamp columns
         foreach (var (name, text) in values)
         {
-            if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }   // SCRUM-1250 (P3, P4): written after the record's own row
+            // SCRUM-1250 (P3, P4): written after the record's own row
+            if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }
             if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
@@ -398,7 +405,8 @@ public static class RecordReferenceDataApplier
     /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
     private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
-    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');   // SCRUM-1323 (G-WA): only the stamp columns the table has
+    // SCRUM-1323 (G-WA): only the stamp columns the table has
+    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');
 
     private static object? Value(RecordType type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;

@@ -31,7 +31,8 @@ public static class RecordKeptOption
     {
         if (request.Parameters.Json(Key) is not JsonObject keep || Param(keep) is not { } param) return options;
         if (RecordLookups.Id(request.Query?.GetValueOrDefault(param)) is not { } id) return options;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(keep["model"]), ct) is not { } type || type.Field(EntityJson.Str(keep["field"])) is not { } field) return options;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(keep["model"]), ct) is not { } type || type.Field(EntityJson.Str(keep["field"])) is not { } field)
+            return options;
         var row = await RecordFields.RowAsync(db, type, id, ct);
         var current = EntityJson.Show(RecordValues.Shown(row?.GetValueOrDefault(field.Name)));
         if (string.IsNullOrEmpty(current) || options.Any(o => o.Value == current) || await read(current) is not [var kept, ..]) return options;

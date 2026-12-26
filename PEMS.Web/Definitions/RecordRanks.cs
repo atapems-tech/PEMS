@@ -106,7 +106,8 @@ public static class RecordRanks
         var scope = new List<string>();
         if (o["scope"] is { } scopeNode)
         {
-            if (scopeNode is not JsonArray list || list.Count is 0 or > MaxScopeFields) errors.WrongType($"{at}/scope", $"scope is a list of 1 to {MaxScopeFields} field names.");
+            if (scopeNode is not JsonArray list || list.Count is 0 or > MaxScopeFields)
+                errors.WrongType($"{at}/scope", $"scope is a list of 1 to {MaxScopeFields} field names.");
             else
                 for (var i = 0; i < list.Count; i++)
                 {
@@ -259,7 +260,8 @@ public static class RecordRanks
     {
         var (x, y) = (Text(a), Text(b));
         if (x is null || y is null) return x is null && y is null;
-        if (decimal.TryParse(x, NumberStyles.Number, CultureInfo.InvariantCulture, out var dx) && decimal.TryParse(y, NumberStyles.Number, CultureInfo.InvariantCulture, out var dy)) return dx == dy;
+        if (decimal.TryParse(x, NumberStyles.Number, CultureInfo.InvariantCulture, out var dx) && decimal.TryParse(y, NumberStyles.Number, CultureInfo.InvariantCulture, out var dy))
+            return dx == dy;
         return string.Equals(x, y, StringComparison.Ordinal);
     }
 
@@ -423,7 +425,8 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
         if (ids is null || ids.Count is 0 or > RecordRanks.MaxReorder) return Refusal(RecordRanks.Reorder(true, [], []).Refusal!);   // stale, before any read
         // every given row must be one the user sees; one that is gone or hidden makes the list stale
         foreach (var id in ids.Distinct())
-            if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return Refusal(RecordRanks.Reorder(true, [], []).Refusal!);
+            if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct))
+                return Refusal(RecordRanks.Reorder(true, [], []).Refusal!);
         var rows = await RowsAsync(db, type, field, spec, [], ids.Distinct().ToList(), ct);
         var may = await MayRankAsync(db, type, spec, ids[0], invocation.UserName, ct);   // the rows are of one scope (else stale): its gate is the first row's
         var outcome = RecordRanks.Reorder(may, rows, ids);

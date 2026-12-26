@@ -29,7 +29,8 @@ public static class RecordEntityLookups
         var key = entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType;
         if (key != typeof(int)) return $"the key of {entityName} is not a whole number, so a lookup cannot store it.";
         // SCRUM-1250 (wave 2, P6): a template label reads each property it names
-        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !Readable(catalog, entity, n)) is { } unreadable) return $"'{unreadable}' is not a readable property of {entityName}.";
+        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !Readable(catalog, entity, n)) is { } unreadable)
+            return $"'{unreadable}' is not a readable property of {entityName}.";
         return null;
     }
 
@@ -67,7 +68,8 @@ public static class RecordEntityLookups
         foreach (var property in properties)
             if (Problem(catalog, entityName, property) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
         var entity = catalog.Get(entityName) ?? throw new GridQueryException($"The lookup to {entityName} is not set up.");
-        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties))) return null;
+        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties)))
+            return null;
         if (ids.Count == 0) return [];
         if (properties.Where(RecordLookups.IsPath).ToList() is { Count: > 0 } paths)   // SCRUM-1080: the keys first, then the rows they point to
         {
@@ -114,10 +116,14 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.WrongType("/" + flag, flag + " is true or false.");
-        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }])) errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
-        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace))) errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
-        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
+            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
+                errors.WrongType("/" + flag, flag + " is true or false.");
+        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
+            errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
+        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))
+            errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
+        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName"))
+            errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
         return errors;
     }
 
@@ -146,7 +152,8 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         var byId = request.Parameters.GetValueOrDefault("value") is "id";
         var ordered = holders is null ? users.OrderBy(u => u.FullName) : users.OrderBy(u => holders.Contains(u.Id) ? 0 : 1).ThenBy(u => u.FullName);
         var rows = await ordered.ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.Id, u.UserName, u.FullName, u.EmployeeId }).ToListAsync(ct);
-        if (request.Parameters.GetValueOrDefault("byRelation") is "true"   // SCRUM-1080: the reader's managers first, then the peers, the people below, the others; each by name
+        // SCRUM-1080: the reader's managers first, then the peers, the people below, the others; each by name
+        if (request.Parameters.GetValueOrDefault("byRelation") is "true"
             && await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct) is { } own)
         {
             var relations = await scope.ServiceProvider.GetRequiredService<PEMS.Application.Organization.IOrganizationSubordinateResolver>().GetRelationsAsync(own, null, ct);

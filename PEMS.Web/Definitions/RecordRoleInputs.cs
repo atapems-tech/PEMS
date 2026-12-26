@@ -77,7 +77,8 @@ public static class RecordRuleHolds
     {
         if (node is null)
         {
-            if (when is not null && when.Contains(Root + ".", StringComparison.Ordinal)) errors.Required($"{at}/{Root}", "The rule reads holds, so it declares them.");
+            if (when is not null && when.Contains(Root + ".", StringComparison.Ordinal))
+                errors.Required($"{at}/{Root}", "The rule reads holds, so it declares them.");
             return;
         }
         if (node is not JsonObject holds || holds.Count == 0 || holds.Count > Max) { errors.WrongType($"{at}/{Root}", $"holds is an object of 1 to {Max} names, each {{ role (a text field of the record), permission (\"Module.Action\", optional) }}."); return; }
@@ -87,8 +88,10 @@ public static class RecordRuleHolds
             if (!HoldName.IsMatch(name)) errors.InvalidName(hat, "A holds name starts with a small letter and has letters and digits only.");
             if (value is not JsonObject h) { errors.WrongType(hat, "A holds entry is { role, permission }."); continue; }
             errors.ExpectKnown(h, CatalogInputs.Of("rule.holds"), hat, "a property of a holds entry");
-            if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" }) errors.UnknownField($"{hat}/role", "role is a text field of the record: it holds a role name.");
-            if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null) errors.WrongType($"{hat}/permission", "permission is \"Module.Action\".");
+            if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" })
+                errors.UnknownField($"{hat}/role", "role is a text field of the record: it holds a role name.");
+            if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null)
+                errors.WrongType($"{hat}/permission", "permission is \"Module.Action\".");
         }
     }
 

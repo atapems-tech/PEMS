@@ -46,7 +46,8 @@ public static class RecordRollups
         var measure = EntityJson.Str(r["measure"]);
         if (measure is null || !Measures.Contains(measure)) errors.Required($"{at}/measure", $"measure is one of: {string.Join(", ", Measures)}.");
         if (measure == "count" && r["field"] is not null) errors.WrongType($"{at}/field", "A count has no field.");
-        if (measure is not null and not "count" && !RecordSql.IsName(EntityJson.Str(r["field"]))) errors.Required($"{at}/field", $"A {measure} names the child's number or decimal field (field).");
+        if (measure is not null and not "count" && !RecordSql.IsName(EntityJson.Str(r["field"])))
+            errors.Required($"{at}/field", $"A {measure} names the child's number or decimal field (field).");
         if (r["order"] is { } order && (measure != "latest" || !RecordSql.IsName(EntityJson.Str(order))))
             errors.WrongType($"{at}/order", "order names the child field that picks the newest row, and only a latest has it.");
         if (r["where"] is { } w && w is not JsonObject) errors.WrongType($"{at}/where", "where is an object: child field to value.");
@@ -62,8 +63,10 @@ public static class RecordRollups
             var r = f.Rollup!;
             var at = $"record-type {type.Key}: the rollup field '{f.Name}'";
             if (!types.TryGetValue(r.RecordType, out var child)) { yield return $"{at}: the record type '{r.RecordType}' does not exist."; continue; }
-            if (child.Field(r.Parent) is not { Type: "lookup" } lookup || lookup.Target != type.Key) yield return $"{at}: '{r.Parent}' is not a lookup of {child.Key} to {type.Key}.";
-            if (r.Field is not null && child.Field(r.Field) is not { Type: "number" or "decimal" }) yield return $"{at}: '{r.Field}' is not a number or decimal field of {child.Key}.";
+            if (child.Field(r.Parent) is not { Type: "lookup" } lookup || lookup.Target != type.Key)
+                yield return $"{at}: '{r.Parent}' is not a lookup of {child.Key} to {type.Key}.";
+            if (r.Field is not null && child.Field(r.Field) is not { Type: "number" or "decimal" })
+                yield return $"{at}: '{r.Field}' is not a number or decimal field of {child.Key}.";
             if (r.Order is not null && RecordFields.Of(child, r.Order) is null) yield return $"{at}: '{r.Order}' of order is not a field of {child.Key}.";
             foreach (var n in (r.Where?.Select(w => w.Key) ?? []).Where(n => RecordFields.Of(child, n) is null))
                 yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
@@ -110,7 +113,8 @@ public static class RecordRollups
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: a model totals its child rows too
         {
-            var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();   // SCRUM-1418: a total whose column is not there yet
+            // SCRUM-1418: a total whose column is not there yet
+            var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();
             if (fields.Count == 0) continue;
             var touched = new HashSet<int>();
             foreach (var field in fields)
@@ -118,7 +122,8 @@ public static class RecordRollups
                 var ids = Parents(rows, field.Rollup!.Parent);
                 if (ids.Count == 0) continue;
                 var parameters = new List<object?>();
-                var audited = RecordAudit.Columns(parent, new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = RecordAudit.AsStored });   // SCRUM-1250: a total that changed is in the audit log
+                // SCRUM-1250: a total that changed is in the audit log
+                var audited = RecordAudit.Columns(parent, new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = RecordAudit.AsStored });
                 await RecordAudit.RunAsync(db, parent, audited, RefreshSql(parent, field, child, parameters, ids, userName, output: RecordAudit.Output(parent, audited)), parameters, userName, ct);
                 touched.UnionWith(ids);
             }

@@ -124,7 +124,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             errors.WrongType("/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
         if (parameters["anyOf"] is { } anyOf && !(anyOf is JsonArray held && held.Count is >= 1 and <= 10 && held.All(h => EntityJson.Str(h) is { } permission && RecordSql.Permission.IsMatch(permission))))
             errors.WrongType("/anyOf", "anyOf lists 1 to 10 permission names (Module.Action).");
-        if (parameters["except"] is { } except && !IsParameter(except)) errors.WrongType("/except", "except names the request parameter that carries the id of a row to leave out.");
+        if (parameters["except"] is { } except && !IsParameter(except))
+            errors.WrongType("/except", "except names the request parameter that carries the id of a row to leave out.");
         if (parameters["holder"] is { } holderNode)
         {
             if (holderNode is not JsonObject holder || holder.Any(h => !HolderProperties.Contains(h.Key)) || (holder["text"] is null && holder["id"] is null)
@@ -139,11 +140,13 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             var at = $"/sources/{i}";
             if (sources[i] is not JsonObject s) { errors.WrongType(at, "A source is an object."); continue; }
             errors.ExpectKnown(s, SourceProperties, at, "a property of a source of record-code-match");
-            if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(s["name"]) ?? "")) errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
+            if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(s["name"]) ?? ""))
+                errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
             if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
             errors.ExpectWhere(s["where"], at + "/where");
             foreach (var flag in new[] { "allRows", "except", "descending" }) if (s[flag] is { } node && !IsYesNo(node)) errors.WrongType($"{at}/{flag}", flag + " is true or false.");
-            if (s["except"] is not null && parameters["except"] is null) errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
+            if (s["except"] is not null && parameters["except"] is null)
+                errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
             if (!RecordSql.IsName(EntityJson.Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
             var codes = s["codes"] as JsonObject;
             if (codes is null || codes.Count is 0 or > 8 || codes.Any(c => !RecordLookups.ColumnName.IsMatch(c.Key) || !RecordSql.IsName(EntityJson.Str(c.Value))))
@@ -156,10 +159,12 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             var read = new List<string?> { EntityJson.Str(s["code"]) };
             read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => EntityJson.Str(l["field"])));
             RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
-            if (s["holder"] is { } rowHolder && Names(rowHolder) is null) errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
+            if (s["holder"] is { } rowHolder && Names(rowHolder) is null)
+                errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
             if (s["columns"] is { } columns && !(columns is JsonObject map && map.Count <= 20 && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && ColumnNames(c.Value) is not null)))
                 errors.WrongType(at + "/columns", "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; source, id, code, matchedOn, match and holder are taken.");
-            if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
+            if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order)))
+                errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
         }
         return errors;
     }
@@ -248,7 +253,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         // the fields read: the codes, the texts, the lookup fields and every field a column or the holder names
         var fields = new[] { codeField }.Concat(codes.Select(c => c.Field)).Concat(texts.Select(t => t.Field)).Concat(lookups.Select(l => EntityJson.Str(l["field"])).OfType<string>())
             .Concat(rowHolder.Concat(columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n))).Distinct(StringComparer.Ordinal).ToList();
-        if (fields.FirstOrDefault(f => RecordFields.Of(type, f) is null) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        if (fields.FirstOrDefault(f => RecordFields.Of(type, f) is null) is { } unknown)
+            throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         if (hidden.Contains(codeField)) return;
 
         var parameters = new List<object?>();

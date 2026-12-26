@@ -27,7 +27,8 @@ public static class RecordNumbers
     {
         if (NumberTokens.Parse(pattern, out var error) is not { } parts) return error;
         if (parts.Any(p => p.Kind == "seq")) return "A composed pattern has no {seq:N}; use {counter:Type:scope} for a kept counter.";
-        if (!withId && (parts.Any(p => p.Kind == "id") || parts.Any(p => p.Kind == "counter" && p.Scope!.Any(s => s.Kind == "id")))) return "{id} is the id of an existing record: a new record has none yet.";
+        if (!withId && (parts.Any(p => p.Kind == "id") || parts.Any(p => p.Kind == "counter" && p.Scope!.Any(s => s.Kind == "id"))))
+            return "{id} is the id of an existing record: a new record has none yet.";
         foreach (var path in NumberTokens.Paths(parts))
         {
             var segments = path.Split('.');
@@ -109,10 +110,12 @@ public static class RecordNumbers
         foreach (var part in parts.Where(p => p.Kind == "code"))
         {
             if (matcher is null || !await matcher.IsDefinedAsync(part.Text, ct)) return (null, NotSetUp);
-            var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));   // the first path that has a value
+            // the first path that has a value
+            var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));
             if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
             {
-                if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }   // SCRUM-1118: the first letters of the text itself
+                // SCRUM-1118: the first letters of the text itself
+                if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }
                 return (null, Msg($"No code of the list '{part.Text}' fits '{raw}'.", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست."));
             }
             resolved[part] = match.Code;
@@ -120,10 +123,12 @@ public static class RecordNumbers
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
             if (await UserCodeAsync(services, db, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
             else return (null, NotSetUp);
-        foreach (var part in parts.Where(p => p.Kind == "random"))   // SCRUM-1374: from the generator of the system for keys, so a printed code cannot be guessed from another one
+        // SCRUM-1374: from the generator of the system for keys, so a printed code cannot be guessed from another one
+        foreach (var part in parts.Where(p => p.Kind == "random"))
             resolved[part] = System.Security.Cryptography.RandomNumberGenerator.GetString(NumberTokens.RandomAlphabet, part.Width);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
-        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null && p.Else is null))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
+        // a plain field part is never empty in a number (as the lookup tokens of an insert)
+        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null && p.Else is null))
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
         var counterParts = parts.Where(p => p.Kind == "counter").ToList();
         var scopes = new Dictionary<NumberPart, string>();
@@ -226,9 +231,12 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         var into = EntityJson.Names(parameters["into"]);
         if (parameters["into"] is not JsonArray || into.Count is 0 or > MaxInto || into.Any(n => !RecordSql.IsName(n)) || into.Distinct(StringComparer.Ordinal).Count() != into.Count)
             errors.Required("/into", $"into is the list of 1 to {MaxInto} text fields the number is written into.");
-        if (NumberTokens.Check(EntityJson.Str(parameters["pattern"])) is { } problem) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", problem));
-        else if (NumberTokens.Parse(EntityJson.Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq")) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern of record.number has no {seq:N}; use {counter:Type:scope} for a kept counter."));
-        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme))) errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
+        if (NumberTokens.Check(EntityJson.Str(parameters["pattern"])) is { } problem)
+            errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", problem));
+        else if (NumberTokens.Parse(EntityJson.Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq"))
+            errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern of record.number has no {seq:N}; use {counter:Type:scope} for a kept counter."));
+        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme)))
+            errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
         if (parameters["require"] is { } require && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
         return errors;
@@ -240,7 +248,8 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var into = EntityJson.Names(p["into"]);
         var pattern = EntityJson.Str(p["pattern"]);
-        if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null) return NotSetUp();
+        if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null)
+            return NotSetUp();
         if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return RecordRefusals.NotAllowed();
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();

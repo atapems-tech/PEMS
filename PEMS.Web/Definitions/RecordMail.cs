@@ -36,7 +36,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
         if (p?["fields"] is not JsonObject f || p["states"] is not JsonObject s) return null;
         string? F(string key) => EntityJson.Str(f[key]) is { Length: > 0 } name ? name : null;
         string? S(string key) => EntityJson.Str(s[key]) is { Length: > 0 } value ? value : null;
-        if (F("to") is not { } to || F("subject") is not { } subject || F("body") is not { } body || F("status") is not { } status || F("attempts") is not { } attempts || F("error") is not { } error) return null;
+        if (F("to") is not { } to || F("subject") is not { } subject || F("body") is not { } body || F("status") is not { } status || F("attempts") is not { } attempts || F("error") is not { } error)
+            return null;
         if (S("queued") is not { } queued || S("sent") is not { } sent || S("failed") is not { } failed) return null;
         var max = WholeNumber(p["maxAttempts"]) ?? DefaultAttempts;
         return new RecordMailSpec(to, F("toName"), subject, body, status, attempts, error, F("sentAt"), queued, sent, failed, max);
@@ -64,13 +65,15 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             foreach (var (key, node) in states)
             {
                 if (!StateKeys.Contains(key)) errors.Unknown("/states/" + key, $"'{key}' is not a mail state.");
-                else if (EntityJson.Str(node) is not { Length: > 0 and <= 50 }) errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
+                else if (EntityJson.Str(node) is not { Length: > 0 and <= 50 })
+                    errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
             }
             foreach (var key in StateKeys.Where(k => states[k] is null)) errors.Required("/states/" + key, $"states.{key} is required.");
             if (StateKeys.Select(k => EntityJson.Str(states[k])).Where(v => v is not null).GroupBy(v => v, StringComparer.Ordinal).Any(g => g.Count() > 1))
                 errors.Add(new("/states", "duplicate", "Def_Err_Duplicate", "The three mail states are different values."));
         }
-        if (p["maxAttempts"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 10)) errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));
+        if (p["maxAttempts"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 10))
+            errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));
     }
 
     /// <summary>The mail fields the record type does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty when the type fits.</summary>
@@ -150,7 +153,8 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
         errors.ExpectKnown(parameters, Properties, "", "a parameter of record.mail");
-        if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where)) errors.Required("/where", "where says which rows are sent (never every row). " + RecordFilter.WhereShape);
+        if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
+            errors.Required("/where", "where says which rows are sent (never every row). " + RecordFilter.WhereShape);
         RecordMailSpec.Check(parameters, errors);
         return errors;
     }
@@ -190,7 +194,8 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, where, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
-        filter.Add(RecordSql.Column(type, spec.Status) + " = " + filter.Param(spec.Queued));   // only rows that wait: a sent, failed or skipped row is never queued by a where that is too wide
+        // only rows that wait: a sent, failed or skipped row is never queued by a where that is too wide
+        filter.Add(RecordSql.Column(type, spec.Status) + " = " + filter.Param(spec.Queued));
         var id = RecordSql.Sys(type, "id");
         var rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
         if (rows.Count > MaxRows) return ActionOutcome.Refused(Msg($"This step would send more than {MaxRows} messages; it is refused.", $"این گام بیش از {MaxRows} پیام می‌فرستاد؛ پذیرفته نشد."));
@@ -215,7 +220,8 @@ public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
         if (RecordMailSpec.Parse(JsonNode.Parse(carried) as JsonObject) is not { } spec) return;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } type || spec.Misfits(type).Count > 0) return;
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current || !spec.Sendable(current)) return;   // gone, sent already or not a row to send: nothing to do, however often the job runs
+        // gone, sent already or not a row to send: nothing to do, however often the job runs
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current || !spec.Sendable(current)) return;
 
         var attempt = spec.NextAttempt(current);
         Exception? failure = null;

@@ -67,7 +67,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (fields.Count == 0) errors.Required("/fields", "A grid needs the list of fields it exposes.");
         RecordFields.CheckNames(fields, "/fields", errors);
         bool IsField(JsonNode? node, bool orId = false) => EntityJson.Str(node) is { } name && (fields.Contains(name) || orId && name == "id");
-        bool Exposed(string name) => fields.Contains(name) || LabelSort(name) is { } via && fields.Contains(via.Lookup);   // SCRUM-1250 (G5): or lookup.property, a field of the record a lookup among the fields points to
+        // SCRUM-1250 (G5): or lookup.property, a field of the record a lookup among the fields points to
+        bool Exposed(string name) => fields.Contains(name) || LabelSort(name) is { } via && fields.Contains(via.Lookup);
         foreach (var s in EntityJson.Names(parameters?["search"]))
             if (!Exposed(s)) errors.NotExposed("/search", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them.");
         errors.Expect(parameters?["searchParam"], x => EntityJson.Str(x) is { } name && RecordLookups.Label.IsMatch(name), "/searchParam", "searchParam names the request parameter whose text searches the grid (letters and digits).");
@@ -114,7 +115,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["nodes"] is { } nodes)   // SCRUM-1302 (A13)
         {
             if (!IsField((nodes as JsonObject)?["parent"])) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
-            else if (nodes["label"] is { } label && !IsField(label, orId: true)) errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
+            else if (nodes["label"] is { } label && !IsField(label, orId: true))
+                errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
             if (parameters["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
         }
         return errors;
@@ -170,7 +172,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var type = (await RecordFieldGrants.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).Readable();   // SCRUM-1283: the gate MayAsync asks
+        // SCRUM-1283: the gate MayAsync asks
+        var type = (await RecordFieldGrants.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).Readable();
         return await new RecordGridRead(scope.ServiceProvider, type, request, ct).RunAsync();
     }
 }

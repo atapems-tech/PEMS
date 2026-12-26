@@ -26,9 +26,12 @@ public static class RecordReadPick
     {
         if (parameters[OrderExpr] is { } expression)
         {
-            if (parameters["match"] is null || parameters["order"] is not null) errors.WrongType("/" + OrderExpr, "orderExpr orders the rows of a match, in place of order.");
-            if (EntityJson.Str(expression) is not { Length: > 0 and <= 500 } source) errors.WrongType("/" + OrderExpr, "orderExpr is an expression over the fields of the row.");
-            else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots)) errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
+            if (parameters["match"] is null || parameters["order"] is not null)
+                errors.WrongType("/" + OrderExpr, "orderExpr orders the rows of a match, in place of order.");
+            if (EntityJson.Str(expression) is not { Length: > 0 and <= 500 } source)
+                errors.WrongType("/" + OrderExpr, "orderExpr is an expression over the fields of the row.");
+            else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots))
+                errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
             else
                 try { compiled!.ToSql(_ => ("c", false), DateTime.Now); }
                 catch (ExpressionException e) { errors.Add(new("/" + OrderExpr, e.Code, "Def_Err_Expression", e.Message)); }

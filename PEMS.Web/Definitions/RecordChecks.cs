@@ -82,7 +82,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             if (EntityJson.Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name)) Wrong(at + "/as", "as is the name of the fact, each once.");
             if (fact["count"] is { } count && !IsYesNo(count)) Wrong(at + "/count", "count is true or false.");
             if (fact["source"] is not null) { RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors); if (fact["recordType"] is not null) Wrong(at + "/recordType", "A fact reads a record type or a source, not both."); continue; }
-            if (!RecordSql.IsTypeKey(EntityJson.Str(fact["recordType"]))) errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
+            if (!RecordSql.IsTypeKey(EntityJson.Str(fact["recordType"])))
+                errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
             errors.ExpectWhere(fact["where"], at + "/where");
             if (fact["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) Wrong(at + "/order", "order is a field of the record type.");
         }
@@ -220,7 +221,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             var rows = await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), source, filters, RowsReadStep.MaxRows, request.Culture, request.Roles, request.UserName, ct);
             return count ? (object)rows.Count : rows.FirstOrDefault();
         }
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(fact["recordType"]), ct) is not { } found) throw new GridQueryException("A fact of the checks names an unknown record type.");
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(fact["recordType"]), ct) is not { } found)
+            throw new GridQueryException("A fact of the checks names an unknown record type.");
         if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;   // SCRUM-1398
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
         var filter = new RecordFilter(type, parameters);
@@ -229,7 +231,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
         var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
         var order = EntityJson.Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
-        if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first || await RecordFields.RowAsync(db, type, first, ct) is not { } row) return null;
+        if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first || await RecordFields.RowAsync(db, type, first, ct) is not { } row)
+            return null;
         var shown = Shown(type, row);
         await RecordLookups.ApplyAsync(services, db, type, [shown], fact["lookups"]?.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
         return shown;
