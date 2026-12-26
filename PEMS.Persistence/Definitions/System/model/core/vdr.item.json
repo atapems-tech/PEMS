@@ -13,6 +13,14 @@
   },
   "payload": {
     "model": { "module": "vdr", "slug": "item", "titleField": "document-number", "workflow": "item" },
+    "menu": {
+      "in": "sec.eng",
+      "order": 70,
+      "key": "eng.vdr",
+      "title": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" },
+      "icon": "bi-journal-check",
+      "page": "vdr"
+    },
     "storage": {
       "adopt": {
         "entity": "VDRItem",
@@ -90,10 +98,7 @@
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null }
       },
-      "attachments": {
-        "link": "DocumentId", "folder": "vdr/documents",
-        "access": { "rules": [{ "everyone": true }] }
-      }
+      "attachments": { "link": "DocumentId", "folder": "vdr/documents", "access": { "rules": [{ "everyone": true }] } }
     },
     "fields": [
       { "slug": "document-number", "type": "text", "title": { "fa": "شماره مدرک", "en": "Document number" }, "required": true, "maxLength": 200 },
@@ -161,7 +166,19 @@
       { "slug": "document-class", "type": "number", "title": { "fa": "کلاس مدرک", "en": "Document class" } },
       { "slug": "document-class-raw", "type": "text", "title": { "fa": "کلاس مدرک (متن)", "en": "Document class (text)" }, "maxLength": 50 },
       { "slug": "planned-first-issue-date", "type": "datetime", "title": { "fa": "تاریخ برنامه‌ای اولین صدور", "en": "Planned first issue" } },
-      { "slug": "workflow-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50 },
+      {
+        "slug": "workflow-status",
+        "type": "text",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "planned", "value": "Planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" } },
+          { "slug": "submitted", "value": "Submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+          { "slug": "under-review", "value": "UnderReview", "title": { "fa": "در حال بازبینی", "en": "Under Review" } },
+          { "slug": "pending-resubmission", "value": "PendingResubmission", "title": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" } },
+          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+        ]
+      },
       { "slug": "document-kind", "type": "text", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50 },
       { "slug": "document-no", "type": "text", "title": { "fa": "شماره در رجیستر مدارک", "en": "Number in the document register" }, "maxLength": 200 },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 1000 },
@@ -225,6 +242,205 @@
           "sort": ["-created-at"],
           "lookups": { "vendorName": "vendor.Name" },
           "as": { "vdrItemId": "id", "documentNumber": "document-number", "documentDescription": "document-description" }
+        }
+      },
+      "vdr": {
+        "title": { "en": "Vendor document register (VDR)", "fa": "ثبت مدارک فروشندگان (VDR)" },
+        "permission": "VDR.View",
+        "parts": {
+          "content": [
+            {
+              "id": "nav",
+              "component": "content-blocks",
+              "settings": { "variant": "toolbar-strip" },
+              "inputs": {
+                "id": "nav",
+                "blocks": [
+                  { "type": "link", "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+                  { "type": "link", "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
+                  { "type": "link", "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
+                  { "type": "link", "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
+                ]
+              }
+            },
+            {
+              "id": "vdr-filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "vdr-filters",
+                "resetUrl": "/p/vdr",
+                "fields": [
+                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
+                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "vendorId", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "select", "value": "{{params.vendorId}}" },
+                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }
+                ]
+              },
+              "bindings": {
+                "filterOptions": [
+                  { "field": "status", "source": "/d/vdr.item.workflow-status.options", "valueField": "value" },
+                  { "field": "projectId", "source": "/d/vdr-projects", "valueField": "projectId", "labelField": "projectName" },
+                  { "field": "vendorId", "source": "/d/vdr-vendors", "valueField": "vendorId", "labelField": "name" }
+                ]
+              },
+              "settings": { "variant": "minimal" }
+            },
+            {
+              "id": "vdr-counts",
+              "component": "data-grid",
+              "settings": { "pageSize": 1, "height": 90, "variant": "collapsible" },
+              "inputs": {
+                "id": "vdr-counts",
+                "url": "/d/vdr-dashboard?f.projectId={{params.projectId|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
+                  { "key": "overdue", "width": 110, "type": "number", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                  { "key": "slaOverdue", "width": 130, "type": "number", "header": { "en": "SLA overdue", "fa": "عقب‌افتاده از SLA" } },
+                  { "key": "onTimePercent", "width": 120, "type": "number", "header": { "en": "On time %", "fa": "درصد به‌موقع" } }
+                ]
+              }
+            },
+            {
+              "id": "vdr-vendor-risk",
+              "component": "kpi-tile",
+              "settings": { "tone": "danger", "variant": "floating" },
+              "inputs": { "label": { "en": "Vendor delay risk", "fa": "ریسک تأخیر فروشنده" }, "icon": "bi-shield-exclamation" },
+              "bindings": {
+                "record": { "source": "/d/vdr-dashboard?f.projectId={{params.projectId|url}}", "first": true, "map": { "value": "vendorsAtRisk" } },
+                "navItems": {
+                  "source": "/d/vdr-vendors-at-risk?f.projectId={{params.projectId|url}}",
+                  "labelField": "vendorName",
+                  "href": "/p/vendor-details?id={vendor}",
+                  "countField": "overdue"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": { "id": "actions", "blocks": [{ "type": "link", "href": "/p/vdr-import", "text": { "en": "Import", "fa": "ورود از فایل" } }] }
+            },
+            {
+              "id": "list",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "vdr",
+                "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
+                "idField": "id",
+                "viewsKey": "vdr",
+                "rowToneField": "overdue",
+                "newUrl": "/f/vdr-create",
+                "newLabel": { "en": "New vendor document", "fa": "مدرک فروشنده جدید" },
+                "exportUrl": "/a/vdr-export?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
+                "dockLinks": { "from": "actions", "to": "toolbar", "icons": ["bi-upload"] },
+                "columns": [
+                  { "key": "documentNumber", "width": 170, "href": "/p/vdr-details?id={id}", "header": { "en": "Doc No.", "fa": "شماره مدرک" } },
+                  { "key": "description", "width": 280, "header": { "en": "Description", "fa": "شرح" } },
+                  { "key": "type", "width": 100 },
+                  { "key": "vendorName", "width": 160 },
+                  { "key": "projectName", "width": 170 },
+                  { "key": "disciplineText", "width": 130 },
+                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },
+                  { "key": "latestCategory", "width": 120, "header": { "en": "Latest Category", "fa": "آخرین دسته" } },
+                  { "key": "status", "width": 160 },
+                  { "key": "overdue", "width": 95, "type": "bool", "header": { "en": "Overdue", "fa": "تأخیر" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 100,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/p/vdr-details?id={id}", "method": "get", "label": { "en": "View", "fa": "مشاهده" } }]
+                  }
+                ],
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
+              }
+            }
+          ]
+        },
+        "reads": {
+          "vdr-dashboard": {
+            "title": { "fa": "شاخص‌های مدارک فروشندگان", "en": "Vendor documents figures" },
+            "description": {
+              "fa": "جمع مدارک فعال، عقب‌افتاده، عقب‌افتاده از SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
+              "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
+            },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "where": { "is-active": true, "project": "param:projectId?" },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+                }
+              },
+              {
+                "name": "slaOverdue",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "vdr.submission",
+                    "match": { "vdr-item": "id" },
+                    "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))"
+                  }
+                }
+              },
+              { "name": "vendorCount", "fn": "countDistinct", "field": "vendor" },
+              { "name": "id", "fn": "expr", "expr": "1" },
+              { "name": "onTimePercent", "fn": "expr", "expr": "if(measures.total == 0, 0, round(100 * (measures.total - measures.overdue) / measures.total, 0))" },
+              { "name": "vendorsAtRisk", "fn": "expr", "expr": "min(10, measures.vendorCount)" }
+            ]
+          },
+          "vdr-vendors-at-risk": {
+            "title": { "fa": "فروشندگان در معرض تأخیر VDR", "en": "VDR vendors at risk" },
+            "description": {
+              "fa": "ده فروشنده با بیشترین مدرک عقب‌افتاده، با میانگین تأخیر اولین ارسال (روز) و سطح ریسک؛ با فیلتر پروژه.",
+              "en": "The ten vendors with the most overdue documents, with the average delay of the first submission (days) and the risk level; filtered by project."
+            },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "groupBy": "vendor",
+            "where": { "is-active": true, "project": "param:projectId?" },
+            "with": { "first": { "model": "vdr.submission", "match": { "vdr-item": "id" }, "pick": "min", "order": "revision-no", "field": "vendor-issued-date" } },
+            "measures": [
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+                }
+              },
+              { "name": "delay", "fn": "avg", "days": { "from": "planned-first-issue-date", "to": "first" } },
+              { "name": "averageDelayDays", "fn": "expr", "expr": "round(coalesce(measures.delay, 0), 1)" }
+            ],
+            "lookups": { "vendorName": "vendor.Name", "riskLevel": "vendor.RiskLevel" },
+            "sort": ["-overdue", "vendorName"],
+            "limit": 10
+          },
+          "vdr-projects": {
+            "title": { "en": "Projects", "fa": "پروژه‌ها" },
+            "permission": "VDR.View",
+            "recordType": "core.project",
+            "fields": ["project-name"],
+            "as": { "projectName": "project-name", "projectId": "id" },
+            "sort": ["project-name"]
+          },
+          "vdr-vendors": {
+            "title": { "en": "Vendors", "fa": "فروشندگان" },
+            "permission": "VDR.View",
+            "recordType": "core.vendor",
+            "fields": ["name"],
+            "as": { "vendorId": "id" },
+            "sort": ["name"]
+          }
         }
       }
     },
@@ -351,6 +567,1696 @@
           { "name": "unitCode", "label": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "maxLength": 20, "kind": null },
           { "name": "typologyCode", "label": { "en": "Typology code", "fa": "کد تایپولوژی" }, "maxLength": 20, "kind": null }
         ]
+      },
+      "vdr-comment-action": {
+        "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "label": { "en": "Comment", "fa": "نظر" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "actionStatus",
+            "label": { "en": "Action status", "fa": "وضعیت اقدام" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "vdr.comment.action-status.options"
+          }
+        ]
+      },
+      "vdr-comment-add": {
+        "title": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "pageNumber", "label": { "en": "Page", "fa": "صفحه" }, "kind": "number", "hidden": true },
+          { "name": "pinX", "label": { "en": "Pin x", "fa": "x" }, "hidden": true },
+          { "name": "pinY", "label": { "en": "Pin y", "fa": "y" }, "hidden": true },
+          {
+            "name": "vdrSubmissionId",
+            "label": { "en": "Revision", "fa": "ویرایش" },
+            "kind": "select",
+            "optionsFrom": "vdr-submission-options-opts",
+            "optionsArgs": { "id": "vdrItemId" }
+          },
+          { "name": "raisedByName", "label": { "en": "Raised by", "fa": "ثبت‌کننده" } },
+          { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "optionsFrom": "vdr.comment.comment-category.options" },
+          { "name": "severity", "label": { "en": "Severity", "fa": "شدت" }, "kind": "select", "optionsFrom": "vdr.comment.comment-severity.options" },
+          { "name": "sheet", "label": { "en": "Sheet", "fa": "برگه" } },
+          { "name": "zone", "label": { "en": "Zone", "fa": "ناحیه" } },
+          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" } },
+          { "name": "commentText", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea", "required": true, "span": 2 },
+          { "name": "requiredAction", "label": { "en": "Required action", "fa": "اقدام لازم" } },
+          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" },
+          { "name": "attachment", "label": { "en": "Attachment (optional)", "fa": "پیوست (اختیاری)" }, "kind": "file", "span": 2 }
+        ]
+      },
+      "vdr-comment-reply": {
+        "title": { "en": "Reply to the comment", "fa": "پاسخ به نظر" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Reply to the comment", "fa": "پاسخ به نظر" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "label": { "en": "Comment", "fa": "نظر" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "responseText",
+            "label": { "en": "Vendor reply (optional if a file is attached)", "fa": "پاسخ فروشنده (اختیاری اگر فایل پیوست شود)" },
+            "kind": "textArea",
+            "span": 2
+          },
+          { "name": "replyAttachment", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "kind": "file", "span": 2 }
+        ]
+      },
+      "vdr-comment-sheet": {
+        "title": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
+        "submitLabel": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
+        ]
+      },
+      "vdr-create": {
+        "title": { "en": "New VDR item", "fa": "مدرک VDR جدید" },
+        "permission": "VDR.Create",
+        "save": {
+          "title": { "fa": "ثبت مدرک فروشنده", "en": "Register a vendor document" },
+          "success": { "en": "VDR item created", "fa": "مدرک VDR ثبت شد." },
+          "redirect": "/p/vdr-details?id={item.id}",
+          "steps": [
+            {
+              "as": "item",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "vdr.item",
+                "gate": "create",
+                "map": {
+                  "sequenceNo": "sequence-no",
+                  "projectId": "project",
+                  "vendorId": "vendor",
+                  "disciplineCodeRaw": "discipline-code",
+                  "equipmentId": "equipment",
+                  "documentTypeCode": "document-type-code",
+                  "documentNumber": "document-number",
+                  "mrNumber": "mr-number",
+                  "materialCode": "material-code",
+                  "typologyCode": "typology-code",
+                  "documentDescription": "document-description",
+                  "responsiblePartyCode": "responsible-party-code",
+                  "documentClass": "document-class",
+                  "plannedFirstIssueDate": "planned-first-issue-date"
+                },
+                "defaults": {
+                  "sequence-no": 1,
+                  "workflow-status": "Planned",
+                  "multi-discipline": false,
+                  "document-kind": "Vendor",
+                  "document-no": "$field:document-number",
+                  "title": "$field:document-description|document-number",
+                  "document-type": "$field:document-type-code",
+                  "status": "Planned",
+                  "planned-date": "$field:planned-first-issue-date",
+                  "frozen": false,
+                  "on-hold": false,
+                  "ai-stage": "Uploaded"
+                }
+              },
+              "values": {
+                "sequenceNo": "field:sequenceNo",
+                "projectId": "field:projectId",
+                "vendorId": "field:vendorId",
+                "disciplineCodeRaw": "field:disciplineCodeRaw",
+                "equipmentId": "field:equipmentId",
+                "documentTypeCode": "field:documentTypeCode",
+                "documentNumber": "field:documentNumber",
+                "mrNumber": "field:mrNumber",
+                "materialCode": "field:materialCode",
+                "typologyCode": "field:typologyCode",
+                "documentDescription": "field:documentDescription",
+                "responsiblePartyCode": "field:responsiblePartyCode",
+                "documentClass": "field:documentClass",
+                "plannedFirstIssueDate": "field:plannedFirstIssueDate"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "sequenceNo", "label": { "en": "Seq No", "fa": "ردیف" }, "kind": "number" },
+          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
+          { "name": "vendorId", "label": { "en": "Vendor", "fa": "وندور" }, "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
+          {
+            "name": "disciplineCodeRaw",
+            "label": { "en": "Discipline code", "fa": "کد دیسیپلین" },
+            "placeholder": { "en": "ME / EL / IN / PI / PM / HV / HS", "fa": "ME / EL / IN / PI / PM / HV / HS" }
+          },
+          {
+            "name": "equipmentId",
+            "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "mdb-equipment-options",
+            "searched": true
+          },
+          {
+            "name": "documentTypeCode",
+            "label": { "en": "Document type", "fa": "نوع مدرک" },
+            "required": true,
+            "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." }
+          },
+          { "name": "documentNumber", "label": { "en": "Document number", "fa": "شماره مدرک" }, "required": true, "span": 2 },
+          { "name": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } },
+          {
+            "name": "materialCode",
+            "label": { "en": "Material code", "fa": "کد متریال" },
+            "placeholder": { "en": "e.g. 0611", "fa": "مثلاً 0611" },
+            "helpText": { "en": "Appendix 4, official numbering", "fa": "پیوست ۴، شماره‌گذاری رسمی" }
+          },
+          {
+            "name": "typologyCode",
+            "label": { "en": "Typology code", "fa": "کد تایپولوژی" },
+            "placeholder": { "en": "e.g. GS, LG, IS ...", "fa": "مثلاً GS، LG، IS ..." },
+            "helpText": { "en": "Appendix 3, vendor-format numbering", "fa": "پیوست ۳، شماره‌گذاری با قالب فروشنده" }
+          },
+          { "name": "documentDescription", "label": { "en": "Document description", "fa": "شرح مدرک" }, "span": 2 },
+          {
+            "name": "responsiblePartyCode",
+            "label": { "en": "Responsible party", "fa": "طرف مسئول" },
+            "placeholder": { "en": "PJPC-Eng / QC / Procurement ...", "fa": "PJPC-Eng / QC / Procurement ..." }
+          },
+          { "name": "documentClass", "label": { "en": "Class (1-3)", "fa": "کلاس (۱ تا ۳)" }, "kind": "number", "min": 1, "max": 3 },
+          { "name": "plannedFirstIssueDate", "label": { "en": "Planned first issue", "fa": "تاریخ برنامه‌ریزی‌شده‌ی اولین صدور" }, "kind": "date" }
+        ]
+      },
+      "vdr-deactivate": {
+        "title": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
+        "save": {
+          "title": { "fa": "غیرفعال‌سازی مدرک فروشنده", "en": "Deactivate a vendor document" },
+          "success": { "en": "The document was deactivated.", "fa": "مدرک غیرفعال شد." },
+          "redirect": "/p/vdr",
+          "steps": [
+            {
+              "as": "idle",
+              "handler": "record.read",
+              "when": "!isEmpty(values.reason)",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "review-step": { "notIn": ["discipline-review", "lead-review", "return-to-vendor"] } },
+                "missing": { "fa": "بازبینی این مدرک در جریان است؛ اول آن را تمام کنید.", "en": "A review is running on this item; finish it first." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "item",
+              "handler": "record.toggle",
+              "parameters": {
+                "recordType": "vdr.item",
+                "gate": "deactivate",
+                "deny": [
+                  { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                  { "when": "row['is-active'] == false", "message": { "fa": "این مدرک VDR غیرفعال است.", "en": "This VDR item is deactivated." } }
+                ],
+                "note": { "action": "Deactivate", "text": "Reason: {reason}", "max": 1000 }
+              },
+              "values": { "id": "field:vdrItemId", "reason": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
+        ]
+      },
+      "vdr-discipline-approve": {
+        "title": { "en": "Approve", "fa": "تأیید" },
+        "submitLabel": { "en": "Approve", "fa": "تأیید" },
+        "save": {
+          "title": { "fa": "Approve", "en": "Approve" },
+          "success": { "fa": "تأیید شد.", "en": "Approved." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "active",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "free",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "on-hold": false },
+                "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
+              },
+              "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": { "id": "field:vdrItemId", "transition": "literal:discipline-approve", "decision": "literal:approve", "comment": "field:comment" }
+            }
+          ]
+        },
+        "fields": [{ "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true }]
+      },
+      "vdr-discipline-comment": {
+        "title": { "en": "Record a comment", "fa": "ثبت نظر" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Record a comment", "fa": "ثبت نظر" },
+        "save": {
+          "title": { "fa": "Comment", "en": "Comment" },
+          "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "active",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "free",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "on-hold": false },
+                "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
+              },
+              "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": { "id": "field:vdrItemId", "transition": "literal:discipline-approve", "decision": "literal:comment", "comment": "field:comment" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "comment", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea", "required": true }
+        ]
+      },
+      "vdr-discipline-reject": {
+        "title": { "en": "Reject", "fa": "رد" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Reject", "fa": "رد" },
+        "save": {
+          "title": { "fa": "Reject", "en": "Reject" },
+          "success": { "fa": "رد شد.", "en": "Rejected." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "active",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "free",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "on-hold": false },
+                "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
+              },
+              "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": { "id": "field:vdrItemId", "transition": "literal:discipline-reject", "decision": "literal:reject", "comment": "field:comment" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true }
+        ]
+      },
+      "vdr-hold": {
+        "title": { "en": "Put on hold", "fa": "نگه‌داشتن" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Put on hold", "fa": "نگه‌داشتن" },
+        "save": {
+          "title": { "fa": "Hold مدرک", "en": "Put the document on hold" },
+          "success": { "fa": "مدرک در وضعیت Hold قرار گرفت.", "en": "The document is on hold." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "item",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "vdr.item",
+                "gate": "hold",
+                "map": { "onHold": "on-hold" },
+                "deny": [
+                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                  {
+                    "when": "row.frozen == true",
+                    "message": {
+                      "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                      "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
+                    }
+                  },
+                  {
+                    "when": "row.status == 'Issued'",
+                    "message": {
+                      "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                      "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
+                    }
+                  },
+                  {
+                    "when": "row['on-hold'] == true",
+                    "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
+                  }
+                ]
+              },
+              "values": { "id": "field:vdrItemId", "onHold": "literal:true", "reason": "field:reason" }
+            },
+            {
+              "handler": "record.create",
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "hold", "map": { "document": "document", "reason": "reason", "holdBy": "hold-by" } },
+              "values": { "id": "literal:", "document": "field:vdrItemId", "reason": "field:reason", "holdBy": "context:employeeId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
+        ]
+      },
+      "vdr-lead-review": {
+        "title": { "en": "Record the final decision", "fa": "ثبت تصمیم نهایی" },
+        "submitLabel": { "en": "Record the final decision", "fa": "ثبت تصمیم نهایی" },
+        "save": {
+          "title": { "fa": "تصمیم نهایی", "en": "Final decision" },
+          "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "active",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "free",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "on-hold": false },
+                "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
+              },
+              "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": {
+                "id": "field:vdrItemId",
+                "transition": "field:reviewCategory",
+                "clientCommentSheetNo": "field:clientCommentSheetNo",
+                "clientCommentDate": "field:clientCommentDate"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "reviewCategory",
+            "label": { "en": "Review category", "fa": "دسته بازبینی" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "ap", "label": { "en": "AP", "fa": "AP" } },
+              { "value": "nc", "label": { "en": "NC", "fa": "NC" } },
+              { "value": "ac", "label": { "en": "AC", "fa": "AC" } },
+              { "value": "co", "label": { "en": "CO", "fa": "CO" } },
+              { "value": "re", "label": { "en": "RE", "fa": "RE" } }
+            ]
+          },
+          { "name": "clientCommentSheetNo", "label": { "en": "Comment sheet no.", "fa": "شماره برگه نظر" } },
+          { "name": "clientCommentDate", "label": { "en": "Comment date", "fa": "تاریخ نظر" }, "kind": "date" }
+        ]
+      },
+      "vdr-release-hold": {
+        "title": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
+        "save": {
+          "title": { "fa": "رفع Hold", "en": "Release the hold" },
+          "success": { "fa": "Hold رفع شد.", "en": "The hold is released." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "item",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "vdr.item",
+                "gate": "release",
+                "map": { "onHold": "on-hold" },
+                "deny": [
+                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                  {
+                    "when": "row['on-hold'] != true",
+                    "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
+                  }
+                ]
+              },
+              "values": { "id": "field:vdrItemId", "onHold": "literal:false", "reason": "field:reason" }
+            },
+            {
+              "as": "open",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.hold-cycle",
+                "match": { "document": "id" },
+                "where": { "release-date": { "null": true } },
+                "order": "created-at",
+                "desc": true,
+                "missing": { "fa": "رکورد Hold باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "handler": "record.update",
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "release", "map": { "releaseReason": "release-reason", "releaseBy": "release-by" } },
+              "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
+        ]
+      },
+      "vdr-reply-sheet": {
+        "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
+        "submitLabel": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
+        ]
+      },
+      "vdr-return-to-vendor": {
+        "title": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
+        "submitLabel": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
+        "save": {
+          "title": { "fa": "بازگشت به فروشنده", "en": "Return to the vendor" },
+          "success": { "fa": "مدرک به فروشنده بازگردانده شد.", "en": "The document was returned to the vendor." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "active",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+              },
+              "values": { "id": "field:vdrItemId" }
+            },
+            {
+              "as": "free",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "vdr.item",
+                "match": { "id": "id" },
+                "where": { "on-hold": false },
+                "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
+              },
+              "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": {
+                "id": "field:vdrItemId",
+                "transition": "literal:issue-closed,issue-resubmit",
+                "replySheetNo": "field:replySheetNo",
+                "clientTransmittalNo": "field:clientTransmittalNo"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "replySheetNo", "label": { "en": "Reply sheet no.", "fa": "شماره برگه پاسخ" } },
+          { "name": "clientTransmittalNo", "label": { "en": "Client transmittal no.", "fa": "شماره ترنسمیتال کارفرما" } }
+        ]
+      },
+      "vdr-submission-file": {
+        "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
+        "submitLabel": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "submissionId",
+            "label": { "en": "Revision", "fa": "ویرایش" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "vdr-submission-options-opts",
+            "optionsArgs": { "id": "vdrItemId" }
+          },
+          {
+            "name": "kind",
+            "label": { "en": "File kind", "fa": "نوع فایل" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "Main", "label": { "en": "Main file", "fa": "فایل اصلی" } },
+              { "value": "CommentSheet", "label": { "en": "Comment sheet", "fa": "برگه نظر" } },
+              { "value": "ReplySheet", "label": { "en": "Reply sheet", "fa": "برگه پاسخ" } }
+            ]
+          },
+          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
+        ]
+      },
+      "vdr-submit-review": {
+        "title": { "en": "Start the review", "fa": "شروع بازبینی" },
+        "submitLabel": { "en": "Start the review", "fa": "شروع بازبینی" },
+        "save": {
+          "success": { "fa": "چرخه‌ی بازبینی شروع شد.", "en": "The review cycle started." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "disciplines",
+              "handler": "record.update",
+              "parameters": { "recordType": "vdr.item", "gate": "edit", "map": { "disciplineIds": "review-disciplines" } },
+              "values": { "id": "field:vdrItemId", "disciplineIds": "field:disciplineIds" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "vdr.item" },
+              "values": {
+                "id": "field:vdrItemId",
+                "transition": "literal:submit",
+                "revisionNo": "field:revisionNo",
+                "vendorTransmittalNo": "field:vendorTransmittalNo",
+                "vendorActualIssuedDate": "field:vendorActualIssuedDate",
+                "purposeOfIssueCode": "field:purposeOfIssueCode"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "revisionNo", "label": { "en": "Revision (set by the system)", "fa": "ویرایش (توسط سیستم)" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "vendorTransmittalNo", "label": { "en": "Vendor transmittal no.", "fa": "شماره ترنسمیتال فروشنده" }, "required": true },
+          { "name": "vendorActualIssuedDate", "label": { "en": "Vendor issued date", "fa": "تاریخ صدور فروشنده" }, "kind": "date" },
+          {
+            "name": "purposeOfIssueCode",
+            "label": { "en": "Purpose of issue", "fa": "هدف صدور" },
+            "kind": "select",
+            "options": [
+              { "value": "IFA", "label": { "en": "IFA - Issued for Approval", "fa": "IFA - صدور برای تأیید" } },
+              { "value": "IFR", "label": { "en": "IFR - Issue for Review and Comments", "fa": "IFR - صدور برای بازبینی و نظر" } },
+              { "value": "IFI", "label": { "en": "IFI - Issue for Information", "fa": "IFI - صدور برای اطلاع" } },
+              { "value": "FI", "label": { "en": "FI - Final Issue (without comments)", "fa": "FI - صدور نهایی (بدون نظر)" } },
+              { "value": "AB", "label": { "en": "AB (legacy)", "fa": "AB (قدیمی)" } },
+              { "value": "AFD", "label": { "en": "AFD (legacy)", "fa": "AFD (قدیمی)" } }
+            ]
+          },
+          {
+            "name": "disciplineIds",
+            "label": { "en": "Review disciplines (optional)", "fa": "دیسیپلین‌های بازبین (اختیاری)" },
+            "kind": "multiSelect",
+            "optionsFrom": "vdr-disciplines-opts",
+            "span": 2
+          }
+        ],
+        "reads": {
+          "vdr-disciplines-opts": {
+            "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "permission": "VDR.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name"
+          }
+        }
+      },
+      "vdr-update-details": {
+        "title": { "en": "Edit the details", "fa": "ویرایش جزئیات" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Edit the details", "fa": "ویرایش جزئیات" },
+        "save": {
+          "title": { "fa": "ویرایش جزئیات مدرک فروشنده", "en": "Edit the details of a vendor document" },
+          "success": { "en": "Saved.", "fa": "ذخیره شد." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "item",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "vdr.item",
+                "gate": "edit",
+                "map": {
+                  "documentDescription": "document-description",
+                  "documentClass": "document-class",
+                  "documentClassRaw": "document-class-raw",
+                  "plannedFirstIssueDate": "planned-first-issue-date",
+                  "equipmentId": "equipment",
+                  "disciplineCodeRaw": "discipline-code",
+                  "vendorFormatDocumentNumber": "vendor-format-number"
+                },
+                "deny": [
+                  { "when": "row['is-active'] == false", "message": { "fa": "این مدرک VDR غیرفعال است.", "en": "This VDR item is deactivated." } },
+                  {
+                    "when": "!isEmpty(values.documentClass) and number(values.documentClass) <= 0",
+                    "message": { "fa": "کلاس مدرک باید عدد مثبت باشد.", "en": "The document class must be a positive number." }
+                  }
+                ],
+                "resolve": {
+                  "equipmentId": {
+                    "from": "equipmentTag",
+                    "field": "equipment",
+                    "by": "TagNumber",
+                    "prefer": { "ProjectId": "project" },
+                    "message": { "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد.", "en": "No equipment has this tag number." }
+                  }
+                }
+              },
+              "values": {
+                "id": "field:vdrItemId",
+                "documentDescription": "field:documentDescription",
+                "documentClass": "field:documentClass",
+                "documentClassRaw": "field:documentClass",
+                "plannedFirstIssueDate": "field:plannedFirstIssueDate",
+                "equipmentTag": "field:equipmentTag",
+                "disciplineCodeRaw": "field:disciplineCodeRaw",
+                "vendorFormatDocumentNumber": "field:vendorFormatDocumentNumber"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "documentDescription", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2 },
+          { "name": "documentClass", "label": { "en": "Class", "fa": "کلاس" }, "kind": "number", "min": 1 },
+          { "name": "plannedFirstIssueDate", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "kind": "date" },
+          { "name": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
+          { "name": "disciplineCodeRaw", "label": { "en": "Discipline code", "fa": "کد دیسیپلین" } },
+          { "name": "vendorFormatDocumentNumber", "label": { "en": "Vendor format document no.", "fa": "شماره مدرک با قالب فروشنده" }, "span": 2 }
+        ]
+      },
+      "vdr-upload-ftp": {
+        "title": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
+        "submitLabel": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
+        "fields": [
+          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "file",
+            "label": { "en": "File", "fa": "فایل" },
+            "kind": "file",
+            "required": true,
+            "helpText": { "en": "The file is sent to the FTP server; PEMS keeps no copy.", "fa": "فایل روی سرور FTP فرستاده می‌شود و نسخه‌ای در PEMS نگه داشته نمی‌شود." }
+          }
+        ],
+        "columns": 1
+      }
+    },
+    "detail": {
+      "vdr-details": {
+        "title": { "en": "Vendor document", "fa": "مدرک فروشنده" },
+        "permission": "VDR.View",
+        "parts": {
+          "summary": [
+            {
+              "id": "breadcrumb",
+              "component": "breadcrumb",
+              "inputs": {
+                "label": { "en": "Breadcrumb", "fa": "مسیر صفحه" },
+                "items": [{ "label": { "en": "VDR", "fa": "VDR" }, "href": "/p/vdr" }, { "label": "-", "href": "/p/vendors" }, { "label": "-" }]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/vdr-head",
+                  "idField": "id",
+                  "id": "{{params.id}}",
+                  "map": { "items.1.label": "vendor", "items.1.href": "vendorHref", "items.2.label": "documentNumber" }
+                }
+              }
+            },
+            {
+              "id": "hero",
+              "component": "record-view",
+              "settings": { "variant": "minimal" },
+              "inputs": {
+                "id": "vdr-hero",
+                "fields": [],
+                "hero": {
+                  "titleKey": "documentNumber",
+                  "metaTemplate": "{{vendor}} · {{project}} · {{discipline}}",
+                  "badges": [
+                    {
+                      "key": "status",
+                      "tone": "info",
+                      "tones": {
+                        "Approved": "success",
+                        "Approved with comments": "success",
+                        "Closed": "success",
+                        "Rejected": "danger",
+                        "Returned": "warning",
+                        "Overdue": "danger"
+                      }
+                    },
+                    { "key": "revision", "tone": "neutral", "prefix": { "en": "Rev", "fa": "ویرایش" } }
+                  ],
+                  "notices": [{ "key": "holdReason", "tone": "warning", "icon": "bi-pause-circle", "prefix": { "en": "On hold:", "fa": "در انتظار:" } }]
+                }
+              },
+              "bindings": { "record": { "source": "/d/vdr-head", "idField": "id", "id": "{{params.id}}" } }
+            }
+          ],
+          "content": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral", "variant": "floating" },
+              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/vdr" }
+            },
+            {
+              "id": "stepper",
+              "component": "stepper",
+              "settings": { "variant": "floating" },
+              "inputs": { "label": { "en": "Review stages", "fa": "مراحل بازبینی" } },
+              "bindings": { "steps": { "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=stages", "labelField": "label", "stateField": "state" } }
+            },
+            {
+              "id": "head",
+              "component": "record-view",
+              "settings": { "variant": "minimal" },
+              "inputs": {
+                "id": "vdr-head",
+                "fields": [
+                  { "key": "type", "label": { "en": "Type", "fa": "نوع" } },
+                  { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
+                  { "key": "equipment", "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
+                  "discipline",
+                  { "key": "class", "label": { "en": "Class", "fa": "کلاس" }, "type": "number" },
+                  { "key": "plannedFirstIssue", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "type": "date" },
+                  { "key": "vendorFormatNo", "label": { "en": "Vendor format no.", "fa": "شماره با قالب فروشنده" }, "mono": true },
+                  { "key": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "type": "bool" },
+                  { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true }
+                ]
+              },
+              "bindings": { "record": { "source": "/d/vdr-head", "idField": "id", "id": "{{params.id}}" } },
+              "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "showCount": false, "variant": "minimal" }
+            },
+            {
+              "id": "actions",
+              "component": "data-grid",
+              "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110 },
+              "inputs": {
+                "id": "vdr-actions",
+                "url": "/d/vdr-head?f.id={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "stage", "width": 160, "sortable": false, "filterable": false, "header": { "en": "Stage", "fa": "مرحله" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 1800,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "start",
+                        "url": "/f/vdr-submit-review?vdrItemId={id}&revisionNo={raw.nextRevision}",
+                        "method": "get",
+                        "icon": "bi-play-circle",
+                        "showWhen": "row.canStart == true",
+                        "label": { "en": "Start", "fa": "شروع" }
+                      },
+                      {
+                        "key": "approve",
+                        "url": "/f/vdr-discipline-approve?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-check-circle",
+                        "showWhen": "row.canRespond == true"
+                      },
+                      {
+                        "key": "comment",
+                        "url": "/f/vdr-discipline-comment?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-chat-left-text",
+                        "showWhen": "row.canRespond == true",
+                        "label": { "en": "Comment", "fa": "نظر" }
+                      },
+                      {
+                        "key": "reject",
+                        "url": "/f/vdr-discipline-reject?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-x-circle",
+                        "showWhen": "row.canRespond == true",
+                        "tone": "danger"
+                      },
+                      {
+                        "key": "final",
+                        "url": "/f/vdr-lead-review?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-clipboard-check",
+                        "showWhen": "row.canLead == true",
+                        "label": { "en": "Final", "fa": "نهایی" }
+                      },
+                      {
+                        "key": "return",
+                        "url": "/f/vdr-return-to-vendor?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-reply",
+                        "showWhen": "row.canReturn == true",
+                        "label": { "en": "Return", "fa": "بازگرداندن" }
+                      },
+                      {
+                        "key": "edit",
+                        "url": "/f/vdr-update-details?vdrItemId={id}&documentDescription={raw.editDescription}&documentClass={raw.editClass}&plannedFirstIssueDate={raw.plannedIso}&equipmentTag={raw.editEquipment}&disciplineCodeRaw={raw.editDiscipline}",
+                        "method": "get",
+                        "icon": "bi-pencil",
+                        "showWhen": "row.canEdit == true"
+                      },
+                      {
+                        "key": "number-official",
+                        "url": "/f/numbering-vdr-official/{id}",
+                        "method": "get",
+                        "icon": "bi-hash",
+                        "showWhen": "row.canNumbers == true",
+                        "label": { "en": "Official number", "fa": "شماره‌ی رسمی" }
+                      },
+                      {
+                        "key": "number-vendor",
+                        "url": "/f/numbering-vdr-vendor/{id}",
+                        "method": "get",
+                        "icon": "bi-upc",
+                        "showWhen": "row.canNumbers == true",
+                        "label": { "en": "Vendor-format number", "fa": "شماره با قالب فروشنده" }
+                      },
+                      {
+                        "key": "hold",
+                        "url": "/f/vdr-hold?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-pause-circle",
+                        "showWhen": "row.canHold == true",
+                        "label": { "en": "Hold", "fa": "نگه‌داشتن" }
+                      },
+                      {
+                        "key": "release",
+                        "url": "/f/vdr-release-hold?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-play-fill",
+                        "showWhen": "row.canRelease == true",
+                        "label": { "en": "Release", "fa": "آزادسازی" }
+                      },
+                      {
+                        "key": "deactivate",
+                        "url": "/f/vdr-deactivate?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-archive",
+                        "showWhen": "row.canDeactivate == true",
+                        "tone": "danger"
+                      },
+                      {
+                        "key": "add-comment",
+                        "url": "/f/vdr-comment-add?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-chat-square-plus",
+                        "showWhen": "row.canAddComment == true",
+                        "label": { "en": "Add a comment", "fa": "افزودن نظر" }
+                      },
+                      {
+                        "key": "upload-file",
+                        "url": "/f/vdr-submission-file?vdrItemId={id}",
+                        "method": "get",
+                        "icon": "bi-upload",
+                        "showWhen": "row.canAddComment == true",
+                        "label": { "en": "Upload a file", "fa": "بارگذاری فایل" }
+                      },
+                      {
+                        "key": "equipment",
+                        "url": "/p/equipment-passport?id={raw.equipmentId}",
+                        "method": "get",
+                        "icon": "bi-gear",
+                        "showWhen": "row.equipmentId != null",
+                        "label": { "en": "Equipment", "fa": "تجهیز" }
+                      },
+                      {
+                        "key": "vendor",
+                        "url": "/p/vendor-details?id={raw.vendorId}",
+                        "method": "get",
+                        "icon": "bi-building",
+                        "label": { "en": "Vendor", "fa": "فروشنده" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "h-review",
+              "component": "content-blocks",
+              "inputs": { "id": "h-review", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Parallel discipline review", "fa": "بازبینی موازی دیسیپلین‌ها" } }] },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "default": true, "showCount": false }
+            },
+            {
+              "id": "review",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "review",
+                "url": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=votes",
+                "idField": "id",
+                "columns": [
+                  { "key": "title", "width": 240, "header": { "fa": "دیسیپلین", "en": "Discipline" } },
+                  { "key": "status", "width": 120, "header": { "fa": "وضعیت", "en": "Status" } },
+                  { "key": "by", "width": 180, "header": { "fa": "توسط", "en": "By" } },
+                  { "key": "at", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false }
+            },
+            {
+              "id": "h-sub",
+              "component": "content-blocks",
+              "inputs": { "id": "h-sub", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Submission history", "fa": "تاریخچه ارسال‌ها" } }] },
+              "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history", "showCount": true }
+            },
+            {
+              "id": "submissions",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "submissions",
+                "url": "/d/vdr-submissions?f.id={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
+                  { "key": "vendorTransmittal", "width": 150, "header": { "en": "Vendor Transmittal", "fa": "ترنسمیتال فروشنده" } },
+                  {
+                    "key": "clientTransmittal",
+                    "width": 150,
+                    "header": { "en": "Client Transmittal", "fa": "ترنسمیتال کارفرما" },
+                    "href": "/p/transmittal-details?id={raw.clientTransmittalId}"
+                  },
+                  { "key": "vendorIssued", "width": 120, "type": "date", "header": { "en": "Vendor Issued", "fa": "صادرشده‌ی فروشنده" } },
+                  { "key": "purpose", "width": 90, "header": { "en": "Purpose", "fa": "هدف" } },
+                  { "key": "due", "width": 220, "header": { "en": "Due", "fa": "سررسید" } },
+                  { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
+                  { "key": "commentSheetNo", "width": 120, "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
+                  { "key": "commentDate", "width": 120, "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
+                  { "key": "category", "width": 90, "header": { "en": "Category", "fa": "دسته" } },
+                  { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 160,
+                    "actionStyle": "icon",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "upload-ftp",
+                        "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
+                        "method": "get",
+                        "modal": true,
+                        "icon": "bi-cloud-upload",
+                        "showWhen": "row.ftp == null",
+                        "label": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" }
+                      },
+                      {
+                        "key": "comment-sheet",
+                        "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
+                        "method": "get",
+                        "modal": true,
+                        "icon": "bi-file-earmark-arrow-up",
+                        "showWhen": "row.canCommentSheet == true",
+                        "label": { "en": "Comment sheet", "fa": "برگه‌ی نظر" }
+                      },
+                      {
+                        "key": "reply-sheet",
+                        "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
+                        "method": "get",
+                        "modal": true,
+                        "icon": "bi-reply-all",
+                        "showWhen": "row.canReplySheet == true",
+                        "label": { "en": "Reply sheet", "fa": "برگه‌ی پاسخ" }
+                      },
+                      {
+                        "key": "comment-sheet-file",
+                        "url": "/Files/Download/{raw.commentSheetFile}",
+                        "method": "get",
+                        "icon": "bi-file-earmark-text",
+                        "showWhen": "row.canCommentSheet == false",
+                        "label": { "en": "Comment sheet file", "fa": "فایل برگه‌ی نظر" }
+                      },
+                      {
+                        "key": "reply-sheet-file",
+                        "url": "/Files/Download/{raw.replySheetFile}",
+                        "method": "get",
+                        "icon": "bi-file-earmark-check",
+                        "showWhen": "row.canReplySheet == false",
+                        "label": { "en": "Reply sheet file", "fa": "فایل برگه‌ی پاسخ" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history" }
+            },
+            {
+              "id": "h-files",
+              "component": "content-blocks",
+              "inputs": { "id": "h-files", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Files", "fa": "فایل‌ها" } }] },
+              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip", "showCount": true }
+            },
+            {
+              "id": "files",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "files",
+                "url": "/d/vdr-files?f.id={{params.id|url}}",
+                "idField": "value",
+                "columns": [
+                  { "key": "fileName", "width": 300, "header": { "en": "File Name", "fa": "نام فایل" } },
+                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
+                  { "key": "kind", "width": 150, "header": { "en": "Kind", "fa": "نوع" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "actionStyle": "icon",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "preview",
+                        "url": "/Files/Preview/{raw.value}",
+                        "method": "get",
+                        "icon": "bi-eye",
+                        "showWhen": "row.canPreview == true",
+                        "label": { "en": "Preview", "fa": "پیش‌نمایش" }
+                      },
+                      { "key": "download", "url": "/Files/Download/{raw.value}", "method": "get", "icon": "bi-download", "label": { "en": "Download", "fa": "دانلود" } }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+            },
+            {
+              "id": "viewer",
+              "component": "def:entity-file-preview",
+              "inputs": {
+                "id": "vdr-viewer",
+                "variant": "modal",
+                "url": "/d/vdr-preview?f.id={{params.id|url}}",
+                "idField": "fileId",
+                "srcField": "src",
+                "titleField": "title",
+                "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
+                "saveUrl": "/a/vdr-comment-pin"
+              },
+              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+            },
+            {
+              "id": "h-comments",
+              "component": "content-blocks",
+              "inputs": { "id": "h-comments", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }] },
+              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text", "showCount": false }
+            },
+            {
+              "id": "comments",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "comments",
+                "url": "/d/vdr-comments?f.id={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
+                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
+                  { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
+                  { "key": "severity", "width": 100, "header": { "en": "Severity", "fa": "شدت" } },
+                  { "key": "location", "width": 140, "header": { "en": "Location", "fa": "مکان" } },
+                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
+                  { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+                  { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+                  { "key": "status", "width": 160 },
+                  { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 150,
+                    "actionStyle": "icon",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "status",
+                        "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
+                        "method": "get",
+                        "modal": true,
+                        "icon": "bi-sliders",
+                        "label": { "en": "Status", "fa": "وضعیت" }
+                      },
+                      {
+                        "key": "reply",
+                        "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
+                        "method": "get",
+                        "modal": true,
+                        "icon": "bi-reply",
+                        "showWhen": "row.canReply == true",
+                        "label": { "en": "Reply", "fa": "پاسخ" }
+                      },
+                      {
+                        "key": "attachment",
+                        "url": "{raw.attachmentUrl}",
+                        "method": "get",
+                        "icon": "bi-paperclip",
+                        "showWhen": "row.attachmentUrl != null",
+                        "label": { "en": "Attachment", "fa": "پیوست" }
+                      },
+                      {
+                        "key": "reply-attachment",
+                        "url": "{raw.replyAttachmentUrl}",
+                        "method": "get",
+                        "icon": "bi-file-earmark-arrow-down",
+                        "showWhen": "row.replyAttachmentUrl != null",
+                        "label": { "en": "Reply attachment", "fa": "پیوست پاسخ" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text", "showCount": false }
+            },
+            {
+              "id": "h-history",
+              "component": "content-blocks",
+              "inputs": { "id": "h-history", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }] },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false }
+            },
+            {
+              "id": "workflow-timeline",
+              "component": "workflow-history",
+              "inputs": { "id": "vdr-workflow-timeline", "empty": { "en": "No workflow history recorded yet.", "fa": "هنوز سابقه‌ای در گردش کار ثبت نشده است." } },
+              "bindings": { "workflowHistory": { "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history" } },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false }
+            },
+            {
+              "id": "history",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "history",
+                "url": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history",
+                "idField": "id",
+                "columns": [
+                  { "key": "when", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } },
+                  { "key": "title", "width": 180, "header": { "fa": "اقدام", "en": "Action" } },
+                  { "key": "detail", "width": 240, "header": { "fa": "جزئیات", "en": "Detail" } },
+                  { "key": "actor", "width": 160, "header": { "fa": "توسط", "en": "By" } },
+                  { "key": "comment", "width": 300, "header": { "fa": "نظر", "en": "Comment" } }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false }
+            },
+            {
+              "id": "h-letters",
+              "component": "content-blocks",
+              "inputs": { "id": "h-letters", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" } }] },
+              "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper", "showCount": true }
+            },
+            {
+              "id": "letters",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "letters",
+                "url": "/d/vdr-letters?f.id={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "letter-type", "width": 100, "header": { "en": "Type", "fa": "نوع" } },
+                  { "key": "letter-number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
+                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "key": "letter-date", "width": 110, "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
+                  { "key": "status", "width": 110 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 100,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper" }
+            }
+          ]
+        },
+        "reads": {
+          "vdr-head": {
+            "description": {
+              "fa": "یک مدرک فروشنده با نام‌ها، مرحله‌ی بازبینی و حق انجام هر کنش.",
+              "en": "One vendor document with its labels, its review step and what the user may do with it."
+            },
+            "permission": "VDR.View",
+            "fields": [
+              "id",
+              "document-number",
+              "document-description",
+              "document-type-code",
+              "workflow-status",
+              "planned-first-issue-date",
+              "discipline-code",
+              "multi-discipline",
+              "document-class",
+              "vendor-format-number",
+              "on-hold",
+              "review-step",
+              "review-disciplines",
+              "vendor",
+              "equipment",
+              "po",
+              "project",
+              "discipline"
+            ],
+            "where": { "id": "param:id" },
+            "lookups": {
+              "vendorName": "vendor.Name",
+              "projectName": "project.ProjectName",
+              "equipmentTag": "equipment.TagNumber",
+              "poNumber": "po.PoNumber",
+              "stage": "review-step.title"
+            },
+            "counts": [
+              { "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item" },
+              {
+                "name": "holdReason",
+                "recordType": "vdr.hold-cycle",
+                "parent": "document",
+                "measure": "latest",
+                "field": "reason",
+                "order": "created-at",
+                "where": { "release-date": null }
+              },
+              { "name": "latestRevision", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" }
+            ],
+            "computed": [
+              { "name": "disciplineText", "expression": "coalesce(row['discipline-code'], '')" },
+              { "name": "statusText", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
+              {
+                "name": "overdue",
+                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              },
+              { "name": "revision", "expression": "coalesce(row.latestRevision, 0)" },
+              { "name": "nextRevision", "expression": "coalesce(row.latestRevision, -1) + 1" },
+              { "name": "canEdit", "gate": "edit" },
+              { "name": "canHold", "gate": "hold" },
+              { "name": "canRelease", "gate": "release" },
+              { "name": "canDeactivate", "gate": "deactivate" },
+              {
+                "name": "canRespond",
+                "expression": "row['review-step'] == 'discipline-review' && hasPermission('VDR.Edit') && contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')"
+              },
+              {
+                "name": "canStart",
+                "expression": "!(row['review-step'] == 'discipline-review' || row['review-step'] == 'lead-review' || row['review-step'] == 'return-to-vendor')"
+              },
+              { "name": "canLead", "expression": "row['review-step'] == 'lead-review'" },
+              { "name": "canReturn", "expression": "row['review-step'] == 'return-to-vendor'" },
+              { "name": "canAddComment", "expression": "row.submissionCount > 0" },
+              { "name": "canNumbers", "expression": "hasRole('SystemAdmin')" },
+              { "name": "vendorHref", "expression": "'/p/vendor-details?id=' + text(row.vendorId)" },
+              { "name": "plannedIso", "expression": "left(text(coalesce(row['planned-first-issue-date'], '')), 10)" },
+              { "name": "editClass", "expression": "text(coalesce(row['document-class'], ''))" }
+            ],
+            "as": {
+              "documentNumber": "document-number",
+              "description": "document-description",
+              "editDescription": "document-description",
+              "type": "document-type-code",
+              "plannedFirstIssue": "planned-first-issue-date",
+              "vendorFormatNo": "vendor-format-number",
+              "onHold": "on-hold",
+              "class": "document-class",
+              "editDiscipline": "discipline-code",
+              "editEquipment": "equipmentTag",
+              "vendorId": "vendor",
+              "equipmentId": "equipment",
+              "vendor": "vendorName",
+              "project": "projectName",
+              "po": "poNumber",
+              "equipment": "equipmentTag",
+              "status": "statusText",
+              "discipline": "disciplineText"
+            }
+          },
+          "vdr-letters": {
+            "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
+            "permission": "VDR.View",
+            "parameters": {
+              "recordType": "correspondence.letter",
+              "permission": "VDR.View",
+              "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
+              "where": { "related-document": "param:id", "is-active": true },
+              "sort": ["-letter-date"]
+            }
+          }
+        }
+      }
+    },
+    "views": {
+      "report-vdr": {
+        "title": { "en": "VDR report", "fa": "گزارش VDR" },
+        "description": { "en": "Vendor data requirement items and submissions (page definition)", "fa": "آیتم‌ها و ارسال‌های داده‌های وندور (تعریف صفحه)" },
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            {
+              "id": "report-nav",
+              "component": "content-blocks",
+              "settings": { "variant": "buttons" },
+              "inputs": {
+                "id": "report-nav",
+                "blocks": [
+                  { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                  { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                  { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                  { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                  { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                  { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                  { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                ]
+              }
+            },
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "report-vdr-filters",
+                "resetUrl": "/p/report-vdr",
+                "fields": [
+                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}" },
+                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
+                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
+                ]
+              },
+              "bindings": {
+                "filterOptions": [
+                  { "field": "projectId", "source": "/d/report-projects", "valueField": "value", "labelField": "label" },
+                  { "field": "disciplineId", "source": "/d/report-disciplines", "valueField": "value", "labelField": "label" }
+                ]
+              }
+            },
+            {
+              "id": "kpi-TotalItems",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-slate" },
+              "inputs": { "label": { "en": "Total Items", "fa": "کل اقلام" }, "icon": "bi-journal-check" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "TotalItems" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 },
+              "row": "new"
+            },
+            {
+              "id": "kpi-ClosedCount",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-green" },
+              "inputs": { "label": { "en": "Closed", "fa": "بسته" }, "icon": "bi-check-circle" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "ClosedCount" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 }
+            },
+            {
+              "id": "kpi-UnderReviewCount",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-blue" },
+              "inputs": { "label": { "en": "Under Review", "fa": "در حال بازبینی" }, "icon": "bi-eye" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "UnderReviewCount" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 }
+            },
+            {
+              "id": "kpi-PendingResubmissionCount",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-amber" },
+              "inputs": { "label": { "en": "Pending Resubmission", "fa": "در انتظار ارسال مجدد" }, "icon": "bi-arrow-repeat" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "PendingResubmissionCount" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 }
+            },
+            {
+              "id": "kpi-OverdueCount",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-red" },
+              "inputs": { "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-exclamation-triangle" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "OverdueCount" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 }
+            },
+            {
+              "id": "kpi-TotalSubmissions",
+              "component": "kpi-tile",
+              "settings": { "iconClass": "bg-icon-purple" },
+              "inputs": { "label": { "en": "Total Submissions", "fa": "کل ارسال‌ها" }, "icon": "bi-send" },
+              "bindings": {
+                "record": {
+                  "source": "/d/report-vdr-submission-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "first": true,
+                  "map": { "value": "TotalSubmissions" }
+                }
+              },
+              "col": { "sm": 6, "md": 2 }
+            },
+            {
+              "id": "chart-submissions-by-month",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/report-vdr-chart-submissions-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "labelField": "vendor-issued-date",
+                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                "kind": "bar",
+                "ariaLabel": { "en": "Submissions by month", "fa": "ارسال‌ها به تفکیک ماه" },
+                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                "monthly": true
+              },
+              "col": { "lg": 8 },
+              "row": "new",
+              "card": { "title": { "en": "Submissions (last 12 months)", "fa": "ارسال‌ها (۱۲ ماه اخیر)" } }
+            },
+            {
+              "id": "chart-by-workflow-status",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/report-vdr-chart-by-workflow-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "labelField": "workflow-status",
+                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                "kind": "donut",
+                "ariaLabel": { "en": "By workflow status", "fa": "بر اساس وضعیت گردش" },
+                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                "centerLabel": { "en": "Total", "fa": "مجموع" }
+              },
+              "col": { "lg": 4 },
+              "card": { "title": { "en": "By Workflow Status", "fa": "بر اساس وضعیت گردش کار" } }
+            },
+            {
+              "id": "list-top-vendors",
+              "component": "data-grid",
+              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "list-top-vendors",
+                "url": "/d/report-vdr-top-vendors?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "idField": "name",
+                "columns": [
+                  { "key": "name", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 320 },
+                  { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+                ]
+              },
+              "col": { "lg": 6 },
+              "card": { "title": { "en": "Top Vendors", "fa": "فروشندگان برتر" } }
+            },
+            {
+              "id": "chart-by-review-category",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/report-vdr-chart-by-review-category?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "labelField": "review-category",
+                "series": [{ "field": "number", "name": { "en": "Submissions", "fa": "ارسال‌ها" } }],
+                "kind": "hbar",
+                "ariaLabel": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
+                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                "top": 10,
+                "sort": "-number",
+                "othersLabel": { "en": "Other", "fa": "سایر" }
+              },
+              "col": { "lg": 6 },
+              "card": { "title": { "en": "By Review Category", "fa": "بر اساس دسته بازبینی" } }
+            }
+          ]
+        },
+        "reads": {
+          "report-vdr-totals": {
+            "title": { "en": "VDR report totals", "fa": "جمع‌های گزارش VDR" },
+            "description": {
+              "en": "The active vendor documents: total, closed, under review, pending resubmission and overdue (filtered by project, discipline and creation date)",
+              "fa": "مدارک فعال فروشندگان: کل، بسته، در حال بازبینی، در انتظار ارسال مجدد و معوق (با فیلتر پروژه، دیسیپلین و تاریخ ایجاد)"
+            },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "measures": [
+              { "name": "TotalItems", "fn": "count" },
+              { "name": "ClosedCount", "fn": "count", "where": { "workflow-status": "Closed" } },
+              { "name": "UnderReviewCount", "fn": "count", "where": { "workflow-status": "UnderReview" } },
+              { "name": "PendingResubmissionCount", "fn": "count", "where": { "workflow-status": "PendingResubmission" } },
+              {
+                "name": "OverdueCount",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+                }
+              }
+            ]
+          },
+          "report-vdr-submission-totals": {
+            "title": { "en": "VDR report submissions", "fa": "ارسال‌های گزارش VDR" },
+            "description": { "en": "The submissions of the active vendor documents that pass the filters", "fa": "ارسال‌های مدارک فعال فروشندگان که فیلترها را می‌گذرانند" },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "recordType": "vdr.submission",
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
+            },
+            "measures": [{ "name": "TotalSubmissions", "fn": "count" }]
+          },
+          "report-vdr-chart-submissions-by-month": {
+            "title": { "en": "Vdr chart: Submissions by month", "fa": "نمودار vdr: ارسال‌ها به تفکیک ماه" },
+            "description": {
+              "en": "The submissions issued in each of the last 12 months, a month without any counting 0",
+              "fa": "ارسال‌های صادرشده در هر یک از ۱۲ ماه اخیر؛ ماه بدون ارسال صفر شمرده می‌شود"
+            },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "recordType": "vdr.submission",
+            "groupBy": "vendor-issued-date",
+            "bucket": "month",
+            "months": 12,
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
+            },
+            "measures": [{ "name": "number", "fn": "count" }]
+          },
+          "report-vdr-chart-by-workflow-status": {
+            "title": { "en": "Vdr chart: By workflow status", "fa": "نمودار vdr: بر اساس وضعیت گردش" },
+            "description": { "en": "The active vendor documents by workflow status", "fa": "مدارک فعال فروشندگان بر اساس وضعیت گردش" },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "groupBy": "workflow-status",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "measures": [{ "name": "number", "fn": "count" }],
+            "sort": ["-number"]
+          },
+          "report-vdr-chart-by-review-category": {
+            "title": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "recordType": "vdr.submission",
+            "groupBy": "review-category",
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" },
+              "$expr": "!isEmpty(row['review-category'])"
+            },
+            "measures": [{ "name": "number", "fn": "count" }],
+            "sort": ["-number"]
+          },
+          "report-vdr-top-vendors": {
+            "title": { "en": "Top Vendors", "fa": "فروشندگان برتر" },
+            "description": { "en": "The ten vendors with the most active documents", "fa": "ده فروشنده با بیشترین مدارک فعال" },
+            "permission": "VDR.View",
+            "provider": "record-aggregate",
+            "groupBy": "vendor",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "lookups": { "name": "vendor.Name" },
+            "measures": [{ "name": "number", "fn": "count" }],
+            "sort": ["-number"],
+            "limit": 10
+          }
+        }
       }
     },
     "search": {
@@ -569,17 +2475,7 @@
             ],
             "computed": [
               { "name": "disciplineText", "expression": "coalesce(row.disciplineName, row['discipline-code'])" },
-              {
-                "name": "status",
-                "expression": "row['workflow-status']",
-                "texts": {
-                  "Planned": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" },
-                  "Submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "UnderReview": { "fa": "در حال بازبینی", "en": "Under Review" },
-                  "PendingResubmission": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" },
-                  "Closed": { "fa": "بسته‌شده", "en": "Closed" }
-                }
-              },
+              { "name": "status", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
               {
                 "name": "overdue",
                 "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
@@ -587,199 +2483,6 @@
               { "name": "overdueText", "expression": "row.overdue ? 'x' : null", "texts": { "x": { "fa": "بله", "en": "Yes" } } }
             ],
             "as": { "documentNumber": "document-number", "description": "document-description", "type": "document-type-code" }
-          }
-        }
-      },
-      "vdr-dashboard": {
-        "version": 1,
-        "title": { "fa": "شاخص‌های مدارک فروشندگان", "en": "Vendor documents figures" },
-        "description": {
-          "fa": "جمع مدارک فعال، عقب‌افتاده، عقب‌افتاده از SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
-          "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "VDR.View",
-          "parameters": {
-            "recordType": "vdr.item",
-            "where": { "is-active": true, "project": "param:projectId?" },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
-                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-                }
-              },
-              {
-                "name": "slaOverdue",
-                "fn": "count",
-                "where": {
-                  "exists": {
-                    "model": "vdr.submission",
-                    "match": { "vdr-item": "id" },
-                    "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], 10)) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], 15))"
-                  }
-                }
-              },
-              { "name": "vendorCount", "fn": "countDistinct", "field": "vendor" },
-              { "name": "id", "fn": "expr", "expr": "1" },
-              { "name": "onTimePercent", "fn": "expr", "expr": "if(measures.total == 0, 0, round(100 * (measures.total - measures.overdue) / measures.total, 0))" },
-              { "name": "vendorsAtRisk", "fn": "expr", "expr": "min(10, measures.vendorCount)" }
-            ]
-          }
-        }
-      },
-      "vdr-vendors-at-risk": {
-        "version": 1,
-        "title": { "fa": "فروشندگان در معرض تأخیر VDR", "en": "VDR vendors at risk" },
-        "description": {
-          "fa": "ده فروشنده با بیشترین مدرک عقب‌افتاده، با میانگین تأخیر اولین ارسال (روز) و سطح ریسک؛ با فیلتر پروژه.",
-          "en": "The ten vendors with the most overdue documents, with the average delay of the first submission (days) and the risk level; filtered by project."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "VDR.View",
-          "parameters": {
-            "recordType": "vdr.item",
-            "groupBy": "vendor",
-            "where": { "is-active": true, "project": "param:projectId?" },
-            "with": { "first": { "model": "vdr.submission", "match": { "vdr-item": "id" }, "pick": "min", "order": "revision-no", "field": "vendor-issued-date" } },
-            "measures": [
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
-                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-                }
-              },
-              { "name": "delay", "fn": "avg", "days": { "from": "planned-first-issue-date", "to": "first" } },
-              { "name": "averageDelayDays", "fn": "expr", "expr": "round(coalesce(measures.delay, 0), 1)" }
-            ],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }, { "name": "riskLevel", "field": "vendor", "label": "RiskLevel" }],
-            "sort": ["-overdue", "vendorName"],
-            "limit": 10
-          }
-        }
-      },
-      "vdr-head": {
-        "version": 1,
-        "title": { "fa": "مدرک فروشنده", "en": "Vendor document" },
-        "description": {
-          "fa": "یک مدرک فروشنده با نام‌ها، مرحله‌ی بازبینی و حق انجام هر کنش.",
-          "en": "One vendor document with its labels, its review step and what the user may do with it."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "VDR.View",
-          "parameters": {
-            "recordType": "vdr.item",
-            "fields": [
-              "id",
-              "document-number",
-              "document-description",
-              "document-type-code",
-              "workflow-status",
-              "planned-first-issue-date",
-              "discipline-code",
-              "multi-discipline",
-              "document-class",
-              "vendor-format-number",
-              "on-hold",
-              "review-step",
-              "review-disciplines",
-              "vendor",
-              "equipment",
-              "po",
-              "project",
-              "discipline"
-            ],
-            "where": { "id": "param:id" },
-            "lookups": [
-              { "name": "vendorName", "field": "vendor", "label": "Name" },
-              { "name": "projectName", "field": "project", "label": "ProjectName" },
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
-              { "name": "poNumber", "field": "po", "label": "PoNumber" },
-              { "name": "stage", "field": "review-step", "label": "title" }
-            ],
-            "counts": [
-              { "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item" },
-              {
-                "name": "holdReason",
-                "recordType": "vdr.hold-cycle",
-                "parent": "document",
-                "measure": "latest",
-                "field": "reason",
-                "order": "created-at",
-                "where": { "release-date": null }
-              },
-              { "name": "latestRevision", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" }
-            ],
-            "computed": [
-              { "name": "disciplineText", "expression": "coalesce(row['discipline-code'], '')" },
-              {
-                "name": "statusText",
-                "expression": "row['workflow-status']",
-                "texts": {
-                  "Planned": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" },
-                  "Submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "UnderReview": { "fa": "در حال بازبینی", "en": "Under Review" },
-                  "PendingResubmission": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" },
-                  "Closed": { "fa": "بسته‌شده", "en": "Closed" }
-                }
-              },
-              {
-                "name": "overdue",
-                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
-              },
-              { "name": "revision", "expression": "coalesce(row.latestRevision, 0)" },
-              { "name": "nextRevision", "expression": "coalesce(row.latestRevision, -1) + 1" },
-              { "name": "canEdit", "gate": "edit" },
-              { "name": "canHold", "gate": "hold" },
-              { "name": "canRelease", "gate": "release" },
-              { "name": "canDeactivate", "gate": "deactivate" },
-              {
-                "name": "canRespond",
-                "expression": "row['review-step'] == 'discipline-review' && hasPermission('VDR.Edit') && contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')"
-              },
-              {
-                "name": "canStart",
-                "expression": "!(row['review-step'] == 'discipline-review' || row['review-step'] == 'lead-review' || row['review-step'] == 'return-to-vendor')"
-              },
-              { "name": "canLead", "expression": "row['review-step'] == 'lead-review'" },
-              { "name": "canReturn", "expression": "row['review-step'] == 'return-to-vendor'" },
-              { "name": "canAddComment", "expression": "row.submissionCount > 0" },
-              { "name": "canNumbers", "expression": "hasRole('SystemAdmin')" },
-              { "name": "vendorHref", "expression": "'/p/vendor-details?id=' + text(row.vendorId)" },
-              { "name": "plannedIso", "expression": "left(text(coalesce(row['planned-first-issue-date'], '')), 10)" },
-              { "name": "editClass", "expression": "text(coalesce(row['document-class'], ''))" }
-            ],
-            "as": {
-              "documentNumber": "document-number",
-              "description": "document-description",
-              "editDescription": "document-description",
-              "type": "document-type-code",
-              "plannedFirstIssue": "planned-first-issue-date",
-              "vendorFormatNo": "vendor-format-number",
-              "onHold": "on-hold",
-              "class": "document-class",
-              "editDiscipline": "discipline-code",
-              "editEquipment": "equipmentTag",
-              "vendorId": "vendor",
-              "equipmentId": "equipment",
-              "vendor": "vendorName",
-              "project": "projectName",
-              "po": "poNumber",
-              "equipment": "equipmentTag",
-              "status": "statusText",
-              "discipline": "disciplineText"
-            }
           }
         }
       },
@@ -831,133 +2534,6 @@
       }
     },
     "actions": {
-      "vdr-create": {
-        "version": 1,
-        "title": { "fa": "ثبت مدرک فروشنده", "en": "Register a vendor document" },
-        "description": { "fa": "ثبت مدرک فروشنده", "en": "Register a vendor document" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "gate": "create",
-                  "map": {
-                    "sequenceNo": "sequence-no",
-                    "projectId": "project",
-                    "vendorId": "vendor",
-                    "disciplineCodeRaw": "discipline-code",
-                    "equipmentId": "equipment",
-                    "documentTypeCode": "document-type-code",
-                    "documentNumber": "document-number",
-                    "mrNumber": "mr-number",
-                    "materialCode": "material-code",
-                    "typologyCode": "typology-code",
-                    "documentDescription": "document-description",
-                    "responsiblePartyCode": "responsible-party-code",
-                    "documentClass": "document-class",
-                    "plannedFirstIssueDate": "planned-first-issue-date"
-                  },
-                  "defaults": {
-                    "sequence-no": 1,
-                    "workflow-status": "Planned",
-                    "multi-discipline": false,
-                    "document-kind": "Vendor",
-                    "document-no": "$field:document-number",
-                    "title": "$field:document-description|document-number",
-                    "document-type": "$field:document-type-code",
-                    "status": "Planned",
-                    "planned-date": "$field:planned-first-issue-date",
-                    "frozen": false,
-                    "on-hold": false,
-                    "ai-stage": "Uploaded"
-                  }
-                },
-                "values": {
-                  "sequenceNo": "field:sequenceNo",
-                  "projectId": "field:projectId",
-                  "vendorId": "field:vendorId",
-                  "disciplineCodeRaw": "field:disciplineCodeRaw",
-                  "equipmentId": "field:equipmentId",
-                  "documentTypeCode": "field:documentTypeCode",
-                  "documentNumber": "field:documentNumber",
-                  "mrNumber": "field:mrNumber",
-                  "materialCode": "field:materialCode",
-                  "typologyCode": "field:typologyCode",
-                  "documentDescription": "field:documentDescription",
-                  "responsiblePartyCode": "field:responsiblePartyCode",
-                  "documentClass": "field:documentClass",
-                  "plannedFirstIssueDate": "field:plannedFirstIssueDate"
-                }
-              }
-            ]
-          },
-          "success": { "en": "VDR item created", "fa": "مدرک VDR ثبت شد." },
-          "redirect": "/p/vdr-details?id={item.id}"
-        }
-      },
-      "vdr-update-details": {
-        "version": 1,
-        "title": { "fa": "ویرایش جزئیات مدرک فروشنده", "en": "Edit the details of a vendor document" },
-        "description": { "fa": "ویرایش جزئیات مدرک فروشنده", "en": "Edit the details of a vendor document" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "gate": "edit",
-                  "map": {
-                    "documentDescription": "document-description",
-                    "documentClass": "document-class",
-                    "documentClassRaw": "document-class-raw",
-                    "plannedFirstIssueDate": "planned-first-issue-date",
-                    "equipmentId": "equipment",
-                    "disciplineCodeRaw": "discipline-code",
-                    "vendorFormatDocumentNumber": "vendor-format-number"
-                  },
-                  "deny": [
-                    { "when": "row['is-active'] == false", "message": { "fa": "این مدرک VDR غیرفعال است.", "en": "This VDR item is deactivated." } },
-                    {
-                      "when": "!isEmpty(values.documentClass) and number(values.documentClass) <= 0",
-                      "message": { "fa": "کلاس مدرک باید عدد مثبت باشد.", "en": "The document class must be a positive number." }
-                    }
-                  ],
-                  "resolve": {
-                    "equipmentId": {
-                      "from": "equipmentTag",
-                      "field": "equipment",
-                      "by": "TagNumber",
-                      "prefer": { "ProjectId": "project" },
-                      "message": { "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد.", "en": "No equipment has this tag number." }
-                    }
-                  }
-                },
-                "values": {
-                  "id": "field:vdrItemId",
-                  "documentDescription": "field:documentDescription",
-                  "documentClass": "field:documentClass",
-                  "documentClassRaw": "field:documentClass",
-                  "plannedFirstIssueDate": "field:plannedFirstIssueDate",
-                  "equipmentTag": "field:equipmentTag",
-                  "disciplineCodeRaw": "field:disciplineCodeRaw",
-                  "vendorFormatDocumentNumber": "field:vendorFormatDocumentNumber"
-                }
-              }
-            ]
-          },
-          "success": { "en": "Saved.", "fa": "ذخیره شد." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
       "vdr-intake-create": {
         "version": 1,
         "title": { "fa": "ثبت مدرک فروشنده از ورودی هوشمند", "en": "Register a vendor document from the intake" },
@@ -1030,47 +2606,6 @@
           "redirect": "/p/vdr-details?id={item.id}"
         }
       },
-      "vdr-deactivate": {
-        "version": 1,
-        "title": { "fa": "غیرفعال‌سازی مدرک فروشنده", "en": "Deactivate a vendor document" },
-        "description": { "fa": "غیرفعال‌سازی مدرک فروشنده", "en": "Deactivate a vendor document" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "idle",
-                "handler": "record.read",
-                "when": "!isEmpty(values.reason)",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "review-step": { "notIn": ["discipline-review", "lead-review", "return-to-vendor"] } },
-                  "missing": { "fa": "بازبینی این مدرک در جریان است؛ اول آن را تمام کنید.", "en": "A review is running on this item; finish it first." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "item",
-                "handler": "record.toggle",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "gate": "deactivate",
-                  "deny": [
-                    { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                    { "when": "row['is-active'] == false", "message": { "fa": "این مدرک VDR غیرفعال است.", "en": "This VDR item is deactivated." } }
-                  ],
-                  "note": { "action": "Deactivate", "text": "Reason: {reason}", "max": 1000 }
-                },
-                "values": { "id": "field:vdrItemId", "reason": "field:reason" }
-              }
-            ]
-          },
-          "success": { "en": "The document was deactivated.", "fa": "مدرک غیرفعال شد." },
-          "redirect": "/p/vdr"
-        }
-      },
       "vdr-export": {
         "version": 1,
         "title": { "fa": "خروجی مدارک فروشندگان", "en": "Export the vendor documents" },
@@ -1097,366 +2632,6 @@
             ],
             "dateSeparator": "_"
           }
-        }
-      },
-      "vdr-submit-review": {
-        "version": 1,
-        "title": { "fa": "شروع بازبینی", "en": "Start the review" },
-        "description": { "fa": "شروع بازبینی", "en": "Start the review" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "disciplines",
-                "handler": "record.update",
-                "parameters": { "recordType": "vdr.item", "gate": "edit", "map": { "disciplineIds": "review-disciplines" } },
-                "values": { "id": "field:vdrItemId", "disciplineIds": "field:disciplineIds" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": {
-                  "id": "field:vdrItemId",
-                  "transition": "literal:submit",
-                  "revisionNo": "field:revisionNo",
-                  "vendorTransmittalNo": "field:vendorTransmittalNo",
-                  "vendorActualIssuedDate": "field:vendorActualIssuedDate",
-                  "purposeOfIssueCode": "field:purposeOfIssueCode"
-                }
-              }
-            ]
-          },
-          "success": { "fa": "چرخه‌ی بازبینی شروع شد.", "en": "The review cycle started." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-discipline-approve": {
-        "version": 1,
-        "title": { "fa": "Approve", "en": "Approve" },
-        "description": { "fa": "Approve", "en": "Approve" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "active",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "free",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "on-hold": false },
-                  "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
-                },
-                "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": { "id": "field:vdrItemId", "transition": "literal:discipline-approve", "decision": "literal:approve", "comment": "field:comment" }
-              }
-            ]
-          },
-          "success": { "fa": "تأیید شد.", "en": "Approved." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-discipline-comment": {
-        "version": 1,
-        "title": { "fa": "Comment", "en": "Comment" },
-        "description": { "fa": "Comment", "en": "Comment" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "active",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "free",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "on-hold": false },
-                  "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
-                },
-                "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": { "id": "field:vdrItemId", "transition": "literal:discipline-approve", "decision": "literal:comment", "comment": "field:comment" }
-              }
-            ]
-          },
-          "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-discipline-reject": {
-        "version": 1,
-        "title": { "fa": "Reject", "en": "Reject" },
-        "description": { "fa": "Reject", "en": "Reject" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "active",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "free",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "on-hold": false },
-                  "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
-                },
-                "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": { "id": "field:vdrItemId", "transition": "literal:discipline-reject", "decision": "literal:reject", "comment": "field:comment" }
-              }
-            ]
-          },
-          "success": { "fa": "رد شد.", "en": "Rejected." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-lead-review": {
-        "version": 1,
-        "title": { "fa": "تصمیم نهایی", "en": "Final decision" },
-        "description": { "fa": "تصمیم نهایی", "en": "Final decision" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "active",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "free",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "on-hold": false },
-                  "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
-                },
-                "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": {
-                  "id": "field:vdrItemId",
-                  "transition": "field:reviewCategory",
-                  "clientCommentSheetNo": "field:clientCommentSheetNo",
-                  "clientCommentDate": "field:clientCommentDate"
-                }
-              }
-            ]
-          },
-          "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-return-to-vendor": {
-        "version": 1,
-        "title": { "fa": "بازگشت به فروشنده", "en": "Return to the vendor" },
-        "description": { "fa": "بازگشت به فروشنده", "en": "Return to the vendor" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "active",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "as": "free",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "match": { "id": "id" },
-                  "where": { "on-hold": false },
-                  "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." }
-                },
-                "values": { "id": "field:vdrItemId", "number": "step:active.document-number" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "vdr.item" },
-                "values": {
-                  "id": "field:vdrItemId",
-                  "transition": "literal:issue-closed,issue-resubmit",
-                  "replySheetNo": "field:replySheetNo",
-                  "clientTransmittalNo": "field:clientTransmittalNo"
-                }
-              }
-            ]
-          },
-          "success": { "fa": "مدرک به فروشنده بازگردانده شد.", "en": "The document was returned to the vendor." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-hold": {
-        "version": 1,
-        "title": { "fa": "Hold مدرک", "en": "Put the document on hold" },
-        "description": { "fa": "Hold مدرک", "en": "Put the document on hold" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "gate": "hold",
-                  "map": { "onHold": "on-hold" },
-                  "deny": [
-                    { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                    {
-                      "when": "row.frozen == true",
-                      "message": {
-                        "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                        "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
-                      }
-                    },
-                    {
-                      "when": "row.status == 'Issued'",
-                      "message": {
-                        "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                        "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
-                      }
-                    },
-                    {
-                      "when": "row['on-hold'] == true",
-                      "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:vdrItemId", "onHold": "literal:true", "reason": "field:reason" }
-              },
-              {
-                "handler": "record.create",
-                "parameters": { "recordType": "vdr.hold-cycle", "gate": "hold", "map": { "document": "document", "reason": "reason", "holdBy": "hold-by" } },
-                "values": { "id": "literal:", "document": "field:vdrItemId", "reason": "field:reason", "holdBy": "context:employeeId" }
-              }
-            ]
-          },
-          "success": { "fa": "مدرک در وضعیت Hold قرار گرفت.", "en": "The document is on hold." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-release-hold": {
-        "version": 1,
-        "title": { "fa": "رفع Hold", "en": "Release the hold" },
-        "description": { "fa": "رفع Hold", "en": "Release the hold" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "vdr.item",
-                  "gate": "release",
-                  "map": { "onHold": "on-hold" },
-                  "deny": [
-                    { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                    {
-                      "when": "row['on-hold'] != true",
-                      "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:vdrItemId", "onHold": "literal:false", "reason": "field:reason" }
-              },
-              {
-                "as": "open",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "vdr.hold-cycle",
-                  "match": { "document": "id" },
-                  "where": { "release-date": { "null": true } },
-                  "order": "created-at",
-                  "desc": true,
-                  "missing": { "fa": "رکورد Hold باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
-                },
-                "values": { "id": "field:vdrItemId" }
-              },
-              {
-                "handler": "record.update",
-                "parameters": { "recordType": "vdr.hold-cycle", "gate": "release", "map": { "releaseReason": "release-reason", "releaseBy": "release-by" } },
-                "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
-              }
-            ]
-          },
-          "success": { "fa": "Hold رفع شد.", "en": "The hold is released." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
         }
       }
     }

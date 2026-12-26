@@ -57,7 +57,19 @@
       { "slug": "purpose-code", "type": "text", "title": { "fa": "هدف صدور", "en": "Purpose of issue" }, "maxLength": 50 },
       { "slug": "comment-sheet-no", "type": "text", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
-      { "slug": "review-category", "type": "text", "title": { "fa": "کد بازبینی", "en": "Review category" }, "maxLength": 10 },
+      {
+        "slug": "review-category",
+        "type": "text",
+        "title": { "fa": "کد بازبینی", "en": "Review category" },
+        "maxLength": 10,
+        "choices": [
+          { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
+          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with Comments" } },
+          { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
+          { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      },
       { "slug": "reply-sheet-no", "type": "text", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
       { "slug": "reply-sheet-date", "type": "datetime", "title": { "fa": "تاریخ برگه پاسخ", "en": "Reply sheet date" } },
       {
@@ -137,8 +149,8 @@
             "where": { "vdr-item": "param:id" },
             "sort": ["revision-no"],
             "computed": [
-              { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], 10)" },
-              { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], 15)" },
+              { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])" },
+              { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
               {
                 "name": "dueKind",
                 "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"

@@ -72,7 +72,25 @@ public sealed partial class ParameterTextsTests
     }
 
     [Theory]
+    [InlineData("fa", "کار سرد")]
+    [InlineData("en", "Cold work")]
+    public void An_effect_reads_the_title_of_a_choice_from_the_model(string culture, string expected)
+    {
+        var filled = (JsonObject)ParameterSettings.WithTexts(JsonNode.Parse("""{ "kind": { "texts": "shop.order.kind" }, "gone": { "texts": "shop.order.gone" } }""")!,
+            f => f == "shop.order.kind" ? new JsonObject { ["Cold Work"] = new JsonObject { ["fa"] = "کار سرد", ["en"] = "Cold work" } } : null);
+        var step = new Dictionary<string, object?> { ["texts"] = EffectTexts.Of(filled, culture) };
+        object? Read(string expression, string kind) => ExpressionCompiler.Compile(expression, ["step", "record"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+        {
+            ["step"] = step, ["record"] = new Dictionary<string, object?> { ["kind"] = kind },
+        }, new DateTime(2027, 1, 1)));
+        Assert.Equal(expected, Read("step.texts.kind[record.kind]", "Cold Work"));
+        Assert.Equal("Else", Read("coalesce(step.texts.kind[record.kind], step.texts.gone[record.kind], 'Else')", "Other"));
+    }
+
+    [Theory]
     [InlineData("""{ "note": { "fa": "یادداشت", "en": "Note" } }""", 0)]
+    [InlineData("""{ "kind": { "texts": "shop.order.kind" } }""", 0)]
+    [InlineData("""{ "kind": { "texts": "kind" } }""", 1)]
     [InlineData("""{ "note": { "en": "Note" } }""", 1)]
     [InlineData("""{ }""", 1)]
     [InlineData("\"note\"", 1)]

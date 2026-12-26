@@ -19,6 +19,9 @@ public sealed partial class ParameterSettings
     [GeneratedRegex(@"\bchoices\['(?<field>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
     private static partial Regex NamedChoices();
 
+    /// <summary>Whether <paramref name="text"/> names a field as <c>texts</c> does: module.model.field.</summary>
+    public static bool IsNamed(string? text) => text is not null && NamedTexts().Match($"\"texts\":\"{text}\"").Groups["field"].Value == text;
+
     private async Task<JsonNode?> WithTextsAsync(JsonNode? parameters, CancellationToken ct)
     {
         var text = parameters?.ToJsonString(PemsJson.Options) ?? "";
