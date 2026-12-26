@@ -124,7 +124,7 @@ public sealed class RelationshipShippedTests
         Assert.Equal(3, rows.Count);
         Assert.Equal(["70", "70", "500"], rows.Select(r => Convert.ToString(r["nodeId"])));
         Assert.All(rows, r => Assert.Equal(true, r["isAIProposed"]));
-        Assert.Equal("param:equipmentId?", (string?)Source("relationship-equipment-rows")["parameters"]!["where"]!["EquipmentId"]);
+        Assert.Equal("param:equipmentId?", (string?)Source("relationship-equipment-rows")["parameters"]!["where"]!["id"]);
         // SCRUM-1385: a requisition that names the unit stands on the page already, so it is not suggested too; the list of all suggestions keeps it
         var named = Links("p-10");
         Assert.Equal(["70", "500"], named.Read("equipment-suggested-links", ("id", "2")).Select(r => Convert.ToString(r["nodeId"])));   // of the other unit, and the document

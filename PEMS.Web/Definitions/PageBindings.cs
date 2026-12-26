@@ -53,7 +53,12 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     {
         var into = Text(fill, "into");
         if (await RowsAsync(part, fill, "fill", into is null ? 1 : Top(fill)) is not { } rows) return false;
-        if (into is not null) options[into] = new JsonArray(rows.Select(r => (JsonNode?)r).ToArray());
+        if (into is not null)
+        {
+            foreach (var row in rows)   // what a row leaves empty is an option that is not given
+                foreach (var name in row.Where(p => p.Value is null).Select(p => p.Key).ToList()) row.Remove(name);
+            options[into] = new JsonArray(rows.Select(r => (JsonNode?)r).ToArray());
+        }
         else
             foreach (var (name, value) in rows.FirstOrDefault() ?? [])
                 if (value is not null && !options.ContainsKey(name)) options[name] = value.DeepClone();

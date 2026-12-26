@@ -25,7 +25,8 @@ public sealed class WarehouseIntakeShippedTests
         ["requisitions"] = [Row(("id", 1), ("number", "SR-1"), ("state", "partially-issued"), ("warehouse", 1))],   // SR-2 is cancelled, so the table does not give it
         ["sites"] = [Row(("id", 1), ("code", "WH-1"))],
         ["site"] = [Row(("id", 1))],
-        ["instances"] = instance is null ? [] : [Row(("id", 1), ("status", instance), ("started", new DateTime(2026, 12, 1)))],
+        ["intake"] = instance == "Running" ? [Row(("id", 1), ("status", "warehouseintake"))] : [],   // only an open task is given by the table
+        ["runs"] = instance is null ? [] : [Row(("id", 1), ("started", new DateTime(2026, 12, 1)))],
     };
 
     private static Dictionary<string, object?> Need(int id, int quantity, string supply) => Row(("id", id), ("order", 1), ("item", 1), ("uom", 1), ("supply", supply), ("quantity", quantity));

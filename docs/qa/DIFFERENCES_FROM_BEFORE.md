@@ -544,7 +544,6 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | GE5 | Improvement | A condition of a step was written as an expression | It is rows of field, comparison and value; a condition that rows cannot say stays text under Advanced | Form of a step |
 | GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
 | GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
-| GE8 | Limitation | - | A published field cannot get another type; the form says so | Form of a field |
 
 ## Lists and limits edited in the model (SCRUM-1420)
 

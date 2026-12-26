@@ -343,7 +343,7 @@ public sealed class StagedImportClassifierTests
         Assert.Equal("Unmatched", valid.Values["match-status"]);
         Assert.Equal(5, valid.Values["list-version"]);
         Assert.Equal(StagedImportParser.BuildIdentityKey(valid.Values, identity), valid.IdentityKey);
-        Assert.Equal(valid.IdentityKey, valid.Values["identityKey"]);
+        Assert.Equal(valid.IdentityKey, valid.Values["identity-key"]);
         Assert.Null(valid.ErrorText(En));
         Assert.Equal("company-name: required", result.Rows[2].ErrorText(En));
         Assert.Equal("source-page: invalid value 'abc'", result.Rows[3].ErrorText(En));

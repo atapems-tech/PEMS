@@ -140,11 +140,12 @@ public sealed class RecordReadPermissionTests
         Assert.True(open.Count == 0, "Add \"read\" to derivedOff (or a rowAccess) of: " + string.Join(", ", open));
     }
 
-    /// <summary>"permissions" under access is read for a record type only (a model that says "legacy"). On any other model it does nothing, and its writes would ask a right nobody holds.</summary>
+    /// <summary>A model may name permissions its module has (SCRUM-1420) in place of its own. It names all four then: one left out would be a right of the model's own, which nobody holds.</summary>
     [Fact]
-    public void Only_a_record_type_keeps_its_rights_in_access_permissions()
-        => Assert.Empty(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
-            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null));
+    public void A_model_that_names_its_permissions_names_all_four()
+        => Assert.All(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null),
+            k => Assert.Equal(["create", "delete", "edit", "read"], Payload(k)["access"]!["permissions"]!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)));
 
     [Theory]
     [InlineData(Demand)]

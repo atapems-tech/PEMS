@@ -43,7 +43,7 @@ public sealed class ReplenishmentSendShippedTests
     {
         var create = (JsonObject)Step(RecordCreateRowsAction.HandlerKey)["parameters"]!;
         Assert.Empty(new RecordCreateRowsAction(null!).ValidateParameters(create));
-        Assert.Equal(("supply.demand", "supply-pre-procurement"), ((string?)create["recordType"], (string?)create["start"]!["workflow"]));
+        Assert.Equal(("supply.demand", "supply.pre-procurement"), ((string?)create["recordType"], (string?)create["start"]!["flow"]));
         Assert.Equal("ReplenishmentRecommendation.Edit", (string?)ShippedDefinitions.Payload("action", Send)["permission"]);
 
         Assert.Equal("literal:send", (string?)Step("workflow.transition")["values"]!["transition"]);

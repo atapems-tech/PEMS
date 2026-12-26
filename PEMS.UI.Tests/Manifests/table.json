@@ -78,6 +78,14 @@
                     "end"
                   ]
                 },
+                "width": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "null"
+                  ],
+                  "pattern": "^-?(?:0|[1-9]\\d*)$"
+                },
                 "sortable": {
                   "type": "boolean"
                 },

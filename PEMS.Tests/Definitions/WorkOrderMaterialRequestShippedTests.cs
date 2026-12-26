@@ -80,13 +80,13 @@ public sealed class WorkOrderMaterialRequestShippedTests
         var create = (JsonObject)Step("work-order-request-materials", RecordCreateRowsAction.HandlerKey)["parameters"]!;
         Assert.Empty(new RecordCreateRowsAction(null!).ValidateParameters(create));
         var start = RecordCreateRowsAction.StartOf(create);
-        Assert.Equal(("supply.demand", "supply-pre-procurement", "ProcurementDemand"), ((string?)start["recordType"], (string?)start["workflow"], (string?)start["objectType"]));
+        Assert.Equal(("supply.demand", "supply.pre-procurement"), ((string?)start["recordType"], (string?)start["flow"]));
         Assert.Null(create["start"]!["recordType"]);   // the definition itself is not changed
     }
 
     [Theory]
-    [InlineData("""{ "objectType": "X" }""", "/start/workflow")]
-    [InlineData("""{ "workflow": "shop-notice", "recordType": "shop.other" }""", "/start/recordType")]
+    [InlineData("""{ "objectType": "X" }""", "/start/flow")]
+    [InlineData("""{ "flow": "shop.notice", "recordType": "shop.other" }""", "/start/recordType")]
     [InlineData("\"shop-notice\"", "/start")]
     public void A_start_that_names_no_workflow_or_another_model_is_refused(string start, string pointer)
     {

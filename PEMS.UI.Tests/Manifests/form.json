@@ -1581,6 +1581,39 @@
               "string",
               "null"
             ]
+          },
+          "fieldsFrom": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "names": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "nameArgs": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

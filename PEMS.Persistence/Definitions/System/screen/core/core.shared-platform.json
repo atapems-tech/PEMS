@@ -80,10 +80,6 @@
             "en": "Publish",
             "fa": "انتشار"
           },
-          "description": {
-            "en": "The users see these changes at once.",
-            "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند."
-          },
           "submitLabel": {
             "en": "Publish",
             "fa": "انتشار"
@@ -155,7 +151,7 @@
               "label": {
                 "en": "What changes",
                 "fa": "چه چیز تغییر می‌کند"
-              },
+              }, "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
               "kind": "textArea",
               "readOnly": true,
               "maxLength": 20000,

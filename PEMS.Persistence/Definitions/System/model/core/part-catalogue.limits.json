@@ -14,6 +14,6 @@
     "fields": [
       { "slug": "low-value-up-to", "type": "decimal", "title": { "fa": "دارایی کم‌ارزش تا قیمت (ریال)", "en": "Low value asset up to (IRR)" }, "precision": 18, "scale": 0, "required": true, "min": 0, "default": 250000 }
     ],
-    "access": { "everyone": ["read"] }
+    "access": { "permissions": { "read": "PartCatalogue.Admin", "create": "PartCatalogue.Admin", "edit": "PartCatalogue.Admin", "delete": "PartCatalogue.Admin" } }
   }
 }
