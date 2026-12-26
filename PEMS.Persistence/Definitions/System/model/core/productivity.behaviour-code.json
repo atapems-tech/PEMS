@@ -3,14 +3,8 @@
   "key": "productivity.behaviour-code",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "کد رفتاری",
-    "en": "Behaviour code"
-  },
-  "description": {
-    "en": "Behaviour codes of a value.",
-    "fa": "کدهای رفتاری یک ارزش."
-  },
+  "title": { "fa": "کد رفتاری", "en": "Behaviour code" },
+  "description": { "en": "Behaviour codes of a value.", "fa": "کدهای رفتاری یک ارزش." },
   "payload": {
     "model": {
       "module": "productivity",

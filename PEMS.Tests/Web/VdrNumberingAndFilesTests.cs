@@ -30,7 +30,7 @@ public class VdrNumberingAndFilesTests
         var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-upload-ftp");
         Assert.Contains("\"handler\": \"file.ftp\"", definition);
         Assert.Contains("\"gate\": \"edit\"", definition);
-        var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
+        var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr-details");
         Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
     }
 
@@ -40,7 +40,7 @@ public class VdrNumberingAndFilesTests
         // SCRUM-889: the baseline VDR index "Vendor delay risk" chip opened the delayed vendors; the kpi-tile items come from the vdr.item source vdr-vendors-at-risk
         var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");
         Assert.Contains("/d/vdr-vendors-at-risk", page);
-        var details = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
+        var details = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr-details");
         Assert.Contains("\"items.2.label\": \"documentNumber\"", details);
     }
 

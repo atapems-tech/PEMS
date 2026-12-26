@@ -3,14 +3,8 @@
   "key": "corp-strategy.objective",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "هدف راهبردی",
-    "en": "Strategic objective"
-  },
-  "description": {
-    "fa": "جدول هدف راهبردی",
-    "en": "Table of strategic objective records"
-  },
+  "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
+  "description": { "fa": "جدول هدف راهبردی", "en": "Table of strategic objective records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -187,14 +181,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-objective/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-objective/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "objective-goal",
@@ -210,17 +200,13 @@
             },
             {
               "id": "objective-goal-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "objective-goal-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-objective-goal?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند هدف راهبردی و هدف کلان", "en": "New: Objective and macro goal link" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-objective-goal?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند هدف راهبردی و هدف کلان", "en": "New: Objective and macro goal link" }
+                }
+              ]
             },
             {
               "id": "objective-strategy",
@@ -236,17 +222,13 @@
             },
             {
               "id": "objective-strategy-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "objective-strategy-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-objective-strategy?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-objective-strategy?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
+                }
+              ]
             },
             {
               "id": "objective-target",
@@ -265,17 +247,13 @@
             },
             {
               "id": "objective-target-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "objective-target-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-objective-target?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: هدف سالانه", "en": "New: Yearly target" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-objective-target?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: هدف سالانه", "en": "New: Yearly target" }
+                }
+              ]
             },
             {
               "id": "unit-importance",
@@ -295,17 +273,13 @@
             },
             {
               "id": "unit-importance-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "unit-importance-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-unit-importance?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: اهمیت هدف از دید واحد", "en": "New: Objective importance by unit" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-unit-importance?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: اهمیت هدف از دید واحد", "en": "New: Objective importance by unit" }
+                }
+              ]
             },
             {
               "id": "map-link-fromObjectiveId",
@@ -321,17 +295,13 @@
             },
             {
               "id": "map-link-fromObjectiveId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "map-link-fromObjectiveId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-map-link?fromObjectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (از هدف)", "en": "New: Strategy map link (From objective)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-map-link?fromObjectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (از هدف)", "en": "New: Strategy map link (From objective)" }
+                }
+              ]
             },
             {
               "id": "map-link-toObjectiveId",
@@ -347,17 +317,13 @@
             },
             {
               "id": "map-link-toObjectiveId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "map-link-toObjectiveId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-map-link?toObjectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (به هدف)", "en": "New: Strategy map link (To objective)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-map-link?toObjectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (به هدف)", "en": "New: Strategy map link (To objective)" }
+                }
+              ]
             },
             {
               "id": "measurement",
@@ -385,17 +351,13 @@
             },
             {
               "id": "measurement-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "measurement-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-measurement?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-measurement?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" }
+                }
+              ]
             },
             {
               "id": "corrective-action",
@@ -418,17 +380,13 @@
             },
             {
               "id": "corrective-action-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "corrective-action-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-corrective-action?objectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-corrective-action?objectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
+                }
+              ]
             }
           ]
         },
@@ -482,19 +440,15 @@
           "side": [
             {
               "id": "weights-guide",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "weights-guide",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
-                      "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings (default 50%). Approved weights are whole numbers summing to 100."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
+                    "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings (default 50%). Approved weights are whole numbers summing to 100."
                   }
-                ]
-              }
+                }
+              ]
             }
           ]
         },
@@ -523,47 +477,29 @@
     },
     "sources": {
       "corp-strategy-map-objectives": {
-        "version": 1,
         "title": { "fa": "اهداف نقشه‌ی استراتژی", "en": "Strategy map objectives" },
         "description": { "fa": "اهداف فعال با کد منظرشان برای لایه‌های نقشه", "en": "Active objectives with their perspective code for the map layers" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy.objective",
-            "fields": ["code", "title", "title-fa", "perspective", "is-active"],
-            "search": ["code", "title", "title-fa"],
-            "sort": ["code"],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "perspectiveCode", "field": "perspective", "label": "code" }],
-            "as": { "titleFa": "title-fa", "isActive": "is-active" }
-          }
-        }
+        "fields": ["code", "title", "title-fa", "perspective", "is-active"],
+        "search": ["code", "title", "title-fa"],
+        "sort": ["code"],
+        "where": { "is-active": true },
+        "lookups": { "perspectiveCode": "perspective.code" },
+        "as": { "titleFa": "title-fa", "isActive": "is-active" }
       },
       "corp-strategy-total-objectives": {
-        "version": 1,
         "title": { "fa": "تعداد اهداف راهبردی", "en": "Strategic objectives count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "corp-strategy.objective", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       },
       "corp-strategy-weight-by-objective": {
-        "version": 1,
         "title": { "fa": "سهم وزن هر هدف", "en": "Weight share of each objective" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "corp-strategy.objective",
-            "measures": [{ "name": "weight", "fn": "sum", "field": "approved-weight" }, { "name": "share", "fn": "share", "of": "weight" }],
-            "where": { "is-active": true },
-            "groupBy": ["code"]
-          }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "weight", "fn": "sum", "field": "approved-weight" }, { "name": "share", "fn": "share", "of": "weight" }],
+        "where": { "is-active": true },
+        "groupBy": ["code"]
       }
     }
   }

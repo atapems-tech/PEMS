@@ -3,10 +3,7 @@
   "key": "reliability.rcm-decision",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "RCM decision",
-    "fa": "تصمیم RCM"
-  },
+  "title": { "en": "RCM decision", "fa": "تصمیم RCM" },
   "description": {
     "en": "The maintenance decision of an RCM analysis for one FMEA item on the RCMDecisions table: the decision, the strategy type, the recommended PM template and the reasons.",
     "fa": "تصمیم نگهداری یک تحلیل RCM برای یک ردیف FMEA روی جدول RCMDecisions: تصمیم، نوع استراتژی، الگوی PM پیشنهادی و دلایل."
@@ -16,17 +13,13 @@
     "storage": {
       "adopt": {
         "table": { "name": "RCMDecisions", "key": "RCMDecisionId" },
+        "same": ["decision-type", "rationale", "consequence-category", "approved-by", "approved-at"],
         "columns": {
           "analysis": "RCMAnalysisId",
           "item": "FMEAItemId",
-          "decision-type": "DecisionType",
           "strategy-type": "MaintenanceStrategyTypeId",
           "pm-template": "RecommendedPMTemplateId",
-          "rationale": "Rationale",
-          "consequence-category": "ConsequenceCategory",
-          "state": { "column": "Status", "values": { "draft": "DRAFT", "approved": "APPROVED" } },
-          "approved-by": "ApprovedBy",
-          "approved-at": "ApprovedAt"
+          "state": { "column": "Status", "values": { "draft": "DRAFT", "approved": "APPROVED" } }
         },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -127,74 +120,42 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "reliability.rcm-decision",
-                "gate": "create",
-                "map": {
-                  "rcmAnalysisId": "analysis",
-                  "fmeaItemId": "item",
-                  "decisionType": "decision-type",
-                  "consequenceCategory": "consequence-category",
-                  "maintenanceStrategyTypeId": "strategy-type",
-                  "recommendedPMTemplateId": "pm-template",
-                  "rationale": "rationale"
-                }
-              },
-              "values": {
-                "id": "literal:",
-                "rcmAnalysisId": "field:rcmAnalysisId",
-                "fmeaItemId": "field:fmeaItemId",
-                "decisionType": "field:decisionType",
-                "consequenceCategory": "field:consequenceCategory",
-                "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-                "recommendedPMTemplateId": "field:recommendedPMTemplateId",
-                "rationale": "field:rationale"
-              }
+              "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"],
+              "parameters": { "gate": "create", "map": { "rcmAnalysisId": "analysis", "fmeaItemId": "item", "recommendedPMTemplateId": "pm-template" } },
+              "values": { "id": "literal:", "rcmAnalysisId": "field:rcmAnalysisId", "fmeaItemId": "field:fmeaItemId", "recommendedPMTemplateId": "field:recommendedPMTemplateId" }
             }
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
           {
             "name": "rcmAnalysisId",
-            "label": { "en": "Draft RCM", "fa": "RCM پیش‌نویس" },
             "kind": "select",
+            "label": { "en": "Draft RCM", "fa": "RCM پیش‌نویس" },
             "required": true,
             "optionsFrom": "rcm-draft-rcm-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
           {
             "name": "fmeaItemId",
-            "label": { "en": "FMEA item (failure mode)", "fa": "مورد FMEA (حالت خرابی)" },
             "kind": "select",
+            "label": { "en": "FMEA item (failure mode)", "fa": "مورد FMEA (حالت خرابی)" },
             "required": true,
             "optionsFrom": "rcm-approved-fmea-item-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          {
-            "name": "decisionType",
-            "label": { "en": "Decision type", "fa": "نوع تصمیم" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "reliability.rcm-decision.decision-type.options"
-          },
-          { "name": "maintenanceStrategyTypeId", "label": { "en": "Strategy type", "fa": "نوع استراتژی" }, "kind": "select", "optionsFrom": "rcm-strategy-type-options" },
+          { "field": "decision-type", "label": { "en": "Decision type", "fa": "نوع تصمیم" }, "maxLength": null },
+          { "field": "strategy-type", "name": "maintenanceStrategyTypeId", "optionsFrom": "rcm-strategy-type-options" },
           {
             "name": "recommendedPMTemplateId",
-            "label": { "en": "PM template (optional)", "fa": "الگوی PM (اختیاری)" },
             "kind": "select",
+            "label": { "en": "PM template (optional)", "fa": "الگوی PM (اختیاری)" },
             "optionsFrom": "rcm-pm-template-options",
             "searched": true,
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          {
-            "name": "consequenceCategory",
-            "label": { "en": "Consequence category", "fa": "دسته پیامد" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "reliability.rcm-decision.consequence-category.options"
-          },
-          { "name": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
+          { "field": "consequence-category", "label": { "en": "Consequence category", "fa": "دسته پیامد" }, "required": true, "maxLength": null },
+          { "field": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
         ]
       },
       "rcm-decision-approve": {
@@ -236,11 +197,7 @@
             {
               "as": "d",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "reliability.rcm-decision",
-                "missing": { "en": "The RCM decision was not found.", "fa": "RCM Decision یافت نشد." },
-                "permission": "RCMFMEA.Approve"
-              },
+              "parameters": { "missing": { "en": "The RCM decision was not found.", "fa": "RCM Decision یافت نشد." }, "permission": "RCMFMEA.Approve" },
               "values": { "id": "field:rcmDecisionId" }
             },
             {
@@ -543,12 +500,12 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
-          { "name": "rcmDecisionId", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "kind": "number", "required": true },
+          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",
-            "label": { "en": "Equipment", "fa": "تجهیز" },
             "kind": "select",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
             "required": true,
             "optionsFrom": "rcm-equipment-options",
             "searched": true,
@@ -559,89 +516,62 @@
     },
     "sources": {
       "rcm-decision-rows": {
-        "version": 1,
         "title": { "en": "RCM decisions of a class, as stored", "fa": "تصمیم‌های RCM یک کلاس، چنان‌که ذخیره شده" },
-        "description": { "en": "RCM decisions of a class, as stored", "fa": "تصمیم‌های RCM یک کلاس، چنان‌که ذخیره شده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "RCMFMEA.View",
-          "parameters": {
-            "recordType": "reliability.rcm-decision",
-            "fields": [
-              "decision-type",
-              "consequence-category",
-              "state",
-              { "name": "analysis", "hidden": true },
-              { "name": "item", "hidden": true },
-              { "name": "strategy-type", "hidden": true },
-              { "name": "pm-template", "hidden": true }
-            ],
-            "where": { "analysis.equipment-class": "param:id", "analysis.is-active": true },
-            "sort": ["-analysis"],
-            "lookups": [
-              { "name": "rcmRevision", "field": "analysis", "label": "revision", "columns": { "rcmState": "state" } },
-              { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
-              { "name": "pmTemplateName", "field": "pm-template", "label": "Name" }
-            ],
-            "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
-          }
-        }
+        "permission": "RCMFMEA.View",
+        "fields": [
+          "decision-type",
+          "consequence-category",
+          "state",
+          { "name": "analysis", "hidden": true },
+          { "name": "item", "hidden": true },
+          { "name": "strategy-type", "hidden": true },
+          { "name": "pm-template", "hidden": true }
+        ],
+        "where": { "analysis.equipment-class": "param:id", "analysis.is-active": true },
+        "sort": ["-analysis"],
+        "lookups": [
+          { "name": "rcmRevision", "field": "analysis", "label": "revision", "columns": { "rcmState": "state" } },
+          { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
+          { "name": "pmTemplateName", "field": "pm-template", "label": "Name" }
+        ],
+        "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
       },
       "rcm-item-modes": {
-        "version": 1,
         "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
-        "description": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "RCMFMEA.View",
-          "parameters": {
-            "recordType": "reliability.fmea-item",
-            "fields": ["id", { "name": "failure-mode", "hidden": true }],
-            "where": { "analysis.equipment-class": "param:id" },
-            "sort": ["id"],
-            "lookups": [{ "name": "failureModeName", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }]
-          }
-        }
+        "permission": "RCMFMEA.View",
+        "recordType": "reliability.fmea-item",
+        "fields": ["id", { "name": "failure-mode", "hidden": true }],
+        "where": { "analysis.equipment-class": "param:id" },
+        "sort": ["id"],
+        "lookups": [{ "name": "failureModeName", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }]
       },
       "rcm-fmea-decisions": {
-        "version": 1,
         "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
-        "description": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
-          "parameters": {
-            "source": "rcm-decision-rows",
-            "args": { "id": "param:id" },
-            "stages": [
-              {
-                "join": {
-                  "source": "rcm-item-modes",
-                  "args": { "id": "param:id" },
-                  "match": { "fmeaItemId": "id" },
-                  "columns": { "failureModeName": "failureModeName" },
-                  "default": ""
-                }
-              },
-              {
-                "compute": {
-                  "status": "upper(row.state)",
-                  "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))"
-                }
-              },
-              {
-                "texts": {
-                  "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
-                  "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
-                  "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
-                }
-              }
-            ]
+        "permission": "RCMFMEA.View",
+        "provider": "rows-pipeline",
+        "source": "rcm-decision-rows",
+        "args": { "id": "param:id" },
+        "stages": [
+          {
+            "join": {
+              "source": "rcm-item-modes",
+              "args": { "id": "param:id" },
+              "match": { "fmeaItemId": "id" },
+              "columns": { "failureModeName": "failureModeName" },
+              "default": ""
+            }
+          },
+          {
+            "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))" }
+          },
+          {
+            "texts": {
+              "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
+              "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
+              "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
+            }
           }
-        }
+        ]
       }
     }
   }

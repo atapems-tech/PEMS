@@ -3,10 +3,7 @@
   "key": "erm.audit-check",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف‌های چک‌لیست ممیزی",
-    "en": "Audit checklist rows"
-  },
+  "title": { "fa": "ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows" },
   "description": {
     "fa": "چک‌لیست یک ممیزی: هنگام ثبت ممیزی از الگو کپی و سپس با شواهد از ۰ تا ۴ امتیاز داده می‌شود.",
     "en": "The checklist of one audit: copied from the template when the audit is created, then scored 0-4 with evidence."

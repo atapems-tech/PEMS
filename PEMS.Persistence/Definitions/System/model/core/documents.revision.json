@@ -3,10 +3,7 @@
   "key": "documents.revision",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Document revision",
-    "fa": "بازنگری مدرک"
-  },
+  "title": { "en": "Document revision", "fa": "بازنگری مدرک" },
   "description": {
     "en": "The revisions of the engineering documents on the DocumentRevisions table, read only.",
     "fa": "بازنگری‌های مدارک مهندسی روی جدول DocumentRevisions، فقط خواندنی."
@@ -25,30 +22,30 @@
       "adopt": {
         "entity": "DocumentRevision",
         "table": { "name": "DocumentRevisions", "key": "RevisionId" },
-        "columns": {
-          "document": "DocumentId",
-          "revision-no": "RevisionNo",
-          "status": "Status",
-          "issue-purpose": "IssuePurpose",
-          "revision-date": "RevisionDate",
-          "issued-date": "IssuedDate",
-          "comment": "Comment",
-          "previous-revision-no": "PreviousRevisionNo",
-          "prepared-by": "PreparedById",
-          "checked-by": "CheckedById",
-          "approved-by": "ApprovedById",
-          "reason": "Reason",
-          "change-description": "ChangeDescription",
-          "vendor-comment": "VendorComment",
-          "reviewer": "ReviewerId",
-          "created-by-employee": "CreatedById",
-          "effective-date": "EffectiveDate",
-          "superseded-revision": "SupersededRevisionId",
-          "client-review-status": "ClientReviewStatus",
-          "client-review-comment": "ClientReviewComment",
-          "client-review-date": "ClientReviewDate",
-          "client-review-letter": "ClientReviewLetterId"
-        },
+        "same": [
+          "document",
+          "revision-no",
+          "status",
+          "issue-purpose",
+          "revision-date",
+          "issued-date",
+          "comment",
+          "previous-revision-no",
+          "prepared-by",
+          "checked-by",
+          "approved-by",
+          "reason",
+          "change-description",
+          "vendor-comment",
+          "reviewer",
+          "effective-date",
+          "superseded-revision",
+          "client-review-status",
+          "client-review-comment",
+          "client-review-date",
+          "client-review-letter"
+        ],
+        "columns": { "created-by-employee": "CreatedById" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -247,14 +244,13 @@
             {
               "as": "last",
               "handler": "record.read",
-              "parameters": { "recordType": "documents.revision", "match": { "document": "document" }, "order": "id", "desc": true, "optional": true },
+              "parameters": { "match": { "document": "document" }, "order": "id", "desc": true, "optional": true },
               "values": { "document": "field:id" }
             },
             {
               "as": "high",
               "handler": "record.read",
               "parameters": {
-                "recordType": "documents.revision",
                 "match": { "document": "document" },
                 "desc": true,
                 "optional": true,
@@ -282,19 +278,9 @@
             {
               "as": "r",
               "handler": "record.create",
+              "writes": ["reason", "change-description", "vendor-comment"],
               "parameters": {
-                "recordType": "documents.revision",
                 "gate": "create",
-                "map": {
-                  "document": "document",
-                  "revisionNo": "revision-no",
-                  "comment": "comment",
-                  "reason": "reason",
-                  "changeDescription": "change-description",
-                  "vendorComment": "vendor-comment",
-                  "last": "superseded-revision",
-                  "by": "created-by-employee"
-                },
                 "defaults": { "status": "Draft", "revision-date": "$now" },
                 "unique": [
                   {
@@ -304,24 +290,15 @@
                       "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
                     }
                   }
-                ]
+                ],
+                "map": { "document": "document", "revisionNo": "revision-no", "comment": "comment", "last": "superseded-revision", "by": "created-by-employee" }
               },
-              "values": {
-                "id": "literal:",
-                "document": "field:id",
-                "revisionNo": "step:n.next",
-                "comment": "step:n.comment",
-                "reason": "field:reason",
-                "changeDescription": "field:changeDescription",
-                "vendorComment": "field:vendorComment",
-                "last": "step:last.id",
-                "by": "context:employeeId"
-              }
+              "values": { "id": "literal:", "document": "field:id", "revisionNo": "step:n.next", "comment": "step:n.comment", "last": "step:last.id", "by": "context:employeeId" }
             },
             {
               "handler": "record.update",
               "when": "!isEmpty(steps.last.id)",
-              "parameters": { "recordType": "documents.revision", "map": { "status": "status" } },
+              "parameters": { "map": { "status": "status" } },
               "values": { "id": "step:last.id", "status": "literal:Superseded" }
             },
             {
@@ -354,19 +331,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "reason", "required": true },
-          { "name": "changeDescription", "kind": "textArea", "label": { "en": "What changed in this revision?", "fa": "چه چیزی تغییر کرد؟" } },
-          { "name": "vendorComment", "kind": "textArea", "label": { "en": "Vendor comment (if applicable)", "fa": "نظر فروشنده (در صورت وجود)" } },
-          {
-            "name": "triggeringCommentId",
-            "kind": "select",
-            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند ویرایش (اختیاری)" },
-            "optionsFrom": "eng-doc-open-comments-opts",
-            "optionsArgs": { "id": "id" }
-          }
-        ],
         "columns": 1,
         "reads": {
           "eng-doc-open-comments-opts": {
@@ -379,7 +343,20 @@
             "label": "{comment-no} - {comment-text}",
             "where": { "vdr-item": "param:id", "marks-revision-required": true, "triggered-revision": { "null": true } }
           }
-        }
+        },
+        "fields": [
+          { "field": "document", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "reason", "required": true },
+          { "field": "change-description", "kind": "textArea", "label": { "en": "What changed in this revision?", "fa": "چه چیزی تغییر کرد؟" } },
+          { "field": "vendor-comment", "kind": "textArea", "label": { "en": "Vendor comment (if applicable)", "fa": "نظر فروشنده (در صورت وجود)" } },
+          {
+            "name": "triggeringCommentId",
+            "kind": "select",
+            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند ویرایش (اختیاری)" },
+            "optionsFrom": "eng-doc-open-comments-opts",
+            "optionsArgs": { "id": "id" }
+          }
+        ]
       }
     },
     "search": {
@@ -398,92 +375,75 @@
     },
     "sources": {
       "eng-doc-revisions": {
-        "version": 1,
         "title": { "en": "Revisions of a document", "fa": "رویژن‌های مدرک" },
-        "description": { "en": "Revisions of a document", "fa": "رویژن‌های مدرک" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "permission": "EngineeringDocuments.View",
+        "parameters": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.revision",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "document": "param:id",
-              "is-active": true,
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
-                    ]
-                  }
-                }
-              ]
-            },
-            "sort": ["-id"],
-            "fields": [
-              "id",
-              "revision-no",
-              "reason",
-              "created-at",
-              "issued-date",
-              "effective-date",
-              "change-description",
-              "vendor-comment",
-              { "name": "status", "hidden": true },
-              { "name": "created-by-employee", "hidden": true },
-              { "name": "reviewer", "hidden": true },
-              { "name": "approved-by", "hidden": true },
-              { "name": "superseded-revision", "hidden": true },
-              { "name": "client-review-status", "hidden": true },
-              { "name": "client-review-comment", "hidden": true }
-            ],
-            "lookups": [
-              { "name": "createdBy", "field": "created-by-employee", "label": "{FirstName} {LastName}" },
-              { "name": "reviewerName", "field": "reviewer", "label": "{FirstName} {LastName}" },
-              { "name": "approvedBy", "field": "approved-by", "label": "{FirstName} {LastName}" },
-              { "name": "supersedes", "field": "superseded-revision", "label": "revision-no" }
-            ],
-            "computed": [
-              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+          "where": {
+            "document": "param:id",
+            "is-active": true,
+            "document.is-active": true,
+            "$when": [
               {
-                "name": "clientReview",
-                "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
-              },
-              { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
-            ],
-            "as": {
-              "revision": "revision-no",
-              "created": "created-at",
-              "issued": "issued-date",
-              "effective": "effective-date",
-              "change": "change-description",
-              "vendorComment": "vendor-comment"
-            }
+                "without": "EngineeringDocuments.ViewAllDisciplines",
+                "where": {
+                  "$or": [
+                    { "document.discipline": "$userDisciplines" },
+                    { "document.discipline": null },
+                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": ["-id"],
+          "fields": [
+            "id",
+            "revision-no",
+            "reason",
+            "created-at",
+            "issued-date",
+            "effective-date",
+            "change-description",
+            "vendor-comment",
+            { "name": "status", "hidden": true },
+            { "name": "created-by-employee", "hidden": true },
+            { "name": "reviewer", "hidden": true },
+            { "name": "approved-by", "hidden": true },
+            { "name": "superseded-revision", "hidden": true },
+            { "name": "client-review-status", "hidden": true },
+            { "name": "client-review-comment", "hidden": true }
+          ],
+          "lookups": {
+            "createdBy": "created-by-employee.{FirstName} {LastName}",
+            "reviewerName": "reviewer.{FirstName} {LastName}",
+            "approvedBy": "approved-by.{FirstName} {LastName}",
+            "supersedes": "superseded-revision.revision-no"
+          },
+          "computed": [
+            { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+            {
+              "name": "clientReview",
+              "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
+            },
+            { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
+          ],
+          "as": {
+            "revision": "revision-no",
+            "created": "created-at",
+            "issued": "issued-date",
+            "effective": "effective-date",
+            "change": "change-description",
+            "vendorComment": "vendor-comment"
           }
         }
       },
       "eng-doc-form-revisions-opts": {
-        "version": 1,
         "title": { "en": "Revisions of a document to choose", "fa": "رویژن‌های مدرک برای انتخاب" },
-        "description": { "en": "Revisions of a document to choose", "fa": "رویژن‌های مدرک برای انتخاب" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "EngineeringDocuments.Edit",
-          "parameters": {
-            "recordType": "documents.revision",
-            "permission": "EngineeringDocuments.Edit",
-            "label": "Rev {revision-no} ({status})",
-            "where": { "document": "param:documentId" },
-            "order": "-id"
-          }
-        }
+        "permission": "EngineeringDocuments.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": { "permission": "EngineeringDocuments.Edit", "label": "Rev {revision-no} ({status})", "where": { "document": "param:documentId" }, "order": "-id" }
       }
     }
   }

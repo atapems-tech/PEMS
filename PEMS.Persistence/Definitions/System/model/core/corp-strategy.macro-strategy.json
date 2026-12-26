@@ -3,14 +3,8 @@
   "key": "corp-strategy.macro-strategy",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "استراتژی کلان",
-    "en": "Macro strategy"
-  },
-  "description": {
-    "fa": "جدول استراتژی کلان",
-    "en": "Table of macro strategy records"
-  },
+  "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
+  "description": { "fa": "جدول استراتژی کلان", "en": "Table of macro strategy records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -159,14 +153,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-macro-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-macro-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-macro-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-macro-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "macro-strategy-goal",
@@ -182,17 +172,13 @@
             },
             {
               "id": "macro-strategy-goal-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "macro-strategy-goal-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-macro-strategy-goal?macroStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند استراتژی و هدف کلان", "en": "New: Macro strategy and goal link" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-macro-strategy-goal?macroStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند استراتژی و هدف کلان", "en": "New: Macro strategy and goal link" }
+                }
+              ]
             },
             {
               "id": "objective",
@@ -217,17 +203,13 @@
             },
             {
               "id": "objective-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "objective-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-objective?macroStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: هدف راهبردی", "en": "New: Strategic objective" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-objective?macroStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: هدف راهبردی", "en": "New: Strategic objective" }
+                }
+              ]
             },
             {
               "id": "objective-strategy",
@@ -243,17 +225,13 @@
             },
             {
               "id": "objective-strategy-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "objective-strategy-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-objective-strategy?macroStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-objective-strategy?macroStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
+                }
+              ]
             },
             {
               "id": "unit-strategy",
@@ -277,17 +255,13 @@
             },
             {
               "id": "unit-strategy-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "unit-strategy-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-unit-strategy?macroStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: استراتژی واحد", "en": "New: Unit strategy" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-unit-strategy?macroStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: استراتژی واحد", "en": "New: Unit strategy" }
+                }
+              ]
             }
           ]
         },

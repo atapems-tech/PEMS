@@ -3,14 +3,8 @@
   "key": "productivity.value",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارزش سازمانی",
-    "en": "Organizational value"
-  },
-  "description": {
-    "en": "The organization's values; each has behaviour codes and adherence results.",
-    "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد."
-  },
+  "title": { "fa": "ارزش سازمانی", "en": "Organizational value" },
+  "description": { "en": "The organization's values; each has behaviour codes and adherence results.", "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد." },
   "payload": {
     "model": {
       "module": "productivity",

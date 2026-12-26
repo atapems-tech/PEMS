@@ -3,10 +3,7 @@
   "key": "km.limits",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "حدهای مدیریت دانش",
-    "en": "Knowledge management limits"
-  },
+  "title": { "fa": "حدهای مدیریت دانش", "en": "Knowledge management limits" },
   "description": {
     "fa": "از کدام ریسک، دانش بحرانی اولویت ۱ یا ۲ دارد و چند سال مانده به خروج، انتقال دانش اولویت ۱ یا ۲ دارد. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر رکورد اثر می‌کند.",
     "en": "From which risk a critical knowledge item has priority 1 or 2, and how many years before leaving a transfer has priority 1 or 2. One row; until it is saved these defaults apply. A new value counts from the next save of each record."

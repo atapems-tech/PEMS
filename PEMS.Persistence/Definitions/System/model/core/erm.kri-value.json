@@ -3,14 +3,8 @@
   "key": "erm.kri-value",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مقادیر شاخص‌ها",
-    "en": "KRI values"
-  },
-  "description": {
-    "fa": "مقادیر دوره‌ای یک شاخص.",
-    "en": "Periodic values of a KRI."
-  },
+  "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
+  "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
   "payload": {
     "model": {
       "module": "erm",

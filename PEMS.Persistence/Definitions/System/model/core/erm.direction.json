@@ -3,14 +3,8 @@
   "key": "erm.direction",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "جهت شاخص",
-    "en": "Indicator direction"
-  },
-  "description": {
-    "fa": "فهرست مقادیر: جهت شاخص.",
-    "en": "Value list: Indicator direction."
-  },
+  "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
+  "description": { "fa": "فهرست مقادیر: جهت شاخص.", "en": "Value list: Indicator direction." },
   "payload": {
     "model": {
       "module": "erm",
@@ -32,10 +26,12 @@
     },
     "sources": {
       "erm-direction-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" },
         "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "erm.direction", "value": "code", "label": "title" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "code",
+        "label": "title"
       }
     }
   }

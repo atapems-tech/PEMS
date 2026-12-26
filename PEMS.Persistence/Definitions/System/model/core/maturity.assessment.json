@@ -3,10 +3,7 @@
   "key": "maturity.assessment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maturity assessment",
-    "fa": "ارزیابی بلوغ"
-  },
+  "title": { "en": "Maturity assessment", "fa": "ارزیابی بلوغ" },
   "description": {
     "en": "Yearly maturity assessment of a process (form F14). Overall level = the lowest level whose criteria are all met.",
     "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده."

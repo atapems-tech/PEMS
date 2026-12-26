@@ -3,14 +3,8 @@
   "key": "corp-strategy.objective-target",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "هدف سالانه",
-    "en": "Yearly target"
-  },
-  "description": {
-    "fa": "جدول هدف سالانه",
-    "en": "Table of yearly target records"
-  },
+  "title": { "fa": "هدف سالانه", "en": "Yearly target" },
+  "description": { "fa": "جدول هدف سالانه", "en": "Table of yearly target records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

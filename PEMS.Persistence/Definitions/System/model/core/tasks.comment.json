@@ -3,10 +3,7 @@
   "key": "tasks.comment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نظر وظیفه",
-    "en": "Task comment"
-  },
+  "title": { "fa": "نظر وظیفه", "en": "Task comment" },
   "description": {
     "fa": "نظرهای یک وظیفه روی جدول WorkItemComments؛ حذف نظر نرم است و متن در تاریخچه می‌ماند.",
     "en": "The comments of a task on the WorkItemComments table; deleting a comment is soft and its text stays in the history."
@@ -17,14 +14,8 @@
       "adopt": {
         "entity": "WorkItemComment",
         "table": { "name": "WorkItemComments", "key": "WorkItemCommentId" },
-        "columns": {
-          "item": "TaskItemId",
-          "author-employee": "AuthorEmployeeId",
-          "author-user": "AuthorUserId",
-          "author-name": "AuthorName",
-          "body": "Body",
-          "is-deleted": "IsDeleted"
-        },
+        "same": ["author-employee", "author-name", "body", "is-deleted"],
+        "columns": { "item": "TaskItemId", "author-user": "AuthorUserId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -70,10 +61,9 @@
             {
               "as": "comment",
               "handler": "record.create",
+              "writes": ["body"],
               "parameters": {
-                "recordType": "tasks.comment",
                 "gate": "comment",
-                "map": { "itemId": "item", "body": "body" },
                 "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
                 "deny": [
                   { "when": "isEmpty(trim(values.body))", "message": { "fa": "متن نظر الزامی است.", "en": "Comment text is required." } },
@@ -88,9 +78,10 @@
                     "text": { "fa": "{body}", "en": "{body}" },
                     "link": "/Task/Details/{item}"
                   }
-                ]
+                ],
+                "map": { "itemId": "item" }
               },
-              "values": { "itemId": "field:id", "body": "field:body", "id": "literal:" }
+              "values": { "itemId": "field:id", "id": "literal:" }
             },
             {
               "as": "watch",
@@ -100,7 +91,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true }, "body"]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }, "body"]
       },
       "tm-delete-comment": {
         "title": { "en": "Delete the comment", "fa": "حذف نظر" },
@@ -113,14 +104,14 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": { "recordType": "tasks.comment", "gate": "delete", "map": { "isDeleted": "is-deleted" } },
+              "parameters": { "gate": "delete", "map": { "isDeleted": "is-deleted" } },
               "values": { "id": "field:commentId", "isDeleted": "literal:true" }
             }
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }
+          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "name": "commentId", "kind": "number", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "required": true }
         ]
       }
     }

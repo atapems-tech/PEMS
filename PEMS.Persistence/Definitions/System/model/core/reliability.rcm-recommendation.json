@@ -3,10 +3,7 @@
   "key": "reliability.rcm-recommendation",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "RCM review recommendation",
-    "fa": "توصیه‌ی بازبینی RCM"
-  },
+  "title": { "en": "RCM review recommendation", "fa": "توصیه‌ی بازبینی RCM" },
   "description": {
     "en": "A strategy whose equipment kept failing, with the evidence, on the RcmReviewRecommendations table; an engineer accepts or rejects it.",
     "fa": "استراتژی‌ای که تجهیزش همچنان خراب شده، همراه شواهد، روی جدول RcmReviewRecommendations؛ مهندس آن را می‌پذیرد یا رد می‌کند."
@@ -16,21 +13,13 @@
     "storage": {
       "adopt": {
         "table": { "name": "RcmReviewRecommendations", "key": "RcmReviewRecommendationId" },
+        "same": ["equipment", "evidence", "repeat-failure-count", "window-days", "status", "generated-date", "reviewed-by", "reviewed-at", "review-notes"],
         "columns": {
-          "equipment": "EquipmentId",
           "strategy": "MaintenanceStrategyId",
           "decision": "RCMDecisionId",
           "reason": "TriggerReason",
-          "evidence": "Evidence",
-          "repeat-failure-count": "RepeatFailureCount",
           "failure-count": "FailureCountInWindow",
-          "downtime-hours": "TotalDowntimeHoursInWindow",
-          "window-days": "WindowDays",
-          "status": "Status",
-          "generated-date": "GeneratedDate",
-          "reviewed-by": "ReviewedBy",
-          "reviewed-at": "ReviewedAt",
-          "review-notes": "ReviewNotes"
+          "downtime-hours": "TotalDowntimeHoursInWindow"
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -113,21 +102,17 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "recommendations",
@@ -383,11 +368,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.rcm-recommendation",
-                  "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
-                  "permission": "Reliability.Approve"
-                },
+                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
                 "values": { "id": "field:id" }
               },
               {
@@ -408,10 +389,9 @@
                 "as": "save",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "reliability.rcm-recommendation",
                   "gate": "review",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
-                  "permission": "Reliability.Approve"
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
                 },
                 "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
@@ -426,11 +406,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.rcm-recommendation",
-                  "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
-                  "permission": "Reliability.Approve"
-                },
+                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
                 "values": { "id": "field:id" }
               },
               {
@@ -451,10 +427,9 @@
                 "as": "save",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "reliability.rcm-recommendation",
                   "gate": "review",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
-                  "permission": "Reliability.Approve"
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
                 },
                 "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
@@ -465,55 +440,32 @@
     },
     "sources": {
       "rcm-strategies-own": {
-        "version": 1,
         "title": { "en": "Active strategies of one equipment", "fa": "استراتژی‌های فعال یک تجهیز" },
-        "description": { "en": "Active strategies of one equipment", "fa": "استراتژی‌های فعال یک تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "maintenance.strategy",
-            "where": { "is-active": true },
-            "fields": ["failure-mode-code", { "name": "equipment", "hidden": true }],
-            "as": { "equipmentId": "equipment", "code": "failure-mode-code" }
-          }
-        }
+        "recordType": "maintenance.strategy",
+        "where": { "is-active": true },
+        "fields": ["failure-mode-code", { "name": "equipment", "hidden": true }],
+        "as": { "equipmentId": "equipment", "code": "failure-mode-code" }
       },
       "rcm-strategies-assigned": {
-        "version": 1,
         "title": { "en": "Active strategies assigned to equipment", "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها" },
-        "description": { "en": "Active strategies assigned to equipment", "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "maintenance.strategy-assignment",
-            "where": { "is-active": true, "status": "Active" },
-            "fields": ["status", { "name": "strategy", "hidden": true }, { "name": "equipment", "hidden": true }],
-            "as": { "strategyId": "strategy", "equipmentId": "equipment" }
-          }
-        }
+        "recordType": "maintenance.strategy-assignment",
+        "where": { "is-active": true, "status": "Active" },
+        "fields": ["status", { "name": "strategy", "hidden": true }, { "name": "equipment", "hidden": true }],
+        "as": { "strategyId": "strategy", "equipmentId": "equipment" }
       },
       "rcm-strategy-equipment": {
-        "version": 1,
         "title": { "en": "Each active strategy with each equipment it covers", "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند" },
-        "description": { "en": "Each active strategy with each equipment it covers", "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "rcm-strategies-assigned",
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "rcm-strategies-own", "match": { "strategyId": "id" }, "columns": { "code": "code", "known": "id" } } },
-              { "where": "not isEmpty(row.known)" },
-              { "select": { "strategyId": "strategyId", "equipmentId": "equipmentId", "code": "code" } },
-              { "union": { "source": "rcm-strategies-own", "columns": { "strategyId": "id", "equipmentId": "equipmentId", "code": "code" } } },
-              { "where": "not isEmpty(row.equipmentId)" },
-              { "group": { "by": ["strategyId", "equipmentId"], "measures": { "code": { "calc": "first", "of": "code" } } } }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "rcm-strategies-assigned",
+        "maxRows": 50000,
+        "stages": [
+          { "join": { "source": "rcm-strategies-own", "match": { "strategyId": "id" }, "columns": { "code": "code", "known": "id" } } },
+          { "where": "not isEmpty(row.known)" },
+          { "select": { "strategyId": "strategyId", "equipmentId": "equipmentId", "code": "code" } },
+          { "union": { "source": "rcm-strategies-own", "columns": { "strategyId": "id", "equipmentId": "equipmentId", "code": "code" } } },
+          { "where": "not isEmpty(row.equipmentId)" },
+          { "group": { "by": ["strategyId", "equipmentId"], "measures": { "code": { "calc": "first", "of": "code" } } } }
+        ]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "survey.questionnaire",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پرسشنامه‌ها",
-    "en": "Questionnaires"
-  },
-  "description": {
-    "en": "Questionnaires.",
-    "fa": "پرسشنامه‌ها."
-  },
+  "title": { "fa": "پرسشنامه‌ها", "en": "Questionnaires" },
+  "description": { "en": "Questionnaires.", "fa": "پرسشنامه‌ها." },
   "payload": {
     "model": {
       "module": "survey",

@@ -3,14 +3,8 @@
   "key": "corp-strategy.stakeholder-review",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پایش ذی‌نفع",
-    "en": "Stakeholder review"
-  },
-  "description": {
-    "fa": "جدول پایش ذی‌نفع",
-    "en": "Table of stakeholder review records"
-  },
+  "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
+  "description": { "fa": "جدول پایش ذی‌نفع", "en": "Table of stakeholder review records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

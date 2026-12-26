@@ -3,10 +3,7 @@
   "key": "documents.technical-query",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Technical query",
-    "fa": "استعلام فنی"
-  },
+  "title": { "en": "Technical query", "fa": "استعلام فنی" },
   "description": {
     "en": "A technical query, study request or request for information: its number, its answer and its response workflow, on the TechnicalQueries table.",
     "fa": "استعلام فنی، درخواست مطالعه یا درخواست اطلاعات با شماره، پاسخ و گردش پاسخ آن، روی جدول TechnicalQueries."
@@ -25,24 +22,24 @@
       "adopt": {
         "entity": "TechnicalQuery",
         "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" },
-        "columns": {
-          "query-number": "QueryNumber",
-          "query-type": "QueryType",
-          "project": "ProjectId",
-          "discipline": "DisciplineId",
-          "subject": "Subject",
-          "related-equipment": "RelatedEquipmentId",
-          "raised-date": "RaisedDate",
-          "required-response-date": "RequiredResponseDate",
-          "status": "Status",
-          "priority": "Priority",
-          "description": "Description",
-          "related-document": "RelatedDocumentId",
-          "raised-by": "RaisedById",
-          "response-text": "ResponseText",
-          "responded-by": "RespondedById",
-          "responded-date": "RespondedDate"
-        },
+        "same": [
+          "query-number",
+          "query-type",
+          "project",
+          "discipline",
+          "subject",
+          "related-equipment",
+          "raised-date",
+          "required-response-date",
+          "status",
+          "priority",
+          "description",
+          "related-document",
+          "raised-by",
+          "response-text",
+          "responded-by",
+          "responded-date"
+        ],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       },
@@ -175,48 +172,14 @@
                 ]
               }
             },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
             {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] }
-            },
-            {
-              "id": "k-total",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-              "bindings": {
-                "record": {
-                  "source": "/d/tq-counts?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
-                  "first": true,
-                  "map": { "value": "total" }
-                }
-              }
-            },
-            {
-              "id": "k-open",
-              "component": "kpi-tile",
-              "settings": { "tone": "warning" },
-              "inputs": { "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split" },
-              "bindings": {
-                "record": {
-                  "source": "/d/tq-counts?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
-                  "first": true,
-                  "map": { "value": "open" }
-                }
-              }
-            },
-            {
-              "id": "k-overdue",
-              "component": "kpi-tile",
-              "settings": { "tone": "danger" },
-              "inputs": { "label": { "en": "Overdue", "fa": "دیرکرد" }, "icon": "bi-clock-history" },
-              "bindings": {
-                "record": {
-                  "source": "/d/tq-counts?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
-                  "first": true,
-                  "map": { "value": "overdue" }
-                }
-              }
+              "source": "/d/tq-counts?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
+              "tiles": [
+                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
+                { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "tone": "warning" } },
+                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "icon": "bi-clock-history", "settings": { "tone": "danger" } }
+              ]
             },
             {
               "id": "queries",
@@ -311,7 +274,6 @@
               "as": "made",
               "handler": "record.create",
               "parameters": {
-                "recordType": "documents.technical-query",
                 "map": {
                   "type": "query-type",
                   "subject": "subject",
@@ -333,23 +295,6 @@
             }
           ]
         },
-        "fields": [
-          {
-            "name": "queryType",
-            "label": { "en": "Type", "fa": "نوع" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "documents.technical-query.query-type.options"
-          },
-          { "name": "subject", "maxLength": 300 },
-          { "name": "description", "kind": "text", "maxLength": 4000, "span": null },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "tq-disciplines" },
-          { "name": "relatedDocumentId", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" }, "kind": "number" },
-          { "name": "relatedEquipmentId", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" }, "kind": "number" },
-          { "name": "requiredResponseDate", "label": { "en": "Required response date", "fa": "تاریخ پاسخ مورد نیاز" }, "kind": "date" },
-          { "name": "priority", "kind": "select", "maxLength": null, "optionsFrom": "documents.technical-query.priority.options" }
-        ],
         "reads": {
           "tq-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -360,7 +305,18 @@
             "model": "documents.technical-query",
             "field": "discipline"
           }
-        }
+        },
+        "fields": [
+          { "field": "query-type", "maxLength": null },
+          { "field": "subject", "maxLength": 300 },
+          { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
+          { "field": "project", "optionsFrom": "report-projects" },
+          { "field": "discipline", "optionsFrom": "tq-disciplines" },
+          { "field": "related-document", "kind": "number", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" } },
+          { "field": "related-equipment", "kind": "number", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" }, "optionsFrom": null },
+          { "field": "required-response-date", "kind": "date", "label": { "en": "Required response date", "fa": "تاریخ پاسخ مورد نیاز" } },
+          { "field": "priority", "maxLength": null }
+        ]
       },
       "technical-query-confirm": {
         "title": { "en": "Confirm and close", "fa": "تأیید و بستن" },
@@ -375,15 +331,11 @@
               "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
-            {
-              "handler": "record.update",
-              "parameters": { "recordType": "documents.technical-query", "map": { "status": "status" } },
-              "values": { "id": "field:technicalQueryId", "status": "literal:Closed" }
-            }
+            { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Closed" } }
           ]
         },
-        "fields": [{ "name": "technicalQueryId", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true }]
       },
       "technical-query-reopen": {
         "title": { "en": "Reopen", "fa": "بازگشایی" },
@@ -399,18 +351,14 @@
               "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
             },
-            {
-              "handler": "record.update",
-              "parameters": { "recordType": "documents.technical-query", "map": { "status": "status" } },
-              "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" }
-            }
+            { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" } }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "kind": "number", "required": true },
+          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 1000 }
-        ],
-        "columns": 1
+        ]
       },
       "technical-query-respond": {
         "title": { "en": "Respond", "fa": "پاسخ" },
@@ -423,7 +371,7 @@
             {
               "as": "query",
               "handler": "record.read",
-              "parameters": { "recordType": "documents.technical-query", "match": { "id": "rowId" }, "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." } },
+              "parameters": { "match": { "id": "rowId" }, "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." } },
               "values": { "rowId": "field:technicalQueryId" }
             },
             { "as": "raiser", "handler": "person.read", "values": { "employee": "step:query.raised-by" } },
@@ -443,19 +391,16 @@
             },
             {
               "handler": "record.update",
-              "parameters": {
-                "recordType": "documents.technical-query",
-                "map": { "responseText": "response-text", "by": "responded-by", "date": "responded-date", "status": "status" }
-              },
+              "parameters": { "map": { "responseText": "response-text", "by": "responded-by", "date": "responded-date", "status": "status" } },
               "values": { "id": "field:technicalQueryId", "by": "context:employeeId", "date": "step:answer.now", "status": "literal:PendingConfirmation" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "kind": "number", "required": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "متن پاسخ" }, "required": true, "maxLength": 4000 }
-        ],
-        "columns": 1
+          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
+          { "field": "response-text", "kind": "text", "label": { "en": "Response", "fa": "متن پاسخ" }, "required": true, "maxLength": 4000, "span": null }
+        ]
       },
       "tq-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -510,17 +455,13 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/technical-query-respond?technicalQueryId={{params.id}}", "text": { "en": "Respond", "fa": "پاسخ" } },
-                  { "type": "link", "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}", "text": { "en": "Confirm and close", "fa": "تأیید و بستن" } },
-                  { "type": "link", "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
-                  { "type": "link", "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
-                  { "type": "link", "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/technical-query-respond?technicalQueryId={{params.id}}", "text": { "en": "Respond", "fa": "پاسخ" } },
+                { "type": "link", "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}", "text": { "en": "Confirm and close", "fa": "تأیید و بستن" } },
+                { "type": "link", "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
+                { "type": "link", "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
+                { "type": "link", "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "attachments",
@@ -636,34 +577,26 @@
     },
     "sources": {
       "equipment-tqs": {
-        "version": 1,
         "title": { "en": "Technical queries of an equipment", "fa": "استعلام‌های فنی یک تجهیز" },
         "description": {
           "en": "The active technical queries of one equipment, newest first; one past its answer date is urgent.",
           "fa": "استعلام‌های فنی فعال یک تجهیز، جدیدترین اول؛ استعلامی که از مهلت پاسخ گذشته فوری است."
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "documents.technical-query",
-            "fields": ["id", "query-number", "query-type", "status", "raised-date", "required-response-date"],
-            "where": { "related-equipment": "param:id", "is-active": true },
-            "sort": ["-raised-date"],
-            "computed": [
-              { "name": "nodeType", "expression": "'TechnicalQuery'" },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
-              {
-                "name": "priority",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
-              },
-              { "name": "isAIProposed", "expression": "false" },
-              { "name": "isConfirmed", "expression": "false" }
-            ],
-            "as": { "nodeId": "id", "label": "query-number", "plannedOrDueDate": "required-response-date" }
-          }
-        }
+        "fields": ["id", "query-number", "query-type", "status", "raised-date", "required-response-date"],
+        "where": { "related-equipment": "param:id", "is-active": true },
+        "sort": ["-raised-date"],
+        "computed": [
+          { "name": "nodeType", "expression": "'TechnicalQuery'" },
+          { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+          { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
+          {
+            "name": "priority",
+            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
+          },
+          { "name": "isAIProposed", "expression": "false" },
+          { "name": "isConfirmed", "expression": "false" }
+        ],
+        "as": { "nodeId": "id", "label": "query-number", "plannedOrDueDate": "required-response-date" }
       }
     }
   }

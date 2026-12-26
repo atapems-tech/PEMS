@@ -3,10 +3,7 @@
   "key": "tasks",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Tasks",
-    "fa": "کارها"
-  },
+  "title": { "en": "Tasks", "fa": "کارها" },
   "description": {
     "fa": "مدیریت وظایف: فضاها با اعضا، وضعیت‌ها، گذارها و انواع، و وظایف.",
     "en": "The task manager: spaces with their members, statuses, transitions and types, and the tasks."

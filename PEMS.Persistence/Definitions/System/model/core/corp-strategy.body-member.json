@@ -3,14 +3,8 @@
   "key": "corp-strategy.body-member",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "عضو نهاد",
-    "en": "Body member"
-  },
-  "description": {
-    "fa": "جدول عضو نهاد",
-    "en": "Table of body member records"
-  },
+  "title": { "fa": "عضو نهاد", "en": "Body member" },
+  "description": { "fa": "جدول عضو نهاد", "en": "Table of body member records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

@@ -3,14 +3,8 @@
   "key": "corp-strategy.stakeholder-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مورد ذی‌نفع",
-    "en": "Stakeholder item"
-  },
-  "description": {
-    "fa": "جدول مورد ذی‌نفع",
-    "en": "Table of stakeholder item records"
-  },
+  "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
+  "description": { "fa": "جدول مورد ذی‌نفع", "en": "Table of stakeholder item records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

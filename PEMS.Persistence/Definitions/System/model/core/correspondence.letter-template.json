@@ -3,10 +3,7 @@
   "key": "correspondence.letter-template",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "قالب نامه",
-    "en": "Letter template"
-  },
+  "title": { "fa": "قالب نامه", "en": "Letter template" },
   "description": {
     "fa": "متن آماده‌ی نامه با نشانه‌هایی که هنگام استفاده پر می‌شوند (جدول LetterTemplates).",
     "en": "A ready letter text with tokens that are filled when it is used (the LetterTemplates table)."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "LetterTemplate",
         "table": { "name": "LetterTemplates", "key": "LetterTemplateId" },
-        "columns": { "name": "Name", "letter-type": "LetterType", "subject": "Subject", "body": "Body", "priority": "Priority", "confidentiality": "ConfidentialityLevel" },
+        "same": ["name", "letter-type", "subject", "body", "priority"],
+        "columns": { "confidentiality": "ConfidentialityLevel" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -83,14 +81,10 @@
           "content": [
             {
               "id": "new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "new",
-                "blocks": [
-                  { "type": "link", "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
-                  { "type": "link", "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
+                { "type": "link", "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
+              ]
             },
             {
               "id": "templates",
@@ -227,15 +221,15 @@
         "fields": [
           "name",
           {
-            "name": "letterType",
-            "label": { "en": "Type", "fa": "نوع" },
+            "field": "letter-type",
             "kind": "select",
             "optionsFrom": "correspondence.letter.letter-type.options",
-            "placeholder": { "en": "All types", "fa": "همه‌ی انواع" }
+            "placeholder": { "en": "All types", "fa": "همه‌ی انواع" },
+            "maxLength": null
           },
-          { "name": "subject", "span": 2 },
+          { "field": "subject", "span": 2 },
           {
-            "name": "body",
+            "field": "body",
             "kind": "richText",
             "uploadUrl": "/a/letter-editor-image",
             "helpText": {
@@ -243,14 +237,14 @@
               "fa": "نشانه‌های قابل استفاده. نشانه‌ای مانند {{Date}} را در موضوع یا متن بنویسید؛ هنگام اعمال قالب جایگزین می‌شود. نشانه‌ی ناشناخته هنگام ذخیره رد می‌شود. {{Date}} تاریخ امروز؛ {{UserName}} نام کامل شما؛ {{LetterType}} نوع نامه (Incoming/Outgoing/Internal)؛ {{SenderName}} نام کامل شما؛ {{SenderTitle}} سمت شما؛ {{SenderDepartment}} واحد سازمانی شما. فقط در صفحه‌ی پاسخ مقدار می‌گیرند (در ایجاد نامه‌ی جدید همان‌طور که تایپ شده می‌مانند): {{ParentNumber}} شماره‌ی نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentSubject}} موضوع نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentDate}} تاریخ نامه‌ای که به آن پاسخ می‌دهید؛ {{Counterparty}} طرف مقابل آن نامه؛ {{ParentProject}} پروژه‌ی آن نامه."
             }
           },
-          { "name": "priority", "kind": "select", "maxLength": null, "optionsFrom": "correspondence.letter.priority.options" },
+          { "field": "priority", "kind": "select", "optionsFrom": "correspondence.letter.priority.options", "maxLength": null },
           {
+            "field": "confidentiality",
             "name": "confidentialityLevel",
-            "label": { "en": "Confidentiality", "fa": "محرمانگی" },
             "kind": "select",
-            "required": true,
             "optionsFrom": "correspondence.letter.confidentiality.options",
-            "default": "Internal"
+            "default": "Internal",
+            "maxLength": null
           }
         ]
       }
@@ -269,20 +263,16 @@
             },
             {
               "id": "note",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "note",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "css": "text-muted small",
-                    "text": {
-                      "en": "Preview with sample values (not the data of a real letter): it shows what the tokens become when the template is used.",
-                      "fa": "پیش‌نمایش با مقادیر نمونه (نه داده‌ی واقعی نامه): نشان می‌دهد نشانه‌ها هنگام استفاده چه می‌شوند."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Preview with sample values (not the data of a real letter): it shows what the tokens become when the template is used.",
+                    "fa": "پیش‌نمایش با مقادیر نمونه (نه داده‌ی واقعی نامه): نشان می‌دهد نشانه‌ها هنگام استفاده چه می‌شوند."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "head",
@@ -300,11 +290,7 @@
               },
               "bindings": { "record": { "source": "/d/letter-template-preview", "idField": "id", "id": "{{params.id}}" } }
             },
-            {
-              "id": "edit",
-              "component": "content-blocks",
-              "inputs": { "id": "edit", "blocks": [{ "type": "link", "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
-            }
+            { "id": "edit", "blocks": [{ "type": "link", "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
           ]
         },
         "reads": {
@@ -329,15 +315,14 @@
     },
     "sources": {
       "letter-compose-templates-opts": {
-        "version": 1,
         "title": { "fa": "قالب‌های نامه", "en": "Letter templates" },
-        "description": { "fa": "قالب‌های نامه", "en": "Letter templates" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "correspondence.letter-template", "value": "id", "label": "name", "order": "name", "where": { "is-active": true } },
-          "permission": "Correspondence.Create"
-        }
+        "permission": "Correspondence.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "name",
+        "order": "name",
+        "where": { "is-active": true }
       }
     }
   }

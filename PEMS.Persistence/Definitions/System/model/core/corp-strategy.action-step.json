@@ -3,14 +3,8 @@
   "key": "corp-strategy.action-step",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گام اقدام",
-    "en": "Action step"
-  },
-  "description": {
-    "fa": "جدول گام اقدام",
-    "en": "Table of action step records"
-  },
+  "title": { "fa": "گام اقدام", "en": "Action step" },
+  "description": { "fa": "جدول گام اقدام", "en": "Table of action step records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -142,25 +136,18 @@
     },
     "sources": {
       "corp-strategy-action-progress": {
-        "version": 1,
         "title": { "fa": "پیشرفت وزنی اقدامات", "en": "Weighted progress of actions" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "corp-strategy.action-step",
-            "measures": [
-              { "name": "weight", "fn": "sum", "field": "weight" },
-              { "name": "weighted", "fn": "sum", "field": "weighted-progress" },
-              { "name": "progress", "fn": "ratio", "of": "weighted", "by": "weight" }
-            ],
-            "where": { "is-active": true },
-            "groupBy": ["action"],
-            "lookups": [{ "name": "actionCode", "field": "action", "label": "code" }],
-            "as": { "actionId": "action" }
-          }
-        }
+        "provider": "record-aggregate",
+        "measures": [
+          { "name": "weight", "fn": "sum", "field": "weight" },
+          { "name": "weighted", "fn": "sum", "field": "weighted-progress" },
+          { "name": "progress", "fn": "ratio", "of": "weighted", "by": "weight" }
+        ],
+        "where": { "is-active": true },
+        "groupBy": ["action"],
+        "lookups": { "actionCode": "action.code" },
+        "as": { "actionId": "action" }
       }
     }
   }

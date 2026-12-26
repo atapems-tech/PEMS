@@ -3,10 +3,7 @@
   "key": "productivity.settings",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تنظیمات بهره‌وری",
-    "en": "Productivity settings"
-  },
+  "title": { "fa": "تنظیمات بهره‌وری", "en": "Productivity settings" },
   "description": {
     "en": "Weights, factors and thresholds of the productivity computations; the newest active row applies.",
     "fa": "وزن‌ها، ضریب‌ها و آستانه‌های محاسبات بهره‌وری؛ جدیدترین ردیف فعال اعمال می‌شود."

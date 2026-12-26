@@ -3,10 +3,7 @@
   "key": "survey.results",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نتایج نظرسنجی",
-    "en": "Survey results"
-  },
+  "title": { "fa": "نتایج نظرسنجی", "en": "Survey results" },
   "payload": {
     "screen": {
       "module": "survey",

@@ -3,10 +3,7 @@
   "key": "reliability.criticality-evidence",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Assessment evidence",
-    "fa": "شاهد ارزیابی"
-  },
+  "title": { "en": "Assessment evidence", "fa": "شاهد ارزیابی" },
   "description": {
     "en": "An evidence of a criticality assessment on the CriticalityAssessmentEvidences table.",
     "fa": "شاهد یک ارزیابی بحرانی‌بودن روی جدول CriticalityAssessmentEvidences."
@@ -16,13 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "CriticalityAssessmentEvidences", "key": "CriticalityAssessmentEvidenceId" },
-        "columns": {
-          "assessment": "CriticalityAssessmentId",
-          "source-type": "SourceType",
-          "source-identifier": "SourceIdentifier",
-          "reference": "Reference",
-          "description": "Description"
-        },
+        "same": ["source-type", "source-identifier", "reference", "description"],
+        "columns": { "assessment": "CriticalityAssessmentId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null },
         "write": true
       }

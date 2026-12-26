@@ -3,10 +3,7 @@
   "key": "ai.routing-rule",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "AI routing rule",
-    "fa": "قاعده‌ی مسیریابی"
-  },
+  "title": { "en": "AI routing rule", "fa": "قاعده‌ی مسیریابی" },
   "description": {
     "en": "The module a category of files goes to, and whether that may happen without a person (table RoutingRules).",
     "fa": "ماژولی که هر دسته از فایل‌ها به آن می‌رود و این‌که بدون انسان انجام شود یا نه (جدول RoutingRules)."
@@ -24,7 +21,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "RoutingRules", "key": "RoutingRuleId" },
-        "columns": { "category": "DocumentCategory", "target-module": "TargetModule", "auto-route": "AllowAutoRouting", "description": "Description" },
+        "same": ["target-module", "description"],
+        "columns": { "category": "DocumentCategory", "auto-route": "AllowAutoRouting" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -94,20 +92,16 @@
           "header": [
             {
               "id": "routing-rules-intro",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "routing-rules-intro",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "css": "text-muted small",
-                    "text": {
-                      "en": "Category to target module, and automatic routing when the AI confidence is high.",
-                      "fa": "گروه سند به ماژول مقصد، و مسیریابی خودکار وقتی اطمینان هوش مصنوعی بالاست."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Category to target module, and automatic routing when the AI confidence is high.",
+                    "fa": "گروه سند به ماژول مقصد، و مسیریابی خودکار وقتی اطمینان هوش مصنوعی بالاست."
                   }
-                ]
-              }
+                }
+              ]
             }
           ]
         },
@@ -136,18 +130,12 @@
           "update": { "map": { "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" } },
           "create": false
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "documentCategory", "label": { "en": "Category", "fa": "دسته" }, "readOnly": true },
-          {
-            "name": "targetModule",
-            "label": { "en": "Target module", "fa": "ماژول مقصد" },
-            "kind": "select",
-            "optionsFrom": "ai.routing-rule.target-module.options",
-            "required": true,
-            "messages": { "required": { "en": "Target module is required.", "fa": "ماژول مقصد الزامی است." } }
-          },
-          { "name": "allowAutoRouting", "label": { "en": "Allow automatic routing", "fa": "مسیریابی خودکار مجاز باشد" }, "kind": "switch" },
-          { "name": "description", "kind": "textArea", "span": 2 }
+          { "field": "category", "name": "documentCategory", "readOnly": true, "required": null, "maxLength": null },
+          { "field": "target-module", "maxLength": null },
+          { "name": "allowAutoRouting", "kind": "switch", "label": { "en": "Allow automatic routing", "fa": "مسیریابی خودکار مجاز باشد" } },
+          { "field": "description", "kind": "textArea", "span": 2 }
         ]
       }
     },

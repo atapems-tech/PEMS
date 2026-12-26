@@ -3,14 +3,8 @@
   "key": "km.exit-check",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بندهای چک‌لیست خروج",
-    "en": "Exit checklist items"
-  },
-  "description": {
-    "fa": "فهرست مقادیر ماژول مدیریت دانش: بندهای چک‌لیست خروج.",
-    "en": "Value list of the knowledge management module: exit checklist items."
-  },
+  "title": { "fa": "بندهای چک‌لیست خروج", "en": "Exit checklist items" },
+  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: بندهای چک‌لیست خروج.", "en": "Value list of the knowledge management module: exit checklist items." },
   "payload": {
     "model": {
       "module": "km",

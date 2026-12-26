@@ -3,71 +3,24 @@
   "key": "permits.gas-test",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "چرخه‌ی تست گاز",
-    "en": "Gas test lifecycle"
-  },
+  "title": { "fa": "چرخه‌ی تست گاز", "en": "Gas test lifecycle" },
   "description": {
     "fa": "ثبت، سپس نتیجه (قبول یا رد) از روی قرائت‌ها، و ابطال با دلیل.",
     "en": "Recorded, then the result (passed or failed) from the readings, and invalidation with a reason."
   },
   "payload": {
-    "flow": {
-      "slug": "gas-test",
-      "model": "gas-test",
-      "origin": {
-        "kind": "workflow",
-        "key": "permits.gas-test",
-        "props": [
-          "slug",
-          "model",
-          "statuses",
-          "transitions"
-        ]
-      }
-    },
+    "flow": { "slug": "gas-test", "model": "gas-test", "origin": { "kind": "workflow", "key": "permits.gas-test", "props": ["slug", "model", "statuses", "transitions"] } },
     "statuses": [
-      {
-        "slug": "recorded",
-        "title": {
-          "fa": "ثبت‌شده",
-          "en": "Recorded"
-        },
-        "initial": true
-      },
-      {
-        "slug": "passed",
-        "title": {
-          "fa": "قبول",
-          "en": "Passed"
-        }
-      },
-      {
-        "slug": "failed",
-        "title": {
-          "fa": "رد",
-          "en": "Failed"
-        }
-      },
-      {
-        "slug": "invalidated",
-        "title": {
-          "fa": "باطل",
-          "en": "Invalidated"
-        },
-        "final": true
-      }
+      { "slug": "recorded", "title": { "fa": "ثبت‌شده", "en": "Recorded" }, "initial": true },
+      { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },
+      { "slug": "failed", "title": { "fa": "رد", "en": "Failed" } },
+      { "slug": "invalidated", "title": { "fa": "باطل", "en": "Invalidated" }, "final": true }
     ],
     "transitions": [
       {
         "slug": "pass",
-        "title": {
-          "fa": "قبول",
-          "en": "Pass"
-        },
-        "from": [
-          "recorded"
-        ],
+        "title": { "fa": "قبول", "en": "Pass" },
+        "from": ["recorded"],
         "to": "passed",
         "gate": "evaluate",
         "inbox": false,
@@ -76,31 +29,15 @@
             "kind": "create-record",
             "model": "permits.gas-test-history",
             "field": "gas-test",
-            "texts": {
-              "first": {
-                "fa": "ثبت اولیه‌ی تست گاز",
-                "en": "First record of the gas test"
-              }
-            },
-            "values": {
-              "from-status": "''",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "step.texts.first"
-            }
+            "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
+            "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
           }
         ]
       },
       {
         "slug": "fail",
-        "title": {
-          "fa": "رد",
-          "en": "Fail"
-        },
-        "from": [
-          "recorded"
-        ],
+        "title": { "fa": "رد", "en": "Fail" },
+        "from": ["recorded"],
         "to": "failed",
         "gate": "evaluate",
         "inbox": false,
@@ -109,52 +46,25 @@
             "kind": "create-record",
             "model": "permits.gas-test-history",
             "field": "gas-test",
-            "texts": {
-              "first": {
-                "fa": "ثبت اولیه‌ی تست گاز",
-                "en": "First record of the gas test"
-              }
-            },
-            "values": {
-              "from-status": "''",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "step.texts.first"
-            }
+            "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
+            "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
           }
         ]
       },
       {
         "slug": "invalidate",
-        "title": {
-          "fa": "ابطال",
-          "en": "Invalidate"
-        },
-        "from": [
-          "passed",
-          "failed"
-        ],
+        "title": { "fa": "ابطال", "en": "Invalidate" },
+        "from": ["passed", "failed"],
         "to": "invalidated",
         "gate": "invalidate",
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "invalidation-reason",
-            "value": "param:reason"
-          },
+          { "kind": "set-field", "field": "invalidation-reason", "value": "param:reason" },
           {
             "kind": "create-record",
             "model": "permits.gas-test-history",
             "field": "gas-test",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "posted.reason"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
           }
         ]
       }

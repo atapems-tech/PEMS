@@ -3,19 +3,13 @@
   "key": "documents",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Engineering documents",
-    "fa": "مدارک مهندسی"
-  },
+  "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
   "description": {
     "en": "The definitions of engineering documents, moved from the shared definitions of the platform by their old keys.",
     "fa": "تعریف‌های مدارک مهندسی، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "documents",
-      "enabled": true
-    },
+    "module": { "slug": "documents", "enabled": true },
     "contents": {
       "models": [
         "documents.document",
@@ -32,23 +26,13 @@
         "documents.transmittal-item",
         "documents.transmittal-recipient"
       ],
-      "flows": [
-        "documents.item",
-        "documents.mdb",
-        "documents.technical-query-response",
-        "documents.transmittal"
-      ],
-      "screens": [
-        "core.engineering-dashboard"
-      ]
+      "flows": ["documents.item", "documents.mdb", "documents.technical-query-response", "documents.transmittal"],
+      "screens": ["core.engineering-dashboard"]
     },
     "permissions": {
       "documents-defaults": {
         "version": 1,
-        "title": {
-          "fa": "دسترسی پیش‌فرض اسناد",
-          "en": "Documents default access"
-        },
+        "title": { "fa": "دسترسی پیش‌فرض اسناد", "en": "Documents default access" },
         "description": {
           "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های ترنسمیتال، اسناد مهندسی، فضای کار و داده‌ی پایه‌ی دیسیپلین، ورود MDR و OCR. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود.",
           "en": "The default rows of the permission matrix of the transmittal, engineering documents, discipline workspace and master, MDR import and OCR modules. Added only for a role that has no row of that module."
@@ -56,38 +40,11 @@
         "payload": {
           "module": "Documents",
           "matrix": [
-            {
-              "role": "DocumentController",
-              "module": "Transmittal",
-              "create": true,
-              "edit": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "Transmittal",
-              "create": true,
-              "edit": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "Transmittal",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "DisciplineEngineer",
-              "module": "Transmittal",
-              "create": true
-            },
-            {
-              "role": "Viewer",
-              "module": "Transmittal"
-            },
+            { "role": "DocumentController", "module": "Transmittal", "create": true, "edit": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "Transmittal", "create": true, "edit": true, "delete": true, "approve": true },
+            { "role": "EngineeringSupervisor", "module": "Transmittal", "create": true, "edit": true, "approve": true },
+            { "role": "DisciplineEngineer", "module": "Transmittal", "create": true },
+            { "role": "Viewer", "module": "Transmittal" },
             {
               "role": "EngineeringManager",
               "module": "EngineeringDocuments",
@@ -101,22 +58,8 @@
               "hold": true,
               "releaseHold": true
             },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "EngineeringDocuments",
-              "create": true,
-              "edit": true,
-              "approve": true,
-              "hold": true,
-              "releaseHold": true
-            },
-            {
-              "role": "DisciplineEngineer",
-              "module": "EngineeringDocuments",
-              "create": true,
-              "edit": true,
-              "hold": true
-            },
+            { "role": "EngineeringSupervisor", "module": "EngineeringDocuments", "create": true, "edit": true, "approve": true, "hold": true, "releaseHold": true },
+            { "role": "DisciplineEngineer", "module": "EngineeringDocuments", "create": true, "edit": true, "hold": true },
             {
               "role": "DocumentController",
               "module": "EngineeringDocuments",
@@ -128,87 +71,30 @@
               "hold": true,
               "releaseHold": true
             },
-            {
-              "role": "Viewer",
-              "module": "EngineeringDocuments"
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "DisciplineWorkspace",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "DisciplineEngineer",
-              "module": "DisciplineWorkspace",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "DisciplineWorkspace",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "DocumentController",
-              "module": "DisciplineWorkspace"
-            },
-            {
-              "role": "Viewer",
-              "module": "DisciplineWorkspace"
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "DisciplineMaster",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "DocumentController",
-              "module": "MDRImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "MDRImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "MDRImport"
-            },
-            {
-              "role": "DocumentController",
-              "module": "OCRProcessing",
-              "create": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "OCRProcessing",
-              "create": true
-            }
+            { "role": "Viewer", "module": "EngineeringDocuments" },
+            { "role": "EngineeringSupervisor", "module": "DisciplineWorkspace", "create": true, "edit": true },
+            { "role": "DisciplineEngineer", "module": "DisciplineWorkspace", "create": true, "edit": true },
+            { "role": "EngineeringManager", "module": "DisciplineWorkspace", "create": true, "edit": true },
+            { "role": "DocumentController", "module": "DisciplineWorkspace" },
+            { "role": "Viewer", "module": "DisciplineWorkspace" },
+            { "role": "EngineeringManager", "module": "DisciplineMaster", "create": true, "edit": true },
+            { "role": "DocumentController", "module": "MDRImport", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "MDRImport", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "MDRImport" },
+            { "role": "DocumentController", "module": "OCRProcessing", "create": true },
+            { "role": "EngineeringManager", "module": "OCRProcessing", "create": true }
           ]
         }
       },
       "documents-entities": {
         "version": 1,
-        "title": {
-          "en": "Entities of the module: who reads and writes which fields",
-          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
-        },
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Documents",
           "entities": {
             "EngineeringDocument": {
               "key": "DocumentId",
-              "permissions": {
-                "read": "EngineeringDocuments.View"
-              },
+              "permissions": { "read": "EngineeringDocuments.View" },
               "fields": {
                 "ProjectId": "read",
                 "DisciplineId": "read",
@@ -225,73 +111,21 @@
                 "EquipmentId": "read"
               },
               "grants": [
-                {
-                  "permission": "Relationship.View",
-                  "fields": [
-                    "EquipmentId",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "DisciplineMaster.View",
-                  "fields": [
-                    "DisciplineId"
-                  ]
-                },
-                {
-                  "permission": "DisciplineWorkspace.View",
-                  "fields": [
-                    "DisciplineId",
-                    "ProjectId",
-                    "DocumentNo",
-                    "Title",
-                    "Status",
-                    "IsActive",
-                    "CreatedDate"
-                  ]
-                },
-                {
-                  "permission": "DCC.View",
-                  "fields": [
-                    "DocumentNo",
-                    "Title",
-                    "Status",
-                    "IsActive",
-                    "ModifiedDate"
-                  ]
-                }
+                { "permission": "Relationship.View", "fields": ["EquipmentId", "IsActive"] },
+                { "permission": "DisciplineMaster.View", "fields": ["DisciplineId"] },
+                { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate"] },
+                { "permission": "DCC.View", "fields": ["DocumentNo", "Title", "Status", "IsActive", "ModifiedDate"] }
               ]
             },
             "Document": {
               "key": "DocumentId",
-              "roles": {
-                "read": [
-                  "SystemAdmin"
-                ]
-              },
-              "fields": {
-                "DocumentNo": "read",
-                "Title": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [
-                {
-                  "permission": "Correspondence.Create",
-                  "fields": [
-                    "DocumentNo",
-                    "Title",
-                    "IsActive",
-                    "CreatedDate"
-                  ]
-                }
-              ]
+              "roles": { "read": ["SystemAdmin"] },
+              "fields": { "DocumentNo": "read", "Title": "read", "IsActive": "read", "CreatedDate": "read" },
+              "grants": [{ "permission": "Correspondence.Create", "fields": ["DocumentNo", "Title", "IsActive", "CreatedDate"] }]
             },
             "DocumentRevision": {
               "key": "RevisionId",
-              "permissions": {
-                "read": "EngineeringDocuments.View"
-              },
+              "permissions": { "read": "EngineeringDocuments.View" },
               "fields": {
                 "DocumentId": "read-write",
                 "RevisionNo": "read-write",
@@ -305,23 +139,11 @@
                 "SupersededRevisionId": "write",
                 "CreatedDate": "write"
               },
-              "grants": [
-                {
-                  "permission": "EngineeringDocuments.Edit",
-                  "fields": [
-                    "DocumentId",
-                    "RevisionNo",
-                    "Status",
-                    "IsActive"
-                  ]
-                }
-              ]
+              "grants": [{ "permission": "EngineeringDocuments.Edit", "fields": ["DocumentId", "RevisionNo", "Status", "IsActive"] }]
             },
             "DocumentWorkflow": {
               "key": "WorkflowId",
-              "permissions": {
-                "read": "EngineeringDocuments.View"
-              },
+              "permissions": { "read": "EngineeringDocuments.View" },
               "fields": {
                 "DocumentId": "read-write",
                 "ActionType": "read-write",
@@ -334,23 +156,12 @@
             },
             "DocumentAttachment": {
               "key": "AttachmentId",
-              "permissions": {
-                "read": "OCRProcessing.View"
-              },
-              "fields": {
-                "AIStatus": "read",
-                "IntakeStage": "read",
-                "IsActive": "read",
-                "FileName": "read",
-                "FileExtension": "read",
-                "UploadDate": "read"
-              }
+              "permissions": { "read": "OCRProcessing.View" },
+              "fields": { "AIStatus": "read", "IntakeStage": "read", "IsActive": "read", "FileName": "read", "FileExtension": "read", "UploadDate": "read" }
             },
             "Transmittal": {
               "key": "TransmittalId",
-              "permissions": {
-                "read": "Transmittal.View"
-              },
+              "permissions": { "read": "Transmittal.View" },
               "fields": {
                 "TransmittalNo": "read-write",
                 "ProjectId": "read-write",
@@ -364,14 +175,8 @@
             },
             "TransmittalItem": {
               "key": "TransmittalItemId",
-              "permissions": {
-                "read": "Transmittal.View"
-              },
-              "fields": {
-                "TransmittalId": "read-write",
-                "DocumentId": "read-write",
-                "RevisionNo": "read-write"
-              }
+              "permissions": { "read": "Transmittal.View" },
+              "fields": { "TransmittalId": "read-write", "DocumentId": "read-write", "RevisionNo": "read-write" }
             }
           }
         }
@@ -379,491 +184,181 @@
     },
     "forms": {
       "document-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload to the AI intake queue",
-          "fa": "بارگذاری در صف ورودی هوشمند"
-        },
-        "description": {
-          "en": "Upload to the AI intake queue",
-          "fa": "بارگذاری در صف ورودی هوشمند"
-        },
-        "payload": {
-          "id": "document-upload",
-          "title": {
-            "en": "Upload to the AI intake queue",
-            "fa": "بارگذاری در صف ورودی هوشمند"
-          },
-          "submitLabel": {
-            "en": "Upload to the AI intake queue",
-            "fa": "بارگذاری در صف ورودی هوشمند"
-          },
-          "actionKey": "document-upload",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
+        "submitLabel": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
+        "save": {
+          "title": { "en": "Upload documents into the AI intake queue", "fa": "بارگذاری مدارک در صف ورودی هوشمند" },
+          "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+          "success": { "en": "Uploaded.", "fa": "بارگذاری شد." },
+          "redirect": "/p/intake",
+          "steps": [
             {
-              "name": "projectId",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "report-projects"
+              "as": "files",
+              "handler": "file.upload-each",
+              "parameters": {
+                "field": "files",
+                "profile": "attachment",
+                "folder": "intake",
+                "maxFileMb": 50,
+                "required": true,
+                "steps": [
+                  {
+                    "as": "row",
+                    "handler": "record.create",
+                    "parameters": {
+                      "recordType": "ai.file",
+                      "map": {
+                        "project": "project",
+                        "key": "file-path",
+                        "fileName": "file-name",
+                        "extension": "file-extension",
+                        "size": "file-size",
+                        "contentType": "mime-type",
+                        "hash": "file-hash"
+                      },
+                      "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
+                    },
+                    "values": { "project": "field:projectId" }
+                  },
+                  { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
+                ]
+              }
             },
             {
-              "name": "files",
-              "label": {
-                "en": "Files",
-                "fa": "فایل‌ها"
+              "handler": "values.compute",
+              "parameters": {
+                "values": { "count": "values.count" },
+                "message": {
+                  "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                  "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
+                }
               },
-              "kind": "file",
-              "required": true,
-              "multiple": true,
-              "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
-              "helpText": {
-                "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
-                "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
-              },
-              "span": 2
+              "values": { "count": "step:files.count" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
+          {
+            "name": "files",
+            "label": { "en": "Files", "fa": "فایل‌ها" },
+            "kind": "file",
+            "required": true,
+            "multiple": true,
+            "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
+            "helpText": {
+              "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
+              "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
+            },
+            "span": 2
+          }
+        ]
       },
       "eng-doc-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit the document",
-          "fa": "ویرایش مدرک"
-        },
-        "description": {
-          "en": "Edit the document",
-          "fa": "ویرایش مدرک"
-        },
-        "payload": {
-          "id": "eng-doc-edit",
-          "title": {
-            "en": "Edit the document",
-            "fa": "ویرایش مدرک"
+        "title": { "en": "Edit the document", "fa": "ویرایش مدرک" },
+        "submitLabel": { "en": "Save changes", "fa": "ذخیره تغییرات" },
+        "load": { "source": "eng-doc-edit-row", "args": { "id": "param:id" } },
+        "cancelUrl": "/p/eng-docs",
+        "cancelLabel": { "en": "Cancel", "fa": "انصراف" },
+        "sections": [
+          {
+            "key": "basic",
+            "title": { "en": "Basic Information", "fa": "اطلاعات پایه" },
+            "columns": 2,
+            "presentation": "card",
+            "fields": ["documentNo", "title", "description", "documentType", "projectId", "disciplineId", "area"]
           },
-          "submitLabel": {
-            "en": "Save changes",
-            "fa": "ذخیره تغییرات"
+          {
+            "key": "engineering",
+            "title": { "en": "Engineering Information", "fa": "اطلاعات مهندسی" },
+            "columns": 2,
+            "presentation": "card",
+            "fields": ["issuePurpose", "preparedBy", "checkedBy", "approvedBy"]
           },
-          "actionKey": "eng-doc-edit",
-          "columns": 2,
-          "load": {
-            "source": "eng-doc-edit-row",
-            "args": {
-              "id": "param:id"
-            }
+          {
+            "key": "traceability",
+            "title": { "en": "Traceability", "fa": "ردیابی" },
+            "columns": 2,
+            "presentation": "card",
+            "fields": ["equipmentId", "contractId", "relatedMRId"]
+          }
+        ],
+        "fields": [
+          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" }, "required": true },
+          { "name": "documentType", "label": { "en": "Type", "fa": "نوع" }, "required": true },
+          { "name": "title", "label": { "en": "Title", "fa": "عنوان" }, "required": true, "span": 2 },
+          { "name": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2 },
+          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "eng-doc-form-projects-opts" },
+          {
+            "name": "disciplineId",
+            "label": { "en": "Discipline", "fa": "دیسیپلین" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "eng-doc-form-disciplines-opts"
           },
-          "cancelUrl": "/p/eng-docs",
-          "cancelLabel": {
-            "en": "Cancel",
-            "fa": "انصراف"
+          { "name": "area", "label": { "en": "Area", "fa": "ناحیه" } },
+          { "name": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "kind": "select", "optionsFrom": "documents.item.issue-purpose.options" },
+          { "name": "preparedBy", "label": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
+          { "name": "checkedBy", "label": { "en": "Checked by", "fa": "بررسی‌کننده" } },
+          { "name": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
+          { "name": "equipmentId", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" }, "kind": "select", "searchSource": "Equipment" },
+          {
+            "name": "contractId",
+            "label": { "en": "Related contract", "fa": "قرارداد مرتبط" },
+            "kind": "select",
+            "optionsFrom": "eng-doc-form-contracts-opts",
+            "searched": true
           },
-          "sections": [
-            {
-              "key": "basic",
-              "title": {
-                "en": "Basic Information",
-                "fa": "اطلاعات پایه"
-              },
-              "columns": 2,
-              "presentation": "card",
-              "fields": [
-                "documentNo",
-                "title",
-                "description",
-                "documentType",
-                "projectId",
-                "disciplineId",
-                "area"
-              ]
-            },
-            {
-              "key": "engineering",
-              "title": {
-                "en": "Engineering Information",
-                "fa": "اطلاعات مهندسی"
-              },
-              "columns": 2,
-              "presentation": "card",
-              "fields": [
-                "issuePurpose",
-                "preparedBy",
-                "checkedBy",
-                "approvedBy"
-              ]
-            },
-            {
-              "key": "traceability",
-              "title": {
-                "en": "Traceability",
-                "fa": "ردیابی"
-              },
-              "columns": 2,
-              "presentation": "card",
-              "fields": [
-                "equipmentId",
-                "contractId",
-                "relatedMRId"
-              ]
-            }
-          ],
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Document",
-                "fa": "مدرک"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
-            },
-            {
-              "name": "documentNo",
-              "label": {
-                "en": "Document no.",
-                "fa": "شماره مدرک"
-              },
-              "kind": "text",
-              "required": true
-            },
-            {
-              "name": "documentType",
-              "label": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "kind": "text",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "kind": "text",
-              "required": true,
-              "span": 2
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "شرح"
-              },
-              "kind": "textArea",
-              "span": 2
-            },
-            {
-              "name": "projectId",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "eng-doc-form-projects-opts"
-            },
-            {
-              "name": "disciplineId",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "eng-doc-form-disciplines-opts"
-            },
-            {
-              "name": "area",
-              "label": {
-                "en": "Area",
-                "fa": "ناحیه"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "issuePurpose",
-              "label": {
-                "en": "Issue purpose",
-                "fa": "هدف صدور"
-              },
-              "kind": "select",
-              "optionsFrom": "documents.item.issue-purpose.options"
-            },
-            {
-              "name": "preparedBy",
-              "label": {
-                "en": "Prepared by",
-                "fa": "تهیه‌کننده"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "checkedBy",
-              "label": {
-                "en": "Checked by",
-                "fa": "بررسی‌کننده"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "approvedBy",
-              "label": {
-                "en": "Approved by",
-                "fa": "تأییدکننده"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Related equipment",
-                "fa": "تجهیز مرتبط"
-              },
-              "kind": "select",
-              "searchSource": "Equipment"
-            },
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Related contract",
-                "fa": "قرارداد مرتبط"
-              },
-              "kind": "select",
-              "optionsFrom": "eng-doc-form-contracts-opts",
-              "searched": true
-            },
-            {
-              "name": "relatedMRId",
-              "label": {
-                "en": "Related material requisition",
-                "fa": "درخواست خرید مرتبط"
-              },
-              "kind": "select",
-              "optionsFrom": "eng-doc-form-requisitions-opts",
-              "searched": true
-            }
-          ]
-        }
+          {
+            "name": "relatedMRId",
+            "label": { "en": "Related material requisition", "fa": "درخواست خرید مرتبط" },
+            "kind": "select",
+            "optionsFrom": "eng-doc-form-requisitions-opts",
+            "searched": true
+          }
+        ]
       }
     },
     "sources": {
       "document-open": {
-        "version": 1,
-        "title": {
-          "en": "Open a document on its own page",
-          "fa": "باز کردن مدرک در صفحه‌ی خودش"
-        },
-        "description": {
-          "en": "Open a document on its own page",
-          "fa": "باز کردن مدرک در صفحه‌ی خودش"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "link-to",
-          "parameters": {
-            "target": "document",
-            "id": "param:id"
-          }
-        }
+        "title": { "en": "Open a document on its own page", "fa": "باز کردن مدرک در صفحه‌ی خودش" },
+        "kind": "provider",
+        "provider": "link-to",
+        "target": "document",
+        "id": "param:id"
       },
       "dw-disciplines": {
-        "version": 1,
-        "title": {
-          "en": "Discipline workspace disciplines",
-          "fa": "دیسیپلین‌های فضای کاری"
-        },
-        "description": {
-          "en": "Discipline workspace disciplines",
-          "fa": "دیسیپلین‌های فضای کاری"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": { "recordType": "organization.discipline", "fields": ["name"], "as": { "disciplineId": "id" }, "sort": ["name"], "where": { "is-active": true } }
-        }
+        "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
+        "recordType": "organization.discipline",
+        "fields": ["name"],
+        "as": { "disciplineId": "id" },
+        "sort": ["name"],
+        "where": { "is-active": true }
       },
       "dw-projects": {
-        "version": 1,
-        "title": {
-          "en": "Discipline workspace projects",
-          "fa": "پروژه‌های فضای کاری دیسیپلین"
-        },
-        "description": {
-          "en": "Discipline workspace projects",
-          "fa": "پروژه‌های فضای کاری دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.project",
-            "fields": ["project-name"],
-            "as": { "projectName": "project-name", "projectId": "id" },
-            "sort": ["project-name"],
-            "where": { "is-active": true }
-          }
-        }
+        "title": { "en": "Discipline workspace projects", "fa": "پروژه‌های فضای کاری دیسیپلین" },
+        "recordType": "core.project",
+        "fields": ["project-name"],
+        "as": { "projectName": "project-name", "projectId": "id" },
+        "sort": ["project-name"],
+        "where": { "is-active": true }
       },
       "tq-projects-filter": {
-        "version": 1,
-        "title": {
-          "en": "Projects",
-          "fa": "پروژه‌ها"
-        },
-        "description": {
-          "en": "Projects",
-          "fa": "پروژه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.project",
-            "fields": ["project-name"],
-            "as": { "projectName": "project-name", "projectId": "id" },
-            "where": { "is-active": true }
-          }
-        }
+        "title": { "en": "Projects", "fa": "پروژه‌ها" },
+        "recordType": "core.project",
+        "fields": ["project-name"],
+        "as": { "projectName": "project-name", "projectId": "id" },
+        "where": { "is-active": true }
       }
     },
     "actions": {
-      "document-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload documents into the AI intake queue",
-          "fa": "بارگذاری مدارک در صف ورودی هوشمند"
-        },
-        "description": {
-          "en": "Upload documents into the AI intake queue",
-          "fa": "بارگذاری مدارک در صف ورودی هوشمند"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "roles": [
-            "SystemAdmin",
-            "EngineeringManager",
-            "DisciplineEngineer",
-            "DocumentController",
-            "ContractManager"
-          ],
-          "parameters": {
-            "steps": [
-              {
-                "as": "files",
-                "handler": "file.upload-each",
-                "parameters": {
-                  "field": "files",
-                  "profile": "attachment",
-                  "folder": "intake",
-                  "maxFileMb": 50,
-                  "required": true,
-                  "steps": [
-                    {
-                      "as": "row",
-                      "handler": "record.create",
-                      "parameters": {
-                        "recordType": "ai.file",
-                        "map": {
-                          "project": "project",
-                          "key": "file-path",
-                          "fileName": "file-name",
-                          "extension": "file-extension",
-                          "size": "file-size",
-                          "contentType": "mime-type",
-                          "hash": "file-hash"
-                        },
-                        "defaults": {
-                          "intake-stage": "Uploaded",
-                          "ai-status": "Pending",
-                          "official": false,
-                          "uploaded-by": "$employee"
-                        }
-                      },
-                      "values": {
-                        "project": "field:projectId"
-                      }
-                    },
-                    {
-                      "handler": "action.queue",
-                      "parameters": {
-                        "action": "intake-start",
-                        "pass": [
-                          "id"
-                        ]
-                      },
-                      "values": {
-                        "id": "step:row.id"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "count": "values.count"
-                  },
-                  "message": {
-                    "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
-                    "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
-                  }
-                },
-                "values": {
-                  "count": "step:files.count"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Uploaded.",
-            "fa": "بارگذاری شد."
-          },
-          "redirect": "/p/intake"
-        }
-      },
       "ocr-retry": {
-        "version": 1,
-        "title": {
-          "en": "Analyse again",
-          "fa": "تحلیل مجدد"
-        },
-        "description": {
-          "en": "Analyse again",
-          "fa": "تحلیل مجدد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "OCRProcessing.Create",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "action.run",
-                "parameters": {
-                  "action": "ai-file-analyse"
-                },
-                "values": {
-                  "id": "field:id"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Re-analysis started in the background.",
-            "fa": "تحلیل مجدد در پس‌زمینه شروع شد."
-          },
-          "redirect": "/p/ocr-processing"
-        }
+        "title": { "en": "Analyse again", "fa": "تحلیل مجدد" },
+        "permission": "OCRProcessing.Create",
+        "success": { "en": "Re-analysis started in the background.", "fa": "تحلیل مجدد در پس‌زمینه شروع شد." },
+        "redirect": "/p/ocr-processing",
+        "steps": [{ "handler": "action.run", "parameters": { "action": "ai-file-analyse" }, "values": { "id": "field:id" } }]
       }
     },
     "settings": {
@@ -871,10 +366,7 @@
         {
           "url": "/EngineeringDocuments/Create",
           "icon": "bi-file-earmark-plus",
-          "title": {
-            "en": "New engineering document",
-            "fa": "مدرک مهندسی جدید"
-          },
+          "title": { "en": "New engineering document", "fa": "مدرک مهندسی جدید" },
           "permission": "EngineeringDocuments.Create"
         }
       ]

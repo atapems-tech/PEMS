@@ -3,10 +3,7 @@
   "key": "reliability.predictive-model",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Predictive model",
-    "fa": "مدل پیش‌بینانه"
-  },
+  "title": { "en": "Predictive model", "fa": "مدل پیش‌بینانه" },
   "description": {
     "en": "A model that predicts failures, on the PredictiveMaintenanceModels table (read only).",
     "fa": "مدلی که خرابی را پیش‌بینی می‌کند، روی جدول PredictiveMaintenanceModels (فقط خواندنی)."
@@ -16,13 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "PredictiveMaintenanceModels", "key": "PredictiveMaintenanceModelId" },
-        "columns": {
-          "target-name": "TargetName",
-          "algorithm": "Algorithm",
-          "description": "Description",
-          "training-data-status": "TrainingDataStatus",
-          "validation-status": "ValidationStatus"
-        },
+        "same": ["target-name", "algorithm", "description", "training-data-status", "validation-status"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": false
       }
@@ -48,21 +39,17 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "readiness",
@@ -123,68 +110,50 @@
     },
     "sources": {
       "predictive-model-total": {
-        "version": 1,
         "title": { "en": "Number of predictive models", "fa": "شمار مدل‌های پیش‌بینانه" },
-        "description": { "en": "Number of predictive models", "fa": "شمار مدل‌های پیش‌بینانه" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "reliability.predictive-model",
-            "where": { "is-active": true },
-            "measures": [{ "name": "modelCount", "fn": "count" }, { "name": "validatedModelCount", "fn": "count", "where": { "validation-status": "VALIDATED" } }]
-          }
-        }
+        "provider": "record-aggregate",
+        "where": { "is-active": true },
+        "measures": [{ "name": "modelCount", "fn": "count" }, { "name": "validatedModelCount", "fn": "count", "where": { "validation-status": "VALIDATED" } }]
       },
       "predictive-result-total": {
-        "version": 1,
         "title": { "en": "Number of predictive results", "fa": "شمار نتیجه‌های پیش‌بینانه" },
-        "description": { "en": "Number of predictive results", "fa": "شمار نتیجه‌های پیش‌بینانه" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "reliability.predictive-result", "where": { "is-active": true }, "measures": [{ "name": "resultCount", "fn": "count" }] }
-        }
+        "provider": "record-aggregate",
+        "recordType": "reliability.predictive-result",
+        "where": { "is-active": true },
+        "measures": [{ "name": "resultCount", "fn": "count" }]
       },
       "rel-predictive-readiness": {
-        "version": 1,
         "title": { "en": "Readiness of predictive maintenance", "fa": "آمادگی نگهداری پیش‌بینانه" },
-        "description": { "en": "Readiness of predictive maintenance", "fa": "آمادگی نگهداری پیش‌بینانه" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "predictive-model-total",
-            "stages": [
-              { "join": { "source": "predictive-result-total", "columns": { "resultCount": "resultCount" }, "default": 0 } },
-              {
-                "compute": {
-                  "engineStatus": "'READY'",
-                  "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
-                  "reason": "if(row.validatedModelCount > 0, 'some', 'none')"
-                }
-              },
-              {
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "predictive-model-total",
+        "stages": [
+          { "join": { "source": "predictive-result-total", "columns": { "resultCount": "resultCount" }, "default": 0 } },
+          {
+            "compute": {
+              "engineStatus": "'READY'",
+              "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
+              "reason": "if(row.validatedModelCount > 0, 'some', 'none')"
+            }
+          },
+          {
+            "texts": {
+              "reason": {
+                "of": "reason",
                 "texts": {
-                  "reason": {
-                    "of": "reason",
-                    "texts": {
-                      "some": {
-                        "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.",
-                        "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
-                      },
-                      "none": {
-                        "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.",
-                        "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not."
-                      }
-                    }
+                  "some": {
+                    "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.",
+                    "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
+                  },
+                  "none": {
+                    "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.",
+                    "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not."
                   }
                 }
               }
-            ]
+            }
           }
-        }
+        ]
       }
     }
   }

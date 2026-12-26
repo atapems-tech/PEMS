@@ -3,14 +3,8 @@
   "key": "maturity.row",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maturity row",
-    "fa": "سطر ارزیابی بلوغ"
-  },
-  "description": {
-    "en": "Current and target level of one sub-process.",
-    "fa": "سطح فعلی و هدف یک زیرفرآیند."
-  },
+  "title": { "en": "Maturity row", "fa": "سطر ارزیابی بلوغ" },
+  "description": { "en": "Current and target level of one sub-process.", "fa": "سطح فعلی و هدف یک زیرفرآیند." },
   "payload": {
     "model": {
       "module": "maturity",
@@ -61,20 +55,14 @@
     },
     "sources": {
       "maturity.row.level-mix": {
-        "version": 1,
         "title": { "en": "Sub-processes of one assessment by current level", "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "maturity.row.read",
-          "parameters": {
-            "recordType": "maturity.row",
-            "groupBy": "current-level",
-            "measures": [{ "name": "rows", "fn": "count" }],
-            "where": { "is-active": true },
-            "filterable": ["assessment"]
-          }
-        }
+        "description": null,
+        "permission": "maturity.row.read",
+        "provider": "record-aggregate",
+        "groupBy": "current-level",
+        "measures": [{ "name": "rows", "fn": "count" }],
+        "where": { "is-active": true },
+        "filterable": ["assessment"]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "services.pantry-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقلام خدمات آبدارخانه",
-    "en": "Pantry service items"
-  },
-  "description": {
-    "en": "Pantry service items.",
-    "fa": "اقلام خدمات آبدارخانه."
-  },
+  "title": { "fa": "اقلام خدمات آبدارخانه", "en": "Pantry service items" },
+  "description": { "en": "Pantry service items.", "fa": "اقلام خدمات آبدارخانه." },
   "payload": {
     "model": {
       "module": "services",

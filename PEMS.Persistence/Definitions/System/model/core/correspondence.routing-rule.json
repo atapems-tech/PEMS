@@ -3,24 +3,17 @@
   "key": "correspondence.routing-rule",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "قانون مسیریابی کارتابل",
-    "en": "Cartable routing rule"
-  },
-  "description": {
-    "fa": "قانون شخصی روی نامه‌های رسیده: شرط و اقدام",
-    "en": "A personal rule on arrived letters: conditions and actions"
-  },
+  "title": { "fa": "قانون مسیریابی کارتابل", "en": "Cartable routing rule" },
+  "description": { "fa": "قانون شخصی روی نامه‌های رسیده: شرط و اقدام", "en": "A personal rule on arrived letters: conditions and actions" },
   "payload": {
     "model": { "module": "correspondence", "slug": "routing-rule", "titleField": "name" },
     "storage": {
       "adopt": {
         "entity": "LetterRoutingRule",
         "table": { "name": "LetterRoutingRules", "key": "LetterRoutingRuleId" },
+        "same": ["name", "sort-order", "apply-tag", "match-count"],
         "columns": {
-          "name": "Name",
           "owner": "OwnerUserId",
-          "sort-order": "SortOrder",
           "active": "IsActive",
           "letter-type": "MatchLetterType",
           "priority": "MatchPriority",
@@ -29,11 +22,9 @@
           "discipline": "MatchDisciplineId",
           "sender-contains": "MatchSenderContains",
           "subject-contains": "MatchSubjectContains",
-          "apply-tag": "ApplyTagId",
           "star": "StarLetter",
           "refer-to": "ReferToEmployeeId",
           "instruction": "ReferInstruction",
-          "match-count": "MatchCount",
           "last-matched": "LastMatchedDate"
         },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
@@ -150,7 +141,7 @@
               "handler": "record.create",
               "when": "isEmpty(values.id)",
               "parameters": {
-                "recordType": "correspondence.routing-rule",
+                "defaults": { "owner": "$userId" },
                 "map": {
                   "name": "name",
                   "isActive": "active",
@@ -164,8 +155,7 @@
                   "starLetter": "star",
                   "referToEmployeeId": "refer-to",
                   "referInstruction": "instruction"
-                },
-                "defaults": { "owner": "$userId" }
+                }
               }
             },
             {
@@ -173,7 +163,6 @@
               "handler": "record.update",
               "when": "!isEmpty(values.id)",
               "parameters": {
-                "recordType": "correspondence.routing-rule",
                 "map": {
                   "name": "name",
                   "isActive": "active",
@@ -192,42 +181,6 @@
             }
           ]
         },
-        "fields": [
-          "name",
-          { "name": "sortOrder", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "default": "0" },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "switch", "default": "true" },
-          {
-            "name": "matchLetterType",
-            "label": { "en": "When the letter type is", "fa": "اگر نوع نامه" },
-            "kind": "select",
-            "optionsFrom": "correspondence.letter.letter-type.options"
-          },
-          {
-            "name": "matchPriority",
-            "label": { "en": "When the priority is", "fa": "اگر اولویت" },
-            "kind": "select",
-            "optionsFrom": "correspondence.letter.priority.options"
-          },
-          { "name": "matchProjectId", "label": { "en": "When the project is", "fa": "اگر پروژه" }, "kind": "select", "optionsFrom": "letter-compose-projects-opts" },
-          {
-            "name": "matchDisciplineId",
-            "label": { "en": "When the discipline is", "fa": "اگر دیسیپلین" },
-            "kind": "select",
-            "optionsFrom": "letter-compose-disciplines-opts"
-          },
-          { "name": "matchSenderContains", "label": { "en": "When the sender contains", "fa": "اگر فرستنده شامل" }, "maxLength": 120 },
-          { "name": "matchSubjectContains", "label": { "en": "When the subject contains", "fa": "اگر موضوع شامل" }, "maxLength": 120 },
-          { "name": "applyTagId", "label": { "en": "Then add the tag", "fa": "آنگاه برچسب بزن" }, "kind": "select", "optionsFrom": "cartable-tag-options" },
-          { "name": "starLetter", "label": { "en": "Then star the letter", "fa": "آنگاه ستاره بزن" }, "kind": "switch" },
-          {
-            "name": "referToEmployeeId",
-            "label": { "en": "Then refer to (my subordinates only)", "fa": "آنگاه ارجاع به (فقط زیردستان)" },
-            "kind": "select",
-            "optionsFrom": "letter-compose-employees-opts",
-            "searched": true
-          },
-          { "name": "referInstruction", "label": { "en": "Referral instruction", "fa": "دستور ارجاع" }, "kind": "textArea", "span": 2, "maxLength": 500 }
-        ],
         "reads": {
           "cartable-rule-row": {
             "title": { "fa": "یک قانون مسیریابی", "en": "One routing rule" },
@@ -267,7 +220,43 @@
               "referInstruction": "instruction"
             }
           }
-        }
+        },
+        "fields": [
+          "name",
+          { "field": "sort-order", "default": "0" },
+          { "field": "active", "name": "isActive", "kind": "switch", "default": "true" },
+          {
+            "name": "matchLetterType",
+            "kind": "select",
+            "label": { "en": "When the letter type is", "fa": "اگر نوع نامه" },
+            "optionsFrom": "correspondence.letter.letter-type.options"
+          },
+          {
+            "name": "matchPriority",
+            "kind": "select",
+            "label": { "en": "When the priority is", "fa": "اگر اولویت" },
+            "optionsFrom": "correspondence.letter.priority.options"
+          },
+          { "name": "matchProjectId", "kind": "select", "label": { "en": "When the project is", "fa": "اگر پروژه" }, "optionsFrom": "letter-compose-projects-opts" },
+          {
+            "name": "matchDisciplineId",
+            "kind": "select",
+            "label": { "en": "When the discipline is", "fa": "اگر دیسیپلین" },
+            "optionsFrom": "letter-compose-disciplines-opts"
+          },
+          { "name": "matchSenderContains", "label": { "en": "When the sender contains", "fa": "اگر فرستنده شامل" }, "maxLength": 120 },
+          { "name": "matchSubjectContains", "label": { "en": "When the subject contains", "fa": "اگر موضوع شامل" }, "maxLength": 120 },
+          { "field": "apply-tag", "label": { "en": "Then add the tag", "fa": "آنگاه برچسب بزن" }, "optionsFrom": "cartable-tag-options" },
+          { "name": "starLetter", "kind": "switch", "label": { "en": "Then star the letter", "fa": "آنگاه ستاره بزن" } },
+          {
+            "name": "referToEmployeeId",
+            "kind": "select",
+            "label": { "en": "Then refer to (my subordinates only)", "fa": "آنگاه ارجاع به (فقط زیردستان)" },
+            "optionsFrom": "letter-compose-employees-opts",
+            "searched": true
+          },
+          { "field": "instruction", "name": "referInstruction", "kind": "textArea", "span": 2, "maxLength": 500 }
+        ]
       }
     },
     "views": {
@@ -304,11 +293,7 @@
             }
           ],
           "content": [
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] },
             {
               "id": "rules",
               "component": "data-grid",
@@ -435,9 +420,8 @@
               {
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "correspondence.routing-rule",
-                  "map": { "active": "active" },
-                  "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }]
+                  "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
+                  "map": { "active": "active" }
                 },
                 "values": { "active": "literal:false" }
               }
@@ -450,9 +434,8 @@
               {
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "correspondence.routing-rule",
-                  "map": { "active": "active" },
-                  "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }]
+                  "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
+                  "map": { "active": "active" }
                 },
                 "values": { "active": "literal:true" }
               }

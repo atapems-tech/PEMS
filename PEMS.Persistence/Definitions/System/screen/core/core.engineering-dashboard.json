@@ -3,1354 +3,528 @@
   "key": "core.engineering-dashboard",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Engineering Dashboard",
-    "fa": "داشبورد مهندسی"
-  },
-  "description": {
-    "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
-    "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
-  },
+  "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
+  "description": { "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)", "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "engineering-dashboard",
-      "origin": {
-        "kind": "page",
-        "key": "engineering-dashboard"
-      }
-    },
+    "screen": { "module": "core", "slug": "engineering-dashboard", "origin": { "kind": "page", "key": "engineering-dashboard" } },
     "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
-        "version": 1,
-        "title": {
-          "en": "Engineering Dashboard",
-          "fa": "داشبورد مهندسی"
-        },
+        "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
         "description": {
           "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
           "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "engineering-dashboard",
-          "regions": {
-            "content": [
-              {
-                "id": "filters",
-                "component": "page-filters",
-                "inputs": {
-                  "id": "eng-dash-filters",
-                  "resetUrl": "/p/engineering-dashboard",
-                  "fields": [
-                    {
-                      "name": "projectId",
-                      "label": {
-                        "en": "Project",
-                        "fa": "پروژه"
-                      },
-                      "kind": "select",
-                      "value": "{{params.projectId}}",
-                      "options": []
-                    },
-                    {
-                      "name": "disciplineId",
-                      "label": {
-                        "en": "Discipline",
-                        "fa": "دیسیپلین"
-                      },
-                      "kind": "select",
-                      "value": "{{params.disciplineId}}",
-                      "options": []
-                    },
-                    {
-                      "name": "minRevisionCount",
-                      "label": {
-                        "en": "Min revision count",
-                        "fa": "حداقل تعداد بازنگری"
-                      },
-                      "kind": "text",
-                      "value": "{{params.minRevisionCount}}"
-                    }
-                  ]
-                },
-                "bindings": {
-                  "filterOptions": [
-                    {
-                      "field": "projectId",
-                      "source": "/d/dw-projects",
-                      "valueField": "projectId",
-                      "labelField": "projectName"
-                    },
-                    {
-                      "field": "disciplineId",
-                      "source": "/d/report-disciplines",
-                      "valueField": "value",
-                      "labelField": "label"
-                    }
-                  ]
-                }
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "eng-dash-filters",
+                "resetUrl": "/p/engineering-dashboard",
+                "fields": [
+                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] },
+                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
+                  {
+                    "name": "minRevisionCount",
+                    "label": { "en": "Min revision count", "fa": "حداقل تعداد بازنگری" },
+                    "kind": "text",
+                    "value": "{{params.minRevisionCount}}"
+                  }
+                ]
               },
-              {
-                "id": "h-summary",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-summary",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Executive Summary",
-                        "fa": "خلاصه مدیریتی"
-                      }
-                    }
-                  ]
+              "bindings": {
+                "filterOptions": [
+                  { "field": "projectId", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" },
+                  { "field": "disciplineId", "source": "/d/report-disciplines", "valueField": "value", "labelField": "label" }
+                ]
+              }
+            },
+            { "id": "h-summary", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Executive Summary", "fa": "خلاصه مدیریتی" } }] },
+            {
+              "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+              "tiles": [
+                {
+                  "id": "t-total",
+                  "value": "total",
+                  "label": { "en": "Total", "fa": "کل" },
+                  "icon": "bi-file-earmark-text",
+                  "settings": { "iconClass": "bg-icon-slate" }
+                },
+                {
+                  "id": "t-approved",
+                  "value": "approved",
+                  "label": { "en": "Approved", "fa": "تأیید شده" },
+                  "icon": "bi-check-circle",
+                  "settings": { "tone": "success", "iconClass": "bg-icon-green" }
+                },
+                {
+                  "id": "t-pending",
+                  "value": "pending",
+                  "label": { "en": "Pending review", "fa": "در انتظار بررسی" },
+                  "icon": "bi-hourglass-split",
+                  "settings": { "tone": "warning", "iconClass": "bg-icon-amber" }
+                },
+                {
+                  "id": "t-rejected",
+                  "value": "rejected",
+                  "label": { "en": "Rejected", "fa": "ردشده" },
+                  "icon": "bi-x-circle",
+                  "settings": { "tone": "danger", "iconClass": "bg-icon-red" }
+                },
+                { "id": "t-frozen", "value": "frozen", "label": { "en": "Frozen", "fa": "منجمد" }, "icon": "bi-snow", "settings": { "iconClass": "bg-icon-blue" } },
+                {
+                  "id": "t-overdue",
+                  "value": "overdue",
+                  "label": { "en": "Delayed", "fa": "دارای تأخیر" },
+                  "icon": "bi-exclamation-triangle",
+                  "settings": { "tone": "warning", "iconClass": "bg-icon-purple" }
+                },
+                {
+                  "id": "t-health",
+                  "value": "healthScore",
+                  "label": { "en": "Engineering health (0-100)", "fa": "سلامت مهندسی (۰ تا ۱۰۰)" },
+                  "icon": "bi-shield-check",
+                  "settings": { "iconClass": "bg-icon-teal" }
                 }
-              },
-              {
-                "id": "t-total",
-                "component": "kpi-tile",
-                "settings": {
-                  "iconClass": "bg-icon-slate"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Total",
-                    "fa": "کل"
-                  },
-                  "icon": "bi-file-earmark-text"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "total"
-                    }
+              ]
+            },
+            {
+              "id": "h-quality",
+              "blocks": [
+                { "type": "heading", "level": 6, "text": { "en": "Quality & Review", "fa": "کیفیت و بازبینی" } },
+                {
+                  "type": "text",
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Percentage of documents whose earliest review cycle was approved without rejection.",
+                    "fa": "درصد مدارکی که در اولین چرخه‌ی بازبینی، بدون رد شدن، تایید شده‌اند."
                   }
                 }
-              },
-              {
-                "id": "t-approved",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "success",
-                  "iconClass": "bg-icon-green"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأیید شده"
-                  },
-                  "icon": "bi-check-circle"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "approved"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-pending",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "warning",
-                  "iconClass": "bg-icon-amber"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Pending review",
-                    "fa": "در انتظار بررسی"
-                  },
-                  "icon": "bi-hourglass-split"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "pending"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-rejected",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "danger",
-                  "iconClass": "bg-icon-red"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "icon": "bi-x-circle"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "rejected"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-frozen",
-                "component": "kpi-tile",
-                "settings": {
-                  "iconClass": "bg-icon-blue"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Frozen",
-                    "fa": "منجمد"
-                  },
-                  "icon": "bi-snow"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "frozen"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-overdue",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "warning",
-                  "iconClass": "bg-icon-purple"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Delayed",
-                    "fa": "دارای تأخیر"
-                  },
-                  "icon": "bi-exclamation-triangle"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "overdue"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-health",
-                "component": "kpi-tile",
-                "settings": {
-                  "iconClass": "bg-icon-teal"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Engineering health (0-100)",
-                    "fa": "سلامت مهندسی (۰ تا ۱۰۰)"
-                  },
-                  "icon": "bi-shield-check"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "healthScore"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "h-quality",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-quality",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Quality & Review",
-                        "fa": "کیفیت و بازبینی"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "css": "text-muted small",
-                      "text": {
-                        "en": "Percentage of documents whose earliest review cycle was approved without rejection.",
-                        "fa": "درصد مدارکی که در اولین چرخه‌ی بازبینی، بدون رد شدن، تایید شده‌اند."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "t-first-pass",
-                "component": "kpi-tile",
-                "settings": {
-                  "iconClass": "bg-icon-teal"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "First-pass approval rate",
-                    "fa": "نرخ تأیید در اولین بار"
-                  },
+              ]
+            },
+            {
+              "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+              "settings": { "iconClass": "bg-icon-teal" },
+              "tiles": [
+                {
+                  "id": "t-first-pass",
+                  "value": "firstPassRate",
+                  "label": { "en": "First-pass approval rate", "fa": "نرخ تأیید در اولین بار" },
                   "icon": "bi-graph-up-arrow"
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "firstPassRate"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-approved-rate",
-                "component": "kpi-tile",
-                "settings": {
-                  "iconClass": "bg-icon-teal"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Approved rate",
-                    "fa": "نرخ تأیید"
-                  },
-                  "icon": "bi-percent"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "approvedRate"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "h-rejected",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-rejected",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Most rejected documents",
-                        "fa": "پربرگشت‌ترین مدارک"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
+                { "id": "t-approved-rate", "value": "approvedRate", "label": { "en": "Approved rate", "fa": "نرخ تأیید" }, "icon": "bi-percent" }
+              ]
+            },
+            { "id": "h-rejected", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" } }] },
+            {
+              "id": "most-rejected",
+              "component": "data-grid",
+              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
+              "inputs": {
                 "id": "most-rejected",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "most-rejected",
-                  "url": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                  "idField": "documentId",
-                  "columns": [
-                    {
-                      "key": "documentNo",
-                      "header": {
-                        "en": "Document",
-                        "fa": "مدرک"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "discipline",
-                      "width": 160
-                    },
-                    {
-                      "key": "vendor",
-                      "width": 160
-                    },
-                    {
-                      "key": "status",
-                      "width": 130
-                    },
-                    {
-                      "key": "rejections",
-                      "header": {
-                        "en": "Rejections",
-                        "fa": "ردها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "revisions",
-                      "header": {
-                        "en": "Revisions",
-                        "fa": "بازنگری‌ها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "firstPass",
-                      "header": {
-                        "en": "First pass",
-                        "fa": "تأیید در اولین بار"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 110,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/EngineeringDocuments/Details/{id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "h-revision",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-revision",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Revision & Resubmission Pressure",
-                        "fa": "فشار رویژن و ارسال مجدد"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "css": "text-muted small",
-                      "text": {
-                        "en": "Documents with the most revisions beyond the initial issue (Rev 00).",
-                        "fa": "مدارکی که بیشترین تعداد رویژن (بعد از صدور اولیه، رویژن ۰۰) را دارند."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "revision-pressure",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "revision-pressure",
-                  "url": "/d/eng-dash-revision-pressure?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                  "idField": "documentId",
-                  "columns": [
-                    {
-                      "key": "documentNo",
-                      "header": {
-                        "en": "Document",
-                        "fa": "مدرک"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "discipline",
-                      "width": 160
-                    },
-                    {
-                      "key": "vendor",
-                      "width": 160
-                    },
-                    {
-                      "key": "status",
-                      "width": 130
-                    },
-                    {
-                      "key": "rejections",
-                      "header": {
-                        "en": "Rejections",
-                        "fa": "ردها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "revisions",
-                      "header": {
-                        "en": "Revisions",
-                        "fa": "بازنگری‌ها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "firstPass",
-                      "header": {
-                        "en": "First pass",
-                        "fa": "تأیید در اولین بار"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 110,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/EngineeringDocuments/Details/{id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "mdr-link",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "mdr-link",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}",
-                      "text": {
-                        "en": "View all in MDR",
-                        "fa": "مشاهده‌ی همه در MDR"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "h-attention",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-attention",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Management attention queue",
-                        "fa": "صف توجه مدیریت"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "attention",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "attention",
-                  "url": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                  "idField": "documentId",
-                  "columns": [
-                    {
-                      "key": "documentNo",
-                      "header": {
-                        "en": "Document",
-                        "fa": "مدرک"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "discipline",
-                      "width": 160
-                    },
-                    {
-                      "key": "reason",
-                      "width": 200
-                    },
-                    {
-                      "key": "severity",
-                      "header": {
-                        "en": "Severity",
-                        "fa": "شدت"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "revisions",
-                      "header": {
-                        "en": "Revisions",
-                        "fa": "بازنگری‌ها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "rejections",
-                      "header": {
-                        "en": "Rejections",
-                        "fa": "ردها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 110,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/EngineeringDocuments/Details/{id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "h-risk",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-risk",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Discipline risk overview",
-                        "fa": "نمای ریسک دیسیپلین‌ها"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "discipline-risk",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "discipline-risk",
-                  "url": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-                  "idField": "discipline",
-                  "columns": [
-                    {
-                      "key": "discipline",
-                      "width": 220
-                    },
-                    {
-                      "key": "documents",
-                      "header": {
-                        "en": "Documents",
-                        "fa": "مدارک"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "rejections",
-                      "header": {
-                        "en": "Rejections",
-                        "fa": "ردها"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "averageRevisions",
-                      "header": {
-                        "en": "Avg revisions",
-                        "fa": "میانگین بازنگری"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "riskScore",
-                      "header": {
-                        "en": "Risk (0-100)",
-                        "fa": "ریسک (۰ تا ۱۰۰)"
-                      },
-                      "width": 130,
-                      "type": "number"
-                    }
-                  ]
-                }
+                "url": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "vendor", "width": 160 },
+                  { "key": "status", "width": 130 },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+                  }
+                ]
               }
-            ]
-          },
-          "permission": "EngineeringDocuments.View"
-        }
+            },
+            {
+              "id": "h-revision",
+              "blocks": [
+                { "type": "heading", "level": 6, "text": { "en": "Revision & Resubmission Pressure", "fa": "فشار رویژن و ارسال مجدد" } },
+                {
+                  "type": "text",
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Documents with the most revisions beyond the initial issue (Rev 00).",
+                    "fa": "مدارکی که بیشترین تعداد رویژن (بعد از صدور اولیه، رویژن ۰۰) را دارند."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "revision-pressure",
+              "component": "data-grid",
+              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "revision-pressure",
+                "url": "/d/eng-dash-revision-pressure?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "vendor", "width": 160 },
+                  { "key": "status", "width": 130 },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "mdr-link",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}",
+                  "text": { "en": "View all in MDR", "fa": "مشاهده‌ی همه در MDR" }
+                }
+              ]
+            },
+            { "id": "h-attention", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Management attention queue", "fa": "صف توجه مدیریت" } }] },
+            {
+              "id": "attention",
+              "component": "data-grid",
+              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "attention",
+                "url": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "reason", "width": 200 },
+                  { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 110 },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+                  }
+                ]
+              }
+            },
+            { "id": "h-risk", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" } }] },
+            {
+              "id": "discipline-risk",
+              "component": "data-grid",
+              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "discipline-risk",
+                "url": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+                "idField": "discipline",
+                "columns": [
+                  { "key": "discipline", "width": 220 },
+                  { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" }, "width": 140 },
+                  { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
+                ]
+              }
+            }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "EngineeringDocuments.View"
       }
     },
     "sources": {
       "eng-dash-attention": {
-        "version": 1,
-        "title": {
-          "en": "Management attention queue",
-          "fa": "صف توجه مدیریت"
-        },
-        "description": {
-          "en": "Management attention queue",
-          "fa": "صف توجه مدیریت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-quality",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "minRevisionCount": "param:minRevisionCount?"
-            },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']"
-              },
-              {
-                "sort": [
-                  "-rejections",
-                  "-revisions",
-                  "id"
-                ]
-              },
-              {
-                "limit": 6
-              },
-              {
-                "compute": {
-                  "reason": "if(row.rejections > 0, text(row.rejections) + ' rejection(s)', 'Revision pressure')",
-                  "severity": "if(row.rejections > settings['documents.settings']['critical-rejections-over'] || row.revisions >= settings['documents.settings']['critical-revisions-from'], 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
-                }
-              },
-              {
-                "select": {
-                  "documentId": "id",
-                  "documentNo": "documentNo",
-                  "discipline": "discipline",
-                  "reason": "reason",
-                  "severity": "severity",
-                  "revisions": "revisions",
-                  "rejections": "rejections"
-                }
-              }
-            ]
+        "title": { "en": "Management attention queue", "fa": "صف توجه مدیریت" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-quality",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+        "maxRows": 50000,
+        "stages": [
+          { "where": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']" },
+          { "sort": ["-rejections", "-revisions", "id"] },
+          { "limit": 6 },
+          {
+            "compute": {
+              "reason": "if(row.rejections > 0, text(row.rejections) + ' rejection(s)', 'Revision pressure')",
+              "severity": "if(row.rejections > settings['documents.settings']['critical-rejections-over'] || row.revisions >= settings['documents.settings']['critical-revisions-from'], 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
+            }
           },
-          "permission": "EngineeringDocuments.View"
-        }
+          {
+            "select": {
+              "documentId": "id",
+              "documentNo": "documentNo",
+              "discipline": "discipline",
+              "reason": "reason",
+              "severity": "severity",
+              "revisions": "revisions",
+              "rejections": "rejections"
+            }
+          }
+        ]
       },
       "eng-dash-counts": {
-        "version": 1,
-        "title": {
-          "en": "Status counts of the engineering documents",
-          "fa": "شمار وضعیت مدارک مهندسی"
-        },
-        "description": {
-          "en": "Status counts of the engineering documents",
-          "fa": "شمار وضعیت مدارک مهندسی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "documents.item",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      {
-                        "discipline": "$userDisciplines"
-                      },
-                      {
-                        "discipline": null
-                      },
-                      {
-                        "notExists": {
-                          "entity": "Employee",
-                          "employee": "EmployeeId",
-                          "where": {
-                            "EmployeeId": {
-                              "ne": 0
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            "measures": [
+        "title": { "en": "Status counts of the engineering documents", "fa": "شمار وضعیت مدارک مهندسی" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "documents.item",
+          "permission": "EngineeringDocuments.View",
+          "where": {
+            "is-active": true,
+            "$when": [
               {
-                "name": "total",
-                "fn": "count"
-              },
-              {
-                "name": "approved",
-                "fn": "count",
+                "without": "EngineeringDocuments.ViewAllDisciplines",
                 "where": {
-                  "status": "Approved"
-                }
-              },
-              {
-                "name": "pending",
-                "fn": "count",
-                "where": {
-                  "status": {
-                    "in": [
-                      "Submitted",
-                      "Checked"
-                    ]
-                  }
-                }
-              },
-              {
-                "name": "rejected",
-                "fn": "count",
-                "where": {
-                  "status": "Rejected"
-                }
-              },
-              {
-                "name": "frozen",
-                "fn": "count",
-                "where": {
-                  "frozen": true
-                }
-              },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['planned-date'] != null && ((row['actual-date'] != null && row['actual-date'] > row['planned-date']) || (row['actual-date'] == null && row['planned-date'] < now()))"
+                  "$or": [
+                    { "discipline": "$userDisciplines" },
+                    { "discipline": null },
+                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                  ]
                 }
               }
             ]
           },
-          "permission": "EngineeringDocuments.View"
+          "measures": [
+            { "name": "total", "fn": "count" },
+            { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
+            { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+            { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
+            { "name": "frozen", "fn": "count", "where": { "frozen": true } },
+            {
+              "name": "overdue",
+              "fn": "count",
+              "where": {
+                "$expr": "row['planned-date'] != null && ((row['actual-date'] != null && row['actual-date'] > row['planned-date']) || (row['actual-date'] == null && row['planned-date'] < now()))"
+              }
+            }
+          ]
         }
       },
       "eng-dash-discipline-risk": {
-        "version": 1,
-        "title": {
-          "en": "Discipline risk overview",
-          "fa": "نمای ریسک دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Discipline risk overview",
-          "fa": "نمای ریسک دیسیپلین‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-quality",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "minRevisionCount": "param:minRevisionCount?"
-            },
-            "maxRows": 50000,
-            "stages": [
+        "title": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-quality",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+        "maxRows": 50000,
+        "stages": [
+          { "where": "row.discipline != '-'" },
+          {
+            "group": {
+              "by": ["discipline"],
+              "measures": {
+                "documents": { "calc": "count" },
+                "rejections": { "calc": "sum", "of": "rejections" },
+                "revisions": { "calc": "sum", "of": "revisions" },
+                "rejected": { "calc": "count", "when": "row.rejections > 0" }
+              }
+            }
+          },
+          {
+            "compute": {
+              "averageRevisions": "grouped(row.revisions / row.documents, 1)",
+              "riskScore": "min(100, max(0, roundEven(row.rejected / row.documents * 55 + row.revisions / row.documents * 10)))"
+            }
+          },
+          { "sort": ["-riskScore", "-documents", "discipline"] },
+          { "limit": 8 },
+          {
+            "select": { "discipline": "discipline", "documents": "documents", "rejections": "rejections", "averageRevisions": "averageRevisions", "riskScore": "riskScore" }
+          }
+        ]
+      },
+      "eng-dash-documents": {
+        "title": { "en": "Documents of the engineering dashboard", "fa": "مدارک داشبورد مهندسی" },
+        "permission": "EngineeringDocuments.View",
+        "parameters": {
+          "recordType": "documents.item",
+          "permission": "EngineeringDocuments.View",
+          "fields": ["id", "document-no", "status", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
+          "where": {
+            "is-active": true,
+            "project": "param:projectId?",
+            "$when": [
               {
-                "where": "row.discipline != '-'"
-              },
-              {
-                "group": {
-                  "by": [
-                    "discipline"
-                  ],
-                  "measures": {
-                    "documents": {
-                      "calc": "count"
-                    },
-                    "rejections": {
-                      "calc": "sum",
-                      "of": "rejections"
-                    },
-                    "revisions": {
-                      "calc": "sum",
-                      "of": "revisions"
-                    },
-                    "rejected": {
-                      "calc": "count",
-                      "when": "row.rejections > 0"
-                    }
-                  }
+                "without": "EngineeringDocuments.ViewAllDisciplines",
+                "where": {
+                  "$or": [
+                    { "discipline": "$userDisciplines" },
+                    { "discipline": null },
+                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                  ]
                 }
               },
               {
-                "compute": {
-                  "averageRevisions": "grouped(row.revisions / row.documents, 1)",
-                  "riskScore": "min(100, max(0, roundEven(row.rejected / row.documents * 55 + row.revisions / row.documents * 10)))"
-                }
+                "with": "EngineeringDocuments.ViewAllDisciplines",
+                "param": "disciplineId",
+                "given": true,
+                "where": { "$or": [{ "discipline": "param:disciplineId" }, { "discipline": null }] }
               },
               {
-                "sort": [
-                  "-riskScore",
-                  "-documents",
-                  "discipline"
-                ]
-              },
-              {
-                "limit": 8
-              },
-              {
-                "select": {
-                  "discipline": "discipline",
-                  "documents": "documents",
-                  "rejections": "rejections",
-                  "averageRevisions": "averageRevisions",
-                  "riskScore": "riskScore"
+                "without": "EngineeringDocuments.ViewAllDisciplines",
+                "param": "disciplineId",
+                "given": true,
+                "where": {
+                  "$or": [
+                    { "discipline": "param:disciplineId" },
+                    { "discipline": null },
+                    { "exists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                  ]
                 }
               }
             ]
           },
-          "permission": "EngineeringDocuments.View"
-        }
-      },
-      "eng-dash-documents": {
-        "version": 1,
-        "title": {
-          "en": "Documents of the engineering dashboard",
-          "fa": "مدارک داشبورد مهندسی"
-        },
-        "description": {
-          "en": "Documents of the engineering dashboard",
-          "fa": "مدارک داشبورد مهندسی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "documents.item",
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "document-no",
-              "status",
-              {
-                "name": "discipline",
-                "hidden": true
-              },
-              {
-                "name": "vendor",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "is-active": true,
-              "project": "param:projectId?",
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      {
-                        "discipline": "$userDisciplines"
-                      },
-                      {
-                        "discipline": null
-                      },
-                      {
-                        "notExists": {
-                          "entity": "Employee",
-                          "employee": "EmployeeId",
-                          "where": {
-                            "EmployeeId": {
-                              "ne": 0
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "with": "EngineeringDocuments.ViewAllDisciplines",
-                  "param": "disciplineId",
-                  "given": true,
-                  "where": {
-                    "$or": [
-                      {
-                        "discipline": "param:disciplineId"
-                      },
-                      {
-                        "discipline": null
-                      }
-                    ]
-                  }
-                },
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "param": "disciplineId",
-                  "given": true,
-                  "where": {
-                    "$or": [
-                      {
-                        "discipline": "param:disciplineId"
-                      },
-                      {
-                        "discipline": null
-                      },
-                      {
-                        "exists": {
-                          "entity": "Employee",
-                          "employee": "EmployeeId",
-                          "where": {
-                            "EmployeeId": {
-                              "ne": 0
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "disciplineName",
-                "field": "discipline",
-                "label": "Name"
-              },
-              {
-                "name": "vendorName",
-                "field": "vendor",
-                "label": "Name"
-              }
-            ],
-            "counts": [
-              {
-                "name": "issues",
-                "recordType": "documents.revision",
-                "parent": "document",
-                "where": {
-                  "is-active": true
-                }
-              }
-            ],
-            "as": {
-              "documentNo": "document-no"
-            }
-          },
-          "permission": "EngineeringDocuments.View"
+          "sort": ["id"],
+          "lookups": { "disciplineName": "discipline.Name", "vendorName": "vendor.Name" },
+          "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
+          "as": { "documentNo": "document-no" }
         }
       },
       "eng-dash-most-rejected": {
-        "version": 1,
-        "title": {
-          "en": "Most rejected documents",
-          "fa": "پربرگشت‌ترین مدارک"
-        },
-        "description": {
-          "en": "Most rejected documents",
-          "fa": "پربرگشت‌ترین مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-quality",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "minRevisionCount": "param:minRevisionCount?"
-            },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "row.rejections > 0"
-              },
-              {
-                "sort": [
-                  "-rejections",
-                  "id"
-                ]
-              },
-              {
-                "limit": 10
-              },
-              {
-                "select": {
-                  "documentId": "id",
-                  "documentNo": "documentNo",
-                  "discipline": "discipline",
-                  "vendor": "vendor",
-                  "status": "status",
-                  "rejections": "rejections",
-                  "revisions": "revisions",
-                  "firstPass": "firstPass"
-                }
-              }
-            ]
-          },
-          "permission": "EngineeringDocuments.View"
-        }
+        "title": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-quality",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+        "maxRows": 50000,
+        "stages": [
+          { "where": "row.rejections > 0" },
+          { "sort": ["-rejections", "id"] },
+          { "limit": 10 },
+          {
+            "select": {
+              "documentId": "id",
+              "documentNo": "documentNo",
+              "discipline": "discipline",
+              "vendor": "vendor",
+              "status": "status",
+              "rejections": "rejections",
+              "revisions": "revisions",
+              "firstPass": "firstPass"
+            }
+          }
+        ]
       },
       "eng-dash-quality": {
-        "version": 1,
-        "title": {
-          "en": "Revisions, rejections and first pass of the documents",
-          "fa": "بازنگری، رد و تأیید اول مدارک"
-        },
-        "description": {
-          "en": "Revisions, rejections and first pass of the documents",
-          "fa": "بازنگری، رد و تأیید اول مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-documents",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?"
-            },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "join": {
-                  "source": "eng-doc-outcomes",
-                  "match": {
-                    "id": "id"
-                  },
-                  "columns": {
-                    "runs": "runs",
-                    "rejections": "rejected",
-                    "first": "firstStatus"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "compute": {
-                  "revisions": "max(0, row.issues - 1)",
-                  "discipline": "coalesce(row.disciplineName, '-')",
-                  "vendor": "coalesce(row.vendorName, '-')",
-                  "firstPass": "if(row.runs == 0, '-', if(row.first == 'Completed', 'Yes', 'No'))"
-                }
-              },
-              {
-                "where": "isEmpty(param.minRevisionCount) || row.revisions >= coalesce(number(param.minRevisionCount), 0)"
-              }
-            ]
+        "title": { "en": "Revisions, rejections and first pass of the documents", "fa": "بازنگری، رد و تأیید اول مدارک" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-documents",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "join": { "source": "eng-doc-outcomes", "match": { "id": "id" }, "columns": { "runs": "runs", "rejections": "rejected", "first": "firstStatus" }, "default": 0 }
           },
-          "permission": "EngineeringDocuments.View"
-        }
+          {
+            "compute": {
+              "revisions": "max(0, row.issues - 1)",
+              "discipline": "coalesce(row.disciplineName, '-')",
+              "vendor": "coalesce(row.vendorName, '-')",
+              "firstPass": "if(row.runs == 0, '-', if(row.first == 'Completed', 'Yes', 'No'))"
+            }
+          },
+          { "where": "isEmpty(param.minRevisionCount) || row.revisions >= coalesce(number(param.minRevisionCount), 0)" }
+        ]
       },
       "eng-dash-quality-totals": {
-        "version": 1,
-        "title": {
-          "en": "Quality totals of the documents",
-          "fa": "جمع کیفیت مدارک"
-        },
-        "description": {
-          "en": "Quality totals of the documents",
-          "fa": "جمع کیفیت مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-quality",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "minRevisionCount": "param:minRevisionCount?"
-            },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "documents": {
-                      "calc": "count"
-                    },
-                    "atRisk": {
-                      "calc": "count",
-                      "when": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']"
-                    },
-                    "known": {
-                      "calc": "count",
-                      "when": "row.runs > 0"
-                    },
-                    "passed": {
-                      "calc": "count",
-                      "when": "row.firstPass == 'Yes'"
-                    }
-                  }
-                }
+        "title": { "en": "Quality totals of the documents", "fa": "جمع کیفیت مدارک" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-quality",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "documents": { "calc": "count" },
+                "atRisk": { "calc": "count", "when": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']" },
+                "known": { "calc": "count", "when": "row.runs > 0" },
+                "passed": { "calc": "count", "when": "row.firstPass == 'Yes'" }
               }
-            ]
-          },
-          "permission": "EngineeringDocuments.View"
-        }
+            }
+          }
+        ]
       },
       "eng-dash-revision-pressure": {
-        "version": 1,
-        "title": {
-          "en": "Documents under revision pressure",
-          "fa": "مدارک تحت فشار بازنگری"
-        },
-        "description": {
-          "en": "Documents under revision pressure",
-          "fa": "مدارک تحت فشار بازنگری"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-quality",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "minRevisionCount": "param:minRevisionCount?"
-            },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "row.revisions > 0"
-              },
-              {
-                "sort": [
-                  "-revisions",
-                  "id"
-                ]
-              },
-              {
-                "limit": 10
-              },
-              {
-                "select": {
-                  "documentId": "id",
-                  "documentNo": "documentNo",
-                  "discipline": "discipline",
-                  "vendor": "vendor",
-                  "status": "status",
-                  "rejections": "rejections",
-                  "revisions": "revisions",
-                  "firstPass": "firstPass"
-                }
-              }
-            ]
-          },
-          "permission": "EngineeringDocuments.View"
-        }
+        "title": { "en": "Documents under revision pressure", "fa": "مدارک تحت فشار بازنگری" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-quality",
+        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+        "maxRows": 50000,
+        "stages": [
+          { "where": "row.revisions > 0" },
+          { "sort": ["-revisions", "id"] },
+          { "limit": 10 },
+          {
+            "select": {
+              "documentId": "id",
+              "documentNo": "documentNo",
+              "discipline": "discipline",
+              "vendor": "vendor",
+              "status": "status",
+              "rejections": "rejections",
+              "revisions": "revisions",
+              "firstPass": "firstPass"
+            }
+          }
+        ]
       },
       "eng-dash-summary": {
-        "version": 1,
-        "title": {
-          "en": "Engineering dashboard totals",
-          "fa": "جمع‌های داشبورد مهندسی"
-        },
-        "description": {
-          "en": "Engineering dashboard totals",
-          "fa": "جمع‌های داشبورد مهندسی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "eng-dash-counts",
-            "stages": [
-              {
-                "join": {
-                  "source": "eng-dash-quality-totals",
-                  "args": {
-                    "projectId": "param:projectId?",
-                    "disciplineId": "param:disciplineId?",
-                    "minRevisionCount": "param:minRevisionCount?"
-                  },
-                  "columns": {
-                    "documents": "documents",
-                    "atRisk": "atRisk",
-                    "known": "known",
-                    "passed": "passed"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "compute": {
-                  "approvedShare": "row.approved / max(row.total, 1)",
-                  "healthScore": "min(100, max(0, roundEven(row.approvedShare * settings['documents.settings']['health-approved-weight'] + (1 - row.pending / max(row.total, 1)) * settings['documents.settings']['health-pending-weight'] + (1 - row.overdue / max(row.total, 1)) * settings['documents.settings']['health-overdue-weight'] + (1 - row.atRisk / max(row.documents, 1)) * settings['documents.settings']['health-at-risk-weight'])))",
-                  "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
-                  "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
-                }
-              },
-              {
-                "select": {
-                  "total": "total",
-                  "approved": "approved",
-                  "pending": "pending",
-                  "rejected": "rejected",
-                  "frozen": "frozen",
-                  "overdue": "overdue",
-                  "healthScore": "healthScore",
-                  "firstPassRate": "firstPassRate",
-                  "approvedRate": "approvedRate"
-                }
-              }
-            ]
+        "title": { "en": "Engineering dashboard totals", "fa": "جمع‌های داشبورد مهندسی" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-dash-counts",
+        "stages": [
+          {
+            "join": {
+              "source": "eng-dash-quality-totals",
+              "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+              "columns": { "documents": "documents", "atRisk": "atRisk", "known": "known", "passed": "passed" },
+              "default": 0
+            }
           },
-          "permission": "EngineeringDocuments.View"
-        }
+          {
+            "compute": {
+              "approvedShare": "row.approved / max(row.total, 1)",
+              "healthScore": "min(100, max(0, roundEven(row.approvedShare * settings['documents.settings']['health-approved-weight'] + (1 - row.pending / max(row.total, 1)) * settings['documents.settings']['health-pending-weight'] + (1 - row.overdue / max(row.total, 1)) * settings['documents.settings']['health-overdue-weight'] + (1 - row.atRisk / max(row.documents, 1)) * settings['documents.settings']['health-at-risk-weight'])))",
+              "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
+              "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
+            }
+          },
+          {
+            "select": {
+              "total": "total",
+              "approved": "approved",
+              "pending": "pending",
+              "rejected": "rejected",
+              "frozen": "frozen",
+              "overdue": "overdue",
+              "healthScore": "healthScore",
+              "firstPassRate": "firstPassRate",
+              "approvedRate": "approvedRate"
+            }
+          }
+        ]
       }
     }
   }

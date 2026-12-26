@@ -3,10 +3,7 @@
   "key": "services.sport-dashboard",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "داشبورد ورزش و رفاه",
-    "en": "Sport and welfare dashboard"
-  },
+  "title": { "fa": "داشبورد ورزش و رفاه", "en": "Sport and welfare dashboard" },
   "payload": {
     "screen": {
       "module": "services",

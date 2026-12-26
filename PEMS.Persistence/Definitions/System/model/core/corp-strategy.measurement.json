@@ -3,14 +3,8 @@
   "key": "corp-strategy.measurement",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مقدار شاخص",
-    "en": "Indicator value"
-  },
-  "description": {
-    "fa": "جدول مقدار شاخص",
-    "en": "Table of indicator value records"
-  },
+  "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
+  "description": { "fa": "جدول مقدار شاخص", "en": "Table of indicator value records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -215,14 +209,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-measurement/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-measurement", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-measurement/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-measurement", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "corrective-action",
@@ -246,17 +236,13 @@
             },
             {
               "id": "corrective-action-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "corrective-action-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}",
-                    "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}",
+                  "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
+                }
+              ]
             }
           ]
         }
@@ -338,19 +324,15 @@
             },
             {
               "id": "scorecard-guide",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "scorecard-guide",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "fa": "محقق: ۱۰۰٪ یا بیشتر؛ نزدیک به هدف: ۹۰٪ تا کمتر از ۱۰۰٪؛ کمتر از آن: اقدام اصلاحی (آستانه‌ها در تنظیمات استراتژی). اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
-                      "en": "Achieved: 100% or more; near target: 90% to under 100%; under that: a corrective action (thresholds in Strategy settings). Raise the corrective action from the indicator value's detail page."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "fa": "محقق: ۱۰۰٪ یا بیشتر؛ نزدیک به هدف: ۹۰٪ تا کمتر از ۱۰۰٪؛ کمتر از آن: اقدام اصلاحی (آستانه‌ها در تنظیمات استراتژی). اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
+                    "en": "Achieved: 100% or more; near target: 90% to under 100%; under that: a corrective action (thresholds in Strategy settings). Raise the corrective action from the indicator value's detail page."
                   }
-                ]
-              }
+                }
+              ]
             }
           ]
         },
@@ -452,20 +434,13 @@
     },
     "sources": {
       "corp-strategy-achievement-by-indicator": {
-        "version": 1,
         "title": { "fa": "میانگین تحقق به تفکیک شاخص", "en": "Average achievement by indicator" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "corp-strategy.measurement",
-            "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
-            "where": { "is-active": true },
-            "groupBy": ["indicator-code"],
-            "as": { "indicatorCode": "indicator-code" }
-          }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
+        "where": { "is-active": true },
+        "groupBy": ["indicator-code"],
+        "as": { "indicatorCode": "indicator-code" }
       }
     }
   }

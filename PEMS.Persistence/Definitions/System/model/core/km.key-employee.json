@@ -3,14 +3,8 @@
   "key": "km.key-employee",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "کارمند کلیدی",
-    "en": "Key employee"
-  },
-  "description": {
-    "fa": "کارمند کلیدی (مدیریت دانش، SCRUM-959).",
-    "en": "Key employee (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
+  "description": { "fa": "کارمند کلیدی (مدیریت دانش، SCRUM-959).", "en": "Key employee (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -182,16 +176,12 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-key-employee/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/f/km-key-knowledge", "text": { "fa": "افزودن دانش در اختیار", "en": "Add knowledge held" } },
-                  { "type": "link", "href": "/f/km-exit-item", "text": { "fa": "افزودن بند چک‌لیست", "en": "Add a checklist line" } },
-                  { "type": "link", "href": "/p/km-key-employees", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-key-employee/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/f/km-key-knowledge", "text": { "fa": "افزودن دانش در اختیار", "en": "Add knowledge held" } },
+                { "type": "link", "href": "/f/km-exit-item", "text": { "fa": "افزودن بند چک‌لیست", "en": "Add a checklist line" } },
+                { "type": "link", "href": "/p/km-key-employees", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "km-key-knowledge",
@@ -247,20 +237,13 @@
     },
     "sources": {
       "km-transfer-by-status": {
-        "version": 1,
         "title": { "fa": "انتقال دانش به تفکیک وضعیت", "en": "Knowledge transfer by status" },
         "description": { "fa": "انتقال دانش به تفکیک وضعیت (داشبورد).", "en": "Knowledge transfer by status (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.key-employee",
-            "groupBy": "transfer-status",
-            "measures": [{ "name": "employees", "fn": "count" }],
-            "where": { "is-active": true },
-            "as": { "transferStatus": "transfer-status" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "transfer-status",
+        "measures": [{ "name": "employees", "fn": "count" }],
+        "where": { "is-active": true },
+        "as": { "transferStatus": "transfer-status" }
       }
     }
   }

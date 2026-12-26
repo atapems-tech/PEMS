@@ -3,44 +3,40 @@
   "key": "permits.isolation-point",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نقطه‌ی ایزوله‌سازی",
-    "en": "Isolation point"
-  },
-  "description": {
-    "fa": "نقطه‌ای که انرژی آن پیش از کار ایزوله، قفل و تأیید می‌شود.",
-    "en": "A point whose energy is isolated, locked and verified before the work."
-  },
+  "title": { "fa": "نقطه‌ی ایزوله‌سازی", "en": "Isolation point" },
+  "description": { "fa": "نقطه‌ای که انرژی آن پیش از کار ایزوله، قفل و تأیید می‌شود.", "en": "A point whose energy is isolated, locked and verified before the work." },
   "payload": {
     "model": { "module": "permits", "slug": "isolation-point", "titleField": "location", "workflow": "isolation-point" },
     "storage": {
       "adopt": {
         "entity": "IsolationPoint",
         "table": { "name": "IsolationPoints", "key": "IsolationPointId" },
-        "write": true,
+        "same": [
+          "permit",
+          "equipment",
+          "asset",
+          "functional-location",
+          "energy-type",
+          "location",
+          "normal-state",
+          "lock-number",
+          "tag-number",
+          "isolated-date",
+          "verified-date",
+          "deisolated-date"
+        ],
         "columns": {
-          "permit": "PermitId",
-          "equipment": "EquipmentId",
-          "asset": "AssetId",
-          "functional-location": "FunctionalLocationId",
-          "energy-type": "EnergyType",
-          "location": "Location",
-          "normal-state": "NormalState",
           "required-state": "RequiredIsolationState",
           "method": "IsolationMethod",
-          "lock-number": "LockNumber",
-          "tag-number": "TagNumber",
           "state": {
             "column": "Status",
             "values": { "requested": "Requested", "isolated": "Isolated", "verified": "Verified", "deisolated": "Deisolated", "cancelled": "Cancelled" }
           },
           "isolated-by": "IsolatedByEmployeeId",
-          "isolated-date": "IsolatedDate",
           "verified-by": "VerifiedByEmployeeId",
-          "verified-date": "VerifiedDate",
-          "deisolated-by": "DeisolatedByEmployeeId",
-          "deisolated-date": "DeisolatedDate"
+          "deisolated-by": "DeisolatedByEmployeeId"
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -191,42 +187,17 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.isolation-point",
-                "gate": "create",
-                "map": {
-                  "permitId": "permit",
-                  "energyType": "energy-type",
-                  "location": "location",
-                  "normalState": "normal-state",
-                  "requiredState": "required-state",
-                  "method": "method",
-                  "equipmentId": "equipment"
-                }
-              },
-              "values": {
-                "permitId": "field:permitId",
-                "energyType": "field:energyType",
-                "location": "step:input.location",
-                "normalState": "field:normalState",
-                "requiredState": "field:requiredIsolationState",
-                "method": "field:isolationMethod",
-                "equipmentId": "field:equipmentId"
-              }
+              "writes": ["permit", "energy-type", "normal-state", "equipment"],
+              "parameters": { "gate": "create", "map": { "location": "location", "requiredState": "required-state", "method": "method" } },
+              "values": { "location": "step:input.location", "requiredState": "field:requiredIsolationState", "method": "field:isolationMethod" }
             }
           ]
         },
         "fields": [
-          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
-          {
-            "name": "energyType",
-            "label": { "en": "Energy type", "fa": "نوع انرژی" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "permits.isolation-point.energy-type.options"
-          },
-          { "name": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
-          { "name": "normalState", "label": { "en": "Normal state", "fa": "وضعیت عادی" }, "maxLength": 200 },
+          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
+          { "field": "energy-type" },
+          { "field": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
+          { "field": "normal-state", "maxLength": 200 },
           { "name": "requiredIsolationState", "label": { "en": "Required isolation state", "fa": "وضعیت ایزوله‌ی لازم" }, "maxLength": 200 },
           { "name": "isolationMethod", "label": { "en": "Method", "fa": "روش" }, "maxLength": 200 }
         ]
@@ -332,69 +303,60 @@
     },
     "sources": {
       "permit-isolation": {
-        "version": 1,
         "title": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
-        "description": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Permit.View",
-          "parameters": {
-            "recordType": "permits.isolation-point",
-            "fields": [
-              "id",
-              "energy-type",
-              "location",
-              "required-state",
-              "method",
-              "lock-number",
-              "tag-number",
-              "isolated-date",
-              "verified-date",
-              "permit",
-              { "name": "state", "hidden": true },
-              { "name": "equipment", "hidden": true },
-              { "name": "isolated-by", "hidden": true },
-              { "name": "verified-by", "hidden": true },
-              { "name": "created-at", "hidden": true }
-            ],
-            "where": { "permit": "param:id", "is-active": true },
-            "sort": ["created-at", "id"],
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-              { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-            ],
-            "counts": [
-              {
-                "name": "openPermits",
-                "recordType": "permits.permit",
-                "parent": "id",
-                "on": "permit",
-                "measure": "count",
-                "where": { "state": { "notIn": ["closed", "cancelled", "rejected", "revoked"] } }
-              }
-            ],
-            "computed": [
-              { "name": "statusWord", "expression": "row.state", "texts": "permits.isolation-point.state.stored" },
-              { "name": "statusText", "expression": "row.state", "texts": "permits.isolation-point.state" },
-              { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
-              { "name": "permitOpen", "expression": "row.openPermits > 0" }
-            ],
-            "as": {
-              "permitId": "permit",
-              "energyType": "energy-type",
-              "requiredState": "required-state",
-              "lockNumber": "lock-number",
-              "tagNumber": "tag-number",
-              "status": "statusWord",
-              "equipment": "equipmentTag",
-              "isolatedBy": "isolatedByName",
-              "isolatedDate": "isolated-date",
-              "verifiedBy": "verifiedByName",
-              "verifiedDate": "verified-date"
-            }
+        "permission": "Permit.View",
+        "fields": [
+          "id",
+          "energy-type",
+          "location",
+          "required-state",
+          "method",
+          "lock-number",
+          "tag-number",
+          "isolated-date",
+          "verified-date",
+          "permit",
+          { "name": "state", "hidden": true },
+          { "name": "equipment", "hidden": true },
+          { "name": "isolated-by", "hidden": true },
+          { "name": "verified-by", "hidden": true },
+          { "name": "created-at", "hidden": true }
+        ],
+        "where": { "permit": "param:id", "is-active": true },
+        "sort": ["created-at", "id"],
+        "lookups": [
+          { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+          { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+          { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+        ],
+        "counts": [
+          {
+            "name": "openPermits",
+            "recordType": "permits.permit",
+            "parent": "id",
+            "on": "permit",
+            "measure": "count",
+            "where": { "state": { "notIn": ["closed", "cancelled", "rejected", "revoked"] } }
           }
+        ],
+        "computed": [
+          { "name": "statusWord", "expression": "row.state", "texts": "permits.isolation-point.state.stored" },
+          { "name": "statusText", "expression": "row.state", "texts": "permits.isolation-point.state" },
+          { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
+          { "name": "permitOpen", "expression": "row.openPermits > 0" }
+        ],
+        "as": {
+          "permitId": "permit",
+          "energyType": "energy-type",
+          "requiredState": "required-state",
+          "lockNumber": "lock-number",
+          "tagNumber": "tag-number",
+          "status": "statusWord",
+          "equipment": "equipmentTag",
+          "isolatedBy": "isolatedByName",
+          "isolatedDate": "isolated-date",
+          "verifiedBy": "verifiedByName",
+          "verifiedDate": "verified-date"
         }
       }
     }

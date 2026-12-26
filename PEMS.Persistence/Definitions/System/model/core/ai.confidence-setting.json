@@ -3,10 +3,7 @@
   "key": "ai.confidence-setting",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "AI confidence thresholds",
-    "fa": "آستانه‌های اطمینان هوش مصنوعی"
-  },
+  "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
   "description": {
     "en": "From which confidence an AI classification counts as high or medium (one row, table AIConfidenceSettings).",
     "fa": "از چه اطمینانی طبقه‌بندی هوش مصنوعی بالا یا متوسط به حساب می‌آید (یک ردیف، جدول AIConfidenceSettings)."
@@ -57,26 +54,8 @@
           "update": { "map": { "highThreshold": "high", "mediumThreshold": "medium" } },
           "create": false
         },
-        "fields": [
-          {
-            "name": "highThreshold",
-            "label": { "en": "High threshold", "fa": "آستانه‌ی بالا" },
-            "kind": "number",
-            "min": 0,
-            "max": 1,
-            "required": true,
-            "messages": { "required": { "en": "High threshold is required.", "fa": "آستانه‌ی بالا الزامی است." } }
-          },
-          {
-            "name": "mediumThreshold",
-            "label": { "en": "Medium threshold", "fa": "آستانه‌ی متوسط" },
-            "kind": "number",
-            "min": 0,
-            "max": 1,
-            "required": true,
-            "messages": { "required": { "en": "Medium threshold is required.", "fa": "آستانه‌ی متوسط الزامی است." } }
-          }
-        ]
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [{ "field": "high", "name": "highThreshold" }, { "field": "medium", "name": "mediumThreshold" }]
       }
     },
     "detail": {

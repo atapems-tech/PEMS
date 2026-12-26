@@ -3,10 +3,7 @@
   "key": "reliability.ai-insight",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "AI insight",
-    "fa": "بینش هوشمند"
-  },
+  "title": { "en": "AI insight", "fa": "بینش هوشمند" },
   "description": {
     "en": "A suggestion of the AI model over calculated reliability figures, on the AIReliabilityInsights table; it stays a draft until an engineer approves or rejects it.",
     "fa": "پیشنهاد مدل هوش مصنوعی بر پایه‌ی شاخص‌های محاسبه‌شده، روی جدول AIReliabilityInsights؛ تا تایید یا رد مهندس پیش‌نویس می‌ماند."
@@ -16,19 +13,14 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIReliabilityInsights", "key": "AIReliabilityInsightId" },
+        "same": ["equipment", "equipment-class", "model-name", "confidence", "review-comment", "generated-date"],
         "columns": {
-          "equipment": "EquipmentId",
-          "equipment-class": "EquipmentClassId",
           "type": "InsightType",
           "suggestion": "SuggestionText",
           "facts": "SourceDataSummary",
-          "model-name": "ModelName",
-          "confidence": "Confidence",
           "status": "ReviewStatus",
           "reviewer": "ReviewedById",
-          "reviewed-at": "ReviewedDate",
-          "review-comment": "ReviewComment",
-          "generated-date": "GeneratedDate"
+          "reviewed-at": "ReviewedDate"
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -111,21 +103,17 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "insights",
@@ -343,7 +331,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "recordType": "reliability.ai-insight", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "parameters": { "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
                 "values": { "id": "field:id" }
               },
               {
@@ -364,10 +352,9 @@
                 "as": "save",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "reliability.ai-insight",
                   "gate": "review",
-                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                  "permission": "Reliability.Approve"
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" }
                 },
                 "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
@@ -382,7 +369,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "recordType": "reliability.ai-insight", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "parameters": { "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
                 "values": { "id": "field:id" }
               },
               {
@@ -403,10 +390,9 @@
                 "as": "save",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "reliability.ai-insight",
                   "gate": "review",
-                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                  "permission": "Reliability.Approve"
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" }
                 },
                 "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }

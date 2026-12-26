@@ -3,10 +3,7 @@
   "key": "erm.criteria",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "معیارهای ریسک",
-    "en": "Risk criteria"
-  },
+  "title": { "fa": "معیارهای ریسک", "en": "Risk criteria" },
   "description": {
     "fa": "آستانه‌های امتیاز یک نسخه از معیارها؛ مقیاس‌ها در روش مرجع آمده است.",
     "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."

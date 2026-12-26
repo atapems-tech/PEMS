@@ -3,26 +3,13 @@
   "key": "km",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مدیریت دانش",
-    "en": "Knowledge management"
-  },
+  "title": { "fa": "مدیریت دانش", "en": "Knowledge management" },
   "description": {
     "fa": "روشن یا خاموش بودن ماژول مدیریت دانش در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «km-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
     "en": "Whether the Knowledge management module is switched on in this installation. With enabled false every definition whose key starts with \"km-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": {
-      "slug": "km",
-      "enabled": true,
-      "origin": {
-        "kind": "module",
-        "key": "km",
-        "props": [
-          "enabled"
-        ]
-      }
-    },
+    "module": { "slug": "km", "enabled": true, "origin": { "kind": "module", "key": "km", "props": ["enabled"] } },
     "contents": {
       "models": [
         "km.bank-item",
@@ -48,181 +35,40 @@
         "km.transfer-plan",
         "km.transfer-step"
       ],
-      "flows": [
-        "km.interview",
-        "km.lesson",
-        "km.round",
-        "km.suggestion"
-      ],
-      "screens": [
-        "km.dashboard"
-      ]
+      "flows": ["km.interview", "km.lesson", "km.round", "km.suggestion"],
+      "screens": ["km.dashboard"]
     },
-    "menu": {
-      "title": {
-        "en": "Knowledge management",
-        "fa": "مدیریت دانش"
-      },
-      "icon": "bi-mortarboard",
-      "order": 950,
-      "hidden": true
-    },
+    "menu": { "title": { "en": "Knowledge management", "fa": "مدیریت دانش" }, "icon": "bi-mortarboard", "order": 950, "hidden": true },
     "permissions": {
       "km-access": {
         "version": 1,
-        "title": {
-          "fa": "مجوزها و نقش‌های مدیریت دانش",
-          "en": "Knowledge management permissions and roles"
-        },
-        "description": {
-          "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول مدیریت دانش.",
-          "en": "Permissions, roles and default grants of the knowledge management module."
-        },
+        "title": { "fa": "مجوزها و نقش‌های مدیریت دانش", "en": "Knowledge management permissions and roles" },
+        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول مدیریت دانش.", "en": "Permissions, roles and default grants of the knowledge management module." },
         "payload": {
           "module": "Knowledge",
           "permissions": [
-            {
-              "name": "Knowledge.View",
-              "title": {
-                "fa": "مشاهده‌ی رکوردهای دانش",
-                "en": "View knowledge records"
-              }
-            },
-            {
-              "name": "Knowledge.Create",
-              "title": {
-                "fa": "ثبت دانش و درس‌آموخته",
-                "en": "Record knowledge and lessons"
-              }
-            },
-            {
-              "name": "Knowledge.Edit",
-              "title": {
-                "fa": "ویرایش رکوردهای دانش",
-                "en": "Edit knowledge records"
-              }
-            },
-            {
-              "name": "Knowledge.Review",
-              "title": {
-                "fa": "امتیازدهی خبرگان به درس‌آموخته",
-                "en": "Score lessons as an expert"
-              }
-            },
-            {
-              "name": "Knowledge.Approve",
-              "title": {
-                "fa": "تأیید رکوردهای دانش",
-                "en": "Approve knowledge records"
-              }
-            },
-            {
-              "name": "Knowledge.Publish",
-              "title": {
-                "fa": "انتشار در بانک دانش",
-                "en": "Publish to the knowledge bank"
-              }
-            },
-            {
-              "name": "Knowledge.Admin",
-              "title": {
-                "fa": "مدیریت فهرست‌ها و تنظیمات دانش",
-                "en": "Manage knowledge lists and settings"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionView",
-              "title": {
-                "fa": "مشاهده‌ی پیشنهادها",
-                "en": "View suggestions"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionCreate",
-              "title": {
-                "fa": "ثبت پیشنهاد یا انتقاد",
-                "en": "Submit a suggestion or critique"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionReview",
-              "title": {
-                "fa": "بررسی و امتیازدهی پیشنهادها",
-                "en": "Review and score suggestions"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionDecide",
-              "title": {
-                "fa": "تصمیم درباره‌ی پیشنهادها و پاداش",
-                "en": "Decide on suggestions and rewards"
-              }
-            }
+            { "name": "Knowledge.View", "title": { "fa": "مشاهده‌ی رکوردهای دانش", "en": "View knowledge records" } },
+            { "name": "Knowledge.Create", "title": { "fa": "ثبت دانش و درس‌آموخته", "en": "Record knowledge and lessons" } },
+            { "name": "Knowledge.Edit", "title": { "fa": "ویرایش رکوردهای دانش", "en": "Edit knowledge records" } },
+            { "name": "Knowledge.Review", "title": { "fa": "امتیازدهی خبرگان به درس‌آموخته", "en": "Score lessons as an expert" } },
+            { "name": "Knowledge.Approve", "title": { "fa": "تأیید رکوردهای دانش", "en": "Approve knowledge records" } },
+            { "name": "Knowledge.Publish", "title": { "fa": "انتشار در بانک دانش", "en": "Publish to the knowledge bank" } },
+            { "name": "Knowledge.Admin", "title": { "fa": "مدیریت فهرست‌ها و تنظیمات دانش", "en": "Manage knowledge lists and settings" } },
+            { "name": "Knowledge.SuggestionView", "title": { "fa": "مشاهده‌ی پیشنهادها", "en": "View suggestions" } },
+            { "name": "Knowledge.SuggestionCreate", "title": { "fa": "ثبت پیشنهاد یا انتقاد", "en": "Submit a suggestion or critique" } },
+            { "name": "Knowledge.SuggestionReview", "title": { "fa": "بررسی و امتیازدهی پیشنهادها", "en": "Review and score suggestions" } },
+            { "name": "Knowledge.SuggestionDecide", "title": { "fa": "تصمیم درباره‌ی پیشنهادها و پاداش", "en": "Decide on suggestions and rewards" } }
           ],
           "roles": [
-            {
-              "name": "Knowledge.ProcessOwner",
-              "title": {
-                "fa": "متولی فرآیند مدیریت دانش",
-                "en": "Knowledge process owner"
-              }
-            },
-            {
-              "name": "Knowledge.Specialist",
-              "title": {
-                "fa": "کارشناس مدیریت دانش",
-                "en": "Knowledge management specialist"
-              }
-            },
-            {
-              "name": "Knowledge.UnitManager",
-              "title": {
-                "fa": "مدیر واحد (دانش)",
-                "en": "Unit manager (knowledge)"
-              }
-            },
-            {
-              "name": "Knowledge.Contributor",
-              "title": {
-                "fa": "مشارکت‌کننده‌ی دانش (کارمند)",
-                "en": "Knowledge contributor (employee)"
-              }
-            },
-            {
-              "name": "Knowledge.ExpertReviewer",
-              "title": {
-                "fa": "خبره‌ی ارزیاب دانش",
-                "en": "Knowledge expert reviewer"
-              }
-            },
-            {
-              "name": "Knowledge.Hr",
-              "title": {
-                "fa": "منابع انسانی (دانش و پاداش)",
-                "en": "Human resources (knowledge and rewards)"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionSecretary",
-              "title": {
-                "fa": "دبیر نظام پیشنهادها",
-                "en": "Suggestion system secretary"
-              }
-            },
-            {
-              "name": "Knowledge.SuggestionCommittee",
-              "title": {
-                "fa": "عضو کمیته‌ی پیشنهادها",
-                "en": "Suggestion committee member"
-              }
-            },
-            {
-              "name": "Knowledge.Committee",
-              "title": {
-                "fa": "کمیته‌ی آموزش، یادگیری و دانش",
-                "en": "Learning and knowledge committee"
-              }
-            }
+            { "name": "Knowledge.ProcessOwner", "title": { "fa": "متولی فرآیند مدیریت دانش", "en": "Knowledge process owner" } },
+            { "name": "Knowledge.Specialist", "title": { "fa": "کارشناس مدیریت دانش", "en": "Knowledge management specialist" } },
+            { "name": "Knowledge.UnitManager", "title": { "fa": "مدیر واحد (دانش)", "en": "Unit manager (knowledge)" } },
+            { "name": "Knowledge.Contributor", "title": { "fa": "مشارکت‌کننده‌ی دانش (کارمند)", "en": "Knowledge contributor (employee)" } },
+            { "name": "Knowledge.ExpertReviewer", "title": { "fa": "خبره‌ی ارزیاب دانش", "en": "Knowledge expert reviewer" } },
+            { "name": "Knowledge.Hr", "title": { "fa": "منابع انسانی (دانش و پاداش)", "en": "Human resources (knowledge and rewards)" } },
+            { "name": "Knowledge.SuggestionSecretary", "title": { "fa": "دبیر نظام پیشنهادها", "en": "Suggestion system secretary" } },
+            { "name": "Knowledge.SuggestionCommittee", "title": { "fa": "عضو کمیته‌ی پیشنهادها", "en": "Suggestion committee member" } },
+            { "name": "Knowledge.Committee", "title": { "fa": "کمیته‌ی آموزش، یادگیری و دانش", "en": "Learning and knowledge committee" } }
           ],
           "grants": [
             {
@@ -242,54 +88,13 @@
             },
             {
               "permission": "Knowledge.Create",
-              "roles": [
-                "Knowledge.Contributor",
-                "Knowledge.Specialist",
-                "Knowledge.UnitManager",
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
+              "roles": ["Knowledge.Contributor", "Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"]
             },
-            {
-              "permission": "Knowledge.Edit",
-              "roles": [
-                "Knowledge.Specialist",
-                "Knowledge.UnitManager",
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "Knowledge.Review",
-              "roles": [
-                "Knowledge.ExpertReviewer",
-                "Knowledge.Specialist",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "Knowledge.Approve",
-              "roles": [
-                "Knowledge.UnitManager",
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "Knowledge.Publish",
-              "roles": [
-                "Knowledge.Specialist",
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "Knowledge.Admin",
-              "roles": [
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
-            },
+            { "permission": "Knowledge.Edit", "roles": ["Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Review", "roles": ["Knowledge.ExpertReviewer", "Knowledge.Specialist", "SystemAdmin"] },
+            { "permission": "Knowledge.Approve", "roles": ["Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Publish", "roles": ["Knowledge.Specialist", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Admin", "roles": ["Knowledge.ProcessOwner", "SystemAdmin"] },
             {
               "permission": "Knowledge.SuggestionView",
               "roles": [
@@ -302,32 +107,12 @@
                 "SystemAdmin"
               ]
             },
-            {
-              "permission": "Knowledge.SuggestionCreate",
-              "roles": [
-                "Knowledge.Contributor",
-                "Knowledge.SuggestionSecretary",
-                "SystemAdmin"
-              ]
-            },
+            { "permission": "Knowledge.SuggestionCreate", "roles": ["Knowledge.Contributor", "Knowledge.SuggestionSecretary", "SystemAdmin"] },
             {
               "permission": "Knowledge.SuggestionReview",
-              "roles": [
-                "Knowledge.ExpertReviewer",
-                "Knowledge.SuggestionSecretary",
-                "Knowledge.SuggestionCommittee",
-                "SystemAdmin"
-              ]
+              "roles": ["Knowledge.ExpertReviewer", "Knowledge.SuggestionSecretary", "Knowledge.SuggestionCommittee", "SystemAdmin"]
             },
-            {
-              "permission": "Knowledge.SuggestionDecide",
-              "roles": [
-                "Knowledge.SuggestionCommittee",
-                "Knowledge.SuggestionSecretary",
-                "Knowledge.Hr",
-                "SystemAdmin"
-              ]
-            }
+            { "permission": "Knowledge.SuggestionDecide", "roles": ["Knowledge.SuggestionCommittee", "Knowledge.SuggestionSecretary", "Knowledge.Hr", "SystemAdmin"] }
           ]
         }
       }
@@ -335,10 +120,7 @@
     "seed": {
       "km-reference-data": {
         "version": 1,
-        "title": {
-          "fa": "داده‌های مرجع مدیریت دانش",
-          "en": "Knowledge management reference data"
-        },
+        "title": { "fa": "داده‌های مرجع مدیریت دانش", "en": "Knowledge management reference data" },
         "description": {
           "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
           "en": "The value lists and sample rows of this module; each list keeps its own key"
@@ -352,96 +134,16 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "DK-01",
-                  "values": {
-                    "code": "DK-01",
-                    "title": "Operations and production",
-                    "title-fa": "بهره‌برداری و تولید",
-                    "priority": 1
-                  }
-                },
-                {
-                  "key": "DK-02",
-                  "values": {
-                    "code": "DK-02",
-                    "title": "Maintenance and reliability",
-                    "title-fa": "نگهداری و قابلیت اطمینان",
-                    "priority": 1
-                  }
-                },
-                {
-                  "key": "DK-03",
-                  "values": {
-                    "code": "DK-03",
-                    "title": "Engineering and projects",
-                    "title-fa": "مهندسی و پروژه",
-                    "priority": 2
-                  }
-                },
-                {
-                  "key": "DK-04",
-                  "values": {
-                    "code": "DK-04",
-                    "title": "Health, safety and environment",
-                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
-                    "priority": 3
-                  }
-                },
-                {
-                  "key": "DK-05",
-                  "values": {
-                    "code": "DK-05",
-                    "title": "Supply, commerce and sales",
-                    "title-fa": "تأمین، بازرگانی و فروش",
-                    "priority": 2
-                  }
-                },
-                {
-                  "key": "DK-06",
-                  "values": {
-                    "code": "DK-06",
-                    "title": "Laboratory and quality control",
-                    "title-fa": "آزمایشگاه و کنترل کیفیت",
-                    "priority": 2
-                  }
-                },
-                {
-                  "key": "DK-07",
-                  "values": {
-                    "code": "DK-07",
-                    "title": "Information technology and systems",
-                    "title-fa": "فناوری اطلاعات و سامانه‌ها",
-                    "priority": 3
-                  }
-                },
-                {
-                  "key": "DK-08",
-                  "values": {
-                    "code": "DK-08",
-                    "title": "People and learning",
-                    "title-fa": "منابع انسانی و یادگیری",
-                    "priority": 3
-                  }
-                },
-                {
-                  "key": "DK-09",
-                  "values": {
-                    "code": "DK-09",
-                    "title": "Finance and legal",
-                    "title-fa": "مالی و حقوقی",
-                    "priority": 3
-                  }
-                },
-                {
-                  "key": "DK-10",
-                  "values": {
-                    "code": "DK-10",
-                    "title": "Excellence, productivity and change",
-                    "title-fa": "تعالی، بهره‌وری و تحول",
-                    "priority": 2
-                  }
-                }
+                { "key": "DK-01", "values": { "code": "DK-01", "title": "Operations and production", "title-fa": "بهره‌برداری و تولید", "priority": 1 } },
+                { "key": "DK-02", "values": { "code": "DK-02", "title": "Maintenance and reliability", "title-fa": "نگهداری و قابلیت اطمینان", "priority": 1 } },
+                { "key": "DK-03", "values": { "code": "DK-03", "title": "Engineering and projects", "title-fa": "مهندسی و پروژه", "priority": 2 } },
+                { "key": "DK-04", "values": { "code": "DK-04", "title": "Health, safety and environment", "title-fa": "ایمنی، بهداشت و محیط‌زیست", "priority": 3 } },
+                { "key": "DK-05", "values": { "code": "DK-05", "title": "Supply, commerce and sales", "title-fa": "تأمین، بازرگانی و فروش", "priority": 2 } },
+                { "key": "DK-06", "values": { "code": "DK-06", "title": "Laboratory and quality control", "title-fa": "آزمایشگاه و کنترل کیفیت", "priority": 2 } },
+                { "key": "DK-07", "values": { "code": "DK-07", "title": "Information technology and systems", "title-fa": "فناوری اطلاعات و سامانه‌ها", "priority": 3 } },
+                { "key": "DK-08", "values": { "code": "DK-08", "title": "People and learning", "title-fa": "منابع انسانی و یادگیری", "priority": 3 } },
+                { "key": "DK-09", "values": { "code": "DK-09", "title": "Finance and legal", "title-fa": "مالی و حقوقی", "priority": 3 } },
+                { "key": "DK-10", "values": { "code": "DK-10", "title": "Excellence, productivity and change", "title-fa": "تعالی، بهره‌وری و تحول", "priority": 2 } }
               ]
             },
             {
@@ -451,69 +153,13 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "SC-1",
-                  "values": {
-                    "code": "SC-1",
-                    "title": "Economic saving",
-                    "title-fa": "صرفه‌ی اقتصادی",
-                    "max-score": 32
-                  }
-                },
-                {
-                  "key": "SC-2",
-                  "values": {
-                    "code": "SC-2",
-                    "title": "Product and service quality",
-                    "title-fa": "کیفیت محصول و خدمت",
-                    "max-score": 20
-                  }
-                },
-                {
-                  "key": "SC-3",
-                  "values": {
-                    "code": "SC-3",
-                    "title": "Better work processes",
-                    "title-fa": "بهبود فرآیندهای کاری",
-                    "max-score": 20
-                  }
-                },
-                {
-                  "key": "SC-4",
-                  "values": {
-                    "code": "SC-4",
-                    "title": "Health, safety and environment",
-                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
-                    "max-score": 20
-                  }
-                },
-                {
-                  "key": "SC-5",
-                  "values": {
-                    "code": "SC-5",
-                    "title": "Teamwork and working conditions",
-                    "title-fa": "کار گروهی و شرایط کار",
-                    "max-score": 12
-                  }
-                },
-                {
-                  "key": "SC-6",
-                  "values": {
-                    "code": "SC-6",
-                    "title": "Completeness and feasibility",
-                    "title-fa": "کامل و قابل‌اجرا بودن",
-                    "max-score": 12
-                  }
-                },
-                {
-                  "key": "SC-7",
-                  "values": {
-                    "code": "SC-7",
-                    "title": "Beyond job duties",
-                    "title-fa": "فراتر از وظایف شغلی",
-                    "max-score": 10
-                  }
-                }
+                { "key": "SC-1", "values": { "code": "SC-1", "title": "Economic saving", "title-fa": "صرفه‌ی اقتصادی", "max-score": 32 } },
+                { "key": "SC-2", "values": { "code": "SC-2", "title": "Product and service quality", "title-fa": "کیفیت محصول و خدمت", "max-score": 20 } },
+                { "key": "SC-3", "values": { "code": "SC-3", "title": "Better work processes", "title-fa": "بهبود فرآیندهای کاری", "max-score": 20 } },
+                { "key": "SC-4", "values": { "code": "SC-4", "title": "Health, safety and environment", "title-fa": "ایمنی، بهداشت و محیط‌زیست", "max-score": 20 } },
+                { "key": "SC-5", "values": { "code": "SC-5", "title": "Teamwork and working conditions", "title-fa": "کار گروهی و شرایط کار", "max-score": 12 } },
+                { "key": "SC-6", "values": { "code": "SC-6", "title": "Completeness and feasibility", "title-fa": "کامل و قابل‌اجرا بودن", "max-score": 12 } },
+                { "key": "SC-7", "values": { "code": "SC-7", "title": "Beyond job duties", "title-fa": "فراتر از وظایف شغلی", "max-score": 10 } }
               ]
             },
             {
@@ -523,33 +169,9 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "KC-1",
-                  "values": {
-                    "code": "KC-1",
-                    "title": "Knowledge documents handed over",
-                    "title-fa": "مستندات دانش تحویل شده است",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "KC-2",
-                  "values": {
-                    "code": "KC-2",
-                    "title": "Successor named and briefed",
-                    "title-fa": "جانشین تعیین و توجیه شده است",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "KC-3",
-                  "values": {
-                    "code": "KC-3",
-                    "title": "Evidence of transfer recorded",
-                    "title-fa": "شواهد انتقال ثبت شده است",
-                    "display-order": 30
-                  }
-                }
+                { "key": "KC-1", "values": { "code": "KC-1", "title": "Knowledge documents handed over", "title-fa": "مستندات دانش تحویل شده است", "display-order": 10 } },
+                { "key": "KC-2", "values": { "code": "KC-2", "title": "Successor named and briefed", "title-fa": "جانشین تعیین و توجیه شده است", "display-order": 20 } },
+                { "key": "KC-3", "values": { "code": "KC-3", "title": "Evidence of transfer recorded", "title-fa": "شواهد انتقال ثبت شده است", "display-order": 30 } }
               ]
             },
             {
@@ -976,21 +598,11 @@
               "rows": [
                 {
                   "key": "IQ-1",
-                  "values": {
-                    "code": "IQ-1",
-                    "title": "What are your key tasks and decisions?",
-                    "title-fa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
-                    "display-order": 10
-                  }
+                  "values": { "code": "IQ-1", "title": "What are your key tasks and decisions?", "title-fa": "وظایف و تصمیم‌های کلیدی شما چیست؟", "display-order": 10 }
                 },
                 {
                   "key": "IQ-2",
-                  "values": {
-                    "code": "IQ-2",
-                    "title": "Which warning signs do you watch for?",
-                    "title-fa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
-                    "display-order": 20
-                  }
+                  "values": { "code": "IQ-2", "title": "Which warning signs do you watch for?", "title-fa": "به چه نشانه‌های هشداری توجه می‌کنید؟", "display-order": 20 }
                 },
                 {
                   "key": "IQ-3",
@@ -1003,12 +615,7 @@
                 },
                 {
                   "key": "IQ-4",
-                  "values": {
-                    "code": "IQ-4",
-                    "title": "Which exceptions are not in the procedures?",
-                    "title-fa": "چه استثناهایی در روش‌ها نیامده است؟",
-                    "display-order": 40
-                  }
+                  "values": { "code": "IQ-4", "title": "Which exceptions are not in the procedures?", "title-fa": "چه استثناهایی در روش‌ها نیامده است؟", "display-order": 40 }
                 },
                 {
                   "key": "IQ-5",
@@ -1021,12 +628,7 @@
                 },
                 {
                   "key": "IQ-6",
-                  "values": {
-                    "code": "IQ-6",
-                    "title": "Which knowledge should be documented first?",
-                    "title-fa": "کدام دانش باید زودتر مستند شود؟",
-                    "display-order": 60
-                  }
+                  "values": { "code": "IQ-6", "title": "Which knowledge should be documented first?", "title-fa": "کدام دانش باید زودتر مستند شود؟", "display-order": 60 }
                 }
               ]
             },
@@ -1037,62 +639,13 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "duplicate",
-                  "values": {
-                    "code": "duplicate",
-                    "title": "Duplicate or already in progress",
-                    "title-fa": "تکراری یا در دست اجرا"
-                  }
-                },
-                {
-                  "key": "not-feasible",
-                  "values": {
-                    "code": "not-feasible",
-                    "title": "Not feasible",
-                    "title-fa": "غیرقابل‌اجرا"
-                  }
-                },
-                {
-                  "key": "no-economic-case",
-                  "values": {
-                    "code": "no-economic-case",
-                    "title": "No economic justification",
-                    "title-fa": "فاقد توجیه اقتصادی"
-                  }
-                },
-                {
-                  "key": "own-duty",
-                  "values": {
-                    "code": "own-duty",
-                    "title": "Part of the author's own job",
-                    "title-fa": "جزو وظیفه‌ی ارائه‌دهنده"
-                  }
-                },
-                {
-                  "key": "expired",
-                  "values": {
-                    "code": "expired",
-                    "title": "More than three months after referral",
-                    "title-fa": "بیش از سه ماه پس از ارجاع"
-                  }
-                },
-                {
-                  "key": "critique-only",
-                  "values": {
-                    "code": "critique-only",
-                    "title": "Critique without a solution",
-                    "title-fa": "صرفاً انتقادی بدون راه‌حل"
-                  }
-                },
-                {
-                  "key": "out-of-scope",
-                  "values": {
-                    "code": "out-of-scope",
-                    "title": "Outside the organisation's field",
-                    "title-fa": "خارج از حوزه‌ی کاری سازمان"
-                  }
-                }
+                { "key": "duplicate", "values": { "code": "duplicate", "title": "Duplicate or already in progress", "title-fa": "تکراری یا در دست اجرا" } },
+                { "key": "not-feasible", "values": { "code": "not-feasible", "title": "Not feasible", "title-fa": "غیرقابل‌اجرا" } },
+                { "key": "no-economic-case", "values": { "code": "no-economic-case", "title": "No economic justification", "title-fa": "فاقد توجیه اقتصادی" } },
+                { "key": "own-duty", "values": { "code": "own-duty", "title": "Part of the author's own job", "title-fa": "جزو وظیفه‌ی ارائه‌دهنده" } },
+                { "key": "expired", "values": { "code": "expired", "title": "More than three months after referral", "title-fa": "بیش از سه ماه پس از ارجاع" } },
+                { "key": "critique-only", "values": { "code": "critique-only", "title": "Critique without a solution", "title-fa": "صرفاً انتقادی بدون راه‌حل" } },
+                { "key": "out-of-scope", "values": { "code": "out-of-scope", "title": "Outside the organisation's field", "title-fa": "خارج از حوزه‌ی کاری سازمان" } }
               ]
             },
             {
@@ -1202,15 +755,7 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
-              "rows": [
-                {
-                  "key": "KK-DEMO-01",
-                  "values": {
-                    "key-employee": "KE-DEMO-01",
-                    "critical-item": "KN-DEMO-01"
-                  }
-                }
-              ]
+              "rows": [{ "key": "KK-DEMO-01", "values": { "key-employee": "KE-DEMO-01", "critical-item": "KN-DEMO-01" } }]
             },
             {
               "key": "km-sample-4-lessons",
@@ -1365,62 +910,13 @@
               "owner": "application",
               "sample": true,
               "rows": [
-                {
-                  "key": "SG-DEMO-01-SC-1",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-1",
-                    "score": 8
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-2",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-2",
-                    "score": 6
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-3",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-3",
-                    "score": 10
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-4",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-4",
-                    "score": 4
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-5",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-5",
-                    "score": 4
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-6",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-6",
-                    "score": 10
-                  }
-                },
-                {
-                  "key": "SG-DEMO-01-SC-7",
-                  "values": {
-                    "suggestion": "SG-DEMO-01",
-                    "criterion": "SC-7",
-                    "score": 6
-                  }
-                }
+                { "key": "SG-DEMO-01-SC-1", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-1", "score": 8 } },
+                { "key": "SG-DEMO-01-SC-2", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-2", "score": 6 } },
+                { "key": "SG-DEMO-01-SC-3", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-3", "score": 10 } },
+                { "key": "SG-DEMO-01-SC-4", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-4", "score": 4 } },
+                { "key": "SG-DEMO-01-SC-5", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-5", "score": 4 } },
+                { "key": "SG-DEMO-01-SC-6", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-6", "score": 10 } },
+                { "key": "SG-DEMO-01-SC-7", "values": { "suggestion": "SG-DEMO-01", "criterion": "SC-7", "score": 6 } }
               ]
             },
             {
@@ -1455,57 +951,27 @@
               "rows": [
                 {
                   "key": "KM-DEMO-MA-1-R1",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "1 Knowledge strategy and critical knowledge identification",
-                    "current-level": 1,
-                    "target-level": 2
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "1 Knowledge strategy and critical knowledge identification", "current-level": 1, "target-level": 2 }
                 },
                 {
                   "key": "KM-DEMO-MA-1-R2",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "2 Knowledge capture and lessons learned",
-                    "current-level": 2,
-                    "target-level": 3
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "2 Knowledge capture and lessons learned", "current-level": 2, "target-level": 3 }
                 },
                 {
                   "key": "KM-DEMO-MA-1-R3",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "3 Knowledge bank organisation and upkeep",
-                    "current-level": 1,
-                    "target-level": 2
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "3 Knowledge bank organisation and upkeep", "current-level": 1, "target-level": 2 }
                 },
                 {
                   "key": "KM-DEMO-MA-1-R4",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "4 Knowledge sharing and use",
-                    "current-level": 1,
-                    "target-level": 2
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "4 Knowledge sharing and use", "current-level": 1, "target-level": 2 }
                 },
                 {
                   "key": "KM-DEMO-MA-1-R5",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "5 Suggestions and critiques system",
-                    "current-level": 2,
-                    "target-level": 3
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "5 Suggestions and critiques system", "current-level": 2, "target-level": 3 }
                 },
                 {
                   "key": "KM-DEMO-MA-1-R6",
-                  "values": {
-                    "assessment": "KM-DEMO-MA-1",
-                    "sub-process": "6 Assessment, maturity and improvement",
-                    "current-level": 1,
-                    "target-level": 2
-                  }
+                  "values": { "assessment": "KM-DEMO-MA-1", "sub-process": "6 Assessment, maturity and improvement", "current-level": 1, "target-level": 2 }
                 }
               ]
             },
@@ -1517,60 +983,12 @@
               "owner": "application",
               "sample": true,
               "rows": [
-                {
-                  "key": "KM-DEMO-IND-01-2030Q3",
-                  "values": {
-                    "indicator": "KM-01",
-                    "period": "2030Q3",
-                    "value": 20,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "KM-DEMO-IND-01-2030Q4",
-                  "values": {
-                    "indicator": "KM-01",
-                    "period": "2030Q4",
-                    "value": 35,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "KM-DEMO-IND-04-2030Q3",
-                  "values": {
-                    "indicator": "KM-04",
-                    "period": "2030Q3",
-                    "value": 80,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "KM-DEMO-IND-04-2030Q4",
-                  "values": {
-                    "indicator": "KM-04",
-                    "period": "2030Q4",
-                    "value": 100,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "KM-DEMO-IND-05-2030Q4",
-                  "values": {
-                    "indicator": "KM-05",
-                    "period": "2030Q4",
-                    "value": 88,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "KM-DEMO-IND-07-2030",
-                  "values": {
-                    "indicator": "KM-07",
-                    "period": "2030",
-                    "value": 1,
-                    "entered-by": "demo.owner1"
-                  }
-                }
+                { "key": "KM-DEMO-IND-01-2030Q3", "values": { "indicator": "KM-01", "period": "2030Q3", "value": 20, "entered-by": "demo.owner1" } },
+                { "key": "KM-DEMO-IND-01-2030Q4", "values": { "indicator": "KM-01", "period": "2030Q4", "value": 35, "entered-by": "demo.owner1" } },
+                { "key": "KM-DEMO-IND-04-2030Q3", "values": { "indicator": "KM-04", "period": "2030Q3", "value": 80, "entered-by": "demo.owner1" } },
+                { "key": "KM-DEMO-IND-04-2030Q4", "values": { "indicator": "KM-04", "period": "2030Q4", "value": 100, "entered-by": "demo.owner1" } },
+                { "key": "KM-DEMO-IND-05-2030Q4", "values": { "indicator": "KM-05", "period": "2030Q4", "value": 88, "entered-by": "demo.owner1" } },
+                { "key": "KM-DEMO-IND-07-2030", "values": { "indicator": "KM-07", "period": "2030", "value": 1, "entered-by": "demo.owner1" } }
               ]
             },
             {
@@ -1603,32 +1021,19 @@
       },
       "km-help": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مراجع فرآیندها",
-          "en": "Help articles: Process references"
-        },
+        "title": { "fa": "راهنمای مراجع فرآیندها", "en": "Help articles: Process references" },
         "payload": {
           "list": "km-help",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "process-references",
-              "values": {
-                "name": "Process references",
-                "name-fa": "مراجع فرآیندها",
-                "icon": "bi-journal-text",
-                "display-order": 900
-              }
+              "values": { "name": "Process references", "name-fa": "مراجع فرآیندها", "icon": "bi-journal-text", "display-order": 900 }
             }
           ],
           "legacy": {
@@ -1648,9 +1053,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -1670,16 +1073,7 @@
                 "keywords": "knowledge management, ISO 30401, lessons learned, knowledge map, knowledge bank, suggestions, maturity",
                 "keywords-fa": "مدیریت دانش، ISO 30401، درس‌آموخته، نقشه‌ی دانش، بانک دانش، پیشنهادها، بلوغ"
               },
-              "links": {
-                "related": [
-                  "REF-KM-01",
-                  "REF-KM-02",
-                  "REF-KM-03",
-                  "REF-KM-04",
-                  "REF-KM-05",
-                  "REF-KM-06"
-                ]
-              }
+              "links": { "related": ["REF-KM-01", "REF-KM-02", "REF-KM-03", "REF-KM-04", "REF-KM-05", "REF-KM-06"] }
             },
             {
               "key": "REF-KM-01",
@@ -1698,11 +1092,7 @@
                 "keywords": "critical knowledge, knowledge map, loss risk, key employee, knowledge category",
                 "keywords-fa": "دانش حیاتی، نقشه‌ی دانش، ریسک خروج، کارمند کلیدی، دسته‌ی دانش"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             },
             {
               "key": "REF-KM-02",
@@ -1721,11 +1111,7 @@
                 "keywords": "lessons learned, best practice, knowledge record, after action review, ranking",
                 "keywords-fa": "درس‌آموخته، بهترین روش، ثبت دانش، مرور پس از اقدام، رتبه‌بندی"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             },
             {
               "key": "REF-KM-03",
@@ -1744,11 +1130,7 @@
                 "keywords": "tacit knowledge, key employee, successor, interview, SECI, mentoring, exit checklist",
                 "keywords-fa": "دانش ضمنی، کارمند کلیدی، جانشین، مصاحبه، SECI، مربی‌گری، چک‌لیست خروج"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             },
             {
               "key": "REF-KM-04",
@@ -1767,11 +1149,7 @@
                 "keywords": "knowledge bank, index, access level, sharing session, workshop, onboarding, review",
                 "keywords-fa": "بانک دانش، نمایه، سطح دسترسی، جلسه‌ی اشتراک، کارگاه، آشناسازی، بازنگری"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             },
             {
               "key": "REF-KM-05",
@@ -1790,11 +1168,7 @@
                 "keywords": "suggestion system, critique, scoring criteria, economic saving, payback, committee, reward",
                 "keywords-fa": "نظام پیشنهادها، انتقاد، معیار امتیازدهی، صرفه‌ی اقتصادی، بازگشت سرمایه، کمیته، پاداش"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             },
             {
               "key": "REF-KM-06",
@@ -1813,11 +1187,7 @@
                 "keywords": "reward, recognition, penalty, coordination, suggestion system, safe reporting",
                 "keywords-fa": "پاداش، تقدیر، تنبیه، هماهنگی، نظام پیشنهادها، گزارش‌دهی مصون"
               },
-              "links": {
-                "related": [
-                  "REF-KM-00"
-                ]
-              }
+              "links": { "related": ["REF-KM-00"] }
             }
           ]
         }
@@ -1825,28 +1195,15 @@
     },
     "sources": {
       "km-meeting-options": {
-        "version": 1,
-        "title": {
-          "fa": "انتخاب جلسه",
-          "en": "Meeting choices"
-        },
-        "description": {
-          "fa": "جلسه‌های فعال برای پیوند جلسه‌ی تسهیم دانش.",
-          "en": "Active meetings a knowledge-sharing session links to."
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "tasks.meeting",
-            "value": "id",
-            "label": "title",
-            "order": "title",
-            "where": {
-              "is-active": true
-            }
-          }
-        }
+        "title": { "fa": "انتخاب جلسه", "en": "Meeting choices" },
+        "description": { "fa": "جلسه‌های فعال برای پیوند جلسه‌ی تسهیم دانش.", "en": "Active meetings a knowledge-sharing session links to." },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "tasks.meeting",
+        "value": "id",
+        "label": "title",
+        "order": "title",
+        "where": { "is-active": true }
       }
     }
   }

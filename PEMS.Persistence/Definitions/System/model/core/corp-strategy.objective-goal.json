@@ -3,14 +3,8 @@
   "key": "corp-strategy.objective-goal",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیوند هدف راهبردی و هدف کلان",
-    "en": "Objective and macro goal link"
-  },
-  "description": {
-    "fa": "جدول پیوند هدف راهبردی و هدف کلان",
-    "en": "Table of objective and macro goal link records"
-  },
+  "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
+  "description": { "fa": "جدول پیوند هدف راهبردی و هدف کلان", "en": "Table of objective and macro goal link records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

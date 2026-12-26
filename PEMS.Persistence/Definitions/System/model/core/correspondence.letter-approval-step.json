@@ -3,21 +3,16 @@
   "key": "correspondence.letter-approval-step",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مرحله‌ی تأیید نامه",
-    "en": "Letter approval step"
-  },
-  "description": {
-    "fa": "مرحله‌ی تأیید نامه",
-    "en": "Letter approval step"
-  },
+  "title": { "fa": "مرحله‌ی تأیید نامه", "en": "Letter approval step" },
+  "description": { "fa": "مرحله‌ی تأیید نامه", "en": "Letter approval step" },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-approval-step" },
     "storage": {
       "adopt": {
         "entity": "LetterApprovalStep",
         "table": { "name": "LetterApprovalSteps", "key": "LetterApprovalStepId" },
-        "columns": { "letter": "LetterId", "step-order": "StepOrder", "approver": "ApproverUserId", "status": "Status", "decided-date": "DecidedDate", "comment": "Comment" },
+        "same": ["letter", "step-order", "status", "decided-date", "comment"],
+        "columns": { "approver": "ApproverUserId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -87,41 +82,32 @@
     },
     "sources": {
       "letter-steps": {
-        "version": 1,
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
-        "description": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "correspondence.letter-approval-step",
-            "fields": ["id", "letter", "step-order", "status", "decided-date", "comment", "approver"],
-            "where": { "letter": "param:id" },
-            "sort": ["step-order"],
-            "lookups": [{ "name": "approver", "field": "approver", "label": "{FullName}" }, { "name": "letterStatus", "field": "letter", "label": "status" }],
-            "computed": [
-              { "name": "canReassign", "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'" },
-              {
-                "name": "stepState",
-                "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
-            ],
-            "as": { "letterId": "letter", "order": "step-order", "decided": "decided-date" },
-            "counts": [
-              {
-                "name": "firstPending",
-                "recordType": "correspondence.letter-approval-step",
-                "parent": "letter",
-                "on": "letter",
-                "measure": "min",
-                "field": "step-order",
-                "where": { "status": "Pending" }
-              }
-            ]
+        "permission": "Correspondence.View",
+        "fields": ["id", "letter", "step-order", "status", "decided-date", "comment", "approver"],
+        "where": { "letter": "param:id" },
+        "sort": ["step-order"],
+        "lookups": { "approver": "approver.{FullName}", "letterStatus": "letter.status" },
+        "computed": [
+          { "name": "canReassign", "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'" },
+          {
+            "name": "stepState",
+            "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
           },
-          "permission": "Correspondence.View"
-        }
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
+        ],
+        "as": { "letterId": "letter", "order": "step-order", "decided": "decided-date" },
+        "counts": [
+          {
+            "name": "firstPending",
+            "recordType": "correspondence.letter-approval-step",
+            "parent": "letter",
+            "on": "letter",
+            "measure": "min",
+            "field": "step-order",
+            "where": { "status": "Pending" }
+          }
+        ]
       }
     }
   }

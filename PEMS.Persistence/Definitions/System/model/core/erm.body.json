@@ -3,14 +3,8 @@
   "key": "erm.body",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارکان حاکمیتی",
-    "en": "Governance bodies"
-  },
-  "description": {
-    "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.",
-    "en": "Risk committee and working groups; their meetings use the Meeting record."
-  },
+  "title": { "fa": "ارکان حاکمیتی", "en": "Governance bodies" },
+  "description": { "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.", "en": "Risk committee and working groups; their meetings use the Meeting record." },
   "payload": {
     "model": {
       "module": "erm",
@@ -88,14 +82,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/erm-body/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/erm-body", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/erm-body/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/erm-body", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "body-meeting",
@@ -115,11 +105,7 @@
             },
             {
               "id": "body-meeting-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "body-meeting-new",
-                "blocks": [{ "type": "link", "href": "/f/erm-body-meeting?bodyId={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
-              }
+              "blocks": [{ "type": "link", "href": "/f/erm-body-meeting?bodyId={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
             }
           ]
         }

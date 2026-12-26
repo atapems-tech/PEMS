@@ -3,10 +3,7 @@
   "key": "tasks.member",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "عضو فضا",
-    "en": "Space member"
-  },
+  "title": { "fa": "عضو فضا", "en": "Space member" },
   "description": {
     "fa": "اعضای صریح یک فضای کاری روی جدول WorkSpaceMembers: یک کارمند با نقش عضو یا سرپرست؛ عضو غیرفعال می‌شود و حذف نمی‌شود.",
     "en": "The explicit members of a task space on the WorkSpaceMembers table: an employee with the role Member or Lead; a member is deactivated, never deleted."
@@ -17,7 +14,7 @@
       "adopt": {
         "entity": "WorkSpaceMember",
         "table": { "name": "WorkSpaceMembers", "key": "WorkSpaceMemberId" },
-        "columns": { "work-space": "WorkSpaceId", "employee": "EmployeeId", "role": "Role" },
+        "same": ["work-space", "employee", "role"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -75,24 +72,22 @@
             {
               "as": "member",
               "handler": "record.save",
+              "writes": ["work-space", "employee", "role"],
               "parameters": {
                 "recordType": "tasks.member",
                 "key": ["work-space", "employee"],
                 "onExisting": "update",
-                "map": { "workSpaceId": "work-space", "employeeId": "employee", "role": "role", "isActive": "is-active" },
-                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
+                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }],
+                "map": { "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "workSpaceId": "field:workSpaceId", "employeeId": "field:employeeId", "role": "field:role", "isActive": "literal:true" }
+              "values": { "id": "literal:", "isActive": "literal:true" }
             }
           ]
         },
         "fields": [
-          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
+          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
           {
-            "name": "employeeId",
-            "label": { "en": "Employee", "fa": "کارمند" },
-            "kind": "select",
-            "required": true,
+            "field": "employee",
             "optionsSource": {
               "kind": "provider",
               "provider": "record-options",
@@ -107,7 +102,7 @@
             },
             "optionsArgs": { "id": "workSpaceId" }
           },
-          { "name": "role", "kind": "select", "required": true, "maxLength": null, "optionsFrom": "tasks.member.role.options" }
+          { "field": "role", "required": true, "maxLength": null }
         ]
       },
       "tm-set-member": {
@@ -121,45 +116,33 @@
             {
               "as": "member",
               "handler": "record.update",
-              "parameters": {
-                "recordType": "tasks.member",
-                "map": { "role": "role", "isActive": "is-active" },
-                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
-              },
-              "values": { "id": "field:memberId", "role": "field:role", "isActive": "field:isActive" }
+              "writes": ["role", "is-active"],
+              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] },
+              "values": { "id": "field:memberId" }
             }
           ]
         },
         "fields": [
-          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
-          { "name": "memberId", "label": { "en": "Member id", "fa": "شناسه عضو" }, "kind": "number", "required": true },
-          { "name": "role", "kind": "select", "required": true, "maxLength": null, "optionsFrom": "tasks.member.role.options" },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
+          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
+          { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
+          { "field": "role", "required": true, "maxLength": null },
+          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
         ]
       }
     },
     "sources": {
       "task-admin-members": {
-        "version": 1,
         "title": { "en": "Members of a space", "fa": "اعضای فضا" },
-        "description": { "en": "Members of a space", "fa": "اعضای فضا" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "tasks.work-space.write",
-          "parameters": {
-            "recordType": "tasks.member",
-            "fields": ["employee", "role", "is-active"],
-            "where": { "work-space": "param:id" },
-            "sort": ["-is-active", "employee.FirstName", "employee.LastName"],
-            "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}", "columns": { "employeeActive": "IsActive" } }],
-            "computed": [
-              { "name": "active", "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')" },
-              { "name": "roleLabel", "expression": "row.roleCode", "texts": { "Member": { "fa": "عضو", "en": "Member" }, "Lead": { "fa": "سرپرست", "en": "Lead" } } }
-            ],
-            "as": { "roleCode": "role", "role": "roleLabel" }
-          }
-        }
+        "permission": "tasks.work-space.write",
+        "fields": ["employee", "role", "is-active"],
+        "where": { "work-space": "param:id" },
+        "sort": ["-is-active", "employee.FirstName", "employee.LastName"],
+        "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}", "columns": { "employeeActive": "IsActive" } }],
+        "computed": [
+          { "name": "active", "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')" },
+          { "name": "roleLabel", "expression": "row.roleCode", "texts": { "Member": { "fa": "عضو", "en": "Member" }, "Lead": { "fa": "سرپرست", "en": "Lead" } } }
+        ],
+        "as": { "roleCode": "role", "role": "roleLabel" }
       }
     }
   }

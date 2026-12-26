@@ -3,29 +3,17 @@
   "key": "permits.permit-history",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تاریخچه‌ی وضعیت مجوز کار",
-    "en": "Status history of the permit"
-  },
-  "description": {
-    "fa": "هر تغییر وضعیت مجوز کار با اقدام‌کننده و دلیل.",
-    "en": "Every status change of the permit with who and why."
-  },
+  "title": { "fa": "تاریخچه‌ی وضعیت مجوز کار", "en": "Status history of the permit" },
+  "description": { "fa": "هر تغییر وضعیت مجوز کار با اقدام‌کننده و دلیل.", "en": "Every status change of the permit with who and why." },
   "payload": {
     "model": { "module": "permits", "slug": "permit-history", "titleField": "to-status" },
     "storage": {
       "adopt": {
         "entity": "PermitStatusHistory",
         "table": { "name": "PermitStatusHistories", "key": "PermitStatusHistoryId" },
+        "same": ["permit", "to-status", "changed-by", "changed-date", "reason"],
+        "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "write": true,
-        "columns": {
-          "permit": "PermitId",
-          "from-status": { "column": "FromStatus", "empty": "" },
-          "to-status": "ToStatus",
-          "changed-by": "ChangedById",
-          "changed-date": "ChangedDate",
-          "reason": "Reason"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -51,33 +39,24 @@
     },
     "sources": {
       "permit-status-history": {
-        "version": 1,
         "title": { "fa": "تاریخچه‌ی وضعیت مجوز", "en": "Status history of a permit" },
-        "description": { "fa": "تاریخچه‌ی وضعیت مجوز", "en": "Status history of a permit" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Permit.View",
-          "parameters": {
-            "recordType": "permits.permit-history",
-            "fields": ["id", "permit", "from-status", "to-status", "changed-date", "reason", { "name": "changed-by", "hidden": true }],
-            "where": { "permit": "param:permitId" },
-            "sort": ["-changed-date", "-id"],
-            "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
-            "as": {
-              "permitStatusHistoryId": "id",
-              "permitId": "permit",
-              "fromStatus": "from-status",
-              "toStatus": "to-status",
-              "changedBy": "changedByName",
-              "changedDate": "changed-date"
-            },
-            "computed": [
-              { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
-              { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" }
-            ]
-          }
-        }
+        "permission": "Permit.View",
+        "fields": ["id", "permit", "from-status", "to-status", "changed-date", "reason", { "name": "changed-by", "hidden": true }],
+        "where": { "permit": "param:permitId" },
+        "sort": ["-changed-date", "-id"],
+        "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+        "as": {
+          "permitStatusHistoryId": "id",
+          "permitId": "permit",
+          "fromStatus": "from-status",
+          "toStatus": "to-status",
+          "changedBy": "changedByName",
+          "changedDate": "changed-date"
+        },
+        "computed": [
+          { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
+          { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" }
+        ]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "km.round",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دور شناسایی دانش",
-    "en": "Identification round"
-  },
-  "description": {
-    "fa": "دور شناسایی دانش (مدیریت دانش، SCRUM-958).",
-    "en": "Identification round (knowledge management, SCRUM-958)."
-  },
+  "title": { "fa": "دور شناسایی دانش", "en": "Identification round" },
+  "description": { "fa": "دور شناسایی دانش (مدیریت دانش، SCRUM-958).", "en": "Identification round (knowledge management, SCRUM-958)." },
   "payload": {
     "model": {
       "module": "km",
@@ -124,14 +118,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             }
           ]
         },

@@ -3,14 +3,8 @@
   "key": "services.meal-count-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "آمار غذای واحد",
-    "en": "Meal count of a unit"
-  },
-  "description": {
-    "en": "Meal count of a unit.",
-    "fa": "آمار غذای واحد."
-  },
+  "title": { "fa": "آمار غذای واحد", "en": "Meal count of a unit" },
+  "description": { "en": "Meal count of a unit.", "fa": "آمار غذای واحد." },
   "payload": {
     "model": {
       "module": "services",
@@ -82,61 +76,42 @@
     },
     "sources": {
       "services.meal-count-line.meal-count-totals": {
-        "version": 1,
         "title": { "fa": "جمع آمار روزانه‌ی غذا", "en": "Daily meal count totals" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.meal-count-line",
-            "groupBy": "count",
-            "measures": [
-              { "name": "units", "fn": "count" },
-              { "name": "headcount", "fn": "sum", "field": "headcount" },
-              { "name": "siteBreakfast", "fn": "sum", "field": "site-breakfast" },
-              { "name": "siteLunch", "fn": "sum", "field": "site-lunch" },
-              { "name": "siteDinner", "fn": "sum", "field": "site-dinner" },
-              { "name": "siteNight", "fn": "sum", "field": "site-night" },
-              { "name": "accBreakfast", "fn": "sum", "field": "acc-breakfast" },
-              { "name": "accLunch", "fn": "sum", "field": "acc-lunch" },
-              { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }
-            ],
-            "filterable": ["count"]
-          },
-          "permission": "services.meal-count-line.read"
-        }
+        "description": null,
+        "permission": "services.meal-count-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "count",
+        "measures": [
+          { "name": "units", "fn": "count" },
+          { "name": "headcount", "fn": "sum", "field": "headcount" },
+          { "name": "siteBreakfast", "fn": "sum", "field": "site-breakfast" },
+          { "name": "siteLunch", "fn": "sum", "field": "site-lunch" },
+          { "name": "siteDinner", "fn": "sum", "field": "site-dinner" },
+          { "name": "siteNight", "fn": "sum", "field": "site-night" },
+          { "name": "accBreakfast", "fn": "sum", "field": "acc-breakfast" },
+          { "name": "accLunch", "fn": "sum", "field": "acc-lunch" },
+          { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }
+        ],
+        "filterable": ["count"]
       },
       "services.meal-count-line.meals-by-unit": {
-        "version": 1,
         "title": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.meal-count-line",
-            "groupBy": "unit",
-            "measures": [{ "name": "days", "fn": "count" }, { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }]
-          },
-          "permission": "services.meal-count-line.read"
-        }
+        "description": null,
+        "permission": "services.meal-count-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "unit",
+        "measures": [{ "name": "days", "fn": "count" }, { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }]
       }
     },
     "actions": {
-      "services.meal-count-line.create": {
-        "version": 1,
-        "title": { "fa": "افزودن ردیف: آمار غذای واحد", "en": "Add a row: Meal count of a unit" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      },
+      "services.meal-count-line.create": { "title": { "fa": "افزودن ردیف: آمار غذای واحد", "en": "Add a row: Meal count of a unit" }, "description": null, "redirectBack": true },
       "services.meal-count-line.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
-      "services.meal-count-line.edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش ردیف: آمار غذای واحد", "en": "Edit a row: Meal count of a unit" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      }
+      "services.meal-count-line.edit": { "title": { "fa": "ویرایش ردیف: آمار غذای واحد", "en": "Edit a row: Meal count of a unit" }, "description": null, "redirectBack": true }
     }
   }
 }

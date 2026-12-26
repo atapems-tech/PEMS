@@ -3,14 +3,8 @@
   "key": "productivity.readiness-action",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقدام آمادگی",
-    "en": "Readiness action"
-  },
-  "description": {
-    "en": "Actions that close the main readiness gap.",
-    "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند."
-  },
+  "title": { "fa": "اقدام آمادگی", "en": "Readiness action" },
+  "description": { "en": "Actions that close the main readiness gap.", "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند." },
   "payload": {
     "model": {
       "module": "productivity",

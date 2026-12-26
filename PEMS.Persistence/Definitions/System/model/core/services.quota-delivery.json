@@ -3,14 +3,8 @@
   "key": "services.quota-delivery",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تحویل سهمیه‌ی ماهانه",
-    "en": "Monthly quota delivery"
-  },
-  "description": {
-    "en": "Monthly quota delivery.",
-    "fa": "تحویل سهمیه‌ی ماهانه."
-  },
+  "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
+  "description": { "en": "Monthly quota delivery.", "fa": "تحویل سهمیه‌ی ماهانه." },
   "payload": {
     "model": {
       "module": "services",
@@ -174,11 +168,7 @@
       }
     },
     "actions": {
-      "services.quota-delivery.edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" },
-        "payload": { "kind": "convention", "parameters": { "required": ["receiver"] } }
-      }
+      "services.quota-delivery.edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "description": null, "required": ["receiver"] }
     }
   }
 }

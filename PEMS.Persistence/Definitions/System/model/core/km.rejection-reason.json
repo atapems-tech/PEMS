@@ -3,14 +3,8 @@
   "key": "km.rejection-reason",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دلایل رد پیشنهاد",
-    "en": "Suggestion rejection reasons"
-  },
-  "description": {
-    "fa": "فهرست مقادیر ماژول مدیریت دانش: دلایل رد پیشنهاد.",
-    "en": "Value list of the knowledge management module: suggestion rejection reasons."
-  },
+  "title": { "fa": "دلایل رد پیشنهاد", "en": "Suggestion rejection reasons" },
+  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: دلایل رد پیشنهاد.", "en": "Value list of the knowledge management module: suggestion rejection reasons." },
   "payload": {
     "model": {
       "module": "km",

@@ -3,14 +3,8 @@
   "key": "corp-strategy.action-cost",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "هزینه‌ی اقدام",
-    "en": "Action cost line"
-  },
-  "description": {
-    "fa": "جدول هزینه‌ی اقدام",
-    "en": "Table of action cost line records"
-  },
+  "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
+  "description": { "fa": "جدول هزینه‌ی اقدام", "en": "Table of action cost line records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

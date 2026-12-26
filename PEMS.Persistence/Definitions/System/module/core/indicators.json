@@ -3,43 +3,19 @@
   "key": "indicators",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بانک شاخص",
-    "en": "Indicator bank"
-  },
+  "title": { "fa": "بانک شاخص", "en": "Indicator bank" },
   "description": {
     "fa": "روشن یا خاموش بودن ماژول بانک شاخص در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «indicators-» یا «indicators.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در مدل‌های indicators.indicator و indicators.value است (شِمای [indicators]).",
     "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" or \"indicators.\" is hidden; nothing is deleted. Its data lives in the models indicators.indicator and indicators.value (schema [indicators])."
   },
   "payload": {
-    "module": {
-      "slug": "indicators",
-      "enabled": true,
-      "origin": {
-        "kind": "module",
-        "key": "indicators",
-        "props": [
-          "enabled"
-        ]
-      }
-    },
-    "contents": {
-      "models": [
-        "indicators.indicator",
-        "indicators.value"
-      ],
-      "screens": [
-        "indicators.dashboard"
-      ]
-    },
-    "menu": { "title": {"en": "Indicator bank", "fa": "بانک شاخص"}, "icon": "bi-speedometer2", "order": 660, "hidden": true },
+    "module": { "slug": "indicators", "enabled": true, "origin": { "kind": "module", "key": "indicators", "props": ["enabled"] } },
+    "contents": { "models": ["indicators.indicator", "indicators.value"], "screens": ["indicators.dashboard"] },
+    "menu": { "title": { "en": "Indicator bank", "fa": "بانک شاخص" }, "icon": "bi-speedometer2", "order": 660, "hidden": true },
     "permissions": {
       "indicators-access": {
         "version": 1,
-        "title": {
-          "en": "Indicator bank: access",
-          "fa": "بانک شاخص: دسترسی"
-        },
+        "title": { "en": "Indicator bank: access", "fa": "بانک شاخص: دسترسی" },
         "description": {
           "en": "Indicator bank: the roles and what each may do, through the permissions the indicators models derive (indicators.x.read, write, delete; indicators.dashboard.read). Grants of the old Indicators.View, Indicators.Edit and Indicators.Approve, to any role, are carried to them.",
           "fa": "بانک شاخص: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بانک شاخص می‌سازند (indicators.x.read، write، delete و indicators.dashboard.read). دسترسی‌هایی که پیش‌تر با Indicators.View، Indicators.Edit و Indicators.Approve داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
@@ -47,100 +23,22 @@
         "payload": {
           "module": "Indicators",
           "roles": [
-            {
-              "name": "Indicators.Owner",
-              "title": {
-                "en": "Indicator owner",
-                "fa": "مالک شاخص"
-              }
-            },
-            {
-              "name": "Indicators.BankKeeper",
-              "title": {
-                "en": "Indicator bank keeper",
-                "fa": "نگهدارنده‌ی بانک شاخص"
-              }
-            }
+            { "name": "Indicators.Owner", "title": { "en": "Indicator owner", "fa": "مالک شاخص" } },
+            { "name": "Indicators.BankKeeper", "title": { "en": "Indicator bank keeper", "fa": "نگهدارنده‌ی بانک شاخص" } }
           ],
           "grants": [
-            {
-              "permission": "indicators.indicator.read",
-              "roles": [
-                "Indicators.Owner",
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.value.read",
-              "roles": [
-                "Indicators.Owner",
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.dashboard.read",
-              "roles": [
-                "Indicators.Owner",
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.indicator.write",
-              "roles": [
-                "Indicators.Owner",
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.value.write",
-              "roles": [
-                "Indicators.Owner",
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.indicator.delete",
-              "roles": [
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "indicators.value.delete",
-              "roles": [
-                "Indicators.BankKeeper",
-                "SystemAdmin"
-              ]
-            }
+            { "permission": "indicators.indicator.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.value.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.dashboard.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.indicator.write", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.value.write", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.indicator.delete", "roles": ["Indicators.BankKeeper", "SystemAdmin"] },
+            { "permission": "indicators.value.delete", "roles": ["Indicators.BankKeeper", "SystemAdmin"] }
           ],
           "replaces": [
-            {
-              "permission": "Indicators.View",
-              "by": [
-                "indicators.indicator.read",
-                "indicators.value.read",
-                "indicators.dashboard.read"
-              ]
-            },
-            {
-              "permission": "Indicators.Edit",
-              "by": [
-                "indicators.indicator.write",
-                "indicators.value.write"
-              ]
-            },
-            {
-              "permission": "Indicators.Approve",
-              "by": [
-                "indicators.indicator.delete",
-                "indicators.value.delete"
-              ]
-            }
+            { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },
+            { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] },
+            { "permission": "Indicators.Approve", "by": ["indicators.indicator.delete", "indicators.value.delete"] }
           ]
         }
       }
@@ -148,10 +46,7 @@
     "seed": {
       "indicators-reference-data": {
         "version": 1,
-        "title": {
-          "fa": "داده‌های مرجع شاخص‌ها",
-          "en": "Indicators reference data"
-        },
+        "title": { "fa": "داده‌های مرجع شاخص‌ها", "en": "Indicators reference data" },
         "description": {
           "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
           "en": "The value lists and sample rows of this module; each list keeps its own key"
@@ -201,33 +96,9 @@
               "owner": "application",
               "sample": true,
               "rows": [
-                {
-                  "key": "DEMO-IND-1-2030",
-                  "values": {
-                    "indicator": "DEMO-IND-01",
-                    "period": "2030",
-                    "value": 210,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "DEMO-IND-1-2031",
-                  "values": {
-                    "indicator": "DEMO-IND-01",
-                    "period": "2031",
-                    "value": 260,
-                    "entered-by": "demo.owner1"
-                  }
-                },
-                {
-                  "key": "DEMO-IND-2-2030Q4",
-                  "values": {
-                    "indicator": "DEMO-IND-02",
-                    "period": "2030-Q4",
-                    "value": 70,
-                    "entered-by": "demo.owner1"
-                  }
-                }
+                { "key": "DEMO-IND-1-2030", "values": { "indicator": "DEMO-IND-01", "period": "2030", "value": 210, "entered-by": "demo.owner1" } },
+                { "key": "DEMO-IND-1-2031", "values": { "indicator": "DEMO-IND-01", "period": "2031", "value": 260, "entered-by": "demo.owner1" } },
+                { "key": "DEMO-IND-2-2030Q4", "values": { "indicator": "DEMO-IND-02", "period": "2030-Q4", "value": 70, "entered-by": "demo.owner1" } }
               ]
             }
           ]

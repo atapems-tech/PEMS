@@ -3,14 +3,8 @@
   "key": "corp-strategy.statement",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارکان جهت‌ساز",
-    "en": "Direction statement"
-  },
-  "description": {
-    "fa": "جدول ارکان جهت‌ساز",
-    "en": "Table of direction statement records"
-  },
+  "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
+  "description": { "fa": "جدول ارکان جهت‌ساز", "en": "Table of direction statement records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

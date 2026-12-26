@@ -3,14 +3,8 @@
   "key": "services.staff-evaluation-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "امتیاز معیار ارزیابی",
-    "en": "Evaluation criterion score"
-  },
-  "description": {
-    "en": "Evaluation criterion score.",
-    "fa": "امتیاز معیار ارزیابی."
-  },
+  "title": { "fa": "امتیاز معیار ارزیابی", "en": "Evaluation criterion score" },
+  "description": { "en": "Evaluation criterion score.", "fa": "امتیاز معیار ارزیابی." },
   "payload": {
     "model": {
       "module": "services",
@@ -69,51 +63,42 @@
     },
     "sources": {
       "services.staff-evaluation-line.staff-evaluation-by-criterion": {
-        "version": 1,
         "title": { "fa": "میانگین امتیاز به تفکیک معیار", "en": "Average score by criterion" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.staff-evaluation-line",
-            "groupBy": "criterion",
-            "measures": [{ "name": "rows", "fn": "count" }, { "name": "avgScore", "fn": "avg", "field": "score" }],
-            "lookups": [{ "name": "criterionName", "field": "criterion", "label": "title" }]
-          },
-          "permission": "services.staff-evaluation-line.read"
-        }
+        "description": null,
+        "permission": "services.staff-evaluation-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "criterion",
+        "measures": [{ "name": "rows", "fn": "count" }, { "name": "avgScore", "fn": "avg", "field": "score" }],
+        "lookups": { "criterionName": "criterion.title" }
       },
       "services.staff-evaluation-line.staff-evaluation-totals": {
-        "version": 1,
         "title": { "fa": "جمع ارزیابی (از ۱۰۰)", "en": "Staff evaluation total (out of 100)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.staff-evaluation-line",
-            "groupBy": "evaluation",
-            "measures": [{ "name": "criteria", "fn": "count" }, { "name": "total", "fn": "sum", "field": "score" }],
-            "filterable": ["evaluation"]
-          },
-          "permission": "services.staff-evaluation-line.read"
-        }
+        "description": null,
+        "permission": "services.staff-evaluation-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "evaluation",
+        "measures": [{ "name": "criteria", "fn": "count" }, { "name": "total", "fn": "sum", "field": "score" }],
+        "filterable": ["evaluation"]
       }
     },
     "actions": {
       "services.staff-evaluation-line.create": {
-        "version": 1,
         "title": { "fa": "افزودن ردیف: امتیاز معیار ارزیابی", "en": "Add a row: Evaluation criterion score" },
-        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["score"] } }
+        "description": null,
+        "redirectBack": true,
+        "required": ["score"]
       },
       "services.staff-evaluation-line.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
       "services.staff-evaluation-line.edit": {
-        "version": 1,
         "title": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },
-        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["score"] } }
+        "description": null,
+        "redirectBack": true,
+        "required": ["score"]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "productivity.adherence",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نتیجه‌ی پایبندی",
-    "en": "Adherence result"
-  },
-  "description": {
-    "en": "Adherence to a value per period, from the culture survey.",
-    "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ."
-  },
+  "title": { "fa": "نتیجه‌ی پایبندی", "en": "Adherence result" },
+  "description": { "en": "Adherence to a value per period, from the culture survey.", "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ." },
   "payload": {
     "model": {
       "module": "productivity",

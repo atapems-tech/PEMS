@@ -3,14 +3,8 @@
   "key": "km.suggestion",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیشنهاد یا انتقاد",
-    "en": "Suggestion or critique"
-  },
-  "description": {
-    "fa": "پیشنهاد یا انتقاد (مدیریت دانش، SCRUM-966).",
-    "en": "Suggestion or critique (knowledge management, SCRUM-966)."
-  },
+  "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
+  "description": { "fa": "پیشنهاد یا انتقاد (مدیریت دانش، SCRUM-966).", "en": "Suggestion or critique (knowledge management, SCRUM-966)." },
   "payload": {
     "model": {
       "module": "km",
@@ -453,15 +447,11 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-suggestion/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/f/km-suggestion-score", "text": { "fa": "افزودن امتیاز معیار", "en": "Add a criterion score" } },
-                  { "type": "link", "href": "/p/km-suggestions", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-suggestion/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/f/km-suggestion-score", "text": { "fa": "افزودن امتیاز معیار", "en": "Add a criterion score" } },
+                { "type": "link", "href": "/p/km-suggestions", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "km-suggestion-score",
@@ -510,35 +500,21 @@
     },
     "sources": {
       "km-suggestions-by-status": {
-        "version": 1,
         "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
         "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.suggestion",
-            "groupBy": "status",
-            "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
-            "where": { "is-active": true }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
+        "where": { "is-active": true }
       },
       "km-total-suggestions": {
-        "version": 1,
         "title": { "fa": "پیشنهادها", "en": "Suggestions" },
         "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.suggestion",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
-            "where": { "is-active": true },
-            "as": { "isActive": "is-active" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
+        "where": { "is-active": true },
+        "as": { "isActive": "is-active" }
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "corp-strategy.limits",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "حدهای مدیریت استراتژیک",
-    "en": "Strategic management limits"
-  },
+  "title": { "fa": "حدهای مدیریت استراتژیک", "en": "Strategic management limits" },
   "description": {
     "fa": "امتیازی که ستون و سطر ماتریس داخلی و خارجی را می‌سازد و سقف درصد تحقق شاخص. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر رکورد اثر می‌کند.",
     "en": "The scores that give the column and row of the internal-external matrix, and the highest achievement of an indicator. One row; until it is saved these defaults apply. A new value counts from the next save of each record."

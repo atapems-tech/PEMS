@@ -3,10 +3,7 @@
   "key": "erm.initiative",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقدام‌های ارتقای بلوغ",
-    "en": "Maturity improvement initiatives"
-  },
+  "title": { "fa": "اقدام‌های ارتقای بلوغ", "en": "Maturity improvement initiatives" },
   "description": {
     "fa": "اقدام‌های هر بُعد بلوغ از ارزیابی سالانه با سطح هدف، تاریخ‌ها و پیشرفت (مسیر استقرار).",
     "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."

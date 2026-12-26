@@ -3,31 +3,16 @@
   "key": "correspondence.cartable-setting",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تنظیمات نمایش کارتابل",
-    "en": "Cartable display settings"
-  },
-  "description": {
-    "fa": "یک ردیف برای هر کاربر",
-    "en": "One row per user"
-  },
+  "title": { "fa": "تنظیمات نمایش کارتابل", "en": "Cartable display settings" },
+  "description": { "fa": "یک ردیف برای هر کاربر", "en": "One row per user" },
   "payload": {
     "model": { "module": "correspondence", "slug": "cartable-setting" },
     "storage": {
       "adopt": {
         "entity": "LetterUserSetting",
         "table": { "name": "LetterUserSettings", "key": "LetterUserSettingId" },
-        "columns": {
-          "owner": "ApplicationUserId",
-          "view": "DefaultView",
-          "density": "Density",
-          "hidden-columns": "HiddenColumns",
-          "frozen-columns": "FrozenColumns",
-          "open-preview": "OpenPreviewPane",
-          "confirm-trash": "ConfirmTrash",
-          "mark-read": "MarkReadOnOpen",
-          "page-size": "PageSize"
-        },
+        "same": ["density", "hidden-columns", "frozen-columns", "confirm-trash", "page-size"],
+        "columns": { "owner": "ApplicationUserId", "view": "DefaultView", "open-preview": "OpenPreviewPane", "mark-read": "MarkReadOnOpen" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": "UpdatedDate", "updated-by": null },
         "write": true
       }
@@ -137,41 +122,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "view", "default": "flat" },
-          {
-            "name": "density",
-            "default": "normal",
-            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }],
-            "optionsFrom": null
-          },
-          {
-            "name": "pageSize",
-            "label": { "en": "Rows per page", "fa": "تعداد ردیف در صفحه" },
-            "kind": "select",
-            "default": "50",
-            "options": [
-              { "value": "20", "label": { "en": "20", "fa": "۲۰" } },
-              { "value": "50", "label": { "en": "50", "fa": "۵۰" } },
-              { "value": "100", "label": { "en": "100", "fa": "۱۰۰" } }
-            ]
-          },
-          { "name": "frozenColumns", "label": { "en": "Frozen columns", "fa": "تعداد ستون‌های ثابت" }, "kind": "number", "default": "0", "min": 0, "max": 5 },
-          {
-            "name": "hiddenColumns",
-            "label": { "en": "Hidden columns (comma-separated)", "fa": "ستون‌های پنهان (با کاما)" },
-            "span": 2,
-            "default": "discipline,attachments,lastActivity"
-          },
-          {
-            "name": "openPreviewPane",
-            "label": { "en": "Open reading pane beside the list", "fa": "باز کردن پنل خواندن کنار فهرست" },
-            "kind": "switch",
-            "default": "true"
-          },
-          { "name": "markReadOnOpen", "label": { "en": "Mark as read when opened", "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن" }, "kind": "switch", "default": "true" },
-          { "name": "confirmTrash", "label": { "en": "Ask before moving to trash", "fa": "پرسش پیش از انتقال به سطل زباله" }, "kind": "switch", "default": "true" }
-        ],
         "reads": {
           "cartable-settings-row": {
             "title": { "fa": "تنظیمات کارتابل من", "en": "My cartable settings" },
@@ -188,7 +138,42 @@
               "pageSize": "page-size"
             }
           }
-        }
+        },
+        "fields": [
+          { "field": "view", "default": "flat" },
+          {
+            "field": "density",
+            "default": "normal",
+            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }],
+            "optionsFrom": null
+          },
+          {
+            "name": "pageSize",
+            "kind": "select",
+            "label": { "en": "Rows per page", "fa": "تعداد ردیف در صفحه" },
+            "default": "50",
+            "options": [
+              { "value": "20", "label": { "en": "20", "fa": "۲۰" } },
+              { "value": "50", "label": { "en": "50", "fa": "۵۰" } },
+              { "value": "100", "label": { "en": "100", "fa": "۱۰۰" } }
+            ]
+          },
+          { "field": "frozen-columns", "default": "0", "max": 5 },
+          {
+            "name": "hiddenColumns",
+            "label": { "en": "Hidden columns (comma-separated)", "fa": "ستون‌های پنهان (با کاما)" },
+            "span": 2,
+            "default": "discipline,attachments,lastActivity"
+          },
+          {
+            "name": "openPreviewPane",
+            "kind": "switch",
+            "label": { "en": "Open reading pane beside the list", "fa": "باز کردن پنل خواندن کنار فهرست" },
+            "default": "true"
+          },
+          { "name": "markReadOnOpen", "kind": "switch", "label": { "en": "Mark as read when opened", "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن" }, "default": "true" },
+          { "field": "confirm-trash", "kind": "switch", "label": { "en": "Ask before moving to trash", "fa": "پرسش پیش از انتقال به سطل زباله" }, "default": "true" }
+        ]
       }
     }
   }

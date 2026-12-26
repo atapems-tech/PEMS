@@ -3,14 +3,8 @@
   "key": "services.work-time",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "زمان کار و نرخ دستمزد",
-    "en": "Work times and wage rates"
-  },
-  "description": {
-    "en": "Work times and wage rates.",
-    "fa": "زمان کار و نرخ دستمزد."
-  },
+  "title": { "fa": "زمان کار و نرخ دستمزد", "en": "Work times and wage rates" },
+  "description": { "en": "Work times and wage rates.", "fa": "زمان کار و نرخ دستمزد." },
   "payload": {
     "model": {
       "module": "services",

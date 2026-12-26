@@ -14,6 +14,7 @@ import json
 import sys
 from pathlib import Path
 
+import arrangements as ar
 import convert as cv
 import model_sections as ms
 import readable as rd
@@ -190,7 +191,7 @@ def shorten(doc: dict, used: dict) -> dict:
     if doc["kind"] == "model":
         for section in ms.SECTIONS:
             for key, e in (payload.get(section) or {}).items():
-                if isinstance(e, dict):
+                if isinstance(e, dict) and not ms.gives_screen(payload, section, key):   # an entry that gives a screen is short as it is (arrangements.py)
                     new = short_form(m, e) if section == ms.FORM else short_page(m, key, e)
                     if e.get("actions"):
                         new = {**new, "actions": {k: short_steps(m, a, {}) for k, a in e["actions"].items()}}
@@ -203,7 +204,7 @@ def shorten(doc: dict, used: dict) -> dict:
             payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
     new = {**doc, "payload": payload}
     before, after = ({(d["kind"], d["key"]): rd_member(d) for d in cv.unpack(x)} for x in (doc, new))
-    assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))), doc["key"]
+    assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))) and ms.same(ar.expand(doc), ar.expand(new)), doc["key"]
     return new
 
 

@@ -3,10 +3,7 @@
   "key": "maturity.criterion",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maturity criterion",
-    "fa": "معیار بلوغ"
-  },
+  "title": { "en": "Maturity criterion", "fa": "معیار بلوغ" },
   "description": {
     "en": "What a process or sub-process must show to reach a level (1 Initial to 5 Continuous improvement).",
     "fa": "آنچه فرآیند یا زیرفرآیند برای رسیدن به یک سطح باید نشان دهد (۱ آغازین تا ۵ بهبود مستمر)."

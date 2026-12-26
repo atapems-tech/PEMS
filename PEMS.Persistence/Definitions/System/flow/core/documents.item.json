@@ -3,10 +3,7 @@
   "key": "documents.item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تأیید مدرک مهندسی",
-    "en": "Engineering document approval"
-  },
+  "title": { "fa": "تأیید مدرک مهندسی", "en": "Engineering document approval" },
   "description": {
     "fa": "مدرک ارسال، بررسی و توسط دیسیپلین‌های ارجاع‌شده بازبینی (IDC، مشورتی) می‌شود، سپس تأیید و صادر می‌شود؛ می‌توان آن را رد کرد یا برای اصلاح بازگرداند و پاسخ کارفرما آن را می‌بندد یا برمی‌گرداند.",
     "en": "A document is submitted, checked, reviewed by the referred disciplines (IDC, advisory), approved and issued; it can be rejected or returned for revision, and the client's answer closes it or sends it back."
@@ -16,192 +13,62 @@
       "slug": "item",
       "model": "item",
       "start": "given",
-      "origin": {
-        "kind": "workflow",
-        "key": "documents.item",
-        "props": [
-          "slug",
-          "model",
-          "statuses",
-          "transitions",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "documents.item", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
     },
     "statuses": [
-      {
-        "slug": "draft",
-        "title": {
-          "fa": "پیش‌نویس",
-          "en": "Draft"
-        },
-        "initial": true
-      },
-      {
-        "slug": "submitted",
-        "title": {
-          "fa": "ارسال‌شده",
-          "en": "Submitted"
-        }
-      },
+      { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+      { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
       {
         "slug": "idc-review",
-        "title": {
-          "fa": "بازبینی IDC",
-          "en": "IDC Review"
-        },
+        "title": { "fa": "بازبینی IDC", "en": "IDC Review" },
         "vote": {
           "participants": {
             "each": "review-disciplines",
-            "voters": {
-              "entity": "Employee",
-              "match": "DisciplineId",
-              "active": "IsActive"
-            },
-            "title": {
-              "entity": "Discipline",
-              "label": "Name"
-            },
+            "voters": { "entity": "Employee", "match": "DisciplineId", "active": "IsActive" },
+            "title": { "entity": "Discipline", "label": "Name" },
             "legacyRole": "Discipline:{value}"
           },
           "strategy": "all",
           "approve": "idc-approve",
           "reject": "idc-reject",
           "empty": "approve",
-          "choices": [
-            "approve",
-            "comment",
-            "reject"
-          ],
+          "choices": ["approve", "comment", "reject"],
           "eachVote": true
         }
       },
-      {
-        "slug": "checked",
-        "title": {
-          "fa": "بررسی‌شده",
-          "en": "Checked"
-        }
-      },
-      {
-        "slug": "approved",
-        "title": {
-          "fa": "تاییدشده",
-          "en": "Approved"
-        }
-      },
-      {
-        "slug": "issued",
-        "title": {
-          "fa": "صادرشده",
-          "en": "Issued"
-        }
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        }
-      },
-      {
-        "slug": "revise",
-        "title": {
-          "fa": "اصلاح و ارسال مجدد",
-          "en": "Revise & Resubmit"
-        }
-      },
-      {
-        "slug": "client-approved",
-        "title": {
-          "fa": "تایید کارفرما",
-          "en": "Client Approved"
-        },
-        "final": true
-      },
-      {
-        "slug": "archived",
-        "title": {
-          "fa": "بایگانی‌شده",
-          "en": "Archived"
-        },
-        "final": true
-      },
-      {
-        "slug": "superseded",
-        "title": {
-          "fa": "منسوخ‌شده",
-          "en": "Superseded"
-        },
-        "final": true
-      }
+      { "slug": "checked", "title": { "fa": "بررسی‌شده", "en": "Checked" } },
+      { "slug": "approved", "title": { "fa": "تاییدشده", "en": "Approved" } },
+      { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+      { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & Resubmit" } },
+      { "slug": "client-approved", "title": { "fa": "تایید کارفرما", "en": "Client Approved" }, "final": true },
+      { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },
+      { "slug": "superseded", "title": { "fa": "منسوخ‌شده", "en": "Superseded" }, "final": true }
     ],
     "transitions": [
-      {
-        "slug": "submit",
-        "title": {
-          "fa": "ارسال برای بازبینی",
-          "en": "Submit for review"
-        },
-        "from": [
-          "draft",
-          "rejected",
-          "revise"
-        ],
-        "to": "submitted",
-        "inbox": false
-      },
+      { "slug": "submit", "title": { "fa": "ارسال برای بازبینی", "en": "Submit for review" }, "from": ["draft", "rejected", "revise"], "to": "submitted", "inbox": false },
       {
         "slug": "check",
-        "title": {
-          "fa": "بررسی",
-          "en": "Check"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "fa": "بررسی", "en": "Check" },
+        "from": ["submitted"],
         "to": "idc-review",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager",
-          "EngineeringSupervisor"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by",
-            "value": "employee"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date",
-            "value": "now"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name",
-            "value": "param:actorName"
-          }
+          { "kind": "set-field", "field": "checked-by", "value": "employee" },
+          { "kind": "set-field", "field": "checked-date", "value": "now" },
+          { "kind": "set-field", "field": "checked-by-name", "value": "param:actorName" }
         ]
       },
       {
         "slug": "idc-approve",
-        "title": {
-          "fa": "پاسخ IDC",
-          "en": "IDC answer"
-        },
-        "from": [
-          "idc-review"
-        ],
+        "title": { "fa": "پاسخ IDC", "en": "IDC answer" },
+        "from": ["idc-review"],
         "to": "checked",
         "effects": [
           {
             "kind": "update-records",
             "model": "documents.idc-referral",
-            "match": {
-              "document": "id",
-              "discipline": "param:discipline"
-            },
+            "match": { "document": "id", "discipline": "param:discipline" },
             "set": {
               "status": "posted.decision == 'approve' ? 'Approve' : posted.decision == 'comment' ? 'Comment' : 'Reject'",
               "comment": "step.comment",
@@ -213,22 +80,14 @@
       },
       {
         "slug": "idc-reject",
-        "title": {
-          "fa": "مخالفت IDC",
-          "en": "IDC objection"
-        },
-        "from": [
-          "idc-review"
-        ],
+        "title": { "fa": "مخالفت IDC", "en": "IDC objection" },
+        "from": ["idc-review"],
         "to": "checked",
         "effects": [
           {
             "kind": "update-records",
             "model": "documents.idc-referral",
-            "match": {
-              "document": "id",
-              "discipline": "param:discipline"
-            },
+            "match": { "document": "id", "discipline": "param:discipline" },
             "set": {
               "status": "posted.decision == 'approve' ? 'Approve' : posted.decision == 'comment' ? 'Comment' : 'Reject'",
               "comment": "step.comment",
@@ -240,18 +99,10 @@
       },
       {
         "slug": "approve",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "checked"
-        ],
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["checked"],
         "to": "approved",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager"],
         "gate": "approve",
         "guards": [
           {
@@ -263,77 +114,32 @@
           }
         ],
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "approved-by",
-            "value": "employee"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date",
-            "value": "now"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name",
-            "value": "param:actorName"
-          }
+          { "kind": "set-field", "field": "approved-by", "value": "employee" },
+          { "kind": "set-field", "field": "approved-date", "value": "now" },
+          { "kind": "set-field", "field": "approved-by-name", "value": "param:actorName" }
         ]
       },
       {
         "slug": "reject-check",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["submitted"],
         "to": "rejected",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager",
-          "EngineeringSupervisor"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name"
-          },
+          { "kind": "set-field", "field": "checked-by" },
+          { "kind": "set-field", "field": "checked-date" },
+          { "kind": "set-field", "field": "checked-by-name" },
+          { "kind": "set-field", "field": "approved-by" },
+          { "kind": "set-field", "field": "approved-date" },
+          { "kind": "set-field", "field": "approved-by-name" },
           {
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
             "texts": {
-              "subject": {
-                "fa": "رد مدرک {{number}} در مرحله‌ی بررسی",
-                "en": "Rejection of the document {{number}} at the stage Check"
-              },
-              "none": {
-                "fa": "بدون توضیح ثبت‌شده.",
-                "en": "No comment was given."
-              }
+              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی بررسی", "en": "Rejection of the document {{number}} at the stage Check" },
+              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
             "values": {
               "letter-type": "'Internal'",
@@ -352,57 +158,25 @@
       },
       {
         "slug": "reject-final",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "checked"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["checked"],
         "to": "rejected",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager"],
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name"
-          },
+          { "kind": "set-field", "field": "checked-by" },
+          { "kind": "set-field", "field": "checked-date" },
+          { "kind": "set-field", "field": "checked-by-name" },
+          { "kind": "set-field", "field": "approved-by" },
+          { "kind": "set-field", "field": "approved-date" },
+          { "kind": "set-field", "field": "approved-by-name" },
           {
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
             "texts": {
-              "subject": {
-                "fa": "رد مدرک {{number}} در مرحله‌ی تأیید",
-                "en": "Rejection of the document {{number}} at the stage Approval"
-              },
-              "none": {
-                "fa": "بدون توضیح ثبت‌شده.",
-                "en": "No comment was given."
-              }
+              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی تأیید", "en": "Rejection of the document {{number}} at the stage Approval" },
+              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
             "values": {
               "letter-type": "'Internal'",
@@ -421,58 +195,25 @@
       },
       {
         "slug": "revise-check",
-        "title": {
-          "fa": "بازگرداندن برای اصلاح",
-          "en": "Return for revision"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+        "from": ["submitted"],
         "to": "revise",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager",
-          "EngineeringSupervisor"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name"
-          },
+          { "kind": "set-field", "field": "checked-by" },
+          { "kind": "set-field", "field": "checked-date" },
+          { "kind": "set-field", "field": "checked-by-name" },
+          { "kind": "set-field", "field": "approved-by" },
+          { "kind": "set-field", "field": "approved-date" },
+          { "kind": "set-field", "field": "approved-by-name" },
           {
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
             "texts": {
-              "subject": {
-                "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد",
-                "en": "Rejection of the document {{number}} at the stage Revise & Resubmit"
-              },
-              "none": {
-                "fa": "بدون توضیح ثبت‌شده.",
-                "en": "No comment was given."
-              }
+              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
+              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
             "values": {
               "letter-type": "'Internal'",
@@ -491,57 +232,25 @@
       },
       {
         "slug": "revise-final",
-        "title": {
-          "fa": "بازگرداندن برای اصلاح",
-          "en": "Return for revision"
-        },
-        "from": [
-          "checked"
-        ],
+        "title": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+        "from": ["checked"],
         "to": "revise",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager"],
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name"
-          },
+          { "kind": "set-field", "field": "checked-by" },
+          { "kind": "set-field", "field": "checked-date" },
+          { "kind": "set-field", "field": "checked-by-name" },
+          { "kind": "set-field", "field": "approved-by" },
+          { "kind": "set-field", "field": "approved-date" },
+          { "kind": "set-field", "field": "approved-by-name" },
           {
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
             "texts": {
-              "subject": {
-                "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد",
-                "en": "Rejection of the document {{number}} at the stage Revise & Resubmit"
-              },
-              "none": {
-                "fa": "بدون توضیح ثبت‌شده.",
-                "en": "No comment was given."
-              }
+              "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
+              "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
             },
             "values": {
               "letter-type": "'Internal'",
@@ -560,19 +269,10 @@
       },
       {
         "slug": "issue",
-        "title": {
-          "fa": "صدور",
-          "en": "Issue"
-        },
-        "from": [
-          "approved"
-        ],
+        "title": { "fa": "صدور", "en": "Issue" },
+        "from": ["approved"],
         "to": "issued",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringManager",
-          "DocumentController"
-        ],
+        "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
         "guards": [
           {
             "when": "values['on-hold'] == true",
@@ -583,65 +283,32 @@
           }
         ],
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "issue-purpose",
-            "value": "param:issuePurpose"
-          },
+          { "kind": "set-field", "field": "issue-purpose", "value": "param:issuePurpose" },
           {
             "kind": "update-records",
             "model": "documents.revision",
-            "match": {
-              "document": "id"
-            },
-            "first": {
-              "order": "created-at",
-              "desc": true
-            },
-            "set": {
-              "issued-date": "now()"
-            }
+            "match": { "document": "id" },
+            "first": { "order": "created-at", "desc": true },
+            "set": { "issued-date": "now()" }
           }
         ]
       },
       {
         "slug": "client-approve",
-        "title": {
-          "fa": "تأیید کارفرما",
-          "en": "Client approval"
-        },
-        "from": [
-          "issued"
-        ],
+        "title": { "fa": "تأیید کارفرما", "en": "Client approval" },
+        "from": ["issued"],
         "to": "client-approved",
         "gate": "client-response",
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "client-status",
-            "value": "param:clientStatus"
-          },
-          {
-            "kind": "set-field",
-            "field": "client-comment",
-            "value": "param:clientComment"
-          },
-          {
-            "kind": "set-field",
-            "field": "client-response-date",
-            "value": "now"
-          },
+          { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
+          { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
+          { "kind": "set-field", "field": "client-response-date", "value": "now" },
           {
             "kind": "update-records",
             "model": "documents.revision",
-            "match": {
-              "document": "id"
-            },
-            "first": {
-              "order": "created-at",
-              "desc": true
-            },
+            "match": { "document": "id" },
+            "first": { "order": "created-at", "desc": true },
             "set": {
               "client-review-status": "posted.clientStatus",
               "client-review-comment": "posted.clientComment",
@@ -652,80 +319,34 @@
           {
             "kind": "update-records",
             "model": "correspondence.letter",
-            "match": {
-              "id": "param:letter"
-            },
-            "where": {
-              "related-document": null
-            },
-            "set": {
-              "related-document": "record.id"
-            }
+            "match": { "id": "param:letter" },
+            "where": { "related-document": null },
+            "set": { "related-document": "record.id" }
           }
         ]
       },
       {
         "slug": "client-return",
-        "title": {
-          "fa": "نظر کارفرما",
-          "en": "Client comments"
-        },
-        "from": [
-          "issued"
-        ],
+        "title": { "fa": "نظر کارفرما", "en": "Client comments" },
+        "from": ["issued"],
         "to": "rejected",
         "gate": "client-response",
         "inbox": false,
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "checked-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "checked-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-date"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by-name"
-          },
-          {
-            "kind": "set-field",
-            "field": "client-status",
-            "value": "param:clientStatus"
-          },
-          {
-            "kind": "set-field",
-            "field": "client-comment",
-            "value": "param:clientComment"
-          },
-          {
-            "kind": "set-field",
-            "field": "client-response-date",
-            "value": "now"
-          },
+          { "kind": "set-field", "field": "checked-by" },
+          { "kind": "set-field", "field": "checked-date" },
+          { "kind": "set-field", "field": "checked-by-name" },
+          { "kind": "set-field", "field": "approved-by" },
+          { "kind": "set-field", "field": "approved-date" },
+          { "kind": "set-field", "field": "approved-by-name" },
+          { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
+          { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
+          { "kind": "set-field", "field": "client-response-date", "value": "now" },
           {
             "kind": "update-records",
             "model": "documents.revision",
-            "match": {
-              "document": "id"
-            },
-            "first": {
-              "order": "created-at",
-              "desc": true
-            },
+            "match": { "document": "id" },
+            "first": { "order": "created-at", "desc": true },
             "set": {
               "client-review-status": "posted.clientStatus",
               "client-review-comment": "posted.clientComment",
@@ -736,15 +357,9 @@
           {
             "kind": "update-records",
             "model": "correspondence.letter",
-            "match": {
-              "id": "param:letter"
-            },
-            "where": {
-              "related-document": null
-            },
-            "set": {
-              "related-document": "record.id"
-            }
+            "match": { "id": "param:letter" },
+            "where": { "related-document": null },
+            "set": { "related-document": "record.id" }
           }
         ]
       }
@@ -752,12 +367,7 @@
     "legacy": {
       "entity": "EngineeringDocument",
       "businessObjectType": "Document",
-      "stages": {
-        "Check": "submitted",
-        "IDC": "idc-review",
-        "Approval": "checked",
-        "Issue": "approved"
-      },
+      "stages": { "Check": "submitted", "IDC": "idc-review", "Approval": "checked", "Issue": "approved" },
       "values": {
         "draft": "draft",
         "submitted": "submitted",

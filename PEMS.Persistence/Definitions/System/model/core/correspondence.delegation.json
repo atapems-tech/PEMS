@@ -3,10 +3,7 @@
   "key": "correspondence.delegation",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تفویض کارتابل",
-    "en": "Cartable delegation"
-  },
+  "title": { "fa": "تفویض کارتابل", "en": "Cartable delegation" },
   "description": {
     "fa": "تفویض کارتابل نامه‌نگاری به همکار برای یک بازه (جدول LetterDelegations)؛ فقط تفویض‌کننده و جانشین آن را می‌بینند و فقط تفویض‌کننده آن را لغو می‌کند.",
     "en": "The hand-over of a correspondence cartable to a colleague for a period (the LetterDelegations table); only the two people see it and only the one who gave it revokes it."
@@ -17,15 +14,8 @@
       "adopt": {
         "entity": "LetterDelegation",
         "table": { "name": "LetterDelegations", "key": "LetterDelegationId" },
-        "columns": {
-          "delegator": "DelegatorUserId",
-          "delegate": "DelegateUserId",
-          "from-date": "FromDate",
-          "to-date": "ToDate",
-          "note": "Note",
-          "active": "IsActive",
-          "revoked-at": "RevokedDate"
-        },
+        "same": ["from-date", "to-date", "note"],
+        "columns": { "delegator": "DelegatorUserId", "delegate": "DelegateUserId", "active": "IsActive", "revoked-at": "RevokedDate" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -142,19 +132,6 @@
             }
           ]
         },
-        "fields": [
-          {
-            "name": "delegateUserId",
-            "label": { "en": "Delegate to", "fa": "تفویض به" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "cartable-delegate-options",
-            "span": 2
-          },
-          { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "required": true },
-          { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "required": true },
-          { "name": "note", "kind": "textArea", "span": 2 }
-        ],
         "reads": {
           "cartable-delegate-options": {
             "title": { "en": "Delegate candidates", "fa": "گزینه‌های جانشین" },
@@ -166,7 +143,20 @@
             "byRelation": true,
             "withEmployee": true
           }
-        }
+        },
+        "fields": [
+          {
+            "name": "delegateUserId",
+            "kind": "select",
+            "label": { "en": "Delegate to", "fa": "تفویض به" },
+            "required": true,
+            "optionsFrom": "cartable-delegate-options",
+            "span": 2
+          },
+          { "field": "from-date" },
+          { "field": "to-date" },
+          { "field": "note", "kind": "textArea", "span": 2 }
+        ]
       }
     },
     "views": {
@@ -203,16 +193,8 @@
             }
           ],
           "content": [
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-delegation-create", "text": { "en": "New delegation", "fa": "تفویض جدید" } }] }
-            },
-            {
-              "id": "given-title",
-              "component": "content-blocks",
-              "inputs": { "id": "given-title", "blocks": [{ "type": "heading", "text": { "en": "Delegations I gave", "fa": "تفویض‌های من" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-delegation-create", "text": { "en": "New delegation", "fa": "تفویض جدید" } }] },
+            { "id": "given-title", "blocks": [{ "type": "heading", "text": { "en": "Delegations I gave", "fa": "تفویض‌های من" } }] },
             {
               "id": "given",
               "component": "data-grid",
@@ -266,11 +248,7 @@
                 ]
               }
             },
-            {
-              "id": "received-title",
-              "component": "content-blocks",
-              "inputs": { "id": "received-title", "blocks": [{ "type": "heading", "text": { "en": "Delegations to me", "fa": "تفویض‌های دریافتی" } }] }
-            },
+            { "id": "received-title", "blocks": [{ "type": "heading", "text": { "en": "Delegations to me", "fa": "تفویض‌های دریافتی" } }] },
             {
               "id": "received",
               "component": "data-grid",
@@ -328,7 +306,7 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": { "recordType": "correspondence.delegation", "gate": "revoke", "map": { "active": "active" }, "defaults": { "revoked-at": "$now" } },
+                "parameters": { "gate": "revoke", "defaults": { "revoked-at": "$now" }, "map": { "active": "active" } },
                 "values": { "active": "literal:false" }
               }
             ]

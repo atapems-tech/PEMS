@@ -3,14 +3,8 @@
   "key": "services.shuttle-log",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گزارش سرویس",
-    "en": "Shuttle log"
-  },
-  "description": {
-    "en": "Shuttle log.",
-    "fa": "گزارش سرویس."
-  },
+  "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
+  "description": { "en": "Shuttle log.", "fa": "گزارش سرویس." },
   "payload": {
     "model": {
       "module": "services",
@@ -85,41 +79,25 @@
     },
     "sources": {
       "services.shuttle-log.shuttle-by-route": {
-        "version": 1,
         "title": { "fa": "سرویس‌ها و تأخیر به تفکیک مسیر", "en": "Shuttle runs and delays by route" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.shuttle-log",
-            "groupBy": "route",
-            "measures": [
-              { "name": "runs", "fn": "count" },
-              { "name": "delayMinutes", "fn": "sum", "field": "delay-minutes" },
-              { "name": "passengers", "fn": "sum", "field": "passengers" }
-            ]
-          },
-          "permission": "services.shuttle-log.read"
-        }
+        "description": null,
+        "permission": "services.shuttle-log.read",
+        "provider": "record-aggregate",
+        "groupBy": "route",
+        "measures": [
+          { "name": "runs", "fn": "count" },
+          { "name": "delayMinutes", "fn": "sum", "field": "delay-minutes" },
+          { "name": "passengers", "fn": "sum", "field": "passengers" }
+        ]
       },
       "services.shuttle-log.total-shuttle": {
-        "version": 1,
         "title": { "fa": "سرویس‌ها (کل)", "en": "Shuttle runs (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.shuttle-log",
-            "groupBy": "is-active",
-            "measures": [
-              { "name": "value", "fn": "count" },
-              { "name": "delay", "fn": "sum", "field": "delay-minutes" },
-              { "name": "passengers", "fn": "sum", "field": "passengers" }
-            ],
-            "where": { "is-active": true }
-          },
-          "permission": "services.shuttle-log.read"
-        }
+        "description": null,
+        "permission": "services.shuttle-log.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }, { "name": "delay", "fn": "sum", "field": "delay-minutes" }, { "name": "passengers", "fn": "sum", "field": "passengers" }],
+        "where": { "is-active": true }
       }
     }
   }

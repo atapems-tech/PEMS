@@ -3,14 +3,8 @@
   "key": "productivity.program-indicator",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "شاخص برنامه",
-    "en": "Program indicator"
-  },
-  "description": {
-    "en": "Target indicators of a program.",
-    "fa": "شاخص‌های هدف برنامه."
-  },
+  "title": { "fa": "شاخص برنامه", "en": "Program indicator" },
+  "description": { "en": "Target indicators of a program.", "fa": "شاخص‌های هدف برنامه." },
   "payload": {
     "model": {
       "module": "productivity",

@@ -3,10 +3,7 @@
   "key": "productivity.readiness",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارزیابی آمادگی",
-    "en": "Readiness assessment"
-  },
+  "title": { "fa": "ارزیابی آمادگی", "en": "Readiness assessment" },
   "description": {
     "en": "ADKAR readiness of the units affected by a program (form F13); the first component scored 2 or less is the main gap.",
     "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است."
@@ -135,21 +132,14 @@
     },
     "sources": {
       "productivity.readiness.by-gap": {
-        "version": 1,
         "title": { "en": "Readiness assessments by main ADKAR gap", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR" },
         "description": { "en": "Readiness assessments by main ADKAR gap (dashboard).", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.readiness.read",
-          "parameters": {
-            "recordType": "productivity.readiness",
-            "groupBy": "main-gap",
-            "measures": [{ "name": "assessments", "fn": "count" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "mainGapName", "field": "main-gap" }]
-          }
-        }
+        "permission": "productivity.readiness.read",
+        "provider": "record-aggregate",
+        "groupBy": "main-gap",
+        "measures": [{ "name": "assessments", "fn": "count" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "mainGapName", "field": "main-gap" }]
       }
     }
   }

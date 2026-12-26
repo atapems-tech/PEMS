@@ -3,10 +3,7 @@
   "key": "ai.chat-message",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Chat message",
-    "fa": "پیام گفتگو"
-  },
+  "title": { "en": "Chat message", "fa": "پیام گفتگو" },
   "description": {
     "en": "One line of a user's chat with the assistant; only its own user reads it (table ChatMessages).",
     "fa": "یک سطر از گفتگوی کاربر با دستیار؛ فقط خود کاربر آن را می‌بیند (جدول ChatMessages)."
@@ -16,7 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "ChatMessages", "key": "ChatMessageId" },
-        "columns": { "owner": "UserId", "role": "Role", "content": "Content" },
+        "same": ["role", "content"],
+        "columns": { "owner": "UserId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -52,7 +50,7 @@
             },
             {
               "handler": "record.create",
-              "parameters": { "recordType": "ai.chat-message", "map": { "content": "content" }, "defaults": { "owner": "$userId", "role": "User" } },
+              "parameters": { "defaults": { "owner": "$userId", "role": "User" }, "map": { "content": "content" } },
               "values": { "content": "step:c.q" }
             },
             {
@@ -226,22 +224,12 @@
             },
             {
               "handler": "record.create",
-              "parameters": { "recordType": "ai.chat-message", "map": { "content": "content" }, "defaults": { "owner": "$userId", "role": "Assistant" } },
+              "parameters": { "defaults": { "owner": "$userId", "role": "Assistant" }, "map": { "content": "content" } },
               "values": { "content": "step:ai.text" }
             }
           ],
           "transaction": false
         },
-        "fields": [
-          {
-            "name": "message",
-            "label": { "en": "Question", "fa": "پرسش" },
-            "kind": "textArea",
-            "maxLength": 2000,
-            "required": true,
-            "messages": { "required": { "en": "Type a question.", "fa": "یک پرسش بنویسید." } }
-          }
-        ],
         "columns": 1,
         "reads": {
           "chat-documents-by-status": {
@@ -268,39 +256,37 @@
             "limit": 5
           },
           "chat-alike": { "title": { "en": "Records near in meaning to a question", "fa": "رکوردهای هم‌معنا با یک پرسش" }, "provider": "semantic-search", "text": "q", "top": 3 }
-        }
+        },
+        "fields": [
+          {
+            "name": "message",
+            "kind": "textArea",
+            "label": { "en": "Question", "fa": "پرسش" },
+            "maxLength": 2000,
+            "required": true,
+            "messages": { "required": { "en": "Type a question.", "fa": "یک پرسش بنویسید." } }
+          }
+        ]
       }
     },
     "sources": {
       "chat-history-grid": {
-        "version": 1,
         "title": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
-        "description": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "ai.chat-message",
-            "fields": ["id", "role", "content", "created-at"],
-            "where": { "owner": "$userId" },
-            "sort": ["id"],
-            "computed": [{ "name": "createdDate", "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')" }]
-          }
-        }
+        "fields": ["id", "role", "content", "created-at"],
+        "where": { "owner": "$userId" },
+        "sort": ["id"],
+        "computed": [{ "name": "createdDate", "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')" }]
       }
     },
     "actions": {
       "chat-clear": {
-        "version": 1,
         "title": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
-        "description": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update-where",
-          "parameters": { "recordType": "ai.chat-message", "where": { "owner": "$userId" }, "delete": true, "maxRows": 5000 },
-          "success": { "en": "The chat was cleared.", "fa": "گفتگو پاک شد." },
-          "redirect": "/p/chat-assistant"
-        }
+        "success": { "en": "The chat was cleared.", "fa": "گفتگو پاک شد." },
+        "redirect": "/p/chat-assistant",
+        "handler": "record.update-where",
+        "where": { "owner": "$userId" },
+        "delete": true,
+        "maxRows": 5000
       }
     }
   }

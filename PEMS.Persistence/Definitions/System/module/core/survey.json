@@ -3,47 +3,22 @@
   "key": "survey",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نظرسنجی و پرسشنامه",
-    "en": "Surveys and questionnaires"
-  },
+  "title": { "fa": "نظرسنجی و پرسشنامه", "en": "Surveys and questionnaires" },
   "description": {
     "fa": "روشن یا خاموش بودن ماژول نظرسنجی در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «survey-» یا «survey.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در مدل‌های survey.questionnaire، question، campaign، campaign-question، response و answer است (شِمای [survey]).",
     "en": "Whether the Surveys module is switched on in this installation. With enabled false every definition whose key starts with \"survey-\" or \"survey.\" is hidden; nothing is deleted. Its data lives in the models survey.questionnaire, question, campaign, campaign-question, response and answer (schema [survey])."
   },
   "payload": {
-    "module": {
-      "slug": "survey",
-      "enabled": true,
-      "origin": {
-        "kind": "module",
-        "key": "survey",
-        "props": [
-          "enabled"
-        ]
-      }
-    },
+    "module": { "slug": "survey", "enabled": true, "origin": { "kind": "module", "key": "survey", "props": ["enabled"] } },
     "contents": {
-      "models": [
-        "survey.answer",
-        "survey.campaign",
-        "survey.campaign-question",
-        "survey.question",
-        "survey.questionnaire",
-        "survey.response"
-      ],
-      "screens": [
-        "survey.results"
-      ]
+      "models": ["survey.answer", "survey.campaign", "survey.campaign-question", "survey.question", "survey.questionnaire", "survey.response"],
+      "screens": ["survey.results"]
     },
-    "menu": { "title": {"en": "Surveys", "fa": "نظرسنجی"}, "icon": "bi-ui-checks", "order": 960 },
+    "menu": { "title": { "en": "Surveys", "fa": "نظرسنجی" }, "icon": "bi-ui-checks", "order": 960 },
     "permissions": {
       "survey-access": {
         "version": 1,
-        "title": {
-          "fa": "نظرسنجی: مجوزها و نقش‌ها",
-          "en": "Surveys: permissions and roles"
-        },
+        "title": { "fa": "نظرسنجی: مجوزها و نقش‌ها", "en": "Surveys: permissions and roles" },
         "description": {
           "fa": "نظرسنجی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های نظرسنجی می‌سازند (survey.x.read، write، delete و survey.results.read). دسترسی‌هایی که پیش‌تر با Survey.View، Survey.Respond و Survey.Manage داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
           "en": "Surveys: the roles and what each may do, through the permissions the survey models derive (survey.x.read, write, delete; survey.results.read). Grants of the old Survey.View, Survey.Respond and Survey.Manage, to any role, are carried to them."
@@ -51,168 +26,33 @@
         "payload": {
           "module": "Survey",
           "roles": [
-            {
-              "name": "Survey.Manager",
-              "title": {
-                "fa": "مدیر نظرسنجی",
-                "en": "Survey manager"
-              }
-            },
-            {
-              "name": "Survey.Analyst",
-              "title": {
-                "fa": "کارشناس نظرسنجی",
-                "en": "Survey analyst"
-              }
-            },
-            {
-              "name": "Survey.Respondent",
-              "title": {
-                "fa": "پاسخ‌دهنده‌ی نظرسنجی",
-                "en": "Survey respondent"
-              }
-            }
+            { "name": "Survey.Manager", "title": { "fa": "مدیر نظرسنجی", "en": "Survey manager" } },
+            { "name": "Survey.Analyst", "title": { "fa": "کارشناس نظرسنجی", "en": "Survey analyst" } },
+            { "name": "Survey.Respondent", "title": { "fa": "پاسخ‌دهنده‌ی نظرسنجی", "en": "Survey respondent" } }
           ],
           "grants": [
-            {
-              "permission": "survey.questionnaire.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.question.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.campaign.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.campaign-question.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.response.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.answer.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.response.write",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.answer.write",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst",
-                "Survey.Respondent"
-              ]
-            },
-            {
-              "permission": "survey.questionnaire.write",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.question.write",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.campaign.write",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.campaign-question.write",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.questionnaire.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.question.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.campaign.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.campaign-question.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.response.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.answer.delete",
-              "roles": [
-                "Survey.Manager"
-              ]
-            },
-            {
-              "permission": "survey.results.read",
-              "roles": [
-                "Survey.Manager",
-                "Survey.Analyst"
-              ]
-            }
+            { "permission": "survey.questionnaire.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.question.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.campaign.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.campaign-question.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.response.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.answer.read", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.response.write", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.answer.write", "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"] },
+            { "permission": "survey.questionnaire.write", "roles": ["Survey.Manager"] },
+            { "permission": "survey.question.write", "roles": ["Survey.Manager"] },
+            { "permission": "survey.campaign.write", "roles": ["Survey.Manager"] },
+            { "permission": "survey.campaign-question.write", "roles": ["Survey.Manager"] },
+            { "permission": "survey.questionnaire.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.question.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.campaign.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.campaign-question.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.response.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.answer.delete", "roles": ["Survey.Manager"] },
+            { "permission": "survey.results.read", "roles": ["Survey.Manager", "Survey.Analyst"] }
           ],
           "replaces": [
-            {
-              "permission": "Survey.View",
-              "by": [
-                "survey.results.read"
-              ]
-            },
+            { "permission": "Survey.View", "by": ["survey.results.read"] },
             {
               "permission": "Survey.Respond",
               "by": [

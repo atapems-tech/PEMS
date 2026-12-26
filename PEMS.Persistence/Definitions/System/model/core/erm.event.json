@@ -3,14 +3,8 @@
   "key": "erm.event",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "رخدادها و زیان‌ها",
-    "en": "Risk events and losses"
-  },
-  "description": {
-    "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.",
-    "en": "Reported events with consequence, loss and lesson learned."
-  },
+  "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
+  "description": { "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.", "en": "Reported events with consequence, loss and lesson learned." },
   "payload": {
     "model": {
       "module": "erm",
@@ -110,37 +104,23 @@
     },
     "sources": {
       "erm-events-by-risk": {
-        "version": 1,
         "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "erm.event",
-            "groupBy": "entry",
-            "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "entryCode", "field": "entry", "label": "code" }],
-            "as": { "entryId": "entry" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "entry",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
+        "where": { "is-active": true },
+        "lookups": { "entryCode": "entry.code" },
+        "as": { "entryId": "entry" }
       },
       "erm-total-events": {
-        "version": 1,
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Events and losses" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "erm.event",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
-            "where": { "is-active": true },
-            "as": { "isActive": "is-active" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
+        "where": { "is-active": true },
+        "as": { "isActive": "is-active" }
       }
     }
   }

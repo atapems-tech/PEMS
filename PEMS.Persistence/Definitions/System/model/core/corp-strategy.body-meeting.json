@@ -3,14 +3,8 @@
   "key": "corp-strategy.body-meeting",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "جلسه‌ی نهاد",
-    "en": "Body meeting"
-  },
-  "description": {
-    "fa": "جدول جلسه‌ی نهاد",
-    "en": "Table of body meeting records"
-  },
+  "title": { "fa": "جلسه‌ی نهاد", "en": "Body meeting" },
+  "description": { "fa": "جدول جلسه‌ی نهاد", "en": "Table of body meeting records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

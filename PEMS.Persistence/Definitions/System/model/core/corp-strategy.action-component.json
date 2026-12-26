@@ -3,14 +3,8 @@
   "key": "corp-strategy.action-component",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "جزء اقدام",
-    "en": "Action component"
-  },
-  "description": {
-    "fa": "جدول جزء اقدام",
-    "en": "Table of action component records"
-  },
+  "title": { "fa": "جزء اقدام", "en": "Action component" },
+  "description": { "fa": "جدول جزء اقدام", "en": "Table of action component records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
