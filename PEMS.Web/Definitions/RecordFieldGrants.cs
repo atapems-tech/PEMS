@@ -59,6 +59,14 @@ public static class RecordFieldGrants
         return (await GateAsync(scope.ServiceProvider, parameters, roles, ct)).May;
     }
 
+    /// <summary>SCRUM-1427: the gate, and a row access that can show these roles a row (<see cref="IRowsGate"/>).</summary>
+    public static async Task<bool> SeesRowsAsync(IServiceScopeFactory scopes, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var (type, may) = await GateAsync(scope.ServiceProvider, parameters, roles, ct);
+        return may && (type is null || RecordAccess.AllRows(parameters) || RecordRowAccess.ShowsRows(type, roles));
+    }
+
     /// <summary>The model as a part of another source reads it (a label, a count): <see cref="RecordAccess.ReaderAsync"/>, and for a reader without every row a grant that covers <paramref name="names"/>.</summary>
     public static async Task<RecordType?> ReaderAsync(IServiceProvider services, RecordType type, JsonObject part, IEnumerable<string> names, IReadOnlyCollection<string> roles, CancellationToken ct)
     {

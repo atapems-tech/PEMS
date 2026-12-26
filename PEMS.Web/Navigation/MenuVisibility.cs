@@ -72,8 +72,8 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         var guarded = false;
         foreach (var source in PageDefinitionKind.ReferencesOf(payload.ToJsonString()).Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal))
         {
-            if (await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct) != DataStatus.Forbidden) continue;
-            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok) return true;
+            if (await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct, rows: true) != DataStatus.Forbidden) continue;
+            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct, rows: true) == DataStatus.Ok) return true;
             guarded = true;
         }
         return !guarded;
