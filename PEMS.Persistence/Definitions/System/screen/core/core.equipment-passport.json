@@ -538,31 +538,6 @@
         "layout": "detail-page"
       }
     },
-    "forms": {
-      "equipment-assign-foundation": {
-        "openIn": "dialog",
-        "title": { "en": "Place the equipment", "fa": "تعیین جایگاه تجهیز" },
-        "warnOnLeave": true,
-        "fields": [
-          { "name": "equipmentId", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "required": true },
-          {
-            "name": "functionalLocationId",
-            "kind": "select",
-            "label": { "en": "Functional location", "fa": "محل عملکردی" },
-            "optionsFrom": "asset-location-options",
-            "searched": true
-          },
-          {
-            "name": "parentEquipmentId",
-            "kind": "select",
-            "label": { "en": "Parent equipment", "fa": "تجهیز والد" },
-            "optionsFrom": "equipment-options",
-            "searched": true
-          },
-          { "name": "installationDate", "kind": "date", "label": { "en": "Installation date", "fa": "تاریخ نصب" } }
-        ]
-      }
-    },
     "sources": {
       "equipment-condition-monitoring": {
         "title": { "en": "Condition monitoring of the equipment in short", "fa": "پایش وضعیت تجهیز در یک نگاه" },

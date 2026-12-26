@@ -132,6 +132,24 @@
           { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
           { "field": "approved-quantity", "name": "approved", "required": true }
         ]
+      },
+      "store-requisition-add-line": {
+        "columns": 1,
+        "title": { "en": "Add a line", "fa": "افزودن قلم" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": {
+          "title": { "fa": "افزودن ردیف", "en": "Add a line" },
+          "permission": "StoreRequisition.Create",
+          "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
+          "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
+          "handler": "record.create",
+          "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
+        },
+        "fields": [
+          { "field": "store-requisition", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "optionsFrom": null },
+          { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "store-requisition-materials", "searched": true },
+          { "field": "requested-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
+        ]
       }
     },
     "sources": {
@@ -144,16 +162,6 @@
         "label": "{material-code} - {description}",
         "order": "material-code",
         "where": { "is-stock-item": true }
-      }
-    },
-    "actions": {
-      "store-requisition-add-line": {
-        "title": { "fa": "افزودن ردیف", "en": "Add a line" },
-        "permission": "StoreRequisition.Create",
-        "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
-        "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
-        "handler": "record.create",
-        "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
       }
     }
   }

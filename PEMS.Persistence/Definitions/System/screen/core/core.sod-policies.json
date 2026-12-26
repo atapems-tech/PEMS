@@ -85,55 +85,6 @@
         }
       }
     },
-    "forms": {
-      "sod-policies-create": {
-        "title": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "warnOnLeave": true,
-        "name": { "en": "Create separation policy", "fa": "ایجاد سیاست تفکیک وظایف" },
-        "description": { "en": "Create a new separation policy", "fa": "ایجاد سیاست تفکیک وظایف جدید" },
-        "save": {
-          "success": { "en": "Separation policy created.", "fa": "سیاست تفکیک وظایف ایجاد شد." },
-          "redirect": "/p/sod-policies",
-          "handler": "record.create",
-          "recordType": "core.sod-policy",
-          "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
-          "required": ["permission-a", "permission-b"],
-          "unique": [
-            {
-              "fields": ["permission-a", "permission-b"],
-              "symmetric": true,
-              "where": { "is-active": true },
-              "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
-            }
-          ],
-          "deny": [
-            {
-              "when": "values.permissionAId == values.permissionBId",
-              "message": { "en": "A permission cannot conflict with itself.", "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد." }
-            }
-          ]
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          {
-            "name": "permissionAId",
-            "kind": "select",
-            "label": { "en": "Permission A", "fa": "مجوز اول" },
-            "required": true,
-            "optionsFrom": "sod-policies-permission-aid-options"
-          },
-          {
-            "name": "permissionBId",
-            "kind": "select",
-            "label": { "en": "Permission B", "fa": "مجوز دوم" },
-            "required": true,
-            "optionsFrom": "sod-policies-permission-aid-options"
-          },
-          { "name": "description", "kind": "textArea", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500, "span": 2 }
-        ]
-      }
-    },
     "sources": {
       "sod-policies-grid": {
         "title": { "en": "Separation of duties rows", "fa": "ردیف‌های تفکیک وظایف" },

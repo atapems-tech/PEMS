@@ -456,6 +456,88 @@
           { "field": "trip-setpoint", "label": { "en": "Trip setpoint", "fa": "نقطه تریپ" } },
           { "field": "calibration-interval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } }
         ]
+      },
+      "instrument-import": {
+        "columns": 1,
+        "title": {
+          "en": "Import instruments (xlsx: tag, type, loop, system, ..., calibration interval)",
+          "fa": "ایمپورت ابزار دقیق (xlsx: تگ، نوع، حلقه، سیستم، ...، بازه کالیبراسیون)"
+        },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Import", "fa": "ایمپورت" },
+        "name": { "en": "Import instruments", "fa": "ایمپورت ابزار دقیق" },
+        "save": {
+          "success": { "en": "Import finished.", "fa": "ایمپورت تمام شد." },
+          "redirect": "/p/import-center",
+          "handler": "record.import",
+          "gate": "import",
+          "file": "file",
+          "maxFileMb": 20,
+          "maxRows": 100000,
+          "columns": ["equipment", "instrument-type", "loop-number", "system", "-", "-", "calibration-interval"],
+          "key": "equipment",
+          "existing": "fill",
+          "lookups": { "equipment": { "name": "TagNumber" } }
+        },
+        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "required": true }]
+      },
+      "instrument-add-calibration": {
+        "title": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
+          "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
+          "redirect": "/p/instrument-passport?id={instrumentId}",
+          "steps": [
+            { "as": "inst", "handler": "record.read", "values": { "id": "field:instrumentId" } },
+            {
+              "as": "due",
+              "handler": "values.compute",
+              "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
+              "values": { "interval": "step:inst.calibration-interval" }
+            },
+            {
+              "as": "cal",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "assets.calibration",
+                "map": {
+                  "instrumentId": "instrument",
+                  "calibrationDate": "calibration-date",
+                  "calibrationType": "calibration-type",
+                  "standardReference": "standard-reference",
+                  "asFound": "as-found",
+                  "asLeft": "as-left",
+                  "result": "result",
+                  "technicianEmployeeId": "technician-employee",
+                  "certificateNo": "certificate-no",
+                  "nextDue": "next-due",
+                  "remarks": "remarks"
+                },
+                "defaults": { "calibration-type": "Routine", "result": "Pass" }
+              },
+              "values": { "nextDue": "step:due.nextDue" }
+            },
+            {
+              "handler": "record.update",
+              "parameters": { "map": { "lastCalibrationDate": "last-calibration-date", "nextCalibrationDue": "next-calibration-due" } },
+              "values": { "id": "field:instrumentId", "lastCalibrationDate": "field:calibrationDate", "nextCalibrationDue": "step:due.nextDue" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
+          { "name": "calibrationDate", "kind": "date", "label": { "en": "Date", "fa": "تاریخ" }, "required": true },
+          { "name": "calibrationType", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "optionsFrom": "assets.calibration.calibration-type.options" },
+          { "name": "standardReference", "label": { "en": "Standard reference", "fa": "مرجع استاندارد" }, "maxLength": 200 },
+          { "name": "asFound", "label": { "en": "As found", "fa": "As found" }, "maxLength": 200 },
+          { "name": "asLeft", "label": { "en": "As left", "fa": "As left" }, "maxLength": 200 },
+          { "name": "result", "kind": "select", "label": { "en": "Result", "fa": "نتیجه" }, "required": true, "optionsFrom": "assets.calibration.result.options" },
+          { "name": "technicianEmployeeId", "kind": "select", "label": { "en": "Technician", "fa": "تکنسین" }, "optionsFrom": "team-employees", "searched": true },
+          { "name": "certificateNo", "label": { "en": "Certificate no.", "fa": "شماره گواهی" }, "maxLength": 200 },
+          { "name": "remarks", "label": { "en": "Remarks", "fa": "ملاحظات" }, "maxLength": 200 }
+        ]
       }
     },
     "sources": {
@@ -585,47 +667,6 @@
       }
     },
     "actions": {
-      "instrument-add-calibration": {
-        "title": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
-        "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
-        "redirect": "/p/instrument-passport?id={instrumentId}",
-        "steps": [
-          { "as": "inst", "handler": "record.read", "values": { "id": "field:instrumentId" } },
-          {
-            "as": "due",
-            "handler": "values.compute",
-            "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
-            "values": { "interval": "step:inst.calibration-interval" }
-          },
-          {
-            "as": "cal",
-            "handler": "record.create",
-            "parameters": {
-              "recordType": "assets.calibration",
-              "map": {
-                "instrumentId": "instrument",
-                "calibrationDate": "calibration-date",
-                "calibrationType": "calibration-type",
-                "standardReference": "standard-reference",
-                "asFound": "as-found",
-                "asLeft": "as-left",
-                "result": "result",
-                "technicianEmployeeId": "technician-employee",
-                "certificateNo": "certificate-no",
-                "nextDue": "next-due",
-                "remarks": "remarks"
-              },
-              "defaults": { "calibration-type": "Routine", "result": "Pass" }
-            },
-            "values": { "nextDue": "step:due.nextDue" }
-          },
-          {
-            "handler": "record.update",
-            "parameters": { "map": { "lastCalibrationDate": "last-calibration-date", "nextCalibrationDue": "next-calibration-due" } },
-            "values": { "id": "field:instrumentId", "lastCalibrationDate": "field:calibrationDate", "nextCalibrationDue": "step:due.nextDue" }
-          }
-        ]
-      },
       "instrument-raise-work-request": {
         "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
         "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },

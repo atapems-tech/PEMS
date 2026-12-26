@@ -44,58 +44,6 @@
         "layout": "detail-page",
         "permission": "MrsImport.View"
       }
-    },
-    "forms": {
-      "mrs-import-upload": {
-        "columns": 1,
-        "title": { "en": "Upload an MRS file", "fa": "بارگذاری فایل MRS" },
-        "submitLabel": { "en": "Upload and stage", "fa": "بارگذاری و مرحله‌بندی" },
-        "actionKey": "mrs-import-stage",
-        "fields": [
-          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx, .xlsm)", "fa": "فایل Excel (.xlsx, .xlsm)" }, "required": true },
-          { "name": "sheetName", "label": { "en": "Sheet name (optional)", "fa": "نام شیت (اختیاری)" }, "maxLength": 100 }
-        ]
-      },
-      "mrs-import-commit": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "fa": "ثبت نهایی ردیف‌های ورود MRS", "en": "Commit MRS import rows" },
-        "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
-            "maxLength": 60
-          }
-        ]
-      },
-      "mrs-import-discard": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "fa": "لغو دسته‌ی ورود MRS", "en": "Discard MRS import batch" },
-        "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true }]
-      },
-      "mrs-import-reject": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "fa": "رد ردیف‌های ورود MRS", "en": "Reject MRS import rows" },
-        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
-          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
-          {
-            "name": "status",
-            "label": {
-              "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
-              "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
-            },
-            "maxLength": 60
-          }
-        ]
-      }
     }
   }
 }

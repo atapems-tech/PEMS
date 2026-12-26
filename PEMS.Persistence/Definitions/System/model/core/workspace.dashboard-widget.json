@@ -31,6 +31,80 @@
       "everyone": ["read", "create", "edit", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
+    },
+    "form": {
+      "dashboard-widget": {
+        "title": { "en": "Dashboard widget", "fa": "ابزارک داشبورد" },
+        "name": { "en": "Change a dashboard widget", "fa": "تغییر ابزارک داشبورد" },
+        "description": { "en": "Show or hide a widget and set its order and size", "fa": "نمایش یا پنهان کردن ابزارک و تعیین ترتیب و اندازه" },
+        "actionKey": "dashboard-widget-save",
+        "save": {
+          "title": { "en": "Save dashboard widget", "fa": "ذخیره ابزارک داشبورد" },
+          "success": { "en": "Dashboard preferences saved.", "fa": "تنظیمات داشبورد ذخیره شد." },
+          "redirect": "/p/dashboard-settings",
+          "steps": [
+            {
+              "as": "now",
+              "handler": "rows.read",
+              "parameters": { "source": "dashboard-layout-grid", "args": { "widgetKey": "param:key" }, "first": { "order": "displayOrder", "size": "size", "shown": "isVisible" } },
+              "values": { "key": "field:key" }
+            },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "values": {
+                "found": "step:now.count",
+                "order": "step:now.order",
+                "size": "step:now.size",
+                "shown": "step:now.shown",
+                "newOrder": "field:displayOrder",
+                "newSize": "field:size",
+                "newShown": "field:visible"
+              },
+              "parameters": {
+                "refuse": [{ "when": "number(values.found) != 1", "message": { "en": "Unknown widget.", "fa": "ابزارک ناشناخته است." } }],
+                "values": {
+                  "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
+                  "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)",
+                  "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))"
+                }
+              }
+            },
+            {
+              "handler": "record.save",
+              "writes": ["widget-key"],
+              "parameters": {
+                "recordType": "workspace.dashboard-widget",
+                "key": ["owner", "widget-key"],
+                "onExisting": "update",
+                "map": { "owner": "owner", "order": "display-order", "size": "size", "shown": "shown" }
+              },
+              "values": { "owner": "context:userId", "order": "step:v.order", "size": "step:v.size", "shown": "step:v.shown" }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "widget-key", "name": "key", "kind": "select", "span": 2, "optionsFrom": "dashboard-widget-options", "maxLength": null },
+          {
+            "name": "visible",
+            "kind": "select",
+            "label": { "en": "Show", "fa": "نمایش" },
+            "options": [{ "value": "true", "label": { "en": "Show", "fa": "نمایش" } }, { "value": "false", "label": { "en": "Hide", "fa": "پنهان" } }]
+          },
+          { "field": "display-order" },
+          {
+            "field": "size",
+            "kind": "select",
+            "options": [
+              { "value": "Small", "label": { "en": "Small", "fa": "کوچک" } },
+              { "value": "Medium", "label": { "en": "Medium", "fa": "متوسط" } },
+              { "value": "Large", "label": { "en": "Large", "fa": "بزرگ" } }
+            ],
+            "maxLength": null
+          }
+        ]
+      }
     }
   }
 }

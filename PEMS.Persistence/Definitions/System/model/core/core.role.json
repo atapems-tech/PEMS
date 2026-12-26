@@ -28,6 +28,43 @@
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] }
+    },
+    "form": {
+      "roles-create": {
+        "title": { "en": "New role", "fa": "نقش جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "name": { "en": "Create role", "fa": "ایجاد نقش" },
+        "description": { "en": "Create a new role", "fa": "ایجاد نقش جدید" },
+        "save": {
+          "success": { "en": "Role created.", "fa": "نقش ایجاد شد." },
+          "redirect": "/p/roles",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "ApplicationRole",
+            "map": { "name": "Name", "displayName": "DisplayName", "description": "Description" },
+            "required": ["Name"],
+            "unique": [{ "fields": ["Name"], "message": { "en": "A role with this name already exists.", "fa": "نقشی با این نام از قبل وجود دارد." } }],
+            "redirect": "/Admin/PermissionMatrix#role-{Name}"
+          }
+        },
+        "fields": [
+          {
+            "field": "name",
+            "label": { "en": "Role name (English, no spaces)", "fa": "نام نقش (انگلیسی، بدون فاصله)" },
+            "maxLength": 100,
+            "minLength": 2,
+            "pattern": "[A-Za-z][A-Za-z0-9_]*",
+            "messages": {
+              "pattern": { "en": "Use English letters, digits and underscore, starting with a letter.", "fa": "فقط حروف انگلیسی، عدد و زیرخط؛ با حرف شروع شود." },
+              "required": { "en": "Role name (English, no spaces) is required.", "fa": "نام نقش (انگلیسی، بدون فاصله) الزامی است." }
+            },
+            "required": true
+          },
+          { "field": "display-name", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "description", "kind": "textArea", "maxLength": 500 }
+        ]
+      }
     }
   }
 }

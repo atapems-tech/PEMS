@@ -93,53 +93,6 @@
         },
         "layout": "detail-page"
       }
-    },
-    "forms": {
-      "instrument-add-alarm": {
-        "title": { "en": "Add an alarm", "fa": "ثبت آلارم" },
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
-        "warnOnLeave": true,
-        "fields": [
-          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
-          { "name": "alarmTag", "label": { "en": "Alarm tag", "fa": "تگ آلارم" }, "required": true, "maxLength": 100 },
-          { "name": "alarmType", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "required": true, "optionsFrom": "assets.alarm.alarm-type.options" },
-          { "name": "priority", "kind": "select", "label": { "en": "Priority", "fa": "اولویت" }, "required": true, "optionsFrom": "assets.alarm.priority.options" },
-          { "name": "setPoint", "kind": "number", "label": { "en": "Set point", "fa": "نقطه تنظیم" } },
-          { "name": "unit", "label": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
-          { "name": "action", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 200 },
-          { "name": "description", "kind": "textArea", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000 }
-        ]
-      },
-      "instrument-add-calibration": {
-        "title": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" },
-        "submitLabel": { "en": "Record", "fa": "ثبت" },
-        "warnOnLeave": true,
-        "fields": [
-          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
-          { "name": "calibrationDate", "kind": "date", "label": { "en": "Date", "fa": "تاریخ" }, "required": true },
-          { "name": "calibrationType", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "optionsFrom": "assets.calibration.calibration-type.options" },
-          { "name": "standardReference", "label": { "en": "Standard reference", "fa": "مرجع استاندارد" }, "maxLength": 200 },
-          { "name": "asFound", "label": { "en": "As found", "fa": "As found" }, "maxLength": 200 },
-          { "name": "asLeft", "label": { "en": "As left", "fa": "As left" }, "maxLength": 200 },
-          { "name": "result", "kind": "select", "label": { "en": "Result", "fa": "نتیجه" }, "required": true, "optionsFrom": "assets.calibration.result.options" },
-          { "name": "technicianEmployeeId", "kind": "select", "label": { "en": "Technician", "fa": "تکنسین" }, "optionsFrom": "team-employees", "searched": true },
-          { "name": "certificateNo", "label": { "en": "Certificate no.", "fa": "شماره گواهی" }, "maxLength": 200 },
-          { "name": "remarks", "label": { "en": "Remarks", "fa": "ملاحظات" }, "maxLength": 200 }
-        ]
-      },
-      "instrument-assign-control-loop": {
-        "title": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" },
-        "submitLabel": { "en": "Assign", "fa": "تخصیص" },
-        "warnOnLeave": true,
-        "fields": [
-          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
-          { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "required": true, "maxLength": 100 },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 200 },
-          { "name": "processArea", "label": { "en": "Process area", "fa": "ناحیه فرآیند" }, "maxLength": 200 },
-          { "name": "controllerType", "label": { "en": "Controller type", "fa": "نوع کنترلر" }, "maxLength": 200 },
-          { "name": "controllerSystem", "label": { "en": "Controller system", "fa": "سیستم کنترلر" }, "maxLength": 200 }
-        ]
-      }
     }
   }
 }

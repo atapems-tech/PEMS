@@ -100,26 +100,6 @@
         "permission": "Vendors.View"
       }
     },
-    "forms": {
-      "vendor-qualification": {
-        "title": { "en": "Set the qualification", "fa": "ثبت صلاحیت" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "required": true },
-          {
-            "name": "newStatus",
-            "kind": "select",
-            "label": { "en": "New status", "fa": "وضعیت جدید" },
-            "required": true,
-            "optionsFrom": "core.vendor-qualification.new-status.options"
-          },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
-          { "name": "effectiveDate", "kind": "date", "label": { "en": "Effective from", "fa": "شروع اعتبار" } },
-          { "name": "expiryDate", "kind": "date", "label": { "en": "Expires", "fa": "انقضا" } },
-          { "name": "evidenceReference", "label": { "en": "Evidence reference", "fa": "مرجع مدرک" }, "maxLength": 300, "span": 2 },
-          { "name": "reason", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "span": 2 }
-        ]
-      }
-    },
     "sources": {
       "vendor-detail": {
         "title": { "en": "Vendor", "fa": "فروشنده" },

@@ -209,25 +209,35 @@
           { "field": "commercial", "required": true, "maxLength": null },
           { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
         ]
-      }
-    },
-    "actions": {
+      },
       "mr-add-quotation": {
         "title": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
-        "permission": "MaterialRequisition.Edit",
-        "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
-        "redirect": "/p/mr-details?id={mrId}",
-        "handler": "record.create",
-        "map": {
-          "mrId": "requisition",
-          "mrqNumber": "mrq-number",
-          "vendorName": "vendor-name",
-          "inquiryDate": "inquiry-date",
-          "quotedAmount": "quoted-amount",
-          "currency": "currency",
-          "notes": "notes"
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": {
+          "permission": "MaterialRequisition.Edit",
+          "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
+          "redirect": "/p/mr-details?id={mrId}",
+          "handler": "record.create",
+          "map": {
+            "mrId": "requisition",
+            "mrqNumber": "mrq-number",
+            "vendorName": "vendor-name",
+            "inquiryDate": "inquiry-date",
+            "quotedAmount": "quoted-amount",
+            "currency": "currency",
+            "notes": "notes"
+          },
+          "defaults": { "quotation-status": "Sent" }
         },
-        "defaults": { "quotation-status": "Sent" }
+        "fields": [
+          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "field": "mrq-number" },
+          { "field": "vendor-name", "label": { "en": "Vendor", "fa": "فروشنده" } },
+          { "field": "inquiry-date", "kind": "date" },
+          { "field": "quoted-amount" },
+          "currency",
+          "notes"
+        ]
       }
     }
   }

@@ -1216,6 +1216,208 @@
           { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
         ]
+      },
+      "strategy": {
+        "actionKey": "strategy-save",
+        "description": {
+          "en": "New maintenance strategy / Maintenance strategy (one form, create and edit modes)",
+          "fa": "استراتژی نگهداری جدید / استراتژی نگهداری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "create": {
+          "title": { "en": "New maintenance strategy", "fa": "استراتژی نگهداری جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": { "id": null, "rowVersion": null },
+          "save": {
+            "title": { "en": "Create the strategy", "fa": "ایجاد استراتژی" },
+            "description": { "en": "Create a strategy as a draft", "fa": "ایجاد استراتژی به‌صورت پیش‌نویس" },
+            "permission": "MaintenanceStrategy.Create",
+            "success": { "en": "Strategy created as a draft.", "fa": "استراتژی به‌صورت پیش‌نویس ایجاد شد." },
+            "redirect": "/p/strategy-details?id={n.id}",
+            "steps": [
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
+                    "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
+                    "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
+                    "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
+                    "title": "if(isEmpty(values.title), '', trim(values.title))",
+                    "description": "if(isEmpty(values.description), '', trim(values.description))",
+                    "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
+                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', text(settings['maintenance.settings']['daily-days']), if(values.frequency == 'Weekly', text(settings['maintenance.settings']['weekly-days']), if(values.frequency == 'Monthly', text(settings['maintenance.settings']['monthly-days']), if(values.frequency == 'Quarterly', text(settings['maintenance.settings']['quarterly-days']), if(values.frequency == 'SemiAnnual', text(settings['maintenance.settings']['semi-annual-days']), if(values.frequency == 'Yearly', text(settings['maintenance.settings']['yearly-days']), '')))))), values.defaultIntervalDays)",
+                    "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))"
+                  }
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.read",
+                "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceStrategy.Create", "match": { "id": "failureModeId" }, "optional": true }
+              },
+              {
+                "as": "t",
+                "handler": "record.read",
+                "parameters": { "recordType": "maintenance.strategy-type", "permission": "MaintenanceStrategy.Create", "match": { "code": "typeCode" }, "optional": true },
+                "values": { "typeCode": "step:c.typeCode" }
+              },
+              {
+                "as": "n",
+                "handler": "record.create",
+                "parameters": {
+                  "gate": "create",
+                  "rules": "content",
+                  "defaults": { "author-employee": "$employee" },
+                  "map": {
+                    "equipmentClassId": "equipment-class",
+                    "title": "title",
+                    "failureModeId": "failure-mode",
+                    "failureCauseId": "failure-cause",
+                    "functionalFailure": "functional-failure",
+                    "failureEffect": "failure-effect",
+                    "consequenceCategory": "consequence-category",
+                    "isHiddenFailure": "is-hidden-failure",
+                    "strategyType": "strategy-type",
+                    "source": "source",
+                    "taskType": "task-type",
+                    "ownerDisciplineId": "owner-discipline",
+                    "frequency": "frequency",
+                    "defaultIntervalDays": "default-interval-days",
+                    "recommendedTriggerType": "recommended-trigger-type",
+                    "requiredSkills": "required-skills",
+                    "estimatedDurationHours": "estimated-duration-hours",
+                    "reviewDate": "review-date",
+                    "cbmParameter": "cbm-parameter",
+                    "thresholdUnit": "threshold-unit",
+                    "alarmThreshold": "alarm-threshold",
+                    "tripThreshold": "trip-threshold",
+                    "pfIntervalDays": "pf-interval-days",
+                    "inspectionIntervalDays": "inspection-interval-days",
+                    "startDate": "start-date",
+                    "justification": "justification",
+                    "description": "description",
+                    "modeCode": "failure-mode-code",
+                    "typeRef": "type-ref"
+                  }
+                },
+                "values": {
+                  "strategyType": "step:c.strategyType",
+                  "consequenceCategory": "step:c.consequenceCategory",
+                  "isHiddenFailure": "step:c.isHiddenFailure",
+                  "justification": "step:c.justification",
+                  "title": "step:c.title",
+                  "description": "step:c.description",
+                  "recommendedTriggerType": "step:c.recommendedTriggerType",
+                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "modeCode": "step:m.code",
+                  "typeRef": "step:t.id"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "toStatus": "to-status" }
+                },
+                "values": { "strategyKey": "step:n.id", "version": "step:n.version-number", "action": "literal:Created", "toStatus": "step:n.status" }
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
+          "load": { "source": "strategy-form-row", "args": { "id": "param:id" } },
+          "sections": [
+            {
+              "key": "strategy",
+              "title": { "en": "Edit strategy", "fa": "ویرایش استراتژی" },
+              "description": {
+                "en": "Select the equipment class, then the failure mode from the controlled ISO 14224 catalogue. Run-to-failure and corrective strategies are not permitted for safety, environmental or hidden-failure consequences.",
+                "fa": "کلاس تجهیز را انتخاب کنید و سپس حالت خرابی را از کاتالوگ کنترل‌شده‌ی ISO 14224 برگزینید. برای پیامدهای ایمنی، زیست‌محیطی یا خرابی پنهان، استراتژی اجرا تا خرابی و اصلاحی مجاز نیست."
+              },
+              "fields": [
+                "equipmentClassId",
+                "title",
+                "failureModeId",
+                "failureCauseId",
+                "functionalFailure",
+                "failureEffect",
+                "consequenceCategory",
+                "isHiddenFailure",
+                "strategyType",
+                "source",
+                "taskType",
+                "ownerDisciplineId",
+                "frequency",
+                "defaultIntervalDays",
+                "recommendedTriggerType",
+                "requiredSkills",
+                "estimatedDurationHours",
+                "reviewDate",
+                "startDate",
+                "justification",
+                "description"
+              ]
+            },
+            {
+              "key": "cbm",
+              "title": { "en": "Condition monitoring / P-F parameters", "fa": "پارامترهای پایش وضعیت / فاصله‌ی P-F" },
+              "fields": ["cbmParameter", "thresholdUnit", "alarmThreshold", "tripThreshold", "pfIntervalDays", "inspectionIntervalDays"]
+            }
+          ],
+          "actionKey": null
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Strategy", "fa": "استراتژی" }, "hidden": true },
+          { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
+          { "field": "equipment-class", "required": true, "optionsFrom": "strategy-bulk-classes" },
+          "title",
+          {
+            "field": "failure-mode",
+            "required": true,
+            "optionsFrom": "strategy-form-modes-opts",
+            "dependsOn": "equipmentClassId",
+            "dependsSource": "strategy-form-modes",
+            "dependsArg": "classId"
+          },
+          {
+            "field": "failure-cause",
+            "optionsFrom": "strategy-form-causes-opts",
+            "dependsOn": "failureModeId",
+            "dependsSource": "strategy-form-causes",
+            "dependsArg": "modeId"
+          },
+          { "field": "functional-failure", "label": { "en": "Functional failure", "fa": "خرابی عملکردی" } },
+          { "field": "failure-effect" },
+          { "field": "consequence-category", "required": true, "default": "Operational", "maxLength": null },
+          { "field": "is-hidden-failure" },
+          { "field": "strategy-type", "maxLength": null },
+          { "field": "source", "maxLength": null },
+          { "field": "task-type" },
+          { "field": "owner-discipline", "label": { "en": "Owner discipline", "fa": "دیسیپلین مسئول" }, "optionsFrom": "letter-compose-disciplines-opts" },
+          { "field": "frequency", "label": { "en": "Frequency", "fa": "دوره" }, "maxLength": null },
+          { "field": "default-interval-days", "label": { "en": "Default interval (days)", "fa": "فاصله پیش‌فرض (روز)" }, "min": 1 },
+          { "field": "recommended-trigger-type", "label": { "en": "Recommended trigger", "fa": "محرک پیشنهادی" }, "default": "Calendar", "maxLength": null },
+          { "field": "required-skills" },
+          { "field": "estimated-duration-hours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" }, "step": "0.25", "min": 0 },
+          { "field": "review-date", "kind": "date" },
+          { "field": "cbm-parameter", "maxLength": 100 },
+          { "field": "threshold-unit", "maxLength": 30 },
+          { "field": "alarm-threshold", "step": "any" },
+          { "field": "trip-threshold", "step": "any" },
+          { "field": "pf-interval-days", "label": { "en": "P-F interval (days)", "fa": "فاصله P-F (روز)" }, "min": 1 },
+          { "field": "inspection-interval-days", "label": { "en": "Inspection interval (days)", "fa": "فاصله بازرسی (روز)" }, "min": 1 },
+          { "field": "start-date", "kind": "date" },
+          {
+            "field": "justification",
+            "label": { "en": "Justification (at least 20 characters)", "fa": "توجیه (دست‌کم ۲۰ نویسه)" },
+            "kind": "textArea",
+            "required": true,
+            "minLength": 20
+          },
+          { "field": "description", "kind": "textArea" }
+        ]
       }
     },
     "import": {

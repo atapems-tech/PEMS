@@ -27,44 +27,6 @@
         "permission": "Definitions.View"
       }
     },
-    "forms": {
-      "definition-grant-create": {
-        "title": { "en": "Grant a role", "fa": "مجوز برای نقش" },
-        "submitLabel": { "en": "Save the grant", "fa": "ذخیره مجوز" },
-        "permission": "Definitions.Approve",
-        "warnOnLeave": true,
-        "description": { "en": "Opens or closes a definition for a role without a deploy; audited", "fa": "Opens or closes a definition for a role without a deploy; audited" },
-        "save": {
-          "description": { "en": "Creates a grant", "fa": "ایجاد مجوز" },
-          "permission": "Definitions.Approve",
-          "success": { "en": "The grant was saved.", "fa": "مجوز ذخیره شد." },
-          "redirect": "/p/definition-grants",
-          "handler": "record.create",
-          "recordType": "core.definition-grant",
-          "map": { "kind": "kind", "definitionKey": "definition-key", "roleName": "role-name", "effect": "effect", "reason": "reason" },
-          "required": ["kind", "definition-key", "role-name", "effect"],
-          "unique": [
-            {
-              "fields": ["kind", "definition-key", "role-name"],
-              "message": { "en": "This role already has a grant for this definition.", "fa": "این نقش برای این تعریف مجوز دارد." }
-            }
-          ]
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "kind", "label": { "en": "Kind (page, form, action or data-source)", "fa": "نوع" }, "required": true, "maxLength": 40 },
-          { "name": "definitionKey", "label": { "en": "Definition key", "fa": "کلید تعریف" }, "required": true, "maxLength": 120 },
-          { "name": "roleName", "label": { "en": "Role", "fa": "نقش" }, "required": true, "maxLength": 256 },
-          {
-            "name": "effect",
-            "label": { "en": "Effect (allow or deny; a deny always wins)", "fa": "اثر (allow یا deny؛ deny همیشه برنده است)" },
-            "required": true,
-            "maxLength": 10
-          },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "span": 2 }
-        ]
-      }
-    },
     "sources": {
       "definition-grants-grid": {
         "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },

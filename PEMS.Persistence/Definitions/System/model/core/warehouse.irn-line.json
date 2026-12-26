@@ -366,116 +366,141 @@
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "hold", "label": { "fa": "مقدار معلق", "en": "Hold quantity" }, "kind": "number", "required": true }
         ]
-      }
-    },
-    "actions": {
+      },
       "irn-add-line": {
-        "title": { "fa": "افزودن قلم", "en": "Add a line" },
-        "permission": "IRN.Create",
-        "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
-        "redirect": "/p/irn-details?id={irnReceiptId}",
-        "handler": "record.create",
-        "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" }
+        "columns": 1,
+        "title": { "en": "Add a line", "fa": "افزودن قلم" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": {
+          "permission": "IRN.Create",
+          "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
+          "redirect": "/p/irn-details?id={irnReceiptId}",
+          "handler": "record.create",
+          "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" }
+        },
+        "fields": [
+          { "name": "irnReceiptId", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "irn-stock-materials", "searched": true },
+          { "field": "received-quantity" }
+        ]
       },
       "irn-receive-from-po": {
+        "columns": 1,
         "title": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" },
-        "permission": "IRN.Create",
-        "success": { "en": "The line was received.", "fa": "قلم دریافت شد." },
-        "redirect": "/p/irn-details?id={id}",
-        "steps": [
-          {
-            "as": "irn",
-            "handler": "record.read",
-            "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." } },
-            "values": { "irnKey": "field:id" }
-          },
-          {
-            "as": "head",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
-                    "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
+        "submitLabel": { "en": "Add PO lines to this receipt", "fa": "افزودن ردیف‌های PO به این رسید" },
+        "save": {
+          "permission": "IRN.Create",
+          "success": { "en": "The line was received.", "fa": "قلم دریافت شد." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "as": "irn",
+              "handler": "record.read",
+              "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." } },
+              "values": { "irnKey": "field:id" }
+            },
+            {
+              "as": "head",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.state != 'draft'",
+                    "message": {
+                      "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
+                      "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
+                    }
+                  },
+                  { "when": "isEmpty(values.order)", "message": { "en": "This receipt is not linked to a purchase order.", "fa": "این رسید به سفارش خرید وصل نیست." } },
+                  {
+                    "when": "coalesce(number(values.quantity), 0) == 0",
+                    "message": { "en": "Enter a quantity for at least one line.", "fa": "حداقل برای یک ردیف مقدار وارد کنید." }
+                  },
+                  { "when": "number(values.quantity) < 0", "message": { "en": "Quantities cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." } }
+                ],
+                "values": { "ok": "'yes'" }
+              },
+              "values": { "state": "step:irn.state", "order": "step:irn.purchase-order", "quantity": "field:quantity" }
+            },
+            {
+              "as": "po",
+              "handler": "record.read",
+              "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Create" },
+              "values": { "orderId": "step:irn.purchase-order" }
+            },
+            {
+              "as": "order",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status != 'Issued'",
+                    "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                  },
+                  {
+                    "when": "text(values.orderVendor) != text(values.vendor)",
+                    "message": { "en": "The receipt vendor differs from the PO vendor.", "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست." }
                   }
-                },
-                { "when": "isEmpty(values.order)", "message": { "en": "This receipt is not linked to a purchase order.", "fa": "این رسید به سفارش خرید وصل نیست." } },
-                {
-                  "when": "coalesce(number(values.quantity), 0) == 0",
-                  "message": { "en": "Enter a quantity for at least one line.", "fa": "حداقل برای یک ردیف مقدار وارد کنید." }
-                },
-                { "when": "number(values.quantity) < 0", "message": { "en": "Quantities cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." } }
-              ],
-              "values": { "ok": "'yes'" }
+                ],
+                "values": { "ok": "'yes'" }
+              },
+              "values": { "status": "step:po.state.stored", "orderVendor": "step:po.vendor-id", "vendor": "step:irn.vendor" }
             },
-            "values": { "state": "step:irn.state", "order": "step:irn.purchase-order", "quantity": "field:quantity" }
-          },
-          {
-            "as": "po",
-            "handler": "record.read",
-            "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Create" },
-            "values": { "orderId": "step:irn.purchase-order" }
-          },
-          {
-            "as": "order",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "values.status != 'Issued'",
-                  "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
-                },
-                {
-                  "when": "text(values.orderVendor) != text(values.vendor)",
-                  "message": { "en": "The receipt vendor differs from the PO vendor.", "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست." }
-                }
-              ],
-              "values": { "ok": "'yes'" }
+            {
+              "as": "line",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "warehouse.order-line",
+                "match": { "id": "lineKey", "order": "orderKey" },
+                "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." }
+              },
+              "values": { "lineKey": "field:purchaseOrderLineId", "orderKey": "step:irn.purchase-order" }
             },
-            "values": { "status": "step:po.state.stored", "orderVendor": "step:po.vendor-id", "vendor": "step:irn.vendor" }
-          },
-          {
-            "as": "line",
-            "handler": "record.read",
-            "parameters": {
-              "recordType": "warehouse.order-line",
-              "match": { "id": "lineKey", "order": "orderKey" },
-              "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." }
+            {
+              "as": "item",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "isEmpty(values.material)",
+                    "message": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." }
+                  }
+                ],
+                "values": { "ok": "'yes'" }
+              },
+              "values": { "material": "step:line.material-item" }
             },
-            "values": { "lineKey": "field:purchaseOrderLineId", "orderKey": "step:irn.purchase-order" }
-          },
-          {
-            "as": "item",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "isEmpty(values.material)",
-                  "message": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." }
-                }
-              ],
-              "values": { "ok": "'yes'" }
+            {
+              "as": "material",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "warehouse.material-item",
+                "match": { "id": "materialId" },
+                "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
+                "permission": "IRN.Create"
+              },
+              "values": { "materialId": "step:line.material-item" }
             },
-            "values": { "material": "step:line.material-item" }
-          },
+            {
+              "as": "made",
+              "handler": "record.create",
+              "parameters": { "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" } },
+              "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "name": "purchaseOrderLineId", "kind": "number", "label": { "en": "Order line id", "fa": "شناسه‌ی خط سفارش" }, "required": true },
           {
-            "as": "material",
-            "handler": "record.read",
-            "parameters": {
-              "recordType": "warehouse.material-item",
-              "match": { "id": "materialId" },
-              "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
-              "permission": "IRN.Create"
-            },
-            "values": { "materialId": "step:line.material-item" }
-          },
-          {
-            "as": "made",
-            "handler": "record.create",
-            "parameters": { "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" } },
-            "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
+            "name": "quantity",
+            "kind": "number",
+            "label": { "en": "Quantity", "fa": "مقدار" },
+            "required": true,
+            "helpText": {
+              "en": "Enter the quantity that arrived for each line; leave 0 for lines that did not arrive. More than the open quantity is allowed but reported.",
+              "fa": "مقدار رسیده برای هر ردیف را وارد کنید؛ برای ردیف‌هایی که نرسیده‌اند ۰ بگذارید. بیشتر از مقدار باز مجاز است ولی گزارش می‌شود."
+            }
           }
         ]
       }

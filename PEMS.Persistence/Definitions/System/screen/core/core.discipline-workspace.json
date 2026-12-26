@@ -196,43 +196,6 @@
         "permission": "DisciplineWorkspace.View"
       }
     },
-    "forms": {
-      "discipline-task": {
-        "title": { "en": "Task", "fa": "وظیفه" },
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
-        "name": { "en": "Add a task", "fa": "افزودن وظیفه" },
-        "description": { "en": "Add a task, activity or deliverable to a discipline workspace", "fa": "افزودن وظیفه، فعالیت یا خروجی به فضای کاری دیسیپلین" },
-        "actionKey": "discipline-task-add",
-        "save": {
-          "title": { "en": "Add a discipline task", "fa": "افزودن وظیفه دیسیپلین" },
-          "success": { "en": "Task added.", "fa": "وظیفه افزوده شد." },
-          "redirect": "/p/discipline-workspace?id={disciplineId}",
-          "handler": "record.create",
-          "recordType": "workspace.discipline-task",
-          "gate": "create",
-          "map": {
-            "disciplineId": "discipline",
-            "title": "title",
-            "type": "type",
-            "projectId": "project",
-            "description": "description",
-            "responsibleEmployeeId": "responsible-employee",
-            "dueDate": "due-date"
-          },
-          "required": ["discipline", "title"]
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "disciplineId", "kind": "select", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "required": true, "optionsFrom": "skills-discipline-id-options" },
-          { "name": "type", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "required": true, "optionsFrom": "workspace.discipline-task.type.options" },
-          { "name": "title", "label": { "en": "Title", "fa": "عنوان" }, "required": true, "maxLength": 200, "span": 2 },
-          { "name": "description", "kind": "textarea", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 1000, "span": 2 },
-          { "name": "projectId", "kind": "select", "label": { "en": "Project", "fa": "پروژه" }, "optionsFrom": "report-projects" },
-          { "name": "responsibleEmployeeId", "kind": "select", "label": { "en": "Responsible", "fa": "مسئول" }, "optionsFrom": "team-employees", "searched": true },
-          { "name": "dueDate", "kind": "date", "label": { "en": "Due", "fa": "سررسید" } }
-        ]
-      }
-    },
     "sources": {
       "dw-documents": {
         "title": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },

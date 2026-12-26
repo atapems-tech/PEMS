@@ -111,53 +111,6 @@
         "permission": "ProcurementPackage.View"
       }
     },
-    "forms": {
-      "procurement-package-add-communication": {
-        "title": { "en": "Add a clarification", "fa": "افزودن شفاف‌سازی" },
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
-        "fields": [
-          { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
-          { "name": "type", "label": { "en": "Type", "fa": "نوع" }, "required": true, "maxLength": 60 },
-          { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "required": true, "maxLength": 300 },
-          { "name": "body", "kind": "textArea", "label": { "en": "Body", "fa": "متن" }, "required": true, "maxLength": 2000, "span": 2 },
-          { "name": "vendorId", "kind": "select", "label": { "en": "Vendor", "fa": "فروشنده" }, "optionsFrom": "procurement-package-vendors", "searched": true }
-        ]
-      },
-      "procurement-package-advance": {
-        "columns": 1,
-        "title": { "en": "Move the package to a stage", "fa": "رفتن بسته به مرحله" },
-        "submitLabel": { "en": "Move", "fa": "انتقال" },
-        "fields": [
-          { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
-          { "name": "newStage", "label": { "en": "Stage", "fa": "مرحله" }, "required": true }
-        ]
-      },
-      "procurement-package-approve": {
-        "columns": 1,
-        "title": { "en": "Record an approval decision", "fa": "ثبت تصمیم تأیید" },
-        "submitLabel": { "en": "Record", "fa": "ثبت" },
-        "fields": [
-          { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
-          { "name": "decision", "label": { "en": "Decision (Approved, Rejected)", "fa": "تصمیم (Approved, Rejected)" }, "required": true },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ]
-      },
-      "procurement-package-closeout": {
-        "columns": 1,
-        "title": { "en": "Close out the package", "fa": "بستن بسته" },
-        "submitLabel": { "en": "Close out", "fa": "بستن" },
-        "fields": [{ "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true }]
-      },
-      "procurement-package-link-mr": {
-        "columns": 1,
-        "title": { "en": "Link an MR to the package", "fa": "پیوند MR به بسته" },
-        "submitLabel": { "en": "Link", "fa": "پیوند" },
-        "fields": [
-          { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
-          { "name": "mrId", "kind": "select", "label": { "en": "MR", "fa": "MR" }, "required": true, "optionsFrom": "procurement-package-unlinked-mrs", "searched": true }
-        ]
-      }
-    },
     "sources": {
       "procurement-package-vendors": {
         "title": { "en": "Vendors", "fa": "فروشندگان" },

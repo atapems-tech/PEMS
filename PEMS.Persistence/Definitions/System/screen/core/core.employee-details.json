@@ -111,19 +111,6 @@
         },
         "layout": "detail-page"
       }
-    },
-    "forms": {
-      "employee-position": {
-        "columns": 1,
-        "title": { "en": "Position", "fa": "سمت" },
-        "name": { "en": "Set the organizational position", "fa": "تعیین سمت سازمانی" },
-        "description": { "en": "Assign a vacant position (SystemAdmin only)", "fa": "تخصیص یک سمت خالی (فقط SystemAdmin)" },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "employeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "required": true },
-          { "name": "positionId", "kind": "select", "label": { "en": "Position", "fa": "سمت" }, "optionsFrom": "employee-vacant-positions", "searched": true }
-        ]
-      }
     }
   }
 }

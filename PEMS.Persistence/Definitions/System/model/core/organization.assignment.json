@@ -225,6 +225,182 @@
           ]
         },
         "fields": [{ "field": "notes", "kind": "textArea", "span": 2 }]
+      },
+      "team-position-assign": {
+        "openIn": "dialog",
+        "title": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
+        "submitLabel": { "en": "Assign", "fa": "تخصیص" },
+        "save": {
+          "permission": "Team.Edit",
+          "success": { "en": "Employee assigned.", "fa": "کارمند تخصیص یافت." },
+          "redirect": "/p/team-details?teamId={returnTeamId}",
+          "steps": [
+            { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:positionId" } },
+            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
+            {
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [
+                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
+                ]
+              },
+              "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" }
+            },
+            {
+              "as": "kind",
+              "handler": "values.compute",
+              "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+              "values": { "primaries": "step:m.primaries" }
+            },
+            {
+              "as": "assignment",
+              "handler": "record.create",
+              "parameters": {
+                "deny": [
+                  {
+                    "when": "values.positionActive == 'false'",
+                    "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
+                  },
+                  {
+                    "when": "values.personActive == 'false'",
+                    "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
+                  },
+                  {
+                    "when": "number(values.holders) > 0",
+                    "message": {
+                      "en": "This position is occupied; end its assignment first or use the move.",
+                      "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
+                    }
+                  }
+                ],
+                "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
+              },
+              "values": {
+                "id": "literal:",
+                "toPosition": "field:positionId",
+                "toEmployee": "field:employeeId",
+                "primary": "step:kind.primary",
+                "type": "step:kind.type",
+                "positionActive": "step:to.is-active",
+                "personActive": "step:person.is-active",
+                "holders": "step:m.holders"
+              }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "position", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "optionsFrom": null },
+          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "field": "employee", "optionsFrom": "team-employees", "searched": true },
+          { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }
+        ]
+      },
+      "team-position-move-employee": {
+        "openIn": "dialog",
+        "title": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
+        "submitLabel": { "en": "Move", "fa": "جابه‌جایی" },
+        "save": {
+          "permission": "Team.Edit",
+          "success": { "en": "Employee moved.", "fa": "کارمند منتقل شد." },
+          "redirect": "/p/team-details?teamId={returnTeamId}",
+          "steps": [
+            {
+              "as": "post",
+              "handler": "record.read",
+              "parameters": { "recordType": "organization.position", "gate": "scope" },
+              "values": { "id": "field:fromPositionId" }
+            },
+            {
+              "as": "current",
+              "handler": "record.read",
+              "parameters": {
+                "match": { "position": "heldPosition" },
+                "where": { "is-active": true },
+                "missing": { "en": "The first position is vacant, so nobody can be moved.", "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست." }
+              },
+              "values": { "heldPosition": "field:fromPositionId" }
+            },
+            {
+              "as": "ended",
+              "handler": "record.update-where",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "where": { "position": "param:heldPosition", "is-active": true },
+                "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
+              },
+              "values": { "heldPosition": "field:fromPositionId" }
+            },
+            { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:toPositionId" } },
+            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "step:current.employee" } },
+            {
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [
+                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
+                ]
+              },
+              "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" }
+            },
+            {
+              "as": "kind",
+              "handler": "values.compute",
+              "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+              "values": { "primaries": "step:m.primaries" }
+            },
+            {
+              "as": "assignment",
+              "handler": "record.create",
+              "parameters": {
+                "deny": [
+                  {
+                    "when": "values.positionActive == 'false'",
+                    "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
+                  },
+                  {
+                    "when": "values.personActive == 'false'",
+                    "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
+                  },
+                  {
+                    "when": "number(values.holders) > 0",
+                    "message": {
+                      "en": "This position is occupied; end its assignment first or use the move.",
+                      "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
+                    }
+                  }
+                ],
+                "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
+              },
+              "values": {
+                "id": "literal:",
+                "toPosition": "field:toPositionId",
+                "toEmployee": "step:current.employee",
+                "primary": "step:kind.primary",
+                "type": "step:kind.type",
+                "positionActive": "step:to.is-active",
+                "personActive": "step:person.is-active",
+                "holders": "step:m.holders"
+              }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "fromPositionId", "kind": "number", "label": { "en": "From position id", "fa": "از سمت" }, "required": true },
+          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          {
+            "name": "toPositionId",
+            "kind": "select",
+            "label": { "en": "To vacant position", "fa": "به سمت خالی" },
+            "optionsFrom": "team-vacant-positions",
+            "required": true
+          },
+          { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }
+        ]
       }
     },
     "sources": {
@@ -324,67 +500,6 @@
       }
     },
     "actions": {
-      "team-position-assign": {
-        "title": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
-        "permission": "Team.Edit",
-        "success": { "en": "Employee assigned.", "fa": "کارمند تخصیص یافت." },
-        "redirect": "/p/team-details?teamId={returnTeamId}",
-        "steps": [
-          { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:positionId" } },
-          { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
-          {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
-                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
-              ]
-            },
-            "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" }
-          },
-          {
-            "as": "kind",
-            "handler": "values.compute",
-            "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
-            "values": { "primaries": "step:m.primaries" }
-          },
-          {
-            "as": "assignment",
-            "handler": "record.create",
-            "parameters": {
-              "deny": [
-                {
-                  "when": "values.positionActive == 'false'",
-                  "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
-                },
-                {
-                  "when": "values.personActive == 'false'",
-                  "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
-                },
-                {
-                  "when": "number(values.holders) > 0",
-                  "message": {
-                    "en": "This position is occupied; end its assignment first or use the move.",
-                    "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
-                  }
-                }
-              ],
-              "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
-            },
-            "values": {
-              "id": "literal:",
-              "toPosition": "field:positionId",
-              "toEmployee": "field:employeeId",
-              "primary": "step:kind.primary",
-              "type": "step:kind.type",
-              "positionActive": "step:to.is-active",
-              "personActive": "step:person.is-active",
-              "holders": "step:m.holders"
-            }
-          }
-        ]
-      },
       "team-position-vacate": {
         "title": { "en": "Make a position vacant", "fa": "خالی کردن سمت" },
         "permission": "Team.Edit",
@@ -410,88 +525,6 @@
               "set": { "is-active": "false", "end-date": "now()" }
             },
             "values": { "heldPosition": "field:id" }
-          }
-        ]
-      },
-      "team-position-move-employee": {
-        "title": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
-        "permission": "Team.Edit",
-        "success": { "en": "Employee moved.", "fa": "کارمند منتقل شد." },
-        "redirect": "/p/team-details?teamId={returnTeamId}",
-        "steps": [
-          { "as": "post", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:fromPositionId" } },
-          {
-            "as": "current",
-            "handler": "record.read",
-            "parameters": {
-              "match": { "position": "heldPosition" },
-              "where": { "is-active": true },
-              "missing": { "en": "The first position is vacant, so nobody can be moved.", "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست." }
-            },
-            "values": { "heldPosition": "field:fromPositionId" }
-          },
-          {
-            "as": "ended",
-            "handler": "record.update-where",
-            "parameters": {
-              "recordType": "organization.assignment",
-              "where": { "position": "param:heldPosition", "is-active": true },
-              "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
-            },
-            "values": { "heldPosition": "field:fromPositionId" }
-          },
-          { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:toPositionId" } },
-          { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "step:current.employee" } },
-          {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
-                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
-              ]
-            },
-            "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" }
-          },
-          {
-            "as": "kind",
-            "handler": "values.compute",
-            "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
-            "values": { "primaries": "step:m.primaries" }
-          },
-          {
-            "as": "assignment",
-            "handler": "record.create",
-            "parameters": {
-              "deny": [
-                {
-                  "when": "values.positionActive == 'false'",
-                  "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
-                },
-                {
-                  "when": "values.personActive == 'false'",
-                  "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
-                },
-                {
-                  "when": "number(values.holders) > 0",
-                  "message": {
-                    "en": "This position is occupied; end its assignment first or use the move.",
-                    "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
-                  }
-                }
-              ],
-              "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
-            },
-            "values": {
-              "id": "literal:",
-              "toPosition": "field:toPositionId",
-              "toEmployee": "step:current.employee",
-              "primary": "step:kind.primary",
-              "type": "step:kind.type",
-              "positionActive": "step:to.is-active",
-              "personActive": "step:person.is-active",
-              "holders": "step:m.holders"
-            }
           }
         ]
       }

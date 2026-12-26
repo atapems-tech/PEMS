@@ -29,6 +29,38 @@
       "everyone": ["read", "create", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] }
+    },
+    "form": {
+      "definition-grant-create": {
+        "title": { "en": "Grant a role", "fa": "مجوز برای نقش" },
+        "submitLabel": { "en": "Save the grant", "fa": "ذخیره مجوز" },
+        "permission": "Definitions.Approve",
+        "warnOnLeave": true,
+        "description": { "en": "Opens or closes a definition for a role without a deploy; audited", "fa": "Opens or closes a definition for a role without a deploy; audited" },
+        "save": {
+          "description": { "en": "Creates a grant", "fa": "ایجاد مجوز" },
+          "permission": "Definitions.Approve",
+          "success": { "en": "The grant was saved.", "fa": "مجوز ذخیره شد." },
+          "redirect": "/p/definition-grants",
+          "handler": "record.create",
+          "map": { "kind": "kind", "definitionKey": "definition-key", "roleName": "role-name", "effect": "effect", "reason": "reason" },
+          "required": ["kind", "definition-key", "role-name", "effect"],
+          "unique": [
+            {
+              "fields": ["kind", "definition-key", "role-name"],
+              "message": { "en": "This role already has a grant for this definition.", "fa": "این نقش برای این تعریف مجوز دارد." }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "kind", "label": { "en": "Kind (page, form, action or data-source)", "fa": "نوع" } },
+          { "field": "definition-key" },
+          { "field": "role-name" },
+          { "field": "effect", "label": { "en": "Effect (allow or deny; a deny always wins)", "fa": "اثر (allow یا deny؛ deny همیشه برنده است)" }, "required": true },
+          { "field": "reason", "span": 2 }
+        ]
+      }
     }
   }
 }

@@ -364,6 +364,260 @@
         }
       }
     },
+    "form": {
+      "equipment": {
+        "warnOnLeave": true,
+        "description": { "en": "New equipment / Edit equipment (one form, create and edit modes)", "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)" },
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New equipment", "fa": "تجهیز جدید" },
+          "fields": {
+            "equipmentId": null,
+            "tagNumber": {},
+            "name": { "label": { "en": "Name", "fa": "نام" } },
+            "equipmentType": { "label": { "en": "Type", "fa": "نوع" } },
+            "status": null,
+            "projectId": {},
+            "disciplineId": {},
+            "area": null,
+            "pidNumber": null,
+            "functionalLocationId": null,
+            "parentEquipmentId": null,
+            "installationDate": null
+          },
+          "save": {
+            "title": { "en": "Create equipment", "fa": "ایجاد تجهیز" },
+            "permission": "Equipment.Create",
+            "success": { "en": "Equipment created.", "fa": "تجهیز ایجاد شد." },
+            "redirect": "/p/equipments",
+            "handler": "record.create",
+            "map": {
+              "tagNumber": "tag-number",
+              "name": "name",
+              "equipmentType": "equipment-type",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "serialNumber": "serial-number",
+              "description": "description"
+            },
+            "required": ["tag-number", "name", "equipment-type", "project", "discipline"],
+            "defaults": { "status": "Active" }
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit equipment", "fa": "ویرایش تجهیز" },
+          "submitLabel": { "en": "Save changes", "fa": "ذخیره تغییرات" },
+          "load": { "source": "equipment-for-edit", "args": { "id": "param:id" } },
+          "fields": {
+            "tagNumber": { "messages": { "required": { "en": "Tag number is required.", "fa": "شماره تگ الزامی است." } } },
+            "name": { "label": { "en": "Name", "fa": "نام تجهیز" }, "messages": { "required": { "en": "Name is required.", "fa": "نام تجهیز الزامی است." } } },
+            "equipmentType": { "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "messages": { "required": { "en": "Equipment type is required.", "fa": "نوع تجهیز الزامی است." } } },
+            "projectId": { "messages": { "required": { "en": "Project is required.", "fa": "پروژه الزامی است." } } },
+            "disciplineId": { "messages": { "required": { "en": "Discipline is required.", "fa": "دیسیپلین الزامی است." } } },
+            "serialNumber": null,
+            "description": { "span": 2 }
+          },
+          "save": {
+            "title": { "en": "Edit equipment details", "fa": "ویرایش جزئیات تجهیز" },
+            "description": { "en": "Updates all details of an equipment record.", "fa": "به‌روزرسانی کامل مشخصات تجهیز." },
+            "success": { "en": "Equipment details updated.", "fa": "مشخصات تجهیز به‌روزرسانی شد." },
+            "redirect": "/p/equipment-passport?id={equipmentId}",
+            "permission": "Equipment.Edit",
+            "steps": [
+              {
+                "as": "now",
+                "handler": "record.read",
+                "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
+                "values": { "id": "field:equipmentId" }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
+                "values": { "parentEquipmentId": "field:parentEquipmentId" }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
+                      "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
+                    },
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                      "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+                    },
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                      "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+                    }
+                  ],
+                  "values": {
+                    "tagNumber": "trim(coalesce(values.tagNumber, ''))",
+                    "name": "trim(coalesce(values.name, ''))",
+                    "equipmentType": "trim(coalesce(values.equipmentType, ''))",
+                    "manufacturer": "trim(coalesce(values.manufacturer, ''))",
+                    "model": "trim(coalesce(values.model, ''))",
+                    "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
+                    "area": "trim(coalesce(values.area, ''))",
+                    "pidNumber": "trim(coalesce(values.pidNumber, ''))",
+                    "description": "trim(coalesce(values.description, ''))"
+                  }
+                },
+                "values": {
+                  "parentEquipmentId": "field:parentEquipmentId",
+                  "equipmentId": "field:equipmentId",
+                  "parents": "step:m.parents",
+                  "tagNumber": "field:tagNumber",
+                  "name": "field:name",
+                  "equipmentType": "field:equipmentType",
+                  "manufacturer": "field:manufacturer",
+                  "model": "field:model",
+                  "status": "field:status",
+                  "area": "field:area",
+                  "pidNumber": "field:pidNumber",
+                  "description": "field:description",
+                  "was": "step:now.status"
+                }
+              },
+              {
+                "handler": "record.update",
+                "writes": ["project", "discipline", "functional-location", "parent-equipment", "installation-date"],
+                "parameters": {
+                  "map": {
+                    "tagNumber": "tag-number",
+                    "name": "name",
+                    "equipmentType": "equipment-type",
+                    "manufacturer": "manufacturer",
+                    "model": "model",
+                    "status": "status",
+                    "area": "area",
+                    "pidNumber": "pid-number",
+                    "description": "description"
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId",
+                  "tagNumber": "step:v.tagNumber",
+                  "name": "step:v.name",
+                  "equipmentType": "step:v.equipmentType",
+                  "manufacturer": "step:v.manufacturer",
+                  "model": "step:v.model",
+                  "status": "step:v.status",
+                  "area": "step:v.area",
+                  "pidNumber": "step:v.pidNumber",
+                  "description": "step:v.description"
+                }
+              }
+            ]
+          }
+        },
+        "fields": [
+          { "name": "equipmentId", "kind": "number", "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" }, "required": true },
+          { "field": "tag-number" },
+          { "field": "name", "label": null },
+          { "field": "equipment-type", "label": null },
+          { "field": "status", "maxLength": null },
+          { "field": "project", "optionsFrom": "equipment-project-options" },
+          { "field": "discipline", "optionsFrom": "equipment-discipline-options" },
+          "manufacturer",
+          "model",
+          { "field": "serial-number" },
+          { "field": "area", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
+          { "field": "pid-number" },
+          { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
+          { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "installation-date", "kind": "date" },
+          { "field": "description", "kind": "textArea", "span": null }
+        ]
+      },
+      "efla-upload": {
+        "columns": 1,
+        "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
+        "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
+        "actionKey": "efla-stage",
+        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }]
+      },
+      "efla-commit": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
+        "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+      },
+      "efla-discard": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
+        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+      },
+      "efla-reject": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
+        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
+          { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "optionsFrom": null }
+        ]
+      },
+      "equipment-assign-foundation": {
+        "openIn": "dialog",
+        "title": { "en": "Place the equipment", "fa": "تعیین جایگاه تجهیز" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Equipment placement", "fa": "محل استقرار تجهیز" },
+          "success": { "en": "Functional Location / Parent Equipment updated", "fa": "محل استقرار و تجهیز والد به‌روز شد" },
+          "redirect": "/p/equipment-passport?id={equipmentId}",
+          "permission": "Equipment.Edit",
+          "steps": [
+            {
+              "as": "now",
+              "handler": "record.read",
+              "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
+              "values": { "id": "field:equipmentId" }
+            },
+            {
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
+              "values": { "parentEquipmentId": "field:parentEquipmentId" }
+            },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                    "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+                  },
+                  {
+                    "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                    "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+                  }
+                ],
+                "values": { "parent": "values.parentEquipmentId" }
+              },
+              "values": { "parentEquipmentId": "field:parentEquipmentId", "equipmentId": "field:equipmentId", "parents": "step:m.parents" }
+            },
+            { "handler": "record.update", "writes": ["functional-location", "parent-equipment", "installation-date"], "values": { "id": "field:equipmentId" } }
+          ]
+        },
+        "fields": [
+          { "name": "equipmentId", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "required": true },
+          { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
+          { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "installation-date", "kind": "date" }
+        ]
+      }
+    },
     "detail": {
       "equipment-hierarchy": {
         "title": { "en": "Equipment hierarchy", "fa": "ساختار درختی تجهیزات" },
@@ -1279,141 +1533,6 @@
           "once": ["equipment", "suggested-class"],
           "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "status": "literal:PENDING" }
         }
-      },
-      "equipment-assign-foundation": {
-        "title": { "en": "Equipment placement", "fa": "محل استقرار تجهیز" },
-        "success": { "en": "Functional Location / Parent Equipment updated", "fa": "محل استقرار و تجهیز والد به‌روز شد" },
-        "redirect": "/p/equipment-passport?id={equipmentId}",
-        "permission": "Equipment.Edit",
-        "steps": [
-          {
-            "as": "now",
-            "handler": "record.read",
-            "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
-            "values": { "id": "field:equipmentId" }
-          },
-          {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
-            "values": { "parentEquipmentId": "field:parentEquipmentId" }
-          },
-          {
-            "as": "v",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                  "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                },
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                  "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                }
-              ],
-              "values": { "parent": "values.parentEquipmentId" }
-            },
-            "values": { "parentEquipmentId": "field:parentEquipmentId", "equipmentId": "field:equipmentId", "parents": "step:m.parents" }
-          },
-          { "handler": "record.update", "writes": ["functional-location", "parent-equipment", "installation-date"], "values": { "id": "field:equipmentId" } }
-        ]
-      },
-      "equipment-edit": {
-        "title": { "en": "Edit equipment details", "fa": "ویرایش جزئیات تجهیز" },
-        "description": { "en": "Updates all details of an equipment record.", "fa": "به‌روزرسانی کامل مشخصات تجهیز." },
-        "success": { "en": "Equipment details updated.", "fa": "مشخصات تجهیز به‌روزرسانی شد." },
-        "redirect": "/p/equipment-passport?id={equipmentId}",
-        "permission": "Equipment.Edit",
-        "steps": [
-          {
-            "as": "now",
-            "handler": "record.read",
-            "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
-            "values": { "id": "field:equipmentId" }
-          },
-          {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
-            "values": { "parentEquipmentId": "field:parentEquipmentId" }
-          },
-          {
-            "as": "v",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
-                  "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
-                },
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                  "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                },
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                  "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                }
-              ],
-              "values": {
-                "tagNumber": "trim(coalesce(values.tagNumber, ''))",
-                "name": "trim(coalesce(values.name, ''))",
-                "equipmentType": "trim(coalesce(values.equipmentType, ''))",
-                "manufacturer": "trim(coalesce(values.manufacturer, ''))",
-                "model": "trim(coalesce(values.model, ''))",
-                "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
-                "area": "trim(coalesce(values.area, ''))",
-                "pidNumber": "trim(coalesce(values.pidNumber, ''))",
-                "description": "trim(coalesce(values.description, ''))"
-              }
-            },
-            "values": {
-              "parentEquipmentId": "field:parentEquipmentId",
-              "equipmentId": "field:equipmentId",
-              "parents": "step:m.parents",
-              "tagNumber": "field:tagNumber",
-              "name": "field:name",
-              "equipmentType": "field:equipmentType",
-              "manufacturer": "field:manufacturer",
-              "model": "field:model",
-              "status": "field:status",
-              "area": "field:area",
-              "pidNumber": "field:pidNumber",
-              "description": "field:description",
-              "was": "step:now.status"
-            }
-          },
-          {
-            "handler": "record.update",
-            "writes": ["project", "discipline", "functional-location", "parent-equipment", "installation-date"],
-            "parameters": {
-              "map": {
-                "tagNumber": "tag-number",
-                "name": "name",
-                "equipmentType": "equipment-type",
-                "manufacturer": "manufacturer",
-                "model": "model",
-                "status": "status",
-                "area": "area",
-                "pidNumber": "pid-number",
-                "description": "description"
-              }
-            },
-            "values": {
-              "id": "field:equipmentId",
-              "tagNumber": "step:v.tagNumber",
-              "name": "step:v.name",
-              "equipmentType": "step:v.equipmentType",
-              "manufacturer": "step:v.manufacturer",
-              "model": "step:v.model",
-              "status": "step:v.status",
-              "area": "step:v.area",
-              "pidNumber": "step:v.pidNumber",
-              "description": "step:v.description"
-            }
-          }
-        ]
       }
     }
   }

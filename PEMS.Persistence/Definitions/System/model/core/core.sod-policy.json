@@ -25,6 +25,42 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }
+    },
+    "form": {
+      "sod-policies-create": {
+        "title": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "name": { "en": "Create separation policy", "fa": "ایجاد سیاست تفکیک وظایف" },
+        "description": { "en": "Create a new separation policy", "fa": "ایجاد سیاست تفکیک وظایف جدید" },
+        "save": {
+          "success": { "en": "Separation policy created.", "fa": "سیاست تفکیک وظایف ایجاد شد." },
+          "redirect": "/p/sod-policies",
+          "handler": "record.create",
+          "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
+          "required": ["permission-a", "permission-b"],
+          "unique": [
+            {
+              "fields": ["permission-a", "permission-b"],
+              "symmetric": true,
+              "where": { "is-active": true },
+              "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
+            }
+          ],
+          "deny": [
+            {
+              "when": "values.permissionAId == values.permissionBId",
+              "message": { "en": "A permission cannot conflict with itself.", "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد." }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "permission-a", "optionsFrom": "sod-policies-permission-aid-options" },
+          { "field": "permission-b", "optionsFrom": "sod-policies-permission-aid-options" },
+          { "field": "description", "kind": "textArea", "span": 2 }
+        ]
+      }
     }
   }
 }

@@ -575,6 +575,107 @@
             "searched": true
           }
         ]
+      },
+      "organization-import": {
+        "columns": 1,
+        "title": { "en": "Validate the organization file", "fa": "اعتبارسنجی فایل ساختار سازمانی" },
+        "submitLabel": { "en": "Validate file", "fa": "اعتبارسنجی فایل" },
+        "warnOnLeave": true,
+        "actionKey": "organization-import-stage",
+        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx, up to 5 MB)", "fa": "فایل اکسل (xlsx، تا ۵ مگابایت)" }, "required": true }]
+      },
+      "organization-import-commit": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
+        "submitLabel": { "en": "Save the validated organization structure", "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+      },
+      "organization-import-discard": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
+        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+      },
+      "team-position-create": {
+        "openIn": "dialog",
+        "title": { "en": "Create a position", "fa": "ساخت سمت" },
+        "submitLabel": { "en": "Create", "fa": "ساخت" },
+        "save": {
+          "permission": "Team.Edit",
+          "success": { "en": "Position created.", "fa": "سمت ساخته شد." },
+          "redirect": "/p/team-details?teamId={teamId}",
+          "steps": [
+            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:teamId" } },
+            {
+              "as": "position",
+              "handler": "record.create",
+              "parameters": {
+                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
+                "map": { "teamId": "team", "title": "title", "description": "description", "sortOrder": "sort-order" }
+              },
+              "values": { "id": "literal:" }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true, "optionsFrom": null },
+          "title",
+          { "field": "sort-order", "required": true },
+          { "field": "description", "span": 2 }
+        ]
+      },
+      "team-position-move": {
+        "openIn": "dialog",
+        "title": { "en": "Move a position", "fa": "جابه‌جایی سمت" },
+        "submitLabel": { "en": "Move", "fa": "جابه‌جایی" },
+        "save": {
+          "permission": "Team.Edit",
+          "success": { "en": "Position moved.", "fa": "سمت جابه‌جا شد." },
+          "redirect": "/p/team-details?teamId={returnTeamId}",
+          "steps": [
+            { "as": "post", "handler": "record.read", "parameters": { "gate": "scope" }, "values": { "id": "field:positionId" } },
+            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:newTeamId" } },
+            { "as": "position", "handler": "record.update", "parameters": { "gate": "scope", "map": { "newTeamId": "team" } }, "values": { "id": "field:positionId" } }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "returnTeamId", "kind": "number", "label": { "en": "Current team id", "fa": "شناسه تیم فعلی" }, "required": true },
+          { "name": "newTeamId", "kind": "select", "label": { "en": "New team", "fa": "تیم جدید" }, "optionsFrom": "team-team-nodes", "required": true }
+        ]
+      },
+      "team-position-update": {
+        "openIn": "dialog",
+        "title": { "en": "Edit a position", "fa": "ویرایش سمت" },
+        "save": {
+          "permission": "Team.Edit",
+          "success": { "en": "Position updated.", "fa": "سمت به‌روز شد." },
+          "redirect": "/p/team-details?teamId={returnTeamId}",
+          "steps": [
+            {
+              "as": "position",
+              "handler": "record.update",
+              "parameters": {
+                "gate": "scope",
+                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
+                "map": { "title": "title", "description": "description", "sortOrder": "sort-order" }
+              },
+              "values": { "id": "field:positionId" }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          "title",
+          { "field": "sort-order", "required": true },
+          { "field": "description", "span": 2 }
+        ]
       }
     },
     "import": {
@@ -1062,53 +1163,6 @@
       }
     },
     "actions": {
-      "team-position-create": {
-        "title": { "en": "Create a position", "fa": "ساخت سمت" },
-        "permission": "Team.Edit",
-        "success": { "en": "Position created.", "fa": "سمت ساخته شد." },
-        "redirect": "/p/team-details?teamId={teamId}",
-        "steps": [
-          { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:teamId" } },
-          {
-            "as": "position",
-            "handler": "record.create",
-            "parameters": {
-              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-              "map": { "teamId": "team", "title": "title", "description": "description", "sortOrder": "sort-order" }
-            },
-            "values": { "id": "literal:" }
-          }
-        ]
-      },
-      "team-position-update": {
-        "title": { "en": "Edit a position", "fa": "ویرایش سمت" },
-        "permission": "Team.Edit",
-        "success": { "en": "Position updated.", "fa": "سمت به‌روز شد." },
-        "redirect": "/p/team-details?teamId={returnTeamId}",
-        "steps": [
-          {
-            "as": "position",
-            "handler": "record.update",
-            "parameters": {
-              "gate": "scope",
-              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-              "map": { "title": "title", "description": "description", "sortOrder": "sort-order" }
-            },
-            "values": { "id": "field:positionId" }
-          }
-        ]
-      },
-      "team-position-move": {
-        "title": { "en": "Move a position", "fa": "جابه‌جایی سمت" },
-        "permission": "Team.Edit",
-        "success": { "en": "Position moved.", "fa": "سمت جابه‌جا شد." },
-        "redirect": "/p/team-details?teamId={returnTeamId}",
-        "steps": [
-          { "as": "post", "handler": "record.read", "parameters": { "gate": "scope" }, "values": { "id": "field:positionId" } },
-          { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:newTeamId" } },
-          { "as": "position", "handler": "record.update", "parameters": { "gate": "scope", "map": { "newTeamId": "team" } }, "values": { "id": "field:positionId" } }
-        ]
-      },
       "team-position-deactivate": {
         "title": { "en": "Deactivate a position", "fa": "غیرفعال‌سازی سمت" },
         "permission": "Team.Edit",

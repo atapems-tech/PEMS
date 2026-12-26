@@ -107,53 +107,6 @@
         "layout": "detail-page",
         "permission": "MaterialRequisition.View"
       }
-    },
-    "forms": {
-      "mr-add-quotation": {
-        "title": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
-        "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
-          { "name": "mrqNumber", "label": { "en": "MRQ number", "fa": "شماره MRQ" }, "required": true, "maxLength": 50 },
-          { "name": "vendorName", "label": { "en": "Vendor", "fa": "فروشنده" }, "required": true, "maxLength": 200 },
-          { "name": "inquiryDate", "kind": "date", "label": { "en": "Inquiry date", "fa": "تاریخ استعلام" } },
-          { "name": "quotedAmount", "kind": "number", "label": { "en": "Amount", "fa": "مبلغ" } },
-          { "name": "currency", "label": { "en": "Currency", "fa": "ارز" }, "maxLength": 10 },
-          { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
-        ]
-      },
-      "mr-change-status": {
-        "columns": 1,
-        "title": { "en": "Change the MR status", "fa": "تغییر وضعیت MR" },
-        "submitLabel": { "en": "Change", "fa": "تغییر" },
-        "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
-          {
-            "name": "status",
-            "kind": "select",
-            "label": { "en": "Status", "fa": "وضعیت" },
-            "required": true,
-            "options": [
-              { "value": "submit", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
-              { "value": "review", "label": { "en": "Under Technical Review", "fa": "در بررسی فنی" } },
-              { "value": "approve", "label": { "en": "Approved", "fa": "تأییدشده" } },
-              { "value": "issue", "label": { "en": "Issued to Procurement", "fa": "ارسال به خرید" } },
-              { "value": "close", "label": { "en": "Closed", "fa": "بسته" } },
-              { "value": "cancel", "label": { "en": "Cancelled", "fa": "لغوشده" } }
-            ]
-          }
-        ]
-      },
-      "po-create-from-mr": {
-        "title": { "en": "Create a purchase order from an MR", "fa": "ساخت سفارش خرید از MR" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "fields": [
-          { "name": "mrId", "kind": "select", "label": { "en": "MR", "fa": "MR" }, "required": true, "optionsFrom": "po-requisitions" },
-          { "name": "vendorId", "kind": "select", "label": { "en": "Vendor", "fa": "فروشنده" }, "required": true, "optionsFrom": "po-vendors", "searched": true },
-          { "name": "currency", "label": { "en": "Currency", "fa": "ارز" }, "required": true, "maxLength": 10 },
-          { "name": "poNumber", "label": { "en": "PO number (blank = automatic)", "fa": "شماره سفارش (خالی = خودکار)" }, "maxLength": 50 }
-        ]
-      }
     }
   }
 }

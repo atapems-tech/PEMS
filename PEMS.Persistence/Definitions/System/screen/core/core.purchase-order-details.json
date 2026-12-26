@@ -143,50 +143,6 @@
         "layout": "detail-page",
         "permission": "PurchaseOrder.View"
       }
-    },
-    "forms": {
-      "po-add-lines": {
-        "columns": 1,
-        "title": { "en": "Add the lines of an MR", "fa": "افزودن اقلام یک MR" },
-        "submitLabel": { "en": "Add", "fa": "افزودن" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "mrId", "kind": "select", "label": { "en": "MR", "fa": "MR" }, "required": true, "optionsFrom": "po-requisitions" }
-        ]
-      },
-      "po-approve": {
-        "columns": 1,
-        "title": { "en": "Approve the order", "fa": "تأیید سفارش" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
-      },
-      "po-issue": {
-        "columns": 1,
-        "title": { "en": "Issue the order", "fa": "صدور سفارش" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
-      },
-      "po-reject": {
-        "columns": 1,
-        "title": { "en": "Reject the order", "fa": "رد سفارش" },
-        "submitLabel": { "en": "Reject", "fa": "رد" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ]
-      },
-      "po-route": {
-        "columns": 1,
-        "title": { "en": "Route again", "fa": "مسیریابی دوباره" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
-      },
-      "po-submit": {
-        "columns": 1,
-        "title": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
-      }
     }
   }
 }

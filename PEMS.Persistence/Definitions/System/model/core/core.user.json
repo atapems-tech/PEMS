@@ -40,6 +40,151 @@
           "EmployeeAreaScopes"
         ]
       }
+    },
+    "form": {
+      "users": {
+        "warnOnLeave": true,
+        "description": { "en": "New user / Edit user (one form, create and edit modes)", "fa": "کاربر جدید / ویرایش کاربر (یک فرم، حالت ایجاد و ویرایش)" },
+        "create": {
+          "title": { "en": "New user", "fa": "کاربر جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": {
+            "userName": { "required": true, "messages": { "required": { "en": "User name is required.", "fa": "نام کاربری الزامی است." } } },
+            "password": {
+              "label": { "en": "Password", "fa": "گذرواژه" },
+              "required": true,
+              "messages": { "required": { "en": "Password is required for a new user.", "fa": "گذرواژه برای کاربر جدید الزامی است." } }
+            }
+          },
+          "save": {
+            "title": { "en": "Create user", "fa": "ایجاد کاربر" },
+            "success": { "en": "User created successfully.", "fa": "کاربر با موفقیت ایجاد شد." },
+            "redirect": "/p/users",
+            "handler": "operation.invoke",
+            "model": "Users",
+            "action": "Create",
+            "args": {
+              "input": {
+                "Id": "literal:0",
+                "UserName": "field:userName",
+                "Email": "field:email",
+                "FullName": "field:fullName",
+                "Password": "field:password",
+                "IsActive": "field:isActive",
+                "Roles": "field:roles",
+                "ExistingEmployeeId": "field:existingEmployeeId",
+                "DepartmentId": "field:departmentId",
+                "DisciplineId": "field:disciplineId",
+                "PositionId": "field:positionId"
+              }
+            }
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit user", "fa": "ویرایش کاربر" },
+          "fields": { "userName": { "readOnly": true }, "password": { "label": { "en": "Password (blank keeps the current one)", "fa": "گذرواژه (خالی = بدون تغییر)" } } },
+          "save": {
+            "title": { "en": "Update user", "fa": "به‌روزرسانی کاربر" },
+            "success": { "en": "User updated successfully.", "fa": "کاربر با موفقیت به‌روزرسانی شد." },
+            "redirect": "/p/users",
+            "handler": "operation.invoke",
+            "model": "Users",
+            "action": "Update",
+            "args": {
+              "input": {
+                "Id": "field:id",
+                "UserName": "field:userName",
+                "Email": "field:email",
+                "FullName": "field:fullName",
+                "Password": "field:password",
+                "IsActive": "field:isActive",
+                "Roles": "field:roles",
+                "ExistingEmployeeId": "field:existingEmployeeId",
+                "DepartmentId": "field:departmentId",
+                "DisciplineId": "field:disciplineId",
+                "PositionId": "field:positionId"
+              },
+              "actorId": "context:userId",
+              "actorName": "context:userName",
+              "ip": "context:ip"
+            },
+            "load": { "operation": { "model": "Users", "action": "UserOf", "args": { "id": "param:id" } } }
+          }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "user-name" },
+          { "field": "full-name", "kind": "text", "maxLength": 200, "span": null },
+          { "name": "email", "label": { "en": "Email", "fa": "ایمیل" }, "maxLength": 256, "required": true },
+          { "name": "password", "kind": "password" },
+          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } },
+          {
+            "name": "roles",
+            "kind": "checkboxMatrix",
+            "label": { "en": "Roles", "fa": "نقش‌ها" },
+            "optionsFrom": "users-roles",
+            "columns": [{ "value": "Member", "label": { "en": "Member", "fa": "عضو" } }]
+          },
+          {
+            "name": "existingEmployeeId",
+            "kind": "select",
+            "label": { "en": "Existing employee", "fa": "کارمند موجود" },
+            "optionsFrom": "organization-employees",
+            "searched": true
+          },
+          {
+            "name": "departmentId",
+            "kind": "select",
+            "label": { "en": "Department (to create an employee when none is chosen)", "fa": "دپارتمان (برای ساخت کارمند در صورت انتخاب نشدن کارمند)" },
+            "optionsFrom": "organization-departments"
+          },
+          {
+            "name": "disciplineId",
+            "kind": "select",
+            "label": { "en": "Discipline (to create an employee)", "fa": "دیسیپلین (برای ساخت کارمند)" },
+            "optionsFrom": "skills-discipline-id-options"
+          },
+          {
+            "name": "positionId",
+            "kind": "select",
+            "label": { "en": "Position (to create an employee)", "fa": "سمت (برای ساخت کارمند)" },
+            "optionsFrom": "organization-positions-options",
+            "searched": true
+          }
+        ]
+      },
+      "users-export": {
+        "columns": 1,
+        "title": { "en": "Export users", "fa": "خروجی کاربران" },
+        "submitLabel": { "en": "Download", "fa": "دریافت" },
+        "warnOnLeave": true,
+        "save": { "handler": "operation.invoke", "model": "Users", "action": "Export", "args": { "onlyActive": "field:onlyActive" } },
+        "fields": [{ "name": "onlyActive", "kind": "switch", "label": { "en": "Only active users", "fa": "فقط کاربران فعال" } }]
+      },
+      "users-reset-admin": {
+        "columns": 1,
+        "title": { "en": "Reset administrator account", "fa": "ریست حساب مدیر" },
+        "submitLabel": { "en": "Reset account", "fa": "ریست حساب" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Reset an administrator account", "fa": "ریست حساب مدیر" },
+          "handler": "operation.invoke",
+          "model": "Users",
+          "action": "ResetAdmin",
+          "args": { "id": "field:id", "actorId": "context:userId", "ip": "context:ip" },
+          "require": { "confirm": { "en": "Confirm the reset first.", "fa": "ابتدا ریست را تأیید کنید." } }
+        },
+        "fields": [
+          {
+            "name": "confirm",
+            "kind": "switch",
+            "label": {
+              "en": "I understand: this issues a one-time temporary password, forces a password change, resets MFA and signs the account out everywhere. It cannot be undone.",
+              "fa": "متوجه‌ام: یک رمز موقت یک‌بارنمایش صادر می‌شود، تغییر رمز اجباری می‌شود، MFA ریست می‌شود و حساب از همه‌جا خارج می‌شود. برگشت‌پذیر نیست."
+            }
+          }
+        ]
+      }
     }
   }
 }

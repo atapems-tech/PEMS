@@ -26,51 +26,6 @@
         }
       }
     },
-    "contents": { "models": ["barcode.identity"], "screens": ["core.barcode-bulk"] },
-    "forms": {
-      "barcode-disable": {
-        "columns": 1,
-        "title": { "en": "Disable a barcode", "fa": "غیرفعال کردن بارکد" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
-      },
-      "barcode-generate": {
-        "columns": 1,
-        "title": { "en": "Generate a barcode", "fa": "ساخت بارکد" },
-        "submitLabel": { "en": "Generate", "fa": "ساخت" },
-        "fields": [
-          { "name": "targetType", "label": { "en": "Target type", "fa": "نوع هدف" }, "required": true },
-          { "name": "targetId", "kind": "number", "label": { "en": "Target id", "fa": "شناسه‌ی هدف" }, "required": true },
-          { "name": "symbology", "kind": "select", "label": { "en": "Symbology", "fa": "نوع بارکد" }, "optionsFrom": "barcode.identity.symbology.options" }
-        ]
-      },
-      "barcode-print": {
-        "columns": 1,
-        "title": { "en": "Print the label", "fa": "چاپ برچسب" },
-        "submitLabel": { "en": "Record the print and download", "fa": "ثبت چاپ و دریافت" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }]
-      },
-      "barcode-replace": {
-        "columns": 1,
-        "title": { "en": "Replace a barcode", "fa": "جایگزینی بارکد" },
-        "submitLabel": { "en": "Replace", "fa": "جایگزینی" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true },
-          { "name": "symbology", "kind": "select", "label": { "en": "Symbology", "fa": "نوع بارکد" }, "optionsFrom": "barcode.identity.symbology.options" }
-        ]
-      },
-      "barcode-revoke": {
-        "columns": 1,
-        "title": { "en": "Revoke a barcode (never reactivated)", "fa": "ابطال بارکد (هرگز فعال نمی‌شود)" },
-        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
-      }
-    }
+    "contents": { "models": ["barcode.identity"], "screens": ["core.barcode-bulk"] }
   }
 }

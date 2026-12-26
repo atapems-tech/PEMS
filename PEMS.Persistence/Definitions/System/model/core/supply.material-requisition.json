@@ -547,6 +547,62 @@
             }
           }
         ]
+      },
+      "mr-change-status": {
+        "columns": 1,
+        "title": { "en": "Change the MR status", "fa": "تغییر وضعیت MR" },
+        "submitLabel": { "en": "Change", "fa": "تغییر" },
+        "save": {
+          "permission": "MaterialRequisition.Edit",
+          "success": { "en": "The MR status was updated.", "fa": "وضعیت MR به‌روز شد." },
+          "redirect": "/p/mr-details?id={mrId}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.material-requisition" },
+              "values": { "id": "field:mrId", "transition": "field:status" }
+            },
+            {
+              "as": "demand",
+              "when": "values.status == 'issue'",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "supply.demand",
+                "match": { "source-requisition": "mrId" },
+                "where": { "source-type": "MaterialRequisition", "status": "Open" },
+                "order": "id",
+                "desc": true,
+                "permission": "MaterialRequisition.Edit"
+              },
+              "values": { "mrId": "field:mrId" }
+            },
+            {
+              "as": "queue",
+              "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
+              "handler": "workflow.start",
+              "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "permission": "MaterialRequisition.Edit" },
+              "values": { "recordId": "step:demand.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          {
+            "field": "state",
+            "name": "status",
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "submit", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+              { "value": "review", "label": { "en": "Under Technical Review", "fa": "در بررسی فنی" } },
+              { "value": "approve", "label": { "en": "Approved", "fa": "تأییدشده" } },
+              { "value": "issue", "label": { "en": "Issued to Procurement", "fa": "ارسال به خرید" } },
+              { "value": "close", "label": { "en": "Closed", "fa": "بسته" } },
+              { "value": "cancel", "label": { "en": "Cancelled", "fa": "لغوشده" } }
+            ]
+          }
+        ]
       }
     },
     "search": {
@@ -664,43 +720,6 @@
           "status": "quotation-status"
         },
         "where": { "requisition": "param:id" }
-      }
-    },
-    "actions": {
-      "mr-change-status": {
-        "title": { "en": "Change the MR status", "fa": "تغییر وضعیت MR" },
-        "permission": "MaterialRequisition.Edit",
-        "success": { "en": "The MR status was updated.", "fa": "وضعیت MR به‌روز شد." },
-        "redirect": "/p/mr-details?id={mrId}",
-        "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": { "recordType": "supply.material-requisition" },
-            "values": { "id": "field:mrId", "transition": "field:status" }
-          },
-          {
-            "as": "demand",
-            "when": "values.status == 'issue'",
-            "handler": "record.read",
-            "parameters": {
-              "recordType": "supply.demand",
-              "match": { "source-requisition": "mrId" },
-              "where": { "source-type": "MaterialRequisition", "status": "Open" },
-              "order": "id",
-              "desc": true,
-              "permission": "MaterialRequisition.Edit"
-            },
-            "values": { "mrId": "field:mrId" }
-          },
-          {
-            "as": "queue",
-            "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
-            "handler": "workflow.start",
-            "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "permission": "MaterialRequisition.Edit" },
-            "values": { "recordId": "step:demand.id" }
-          }
-        ]
       }
     }
   }

@@ -191,6 +191,71 @@
           { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true },
           { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }
         ]
+      },
+      "work-order-remove-required-material": {
+        "title": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
+        "submitLabel": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
+        "save": {
+          "title": { "en": "Remove required material", "fa": "حذف متریال موردنیاز" },
+          "permission": "WorkOrder.Edit",
+          "success": { "en": "The required material was removed.", "fa": "متریال موردنیاز حذف شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "transaction": false,
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Remove" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId" }
+            },
+            {
+              "as": "supplied",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "warehouse.store-requisition-line",
+                "permission": "WorkOrder.Edit",
+                "match": { "work-order-material": "line" },
+                "where": { "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } },
+                "optional": true
+              },
+              "values": { "line": "field:workOrderMaterialId" }
+            },
+            { "as": "was", "handler": "record.read", "parameters": { "permission": "WorkOrder.Edit" }, "values": { "id": "field:workOrderMaterialId" } },
+            {
+              "handler": "record.delete",
+              "parameters": {
+                "permission": "WorkOrder.Edit",
+                "deny": [
+                  {
+                    "when": "values.supplied == 'true'",
+                    "message": {
+                      "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
+                      "en": "A store requisition already supplies this line. Cancel that requisition first."
+                    }
+                  },
+                  {
+                    "when": "row['work-order'] != number(values.workOrderId)",
+                    "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
+                  }
+                ]
+              },
+              "values": { "id": "field:workOrderMaterialId", "workOrderId": "field:workOrderId", "supplied": "step:supplied.found" }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Remove", "before": "MaterialItemId={material}; RequiredQuantity={quantity}" },
+              "values": {
+                "recordId": "field:workOrderId",
+                "recordRef": "field:workOrderMaterialId",
+                "material": "step:was.material-item",
+                "quantity": "step:was.required-quantity"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" } },
+          { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true }
+        ]
       }
     },
     "sources": {

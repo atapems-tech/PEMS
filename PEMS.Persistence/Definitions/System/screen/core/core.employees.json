@@ -84,34 +84,6 @@
         "layout": "detail-page"
       }
     },
-    "forms": {
-      "employee-import": {
-        "columns": 1,
-        "title": {
-          "en": "Import employees (xlsx: code, first name, last name, position, email, phone, department, discipline)",
-          "fa": "ایمپورت کارمندان (xlsx: کد، نام، نام خانوادگی، سمت، ایمیل، تلفن، دپارتمان، دیسیپلین)"
-        },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Import", "fa": "ایمپورت" },
-        "name": { "en": "Import employees", "fa": "ایمپورت کارمندان" },
-        "save": {
-          "success": { "en": "Import finished.", "fa": "ایمپورت تمام شد." },
-          "redirect": "/p/import-center",
-          "handler": "record.import",
-          "recordType": "organization.employee",
-          "gate": "import",
-          "file": "file",
-          "maxFileMb": 20,
-          "maxRows": 100000,
-          "columns": ["personnel-code", "first-name", "last-name", "job-title", "email", "phone", "department", "discipline"],
-          "key": "personnel-code",
-          "keyOptional": true,
-          "existing": "keep",
-          "lookups": { "department": { "code": "Code", "name": "Name" }, "discipline": { "code": "Code", "name": "Name", "aliases": "ImportAliases" } }
-        },
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "required": true }]
-      }
-    },
     "sources": {
       "employee-departments-list": {
         "title": { "en": "Departments", "fa": "دپارتمان‌ها" },

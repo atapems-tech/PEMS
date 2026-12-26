@@ -88,24 +88,37 @@
           { "name": "tripSignal", "label": { "en": "Trip signal", "fa": "سیگنال تریپ" }, "maxLength": 200 },
           { "name": "description", "kind": "textArea", "span": null }
         ]
-      }
-    },
-    "actions": {
+      },
       "instrument-add-alarm": {
-        "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
-        "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
-        "redirect": "/p/instrument-passport?id={instrumentId}",
-        "handler": "record.create",
-        "map": {
-          "instrumentId": "instrument",
-          "alarmTag": "alarm-tag",
-          "alarmType": "alarm-type",
-          "priority": "priority",
-          "setPoint": "set-point",
-          "unit": "unit",
-          "description": "description",
-          "action": "action"
-        }
+        "title": { "en": "Add an alarm", "fa": "ثبت آلارم" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
+          "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
+          "redirect": "/p/instrument-passport?id={instrumentId}",
+          "handler": "record.create",
+          "map": {
+            "instrumentId": "instrument",
+            "alarmTag": "alarm-tag",
+            "alarmType": "alarm-type",
+            "priority": "priority",
+            "setPoint": "set-point",
+            "unit": "unit",
+            "description": "description",
+            "action": "action"
+          }
+        },
+        "fields": [
+          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "optionsFrom": null },
+          { "field": "alarm-tag" },
+          { "field": "alarm-type" },
+          "priority",
+          { "field": "set-point" },
+          "unit",
+          { "field": "action", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "description", "kind": "textArea", "span": null }
+        ]
       }
     }
   }
