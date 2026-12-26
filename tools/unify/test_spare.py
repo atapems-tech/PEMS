@@ -50,6 +50,9 @@ class SpareTests(unittest.TestCase):
             "list": {"orders": {"title": T, "width": 200, "columns": [{"field": "code", "width": 140}, "note"]}}}}
         new, saved = spare.without_spare(model)
         self.assertEqual((new, saved), (model, {}))
+        model["payload"]["list"]["orders"] |= {"width": 140, "columns": ["code", "note"], "args": {"idField": "id", "pageSize": 25}}
+        new, _ = spare.without_spare(model)
+        self.assertEqual(new["payload"]["list"]["orders"], {"title": T, "columns": ["code", "note"], "args": {"pageSize": 25}})
 
     def test_a_tab_says_what_it_is_on_its_first_part(self):
         tab = {"key": "files", "label": T, "icon": "bi-file"}

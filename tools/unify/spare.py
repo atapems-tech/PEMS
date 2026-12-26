@@ -116,6 +116,13 @@ def spare(doc: dict, short: bool = False):
                 yield from row_actions(node.get("buttons"))
                 yield from blocks(node.get("blocks"))
                 yield from texts(node)
+                if "columns" in node:   # a list: its width goes to the columns without one, its args and settings to the grid
+                    yield from equal("list", node, {"width": COLUMN["width"]})
+                    for given in ("args", "settings"):
+                        if isinstance(node.get(given), dict) and not node.get("template"):
+                            yield from equal("list", node[given], TEMPLATES["entity-list"] | DEFAULTS["data-grid"])
+                    if isinstance(node.get("rows"), dict):
+                        yield from equal("rows", node["rows"], {"title": node.get("title")})
         for below in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             yield from walk(below)
 
