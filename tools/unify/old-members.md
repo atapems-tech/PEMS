@@ -449,7 +449,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | indicators.indicator | sources | `indicators.indicator.total` | named by another container: screen/core/indicators.dashboard.json |
 | indicators.value | sources | `indicators.value.by-period` | named by another container: screen/core/indicators.dashboard.json |
 | indicators.value | sources | `indicators.value.total` | named by another container: screen/core/indicators.dashboard.json |
-| indicators.value | sources | `indicators.value.trend` | named by another container: screen/core/indicators.indicator.detail.json |
+| indicators.value | sources | `indicators.value.trend` | named by another container: model/core/indicators.indicator.json |
 | km.bank-item | sources | `km-total-bank` | named by another container: page km-dashboard |
 | km.critical-item | sources | `km-critical-by-priority` | named by another container: page km-dashboard |
 | km.critical-item | sources | `km-critical-by-unit` | named by another container: page km-dashboard |
@@ -482,7 +482,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | maintenance.strategy-assignment | sources | `strategy-tag-fit` | named by another container: model/core/maintenance.strategy-assignment.json, source strategy-assign-plan, source strategy-candidates |
 | maintenance.strategy-assignment | sources | `strategy-assign-plan` | named by another container: action strategy-assign |
 | maintenance.strategy-assignment | actions | `strategy-assign` | named by another container: form strategy-assign |
-| maturity.row | sources | `maturity.row.level-mix` | named by another container: screen/core/maturity.assessment.detail.json |
+| maturity.row | sources | `maturity.row.level-mix` | named by another container: model/core/maturity.assessment.json |
 | moc.change | sources | `equipment-mocs` | named by another container: page equipment-passport, source relationship-mocs |
 | organization.assignment | sources | `organization-issue-assignment-expired` | named by another container: source organization-issues-rows |
 | organization.assignment | sources | `organization-issue-assignment-early` | named by another container: source organization-issues-rows |
@@ -702,84 +702,84 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | reliability.rcm-recommendation | sources | `rcm-strategies-assigned` | named by another container: source rcm-strategy-equipment |
 | reliability.rcm-recommendation | sources | `rcm-strategy-equipment` | named by another container: source equipment-readiness, source equipment-strategy-counts, source rcm-evidence-due |
 | services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-conformity` | named by another container: screen/core/services.report.json |
-| services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-inspection-results` | named by another container: screen/core/services.accommodation-inspection.detail.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.create` | named by another container: screen/core/services.accommodation-inspection-line.form.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.delete` | named by another container: module/core/services.json, screen/core/services.accommodation-inspection.detail.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.edit` | named by another container: screen/core/services.accommodation-inspection-line.form.json |
+| services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-inspection-results` | named by another container: model/core/services.accommodation-inspection.json |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.create` | named by another container: model/core/services.accommodation-inspection-line.json |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.delete` | named by another container: model/core/services.accommodation-inspection.json, module/core/services.json |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.edit` | named by another container: model/core/services.accommodation-inspection-line.json |
 | services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-by-item` | named by another container: screen/core/services.general-dashboard.json |
-| services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-checklist-totals` | named by another container: screen/core/services.cleaning-checklist.detail.json |
+| services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-checklist-totals` | named by another container: model/core/services.cleaning-checklist.json |
 | services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.total-cleaning` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.create` | named by another container: screen/core/services.cleaning-checklist-line.form.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.delete` | named by another container: module/core/services.json, screen/core/services.cleaning-checklist.detail.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.edit` | named by another container: screen/core/services.cleaning-checklist-line.form.json |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.create` | named by another container: model/core/services.cleaning-checklist-line.json |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.delete` | named by another container: model/core/services.cleaning-checklist.json, module/core/services.json |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.edit` | named by another container: model/core/services.cleaning-checklist-line.json |
 | services.day-labour-request | sources | `services.day-labour-request.day-labour-by-status` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
 | services.day-labour-request | sources | `services.day-labour-request.total-day-labour` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.day-labour-worker | sources | `services.day-labour-worker.day-labour-request-totals` | named by another container: screen/core/services.day-labour-request.detail.json |
+| services.day-labour-worker | sources | `services.day-labour-worker.day-labour-request-totals` | named by another container: model/core/services.day-labour-request.json |
 | services.day-labour-worker | sources | `services.day-labour-worker.total-day-labour-amount` | named by another container: screen/core/services.general-dashboard.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.create` | named by another container: module/core/services.json, screen/core/services.day-labour-worker.form.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.delete` | named by another container: module/core/services.json, screen/core/services.day-labour-request.detail.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.edit` | named by another container: module/core/services.json, screen/core/services.day-labour-worker.form.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.create` | named by another container: model/core/services.day-labour-worker.json, module/core/services.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.delete` | named by another container: model/core/services.day-labour-request.json, module/core/services.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.edit` | named by another container: model/core/services.day-labour-worker.json, module/core/services.json |
 | services.flight-request | sources | `services.flight-request.flights-by-result` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.flight-request | sources | `services.flight-request.total-flights` | named by another container: screen/core/services.travel-dashboard.json |
 | services.grounds-log | sources | `services.grounds-log.grounds-by-activity` | named by another container: screen/core/services.general-dashboard.json |
 | services.grounds-log | sources | `services.grounds-log.total-grounds-logs` | named by another container: screen/core/services.general-dashboard.json |
 | services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.inspection-conformity` | named by another container: screen/core/services.report.json |
-| services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.kitchen-inspection-results` | named by another container: screen/core/services.kitchen-inspection.detail.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.create` | named by another container: screen/core/services.kitchen-inspection-line.form.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.delete` | named by another container: module/core/services.json, screen/core/services.kitchen-inspection.detail.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.edit` | named by another container: screen/core/services.kitchen-inspection-line.form.json |
-| services.meal-count-line | sources | `services.meal-count-line.meal-count-totals` | named by another container: screen/core/services.meal-count.detail.json |
+| services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.kitchen-inspection-results` | named by another container: model/core/services.kitchen-inspection.json |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.create` | named by another container: model/core/services.kitchen-inspection-line.json |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.delete` | named by another container: model/core/services.kitchen-inspection.json, module/core/services.json |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.edit` | named by another container: model/core/services.kitchen-inspection-line.json |
+| services.meal-count-line | sources | `services.meal-count-line.meal-count-totals` | named by another container: model/core/services.meal-count.json |
 | services.meal-count-line | sources | `services.meal-count-line.meals-by-unit` | named by another container: screen/core/services.report.json |
-| services.meal-count-line | actions | `services.meal-count-line.create` | named by another container: screen/core/services.meal-count-line.form.json |
-| services.meal-count-line | actions | `services.meal-count-line.delete` | named by another container: module/core/services.json, screen/core/services.meal-count.detail.json |
-| services.meal-count-line | actions | `services.meal-count-line.edit` | named by another container: screen/core/services.meal-count-line.form.json |
-| services.menu-plan | actions | `services.menu-plan.approve` | named by another container: module/core/services.json, screen/core/services.menu-plan.approve.json |
+| services.meal-count-line | actions | `services.meal-count-line.create` | named by another container: model/core/services.meal-count-line.json |
+| services.meal-count-line | actions | `services.meal-count-line.delete` | named by another container: model/core/services.meal-count.json, module/core/services.json |
+| services.meal-count-line | actions | `services.meal-count-line.edit` | named by another container: model/core/services.meal-count-line.json |
+| services.menu-plan | actions | `services.menu-plan.approve` | named by another container: model/core/services.menu-plan.json |
 | services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-by-item` | named by another container: screen/core/services.general-dashboard.json |
-| services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-checklist-totals` | named by another container: screen/core/services.pantry-checklist.detail.json |
+| services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-checklist-totals` | named by another container: model/core/services.pantry-checklist.json |
 | services.pantry-checklist-line | sources | `services.pantry-checklist-line.total-pantry` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.create` | named by another container: screen/core/services.pantry-checklist-line.form.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.delete` | named by another container: module/core/services.json, screen/core/services.pantry-checklist.detail.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.edit` | named by another container: screen/core/services.pantry-checklist-line.form.json |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.create` | named by another container: model/core/services.pantry-checklist-line.json |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.delete` | named by another container: model/core/services.pantry-checklist.json, module/core/services.json |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.edit` | named by another container: model/core/services.pantry-checklist-line.json |
 | services.quota-delivery-line | sources | `services.quota-delivery-line.quota-by-item` | named by another container: screen/core/services.report.json |
-| services.quota-delivery-line | sources | `services.quota-delivery-line.quota-delivery-totals` | named by another container: screen/core/services.quota-delivery.detail.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.create` | named by another container: module/core/services.json, screen/core/services.quota-delivery-line.form.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.delete` | named by another container: module/core/services.json, screen/core/services.quota-delivery.detail.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.edit` | named by another container: module/core/services.json, screen/core/services.quota-delivery-line.form.json |
-| services.quota-delivery | actions | `services.quota-delivery.edit` | named by another container: screen/core/services.quota-delivery.form.json |
+| services.quota-delivery-line | sources | `services.quota-delivery-line.quota-delivery-totals` | named by another container: model/core/services.quota-delivery.json |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.create` | named by another container: model/core/services.quota-delivery-line.json, module/core/services.json |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.delete` | named by another container: model/core/services.quota-delivery.json, module/core/services.json |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.edit` | named by another container: model/core/services.quota-delivery-line.json, module/core/services.json |
+| services.quota-delivery | actions | `services.quota-delivery.edit` | named by another container: model/core/services.quota-delivery.json |
 | services.shuttle-log | sources | `services.shuttle-log.shuttle-by-route` | named by another container: screen/core/services.travel-dashboard.json |
 | services.shuttle-log | sources | `services.shuttle-log.total-shuttle` | named by another container: screen/core/services.travel-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-activity` | named by another container: screen/core/services.report.json, screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-status` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-venue` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.total-sport` | named by another container: screen/core/services.report.json, screen/core/services.sport-dashboard.json |
-| services.sport-activity-plan | actions | `services.sport-activity-plan.log` | named by another container: module/core/services.json, screen/core/services.sport-activity-plan.log.json |
-| services.sport-registration | sources | `services.sport-registration.sport-activity-plan-registrations` | named by another container: screen/core/services.sport-activity-plan.detail.json |
+| services.sport-activity-plan | actions | `services.sport-activity-plan.log` | named by another container: model/core/services.sport-activity-plan.json |
+| services.sport-registration | sources | `services.sport-registration.sport-activity-plan-registrations` | named by another container: model/core/services.sport-activity-plan.json |
 | services.sport-registration | sources | `services.sport-registration.sport-registrations-by-discipline` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-registration | sources | `services.sport-registration.total-sport-registrations` | named by another container: screen/core/services.sport-dashboard.json |
-| services.sport-registration | actions | `services.sport-registration.accept` | named by another container: module/core/services.json, screen/core/services.sport-registration.accept.json |
-| services.sport-registration | actions | `services.sport-registration.create` | named by another container: module/core/services.json, screen/core/services.sport-registration.form.json |
-| services.sport-registration | actions | `services.sport-registration.delete` | named by another container: module/core/services.json, screen/core/services.sport-activity-plan.detail.json |
-| services.sport-registration | actions | `services.sport-registration.edit` | named by another container: module/core/services.json, screen/core/services.sport-registration.form.json |
+| services.sport-registration | actions | `services.sport-registration.accept` | named by another container: model/core/services.sport-registration.json |
+| services.sport-registration | actions | `services.sport-registration.create` | named by another container: model/core/services.sport-registration.json, module/core/services.json |
+| services.sport-registration | actions | `services.sport-registration.delete` | named by another container: model/core/services.sport-activity-plan.json, module/core/services.json |
+| services.sport-registration | actions | `services.sport-registration.edit` | named by another container: model/core/services.sport-registration.json, module/core/services.json |
 | services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-by-criterion` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-totals` | named by another container: screen/core/services.staff-evaluation.detail.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.create` | named by another container: screen/core/services.staff-evaluation-line.form.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.delete` | named by another container: module/core/services.json, screen/core/services.staff-evaluation.detail.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.edit` | named by another container: screen/core/services.staff-evaluation-line.form.json |
+| services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-totals` | named by another container: model/core/services.staff-evaluation.json |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.create` | named by another container: model/core/services.staff-evaluation-line.json |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.delete` | named by another container: model/core/services.staff-evaluation.json, module/core/services.json |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.edit` | named by another container: model/core/services.staff-evaluation-line.json |
 | services.staff-evaluation | sources | `services.staff-evaluation.total-staff-evaluations` | named by another container: screen/core/services.general-dashboard.json |
-| services.taxi-leg | actions | `services.taxi-leg.create` | named by another container: screen/core/services.taxi-leg.form.json |
-| services.taxi-leg | actions | `services.taxi-leg.delete` | named by another container: module/core/services.json, screen/core/services.taxi-request.detail.json |
-| services.taxi-leg | actions | `services.taxi-leg.edit` | named by another container: screen/core/services.taxi-leg.form.json |
+| services.taxi-leg | actions | `services.taxi-leg.create` | named by another container: model/core/services.taxi-leg.json |
+| services.taxi-leg | actions | `services.taxi-leg.delete` | named by another container: model/core/services.taxi-request.json, module/core/services.json |
+| services.taxi-leg | actions | `services.taxi-leg.edit` | named by another container: model/core/services.taxi-leg.json |
 | services.taxi-request | sources | `services.taxi-request.total-taxi-requests` | named by another container: screen/core/services.travel-dashboard.json |
 | services.travel-cost-line | sources | `services.travel-cost-line.total-travel-cost` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-by-kind` | named by another container: screen/core/services.travel-dashboard.json |
-| services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-claim-total` | named by another container: screen/core/services.travel-cost-claim.detail.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.create` | named by another container: screen/core/services.travel-cost-line.form.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.delete` | named by another container: module/core/services.json, screen/core/services.travel-cost-claim.detail.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.edit` | named by another container: screen/core/services.travel-cost-line.form.json |
+| services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-claim-total` | named by another container: model/core/services.travel-cost-claim.json |
+| services.travel-cost-line | actions | `services.travel-cost-line.create` | named by another container: model/core/services.travel-cost-line.json |
+| services.travel-cost-line | actions | `services.travel-cost-line.delete` | named by another container: model/core/services.travel-cost-claim.json, module/core/services.json |
+| services.travel-cost-line | actions | `services.travel-cost-line.edit` | named by another container: model/core/services.travel-cost-line.json |
 | services.vehicle-request | sources | `services.vehicle-request.total-vehicle-requests` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.vehicle-request | sources | `services.vehicle-request.vehicle-requests-by-answer` | named by another container: screen/core/services.travel-dashboard.json |
 | services.vehicle-request | sources | `services.vehicle-request.vehicle-requests-by-type` | named by another container: screen/core/services.travel-dashboard.json |
-| services.vehicle-request | actions | `services.vehicle-request.allocate` | named by another container: module/core/services.json, screen/core/services.vehicle-request.allocate.json |
+| services.vehicle-request | actions | `services.vehicle-request.allocate` | named by another container: model/core/services.vehicle-request.json |
 | supply.code | sources | `supply-code-bottleneck-options` | named by another container: form supply-expediting-report |
 | supply.code | sources | `supply-code-committee-decision-options` | named by another container: form supply-award |
 | supply.code | sources | `supply-code-evaluation-kind-options` | named by another container: form supply-supplier-evaluation |
@@ -823,13 +823,13 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | supply.purchase-route | sources | `supply-stats-routes-by-level` | named by another container: page supply-dashboard |
 | supply.supplier-evaluation | sources | `supply-stats-evaluations` | named by another container: page supply-dashboard |
 | supply.supplier-evaluation | sources | `supply-stats-evaluations-by-level` | named by another container: page supply-dashboard |
-| survey.answer | sources | `survey.answer.response-score` | named by another container: screen/core/survey.response.detail.json |
-| survey.answer | sources | `survey.answer.results-by-campaign` | named by another container: screen/core/survey.questionnaire.detail.json, screen/core/survey.results.json |
-| survey.answer | sources | `survey.answer.results-by-group` | named by another container: screen/core/survey.campaign.detail.json |
-| survey.answer | sources | `survey.answer.results-by-question` | named by another container: screen/core/survey.campaign.detail.json |
-| survey.answer | sources | `survey.answer.results-overall` | named by another container: screen/core/survey.campaign.detail.json |
-| survey.answer | actions | `survey.answer.save-back` | named by another container: screen/core/survey.answer.form.json |
-| survey.question | actions | `survey.question.save-back` | named by another container: screen/core/survey.question.form.json |
+| survey.answer | sources | `survey.answer.response-score` | named by another container: model/core/survey.response.json |
+| survey.answer | sources | `survey.answer.results-by-campaign` | named by another container: model/core/survey.questionnaire.json, screen/core/survey.results.json |
+| survey.answer | sources | `survey.answer.results-by-group` | named by another container: model/core/survey.campaign.json |
+| survey.answer | sources | `survey.answer.results-by-question` | named by another container: model/core/survey.campaign.json |
+| survey.answer | sources | `survey.answer.results-overall` | named by another container: model/core/survey.campaign.json |
+| survey.answer | actions | `survey.answer.save-back` | named by another container: model/core/survey.answer.json |
+| survey.question | actions | `survey.question.save-back` | named by another container: model/core/survey.question.json |
 | survey.response | sources | `survey.response.by-campaign` | named by another container: screen/core/survey.results.json |
 | tasks.item | actions | `tm-bulk-move` | named by another container: action tm-all-bulk-archive, action tm-all-bulk-assign, action tm-all-bulk-sprint and 5 more |
 | tasks.member | sources | `task-admin-members` | named by another container: page task-admin-space |
