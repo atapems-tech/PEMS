@@ -97,11 +97,11 @@ public sealed class VdrReportShippedTests
     [Fact]
     public void The_six_tiles_read_the_first_row_of_the_two_total_sources()
     {
-        var text = ShippedDefinitions.Text("page", "report-vdr");
+        var tiles = ShippedDefinitions.Payload("page", "report-vdr")["regions"]!["content"]!.AsArray();
+        string Source(string tile) => tiles.Single(t => (string?)t!["id"] == "kpi-" + tile)!["bindings"]!["record"]!["source"]!.GetValue<string>();
         foreach (var tile in new[] { "TotalItems", "ClosedCount", "UnderReviewCount", "PendingResubmissionCount", "OverdueCount" })
-            Assert.Contains($"/d/report-vdr-totals?", text[text.IndexOf($"\"kpi-{tile}\"", StringComparison.Ordinal)..][..1200]);
-        var submissions = text[text.IndexOf("\"kpi-TotalSubmissions\"", StringComparison.Ordinal)..][..1200];
-        Assert.Contains("/d/report-vdr-submission-totals?", submissions);
+            Assert.StartsWith("/d/report-vdr-totals?", Source(tile));
+        Assert.StartsWith("/d/report-vdr-submission-totals?", Source("TotalSubmissions"));
     }
 
     // ------------------------------------------------------------------ the executive dashboard section and the home widget
