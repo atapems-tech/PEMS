@@ -22,5 +22,4 @@ public class Crew : BaseEntity
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<CrewMember> Members { get; set; } = new List<CrewMember>();
 }

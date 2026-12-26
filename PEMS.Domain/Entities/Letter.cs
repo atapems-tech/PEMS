@@ -174,7 +174,6 @@ public class Letter : BaseEntity
 
     public ICollection<LetterRecipient> Recipients { get; set; } = new List<LetterRecipient>();
 
-    public ICollection<LetterTag> Tags { get; set; } = new List<LetterTag>();
 
     public ICollection<LetterLink> Links { get; set; } = new List<LetterLink>();
 }

@@ -24,13 +24,3 @@ public class CriticalityAssessmentConfiguration : IEntityTypeConfiguration<Criti
     }
 }
 
-public class CriticalityAssessmentEvidenceConfiguration : IEntityTypeConfiguration<CriticalityAssessmentEvidence>
-{
-    public void Configure(EntityTypeBuilder<CriticalityAssessmentEvidence> builder)
-    {
-        builder.HasOne(x => x.CriticalityAssessment)
-            .WithMany(x => x.Evidence)
-            .HasForeignKey(x => x.CriticalityAssessmentId)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
-}

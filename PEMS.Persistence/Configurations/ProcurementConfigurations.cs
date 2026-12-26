@@ -69,30 +69,6 @@ public class ProcurementPackageConfiguration : IEntityTypeConfiguration<Procurem
     }
 }
 
-public class ProcurementCommunicationConfiguration : IEntityTypeConfiguration<ProcurementCommunication>
-{
-    public void Configure(EntityTypeBuilder<ProcurementCommunication> builder)
-    {
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany(x => x.Communications)
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Restrict(x => x.Vendor, x => x.Attachment, x => x.Tender);
-    }
-}
-
-public class ProcurementCommunicationResponseConfiguration : IEntityTypeConfiguration<ProcurementCommunicationResponse>
-{
-    public void Configure(EntityTypeBuilder<ProcurementCommunicationResponse> builder)
-    {
-        builder.HasOne(x => x.ProcurementCommunication)
-            .WithMany(x => x.Responses)
-            .HasForeignKey(x => x.ProcurementCommunicationId)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
 public class ProcurementApprovalConfiguration : IEntityTypeConfiguration<ProcurementApproval>
 {
     public void Configure(EntityTypeBuilder<ProcurementApproval> builder)

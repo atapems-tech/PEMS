@@ -25,18 +25,3 @@ public class CrewConfiguration : IEntityTypeConfiguration<Crew>
     }
 }
 
-// طبق بخش ۷/۱۴ سند: همون منطق Unique-فقط-روی-فعال TeamMember، برای اجازه‌ی Reactivate
-public class CrewMemberConfiguration : IEntityTypeConfiguration<CrewMember>
-{
-    public void Configure(EntityTypeBuilder<CrewMember> builder)
-    {
-        builder.ToTable("CrewMembers");
-        builder.HasKey(x => x.CrewMemberId);
-
-        builder.HasIndex(x => new { x.CrewId, x.EmployeeId, x.IsActive })
-            .IsUnique()
-            .HasFilter("[IsActive] = 1");
-
-        builder.Restrict(x => x.Employee, x => x.Role);
-    }
-}

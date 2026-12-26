@@ -45,5 +45,4 @@ public class Bid : BaseEntity
     public bool IsActive { get; set; } = true;
 
     public ICollection<BidEvaluation> Evaluations { get; set; } = new List<BidEvaluation>();
-    public ICollection<BidNegotiation> Negotiations { get; set; } = new List<BidNegotiation>();
 }

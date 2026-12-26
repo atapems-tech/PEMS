@@ -59,23 +59,6 @@ public class StoreRequisitionLineConfiguration : IEntityTypeConfiguration<StoreR
     }
 }
 
-public class StoreRequisitionStatusHistoryConfiguration : IEntityTypeConfiguration<StoreRequisitionStatusHistory>
-{
-    public void Configure(EntityTypeBuilder<StoreRequisitionStatusHistory> builder)
-    {
-        builder.ToTable("StoreRequisitionStatusHistories");
-        builder.HasKey(x => x.StoreRequisitionStatusHistoryId);
-
-        builder.Property(x => x.FromStatus).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.ToStatus).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.RequestKey).HasMaxLength(64);
-        builder.HasIndex(x => new { x.StoreRequisitionId, x.RequestKey }).IsUnique().HasFilter("[RequestKey] IS NOT NULL");
-
-        builder.HasOne(x => x.StoreRequisition).WithMany().HasForeignKey(x => x.StoreRequisitionId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.ChangedBy);
-    }
-}
-
 public class WorkOrderMaterialConfiguration : IEntityTypeConfiguration<WorkOrderMaterial>
 {
     public void Configure(EntityTypeBuilder<WorkOrderMaterial> builder)

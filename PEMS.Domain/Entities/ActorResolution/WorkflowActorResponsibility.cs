@@ -59,33 +59,6 @@ public class WorkflowActorResponsibilityPosition
     public int Priority { get; set; }
 }
 
-/// <summary>
-/// نگاشت Commodity Group به مسئول بازبینی (ترجیحاً Position، با امکان Override کارمند مشخص). فقط برای مسئولیت‌های Kind=CommodityPosition.
-/// ValidFrom/ValidTo و IsActive قابل‌ممیزی‌اند؛ Override کارمند هرگز مجوز/SoD/Scope را دور نمی‌زند (همان فیلترهای Resolver اعمال می‌شود).
-/// </summary>
-public class CommodityGroupResponsible : BaseEntity
-{
-    public int CommodityGroupResponsibleId { get; set; }
-
-    public string ResponsibilityKey { get; set; } = string.Empty;
-
-    public int CommodityGroupId { get; set; }
-    public PartCatalogueCommodityGroup? CommodityGroup { get; set; }
-
-    public int? PositionId { get; set; }
-    public Position? Position { get; set; }
-
-    public int? EmployeeId { get; set; }
-    public Employee? Employee { get; set; }
-
-    public DateTime? ValidFrom { get; set; }
-    public DateTime? ValidTo { get; set; }
-    public int Priority { get; set; }
-    public bool IsActive { get; set; } = true;
-    public string? Notes { get; set; }
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
-}
-
 /// <summary>The kinds the resolver knows itself; every other kind belongs to a model that is a source of persons (storage.persons).</summary>
 public static class ActorResponsibilityKinds
 {

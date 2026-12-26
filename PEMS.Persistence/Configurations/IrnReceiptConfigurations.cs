@@ -48,32 +48,3 @@ public class IrnReceiptLineConfiguration : IEntityTypeConfiguration<IrnReceiptLi
     }
 }
 
-public class IrnReceiptStatusHistoryConfiguration : IEntityTypeConfiguration<IrnReceiptStatusHistory>
-{
-    public void Configure(EntityTypeBuilder<IrnReceiptStatusHistory> builder)
-    {
-        builder.ToTable("IrnReceiptStatusHistories");
-        builder.HasKey(x => x.IrnReceiptStatusHistoryId);
-
-        builder.Property(x => x.FromStatus).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.ToStatus).HasMaxLength(30).IsRequired();
-
-        builder.HasOne(x => x.IrnReceipt).WithMany().HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.ChangedBy);
-    }
-}
-
-public class IrnDispositionRecordConfiguration : IEntityTypeConfiguration<IrnDispositionRecord>
-{
-    public void Configure(EntityTypeBuilder<IrnDispositionRecord> builder)
-    {
-        builder.ToTable("IrnDispositionRecords");
-        builder.HasKey(x => x.IrnDispositionRecordId);
-
-        builder.Property(x => x.OverallResult).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.WorkflowOutcome).HasMaxLength(30).IsRequired();
-
-        builder.HasOne(x => x.IrnReceipt).WithMany().HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.DispositionedBy, x => x.NonConformanceReport);
-    }
-}

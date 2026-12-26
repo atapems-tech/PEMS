@@ -25,39 +25,6 @@ public class ContractConfiguration : IEntityTypeConfiguration<Contract>
     }
 }
 
-public class ContractRevisionConfiguration : IEntityTypeConfiguration<ContractRevision>
-{
-    public void Configure(EntityTypeBuilder<ContractRevision> builder)
-    {
-        builder.HasOne(x => x.Contract)
-            .WithMany(x => x.Revisions)
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Restrict(x => x.RequestedBy, x => x.ApprovedBy);
-
-        builder.Property(x => x.PreviousValue).HasPrecision(18, 2);
-        builder.Property(x => x.NewValue).HasPrecision(18, 2);
-
-        builder.HasIndex(x => new { x.ContractId, x.RevisionNo }).IsUnique();
-    }
-}
-
-public class ContractDisciplineReviewConfiguration : IEntityTypeConfiguration<ContractDisciplineReview>
-{
-    public void Configure(EntityTypeBuilder<ContractDisciplineReview> builder)
-    {
-        builder.HasOne(x => x.Contract)
-            .WithMany(x => x.DisciplineReviews)
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Restrict(x => x.Reviewer);
-
-        builder.HasIndex(x => new { x.ContractId, x.DisciplineRole }).IsUnique();
-    }
-}
-
 public class ContractApprovalAuthorityRuleConfiguration : IEntityTypeConfiguration<ContractApprovalAuthorityRule>
 {
     public void Configure(EntityTypeBuilder<ContractApprovalAuthorityRule> builder)

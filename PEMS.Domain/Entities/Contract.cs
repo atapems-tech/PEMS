@@ -78,7 +78,5 @@ public class Contract : BaseEntity
     // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability) - سمت معکوس EngineeringDocument.ContractId
     public ICollection<EngineeringDocument> EngineeringDocuments { get; set; } = new List<EngineeringDocument>();
 
-    public ICollection<ContractRevision> Revisions { get; set; } = new List<ContractRevision>();
 
-    public ICollection<ContractDisciplineReview> DisciplineReviews { get; set; } = new List<ContractDisciplineReview>();
 }
