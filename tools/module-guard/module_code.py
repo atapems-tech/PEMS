@@ -79,7 +79,7 @@ LOCK_VERSION = 7   # 7: the rule for main (owner 2026-12-24, SCRUM-1369): the di
 
 HOME = "PEMS.Web/Functions"
 DEFS = "PEMS.Persistence/Definitions/System"
-TESTS = ("PEMS.Tests/", "PEMS.UI.Tests/", "PEMS.UI.Tests.ExtensionPack/")   # not shipped: no size, no names, no JSON targets
+TESTS = ("PEMS.Tests/", "PEMS.UI.Tests/")   # not shipped: no size, no names, no JSON targets
 GENERATED = ("PEMS.Migrations/",)   # schema migrations: read only for definitions written inside C# (EMBED)
 LOCKED_FILES = ("tools/module-guard/", ".github/workflows/", ".github/CODEOWNERS")   # the lock itself: a change needs a lock-exception approval
 PATTERNS_FILE = "tools/module-guard/patterns.json"
@@ -110,7 +110,7 @@ OPEN_PLACES = (
     ("PEMS.Web/Definitions/", "engines"), ("PEMS.Application/Definitions/", "engines"), ("PEMS.Persistence/Definitions/", "engines"),
     ("PEMS.UI/", "components"), ("PEMS.UI.Abstractions/", "components"),
     ("PEMS.Domain/", "platform: domain"), ("PEMS.Shared/", "platform"), ("PEMS.Licensing/", "platform: licensing"),
-    ("PEMS.Infrastructure/", "platform: infrastructure"), ("PEMS.AI/", "platform: AI"), ("PEMS.WorkflowPlatform/", "platform: workflow engine"),
+    ("PEMS.Infrastructure/", "platform: infrastructure"), ("PEMS.AI/", "platform: AI"),
     ("PEMS.Migrations/", "platform: migrations"), ("PEMS.Persistence/Context/", "platform: persistence context"),
     ("PEMS.Persistence/Configurations/", "platform: persistence configuration"), ("PEMS.Persistence/Identity/", "platform: identity"),
     ("PEMS.Application/Common/", "platform"), ("PEMS.Application/Expressions/", "engines"), ("PEMS.Application/Grids/", "engines"),
