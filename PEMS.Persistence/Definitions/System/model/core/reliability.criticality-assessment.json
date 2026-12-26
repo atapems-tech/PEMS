@@ -13,6 +13,14 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "criticality-assessment", "workflow": "criticality-assessment" },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 180,
+      "key": "cmms.assessment",
+      "title": { "en": "Criticality Assessment", "fa": "ارزیابی بحرانیت" },
+      "icon": "bi-clipboard2-check",
+      "page": "criticality-assessment-dashboard"
+    },
     "storage": {
       "adopt": {
         "table": { "name": "CriticalityAssessments", "key": "CriticalityAssessmentId" },
@@ -70,6 +78,156 @@
         "submit": { "permission": "CriticalityAssessment.Edit" },
         "approve": { "permission": "CriticalityAssessment.Approve" },
         "reject": { "permission": "CriticalityAssessment.Approve" }
+      }
+    },
+    "list": {
+      "criticality-assessments": {
+        "title": { "en": "Criticality assessment queue", "fa": "صف ارزیابی بحرانی‌بودن" },
+        "permission": "CriticalityAssessment.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "criticality-assessment-filters",
+                "resetUrl": "/p/criticality-assessments",
+                "fields": [
+                  {
+                    "name": "status",
+                    "label": { "en": "Status", "fa": "وضعیت" },
+                    "kind": "select",
+                    "value": "{{params.status}}",
+                    "options": [
+                      { "value": "DRAFT", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+                      { "value": "UNDER_REVIEW", "label": { "en": "Under review", "fa": "در حال بازبینی" } },
+                      { "value": "APPROVED", "label": { "en": "Approved", "fa": "تأییدشده" } },
+                      { "value": "SUPERSEDED", "label": { "en": "Superseded", "fa": "جایگزین‌شده" } }
+                    ]
+                  },
+                  { "name": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.equipmentClass}}" }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "equipmentClass", "source": "/d/equipment-class-filter", "valueField": "label", "labelField": "label" }] },
+              "settings": { "variant": "minimal" }
+            },
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/f/criticality-assessment-create", "text": { "en": "New assessment", "fa": "ارزیابی جدید" } },
+                  { "type": "link", "href": "/p/criticality-assessment-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+                ]
+              }
+            },
+            {
+              "id": "queue",
+              "component": "data-grid",
+              "settings": { "pageSize": 50, "height": 560, "variant": "minimal", "fit": "viewport", "density": "compact" },
+              "inputs": {
+                "id": "queue",
+                "url": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
+                  { "key": "equipmentClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 180 },
+                  { "key": "frameworkVersion", "header": { "en": "Framework", "fa": "چارچوب" }, "width": 110 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 130 },
+                  { "key": "proposedClass", "header": { "en": "Proposed class", "fa": "کلاس پیشنهادی" }, "width": 130 },
+                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 150 },
+                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 150 },
+                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 100,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/p/criticality-assessment-details?id={id}", "method": "get" }]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "criticality-assessment-queue": {
+            "title": { "en": "Criticality assessment queue", "fa": "صف ارزیابی بحرانی‌بودن" },
+            "permission": "CriticalityAssessment.View",
+            "provider": "rows-pipeline",
+            "source": "criticality-assessment-rows",
+            "maxRows": 50000,
+            "stages": [
+              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
+              {
+                "compute": {
+                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
+                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
+                }
+              },
+              {
+                "compute": {
+                  "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
+                }
+              },
+              { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
+            ]
+          },
+          "equipment-class-filter": {
+            "title": { "en": "Equipment classes (filter choices)", "fa": "کلاس‌های تجهیز (گزینه‌های فیلتر)" },
+            "recordType": "assets.equipment-class",
+            "fields": ["name"],
+            "as": { "equipmentClassId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "labels": [{ "name": "label", "template": "{name}" }],
+            "asStored": true
+          },
+          "criticality-assessment-classes": {
+            "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
+            "permission": "CriticalityAssessment.View",
+            "parameters": { "recordType": "assets.equipment-class", "fields": ["name"], "permission": "CriticalityAssessment.View" }
+          },
+          "criticality-assessment-rows": {
+            "title": { "en": "Criticality assessments, as stored", "fa": "ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
+            "permission": "CriticalityAssessment.View",
+            "fields": [
+              "state",
+              "framework-version",
+              "prepared-by",
+              "approved-by",
+              "reviewed-by",
+              "approved-at",
+              "assessment-date",
+              "reason-for-change",
+              "created-at",
+              "safety-score",
+              "production-score",
+              "environment-score",
+              "rationale",
+              { "name": "equipment", "hidden": true }
+            ],
+            "where": { "is-active": true },
+            "sort": ["-created-at"],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "as": {
+              "frameworkVersion": "framework-version",
+              "preparedBy": "prepared-by",
+              "approvedBy": "approved-by",
+              "reviewedBy": "reviewed-by",
+              "approvedAt": "approved-at",
+              "assessmentDate": "assessment-date",
+              "reasonForChange": "reason-for-change",
+              "createdDate": "created-at",
+              "safetyScore": "safety-score",
+              "productionScore": "production-score",
+              "environmentScore": "environment-score",
+              "equipmentId": "equipment"
+            }
+          }
+        }
       }
     },
     "form": {
@@ -221,12 +379,7 @@
             "label": { "en": "Source type", "fa": "نوع منبع" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "Equipment", "label": { "en": "Equipment record", "fa": "رکورد تجهیز" } },
-              { "value": "EquipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
-              { "value": "Document", "label": { "en": "Document", "fa": "سند" } },
-              { "value": "Other", "label": { "en": "Other", "fa": "سایر" } }
-            ]
+            "optionsFrom": "reliability.criticality-evidence.source-type.options"
           },
           { "name": "sourceIdentifier", "label": { "en": "Source identifier", "fa": "شناسه‌ی منبع" }, "maxLength": 200 },
           { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
@@ -311,8 +464,8 @@
               "handler": "values.compute",
               "parameters": {
                 "values": {
-                  "class": "if(number(values.top) >= 4, 'A', if(number(values.top) == 3, 'B', 'C'))",
-                  "risk": "if(number(values.top) >= 4, 'High', if(number(values.top) == 3, 'Medium', 'Low'))"
+                  "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
+                  "risk": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'High', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'Medium', 'Low'))"
                 }
               },
               "values": { "top": "step:c.top" }
@@ -617,74 +770,181 @@
         "columns": 1
       }
     },
-    "sources": {
-      "criticality-assessment-classes": {
-        "version": 1,
-        "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
-        "description": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "CriticalityAssessment.View",
-          "parameters": { "recordType": "assets.equipment-class", "fields": ["name"], "permission": "CriticalityAssessment.View" }
-        }
-      },
-      "criticality-assessment-rows": {
-        "version": 1,
-        "title": { "en": "Criticality assessments, as stored", "fa": "ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "description": { "en": "Criticality assessments, as stored", "fa": "ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "recordType": "reliability.criticality-assessment",
-            "fields": [
-              "state",
-              "framework-version",
-              "prepared-by",
-              "approved-by",
-              "reviewed-by",
-              "approved-at",
-              "assessment-date",
-              "reason-for-change",
-              "created-at",
-              "safety-score",
-              "production-score",
-              "environment-score",
-              "rationale",
-              { "name": "equipment", "hidden": true }
-            ],
-            "where": { "is-active": true },
-            "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
-            "as": {
-              "frameworkVersion": "framework-version",
-              "preparedBy": "prepared-by",
-              "approvedBy": "approved-by",
-              "reviewedBy": "reviewed-by",
-              "approvedAt": "approved-at",
-              "assessmentDate": "assessment-date",
-              "reasonForChange": "reason-for-change",
-              "createdDate": "created-at",
-              "safetyScore": "safety-score",
-              "productionScore": "production-score",
-              "environmentScore": "environment-score",
-              "equipmentId": "equipment"
+    "detail": {
+      "criticality-assessment-details": {
+        "title": { "en": "Criticality assessment", "fa": "ارزیابی بحرانی‌بودن" },
+        "permission": "CriticalityAssessment.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "criticality-assessment-record",
+                "fields": [
+                  { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  { "key": "equipmentClass", "label": { "en": "Class", "fa": "کلاس" } },
+                  { "key": "statusText", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "frameworkVersion", "label": { "en": "Framework", "fa": "چارچوب" } },
+                  { "key": "assessmentDate", "label": { "en": "Assessment date", "fa": "تاریخ ارزیابی" }, "type": "date" },
+                  { "key": "preparedBy", "label": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
+                  { "key": "reviewedBy", "label": { "en": "Reviewed by", "fa": "بازبین" } },
+                  { "key": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
+                  { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
+                  { "key": "reasonForChange", "label": { "en": "Reason for change", "fa": "دلیل تغییر" }, "wide": true }
+                ]
+              },
+              "bindings": { "record": { "source": "/d/criticality-assessment-head", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/criticality-assessment-set-scores?id={{params.id}}", "text": { "en": "Set dimension scores", "fa": "ثبت امتیازها" } },
+                  { "type": "link", "href": "/f/criticality-assessment-add-evidence?id={{params.id}}", "text": { "en": "Add evidence", "fa": "افزودن شاهد" } },
+                  { "type": "link", "href": "/f/criticality-assessment-submit?id={{params.id}}", "text": { "en": "Submit for review", "fa": "ارسال برای بازبینی" } },
+                  { "type": "link", "href": "/f/criticality-assessment-approve?id={{params.id}}", "text": { "en": "Approve and publish", "fa": "تأیید و انتشار" } },
+                  { "type": "link", "href": "/f/criticality-assessment-reject?id={{params.id}}", "text": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" } },
+                  { "type": "link", "href": "/p/criticality-assessments", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
+                ]
+              }
+            },
+            {
+              "id": "scores",
+              "component": "record-view",
+              "inputs": {
+                "id": "criticality-assessment-scores",
+                "fields": [
+                  { "key": "safetyScore", "label": { "en": "Safety", "fa": "ایمنی" } },
+                  { "key": "productionScore", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },
+                  { "key": "environmentScore", "label": { "en": "Environment", "fa": "محیط‌زیست" } },
+                  { "key": "calculatedMaxScore", "label": { "en": "Calculated (max) score", "fa": "امتیاز محاسبه‌شده (بیشینه)" } },
+                  { "key": "proposedClass", "label": { "en": "Proposed criticality class", "fa": "کلاس بحرانی‌بودن پیشنهادی" } },
+                  "rationale"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/criticality-assessment-head", "idField": "id", "id": "{{params.id}}" } },
+              "tab": { "key": "scores", "label": { "en": "Dimension Scores", "fa": "امتیاز ابعاد" }, "icon": "bi-sliders", "default": true }
+            },
+            {
+              "id": "evidence",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "evidence",
+                "title": { "en": "Evidence", "fa": "شواهد" },
+                "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}",
+                "idField": "criticalityAssessmentEvidenceId",
+                "columns": [
+                  { "key": "sourceTypeText", "header": { "en": "Source type", "fa": "نوع منبع" }, "width": 140 },
+                  { "key": "sourceIdentifier", "header": { "en": "Identifier", "fa": "شناسه" }, "width": 160 },
+                  { "key": "reference", "header": { "en": "Reference", "fa": "مرجع" }, "width": 160 },
+                  { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 320 },
+                  { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 140 },
+                  { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "evidence", "label": { "en": "Evidence", "fa": "شواهد" }, "icon": "bi-paperclip", "showCount": true }
+            },
+            {
+              "id": "history",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "history",
+                "title": { "en": "History (earlier versions are never deleted, only superseded)", "fa": "تاریخچه (نسخه‌های قبلی حذف نمی‌شوند)" },
+                "url": "/d/criticality-assessment-history?f.id={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 130 },
+                  { "key": "proposedClass", "header": { "en": "Proposed", "fa": "پیشنهادی" }, "width": 110 },
+                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 150 },
+                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 150 },
+                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 100,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/p/criticality-assessment-details?id={id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              },
+              "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true }
             }
-          }
-        }
-      },
-      "criticality-assessment-row": {
-        "version": 1,
-        "title": { "en": "One criticality assessment, as stored", "fa": "یک ارزیابی بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "description": { "en": "One criticality assessment, as stored", "fa": "یک ارزیابی بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "recordType": "reliability.criticality-assessment",
+          ]
+        },
+        "reads": {
+          "criticality-assessment-head": {
+            "title": { "fa": "یک ارزیابی بحرانی‌بودن", "en": "One criticality assessment" },
+            "permission": "CriticalityAssessment.View",
+            "provider": "rows-pipeline",
+            "source": "criticality-assessment-row",
+            "args": { "id": "param:id" },
+            "stages": [
+              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
+              {
+                "compute": {
+                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
+                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
+                }
+              },
+              {
+                "compute": {
+                  "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
+                }
+              },
+              { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
+            ]
+          },
+          "criticality-assessment-history": {
+            "title": { "fa": "ارزیابی‌های دیگر همین تجهیز", "en": "Other assessments of the same equipment" },
+            "permission": "CriticalityAssessment.View",
+            "provider": "rows-pipeline",
+            "source": "criticality-assessment-all-rows",
+            "maxRows": 50000,
+            "stages": [
+              { "join": { "source": "criticality-assessment-row", "args": { "id": "param:id" }, "columns": { "shownId": "id", "shownEquipmentId": "equipmentId" } } },
+              { "where": "row.equipmentId == row.shownEquipmentId and row.id != row.shownId" },
+              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
+              {
+                "compute": {
+                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
+                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
+                }
+              },
+              {
+                "compute": {
+                  "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
+                }
+              },
+              { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
+            ]
+          },
+          "criticality-assessment-evidence": {
+            "title": { "en": "Criticality assessment evidence", "fa": "شواهد ارزیابی بحرانی‌بودن" },
+            "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
+            "permission": "CriticalityAssessment.View",
+            "recordType": "reliability.criticality-evidence",
+            "fields": ["source-type", "source-identifier", "reference", "description", "created-by", "created-at", "assessment"],
+            "search": ["source-type", "source-identifier", "reference", "description"],
+            "sort": ["created-at"],
+            "as": {
+              "criticalityAssessmentEvidenceId": "id",
+              "criticalityAssessmentId": "assessment",
+              "sourceType": "source-type",
+              "sourceIdentifier": "source-identifier",
+              "createdBy": "created-by",
+              "createdDate": "created-at"
+            },
+            "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }]
+          },
+          "criticality-assessment-row": {
+            "title": { "en": "One criticality assessment, as stored", "fa": "یک ارزیابی بحرانی‌بودن، چنان‌که ذخیره شده" },
+            "permission": "CriticalityAssessment.View",
             "fields": [
               "state",
               "framework-version",
@@ -718,19 +978,10 @@
               "environmentScore": "environment-score",
               "equipmentId": "equipment"
             }
-          }
-        }
-      },
-      "criticality-assessment-all-rows": {
-        "version": 1,
-        "title": { "en": "Every criticality assessment, as stored", "fa": "همه‌ی ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "description": { "en": "Every criticality assessment, as stored", "fa": "همه‌ی ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "recordType": "reliability.criticality-assessment",
+          },
+          "criticality-assessment-all-rows": {
+            "title": { "en": "Every criticality assessment, as stored", "fa": "همه‌ی ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
+            "permission": "CriticalityAssessment.View",
             "fields": [
               "state",
               "framework-version",
@@ -766,87 +1017,55 @@
             }
           }
         }
-      },
-      "criticality-assessment-queue": {
-        "version": 1,
-        "title": { "en": "Criticality assessment queue", "fa": "ارزیابی بحرانی‌بودن Queue" },
-        "description": { "en": "Criticality assessment queue", "fa": "ارزیابی بحرانی‌بودن Queue" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "source": "criticality-assessment-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
-                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
-                }
-              },
-              {
-                "compute": { "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))" }
+      }
+    },
+    "views": {
+      "criticality-assessment-dashboard": {
+        "title": { "en": "Criticality assessment dashboard", "fa": "داشبورد ارزیابی بحرانی‌بودن" },
+        "layout": "detail-page",
+        "permission": "CriticalityAssessment.View",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/criticality-assessments", "text": { "en": "Assessment queue", "fa": "صف ارزیابی" } },
+                  { "type": "link", "href": "/f/criticality-assessment-create", "text": { "en": "New assessment", "fa": "ارزیابی جدید" } }
+                ]
               }
-            ]
-          }
-        }
-      },
-      "criticality-assessment-head": {
-        "version": 1,
-        "title": { "en": "Criticality assessment head", "fa": "ارزیابی بحرانی‌بودن Head" },
-        "description": { "en": "Criticality assessment head", "fa": "ارزیابی بحرانی‌بودن Head" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "source": "criticality-assessment-row",
-            "args": { "id": "param:id" },
-            "stages": [
-              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
-                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
-                }
-              },
-              {
-                "compute": { "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))" }
+            },
+            {
+              "id": "counts",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 160, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "counts",
+                "url": "/d/criticality-assessment-dashboard",
+                "idField": "frameworkVersion",
+                "columns": [
+                  { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 130, "type": "number" },
+                  { "key": "assessed", "header": { "en": "Assessed", "fa": "ارزیابی‌شده" }, "width": 110, "type": "number" },
+                  { "key": "unassessed", "header": { "en": "Unassessed", "fa": "ارزیابی‌نشده" }, "width": 120, "type": "number" },
+                  { "key": "approved", "header": { "en": "Approved", "fa": "تأییدشده" }, "width": 100, "type": "number" },
+                  { "key": "underReview", "header": { "en": "Under review", "fa": "در بازبینی" }, "width": 110, "type": "number" },
+                  { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "type": "number" },
+                  { "key": "superseded", "header": { "en": "Superseded", "fa": "جایگزین‌شده" }, "width": 110, "type": "number" },
+                  { "key": "publishedA", "header": { "en": "Published A", "fa": "منتشرشده A" }, "width": 110, "type": "number" },
+                  { "key": "publishedB", "header": { "en": "Published B", "fa": "منتشرشده B" }, "width": 110, "type": "number" },
+                  { "key": "publishedC", "header": { "en": "Published C", "fa": "منتشرشده C" }, "width": 110, "type": "number" },
+                  { "key": "publishedOther", "header": { "en": "Published other", "fa": "منتشرشده سایر" }, "width": 130, "type": "number" },
+                  { "key": "frameworkVersion", "header": { "en": "Framework", "fa": "چارچوب" }, "width": 110 }
+                ]
               }
-            ]
-          }
+            }
+          ]
         }
-      },
-      "criticality-assessment-history": {
-        "version": 1,
-        "title": { "en": "Criticality assessment history", "fa": "ارزیابی بحرانی‌بودن History" },
-        "description": { "en": "Criticality assessment history", "fa": "ارزیابی بحرانی‌بودن History" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "source": "criticality-assessment-all-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "criticality-assessment-row", "args": { "id": "param:id" }, "columns": { "shownId": "id", "shownEquipmentId": "equipmentId" } } },
-              { "where": "row.equipmentId == row.shownEquipmentId and row.id != row.shownId" },
-              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
-                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
-                }
-              },
-              {
-                "compute": { "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))" }
-              }
-            ]
-          }
-        }
-      },
+      }
+    },
+    "sources": {
       "criticality-assessment-totals": {
         "version": 1,
         "title": { "en": "Criticality assessments per status", "fa": "شمار ارزیابی‌ها در هر وضعیت" },
@@ -927,30 +1146,6 @@
                 }
               }
             ]
-          }
-        }
-      },
-      "criticality-assessment-evidence": {
-        "version": 1,
-        "title": { "en": "Criticality assessment evidence", "fa": "شواهد ارزیابی بحرانی‌بودن" },
-        "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "CriticalityAssessment.View",
-          "parameters": {
-            "recordType": "reliability.criticality-evidence",
-            "fields": ["source-type", "source-identifier", "reference", "description", "created-by", "created-at", "assessment"],
-            "search": ["source-type", "source-identifier", "reference", "description"],
-            "sort": ["created-at"],
-            "as": {
-              "criticalityAssessmentEvidenceId": "id",
-              "criticalityAssessmentId": "assessment",
-              "sourceType": "source-type",
-              "sourceIdentifier": "source-identifier",
-              "createdBy": "created-by",
-              "createdDate": "created-at"
-            }
           }
         }
       }

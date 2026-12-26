@@ -35,7 +35,24 @@
     "fields": [
       { "slug": "analysis", "type": "lookup", "title": { "en": "RCM analysis", "fa": "تحلیل RCM" }, "target": "reliability.rcm-analysis", "required": true },
       { "slug": "item", "type": "lookup", "title": { "en": "FMEA item", "fa": "ردیف FMEA" }, "target": "reliability.fmea-item", "required": true },
-      { "slug": "decision-type", "type": "text", "title": { "en": "Decision", "fa": "تصمیم" }, "maxLength": 30, "required": true },
+      {
+        "slug": "decision-type",
+        "type": "text",
+        "title": { "en": "Decision", "fa": "تصمیم" },
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "condition-based", "value": "CONDITION_BASED", "title": { "fa": "مبتنی بر وضعیت", "en": "Condition based" } },
+          { "slug": "predictive", "value": "PREDICTIVE", "title": { "fa": "پیش‌بینانه", "en": "Predictive" } },
+          { "slug": "time-based", "value": "TIME_BASED", "title": { "fa": "مبتنی بر زمان", "en": "Time based" } },
+          { "slug": "usage-based", "value": "USAGE_BASED", "title": { "fa": "مبتنی بر مصرف", "en": "Usage based" } },
+          { "slug": "failure-finding", "value": "FAILURE_FINDING", "title": { "fa": "کشف خرابی", "en": "Failure finding" } },
+          { "slug": "run-to-failure", "value": "RUN_TO_FAILURE", "title": { "fa": "اجرا تا خرابی", "en": "Run to failure" } },
+          { "slug": "redesign", "value": "REDESIGN", "title": { "fa": "طراحی مجدد", "en": "Redesign" } },
+          { "slug": "no-scheduled-maintenance", "value": "NO_SCHEDULED_MAINTENANCE", "title": { "fa": "بدون نگهداری برنامه‌ای", "en": "No scheduled maintenance" } },
+          { "slug": "other", "value": "OTHER", "title": { "fa": "سایر", "en": "Other" } }
+        ]
+      },
       { "slug": "strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
       {
         "slug": "pm-template",
@@ -46,7 +63,19 @@
         "labelWith": "model"
       },
       { "slug": "rationale", "type": "text", "title": { "en": "Rationale", "fa": "دلیل" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "consequence-category", "type": "text", "title": { "en": "Consequence category", "fa": "دسته‌ی پیامد" }, "maxLength": 30, "default": "Operational" },
+      {
+        "slug": "consequence-category",
+        "type": "text",
+        "title": { "en": "Consequence category", "fa": "دسته‌ی پیامد" },
+        "maxLength": 30,
+        "default": "Operational",
+        "choices": [
+          { "slug": "safety", "value": "Safety", "title": { "fa": "ایمنی", "en": "Safety" } },
+          { "slug": "environmental", "value": "Environmental", "title": { "fa": "محیط زیست", "en": "Environmental" } },
+          { "slug": "operational", "value": "Operational", "title": { "fa": "عملیاتی", "en": "Operational" } },
+          { "slug": "economic", "value": "Economic", "title": { "fa": "اقتصادی", "en": "Economic" } }
+        ]
+      },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
@@ -147,17 +176,7 @@
             "label": { "en": "Decision type", "fa": "نوع تصمیم" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "CONDITION_BASED", "label": { "en": "Condition based", "fa": "مبتنی بر وضعیت" } },
-              { "value": "PREDICTIVE", "label": { "en": "Predictive", "fa": "پیش‌بینانه" } },
-              { "value": "TIME_BASED", "label": { "en": "Time based", "fa": "مبتنی بر زمان" } },
-              { "value": "USAGE_BASED", "label": { "en": "Usage based", "fa": "مبتنی بر مصرف" } },
-              { "value": "FAILURE_FINDING", "label": { "en": "Failure finding", "fa": "کشف خرابی" } },
-              { "value": "RUN_TO_FAILURE", "label": { "en": "Run to failure", "fa": "اجرا تا خرابی" } },
-              { "value": "REDESIGN", "label": { "en": "Redesign", "fa": "طراحی مجدد" } },
-              { "value": "NO_SCHEDULED_MAINTENANCE", "label": { "en": "No scheduled maintenance", "fa": "بدون نگهداری برنامه‌ای" } },
-              { "value": "OTHER", "label": { "en": "Other", "fa": "سایر" } }
-            ]
+            "optionsFrom": "reliability.rcm-decision.decision-type.options"
           },
           { "name": "maintenanceStrategyTypeId", "label": { "en": "Strategy type", "fa": "نوع استراتژی" }, "kind": "select", "optionsFrom": "rcm-strategy-type-options" },
           {
@@ -173,12 +192,7 @@
             "label": { "en": "Consequence category", "fa": "دسته پیامد" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "Safety", "label": { "en": "Safety", "fa": "ایمنی" } },
-              { "value": "Environmental", "label": { "en": "Environmental", "fa": "محیط زیست" } },
-              { "value": "Operational", "label": { "en": "Operational", "fa": "عملیاتی" } },
-              { "value": "Economic", "label": { "en": "Economic", "fa": "اقتصادی" } }
-            ]
+            "optionsFrom": "reliability.rcm-decision.consequence-category.options"
           },
           { "name": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
         ]
@@ -288,7 +302,10 @@
                 "refuse": [
                   {
                     "when": "values.status != 'approved'",
-                    "message": { "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).", "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})." }
+                    "message": {
+                      "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).",
+                      "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
+                    }
                   },
                   {
                     "when": "text(values.own) != text(values.of)",
@@ -590,8 +607,8 @@
       },
       "rcm-fmea-decisions": {
         "version": 1,
-        "title": { "en": "rcm-fmea-decisions", "fa": "rcm-fmea-decisions" },
-        "description": { "en": "rcm-fmea-decisions", "fa": "rcm-fmea-decisions" },
+        "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
+        "description": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -613,6 +630,13 @@
                 "compute": {
                   "status": "upper(row.state)",
                   "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))"
+                }
+              },
+              {
+                "texts": {
+                  "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
+                  "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
+                  "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
                 }
               }
             ]

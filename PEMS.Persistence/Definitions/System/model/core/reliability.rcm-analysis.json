@@ -175,8 +175,8 @@
     "sources": {
       "rcm-draft-rcm-options": {
         "version": 1,
-        "title": { "en": "rcm-draft-rcm-options", "fa": "rcm-draft-rcm-options" },
-        "description": { "en": "rcm-draft-rcm-options", "fa": "rcm-draft-rcm-options" },
+        "title": { "fa": "تحلیل‌های RCM پیش‌نویس (گزینه‌ها)", "en": "Draft RCM analyses (choices)" },
+        "description": { "fa": "تحلیل‌های RCM پیش‌نویس (گزینه‌ها)", "en": "Draft RCM analyses (choices)" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -211,8 +211,8 @@
       },
       "rcm-fmea-rcm-analyses": {
         "version": 1,
-        "title": { "en": "rcm-fmea-rcm-analyses", "fa": "rcm-fmea-rcm-analyses" },
-        "description": { "en": "rcm-fmea-rcm-analyses", "fa": "rcm-fmea-rcm-analyses" },
+        "title": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
+        "description": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -220,7 +220,10 @@
           "parameters": {
             "source": "rcm-analysis-rows",
             "args": { "id": "param:id" },
-            "stages": [{ "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } }]
+            "stages": [
+              { "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } },
+              { "texts": { "statusText": { "of": "state", "texts": "reliability.rcm-analysis.state" } } }
+            ]
           }
         }
       },

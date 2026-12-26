@@ -137,112 +137,11 @@
         "reliability.predictive-result",
         "reliability.rcm-analysis",
         "reliability.rcm-decision",
-        "reliability.rcm-recommendation"
+        "reliability.rcm-recommendation",
+        "reliability.settings"
       ],
       "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["core.findings", "core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
-    },
-    "forms": {
-      "finding-create-from-inspection": {
-        "version": 1,
-        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "description": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "payload": {
-          "id": "finding-create-from-inspection",
-          "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-          "submitLabel": { "en": "Record", "fa": "ثبت" },
-          "actionKey": "finding-create-from-inspection",
-          "columns": 1,
-          "fields": [
-            { "name": "inspectionRecordId", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true },
-            { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
-            { "name": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "required": true, "maxLength": 2000 },
-            { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "kind": "text", "maxLength": 2000 },
-            { "name": "failureModeId", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
-            { "name": "failureCauseId", "label": { "en": "Failure cause", "fa": "علت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-causes" }
-          ]
-        }
-      }
-    },
-    "actions": {
-      "finding-create-from-inspection": {
-        "version": 1,
-        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "description": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "inspection",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.inspection",
-                  "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-                  "permission": "CMFinding.Create"
-                },
-                "values": { "id": "field:inspectionRecordId" }
-              },
-              {
-                "as": "found",
-                "handler": "values.compute",
-                "parameters": { "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" } },
-                "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
-              },
-              {
-                "as": "finding",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "reliability.finding",
-                  "gate": "create",
-                  "map": {
-                    "inspectionRecordId": "inspection-record",
-                    "description": "description",
-                    "recommendedAction": "recommended-action",
-                    "failureModeId": "failure-mode",
-                    "failureCauseId": "failure-cause",
-                    "equipment": "equipment",
-                    "observedAt": "observed-at",
-                    "condition": "condition"
-                  },
-                  "required": ["inspection-record", "description"]
-                },
-                "values": {
-                  "inspectionRecordId": "field:inspectionRecordId",
-                  "description": "field:description",
-                  "recommendedAction": "field:recommendedAction",
-                  "failureModeId": "field:failureModeId",
-                  "failureCauseId": "field:failureCauseId",
-                  "equipment": "step:inspection.equipment",
-                  "observedAt": "step:inspection.inspection-date",
-                  "condition": "step:found.condition"
-                }
-              }
-            ]
-          },
-          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
-          "redirect": "/p/findings?f.equipmentId={equipmentId}"
-        }
-      },
-      "inspection-raise-work-request": {
-        "version": 1,
-        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "description": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "WorkRequest.Create",
-          "parameters": {
-            "recordType": "work.work-request",
-            "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
-            "required": ["title"],
-            "defaults": { "requested-priority": "High" }
-          },
-          "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
-          "redirect": "/p/equipments"
-        }
-      }
+      "screens": ["core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
     }
   }
 }

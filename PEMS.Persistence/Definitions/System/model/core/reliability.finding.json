@@ -12,11 +12,7 @@
     "fa": "آنچه یک قرائت پایش وضعیت یا بازرسی روی تجهیز یافته است، روی جدول Findings."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "finding",
-      "titleField": "description"
-    },
+    "model": { "module": "reliability", "slug": "finding", "titleField": "description" },
     "storage": {
       "adopt": {
         "table": { "name": "Findings", "key": "FindingId" },
@@ -38,24 +34,355 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "title": {"en": "Equipment", "fa": "تجهیز"}, "target": "assets.equipment", "required": true },
-      { "slug": "condition-reading", "type": "lookup", "title": {"en": "Condition reading", "fa": "قرائت"}, "target": "reliability.condition-reading" },
-      { "slug": "inspection-record", "type": "lookup", "title": {"en": "Inspection record", "fa": "بازرسی"}, "target": "assets.inspection" },
-      { "slug": "observed-at", "type": "datetime", "title": {"en": "Observed on", "fa": "تاریخ مشاهده"}, "default": "$now" },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیح"}, "multiline": true, "required": true },
-      { "slug": "recommended-action", "type": "text", "title": {"en": "Recommended action", "fa": "اقدام پیشنهادی"}, "multiline": true },
-      { "slug": "condition", "type": "text", "title": {"en": "Condition", "fa": "وضعیت"}, "multiline": true, "required": true },
-      { "slug": "failure-mode", "type": "lookup", "title": {"en": "Failure mode", "fa": "حالت خرابی"}, "target": "maintenance.failure-mode" },
-      { "slug": "failure-cause", "type": "lookup", "title": {"en": "Failure cause", "fa": "علت خرابی"}, "target": "maintenance.failure-cause" },
-      { "slug": "work-request", "type": "lookup", "title": {"en": "Work request", "fa": "درخواست کار"}, "target": "work.work-request" },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "default": "Open" }
+      { "slug": "equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment", "required": true },
+      { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },
+      { "slug": "inspection-record", "type": "lookup", "title": { "en": "Inspection record", "fa": "بازرسی" }, "target": "assets.inspection" },
+      { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
+      { "slug": "recommended-action", "type": "text", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
+      { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
+      { "slug": "failure-mode", "type": "lookup", "title": { "en": "Failure mode", "fa": "حالت خرابی" }, "target": "maintenance.failure-mode" },
+      { "slug": "failure-cause", "type": "lookup", "title": { "en": "Failure cause", "fa": "علت خرابی" }, "target": "maintenance.failure-cause" },
+      { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "multiline": true,
+        "default": "Open",
+        "choices": [
+          { "slug": "open", "value": "Open", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "linked", "value": "Linked", "title": { "fa": "متصل", "en": "Linked" } },
+          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "CMFinding.View"}] },
-      "gates": { "create": {"permission": "CMFinding.Create"}, "edit": {"permission": "CMFinding.Create"} },
+      "rowAccess": { "default": "none", "rules": [{ "permission": "CMFinding.View" }] },
+      "gates": { "create": { "permission": "CMFinding.Create" }, "edit": { "permission": "CMFinding.Create" } },
       "grants": [{ "permission": "Equipment.View", "fields": ["equipment", "status", "is-active"] }]
+    },
+    "list": {
+      "findings": {
+        "title": { "en": "Findings", "fa": "یافته‌ها" },
+        "description": {
+          "en": "Condition findings of the equipment with the work request and close commands (page definition)",
+          "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن (تعریف صفحه)"
+        },
+        "layout": "detail-page",
+        "permission": "CMFinding.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "finding-filters",
+                "resetUrl": "/p/findings",
+                "fields": [
+                  { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" },
+                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.finding.status.options", "valueField": "value" }] }
+            },
+            {
+              "id": "findings",
+              "component": "data-grid",
+              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "findings",
+                "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
+                "idField": "findingId",
+                "columns": [
+                  { "key": "equipment", "width": 140 },
+                  { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
+                  { "key": "condition", "header": { "en": "Condition", "fa": "وضعیت" }, "width": 110 },
+                  { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 300 },
+                  { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 240 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 90 },
+                  { "key": "failureMode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 150 },
+                  { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
+                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
+                  { "key": "workRequestId", "header": { "en": "Work request", "fa": "درخواست کار" }, "width": 110, "type": "number" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 320,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "wr",
+                        "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
+                        "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
+                        "method": "get"
+                      },
+                      { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": "get" },
+                      { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}", "method": "get" }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "finding-list": {
+            "fields": [
+              "equipment",
+              "observed-at",
+              "condition",
+              "description",
+              "recommended-action",
+              "status",
+              "failure-mode",
+              "failure-cause",
+              "condition-reading",
+              "inspection-record",
+              "work-request"
+            ],
+            "as": {
+              "equipment": "equipmentText",
+              "equipmentId": "equipment",
+              "observedAt": "observed-at",
+              "recommendedAction": "recommended-action",
+              "failureModeId": "failure-mode",
+              "failureCauseId": "failure-cause",
+              "conditionReadingId": "condition-reading",
+              "inspectionRecordId": "inspection-record",
+              "workRequestId": "work-request",
+              "findingId": "id"
+            },
+            "sort": ["-observed-at"],
+            "where": { "is-active": true },
+            "lookups": [
+              { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
+              { "name": "failureMode", "field": "failure-mode", "label": "name" },
+              { "name": "failureCause", "field": "failure-cause", "label": "name" }
+            ],
+            "computed": [
+              {
+                "name": "source",
+                "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
+              },
+              { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
+            ]
+          }
+        }
+      }
+    },
+    "form": {
+      "finding-create-from-inspection": {
+        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}",
+          "steps": [
+            {
+              "as": "inspection",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "assets.inspection",
+                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                "permission": "CMFinding.Create"
+              },
+              "values": { "id": "field:inspectionRecordId" }
+            },
+            {
+              "as": "found",
+              "handler": "values.compute",
+              "parameters": { "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" } },
+              "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
+            },
+            {
+              "as": "finding",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "reliability.finding",
+                "gate": "create",
+                "map": {
+                  "inspectionRecordId": "inspection-record",
+                  "description": "description",
+                  "recommendedAction": "recommended-action",
+                  "failureModeId": "failure-mode",
+                  "failureCauseId": "failure-cause",
+                  "equipment": "equipment",
+                  "observedAt": "observed-at",
+                  "condition": "condition"
+                },
+                "required": ["inspection-record", "description"]
+              },
+              "values": {
+                "inspectionRecordId": "field:inspectionRecordId",
+                "description": "field:description",
+                "recommendedAction": "field:recommendedAction",
+                "failureModeId": "field:failureModeId",
+                "failureCauseId": "field:failureCauseId",
+                "equipment": "step:inspection.equipment",
+                "observedAt": "step:inspection.inspection-date",
+                "condition": "step:found.condition"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "inspectionRecordId", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true },
+          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
+          { "name": "description", "kind": "text", "maxLength": 2000, "span": null },
+          { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "maxLength": 2000 },
+          { "name": "failureModeId", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
+          { "name": "failureCauseId", "label": { "en": "Failure cause", "fa": "علت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-causes" }
+        ],
+        "columns": 1
+      },
+      "finding-close": {
+        "title": { "en": "Close the finding", "fa": "بستن یافته" },
+        "submitLabel": { "en": "Close", "fa": "بستن" },
+        "save": {
+          "title": { "en": "Close a finding", "fa": "بستن یافته" },
+          "success": { "en": "The finding was closed.", "fa": "یافته بسته شد." },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}",
+          "handler": "record.update",
+          "parameters": {
+            "permission": "CMFinding.Create",
+            "map": ["status"],
+            "required": ["status"],
+            "deny": [{ "when": "not (values.status == 'Closed')", "message": { "en": "A finding can only be closed here.", "fa": "در این فرم فقط می‌توان یافته را بست." } }]
+          }
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Finding id", "fa": "شناسه‌ی یافته" }, "kind": "number", "required": true },
+          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
+          { "name": "status", "kind": "text", "hidden": true, "default": "Closed", "optionsFrom": null }
+        ],
+        "columns": 1
+      },
+      "finding-raise-work-request": {
+        "title": { "en": "Raise a work request from the finding", "fa": "ایجاد درخواست کار از یافته" },
+        "submitLabel": { "en": "Raise", "fa": "ایجاد" },
+        "save": {
+          "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+          "permission": "WorkRequest.Create",
+          "success": { "en": "The work request was created from the finding.", "fa": "Work Request از یافته ساخته شد." },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}",
+          "steps": [
+            {
+              "as": "f",
+              "handler": "record.read",
+              "parameters": { "permission": "WorkRequest.Create", "recordType": "reliability.finding" },
+              "values": { "id": "field:findingId" }
+            },
+            {
+              "as": "fTexts",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not isEmpty(values.workRequest)",
+                    "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
+                  },
+                  { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
+                ],
+                "values": {
+                  "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
+                  "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                  "source": "'Finding#' + coalesce(values.id, '')"
+                }
+              },
+              "values": {
+                "condition": "step:f.condition",
+                "description": "step:f.description",
+                "equipment": "step:f.equipment",
+                "id": "step:f.id",
+                "observedAt": "step:f.observed-at",
+                "workRequest": "step:f.work-request",
+                "employeeId": "context:employeeId"
+              }
+            },
+            {
+              "as": "m",
+              "handler": "record.read",
+              "parameters": {
+                "permission": "WorkRequest.Create",
+                "match": { "condition": "condition" },
+                "where": { "is-active": true },
+                "optional": true,
+                "recordType": "maintenance.condition-priority"
+              },
+              "values": { "condition": "step:f.condition" }
+            },
+            {
+              "as": "mOr",
+              "handler": "values.compute",
+              "parameters": { "values": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" } },
+              "values": { "priority": "step:m.priority" }
+            },
+            {
+              "as": "wr",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "work.work-request",
+                "map": {
+                  "title": "title",
+                  "description": "description",
+                  "requestedBy": "requested-by",
+                  "equipmentId": "equipment",
+                  "reportedCondition": "reported-condition",
+                  "requestedPriority": "requested-priority",
+                  "sourceType": "source-type",
+                  "sourceIdentifier": "source-identifier"
+                },
+                "required": ["title"]
+              },
+              "values": {
+                "title": "step:fTexts.title",
+                "description": "step:fTexts.reported",
+                "requestedBy": "context:employeeId",
+                "equipmentId": "step:f.equipment",
+                "reportedCondition": "step:fTexts.reported",
+                "requestedPriority": "step:mOr.priority",
+                "sourceType": "literal:Finding",
+                "sourceIdentifier": "step:fTexts.source"
+              }
+            },
+            {
+              "as": "link",
+              "handler": "record.update",
+              "parameters": { "recordType": "reliability.finding", "permission": "WorkRequest.Create", "map": { "workRequestId": "work-request", "status": "status" } },
+              "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "findingId", "label": { "en": "Finding id", "fa": "شناسه‌ی یافته" }, "kind": "number", "required": true },
+          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" }
+        ],
+        "columns": 1
+      }
+    },
+    "actions": {
+      "inspection-raise-work-request": {
+        "version": 1,
+        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+        "description": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "WorkRequest.Create",
+          "parameters": {
+            "recordType": "work.work-request",
+            "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
+            "required": ["title"],
+            "defaults": { "requested-priority": "High" }
+          },
+          "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+          "redirect": "/p/equipments"
+        }
+      }
     }
   }
 }

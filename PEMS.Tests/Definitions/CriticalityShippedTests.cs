@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class CriticalityShippedTests
 {
-    private static JsonArray Steps(string action) => (JsonArray)ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!;
+    private static JsonArray Steps(string action) => (JsonArray)ShippedSettings.Filled(ShippedDefinitions.Payload("action", action))["parameters"]!["steps"]!;
 
     private static JsonObject Step(string action, string name) => Steps(action).OfType<JsonObject>().Single(s => (string?)s["as"] == name);
 

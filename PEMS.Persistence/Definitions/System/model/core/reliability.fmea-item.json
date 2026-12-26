@@ -253,8 +253,8 @@
       },
       "rcm-fmea-items": {
         "version": 1,
-        "title": { "en": "rcm-fmea-items", "fa": "rcm-fmea-items" },
-        "description": { "en": "rcm-fmea-items", "fa": "rcm-fmea-items" },
+        "title": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
+        "description": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -275,8 +275,8 @@
       },
       "rcm-approved-fmea-item-options": {
         "version": 1,
-        "title": { "en": "rcm-approved-fmea-item-options", "fa": "rcm-approved-fmea-item-options" },
-        "description": { "en": "rcm-approved-fmea-item-options", "fa": "rcm-approved-fmea-item-options" },
+        "title": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },
+        "description": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },
         "payload": {
           "kind": "grid",
           "provider": "record",

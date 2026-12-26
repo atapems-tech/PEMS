@@ -181,8 +181,8 @@
     "sources": {
       "rcm-draft-fmea-options": {
         "version": 1,
-        "title": { "en": "rcm-draft-fmea-options", "fa": "rcm-draft-fmea-options" },
-        "description": { "en": "rcm-draft-fmea-options", "fa": "rcm-draft-fmea-options" },
+        "title": { "fa": "تحلیل‌های FMEA پیش‌نویس (گزینه‌ها)", "en": "Draft FMEA analyses (choices)" },
+        "description": { "fa": "تحلیل‌های FMEA پیش‌نویس (گزینه‌ها)", "en": "Draft FMEA analyses (choices)" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -200,8 +200,8 @@
       },
       "rcm-approved-fmea-options": {
         "version": 1,
-        "title": { "en": "rcm-approved-fmea-options", "fa": "rcm-approved-fmea-options" },
-        "description": { "en": "rcm-approved-fmea-options", "fa": "rcm-approved-fmea-options" },
+        "title": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
+        "description": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -236,8 +236,8 @@
       },
       "rcm-fmea-analyses": {
         "version": 1,
-        "title": { "en": "rcm-fmea-analyses", "fa": "rcm-fmea-analyses" },
-        "description": { "en": "rcm-fmea-analyses", "fa": "rcm-fmea-analyses" },
+        "title": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },
+        "description": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -245,7 +245,10 @@
           "parameters": {
             "source": "rcm-fmea-analysis-rows",
             "args": { "id": "param:id" },
-            "stages": [{ "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } }]
+            "stages": [
+              { "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } },
+              { "texts": { "statusText": { "of": "state", "texts": "reliability.fmea-analysis.state" } } }
+            ]
           }
         }
       },

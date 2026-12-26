@@ -44,12 +44,30 @@
         "labelWith": "model"
       },
       { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
-      { "slug": "type", "type": "text", "title": { "en": "Type", "fa": "نوع" }, "maxLength": 100, "required": true },
+      {
+        "slug": "type",
+        "type": "text",
+        "title": { "en": "Type", "fa": "نوع" },
+        "maxLength": 100,
+        "required": true,
+        "choices": [{ "slug": "investigation-suggestion", "value": "InvestigationSuggestion", "title": { "fa": "پیشنهاد بررسی", "en": "Suggested investigation" } }]
+      },
       { "slug": "suggestion", "type": "text", "title": { "en": "Suggestion", "fa": "پیشنهاد" }, "multiline": true, "maxLength": 4000, "required": true },
       { "slug": "facts", "type": "text", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
       { "slug": "model-name", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
       { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "precision": 9, "scale": 4 },
-      { "slug": "status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "default": "Draft" },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
+        "maxLength": 30,
+        "default": "Draft",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      },
       {
         "slug": "reviewer",
         "type": "lookup",
@@ -68,9 +86,10 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
       "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
     },
-    "detail": {
+    "list": {
       "reliability-ai-insights": {
         "title": { "en": "AI reliability insights", "fa": "بینش‌های هوشمند قابلیت اطمینان" },
+        "layout": "detail-page",
         "permission": "Reliability.View",
         "parts": {
           "content": [
@@ -80,20 +99,9 @@
               "inputs": {
                 "id": "ai-filters",
                 "resetUrl": "/p/reliability-ai-insights",
-                "fields": [
-                  {
-                    "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "Draft", "label": { "en": "Draft", "fa": "Draft" } },
-                      { "value": "Approved", "label": { "en": "Approved", "fa": "Approved" } },
-                      { "value": "Rejected", "label": { "en": "Rejected", "fa": "Rejected" } }
-                    ]
-                  }
-                ]
-              }
+                "fields": [{ "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }]
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.ai-insight.status.options", "valueField": "value" }] }
             },
             {
               "id": "generate",
@@ -130,12 +138,12 @@
                 "columns": [
                   { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 130 },
                   { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 140 },
-                  { "key": "insightType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+                  { "key": "insightTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
                   { "key": "suggestionText", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 300 },
                   { "key": "sourceDataSummary", "header": { "en": "Source data", "fa": "داده منبع" }, "width": 240 },
                   { "key": "modelName", "header": { "en": "Model", "fa": "مدل" }, "width": 120 },
                   { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 100, "type": "number" },
-                  { "key": "reviewStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
+                  { "key": "reviewStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
                   { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 130 },
                   { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
                   { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
@@ -195,7 +203,11 @@
               { "name": "reviewerFirstName", "field": "reviewer", "label": "FirstName", "columns": { "reviewerLastName": "LastName" } }
             ],
             "labels": [{ "name": "reviewedByName", "template": "{reviewerFirstName} {reviewerLastName}" }],
-            "computed": [{ "name": "provenance", "expression": "'AI_SUGGESTED'" }],
+            "computed": [
+              { "name": "provenance", "expression": "'AI_SUGGESTED'", "texts": { "AI_SUGGESTED": { "fa": "پیشنهاد هوش مصنوعی", "en": "Suggested by AI" } } },
+              { "name": "reviewStatusText", "expression": "row.status", "texts": "reliability.ai-insight.status" },
+              { "name": "insightTypeText", "expression": "row.type", "texts": "reliability.ai-insight.type" }
+            ],
             "as": {
               "aiReliabilityInsightId": "id",
               "insightType": "type",

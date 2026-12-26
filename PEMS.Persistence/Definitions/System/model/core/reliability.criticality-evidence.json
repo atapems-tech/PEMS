@@ -12,16 +12,10 @@
     "fa": "شاهد یک ارزیابی بحرانی‌بودن روی جدول CriticalityAssessmentEvidences."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "criticality-evidence"
-    },
+    "model": { "module": "reliability", "slug": "criticality-evidence" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "CriticalityAssessmentEvidences",
-          "key": "CriticalityAssessmentEvidenceId"
-        },
+        "table": { "name": "CriticalityAssessmentEvidences", "key": "CriticalityAssessmentEvidenceId" },
         "columns": {
           "assessment": "CriticalityAssessmentId",
           "source-type": "SourceType",
@@ -29,97 +23,43 @@
           "reference": "Reference",
           "description": "Description"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "assessment",
-        "type": "lookup",
-        "title": {
-          "en": "Assessment",
-          "fa": "ارزیابی"
-        },
-        "target": "reliability.criticality-assessment",
-        "required": true
-      },
+      { "slug": "assessment", "type": "lookup", "title": { "en": "Assessment", "fa": "ارزیابی" }, "target": "reliability.criticality-assessment", "required": true },
       {
         "slug": "source-type",
         "type": "text",
-        "title": {
-          "en": "Source type",
-          "fa": "نوع منبع"
-        },
+        "title": { "en": "Source type", "fa": "نوع منبع" },
         "maxLength": 50,
         "required": true,
-        "default": "Other"
+        "default": "Other",
+        "choices": [
+          { "slug": "equipment", "value": "Equipment", "title": { "fa": "رکورد تجهیز", "en": "Equipment record" } },
+          { "slug": "equipment-class", "value": "EquipmentClass", "title": { "fa": "کلاس تجهیز", "en": "Equipment class" } },
+          { "slug": "document", "value": "Document", "title": { "fa": "سند", "en": "Document" } },
+          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+        ]
       },
-      {
-        "slug": "source-identifier",
-        "type": "text",
-        "title": {
-          "en": "Source identifier",
-          "fa": "شناسه‌ی منبع"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "reference",
-        "type": "text",
-        "title": {
-          "en": "Reference",
-          "fa": "مرجع"
-        },
-        "maxLength": 500
-      },
+      { "slug": "source-identifier", "type": "text", "title": { "en": "Source identifier", "fa": "شناسه‌ی منبع" }, "maxLength": 200 },
+      { "slug": "reference", "type": "text", "title": { "en": "Reference", "fa": "مرجع" }, "maxLength": 500 },
       {
         "slug": "description",
         "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        },
+        "title": { "en": "Description", "fa": "شرح" },
         "multiline": true,
         "maxLength": 4000,
         "required": true,
-        "normalize": [
-          "trim"
-        ]
+        "normalize": ["trim"]
       }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "CriticalityAssessment.View"
-          }
-        ]
-      },
-      "gates": {
-        "create": {
-          "permission": "CriticalityAssessment.Edit"
-        }
-      }
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
+      "gates": { "create": { "permission": "CriticalityAssessment.Edit" } }
     }
   }
 }

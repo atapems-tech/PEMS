@@ -88,6 +88,27 @@ public sealed class ReliabilityShippedTests
 
         Assert.Equal("INSUFFICIENT_DATA", fit["dataStatus"]);
         Assert.Equal(2d, Number(fit["sampleSize"]));
+        Assert.Equal("Without the invalid intervals (same or reversed dates), the valid intervals (2) are fewer than the 4 needed.", fit["reason"]);
+    }
+
+    [Fact]
+    public void The_sentence_of_a_missing_fit_names_the_limit_of_the_settings()   // SCRUM-1427
+    {
+        var unit = Unit(Spaced(100));
+
+        Assert.Equal("A Weibull fit needs at least 5 real failure records (2 so far).", Assert.Single(unit.Read("rel-weibull", ("id", "1")))["reason"]);
+        Assert.EndsWith("yet - A Weibull fit needs at least 5 real failure records (2 so far).", (string)Assert.Single(unit.Read("rel-simulation", ("id", "1")))["reason"]!);
+    }
+
+    [Fact]
+    public void A_strategy_is_due_for_review_by_the_limits_of_the_settings()   // SCRUM-1427
+    {
+        var due = Rows(("rcm-strategy-equipment", [Row(("strategyId", 9), ("equipmentId", 1), ("code", ""))]), ("rcm-pending-reasons", []),
+            ("failure-rows", [Failure(1, 1, Now.AddDays(-80), downtime: 20), Failure(2, 1, Now.AddDays(-10), downtime: 4.5), Failure(3, 1, Now.AddDays(-100))])).Read("rcm-evidence-due");
+
+        Assert.Equal(["RepeatFailure", "HighDowntime"], due.Select(r => r["reason"]));   // two failures are repeated, not frequent; the third is older than the window
+        Assert.Equal("24.5 hours of recorded downtime in the last 90 days (threshold: 24h).", due[1]["evidence"]);
+        Assert.Equal(90d, Number(due[0]["windowDays"]));
     }
 
     [Fact]
