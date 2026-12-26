@@ -33,11 +33,13 @@ public static partial class RecordListTexts
             if (RecordFields.Of(model, part.Groups[2].Value) is null) return null;
             var value = RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
             if (!part.Groups[3].Success) return value;
-            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;   // SCRUM-1420: a lookup of that model ({post.team.Name})
+            // SCRUM-1420: a lookup of that model ({post.team.Name})
+            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;
         }
         var first = RecordGridProvider.EntityLabelOrderSql(child, name, part.Groups[2].Value);
         if (!part.Groups[3].Success) return first;
-        if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);   // a reference of the entity by its name ({buyer.Department.Name})
+        // a reference of the entity by its name ({buyer.Department.Name})
+        if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);
         return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity ? Of(RecordWhere.PointedTable(entity, part.Groups[2].Value), part, first) : null;
     }
 
@@ -65,10 +67,10 @@ public static partial class RecordListTexts
     public static void Check(JsonObject count, string at, List<DefinitionFieldError> errors)
     {
         if (EntityJson.Str(count["text"]) is not { Length: > 0 and <= MaxText } text || !Part().IsMatch(text) || Group().Replace(Part().Replace(text, ""), "").Any(c => c is '{' or '}' or '[' or ']'))
-            errors.Add(new(at + "/text", "wrong-type", "Def_Err_Type", "text is a text with {field} and {lookup.Property} placeholders of the child row, such as \"{buyer.FirstName} ({kind.Name})\"."));
-        if (count["field"] is not null) errors.Add(new(at + "/field", "wrong-type", "Def_Err_Type", "A list of texts names no field: the text names what is shown."));
+            errors.WrongType(at + "/text", "text is a text with {field} and {lookup.Property} placeholders of the child row, such as \"{buyer.FirstName} ({kind.Name})\".");
+        if (count["field"] is not null) errors.WrongType(at + "/field", "A list of texts names no field: the text names what is shown.");
         if (count["separator"] is { } separator && EntityJson.Str(separator) is not { Length: >= 1 and <= 5 })
-            errors.Add(new(at + "/separator", "wrong-type", "Def_Err_Type", "separator is a text of 1 to 5 characters (\", \" when left out)."));
+            errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
     }
 
     /// <summary>The first placeholder of <paramref name="text"/> the child cannot give: neither a field of it nor a property of the entity a lookup of it points to. Null when all are known.</summary>
@@ -77,7 +79,7 @@ public static partial class RecordListTexts
 
     /// <summary>SCRUM-1082: the models the placeholders of <paramref name="text"/> point to, with the fields it names of each. Pure.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Models(RecordType child, string text)
-        => Part().Matches(text).Where(m => m.Groups[2].Success).Select(m => (child.Field(m.Groups[1].Value)?.Target, Field: m.Groups[2].Value)).Where(m => RecordSql.IsModelKey(m.Target, out _, out _))
+        => Part().Matches(text).Where(m => m.Groups[2].Success).Select(m => (child.Field(m.Groups[1].Value)?.Target, Field: m.Groups[2].Value)).Where(m => RecordSql.IsModel(m.Target))
             .GroupBy(m => m.Target!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
     /// <summary>SCRUM-1082: the models of <see cref="Models"/> whose named fields the reader may read.</summary>

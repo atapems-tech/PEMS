@@ -64,11 +64,11 @@ public static class RecordWhereGroups
     /// <summary>The shape of <c>onBehalf</c> and <c>under</c> on an <c>exists</c>.</summary>
     public static bool ExistsShape(JsonObject exists)
     {
-        if (exists[OnBehalf] is { } behalf && !(behalf is JsonObject b && b.All(p => CatalogInputs.Of("where.onBehalf").Contains(p.Key)) && RecordSql.IsModelKey(EntityJson.Str(b["model"]), out _, out _)
+        if (exists[OnBehalf] is { } behalf && !(behalf is JsonObject b && b.All(p => CatalogInputs.Of("where.onBehalf").Contains(p.Key)) && RecordSql.IsModel(EntityJson.Str(b["model"]))
             && Slug.IsValid(EntityJson.Str(b["giver"])) && Slug.IsValid(EntityJson.Str(b["taker"])) && (b["expr"] is null || RecordWhere.ExprNames(EntityJson.Str(b["expr"])) is not null)
             && new[] { "userId", "employee", Department }.Any(k => exists[k] is not null))) return false;
         return exists[Under] is not { } under || under is JsonObject u && u.All(p => CatalogInputs.Of("where.under").Contains(p.Key)) && EntityJson.Str(u["member"]) is { Length: > 0 } && (u["owner"] is null || Slug.IsValid(EntityJson.Str(u["owner"])))
-            && RecordSql.IsModelKey(EntityJson.Str(u["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(u["parent"])) && u["id"] is JsonValue
+            && RecordSql.IsModel(EntityJson.Str(u["model"])) && Slug.IsValid(EntityJson.Str(u["parent"])) && u["id"] is JsonValue
             && (u["levels"] is null || u["levels"] is JsonValue l && l.TryGetValue<int>(out var n) && n is >= 1 and <= MaxLevels);
     }
 
@@ -81,7 +81,8 @@ public static class RecordWhereGroups
     public static string? UserCondition(JsonObject exists, string userName, Func<object?, string> param)
     {
         if (exists[OnBehalf] is not JsonObject behalf) return $"w_u.[UserName] = {param(userName)}";
-        if (EntityJson.Str(behalf["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(behalf["giver"])) is not { } giver || Column(model, EntityJson.Str(behalf["taker"])) is not { } taker) return null;
+        if (EntityJson.Str(behalf["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, EntityJson.Str(behalf["giver"])) is not { } giver || Column(model, EntityJson.Str(behalf["taker"])) is not { } taker)
+            return null;
         var held = "";
         if (EntityJson.Str(behalf["expr"]) is { } text)
         {
@@ -98,8 +99,9 @@ public static class RecordWhereGroups
     /// </summary>
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
-        if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id) return "1 = 0";
-        if (!int.TryParse(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString(), NumberStyles.None, CultureInfo.InvariantCulture, out var root)) return "1 = 0";
+        if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id)
+            return "1 = 0";
+        if (RecordLookups.Id(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)
         {

@@ -22,7 +22,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, null, ct), null);
+        await filter.WhereAsync(services, where, null, null, ct);
         if (search is { } s)
         {
             if (RecordFields.Unknown(type, s.Fields) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
@@ -35,7 +35,8 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var type = await TypeAsync(recordType, ct);
         var names = fields.Append("id").Distinct(StringComparer.Ordinal).ToList();
-        if (RecordFields.Unknown(type, names.Concat(sort is null ? [] : [sort.TrimStart('-')])) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, names.Concat(sort is null ? [] : [sort.TrimStart('-')])) is { } unknown)
+            throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         var (from, parameters) = await FromAsync(type, where, ct, search);
         var order = string.Join(", ", RecordGridProvider.WithId(sort is null ? [] : [RecordSql.Column(type, sort.TrimStart('-')) + (sort.StartsWith('-') ? " DESC" : " ASC")], RecordSql.Sys(type, "id")));
         var sql = $"SELECT TOP ({Math.Clamp(take, 1, MaxRows).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}{from} ORDER BY {order};";
@@ -59,7 +60,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var type = await TypeAsync(recordType, ct);
         var (from, parameters) = await FromAsync(type, where, ct);
-        return Convert.ToInt32(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
+        return await RecordDb.CountAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct);
     }
 
     public async Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)

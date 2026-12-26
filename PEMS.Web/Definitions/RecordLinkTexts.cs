@@ -14,31 +14,31 @@ public static class RecordLinkTexts
     public const int MaxColumns = 5;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("record.linkTexts");
 
-    private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
-
     public static void Check(JsonObject? parameters, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
         if (node is not JsonArray list || list.Count is 0 or > MaxColumns || list.Any(x => x is not JsonObject))
         {
-            errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", $"{Key} is a list of 1 to {MaxColumns} objects."));
+            errors.WrongType("/" + Key, $"{Key} is a list of 1 to {MaxColumns} objects.");
             return;
         }
         for (var i = 0; i < list.Count; i++)
         {
             var column = (JsonObject)list[i]!;
             var at = $"/{Key}/{i}";
-            foreach (var p in column) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a link text."));
+            errors.ExpectKnown(column, Properties, at, "a property of a link text");
             if (EntityJson.Str(column["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name))
-                errors.Add(new(at + "/name", "wrong-type", "Def_Err_Type", "name is a new column of the rows (letters and digits, a letter first)."));
+                errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first).");
             if (EntityJson.Str(column["field"]) is not { } field || !fields.Contains(field))
-                errors.Add(new(at + "/field", "not-exposed", "Def_Err_NotReadable", "field is one of the fields of the source: the link-list field whose linked rows are shown."));
-            if (!IsProperty(EntityJson.Str(column["entity"]))) errors.Add(new(at + "/entity", "required", "Def_Err_Required", "A link text names the entity of the linked rows (entity)."));
-            if (!IsProperty(EntityJson.Str(column["label"]))) errors.Add(new(at + "/label", "required", "Def_Err_Required", "A link text names the property shown (label)."));
+                errors.NotExposed(at + "/field", "field is one of the fields of the source: the link-list field whose linked rows are shown.");
+            if (!RecordSql.IsProperty(EntityJson.Str(column["entity"])))
+                errors.Required(at + "/entity", "A link text names the entity of the linked rows (entity).");
+            if (!RecordSql.IsProperty(EntityJson.Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
             foreach (var optional in new[] { "second", "active" })
-                if (column[optional] is { } given && !IsProperty(EntityJson.Str(given))) errors.Add(new($"{at}/{optional}", "wrong-type", "Def_Err_Type", $"{optional} names a property of the entity."));
+                if (column[optional] is { } given && !RecordSql.IsProperty(EntityJson.Str(given)))
+                    errors.WrongType($"{at}/{optional}", $"{optional} names a property of the entity.");
             if (column["separator"] is { } separator && EntityJson.Str(separator) is not { Length: >= 1 and <= 5 })
-                errors.Add(new(at + "/separator", "wrong-type", "Def_Err_Type", "separator is a text of 1 to 5 characters (\", \" when left out)."));
+                errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
         }
     }
 

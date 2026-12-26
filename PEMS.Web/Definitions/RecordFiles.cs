@@ -51,7 +51,7 @@ public static class RecordFiles
         if (field.ContainsKey("maxFileMb"))
         {
             if (!isFile) errors.Add(new(at + "/maxFileMb", "not-applicable", "Def_Err_Type", "maxFileMb is a property of a file field only."));
-            else if (LimitOf(field) is null) errors.Add(new(at + "/maxFileMb", "range", "Def_Err_Range", $"maxFileMb is a whole number from 1 to {MaxFileMb}."));
+            else if (LimitOf(field) is null) errors.OutOfRange(at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
         }
         return errors;
     }
@@ -73,7 +73,7 @@ public static class RecordFiles
             ["folder"] = Folder(module, model),
         };
         if (LimitOf(field) is { } mb) parameters["maxFileMb"] = mb;
-        parameters["required"] = field["required"] is JsonValue r && r.TryGetValue<bool>(out var required) && required;
+        parameters["required"] = On(field["required"]);
         return parameters;
     }
 

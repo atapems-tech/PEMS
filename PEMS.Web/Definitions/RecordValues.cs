@@ -28,11 +28,13 @@ public static class RecordValues
         value = FieldNormalize.Clamp(field, value);   // SCRUM-1250 (wave 2, P13)
         if (value is string s)
         {
-            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();   // SCRUM-1302 (A8): target/id of a listed target
+            // SCRUM-1302 (A8): target/id of a listed target
+            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
             // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes the value of one of its choices only
-            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal))) return new EntityJson.NotConvertible();
+            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal)))
+                return new EntityJson.NotConvertible();
         }
         if (value is int or decimal)
         {
@@ -126,7 +128,8 @@ public static class RecordComputed
         => type.Fields.Where(f => f.Choices is { Count: > 0 }).ToDictionary(f => f.Name, f =>
         {
             var value = row.GetValueOrDefault(f.Name);
-            var held = f.Choices!.FirstOrDefault(c => c.Value == EntityJson.Show(value) || value is decimal d && decimal.TryParse(c.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n == d);   // 0.80 is 0.8
+            // 0.80 is 0.8
+            var held = f.Choices!.FirstOrDefault(c => c.Value == EntityJson.Show(value) || value is decimal d && decimal.TryParse(c.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n == d);
             return (object?)new Dictionary<string, object?> { ["en"] = held?.En, ["fa"] = held?.Fa };
         }, StringComparer.Ordinal);
 }
@@ -175,9 +178,7 @@ public static class RecordNumbering
     /// added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
     /// </summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
-    {
-        return string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordSql.Column(type, s) + (row.GetValueOrDefault(s) is null or "" ? " IS NULL" : " = " + RecordDb.Param(parameters, row[s]))));
-    }
+        => string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)));
 
     /// <summary>The least number of digits of the sequence.</summary>
     public static int Width(string pattern) => pattern[^2] - '0';

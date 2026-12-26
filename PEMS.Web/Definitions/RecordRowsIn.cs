@@ -25,7 +25,7 @@ public static class RecordRowsIn
     public static bool IsShape(JsonNode? operand) => IsShape(operand, 1);
 
     private static bool IsShape(JsonNode? operand, int depth)
-        => depth <= MaxDepth && operand is JsonObject rows && rows.All(p => Inputs.Contains(p.Key)) && RecordSql.IsModelKey(EntityJson.Str(rows[Model]), out _, out _)
+        => depth <= MaxDepth && operand is JsonObject rows && rows.All(p => Inputs.Contains(p.Key)) && RecordSql.IsModel(EntityJson.Str(rows[Model]))
            && (rows[Take] is null || RecordSql.IsName(EntityJson.Str(rows[Take])))
            && (rows[Where] is null || RecordWhere.IsWhere(rows[Where], requireEntry: true) && Nested(rows[Where]).All(n => IsShape(n, depth + 1)));
 

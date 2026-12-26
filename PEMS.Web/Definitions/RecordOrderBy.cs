@@ -25,13 +25,13 @@ public static class RecordOrderBy
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Parameter] is not { } node) return;
-        if (node is not JsonArray { Count: > 0 and <= Max } list || list.Any(e => e is not JsonObject)) { errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"orderBy is a list of 1 to {Max} objects with expression and desc.")); return; }
+        if (node is not JsonArray { Count: > 0 and <= Max } list || list.Any(e => e is not JsonObject)) { errors.WrongType("/" + Parameter, $"orderBy is a list of 1 to {Max} objects with expression and desc."); return; }
         for (var i = 0; i < list.Count; i++)
         {
             var entry = (JsonObject)list[i]!; var at = $"/{Parameter}/{i}";
-            foreach (var p in entry) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of orderBy."));
-            if (entry["desc"] is { } desc && !(desc is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new($"{at}/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
-            if (EntityJson.Str(entry["expression"]) is not { Length: > 0 and <= MaxExpression } expression) { errors.Add(new($"{at}/expression", "required", "Def_Err_Required", "An entry of orderBy has an expression over row.")); continue; }
+            errors.ExpectKnown(entry, Properties, at, "a property of orderBy");
+            errors.Expect(entry["desc"], IsYesNo, $"{at}/desc", "desc is true or false.");
+            if (EntityJson.Str(entry["expression"]) is not { Length: > 0 and <= MaxExpression } expression) { errors.Required($"{at}/expression", "An entry of orderBy has an expression over row."); continue; }
             try { Translate(expression, _ => ("[c]", false)); }
             catch (ExpressionException ex) when (ex.Code == "not-translatable") { try { Translate(expression, _ => ("[c]", true)); } catch (ExpressionException second) { errors.Add(new($"{at}/expression", second.Code, "Def_Err_Expression", second.Message)); } }
             catch (ExpressionException ex) { errors.Add(new($"{at}/expression", ex.Code, "Def_Err_Expression", ex.Message)); }
@@ -44,7 +44,7 @@ public static class RecordOrderBy
         var order = new List<string>();
         foreach (var entry in (JsonNode.Parse(parameter ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
         {
-            if (Value(type, EntityJson.Str(entry["expression"]) ?? "", hidden) is { } sql) order.Add(sql + (entry["desc"] is JsonValue v && v.TryGetValue<bool>(out var desc) && desc ? " DESC" : " ASC"));
+            if (Value(type, EntityJson.Str(entry["expression"]) ?? "", hidden) is { } sql) order.Add(sql + (On(entry["desc"]) ? " DESC" : " ASC"));
         }
         return order;
     }

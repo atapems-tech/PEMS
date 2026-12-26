@@ -43,9 +43,12 @@ public static class RecordCreateManySources
         foreach (var p in source) if (!inputs.Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of this source.");
         if (lines ? string.IsNullOrWhiteSpace(EntityJson.Str(source["lines"])) : !RecordSql.IsTypeKey(EntityJson.Str(source[Property])))
             yield return new($"{at}/{Property}", "required", "Def_Err_Required", "A source is recordType, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become rows.");
-        if (source["where"] is { } where && !RecordFilter.IsWhere(where)) yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
-        if (source["sort"] is { } sort && !RecordSql.IsName(EntityJson.Str(sort)?.TrimStart('-'))) yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
-        if (source["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1) yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
+        if (source["where"] is { } where && !RecordFilter.IsWhere(where))
+            yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
+        if (source["sort"] is { } sort && !RecordSql.IsName(EntityJson.Str(sort)?.TrimStart('-')))
+            yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
+        if (source["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1)
+            yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
         if (source["map"] is not JsonObject { Count: > 0 } map) { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: field of the new row to its value."); yield break; }
         foreach (var (field, spec) in map)
         {
@@ -102,16 +105,19 @@ public static class RecordCreateManySources
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
-        var notSetUp = GateResult.Stop(ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."))));
-        var denied = GateResult.Deny(ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."))));
+        var notSetUp = GateResult.Stop(RecordRefusals.NotSetUp());
+        var denied = GateResult.Deny(RecordRefusals.NotAllowed());
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map) return (null, targets, notSetUp);
+        if (await registry.GetAsync(EntityJson.Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
+            return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
-        if (RecordFields.Unknown(type, EntityJson.Str(source["sort"])?.TrimStart('-') is { } sort ? own.Append(sort) : own) is not null) return (null, targets, notSetUp);
+        if (RecordFields.Unknown(type, EntityJson.Str(source["sort"])?.TrimStart('-') is { } sort ? own.Append(sort) : own) is not null)
+            return (null, targets, notSetUp);
         if (StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice"))) return (null, targets, notSetUp);
         foreach (var (lookup, fields) in pointed)
         {
-            if (type.Field(lookup) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target || RecordFields.Unknown(target, fields) is not null) return (null, targets, notSetUp);
+            if (type.Field(lookup) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target || RecordFields.Unknown(target, fields) is not null)
+                return (null, targets, notSetUp);
             if (await RecordAccess.ReaderAsync(services, target, permission, roles, ct) is not { } readableTarget) return (null, targets, denied);
             targets[lookup] = readableTarget;
         }
@@ -140,7 +146,7 @@ public static class RecordCreateManySources
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+        await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var id = RecordSql.Sys(type, "id");
         var order = EntityJson.Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
         var rows = await RecordDb.RowsAsync(db,

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
@@ -70,7 +69,7 @@ public static class RecordThreads
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
         {
             var parameters = of.Select(o => (object?)o).ToList();
-            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({string.Join(", ", of.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", parameters, ["k", "p"], ct);
+            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({RecordDb.Marks(of)});", parameters, ["k", "p"], ct);
         }
         async Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> of) => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"]));
         async Task<Dictionary<int, IReadOnlySet<int>>> Up()
@@ -95,7 +94,7 @@ public static class RecordThreads
             var of = EntityJson.Str(thread["of"]) ?? thread["of"]?.ToJsonString();
             if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
-            if (IsShape(thread) && EntityJson.Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && int.TryParse(of, NumberStyles.None, CultureInfo.InvariantCulture, out var row))
+            if (IsShape(thread) && EntityJson.Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && RecordLookups.Id(of) is { } row)
                 ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, thread["up"] is JsonValue up && up.TryGetValue<bool>(out var above) && above))[row].Order().ToList();
             resolved[name] = new JsonObject { ["in"] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
         }

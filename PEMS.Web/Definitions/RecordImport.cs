@@ -33,41 +33,43 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.import."));
+        errors.ExpectKnown(parameters, Allowed, "", "a parameter of record.import");
         var columns = EntityJson.Names(parameters["columns"]);
-        if (columns.Count is 0 or > 50) errors.Add(new("/columns", "required", "Def_Err_Required", "columns lists the field of each column of the sheet, in order."));
+        if (columns.Count is 0 or > 50) errors.Required("/columns", "columns lists the field of each column of the sheet, in order.");
         RecordFields.CheckNames(columns.Where(c => c != RecordImportLookups.Unread), "/columns", errors);
         RecordImportLookups.Check(parameters, columns, errors);
-        if (EntityJson.Str(parameters["key"]) is not { } key || key == RecordImportLookups.Unread || !columns.Contains(key)) errors.Add(new("/key", "required", "Def_Err_Required", "key names the column that identifies a row."));
-        if (EntityJson.Names(parameters["required"]).Any(r => !columns.Contains(r))) errors.Add(new("/required", "unknown-field", "Def_Err_UnknownField", "required names columns of the sheet."));
+        if (EntityJson.Str(parameters["key"]) is not { } key || key == RecordImportLookups.Unread || !columns.Contains(key))
+            errors.Required("/key", "key names the column that identifies a row.");
+        if (EntityJson.Names(parameters["required"]).Any(r => !columns.Contains(r))) errors.UnknownField("/required", "required names columns of the sheet.");
         foreach (var name in new[] { "restore", "settle" })
             if (parameters[name] is { } node)
             {
-                if (node is not JsonObject fixedValues) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", $"{name} is an object: field to value."));
+                if (node is not JsonObject fixedValues) errors.WrongType("/" + name, $"{name} is an object: field to value.");
                 else RecordFields.CheckNames(fixedValues.Select(f => f.Key), "/" + name, errors);
             }
         if (parameters["values"] is { } valuesNode)
         {
-            if (valuesNode is not JsonObject values) errors.Add(new("/values", "wrong-type", "Def_Err_Type", "values is an object: field to an expression over row."));
+            if (valuesNode is not JsonObject values) errors.WrongType("/values", "values is an object: field to an expression over row.");
             else
             {
                 RecordFields.CheckNames(values.Select(v => v.Key), "/values", errors);
                 foreach (var (field, node) in values)
-                    if (EntityJson.Str(node) is not { Length: > 0 } source) errors.Add(new("/values/" + field, "wrong-type", "Def_Err_Type", "An expression over row is expected."));
-                    else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new("/values/" + field, problem!.Code, "Def_Err_Expression", problem.Message));
+                    errors.ExpectExpression(node, "/values/" + field, Roots, "An expression over row is expected.", int.MaxValue);
             }
         }
-        if (parameters["existing"] is { } existing && EntityJson.Str(existing) is not ("update" or "fill" or "keep")) errors.Add(new("/existing", "wrong-type", "Def_Err_Type", "existing is \"update\", \"fill\" or \"keep\"."));
-        if (parameters["keyOptional"] is { } optional && !(optional is JsonValue flag && flag.TryGetValue<bool>(out _))) errors.Add(new("/keyOptional", "wrong-type", "Def_Err_Type", "keyOptional is true or false."));
-        if (parameters["header"] is { } header && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(EntityJson.Str(w))))) errors.Add(new("/header", "wrong-type", "Def_Err_Type", "header lists the words a heading row starts with."));
-        void Range(string name, int from, int to) { if (parameters[name] is { } n && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.Add(new("/" + name, "range", "Def_Err_Range", $"{name} is a whole number from {from} to {to}.")); }
+        if (parameters["existing"] is { } existing && EntityJson.Str(existing) is not ("update" or "fill" or "keep"))
+            errors.WrongType("/existing", "existing is \"update\", \"fill\" or \"keep\".");
+        errors.Expect(parameters["keyOptional"], IsYesNo, "/keyOptional", "keyOptional is true or false.");
+        if (parameters["header"] is { } header && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(EntityJson.Str(w)))))
+            errors.WrongType("/header", "header lists the words a heading row starts with.");
+        void Range(string name, int from, int to) { if (parameters[name] is { } n && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.OutOfRange("/" + name, $"{name} is a whole number from {from} to {to}."); }
         Range("skipRows", 0, 10);
         Range("maxRows", 1, AbsoluteMaxRows);
         Range("maxFileMb", 1, 50);
         return errors;
     }
 
-    private static int Number(JsonObject p, string name, int fallback) => p[name] is JsonValue v && v.TryGetValue<int>(out var n) ? n : fallback;
+    private static int Number(JsonObject p, string name, int fallback) => WholeNumber(p[name]) ?? fallback;
 
     /// <summary>The text of a cell: a whole number without decimals or an exponent (10100), another number with up to nine decimals, else the trimmed text.</summary>
     public static string Cell(IXLCell cell)
@@ -107,7 +109,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated) return gated;
+        if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated)
+            return gated;
         var posted = EntityJson.Str(p["file"]) ?? "file";
         var columns = EntityJson.Names(p["columns"]).ToList();
         var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
@@ -117,7 +120,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var keyAt = columns.IndexOf(key);
         var required = EntityJson.Names(p["required"]);
         var existing = EntityJson.Str(p["existing"]);
-        var keyOptional = p["keyOptional"] is JsonValue optional && optional.TryGetValue<bool>(out var may) && may;
+        var keyOptional = On(p["keyOptional"]);
         var (lists, unreadable) = await RecordImportLookups.ReadAsync(services, db, type, p, invocation.Roles, ct);
         if (unreadable is not null) return ActionOutcome.Refused(posted, unreadable);
         var worked = (p["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => ExpressionCompiler.Compile(EntityJson.Str(v.Value)!, Roots), StringComparer.Ordinal);

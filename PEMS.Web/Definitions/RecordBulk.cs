@@ -31,28 +31,29 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.bulk");
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static bool IsValueName(string? name) => name is { Length: > 0 and <= 64 } && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", "record.bulk needs ids, choose and actions.")];
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.bulk."));
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.bulk");
         RecordBulkSource.Check(parameters, errors);   // SCRUM-1350
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
-            if (!IsValueName(EntityJson.Str(parameters[name]))) errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the name of a posted value."));
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax)) errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
+            if (!IsValueName(EntityJson.Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
+        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax))
+            errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
         if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 200 })))
-            errors.Add(new("/actions", "required", "Def_Err_Required", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition."));
+            errors.Required("/actions", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition.");
         if (parameters["pass"] is { } pass && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(EntityJson.Str(x.Value)))))
-            errors.Add(new("/pass", "wrong-type", "Def_Err_Type", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed)."));
+            errors.WrongType("/pass", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed).");
         if (!fromSource && parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(EntityJson.Str(l["recordType"])) || !RecordSql.IsName(EntityJson.Str(l["field"]))))
-            errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is { recordType, field }: what a failed row is called in the answer."));
+            errors.WrongType("/label", "label is { recordType, field }: what a failed row is called in the answer.");
         if (parameters["results"] is { } results)   // SCRUM-1080
         {
-            if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true)) errors.Add(new("/results", "wrong-type", "Def_Err_Type", "results is an object: a choice of actions to its answer in fa and en."));
+            if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true))
+                errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
             else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
         }
         foreach (var name in new[] { "result", "unknown", "none" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
@@ -65,7 +66,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var ids = new List<int>();
         foreach (var part in (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return null;
+            if (RecordLookups.Id(part) is not { } id || id <= 0) return null;
             if (!ids.Contains(id)) ids.Add(id);
         }
         return ids;
@@ -85,7 +86,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     {
         var p = invocation.Parameters;
         if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);   // SCRUM-1350
-        if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (p is null || p["actions"] is not JsonObject actions) return RecordRefusals.NotSetUp();
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(EntityJson.Str(p["ids"]) ?? ""));
         if (ids is null || ids.Count == 0) return ActionOutcome.Refused(Msg("Select at least one row.", "دست‌کم یک ردیف را انتخاب کنید."));
@@ -114,7 +115,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     /// <summary>SCRUM-1350: the source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return RecordRefusals.NotSetUp();
         var passed = Passed(p, invocation);
         var failed = new List<string>();
         var reasons = new List<TranslatableText?>();

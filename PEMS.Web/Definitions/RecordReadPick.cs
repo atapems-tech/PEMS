@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
@@ -26,18 +25,21 @@ public static class RecordReadPick
     {
         if (parameters[OrderExpr] is { } expression)
         {
-            if (parameters["match"] is null || parameters["order"] is not null) errors.Add(new("/" + OrderExpr, "wrong-type", "Def_Err_Type", "orderExpr orders the rows of a match, in place of order."));
-            if (EntityJson.Str(expression) is not { Length: > 0 and <= 500 } source) errors.Add(new("/" + OrderExpr, "wrong-type", "Def_Err_Type", "orderExpr is an expression over the fields of the row."));
-            else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots)) errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
+            if (parameters["match"] is null || parameters["order"] is not null)
+                errors.WrongType("/" + OrderExpr, "orderExpr orders the rows of a match, in place of order.");
+            if (EntityJson.Str(expression) is not { Length: > 0 and <= 500 } source)
+                errors.WrongType("/" + OrderExpr, "orderExpr is an expression over the fields of the row.");
+            else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots))
+                errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
             else
                 try { compiled!.ToSql(_ => ("c", false), DateTime.Now); }
                 catch (ExpressionException e) { errors.Add(new("/" + OrderExpr, e.Code, "Def_Err_Expression", e.Message)); }
         }
         if (parameters[Agree] is not { } node) return;
-        if (parameters["match"] is null) errors.Add(new("/" + Agree, "required", "Def_Err_Required", "agree compares the rows of a match."));
+        if (parameters["match"] is null) errors.Required("/" + Agree, "agree compares the rows of a match.");
         var names = CatalogInputs.Of("action:record.read.agree");
-        if (node is not JsonObject agree || agree.Any(p => !names.Contains(p.Key)) || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(EntityJson.Str(f))) || agree["message"] is null)
-            errors.Add(new("/" + Agree, "wrong-type", "Def_Err_Type", $"agree is {{ fields, message }}: 1 to {MaxFields} fields of the record and the text of the refusal."));
+        if (names.Fit(node) is not { } agree || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(EntityJson.Str(f))) || agree["message"] is null)
+            errors.WrongType("/" + Agree, $"agree is {{ fields, message }}: 1 to {MaxFields} fields of the record and the text of the refusal.");
         else RefusalTexts.Check(agree["message"], $"/{Agree}/message", AgreeRoots, errors);
     }
 
@@ -74,14 +76,7 @@ public static class RecordReadPick
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, roles, userName);
         filter.Fixed(where, userName);
-        foreach (var (name, valueName) in p["match"] as JsonObject ?? [])
-        {
-            if (RecordFields.Of(type, name) is not { } field) return null;
-            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
-            if (value is EntityJson.NotConvertible) return null;
-            filter.Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + filter.Param(value));
-        }
-        return filter;
+        return filter.Match(p["match"] as JsonObject, values, userName) ? filter : null;
     }
 
     /// <summary>The refusal of a match whose rows do not agree with the picked row; null when they agree, or when the step does not ask.</summary>
@@ -89,9 +84,9 @@ public static class RecordReadPick
     {
         if (invocation.Parameters is not { } p || p[Agree] is not JsonObject agree) return null;
         if (DiffersSql(type, p, p["where"] as JsonObject, invocation.Values, picked, invocation.Roles, invocation.UserName) is not { } question)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, question.Sql, question.Parameters, ct), CultureInfo.InvariantCulture) == 0) return null;
-        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "The rows do not agree."), ("fa", "ردیف‌ها با هم یکی نیستند."));
+            return RecordRefusals.NotSetUp();
+        if (await RecordDb.CountAsync(db, question.Sql, question.Parameters, ct) == 0) return null;
+        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("The rows do not agree.", "ردیف‌ها با هم یکی نیستند.");
         var rows = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (RefusalTexts.HasSlots(message))
             foreach (var field in (agree["fields"] as JsonArray ?? []).Select(f => type.Field(EntityJson.Str(f))).OfType<RecordField>().Where(f => f.CanRead(invocation.Roles)))
@@ -100,6 +95,6 @@ public static class RecordReadPick
                 rows[field.Name] = await RecordRules.ListAsync(db, type, field, Matched(type, p, p["where"] as JsonObject, invocation.Values, invocation.Roles, invocation.UserName, parameters)!, parameters, ct);
             }
         return ActionOutcome.Refused(RefusalTexts.Fill(message, new Dictionary<string, object?>(StringComparer.Ordinal)
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["rows"] = rows }, "values"));
+            { ["values"] = invocation.Values.AsRoot(), ["rows"] = rows }, "values"));
     }
 }

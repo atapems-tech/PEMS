@@ -29,7 +29,7 @@ public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters?["permission"] is { } p && RecordRuleHolds.Split(EntityJson.Str(p)) is null)
-            errors.Add(new("/permission", "wrong-type", "Def_Err_Type", "permission is \"Module.Action\": only the roles that hold it are options."));
+            errors.WrongType("/permission", "permission is \"Module.Action\": only the roles that hold it are options.");
         return errors;
     }
 
@@ -77,18 +77,21 @@ public static class RecordRuleHolds
     {
         if (node is null)
         {
-            if (when is not null && when.Contains(Root + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/{Root}", "required", "Def_Err_Required", "The rule reads holds, so it declares them."));
+            if (when is not null && when.Contains(Root + ".", StringComparison.Ordinal))
+                errors.Required($"{at}/{Root}", "The rule reads holds, so it declares them.");
             return;
         }
-        if (node is not JsonObject holds || holds.Count == 0 || holds.Count > Max) { errors.Add(new($"{at}/{Root}", "wrong-type", "Def_Err_Type", $"holds is an object of 1 to {Max} names, each {{ role (a text field of the record), permission (\"Module.Action\", optional) }}.")); return; }
+        if (node is not JsonObject holds || holds.Count == 0 || holds.Count > Max) { errors.WrongType($"{at}/{Root}", $"holds is an object of 1 to {Max} names, each {{ role (a text field of the record), permission (\"Module.Action\", optional) }}."); return; }
         foreach (var (name, value) in holds)
         {
             var hat = $"{at}/{Root}/{name}";
-            if (!HoldName.IsMatch(name)) errors.Add(new(hat, "invalid-name", "Def_Err_Key", "A holds name starts with a small letter and has letters and digits only."));
-            if (value is not JsonObject h) { errors.Add(new(hat, "wrong-type", "Def_Err_Type", "A holds entry is { role, permission }.")); continue; }
-            foreach (var p in h) if (!CatalogInputs.Of("rule.holds").Contains(p.Key)) errors.Add(new($"{hat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a holds entry."));
-            if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" }) errors.Add(new($"{hat}/role", "unknown-field", "Def_Err_UnknownField", "role is a text field of the record: it holds a role name."));
-            if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null) errors.Add(new($"{hat}/permission", "wrong-type", "Def_Err_Type", "permission is \"Module.Action\"."));
+            if (!HoldName.IsMatch(name)) errors.InvalidName(hat, "A holds name starts with a small letter and has letters and digits only.");
+            if (value is not JsonObject h) { errors.WrongType(hat, "A holds entry is { role, permission }."); continue; }
+            errors.ExpectKnown(h, CatalogInputs.Of("rule.holds"), hat, "a property of a holds entry");
+            if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" })
+                errors.UnknownField($"{hat}/role", "role is a text field of the record: it holds a role name.");
+            if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null)
+                errors.WrongType($"{hat}/permission", "permission is \"Module.Action\".");
         }
     }
 

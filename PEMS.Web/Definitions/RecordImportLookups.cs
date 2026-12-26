@@ -16,18 +16,16 @@ public static class RecordImportLookups
     public const string Unread = "-";
     private static readonly CatalogInputs Inputs = CatalogInputs.Of("record.import.lookup");
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     public static void Check(JsonObject parameters, IReadOnlyCollection<string> columns, List<DefinitionFieldError> errors)
     {
         if (parameters["lookups"] is not { } node) return;
-        if (node is not JsonObject lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is an object: a column to { code, name, aliases }.")); return; }
+        if (node is not JsonObject lookups) { errors.WrongType("/lookups", "lookups is an object: a column to { code, name, aliases }."); return; }
         foreach (var (field, spec) in lookups)
         {
             var at = "/lookups/" + field;
-            if (!columns.Contains(field)) errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"'{field}' is not a column of the sheet."));
-            if (spec is not JsonObject inputs) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An object { code, name, aliases } is expected.")); continue; }
-            foreach (var name in Inputs.Unknown(inputs)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here."));
+            if (!columns.Contains(field)) errors.UnknownField(at, $"'{field}' is not a column of the sheet.");
+            if (spec is not JsonObject inputs) { errors.WrongType(at, "An object { code, name, aliases } is expected."); continue; }
+            errors.ExpectKnown(inputs, Inputs, at, "an input here");
         }
     }
 

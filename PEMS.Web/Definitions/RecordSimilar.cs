@@ -78,14 +78,15 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-similar."));
-        if (parameters["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-        if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Add(new("/field", "required", "Def_Err_Required", "field names the field that holds the name of a row."));
-        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized))) errors.Add(new("/normalized", "wrong-type", "Def_Err_Type", "normalized names the field that stores the letters and digits of the name in upper case."));
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-similar");
+        errors.ExpectWhere(parameters["where"], "/where");
+        if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
+        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized)))
+            errors.WrongType("/normalized", "normalized names the field that stores the letters and digits of the name in upper case.");
         if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
-            errors.Add(new("/text", "wrong-type", "Def_Err_Type", "text names the request parameter that carries the typed name (letters and digits)."));
-        if (parameters["min"] is { } min && !(min is JsonValue nv && nv.TryGetValue<int>(out var least) && least is >= 1 and <= 20)) errors.Add(new("/min", "range", "Def_Err_Range", "min is a whole number from 1 to 20."));
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= 50)) errors.Add(new("/max", "range", "Def_Err_Range", "max is a whole number from 1 to 50."));
+            errors.WrongType("/text", "text names the request parameter that carries the typed name (letters and digits).");
+        errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
+        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
         return errors;
     }
 
@@ -106,25 +107,23 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
-        var typed = Typed(Asked(request.Parameters.GetValueOrDefault("text") ?? "text"));
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
+        int Number(string name, int fallback) => RecordLookups.Id(request.Parameters.GetValueOrDefault(name)) ?? fallback;
+        var typed = Typed(request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text"));
         var key = SimilarNames.Key(typed);
         if (typed.Length < Number("min", 2) || key.Length == 0) return ([], 0);
         var field = request.Parameters.GetValueOrDefault("field") ?? "";
         var normalized = request.Parameters.GetValueOrDefault("normalized");
-        if (RecordFields.Of(type, field) is null || normalized is not null && RecordFields.Of(type, normalized) is null) throw new GridQueryException("unknown name field");
+        if (RecordFields.Of(type, field) is null || normalized is not null && RecordFields.Of(type, normalized) is null)
+            throw new GridQueryException("unknown name field");
         var hidden = type.HiddenFrom(request.Roles);
         if (hidden.Contains(field) || normalized is not null && hidden.Contains(normalized)) return ([], 0);
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.GetValueOrDefault("where") is { } whereText ? JsonNode.Parse(whereText) as JsonObject : null;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
+        var where = request.Parameters.Json("where") as JsonObject;
+        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         if (normalized is not null) filter.Add(NarrowSql(RecordSql.Column(type, normalized), key, filter.Param));
         var stored = normalized is not null ? RecordSql.Column(type, normalized) : RecordSql.Column(type, field);
         var sql = $"SELECT TOP ({MaxCompared.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field)}, {stored} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";

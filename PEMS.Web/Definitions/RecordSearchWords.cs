@@ -30,7 +30,6 @@ public static class RecordSearchWords
 
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Key] is { } words && !(words is JsonValue v && v.TryGetValue<bool>(out _)))
-            errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "searchWords is true or false: every word of the search text is found in one of the searched columns, separators ignored."));
+        errors.Expect(parameters?[Key], IsYesNo, "/" + Key, "searchWords is true or false: every word of the search text is found in one of the searched columns, separators ignored.");
     }
 }
