@@ -32,6 +32,13 @@ public static class PartShapes
         => PartLikes.Whole(regions) is not JsonObject named ? regions.DeepClone()
             : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray()) : r.Value?.DeepClone())));
 
+    /// <summary>The component the part at this place has when it is written out, also when it is like another part; null for a place that holds no part.</summary>
+    public static string? ComponentAt(JsonNode regions, string region, int index)
+        => WholeRegions(regions)[region] is JsonArray parts && index >= 0 && index < parts.Count ? Lines.Str((parts[index] as JsonObject)?[Component]) : null;
+
+    /// <summary>Whether a property that stands on a short part is given to its component.</summary>
+    public static bool IsInput(string name) => !Own.Contains(name);
+
     /// <summary>A copy of the part with everything written out.</summary>
     public static JsonNode? Whole(JsonNode? written)
     {
