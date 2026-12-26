@@ -337,16 +337,12 @@
         "parts": {
           "kpis": [
             {
-              "id": "ife",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "امتیاز IFE", "en": "IFE score" }, "icon": "bi-building" },
-              "bindings": { "record": { "source": "/d/corp-strategy-ife-total", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-ife-total",
+              "tiles": [{ "id": "ife", "value": "value", "label": { "fa": "امتیاز IFE", "en": "IFE score" }, "icon": "bi-building" }]
             },
             {
-              "id": "efe",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "امتیاز EFE", "en": "EFE score" }, "icon": "bi-globe" },
-              "bindings": { "record": { "source": "/d/corp-strategy-efe-total", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-efe-total",
+              "tiles": [{ "id": "efe", "value": "value", "label": { "fa": "امتیاز EFE", "en": "EFE score" }, "icon": "bi-globe" }]
             }
           ],
           "main": [
@@ -354,8 +350,8 @@
               "id": "ife-factors",
               "table": "/d/corp-strategy-ife-factors",
               "inputs": { "id": "corp-strategy-ife-factors" },
-              "title": { "fa": "عوامل داخلی (IFE)", "en": "Internal factors (IFE)" },
               "idField": "code",
+              "title": { "fa": "عوامل داخلی (IFE)", "en": "Internal factors (IFE)" },
               "columns": [
                 { "key": "code", "width": 100 },
                 { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },

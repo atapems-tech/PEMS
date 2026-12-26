@@ -15,22 +15,16 @@
         "parts": {
           "kpis": [
             {
-              "id": "critical",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" }, "icon": "bi-diagram-3" },
-              "bindings": { "record": { "source": "/d/km-total-critical", "first": true, "map": { "value": "value" } } }
+              "source": "/d/km-total-critical",
+              "tiles": [{ "id": "critical", "value": "value", "label": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" }, "icon": "bi-diagram-3" }]
             },
             {
-              "id": "lessons",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" }, "icon": "bi-journal-check" },
-              "bindings": { "record": { "source": "/d/km-total-lessons", "first": true, "map": { "value": "value" } } }
+              "source": "/d/km-total-lessons",
+              "tiles": [{ "id": "lessons", "value": "value", "label": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" }, "icon": "bi-journal-check" }]
             },
             {
-              "id": "bank",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" }, "icon": "bi-archive" },
-              "bindings": { "record": { "source": "/d/km-total-bank", "first": true, "map": { "value": "value" } } }
+              "source": "/d/km-total-bank",
+              "tiles": [{ "id": "bank", "value": "value", "label": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" }, "icon": "bi-archive" }]
             },
             {
               "source": "/d/km-total-suggestions",
@@ -44,8 +38,8 @@
             {
               "id": "by-unit",
               "table": "/d/km-critical-by-unit",
-              "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
               "idField": "unit",
+              "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
               "columns": [
                 { "key": "unit", "width": 160 },
                 { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" },
@@ -56,8 +50,8 @@
             {
               "id": "by-priority",
               "table": "/d/km-critical-by-priority",
-              "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
               "idField": "priority",
+              "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
               "columns": [{ "key": "priority", "width": 110, "type": "number" }, { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" }]
             }
           ],
@@ -65,8 +59,8 @@
             {
               "id": "lessons-status",
               "table": "/d/km-lessons-by-status",
-              "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
               "idField": "status",
+              "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
               "columns": [
                 { "key": "status", "width": 160 },
                 { "key": "lessons", "header": { "fa": "تعداد", "en": "Lessons" }, "width": 90, "type": "number" },
@@ -76,8 +70,8 @@
             {
               "id": "transfer-status",
               "table": "/d/km-transfer-by-status",
-              "title": { "fa": "انتقال دانش", "en": "Knowledge transfer" },
               "idField": "transferStatus",
+              "title": { "fa": "انتقال دانش", "en": "Knowledge transfer" },
               "columns": [
                 { "key": "transferStatus", "header": { "fa": "وضعیت انتقال", "en": "Transfer status" }, "width": 160 },
                 { "key": "employees", "header": { "fa": "کارکنان کلیدی", "en": "Key employees" }, "width": 110, "type": "number" }
@@ -88,8 +82,8 @@
             {
               "id": "suggestions-status",
               "table": "/d/km-suggestions-by-status",
-              "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
               "idField": "status",
+              "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
               "columns": [
                 { "key": "status", "width": 160 },
                 { "key": "suggestions", "header": { "fa": "تعداد", "en": "Suggestions" }, "width": 90, "type": "number" },

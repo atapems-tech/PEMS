@@ -15,22 +15,18 @@
         "parts": {
           "kpis": [
             {
-              "id": "objectives",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اهداف راهبردی", "en": "Strategic objectives" }, "icon": "bi-bullseye" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-objectives", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-objectives",
+              "tiles": [{ "id": "objectives", "value": "value", "label": { "fa": "اهداف راهبردی", "en": "Strategic objectives" }, "icon": "bi-bullseye" }]
             },
             {
-              "id": "corrective",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اقدامات اصلاحی", "en": "Corrective actions" }, "icon": "bi-tools" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-corrective-actions", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-corrective-actions",
+              "tiles": [{ "id": "corrective", "value": "value", "label": { "fa": "اقدامات اصلاحی", "en": "Corrective actions" }, "icon": "bi-tools" }]
             },
             {
-              "id": "mandatory",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اعلام‌های الزامی به ریسک", "en": "Mandatory risk notices" }, "icon": "bi-exclamation-triangle" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-mandatory-notices", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-mandatory-notices",
+              "tiles": [
+                { "id": "mandatory", "value": "value", "label": { "fa": "اعلام‌های الزامی به ریسک", "en": "Mandatory risk notices" }, "icon": "bi-exclamation-triangle" }
+              ]
             }
           ],
           "main": [

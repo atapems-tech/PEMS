@@ -253,7 +253,7 @@
             {
               "id": "vdr-counts",
               "grid": "/d/vdr-dashboard?f.projectId={{params.projectId|url}}",
-              "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": null },
+              "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": null },
               "idField": "id",
               "columns": [
                 { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
@@ -1629,18 +1629,10 @@
               ]
             },
             {
-              "id": "kpi-TotalSubmissions",
-              "component": "kpi-tile",
+              "source": "/d/report-vdr-submission-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-purple" },
-              "inputs": { "label": { "en": "Total Submissions", "fa": "کل ارسال‌ها" }, "icon": "bi-send" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-vdr-submission-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalSubmissions" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalSubmissions", "value": "TotalSubmissions", "label": { "en": "Total Submissions", "fa": "کل ارسال‌ها" }, "icon": "bi-send" }]
             },
             {
               "id": "chart-submissions-by-month",
