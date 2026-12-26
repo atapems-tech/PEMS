@@ -117,37 +117,39 @@ public static class RecordPersonalRules
             if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct), System.Globalization.CultureInfo.InvariantCulture) == 0) continue;
 
             var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, [], ct), ct);
-            IReadOnlySet<int>? below = null;
+            IReadOnlySet<int>? staff = null;
             var asOwner = invocation with { UserName = name, Roles = [] };
+            async Task<IReadOnlySet<int>> BelowAsync() => staff ??= person.Employee is { } boss && services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is { } chart ? (await chart.GetSubordinatesAsync(boss, ct: ct)).Select(s => s.EmployeeId).ToHashSet() : [];
             foreach (var one in ids)
-            {
-                await AloneAsync(services, db, $"the personal rule {one} of {ruleType.Key} on {type.Key}", id, async () =>
-                {
-                    if (await RecordFields.RowAsync(db, ruleType, one, ct) is not { } rule) return;
-                    var lookups = new Dictionary<string, object?>(StringComparer.Ordinal);
-                    foreach (var (alias, field) in rules["lookups"] as JsonObject ?? [])
-                        lookups[alias] = ruleType.Field(KindChecks.Str(field))?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType && RecordLookups.Id(rule.GetValueOrDefault(KindChecks.Str(field)!)) is { } targetId
-                            ? (await RecordFields.RowAsync(db, targetType, targetId, ct))?.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal) : null;
-                    if (!Holds(KindChecks.Str(rules["when"]), rule, record, person, lookups, DateTime.Now)) return;
-                    foreach (var then in (rules["then"] as JsonArray ?? []).OfType<JsonObject>())
-                    {
-                        var notify = KindChecks.Str(then["kind"]) == "notify";
-                        if (!notify && !Holds(KindChecks.Str(then["when"]), rule, record, person, lookups, DateTime.Now)) continue;
-                        if (KindChecks.Str(then["subordinate"]) is { } employeeField)
-                        {
-                            below ??= person.Employee is { } boss && services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is { } chart ? (await chart.GetSubordinatesAsync(boss, ct: ct)).Select(s => s.EmployeeId).ToHashSet() : [];
-                            if (RecordLookups.Id(rule.GetValueOrDefault(employeeField)) is not { } employee || !below.Contains(employee)) continue;
-                        }
-                        var run = (JsonObject)then.DeepClone();
-                        if (!notify) run.Remove("when");
-                        if (await effect(run, rule, asOwner) is { Ok: false } refused) throw new InvalidOperationException(refused.FormError?.Texts.Select(t => t.Value).FirstOrDefault() ?? "An effect of a personal rule was refused.");
-                    }
-                    if (rules["set"] is not JsonObject set) return;
-                    var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-                    if (ModelFlows.Worked(set, record, ruleType, changes, name, [], person, invocation.Values, null, rule) is { } problem) throw new InvalidOperationException(problem.Texts.Select(t => t.Value).FirstOrDefault());
-                    await RecordWrites.UpdateAsync(services, db, ruleType, one, rule, changes, name, ct);
-                }, ct);
-            }
+                await AloneAsync(services, db, $"the personal rule {one} of {ruleType.Key} on {type.Key}", id, () => OneAsync(services, db, registry, type, ruleType, one, record, rules, person, name, BelowAsync, effect, asOwner, ct), ct);
         }
+    }
+
+    /// <summary>One rule of one person: when it holds, its effects run as its owner and its own values are written.</summary>
+    private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, RecordType type, RecordType ruleType, int one, IReadOnlyDictionary<string, object?> record, JsonObject rules,
+        FlowUser person, string name, Func<Task<IReadOnlySet<int>>> below, Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, ActionInvocation asOwner, CancellationToken ct)
+    {
+        if (await RecordFields.RowAsync(db, ruleType, one, ct) is not { } rule) return;
+        var lookups = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var (alias, field) in rules["lookups"] as JsonObject ?? [])
+            lookups[alias] = ruleType.Field(KindChecks.Str(field))?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType && RecordLookups.Id(rule.GetValueOrDefault(KindChecks.Str(field)!)) is { } targetId
+                ? (await RecordFields.RowAsync(db, targetType, targetId, ct))?.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal) : null;
+        if (!Holds(KindChecks.Str(rules["when"]), rule, record, person, lookups, DateTime.Now)) return;
+        foreach (var then in (rules["then"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var notify = KindChecks.Str(then["kind"]) == "notify";
+            if (!notify && !Holds(KindChecks.Str(then["when"]), rule, record, person, lookups, DateTime.Now)) continue;
+            if (KindChecks.Str(then["subordinate"]) is { } employeeField)
+            {
+                if (RecordLookups.Id(rule.GetValueOrDefault(employeeField)) is not { } employee || !(await below()).Contains(employee)) continue;
+            }
+            var run = (JsonObject)then.DeepClone();
+            if (!notify) run.Remove("when");
+            if (await effect(run, rule, asOwner) is { Ok: false } refused) throw new InvalidOperationException(refused.FormError?.Texts.Select(t => t.Value).FirstOrDefault() ?? "An effect of a personal rule was refused.");
+        }
+        if (rules["set"] is not JsonObject set) return;
+        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (ModelFlows.Worked(set, record, ruleType, changes, name, [], person, asOwner.Values, null, rule) is { } problem) throw new InvalidOperationException(problem.Texts.Select(t => t.Value).FirstOrDefault());
+        await RecordWrites.UpdateAsync(services, db, ruleType, one, rule, changes, name, ct);
     }
 }

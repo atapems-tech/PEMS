@@ -315,12 +315,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
 
         // SCRUM-781: fields that must be ticked (a confirmation), then a precondition operation of a service (entitlement, state) that must succeed
-        if (invocation.Parameters?["require"] is JsonObject required)
-            foreach (var (field, message) in required)
-                if (invocation.Values.GetValueOrDefault(field) is not ("true" or "on" or "1" or "True"))
-                    return ActionOutcome.Refused(message is JsonObject mo
-                        ? TranslatableText.Of(("en", EntityJson.Str(mo["en"]) ?? "Confirm first."), ("fa", EntityJson.Str(mo["fa"]) ?? "ابتدا تأیید کنید."))
-                        : TranslatableText.Literal(EntityJson.Str(message) ?? "Confirm first."));
+        if (Unconfirmed(invocation) is { } unconfirmed) return unconfirmed;
         if (invocation.Parameters?["precondition"] is JsonObject precondition)
         {
             var check = await ExecuteAsync(invocation with { Parameters = precondition }, ct);
@@ -333,7 +328,6 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var disciplineId = employeeId is null ? null : await db.Employees.Where(e => e.EmployeeId == employeeId).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync(ct);
         var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             { ["employeeId"] = employeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture, ["userId"] = identity?.Id, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent };
-        var args = invocation.Parameters?["args"] as JsonObject ?? [];
 
         if (invocation.Parameters?["guard"] is JsonObject guard)
         {
@@ -354,105 +348,9 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var values = new List<object?>();
         foreach (var p in op.Method.GetParameters())
         {
-            if (p.ParameterType == typeof(CancellationToken)) { values.Add(ct); continue; }
-            if (p.ParameterType == typeof(byte[]) || p.ParameterType == typeof(OperationFile) || IsFileList(p.ParameterType))
-            {
-                // SCRUM-685: a file is a byte[] (required, the file of the field), an OperationFile (optional: null when none is chosen) or a list of OperationFile (every file of the field, none is an empty list); source "file:<field>", else the parameter name
-                var source = EntityJson.Str(args[p.Name!]) ?? string.Empty;
-                var fileField = source.StartsWith("file:") ? source[5..] : p.Name!;
-                var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
-                if (p.ParameterType == typeof(byte[]) && chosen.Count == 0) return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید.")));
-                if (chosen.Count == 0) { values.Add(p.ParameterType == typeof(OperationFile) ? null : new List<OperationFile>()); continue; }
-                var upload = invocation.Parameters?["upload"] as JsonObject;
-                var uploadGuard = scope.ServiceProvider.GetService<IUploadGuard>();
-                if (uploadGuard is null || upload is null || !UploadProfiles.TryGetValue(EntityJson.Str(upload["profile"]) ?? "", out var profile))
-                    return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
-                var limitMb = upload["maxFileMb"] is JsonValue lv && lv.TryGetValue<int>(out var mb) ? mb : 0;
-                var read = new List<OperationFile>();
-                foreach (var file in p.ParameterType == typeof(OperationFile) || p.ParameterType == typeof(byte[]) ? chosen.Take(1) : chosen)
-                {
-                    if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} is larger than {limitMb} MB."), ("fa", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است.")));
-                    var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-                    if (!check.Ok) return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} was refused ({check.Error})."), ("fa", $"فایل {file.FileName} رد شد ({check.Error}).")));
-                    await using var stream = file.Open();
-                    using var buffer = new MemoryStream();
-                    await stream.CopyToAsync(buffer, ct);
-                    read.Add(new OperationFile(file.FileName, file.ContentType, buffer.ToArray()));
-                }
-                values.Add(p.ParameterType == typeof(byte[]) ? read[0].Bytes : p.ParameterType == typeof(OperationFile) ? read[0] : read);
-                continue;
-            }
-            if (IsIdList(p.ParameterType))
-            {
-                var listSource = EntityJson.Str(args[p.Name!]) ?? "field:" + p.Name;
-                var listText = listSource.StartsWith("literal:") ? listSource[8..] : invocation.Values.GetValueOrDefault(listSource.StartsWith("field:") ? listSource[6..] : p.Name!);
-                var ids = new List<int>();
-                foreach (var part in (listText ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                    if (int.TryParse(FormEngine.NormalizeDigits(part), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var id)) ids.Add(id);
-                    else return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{p.Name}' is not valid."), ("fa", $"مقدار «{p.Name}» معتبر نیست.")));
-                values.Add(p.ParameterType == typeof(int[]) ? ids.ToArray() : ids);
-                continue;
-            }
-            if (IsTextList(p.ParameterType))
-            {
-                if (IsRoles(p)) { values.Add(invocation.Roles.ToList()); continue; }
-                // SCRUM-824: the repeated values of the field named by field:name (the same field as the parameter when no source is given); at most MaxTextListItems values of MaxTextListLength characters, empty ones dropped
-                var listField = EntityJson.Str(args[p.Name!]) is { } named && named.StartsWith("field:") ? named[6..] : p.Name!;
-                var items = (invocation.Values.GetValueOrDefault(listField) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-                if (items.Count > MaxTextListItems || items.Any(x => x.Length > MaxTextListLength))
-                    return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{p.Name}' is not valid."), ("fa", $"مقدار «{p.Name}» معتبر نیست.")));
-                values.Add(p.ParameterType.IsArray ? items.ToArray() : items);
-                continue;
-            }
-            if (IsSimple(p.ParameterType))
-            {
-                var source = EntityJson.Str(args[p.Name!]) ?? "field:" + p.Name;
-                var text = SourceText(source, invocation.Values, context);
-                var converted = EntityJson.Convert(p.ParameterType, text);
-                if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{p.Name}' is not valid."), ("fa", $"مقدار «{p.Name}» معتبر نیست.")));
-                var plainValue = p.ParameterType.IsValueType && Nullable.GetUnderlyingType(p.ParameterType) is null && p.ParameterType != typeof(bool);   // a missing checkbox is false, a missing number is missing
-                if (plainValue && !p.HasDefaultValue && string.IsNullOrWhiteSpace(text))
-                    return ActionOutcome.Refused(TranslatableText.Of(("en", $"'{p.Name}' is required."), ("fa", $"«{p.Name}» الزامی است.")));
-                values.Add(converted);
-            }
-            else if (IsInput(p.ParameterType))
-            {
-                var ctor = p.ParameterType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
-                var map = args[p.Name!] as JsonObject ?? [];
-                var built = new List<object?>();
-                foreach (var cp in ctor.GetParameters())
-                {
-                    var source = EntityJson.Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
-                    var text = SourceText(source, invocation.Values, context);
-                    var converted = EntityJson.Convert(cp.ParameterType, text);
-                    if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{cp.Name}' is not valid."), ("fa", $"مقدار «{cp.Name}» معتبر نیست.")));
-                    var plainValue = cp.ParameterType.IsValueType && Nullable.GetUnderlyingType(cp.ParameterType) is null && cp.ParameterType != typeof(bool);
-                    if (plainValue && string.IsNullOrWhiteSpace(text)) return ActionOutcome.Refused(TranslatableText.Of(("en", $"'{cp.Name}' is required."), ("fa", $"«{cp.Name}» الزامی است.")));
-                    built.Add(converted);
-                }
-                values.Add(ctor.Invoke(built.ToArray()));
-            }
-            else if (IsBag(p.ParameterType))
-            {
-                // only built when the definition names it: an optional options object stays null otherwise
-                if (!args.ContainsKey(p.Name!)) { values.Add(p.HasDefaultValue ? p.DefaultValue : null); continue; }
-                var bag = Activator.CreateInstance(p.ParameterType)!;
-                var map = args[p.Name!] as JsonObject ?? [];
-                foreach (var property in p.ParameterType.GetProperties().Where(pr => pr.CanWrite && IsSimple(pr.PropertyType)))
-                {
-                    var source = EntityJson.Str(map[property.Name]) ?? "field:" + CamelCase(property.Name);
-                    var text = SourceText(source, invocation.Values, context);
-                    var converted = EntityJson.Convert(property.PropertyType, text);
-                    if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{property.Name}' is not valid."), ("fa", $"مقدار «{property.Name}» معتبر نیست.")));
-                    property.SetValue(bag, converted);
-                }
-                values.Add(bag);
-            }
-            else
-            {
-                var ctor = p.ParameterType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
-                values.Add(ctor.Invoke(ctor.GetParameters().Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? (object)roles.AsReadOnly() : context[cp.Name!]).ToArray()));
-            }
+            var (value, refused) = await ArgumentAsync(scope.ServiceProvider, p, invocation, context, ct);
+            if (refused is not null) return refused;
+            values.Add(value);
         }
 
         var service = scope.ServiceProvider.GetRequiredService(op.ServiceType);
@@ -468,18 +366,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException.Message));
         }
 
-        // (bool Success, string? Error), an OperationAnswer or bool; anything else is a success
-        var outcome = answer switch
-        {
-            OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
-            bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
-            ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
-            int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
-            _ when answer is not null && SecretOf(scope.ServiceProvider, answer) is { } secret => ActionOutcome.Revealed(secret),
-            _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
-            _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(scope.ServiceProvider, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(scope.ServiceProvider, result), answer)),
-            _ => ActionOutcome.Done()
-        };
+        var outcome = OutcomeOf(scope.ServiceProvider, answer);
         if (outcome.Ok && phasePlan is not null)
         {
             var arguments = op.Method.GetParameters().Zip(values, (p, v) => (p.Name!, v)).ToDictionary(x => x.Item1, x => x.v, StringComparer.OrdinalIgnoreCase);
@@ -487,4 +374,135 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         }
         return outcome;
     }
+
+    /// <summary>The refusal of the first field of <c>require</c> that is not ticked; null when all are.</summary>
+    private static ActionOutcome? Unconfirmed(ActionInvocation invocation)
+    {
+        if (invocation.Parameters?["require"] is JsonObject required)
+            foreach (var (field, message) in required)
+                if (invocation.Values.GetValueOrDefault(field) is not ("true" or "on" or "1" or "True"))
+                    return ActionOutcome.Refused(message is JsonObject mo
+                        ? TranslatableText.Of(("en", EntityJson.Str(mo["en"]) ?? "Confirm first."), ("fa", EntityJson.Str(mo["fa"]) ?? "ابتدا تأیید کنید."))
+                        : TranslatableText.Literal(EntityJson.Str(message) ?? "Confirm first."));
+        return null;
+    }
+
+    private static ActionOutcome NotValid(string? name) => ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{name}' is not valid."), ("fa", $"مقدار «{name}» معتبر نیست.")));
+
+    private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(TranslatableText.Of(("en", $"'{name}' is required."), ("fa", $"«{name}» الزامی است.")));
+
+    /// <summary>The value of one parameter of the operation, by its type: a file, a list, a plain value, an object built from fields, or a value of the caller; or the refusal of what was sent.</summary>
+    private static async Task<(object? Value, ActionOutcome? Refused)> ArgumentAsync(IServiceProvider services, ParameterInfo p, ActionInvocation invocation, Dictionary<string, object?> context, CancellationToken ct)
+    {
+        var type = p.ParameterType;
+        var arg = (invocation.Parameters?["args"] as JsonObject)?[p.Name!];
+        if (type == typeof(CancellationToken)) return (ct, null);
+        if (type == typeof(byte[]) || type == typeof(OperationFile) || IsFileList(type)) return await FilesAsync(services, p, EntityJson.Str(arg), invocation, ct);
+        if (IsIdList(type)) return Ids(p, EntityJson.Str(arg), invocation);
+        if (IsTextList(type)) return IsRoles(p) ? (invocation.Roles.ToList(), null) : Texts(p, EntityJson.Str(arg), invocation);
+        if (IsSimple(type)) return Plain(type, p.Name!, EntityJson.Str(arg) ?? "field:" + p.Name, p.HasDefaultValue, invocation, context);
+        if (IsInput(type)) return Input(type, arg as JsonObject ?? [], invocation, context);
+        // only built when the definition names it: an optional options object stays null otherwise
+        if (IsBag(type)) return arg is null && (invocation.Parameters?["args"] as JsonObject)?.ContainsKey(p.Name!) != true ? (p.HasDefaultValue ? p.DefaultValue : null, null) : Bag(type, arg as JsonObject ?? [], invocation, context);
+        var ctor = Widest(type);
+        return (ctor.Invoke(ctor.GetParameters().Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? (object)roles.AsReadOnly() : context[cp.Name!]).ToArray()), null);
+    }
+
+    private static ConstructorInfo Widest(Type type) => type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
+
+    /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them (every file of the field, none is an empty
+    /// list); source "file:&lt;field&gt;", else the parameter name (SCRUM-685).</summary>
+    private static async Task<(object? Value, ActionOutcome? Refused)> FilesAsync(IServiceProvider services, ParameterInfo p, string? source, ActionInvocation invocation, CancellationToken ct)
+    {
+        var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
+        var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
+        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
+        if (chosen.Count == 0) return (type == typeof(OperationFile) ? null : new List<OperationFile>(), null);
+        var upload = invocation.Parameters?["upload"] as JsonObject;
+        var uploadGuard = services.GetService<IUploadGuard>();
+        if (uploadGuard is null || upload is null || !UploadProfiles.TryGetValue(EntityJson.Str(upload["profile"]) ?? "", out var profile))
+            return (null, ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."))));
+        var limitMb = upload["maxFileMb"] is JsonValue lv && lv.TryGetValue<int>(out var mb) ? mb : 0;
+        var read = new List<OperationFile>();
+        foreach (var file in type == typeof(OperationFile) || type == typeof(byte[]) ? chosen.Take(1) : chosen)
+        {
+            if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} is larger than {limitMb} MB."), ("fa", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است."))));
+            var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
+            if (!check.Ok) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} was refused ({check.Error})."), ("fa", $"فایل {file.FileName} رد شد ({check.Error})."))));
+            await using var stream = file.Open();
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, ct);
+            read.Add(new OperationFile(file.FileName, file.ContentType, buffer.ToArray()));
+        }
+        return (type == typeof(byte[]) ? read[0].Bytes : type == typeof(OperationFile) ? read[0] : read, null);
+    }
+
+    private static (object? Value, ActionOutcome? Refused) Ids(ParameterInfo p, string? source, ActionInvocation invocation)
+    {
+        source ??= "field:" + p.Name;
+        var text = source.StartsWith("literal:") ? source[8..] : invocation.Values.GetValueOrDefault(source.StartsWith("field:") ? source[6..] : p.Name!);
+        var ids = new List<int>();
+        foreach (var part in (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            if (int.TryParse(FormEngine.NormalizeDigits(part), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var id)) ids.Add(id);
+            else return (null, NotValid(p.Name));
+        return (p.ParameterType == typeof(int[]) ? ids.ToArray() : ids, null);
+    }
+
+    /// <summary>SCRUM-824: the repeated values of the field named by field:name (the same field as the parameter when no source is given); at most <see cref="MaxTextListItems"/> values of
+    /// <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
+    private static (object? Value, ActionOutcome? Refused) Texts(ParameterInfo p, string? source, ActionInvocation invocation)
+    {
+        var items = (invocation.Values.GetValueOrDefault(source?.StartsWith("field:") == true ? source[6..] : p.Name!) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (items.Count > MaxTextListItems || items.Any(x => x.Length > MaxTextListLength)) return (null, NotValid(p.Name));
+        return (p.ParameterType.IsArray ? items.ToArray() : items, null);
+    }
+
+    /// <summary>A plain value: refused when it does not fit the type, and when a number or a date is missing that has no default (a missing checkbox is false).</summary>
+    private static (object? Value, ActionOutcome? Refused) Plain(Type type, string name, string source, bool optional, ActionInvocation invocation, Dictionary<string, object?> context)
+    {
+        var text = SourceText(source, invocation.Values, context);
+        var converted = EntityJson.Convert(type, text);
+        if (converted is EntityJson.NotConvertible) return (null, NotValid(name));
+        var needed = type.IsValueType && Nullable.GetUnderlyingType(type) is null && type != typeof(bool);
+        return needed && !optional && string.IsNullOrWhiteSpace(text) ? (null, Missing(name)) : (converted, null);
+    }
+
+    private static (object? Value, ActionOutcome? Refused) Input(Type type, JsonObject map, ActionInvocation invocation, Dictionary<string, object?> context)
+    {
+        var ctor = Widest(type);
+        var built = new List<object?>();
+        foreach (var cp in ctor.GetParameters())
+        {
+            var source = EntityJson.Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
+            var (value, refused) = Plain(cp.ParameterType, cp.Name!, source, false, invocation, context);
+            if (refused is not null) return (null, refused);
+            built.Add(value);
+        }
+        return (ctor.Invoke(built.ToArray()), null);
+    }
+
+    private static (object? Value, ActionOutcome? Refused) Bag(Type type, JsonObject map, ActionInvocation invocation, Dictionary<string, object?> context)
+    {
+        var bag = Activator.CreateInstance(type)!;
+        foreach (var property in type.GetProperties().Where(pr => pr.CanWrite && IsSimple(pr.PropertyType)))
+        {
+            var (value, refused) = Plain(property.PropertyType, property.Name, EntityJson.Str(map[property.Name]) ?? "field:" + CamelCase(property.Name), true, invocation, context);
+            if (refused is not null) return (null, refused);
+            property.SetValue(bag, value);
+        }
+        return (bag, null);
+    }
+
+    /// <summary>What the operation answered: (bool Success, string? Error), an <see cref="OperationAnswer"/> or a bool; anything else is a success.</summary>
+    private static ActionOutcome OutcomeOf(IServiceProvider services, object? answer) => answer switch
+    {
+        OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
+        bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
+        ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
+        int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
+        _ when answer is not null && SecretOf(services, answer) is { } secret => ActionOutcome.Revealed(secret),
+        _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
+        _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(services, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(services, result), answer)),
+        _ => ActionOutcome.Done()
+    };
 }

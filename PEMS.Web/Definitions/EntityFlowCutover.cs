@@ -542,7 +542,6 @@ public static class EntityFlowCutoverRun
         var rows = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {statusColumn}, {rawColumn} FROM {RecordSql.Quoted(type.Key)};", [], ["id", "status", "raw"], ct);
         var userNames = (await db.Users.AsNoTracking().Where(u => u.EmployeeId != null && u.UserName != null).Select(u => new { Employee = u.EmployeeId!.Value, u.UserName }).ToListAsync(ct))
             .GroupBy(u => u.Employee).ToDictionary(g => g.Key, g => g.First().UserName!);
-        string? UserOf(object? employee) => ModelFlowActors.Employee(employee) is { } e && userNames.TryGetValue(e, out var name) ? name : null;
 
         // the old instances of this business-object type only (an entity with no platform flow has none); the newest one of a record supplies its open task
         var instances = legacy.HasInstanceStep
@@ -556,8 +555,6 @@ public static class EntityFlowCutoverRun
         var stageKeys = stages.ToDictionary(s => s.WorkflowStageId, s => EntityFlowCutover.StageKey(legacy, s.BusinessStatus, s.Name));
         var known = stageKeys.Where(s => legacy.Stages.ContainsKey(s.Value)).ToDictionary();
         var statuses = known.ToDictionary(s => s.Key, s => legacy.Stages[s.Value]);
-        var history = new Dictionary<int, List<EntityHistoryInsert>>();
-        void Add(EntityHistoryInsert row) { if (!history.TryGetValue(row.Record, out var list)) history[row.Record] = list = []; list.Add(row); }
 
         foreach (var row in rows)
         {
@@ -606,6 +603,19 @@ public static class EntityFlowCutoverRun
             else if (decision is { Report: null, Status: { } entered }) await EnterAsync(entered);
         }
 
+        await CarryHistoryAsync(db, flow, legacy, module, model, instances, steps, statuses, userNames, report, ct);
+        await CloseAsync(db, flow, instances, ct);
+        return (report, held);
+    }
+
+    /// <summary>The history of every record on the old flow, from its instances and from the status history tables, written to the history of the model.</summary>
+    private static async Task CarryHistoryAsync(PEMSDbContext db, ModelFlow flow, EntityFlowLegacy legacy, string module, string model, List<PEMS.Domain.Entities.WorkflowInstance> instances,
+        List<PEMS.Domain.Entities.WorkflowHistory> steps, Dictionary<int, string> statuses, Dictionary<int, string> userNames, List<string> report, CancellationToken ct)
+    {
+        var history = new Dictionary<int, List<EntityHistoryInsert>>();
+        void Add(EntityHistoryInsert row) { if (!history.TryGetValue(row.Record, out var list)) history[row.Record] = list = []; list.Add(row); }
+        string? UserOf(object? employee) => ModelFlowActors.Employee(employee) is { } e && userNames.TryGetValue(e, out var name) ? name : null;
+
         // Map 2: the old instance history of this type
         var byId = instances.ToDictionary(i => i.WorkflowInstanceId);
         foreach (var h in steps) Add(EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames));
@@ -630,8 +640,11 @@ public static class EntityFlowCutoverRun
             foreach (var h in list.OrderBy(x => x.At))
                 await RecordDb.ExecuteAsync(db, HistoryInsert,
                     [module, model, record, h.Transition, h.From, h.To, h.Comment is { Length: > ModelFlows.MaxComment } c ? c[..ModelFlows.MaxComment] : h.Comment, h.Role, h.CreatedBy, h.Employee, h.Legacy, h.Action, h.At], ct);
+    }
 
-        // close the running instances of this type, so MyWork (Running and Pending only) drops them in the same transaction
+    /// <summary>Closes the running instances of this type, so MyWork (Running and Pending only) drops them in the same transaction.</summary>
+    private static async Task CloseAsync(PEMSDbContext db, ModelFlow flow, List<PEMS.Domain.Entities.WorkflowInstance> instances, CancellationToken ct)
+    {
         foreach (var instance in instances.Where(i => i.Status == "Running"))
         {
             instance.Status = "Migrated";
@@ -644,7 +657,6 @@ public static class EntityFlowCutoverRun
             });
         }
         await db.SaveChangesAsync(ct);
-        return (report, held);
     }
 }
 

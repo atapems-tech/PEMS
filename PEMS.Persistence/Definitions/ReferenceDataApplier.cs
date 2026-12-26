@@ -108,13 +108,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
         if (natural) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
-        var stored = entities.Select(kv =>
-        {
-            states.TryGetValue(kv.Key, out var state);
-            var values = names.ToDictionary(n => n, n => Format(props[n].GetValue(kv.Value)), StringComparer.Ordinal);
-            var active = activeProp is null || activeProp.GetValue(kv.Value) is not bool b || b;
-            return new StoredRow(kv.Key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
-        }).ToList();
+        var stored = Stored(entities, names, props, activeProp, states);
 
         int inserted = 0, updated = 0, adopted = 0, retired = 0, unchanged = 0;
         var upstream = new List<string>();
@@ -160,6 +154,18 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged, Unresolved = unresolved };
+    }
+
+    /// <summary>The rows of the table as the plan compares them: each value as text, with the owner and the hash the last run kept.</summary>
+    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, Dictionary<string, PropertyInfo> props, PropertyInfo? activeProp, Dictionary<string, ReferenceDataRowState> states) where T : class
+    {
+        return entities.Select(kv =>
+        {
+            states.TryGetValue(kv.Key, out var state);
+            var values = names.ToDictionary(n => n, n => Format(props[n].GetValue(kv.Value)), StringComparer.Ordinal);
+            var active = activeProp is null || activeProp.GetValue(kv.Value) is not bool b || b;
+            return new StoredRow(kv.Key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
+        }).ToList();
     }
 
     /// <summary>The rows of the table by the key of their shipped row; of two rows with one key the first one found wins. A row that is not shipped keeps its own key, a row matched by its values is left out.</summary>

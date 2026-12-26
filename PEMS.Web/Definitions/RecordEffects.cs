@@ -43,24 +43,7 @@ public static class RecordNotify
         {
             if (to is not JsonArray list || list.Count is 0 or > MaxTargets) errors.Add(new(at + "/to", "wrong-type", "Def_Err_Type", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}."));
             else for (var i = 0; i < list.Count; i++)
-            {
-                var ok = Target(list[i], true);
-                static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
-                {
-                    { Key: "firstOf", Value: JsonArray { Count: >= 2 and <= 4 } options } => choice && options.All(o => Target(o, false)),   // SCRUM-1080
-                    { Key: "permission", Value: var right } => EntityJson.Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],   // SCRUM-1080
-                    { Key: "employee" or "user", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),   // SCRUM-1080: user, a field that holds a user id
-                    { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
-                    { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,   // SCRUM-1069
-                    { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
-                    { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(EntityJson.Str(m["employee"] ?? m["user"]))
-                        && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(EntityJson.Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
-                        && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
-                        && (m["where"] is null || RecordFilter.IsWhere(m["where"])) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
-                    _ => false,
-                };
-                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }."));
-            }
+                if (!Target(list[i], true)) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }."));
         }
         if (effect["exceptActor"] is { } ea && !(ea is JsonValue eav && eav.TryGetValue<bool>(out _))) errors.Add(new(at + "/exceptActor", "wrong-type", "Def_Err_Type", "exceptActor is true or false."));
         if (effect["when"] is { } when)
@@ -72,6 +55,21 @@ public static class RecordNotify
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
         if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
+
+    private static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
+    {
+        { Key: "firstOf", Value: JsonArray { Count: >= 2 and <= 4 } options } => choice && options.All(o => Target(o, false)),   // SCRUM-1080
+        { Key: "permission", Value: var right } => EntityJson.Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],   // SCRUM-1080
+        { Key: "employee" or "user", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),   // SCRUM-1080: user, a field that holds a user id
+        { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
+        { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,   // SCRUM-1069
+        { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
+        { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(EntityJson.Str(m["employee"] ?? m["user"]))
+            && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(EntityJson.Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
+            && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
+            && (m["where"] is null || RecordFilter.IsWhere(m["where"])) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
+        _ => false,
+    };
 
     /// <summary>Whether the effect's <c>when</c> holds (no when: yes; SCRUM-1417: a when that cannot be worked out throws).</summary>
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)

@@ -109,26 +109,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated) return gated;
         var posted = EntityJson.Str(p["file"]) ?? "file";
-        var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
-        if (file is null || file.Length == 0) return ActionOutcome.Refused(posted, Msg("Choose a file to import.", "یک فایل انتخاب کنید."));
-        var maxMb = Number(p, "maxFileMb", 0);
-        if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return ActionOutcome.Refused(posted, Msg($"The file is larger than {maxMb} MB.", $"حجم فایل بیش از {maxMb} مگابایت است."));
-        if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
-            return ActionOutcome.Refused(posted, Msg("This file is not accepted: choose an .xlsx spreadsheet.", "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید."));
-
         var columns = EntityJson.Names(p["columns"]).ToList();
-        var maxRows = Number(p, "maxRows", DefaultMaxRows);
-        List<(int Row, string[] Cells)>? lines;
-        try
-        {
-            await using var stream = file.Open();
-            lines = Lines(stream, columns.Count, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(), maxRows);
-        }
-        catch (Exception e) when (e is InvalidDataException or ArgumentException or IOException or FormatException)
-        {
-            return ActionOutcome.Refused(posted, Msg("The file could not be read as a spreadsheet.", "فایل به‌عنوان صفحه‌گسترده خوانده نشد."));
-        }
-        if (lines is null) return ActionOutcome.Refused(posted, Msg($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد."));
+        var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
+        if (unread is not null) return unread;
 
         var key = EntityJson.Str(p["key"])!;
         var keyAt = columns.IndexOf(key);
@@ -158,21 +141,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 if (unknown is not null) { skipped++; errors.Add($"{number}: {unknown.Resolve(CultureInfo.CurrentUICulture)}"); continue; }
                 var keyless = cells[keyAt].Length == 0;
                 if (required.Any(r => cells[columns.IndexOf(r)].Length == 0) || (keyless ? !keyOptional : !seen.Add(cells[keyAt]))) { skipped++; continue; }
-                var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-                var texts = columns.Select((c, i) => (c, written[i])).Where(x => x.c != RecordImportLookups.Unread).ToDictionary(x => x.c, x => (object?)x.Item2, StringComparer.Ordinal);
-                string? wrong = null;
-                void Put(string name, string? text)
-                {
-                    var value = RecordValues.Convert(RecordFields.Of(type, name)!, string.IsNullOrEmpty(text) ? null : text, invocation.UserName);
-                    if (value is EntityJson.NotConvertible) wrong ??= name; else values[name] = value;
-                }
-                for (var i = 0; i < columns.Count; i++) if (columns[i] != RecordImportLookups.Unread) Put(columns[i], cells[i]);
-                try
-                {
-                    var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, DateTime.Now);
-                    foreach (var (name, expression) in worked) Put(name, EntityJson.Show(expression.Evaluate(context)));
-                }
-                catch (ExpressionException) { wrong ??= "values"; }
+                var (values, wrong) = ValuesOf(type, columns, written, cells, worked, invocation.UserName);
                 if (wrong is not null) { skipped++; errors.Add($"{number}: {wrong}"); continue; }
 
                 ActionOutcome? refused;
@@ -197,16 +166,64 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 var reason = refused.Reason ?? refused.Message;
                 errors.Add($"{number}: {reason?.Resolve(CultureInfo.CurrentUICulture)}");
             }
-            var shown = string.Join(" | ", errors.Take(ShownErrors));
-            if (errors.Count > 0 && added + updated == 0)
-            {
-                return ActionOutcome.Refused(posted, Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
-            }
-            string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
-            var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
-            return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, {skipped} skipped.{problems}", $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"), null,
-                new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged), ["skipped"] = Count(skipped) });
+            return Summary(posted, added, updated, unchanged, skipped, errors);
         }
         return await RecordTransaction.RunAsync(db, Write, ct);
+    }
+
+    /// <summary>The lines of the posted spreadsheet, or why it is refused: missing, too large, no spreadsheet or too many rows.</summary>
+    private async Task<(List<(int Row, string[] Cells)> Lines, ActionOutcome? Refused)> SheetAsync(JsonObject p, string posted, int columns, ActionInvocation invocation, CancellationToken ct)
+    {
+        (List<(int Row, string[] Cells)>, ActionOutcome?) No(string en, string fa) => ([], ActionOutcome.Refused(posted, Msg(en, fa)));
+        var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
+        if (file is null || file.Length == 0) return No("Choose a file to import.", "یک فایل انتخاب کنید.");
+        var maxMb = Number(p, "maxFileMb", 0);
+        if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return No($"The file is larger than {maxMb} MB.", $"حجم فایل بیش از {maxMb} مگابایت است.");
+        if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
+            return No("This file is not accepted: choose an .xlsx spreadsheet.", "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید.");
+        var maxRows = Number(p, "maxRows", DefaultMaxRows);
+        try
+        {
+            await using var stream = file.Open();
+            var lines = Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(), maxRows);
+            if (lines is null) return No($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد.");
+            return (lines, null);
+        }
+        catch (Exception e) when (e is InvalidDataException or ArgumentException or IOException or FormatException)
+        {
+            return No("The file could not be read as a spreadsheet.", "فایل به‌عنوان صفحه‌گسترده خوانده نشد.");
+        }
+    }
+
+    /// <summary>The values of one line: its cells, then the worked out ones; <c>Wrong</c> names the first that does not fit its field.</summary>
+    private static (Dictionary<string, object?> Values, string? Wrong) ValuesOf(RecordType type, List<string> columns, string[] written, string[] cells, Dictionary<string, CompiledExpression> worked, string? user)
+    {
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var texts = columns.Select((c, i) => (c, written[i])).Where(x => x.c != RecordImportLookups.Unread).ToDictionary(x => x.c, x => (object?)x.Item2, StringComparer.Ordinal);
+        string? wrong = null;
+        void Put(string name, string? text)
+        {
+            var value = RecordValues.Convert(RecordFields.Of(type, name)!, string.IsNullOrEmpty(text) ? null : text, user);
+            if (value is EntityJson.NotConvertible) wrong ??= name; else values[name] = value;
+        }
+        for (var i = 0; i < columns.Count; i++) if (columns[i] != RecordImportLookups.Unread) Put(columns[i], cells[i]);
+        try
+        {
+            var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, DateTime.Now);
+            foreach (var (name, expression) in worked) Put(name, EntityJson.Show(expression.Evaluate(context)));
+        }
+        catch (ExpressionException) { wrong ??= "values"; }
+        return (values, wrong);
+    }
+
+    private static ActionOutcome Summary(string posted, int added, int updated, int unchanged, int skipped, List<string> errors)
+    {
+        var shown = string.Join(" | ", errors.Take(ShownErrors));
+        if (errors.Count > 0 && added + updated == 0)
+            return ActionOutcome.Refused(posted, Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
+        string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
+        var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
+        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, {skipped} skipped.{problems}", $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"), null,
+            new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged), ["skipped"] = Count(skipped) });
     }
 }

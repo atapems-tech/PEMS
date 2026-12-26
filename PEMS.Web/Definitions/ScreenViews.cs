@@ -196,82 +196,82 @@ public static class ScreenViews
         var kind = Kind(view);
         if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
         if (kind == "attachments") return AttachmentsInstance(screenKey);   // SCRUM-1294 IB5
-        var id = screenKey.Replace('.', '-') + "-view";
-        var itemUrl = model.Address + "/{id}";
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
-        JsonObject options;
-        string component;
-        if (kind == "org-chart")
-        {
-            component = "pems-org-chart";
-            var rows = new JsonObject { ["url"] = Url(screenKey, view), ["id"] = "id", ["parent"] = Str(view["parent"]), ["title"] = title };
-            if (Shown(model, Str(view["subtitle"])) is { } subtitle) rows["subtitle"] = subtitle;
-            if (Shown(model, Str(view["badge"])) is { } badge) rows["badge"] = badge;
-            rows["itemUrl"] = itemUrl;
-            rows["kind"] = model.Title.DeepClone();
-            // SCRUM-1294 IB8b: the filter (by the shown value of its field) and the staffing summary (raw values: empty is vacant, false inactive, the where values as stored)
-            if (Shown(model, Str(view["filter"])) is { } filter) rows["filter"] = filter;
-            if (view["summary"] is JsonObject summary && Str(summary["vacant"]) is { } vacant)
-            {
-                var counted = new JsonObject { ["vacant"] = vacant };
-                if (Str(summary["active"]) is { } active) counted["active"] = active;
-                if (summary["where"] is JsonObject where) counted["where"] = where.DeepClone();
-                rows["summary"] = counted;
-            }
-            options = new JsonObject
-            {
-                ["id"] = id,
-                ["rows"] = rows,
-                ["backUrl"] = model.Address,
-                ["texts"] = new JsonObject
-                {
-                    ["chartLabel"] = model.Title.DeepClone(),
-                    ["back"] = new JsonObject { ["en"] = "Back to the list", ["fa"] = "بازگشت به فهرست" },
-                    ["empty"] = new JsonObject { ["en"] = "Nothing here", ["fa"] = "موردی نیست" },
-                    ["error"] = new JsonObject { ["en"] = "Could not load", ["fa"] = "بارگذاری نشد" },
-                    ["loading"] = new JsonObject { ["en"] = "Loading", ["fa"] = "در حال بارگذاری" },
-                },
-            };
-        }
-        else
-        {
-            component = "data-view";
-            var flowBoard = IsFlowBoard(model, view);
-            var fields = new JsonObject { ["id"] = "id", ["title"] = title };
-            foreach (var name in new[] { "subtitle", "badge", "image" })
-                if (Shown(model, Str(view[name])) is { } shown) fields[name] = shown;
-            foreach (var name in new[] { "date", "end", "parent" })
-                if (Str(view[name]) is { } own) fields[name] = own;
-            var groupField = kind == "board" ? Str(view["group"]) : kind == "calendar" ? Str(view["lane"]) : null;
-            if (groupField is not null) fields["group"] = groupField;   // the raw value: the columns and lanes are matched by it
-            if (view["flags"] is JsonObject) fields["flags"] = "flags";
-
-            var height = view["height"]?.DeepClone() ?? JsonValue.Create(kind is "calendar" or "timeline" or "gantt" ? 720 : kind == "board" ? 640 : 560);
-            options = new JsonObject { ["view"] = kind == "board" ? "kanban" : kind, ["height"] = height };
-            if (Str(view["calendar"]) is { } calendar) options["calendar"] = calendar;
-            if (Str(view["span"]) is { } span) options["span"] = span;
-            if (kind == "calendar" && groupField is not null) options["lanes"] = true;
-            if (kind == "tree") options["pageSize"] = 500;   // the whole tree on one page
-            else if (view["pageSize"] is { } pageSize) options["pageSize"] = pageSize.DeepClone();
-
-            options["id"] = id;
-            options["url"] = Url(screenKey, view);
-            options["fields"] = fields;
-            options["texts"] = Texts(flowBoard);
-            options["groups"] = Groups(model.Field(groupField), flow);
-            if (MoveUrl(model, screenKey, view) is { } moveUrl)
-            {
-                options["moveUrl"] = moveUrl;
-                if (view["move"] is null) options["moveFields"] = new JsonArray("version");   // a stale card is refused by the derived movers
-                if (flowBoard) options["allowedField"] = "allowed";
-            }
-            options["itemUrl"] = itemUrl;
-            var flags = Flags(view);
-            if (flags.Count > 0) options["flags"] = flags;
-        }
+        var (component, options) = kind == "org-chart" ? ("pems-org-chart", ChartOptions(model, screenKey, view, title)) : ("data-view", DataOptions(model, screenKey, view, title, kind, flow));
         var instance = new JsonObject { ["id"] = InstanceId, ["component"] = component, ["options"] = options };
         ComponentSettings.Split(instance);
         return instance;
+    }
+
+    private static string IdOf(string screenKey) => screenKey.Replace('.', '-') + "-view";
+
+    private static JsonObject ChartOptions(ModelInfo model, string screenKey, JsonObject view, string title)
+    {
+        var rows = new JsonObject { ["url"] = Url(screenKey, view), ["id"] = "id", ["parent"] = Str(view["parent"]), ["title"] = title };
+        if (Shown(model, Str(view["subtitle"])) is { } subtitle) rows["subtitle"] = subtitle;
+        if (Shown(model, Str(view["badge"])) is { } badge) rows["badge"] = badge;
+        rows["itemUrl"] = model.Address + "/{id}";
+        rows["kind"] = model.Title.DeepClone();
+        // SCRUM-1294 IB8b: the filter (by the shown value of its field) and the staffing summary (raw values: empty is vacant, false inactive, the where values as stored)
+        if (Shown(model, Str(view["filter"])) is { } filter) rows["filter"] = filter;
+        if (view["summary"] is JsonObject summary && Str(summary["vacant"]) is { } vacant)
+        {
+            var counted = new JsonObject { ["vacant"] = vacant };
+            if (Str(summary["active"]) is { } active) counted["active"] = active;
+            if (summary["where"] is JsonObject where) counted["where"] = where.DeepClone();
+            rows["summary"] = counted;
+        }
+        return new JsonObject
+        {
+            ["id"] = IdOf(screenKey),
+            ["rows"] = rows,
+            ["backUrl"] = model.Address,
+            ["texts"] = new JsonObject
+            {
+                ["chartLabel"] = model.Title.DeepClone(),
+                ["back"] = new JsonObject { ["en"] = "Back to the list", ["fa"] = "بازگشت به فهرست" },
+                ["empty"] = new JsonObject { ["en"] = "Nothing here", ["fa"] = "موردی نیست" },
+                ["error"] = new JsonObject { ["en"] = "Could not load", ["fa"] = "بارگذاری نشد" },
+                ["loading"] = new JsonObject { ["en"] = "Loading", ["fa"] = "در حال بارگذاری" },
+            },
+        };
+    }
+
+    private static JsonObject DataOptions(ModelInfo model, string screenKey, JsonObject view, string title, string? kind, ModelFlow? flow)
+    {
+        var flowBoard = IsFlowBoard(model, view);
+        var fields = new JsonObject { ["id"] = "id", ["title"] = title };
+        foreach (var name in new[] { "subtitle", "badge", "image" })
+            if (Shown(model, Str(view[name])) is { } shown) fields[name] = shown;
+        foreach (var name in new[] { "date", "end", "parent" })
+            if (Str(view[name]) is { } own) fields[name] = own;
+        var groupField = kind == "board" ? Str(view["group"]) : kind == "calendar" ? Str(view["lane"]) : null;
+        if (groupField is not null) fields["group"] = groupField;   // the raw value: the columns and lanes are matched by it
+        if (view["flags"] is JsonObject) fields["flags"] = "flags";
+
+        var height = view["height"]?.DeepClone() ?? JsonValue.Create(kind is "calendar" or "timeline" or "gantt" ? 720 : kind == "board" ? 640 : 560);
+        var options = new JsonObject { ["view"] = kind == "board" ? "kanban" : kind, ["height"] = height };
+        if (Str(view["calendar"]) is { } calendar) options["calendar"] = calendar;
+        if (Str(view["span"]) is { } span) options["span"] = span;
+        if (kind == "calendar" && groupField is not null) options["lanes"] = true;
+        if (kind == "tree") options["pageSize"] = 500;   // the whole tree on one page
+        else if (view["pageSize"] is { } pageSize) options["pageSize"] = pageSize.DeepClone();
+
+        options["id"] = IdOf(screenKey);
+        options["url"] = Url(screenKey, view);
+        options["fields"] = fields;
+        options["texts"] = Texts(flowBoard);
+        options["groups"] = Groups(model.Field(groupField), flow);
+        if (MoveUrl(model, screenKey, view) is { } moveUrl)
+        {
+            options["moveUrl"] = moveUrl;
+            if (view["move"] is null) options["moveFields"] = new JsonArray("version");   // a stale card is refused by the derived movers
+            if (flowBoard) options["allowedField"] = "allowed";
+        }
+        options["itemUrl"] = model.Address + "/{id}";
+        var flags = Flags(view);
+        if (flags.Count > 0) options["flags"] = flags;
+        return options;
     }
 
     /// <summary>
@@ -284,37 +284,7 @@ public static class ScreenViews
         if (filters.Count == 0) return null;
         var fields = new JsonArray();
         var bindings = new JsonArray();
-        foreach (var path in filters)
-        {
-            var name = ParamName(path);
-            var field = model.Field(path.Split('.')[0]);
-            var item = new JsonObject { ["name"] = name, ["label"] = field?.Label.DeepClone() ?? new JsonObject { ["en"] = path, ["fa"] = path } };
-            var type = path.Contains('.') ? "text" : field?.Type;
-            if (type is "date" or "datetime") item["kind"] = "date";
-            else if (type is "choice" or "status" or "bool" or "lookup")
-            {
-                item["kind"] = "select";
-                var choices = type switch
-                {
-                    "choice" => Groups(field, null),
-                    "status" => Groups(field, flow),
-                    "bool" => new JsonArray(
-                        new JsonObject { ["value"] = "true", ["label"] = new JsonObject { ["en"] = "Yes", ["fa"] = "بله" } },
-                        new JsonObject { ["value"] = "false", ["label"] = new JsonObject { ["en"] = "No", ["fa"] = "خیر" } }),
-                    _ => new JsonArray(),
-                };
-                if (choices.Count > 0) item["options"] = choices;
-                if (type == "lookup" && field?.Target is { } target)
-                {
-                    var binding = new JsonObject { ["field"] = name, ["source"] = "/d/" + target, ["valueField"] = "id" };
-                    if (targetTitles?.GetValueOrDefault(target) is { } label) binding["labelField"] = label;
-                    bindings.Add(binding);
-                }
-            }
-            else item["kind"] = "text";
-            item["value"] = "{{params." + name + "}}";
-            fields.Add(item);
-        }
+        foreach (var path in filters) fields.Add(FilterField(model, path, flow, targetTitles, bindings));
         var bar = new JsonObject
         {
             ["id"] = FiltersId,
@@ -323,6 +293,38 @@ public static class ScreenViews
         };
         if (bindings.Count > 0) bar["bindings"] = new JsonObject { ["filterOptions"] = bindings };
         return bar;
+    }
+
+    private static JsonObject FilterField(ModelInfo model, string path, ModelFlow? flow, IReadOnlyDictionary<string, string?>? targetTitles, JsonArray bindings)
+    {
+        var name = ParamName(path);
+        var field = model.Field(path.Split('.')[0]);
+        var item = new JsonObject { ["name"] = name, ["label"] = field?.Label.DeepClone() ?? new JsonObject { ["en"] = path, ["fa"] = path } };
+        var type = path.Contains('.') ? "text" : field?.Type;
+        if (type is "date" or "datetime") item["kind"] = "date";
+        else if (type is "choice" or "status" or "bool" or "lookup")
+        {
+            item["kind"] = "select";
+            var choices = type switch
+            {
+                "choice" => Groups(field, null),
+                "status" => Groups(field, flow),
+                "bool" => new JsonArray(
+                    new JsonObject { ["value"] = "true", ["label"] = new JsonObject { ["en"] = "Yes", ["fa"] = "بله" } },
+                    new JsonObject { ["value"] = "false", ["label"] = new JsonObject { ["en"] = "No", ["fa"] = "خیر" } }),
+                _ => new JsonArray(),
+            };
+            if (choices.Count > 0) item["options"] = choices;
+            if (type == "lookup" && field?.Target is { } target)
+            {
+                var binding = new JsonObject { ["field"] = name, ["source"] = "/d/" + target, ["valueField"] = "id" };
+                if (targetTitles?.GetValueOrDefault(target) is { } label) binding["labelField"] = label;
+                bindings.Add(binding);
+            }
+        }
+        else item["kind"] = "text";
+        item["value"] = "{{params." + name + "}}";
+        return item;
     }
 
     /// <summary>The parts of a view on a page: its filter bar (when it has filters), then the view.</summary>

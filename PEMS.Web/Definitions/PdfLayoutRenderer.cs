@@ -175,86 +175,13 @@ public static class PdfLayoutRenderer
     {
         if (Str(b["type"]) is not ("row" or "keyValue")) container = Frame(container, b);
         switch (Str(b["type"]))
-        {
-            case "text":
-            case "heading":
-            {
-                var heading = Str(b["type"]) == "heading";
-                var text = ctx.Text(b["text"]);
-                if (text.Length == 0 && !Flag(b["keepEmpty"])) return;
-                var aligned = Str(b["align"]) switch { "center" => container.AlignCenter(), "end" => container.AlignRight(), _ => container };
-                var padded = aligned.PaddingTop(Num(b["paddingTop"], 0f)).PaddingBottom(Num(b["paddingBottom"], 0f));
-                var t = padded.Text(text);
-                if (Num(b["size"], heading ? 16f : 0f) is var size && size > 0) t.FontSize(size);
-                if (heading || Flag(b["bold"])) t.Bold();
-                if (Str(b["color"]) is { } color) t.FontColor(color);
-                if (Flag(b["italic"])) t.Italic();
-                if (Str(b["fontFamily"]) is { } fam) t.FontFamily(fam);
-                break;
-            }
+            case "text" or "heading": DrawText(container, b, ctx); break;
             case "html":
                 container.PaddingTop(Num(b["paddingTop"], 0f)).Text(ToPlain(ctx.Text(b["text"])));
                 break;
-            case "keyValue":
-            {
-                var rows = (b["rows"] as JsonArray)?.OfType<JsonObject>().Where(r => ctx.Text(r["value"]).Length > 0 || Flag(r["keepEmpty"])).ToList() ?? [];
-                if (rows.Count == 0) return;
-                var edge = Num(b["border"], 0f);
-                var shade = Str(b["labelBackground"]);
-                container.Table(t =>
-                {
-                    t.ColumnsDefinition(c => { c.RelativeColumn(Num(b["labelWidth"], 1f)); c.RelativeColumn(Num(b["valueWidth"], 3f)); });
-                    foreach (var r in rows)
-                    {
-                        IContainer left = t.Cell(); IContainer right = t.Cell();
-                        if (edge > 0) { left = left.Border(edge); right = right.Border(edge); }
-                        if (shade is not null) left = left.Background(shade);
-                        left.Padding(3).Text(ctx.Text(r["label"])).SemiBold();
-                        right.Padding(3).Text(ctx.Text(r["value"]) is { Length: > 0 } v ? v : " ");
-                    }
-                });
-                break;
-            }
-            case "table":
-            {
-                var columns = (b["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
-                if (!ctx.Data.TryGetValue(Str(b["dataset"]) ?? "", out var rows) || columns.Count == 0) return;
-                if (rows.Count == 0) { if (b["emptyText"] is not null) container.Text(ctx.Text(b["emptyText"])).Italic(); return; }
-                container.Table(t =>
-                {
-                    t.ColumnsDefinition(c => { foreach (var col in columns) c.RelativeColumn(Num(col["width"], 1f)); });
-                    foreach (var col in columns) t.Cell().Border(0.5f).Background(Colors.Grey.Lighten3).Padding(3).Text(ctx.Text(col["header"])).SemiBold();
-                    var outer = ctx.Row;
-                    foreach (var row in rows.OfType<JsonObject>())
-                    {
-                        ctx.Row = row;
-                        foreach (var col in columns)
-                        {
-                            var value = col["text"] is not null ? ctx.Text(col["text"]) : ctx.Value(Str(col["field"]) ?? "");
-                            var cell = t.Cell().Border(0.5f).Padding(3);
-                            var aligned = Str(col["align"]) switch { "center" => cell.AlignCenter(), "end" => cell.AlignRight(), _ => cell };
-                            aligned.Text(string.IsNullOrEmpty(value) ? " " : value);
-                        }
-                        ctx.Row = outer;
-                    }
-                });
-                break;
-            }
-            case "row":
-            {
-                var items = (b["items"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
-                Frame(container, b).Row(r =>
-                {
-                    foreach (var item in items)
-                    {
-                        var fixedWidth = item["fixedWidth"] is not null;
-                        var cell = Frame(fixedWidth ? r.ConstantItem(Num(item["fixedWidth"], 100f)) : r.RelativeItem(Num(item["width"], 1f)), item);
-                        var aligned = Str(item["align"]) switch { "end" => cell.AlignRight(), "center" => cell.AlignCenter(), _ => cell };
-                        aligned.Column(col => Blocks(col, item["blocks"] as JsonArray ?? [], ctx));
-                    }
-                });
-                break;
-            }
+            case "keyValue": DrawPairs(container, b, ctx); break;
+            case "table": DrawTable(container, b, ctx); break;
+            case "row": DrawRow(container, b, ctx); break;
             case "line":
                 container.PaddingTop(Num(b["paddingTop"], 4f)).LineHorizontal(Num(b["thickness"], 1f));
                 break;
@@ -264,25 +191,98 @@ public static class PdfLayoutRenderer
             case "pageNumber":
                 container.AlignCenter().Text(t => { t.DefaultTextStyle(x => x.FontSize(Num(b["size"], 8f))); if (Str(b["prefix"]) is { } prefix) t.Span(ctx.Text(b["prefix"])); t.CurrentPageNumber(); t.Span(" / "); t.TotalPages(); });
                 break;
-            case "svg":
-            {
-                var raw = ctx.Value(Str(b["field"]) ?? "");
-                if (raw.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(raw).FitArea();
-                break;
-            }
-            case "code":   // SCRUM-1374: a text as a barcode or a QR code
-            {
-                var text = ctx.Value(Str(b["field"]) ?? "");
-                if (text.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(CodeSymbols.Svg(text, ctx.Text(b["symbology"]))).FitArea();
-                break;
-            }
-            case "image":
-            {
-                var raw = ctx.Text(b["field"] is JsonValue ? JsonValue.Create("{{" + Str(b["field"]) + "}}") : null);
-                try { container.MaxHeight(Num(b["height"], 80f)).Image(Convert.FromBase64String(raw)); } catch (FormatException) { }
-                break;
-            }
+            case "svg": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "")); break;
+            case "code": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "") is { Length: > 0 } code ? CodeSymbols.Svg(code, ctx.Text(b["symbology"])) : ""); break;   // SCRUM-1374: a text as a barcode or a QR code
+            case "image": DrawImage(container, b, ctx); break;
         }
+    }
+
+    private static void DrawSvg(IContainer container, JsonObject b, string svg)
+    {
+        if (svg.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(svg).FitArea();
+    }
+
+    private static IContainer Aligned(IContainer container, JsonNode? align) => Str(align) switch { "center" => container.AlignCenter(), "end" => container.AlignRight(), _ => container };
+
+    private static void DrawText(IContainer container, JsonObject b, Context ctx)
+    {
+        var heading = Str(b["type"]) == "heading";
+        var text = ctx.Text(b["text"]);
+        if (text.Length == 0 && !Flag(b["keepEmpty"])) return;
+        var aligned = Aligned(container, b["align"]);
+        var padded = aligned.PaddingTop(Num(b["paddingTop"], 0f)).PaddingBottom(Num(b["paddingBottom"], 0f));
+        var t = padded.Text(text);
+        if (Num(b["size"], heading ? 16f : 0f) is var size && size > 0) t.FontSize(size);
+        if (heading || Flag(b["bold"])) t.Bold();
+        if (Str(b["color"]) is { } color) t.FontColor(color);
+        if (Flag(b["italic"])) t.Italic();
+        if (Str(b["fontFamily"]) is { } fam) t.FontFamily(fam);
+    }
+
+    private static void DrawPairs(IContainer container, JsonObject b, Context ctx)
+    {
+        var rows = (b["rows"] as JsonArray)?.OfType<JsonObject>().Where(r => ctx.Text(r["value"]).Length > 0 || Flag(r["keepEmpty"])).ToList() ?? [];
+        if (rows.Count == 0) return;
+        var edge = Num(b["border"], 0f);
+        var shade = Str(b["labelBackground"]);
+        container.Table(t =>
+        {
+            t.ColumnsDefinition(c => { c.RelativeColumn(Num(b["labelWidth"], 1f)); c.RelativeColumn(Num(b["valueWidth"], 3f)); });
+            foreach (var r in rows)
+            {
+                IContainer left = t.Cell(); IContainer right = t.Cell();
+                if (edge > 0) { left = left.Border(edge); right = right.Border(edge); }
+                if (shade is not null) left = left.Background(shade);
+                left.Padding(3).Text(ctx.Text(r["label"])).SemiBold();
+                right.Padding(3).Text(ctx.Text(r["value"]) is { Length: > 0 } v ? v : " ");
+            }
+        });
+    }
+
+    private static void DrawTable(IContainer container, JsonObject b, Context ctx)
+    {
+        var columns = (b["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
+        if (!ctx.Data.TryGetValue(Str(b["dataset"]) ?? "", out var rows) || columns.Count == 0) return;
+        if (rows.Count == 0) { if (b["emptyText"] is not null) container.Text(ctx.Text(b["emptyText"])).Italic(); return; }
+        container.Table(t =>
+        {
+            t.ColumnsDefinition(c => { foreach (var col in columns) c.RelativeColumn(Num(col["width"], 1f)); });
+            foreach (var col in columns) t.Cell().Border(0.5f).Background(Colors.Grey.Lighten3).Padding(3).Text(ctx.Text(col["header"])).SemiBold();
+            var outer = ctx.Row;
+            foreach (var row in rows.OfType<JsonObject>())
+            {
+                ctx.Row = row;
+                foreach (var col in columns)
+                {
+                    var value = col["text"] is not null ? ctx.Text(col["text"]) : ctx.Value(Str(col["field"]) ?? "");
+                    var cell = t.Cell().Border(0.5f).Padding(3);
+                    var aligned = Aligned(cell, col["align"]);
+                    aligned.Text(string.IsNullOrEmpty(value) ? " " : value);
+                }
+                ctx.Row = outer;
+            }
+        });
+    }
+
+    private static void DrawRow(IContainer container, JsonObject b, Context ctx)
+    {
+        var items = (b["items"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
+        Frame(container, b).Row(r =>
+        {
+            foreach (var item in items)
+            {
+                var fixedWidth = item["fixedWidth"] is not null;
+                var cell = Frame(fixedWidth ? r.ConstantItem(Num(item["fixedWidth"], 100f)) : r.RelativeItem(Num(item["width"], 1f)), item);
+                var aligned = Aligned(cell, item["align"]);
+                aligned.Column(col => Blocks(col, item["blocks"] as JsonArray ?? [], ctx));
+            }
+        });
+    }
+
+    private static void DrawImage(IContainer container, JsonObject b, Context ctx)
+    {
+        var raw = ctx.Text(b["field"] is JsonValue ? JsonValue.Create("{{" + Str(b["field"]) + "}}") : null);
+        try { container.MaxHeight(Num(b["height"], 80f)).Image(Convert.FromBase64String(raw)); } catch (FormatException) { }
     }
 
     /// <summary>Rich text as plain text: line breaks at the ends of paragraphs, lines and list items, the tags dropped, the entities decoded.</summary>

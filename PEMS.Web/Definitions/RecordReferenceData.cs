@@ -68,15 +68,7 @@ public static class RecordReferenceDataApplier
             if (options.OnlyEmpty && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) 1 FROM {RecordSql.Quoted(type.Key)};", [], ct) is not null) continue;   // SCRUM-1070
             var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataKind.Rows(definition.PayloadJson);
             if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
-            var isActive = RecordSql.SystemName(type, "isActive");
-            var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
-            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
-            { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}."); continue; }
-            if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
-            { problems.Add($"reference-data {definition.Key}: '{notLinks}' is not a link-list field of {type.Key}."); continue; }
-            // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
-            if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
-            { problems.Add($"reference-data {definition.Key}: {untranslated} (fa and en are both required)."); continue; }
+            if (Unfit(type, key, rows, options) is { } unfit) { problems.Add($"reference-data {definition.Key}: {unfit}"); continue; }
             try
             {
                 foreach (var ensure in options.Ensure) await EnsureAsync(db, registry, ensure, problems, definition.Key, ct);
@@ -94,29 +86,10 @@ public static class RecordReferenceDataApplier
                 foreach (var step in ReferenceDataSync.Plan(shipped, stored))
                 {
                     var row = shipped.FirstOrDefault(r => r.Key == step.Key);
-                    switch (step.Action)
-                    {
-                        case RowAction.Insert:
-                            await InsertAsync(db, type, key!, row!, defaults.Concat(row!.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
-                            ReferenceDataApplier.Remember(db, states, definition.Key, row!);
-                            inserted++;
-                            break;
-                        case RowAction.Update:
-                            await UpdateAsync(db, type, key!, row!.Key, row.Values, ct);
-                            ReferenceDataApplier.Remember(db, states, definition.Key, row);
-                            updated++;
-                            break;
-                        case RowAction.Unchanged:
-                            if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, definition.Key, row!);
-                            break;
-                        case RowAction.UpstreamChanged:
-                            problems.Add(InstallNote.Kept($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
-                            break;
-                        case RowAction.Retire:
-                            await RetireAsync(db, type, key!, step.Key, options, ct);
-                            retired++;
-                            break;
-                    }
+                    await StepAsync(db, type, key!, definition.Key, step, row, defaults, options, states, problems, ct);
+                    if (step.Action == RowAction.Insert) inserted++;
+                    if (step.Action == RowAction.Update) updated++;
+                    if (step.Action == RowAction.Retire) retired++;
                     // fill: the fields of an existing row that are still empty (a row just inserted got them with its insert)
                     if (row is { Fill.Count: > 0 } && step.Action != RowAction.Insert && await FillAsync(db, type, key!, row, ct) > 0) filled++;
                     if (row is { Links.Count: > 0 }) pending.Add(new PendingLinks(type, key!, row.Key, definition.Key, row.Links));
@@ -133,6 +106,47 @@ public static class RecordReferenceDataApplier
         log?.LogInformation("Record reference data: {Lists} lists, {Inserted} rows added, {Updated} updated, {Retired} retired, {Added} added by identity, {Filled} filled, {Linked} links added (samples {Samples}).", lists.Count, inserted, updated, retired, added, filled, linked, samplesOn ? "on" : "off");
         foreach (var p in problems) log?.LogWarning("Record reference data: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>What keeps the rows of a list from being written to the type: a field it does not have, or a text without its Persian twin; null when nothing does.</summary>
+    private static string? Unfit(RecordType type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
+    {
+        var isActive = RecordSql.SystemName(type, "isActive");
+        var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
+        if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
+            return $"'{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}.";
+        if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
+            return $"'{notLinks}' is not a link-list field of {type.Key}.";
+        // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
+        if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
+            return $"{untranslated} (fa and en are both required).";
+        return null;
+    }
+
+    /// <summary>One step of the plan for a list whose rows have a key.</summary>
+    private static async Task StepAsync(PEMSDbContext db, RecordType type, string key, string list, RowPlan step, ShippedRow? row, IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
+        Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, CancellationToken ct)
+    {
+        switch (step.Action)
+        {
+            case RowAction.Insert:
+                await InsertAsync(db, type, key, row!, defaults.Concat(row!.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
+                ReferenceDataApplier.Remember(db, states, list, row!);
+                break;
+            case RowAction.Update:
+                await UpdateAsync(db, type, key, row!.Key, row.Values, ct);
+                ReferenceDataApplier.Remember(db, states, list, row);
+                break;
+            case RowAction.Unchanged:
+                if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, list, row!);
+                break;
+            case RowAction.UpstreamChanged:
+                problems.Add(InstallNote.Kept($"reference-data {list}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
+                break;
+            case RowAction.Retire:
+                await RetireAsync(db, type, key, step.Key, options, ct);
+                break;
+        }
     }
 
     /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against "1.0".</summary>

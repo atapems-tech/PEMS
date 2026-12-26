@@ -232,23 +232,7 @@ public static class ComponentTemplate
                 foreach (var child in a)
                 {
                     // `"each": "${list}"` repeats the instance for every item of the array parameter; the id gets the position (SCRUM-601)
-                    if (child is JsonObject rep && rep.ContainsKey("each"))
-                    {
-                        var source = Substitute(rep["each"], values) as JsonArray;
-                        var name = rep["as"] is JsonValue nv && nv.GetValueKind() == JsonValueKind.String ? (string)nv! : "item";
-                        var template = (JsonObject)rep.DeepClone();
-                        template.Remove("each"); template.Remove("as");
-                        for (var i = 0; source is not null && i < source.Count; i++)
-                        {
-                            var scoped = new Dictionary<string, JsonNode?>(values, StringComparer.Ordinal) { [name] = source[i]?.DeepClone() };
-                            if (Substitute(template, scoped) is JsonObject made)
-                            {
-                                if (made["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String) made["id"] = (string)idv! + "-" + (i + 1);
-                                list.Add(made);
-                            }
-                        }
-                        continue;
-                    }
+                    if (child is JsonObject rep && rep.ContainsKey("each")) { foreach (var made in Repeated(rep, values)) list.Add(made); continue; }
                     // `"if": "${name}"` on an instance keeps it only when the parameter is set (and not false, not empty): an optional part of a template
                     if (child is JsonObject inst && inst.ContainsKey("if"))
                     {
@@ -266,6 +250,22 @@ public static class ComponentTemplate
                 return list;
             default:
                 return node.DeepClone();
+        }
+    }
+
+    // the instance once for every item of the array its "each" names
+    private static IEnumerable<JsonObject> Repeated(JsonObject rep, IReadOnlyDictionary<string, JsonNode?> values)
+    {
+        var source = Substitute(rep["each"], values) as JsonArray;
+        var name = rep["as"] is JsonValue nv && nv.GetValueKind() == JsonValueKind.String ? (string)nv! : "item";
+        var template = (JsonObject)rep.DeepClone();
+        template.Remove("each"); template.Remove("as");
+        for (var i = 0; source is not null && i < source.Count; i++)
+        {
+            var scoped = new Dictionary<string, JsonNode?>(values, StringComparer.Ordinal) { [name] = source[i]?.DeepClone() };
+            if (Substitute(template, scoped) is not JsonObject made) continue;
+            if (made["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String) made["id"] = (string)idv! + "-" + (i + 1);
+            yield return made;
         }
     }
 
