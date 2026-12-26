@@ -16,40 +16,66 @@
       "module": "km",
       "slug": "transfer-step",
       "titleField": "topic",
-      "legacy": { "recordType": "km-transfer-step" },
-      "origin": { "kind": "record-type", "key": "km-transfer-step", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": {
+        "recordType": "km-transfer-step",
+        "columns": {
+          "planId": "plan",
+          "methodFa": "method-fa",
+          "dueDate": "due-date",
+          "learningCheck": "learning-check",
+          "learningCheckFa": "learning-check-fa",
+          "evidenceNote": "evidence-note"
+        }
+      },
+      "origin": { "kind": "model", "key": "km.transfer-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "fields": [
+      { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" }, "required": true, "target": "km.transfer-plan" },
+      { "slug": "topic", "type": "text", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },
       {
-        "name": "planId",
-        "type": "lookup",
-        "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" },
-        "required": true,
-        "target": "km-transfer-plan",
-        "sortable": "asc"
-      },
-      { "name": "topic", "type": "text", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "method", "type": "text", "title": { "fa": "روش", "en": "Method" }, "required": true, "maxLength": 40 },
-      {
-        "name": "methodFa",
+        "slug": "method",
         "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "روش (فارسی)", "en": "Method (Persian)" },
-        "compute": "values.method == 'Interview' ? 'مصاحبه‌ی ساخت‌یافته' : (values.method == 'Observation' ? 'مشاهده‌ی میدانی' : (values.method == 'Workshop' ? 'کارگاه' : (values.method == 'Shadowing' ? 'همراهی در کار' : (values.method == 'Mentoring' ? 'منتورینگ' : (values.method == 'AfterActionReview' ? 'بازبینی پس از اقدام' : (''))))))"
+        "title": { "fa": "روش", "en": "Method" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "method-fa",
+        "choices": [
+          { "slug": "interview", "value": "Interview", "title": { "fa": "مصاحبه‌ی ساخت‌یافته", "en": "Interview" } },
+          { "slug": "observation", "value": "Observation", "title": { "fa": "مشاهده‌ی میدانی", "en": "Observation" } },
+          { "slug": "workshop", "value": "Workshop", "title": { "fa": "کارگاه", "en": "Workshop" } },
+          { "slug": "shadowing", "value": "Shadowing", "title": { "fa": "همراهی در کار", "en": "Shadowing" } },
+          { "slug": "mentoring", "value": "Mentoring", "title": { "fa": "منتورینگ", "en": "Mentoring" } },
+          { "slug": "after-action-review", "value": "AfterActionReview", "title": { "fa": "بازبینی پس از اقدام", "en": "After-action review" } }
+        ]
       },
-      { "name": "dueDate", "type": "date", "title": { "fa": "سررسید", "en": "Due date" }, "required": true },
-      { "name": "learningCheck", "type": "text", "title": { "fa": "سنجش یادگیری", "en": "Learning check" }, "maxLength": 40 },
+      { "slug": "method-fa", "type": "text", "maxLength": 60, "title": { "fa": "روش (فارسی)", "en": "Method (Persian)" }, "formula": "choices.method.fa" },
+      { "slug": "due-date", "type": "date", "title": { "fa": "سررسید", "en": "Due date" }, "required": true },
       {
-        "name": "learningCheckFa",
+        "slug": "learning-check",
+        "type": "text",
+        "title": { "fa": "سنجش یادگیری", "en": "Learning check" },
+        "maxLength": 40,
+        "twin": "learning-check-fa",
+        "choices": [
+          { "slug": "supervised-task", "value": "SupervisedTask", "title": { "fa": "انجام کار زیر نظر", "en": "Supervised task" } },
+          { "slug": "explain-back", "value": "ExplainBack", "title": { "fa": "بازگویی توسط فراگیر", "en": "Explain back" } },
+          { "slug": "practical-test", "value": "PracticalTest", "title": { "fa": "آزمون عملی", "en": "Practical test" } }
+        ]
+      },
+      {
+        "slug": "learning-check-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "سنجش یادگیری (فارسی)", "en": "Learning check (Persian)" },
-        "compute": "values.learningCheck == 'SupervisedTask' ? 'انجام کار زیر نظر' : (values.learningCheck == 'ExplainBack' ? 'بازگویی توسط فراگیر' : (values.learningCheck == 'PracticalTest' ? 'آزمون عملی' : ('')))"
+        "formula": "choices['learning-check'].fa"
       },
-      { "name": "progress", "type": "number", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "default": 0, "min": 0, "max": 100 },
-      { "name": "evidenceNote", "type": "text", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
+      { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "default": 0, "min": 0, "max": 100 },
+      { "slug": "evidence-note", "type": "text", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-transfer-plans" },
     "form": {
       "km-transfer-step": {
@@ -58,36 +84,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت گام انتقال", "en": "New transfer step" } },
         "edit": { "title": { "fa": "ویرایش گام انتقال", "en": "Edit transfer step" } },
-        "fields": [
-          "planId",
-          "topic",
-          {
-            "name": "method",
-            "kind": "select",
-            "options": [
-              { "value": "Interview", "label": { "fa": "مصاحبه‌ی ساخت‌یافته", "en": "Interview" } },
-              { "value": "Observation", "label": { "fa": "مشاهده‌ی میدانی", "en": "Observation" } },
-              { "value": "Workshop", "label": { "fa": "کارگاه", "en": "Workshop" } },
-              { "value": "Shadowing", "label": { "fa": "همراهی در کار", "en": "Shadowing" } },
-              { "value": "Mentoring", "label": { "fa": "منتورینگ", "en": "Mentoring" } },
-              { "value": "AfterActionReview", "label": { "fa": "بازبینی پس از اقدام", "en": "After-action review" } }
-            ],
-            "maxLength": null
-          },
-          "dueDate",
-          {
-            "name": "learningCheck",
-            "kind": "select",
-            "options": [
-              { "value": "SupervisedTask", "label": { "fa": "انجام کار زیر نظر", "en": "Supervised task" } },
-              { "value": "ExplainBack", "label": { "fa": "بازگویی توسط فراگیر", "en": "Explain back" } },
-              { "value": "PracticalTest", "label": { "fa": "آزمون عملی", "en": "Practical test" } }
-            ],
-            "maxLength": null
-          },
-          "progress",
-          "evidenceNote"
-        ]
+        "fields": ["plan", "topic", "method", "due-date", "learning-check", "progress", "evidence-note"]
       }
     },
     "sources": {
@@ -99,11 +96,12 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-transfer-step",
-            "fields": ["planId", "topic", "method", "dueDate", "learningCheck", "progress", "evidenceNote", "isActive"],
+            "recordType": "km.transfer-step",
+            "fields": ["plan", "topic", "method", "due-date", "learning-check", "progress", "evidence-note", "is-active"],
             "search": ["topic"],
-            "sort": ["planId"],
-            "lookups": [{ "name": "planLabel", "field": "planId", "label": "code" }]
+            "sort": ["plan"],
+            "lookups": [{ "name": "planLabel", "field": "plan", "label": "code" }],
+            "as": { "planId": "plan", "dueDate": "due-date", "learningCheck": "learning-check", "evidenceNote": "evidence-note", "isActive": "is-active" }
           }
         }
       }

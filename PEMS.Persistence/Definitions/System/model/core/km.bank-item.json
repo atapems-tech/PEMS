@@ -16,8 +16,24 @@
       "module": "km",
       "slug": "bank-item",
       "titleField": "title",
-      "legacy": { "recordType": "km-bank-item" },
-      "origin": { "kind": "record-type", "key": "km-bank-item", "props": ["titleField", "fields", "permissions", "rowAccess", "search", "listPage", "unique"] }
+      "legacy": {
+        "recordType": "km-bank-item",
+        "columns": {
+          "titleFa": "title-fa",
+          "categoryId": "category",
+          "itemKind": "item-kind",
+          "itemKindFa": "item-kind-fa",
+          "unitFa": "unit-fa",
+          "itemDate": "item-date",
+          "itemVersion": "item-version",
+          "accessLevel": "access-level",
+          "accessLevelFa": "access-level-fa",
+          "nextReviewDate": "next-review-date",
+          "itemStatus": "item-status",
+          "itemStatusFa": "item-status-fa"
+        }
+      },
+      "origin": { "kind": "model", "key": "km.bank-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "rowAccess", "unique", "search"] }
     },
     "menu": {
       "links": [
@@ -26,56 +42,75 @@
       ]
     },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KB-{seq:3}" },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
       {
-        "name": "code",
+        "slug": "item-kind",
         "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "KB-{seq:3}",
-        "searchable": true,
-        "sortable": "desc"
+        "title": { "fa": "نوع", "en": "Kind" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "item-kind-fa",
+        "choices": [
+          { "slug": "lesson", "value": "Lesson", "title": { "fa": "درس‌آموخته", "en": "Lesson" } },
+          { "slug": "interview", "value": "Interview", "title": { "fa": "مصاحبه", "en": "Interview" } },
+          { "slug": "visit-report", "value": "VisitReport", "title": { "fa": "گزارش بازدید", "en": "Visit report" } },
+          { "slug": "study", "value": "Study", "title": { "fa": "مطالعه", "en": "Study" } },
+          { "slug": "presentation", "value": "Presentation", "title": { "fa": "ارائه", "en": "Presentation" } },
+          { "slug": "external-reference", "value": "ExternalReference", "title": { "fa": "مرجع بیرونی", "en": "External reference" } }
+        ]
       },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
-      { "name": "categoryId", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km-category" },
-      { "name": "itemKind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "required": true, "maxLength": 40 },
+      { "slug": "item-kind-fa", "type": "text", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices['item-kind'].fa" },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "item-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
+      { "slug": "item-version", "type": "text", "title": { "fa": "ویرایش", "en": "Version" }, "maxLength": 20 },
       {
-        "name": "itemKindFa",
+        "slug": "access-level",
         "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" },
-        "compute": "values.itemKind == 'Lesson' ? 'درس‌آموخته' : (values.itemKind == 'Interview' ? 'مصاحبه' : (values.itemKind == 'VisitReport' ? 'گزارش بازدید' : (values.itemKind == 'Study' ? 'مطالعه' : (values.itemKind == 'Presentation' ? 'ارائه' : (values.itemKind == 'ExternalReference' ? 'مرجع بیرونی' : (''))))))"
+        "title": { "fa": "سطح دسترسی", "en": "Access level" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "access-level-fa",
+        "choices": [
+          { "slug": "public", "value": "Public", "title": { "fa": "عمومی", "en": "Public" } },
+          { "slug": "internal", "value": "Internal", "title": { "fa": "داخلی", "en": "Internal" } },
+          { "slug": "confidential", "value": "Confidential", "title": { "fa": "محرمانه", "en": "Confidential" } }
+        ]
       },
-      { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
-      { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
-      { "name": "itemDate", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
-      { "name": "itemVersion", "type": "text", "title": { "fa": "ویرایش", "en": "Version" }, "maxLength": 20 },
-      { "name": "accessLevel", "type": "text", "title": { "fa": "سطح دسترسی", "en": "Access level" }, "required": true, "maxLength": 40 },
       {
-        "name": "accessLevelFa",
+        "slug": "access-level-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "سطح دسترسی (فارسی)", "en": "Access level (Persian)" },
-        "compute": "values.accessLevel == 'Public' ? 'عمومی' : (values.accessLevel == 'Internal' ? 'داخلی' : (values.accessLevel == 'Confidential' ? 'محرمانه' : ('')))"
+        "formula": "choices['access-level'].fa"
       },
-      { "name": "document", "type": "file", "title": { "fa": "سند", "en": "Document" } },
+      { "slug": "document", "type": "file", "title": { "fa": "سند", "en": "Document" } },
       {
-        "name": "origin",
+        "slug": "origin",
         "type": "text",
         "title": { "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)", "en": "Origin (lesson, interview or suggestion code)" },
         "maxLength": 60
       },
-      { "name": "keywords", "type": "text", "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" }, "maxLength": 300 },
-      { "name": "nextReviewDate", "type": "date", "title": { "fa": "بازنگری بعدی", "en": "Next review" } },
-      { "name": "itemStatus", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 40 },
+      { "slug": "keywords", "type": "text", "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" }, "maxLength": 300 },
+      { "slug": "next-review-date", "type": "date", "title": { "fa": "بازنگری بعدی", "en": "Next review" } },
       {
-        "name": "itemStatusFa",
+        "slug": "item-status",
         "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "وضعیت (فارسی)", "en": "Status (Persian)" },
-        "compute": "values.itemStatus == 'Draft' ? 'پیش‌نویس' : (values.itemStatus == 'Published' ? 'منتشرشده' : (values.itemStatus == 'UnderReview' ? 'در بازنگری' : (values.itemStatus == 'Archived' ? 'بایگانی‌شده' : (''))))"
-      }
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "item-status-fa",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "published", "value": "Published", "title": { "fa": "منتشرشده", "en": "Published" } },
+          { "slug": "under-review", "value": "UnderReview", "title": { "fa": "در بازنگری", "en": "Under review" } },
+          { "slug": "archived", "value": "Archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" } }
+        ]
+      },
+      { "slug": "item-status-fa", "type": "text", "maxLength": 60, "title": { "fa": "وضعیت (فارسی)", "en": "Status (Persian)" }, "formula": "choices['item-status'].fa" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -91,9 +126,10 @@
             "Knowledge.SuggestionSecretary",
             "Knowledge.SuggestionCommittee"
           ],
-          "where": { "accessLevel": { "in": ["Public", "Internal"] }, "itemStatus": "Published" }
+          "where": { "access-level": { "in": ["Public", "Internal"] }, "item-status": "Published" }
         }
-      ]
+      ],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
     },
     "list": {
       "page": "/p/km-bank",
@@ -107,9 +143,18 @@
         "rows": {
           "title": { "fa": "بانک دانش به ترتیب بازنگری", "en": "Knowledge bank by review date" },
           "description": { "fa": "اقلام بانک دانش با نزدیک‌ترین تاریخ بازنگری در ابتدا.", "en": "Bank items with the nearest review date first." },
-          "fields": ["code", "title", "titleFa", "itemStatus", "itemStatusFa", "accessLevel", "accessLevelFa", "nextReviewDate", "isActive"],
+          "fields": ["code", "title", "title-fa", "item-status", "item-status-fa", "access-level", "access-level-fa", "next-review-date", "is-active"],
           "search": ["code", "title"],
-          "sort": ["nextReviewDate"]
+          "sort": ["next-review-date"],
+          "as": {
+            "titleFa": "title-fa",
+            "itemStatus": "item-status",
+            "itemStatusFa": "item-status-fa",
+            "accessLevel": "access-level",
+            "accessLevelFa": "access-level-fa",
+            "nextReviewDate": "next-review-date",
+            "isActive": "is-active"
+          }
         }
       },
       "km-bank": {
@@ -144,22 +189,61 @@
           "fields": [
             "code",
             "title",
-            "categoryId",
-            "itemKind",
+            "category",
+            "item-kind",
             "unit",
-            "itemDate",
-            "itemVersion",
-            "accessLevel",
+            "item-date",
+            "item-version",
+            "access-level",
             "origin",
             "keywords",
-            "nextReviewDate",
-            "itemStatus",
-            "isActive"
+            "next-review-date",
+            "item-status",
+            "is-active"
           ],
           "search": ["code", "title", "unit"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "categoryId.title" }
+          "lookups": { "categoryLabel": "category.title" },
+          "as": {
+            "categoryId": "category",
+            "itemKind": "item-kind",
+            "itemDate": "item-date",
+            "itemVersion": "item-version",
+            "accessLevel": "access-level",
+            "nextReviewDate": "next-review-date",
+            "itemStatus": "item-status",
+            "isActive": "is-active"
+          }
         }
+      }
+    },
+    "form": {
+      "km-bank-item": {
+        "description": {
+          "en": "New knowledge bank item / Edit knowledge bank item (one form, create and edit modes)",
+          "fa": "ثبت قلم بانک دانش / ویرایش قلم بانک دانش (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ثبت قلم بانک دانش", "en": "New knowledge bank item" } },
+        "edit": { "title": { "fa": "ویرایش قلم بانک دانش", "en": "Edit knowledge bank item" }, "fields": { "code": null, "document": null } },
+        "fields": [
+          "code",
+          "title",
+          "title-fa",
+          "category",
+          "item-kind",
+          "unit",
+          "unit-fa",
+          "item-date",
+          "item-version",
+          "access-level",
+          { "name": "document", "kind": "file" },
+          "origin",
+          "keywords",
+          "next-review-date",
+          "item-status"
+        ]
       }
     },
     "detail": {
@@ -177,15 +261,15 @@
                   "code",
                   "title",
                   { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
-                  "itemKind",
+                  "item-kind",
                   "unit",
-                  { "key": "itemDate", "type": null },
-                  "itemVersion",
-                  "accessLevel",
+                  { "key": "item-date", "type": null },
+                  "item-version",
+                  "access-level",
                   "origin",
                   "keywords",
-                  { "key": "nextReviewDate", "type": null },
-                  "itemStatus"
+                  { "key": "next-review-date", "type": null },
+                  "item-status"
                 ]
               },
               "bindings": { "record": { "source": "/d/km-bank-item-grid", "idField": "id", "id": "{{params.id}}" } }
@@ -206,10 +290,10 @@
       }
     },
     "search": {
-      "fields": ["title", "titleFa", "keywords", "code"],
+      "fields": ["title", "title-fa", "keywords", "code"],
       "label": "title",
       "subLabel": "code",
-      "where": { "itemStatus": "Published" },
+      "where": { "item-status": "Published" },
       "url": "/p/km-bank-view?id={id}",
       "title": { "fa": "بانک دانش", "en": "Knowledge bank" }
     },
@@ -221,7 +305,13 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "km-bank-item", "groupBy": "isActive", "measures": [{ "name": "value", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": {
+            "recordType": "km.bank-item",
+            "groupBy": "is-active",
+            "measures": [{ "name": "value", "fn": "count" }],
+            "where": { "is-active": true },
+            "as": { "isActive": "is-active" }
+          }
         }
       }
     }

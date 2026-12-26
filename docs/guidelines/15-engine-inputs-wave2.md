@@ -1914,4 +1914,9 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **A limit in an expression of a source or an action** is `settings['m.x']['field']`: before the run it becomes the number of the settings model `m.x` (`ParameterSettings`), in the database and in memory.
   A computed field and a rule name their model with `settings` and read `settings['field']`.
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
-- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`.
+- **`choices` on a `number` or `decimal` field** (SCRUM-1425) are the levels a form offers, each with a number as its `value`; offered and not enforced, `min` and `max` still hold.
+- **A formula writes the title of a choice** with `choices.kind.fa` or `choices['source-kind'].en` (SCRUM-1425); a word that is none of the choices gives an empty text. No formula repeats the titles.
+- **`list` on a `choice` field** (SCRUM-1425) names a value list of the reference data, whose rows an administrator edits; not beside `choices`.
+- **The old field names of a converted model** go on in addresses (SCRUM-1425): a link that fills a form by the old name fills the field, and a page filters a total by the name in `as`.
+- **A value list without a page** gets its derived list and form: `derivedOff` without `create` and `edit`, a unique rule on `code`, and a card on the page "Value lists" of the module.
+- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`, `RecordWhereTests`, `ModelAggregateTests`, `FormOldNamesTests`.

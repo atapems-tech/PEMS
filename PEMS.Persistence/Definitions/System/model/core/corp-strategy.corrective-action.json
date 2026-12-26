@@ -16,38 +16,65 @@
       "module": "corp-strategy",
       "slug": "corrective-action",
       "titleField": "code",
-      "legacy": { "recordType": "corp-strategy-corrective-action" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-corrective-action", "props": ["titleField", "fields", "permissions", "rowAccess", "unique"] }
+      "workflow": "approval",
+      "legacy": {
+        "recordType": "corp-strategy-corrective-action",
+        "columns": {
+          "objectiveId": "objective",
+          "microObjectiveId": "micro-objective",
+          "measurementId": "measurement",
+          "unitCode": "unit-code",
+          "unitId": "unit",
+          "periodYear": "period-year",
+          "deviationFa": "deviation-fa",
+          "rootCause": "root-cause",
+          "rootCauseFa": "root-cause-fa",
+          "remedyFa": "remedy-fa",
+          "caOwner": "ca-owner",
+          "dueDate": "due-date"
+        }
+      },
+      "origin": {
+        "kind": "model",
+        "key": "corp-strategy.corrective-action",
+        "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "rowAccess", "unique"]
+      }
     },
     "menu": { "in": "corp-strategy", "order": 55, "key": "corp-strategy-corrective-action-link" },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 20, "unique": true, "numbering": "CA-{jyyyy}-{seq:3}" },
+      { "slug": "level", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "corp-strategy.ca-level", "required": true },
+      { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective" },
+      { "slug": "micro-objective", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy.micro-objective" },
+      { "slug": "measurement", "type": "lookup", "title": { "fa": "مقدار شاخص (انحراف)", "en": "Indicator value (deviation)" }, "target": "corp-strategy.measurement" },
+      { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "period-year", "type": "number", "title": { "fa": "سال", "en": "Year" } },
+      { "slug": "quarter", "type": "number", "title": { "fa": "فصل", "en": "Quarter" }, "min": 1, "max": 4 },
       {
-        "name": "code",
+        "slug": "deviation",
         "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 20,
-        "unique": true,
-        "numbering": "CA-{jyyyy}-{seq:3}",
-        "searchable": true,
-        "sortable": "asc"
+        "title": { "fa": "انحراف (انگلیسی)", "en": "Deviation (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true,
+        "twin": "deviation-fa"
       },
-      { "name": "level", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "corp-strategy-ca-level", "required": true },
-      { "name": "objectiveId", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy-objective" },
-      { "name": "microObjectiveId", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy-micro-objective" },
-      { "name": "measurementId", "type": "lookup", "title": { "fa": "مقدار شاخص (انحراف)", "en": "Indicator value (deviation)" }, "target": "corp-strategy-measurement" },
-      { "name": "unitCode", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30, "searchable": true },
-      { "name": "unitId", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
-      { "name": "periodYear", "type": "number", "title": { "fa": "سال", "en": "Year" } },
-      { "name": "quarter", "type": "number", "title": { "fa": "فصل", "en": "Quarter" }, "min": 1, "max": 4 },
-      { "name": "deviation", "type": "text", "title": { "fa": "انحراف (انگلیسی)", "en": "Deviation (English)" }, "multiline": true, "maxLength": 2000, "required": true },
-      { "name": "deviationFa", "type": "text", "title": { "fa": "انحراف (فارسی)", "en": "Deviation (Persian)" }, "multiline": true, "maxLength": 2000, "required": true },
-      { "name": "rootCause", "type": "text", "title": { "fa": "علت ریشه‌ای (انگلیسی)", "en": "Root cause (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "rootCauseFa", "type": "text", "title": { "fa": "علت ریشه‌ای (فارسی)", "en": "Root cause (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "remedy", "type": "text", "title": { "fa": "اقدام (انگلیسی)", "en": "Action (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "remedyFa", "type": "text", "title": { "fa": "اقدام (فارسی)", "en": "Action (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "caOwner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
-      { "name": "dueDate", "type": "date", "title": { "fa": "موعد", "en": "Due date" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "corp-strategy.corrective-action" }
+      { "slug": "deviation-fa", "type": "text", "title": { "fa": "انحراف (فارسی)", "en": "Deviation (Persian)" }, "multiline": true, "maxLength": 2000, "required": true },
+      {
+        "slug": "root-cause",
+        "type": "text",
+        "title": { "fa": "علت ریشه‌ای (انگلیسی)", "en": "Root cause (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "root-cause-fa"
+      },
+      { "slug": "root-cause-fa", "type": "text", "title": { "fa": "علت ریشه‌ای (فارسی)", "en": "Root cause (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "remedy", "type": "text", "title": { "fa": "اقدام (انگلیسی)", "en": "Action (English)" }, "multiline": true, "maxLength": 2000, "twin": "remedy-fa" },
+      { "slug": "remedy-fa", "type": "text", "title": { "fa": "اقدام (فارسی)", "en": "Action (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "ca-owner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
+      { "slug": "due-date", "type": "date", "title": { "fa": "موعد", "en": "Due date" } },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
@@ -56,9 +83,10 @@
         "default": "all",
         "rules": [
           { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unitId": "$userDepartment" } }
+          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
         ]
-      }
+      },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
     },
     "list": {
       "corp-strategy-corrective-action": {
@@ -80,16 +108,69 @@
         "rows": {
           "title": { "fa": "ردیف‌های اقدام اصلاحی", "en": "Corrective action rows" },
           "description": { "fa": "خواندن جدول اقدام اصلاحی", "en": "Reads the corrective action table" },
-          "search": ["code", "unitCode"],
+          "search": ["code", "unit-code"],
           "sort": ["code"],
           "lookups": {
             "levelName": "level.title",
-            "objectiveName": "objectiveId.title",
-            "microObjectiveName": "microObjectiveId.code",
-            "measurementName": "measurementId.indicatorCode",
-            "unitName": "unitId.Name"
+            "objectiveName": "objective.title",
+            "microObjectiveName": "micro-objective.code",
+            "measurementName": "measurement.indicator-code",
+            "unitName": "unit.Name"
+          },
+          "as": {
+            "objectiveId": "objective",
+            "microObjectiveId": "micro-objective",
+            "measurementId": "measurement",
+            "unitCode": "unit-code",
+            "unitId": "unit",
+            "periodYear": "period-year",
+            "deviationFa": "deviation-fa",
+            "rootCause": "root-cause",
+            "rootCauseFa": "root-cause-fa",
+            "remedyFa": "remedy-fa",
+            "caOwner": "ca-owner",
+            "dueDate": "due-date",
+            "isActive": "is-active"
           }
         }
+      }
+    },
+    "form": {
+      "corp-strategy-corrective-action": {
+        "description": {
+          "en": "New corrective action / Edit: Corrective action (one form, create and edit modes)",
+          "fa": "اقدام اصلاحی جدید / ویرایش: اقدام اصلاحی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "اقدام اصلاحی جدید", "en": "New corrective action" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "title": { "fa": "ثبت اقدام اصلاحی", "en": "Add corrective action" },
+            "description": { "fa": "ذخیره‌ی اقدام اصلاحی جدید", "en": "Saves a new corrective action" },
+            "redirect": "/p/corp-strategy-corrective-action"
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: اقدام اصلاحی", "en": "Edit: Corrective action" }, "actionKey": "corp-strategy-corrective-action-update", "warnOnLeave": true },
+        "fields": [
+          "code",
+          { "name": "level", "optionsFrom": "corp-strategy-ca-level-options" },
+          "objective",
+          "micro-objective",
+          "measurement",
+          "unit-code",
+          { "name": "unit", "optionsFrom": "corp-strategy-department-options" },
+          "period-year",
+          "quarter",
+          "deviation",
+          "deviation-fa",
+          "root-cause",
+          "root-cause-fa",
+          "remedy",
+          "remedy-fa",
+          { "name": "ca-owner", "optionsFrom": "erm-user-options" },
+          "due-date"
+        ]
       }
     },
     "detail": {
@@ -155,7 +236,7 @@
             "title": { "fa": "گردش کار اقدام اصلاحی", "en": "Corrective action workflow" },
             "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
             "provider": "model-workflow",
-            "recordType": "corp-strategy-corrective-action"
+            "recordType": "corp-strategy.corrective-action"
           }
         },
         "actions": {
@@ -164,7 +245,7 @@
             "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy-corrective-action"
+            "recordType": "corp-strategy.corrective-action"
           }
         }
       }
@@ -177,7 +258,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "corp-strategy-corrective-action", "measures": [{ "name": "value", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": { "recordType": "corp-strategy.corrective-action", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
         }
       }
     }

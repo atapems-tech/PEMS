@@ -15,23 +15,16 @@
     "model": {
       "module": "corp-strategy",
       "slug": "unit-importance",
-      "titleField": "objectiveId",
-      "legacy": { "recordType": "corp-strategy-unit-importance" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-unit-importance", "props": ["titleField", "fields", "permissions", "rowAccess"] }
+      "titleField": "objective",
+      "legacy": { "recordType": "corp-strategy-unit-importance", "columns": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit" } },
+      "origin": { "kind": "model", "key": "corp-strategy.unit-importance", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "rowAccess"] }
     },
     "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
-      {
-        "name": "objectiveId",
-        "type": "lookup",
-        "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
-        "target": "corp-strategy-objective",
-        "required": true,
-        "sortable": "asc"
-      },
-      { "name": "unitCode", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30, "searchable": true },
-      { "name": "unitId", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
-      { "name": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
+      { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
+      { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
@@ -39,9 +32,10 @@
         "default": "all",
         "rules": [
           { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unitId": "$userDepartment" } }
+          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
         ]
-      }
+      },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
     },
     "list": {
       "corp-strategy-unit-importance": {
@@ -54,9 +48,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های اهمیت هدف از دید واحد", "en": "Objective importance by unit rows" },
           "description": { "fa": "خواندن جدول اهمیت هدف از دید واحد", "en": "Reads the objective importance by unit table" },
-          "search": ["unitCode"],
-          "sort": ["objectiveId"],
-          "lookups": { "objectiveName": "objectiveId.title", "unitName": "unitId.Name" }
+          "search": ["unit-code"],
+          "sort": ["objective"],
+          "lookups": { "objectiveName": "objective.title", "unitName": "unit.Name" },
+          "as": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit", "isActive": "is-active" }
         }
       }
     },
@@ -73,7 +68,7 @@
           "actionKey": "corp-strategy-unit-importance-update",
           "warnOnLeave": true
         },
-        "fields": ["objectiveId", "unitCode", { "name": "unitId", "optionsFrom": "corp-strategy-department-options" }, "score"]
+        "fields": ["objective", "unit-code", { "name": "unit", "optionsFrom": "corp-strategy-department-options" }, "score"]
       }
     },
     "detail": {

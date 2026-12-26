@@ -16,15 +16,18 @@
       "module": "km",
       "slug": "interview-answer",
       "titleField": "answer",
-      "legacy": { "recordType": "km-interview-answer" },
-      "origin": { "kind": "record-type", "key": "km-interview-answer", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "km-interview-answer", "columns": { "interviewId": "interview", "questionId": "question" } },
+      "origin": { "kind": "model", "key": "km.interview-answer", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "fields": [
-      { "name": "interviewId", "type": "lookup", "title": { "fa": "مصاحبه", "en": "Interview" }, "required": true, "target": "km-interview", "sortable": "asc" },
-      { "name": "questionId", "type": "lookup", "title": { "fa": "پرسش", "en": "Question" }, "required": true, "target": "km-question" },
-      { "name": "answer", "type": "text", "title": { "fa": "پاسخ", "en": "Answer" }, "multiline": true, "required": true }
+      { "slug": "interview", "type": "lookup", "title": { "fa": "مصاحبه", "en": "Interview" }, "required": true, "target": "km.interview" },
+      { "slug": "question", "type": "lookup", "title": { "fa": "پرسش", "en": "Question" }, "required": true, "target": "km.question" },
+      { "slug": "answer", "type": "text", "title": { "fa": "پاسخ", "en": "Answer" }, "multiline": true, "required": true }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-interviews" },
     "form": {
       "km-interview-answer": {
@@ -36,7 +39,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پاسخ مصاحبه", "en": "New interview answer" } },
         "edit": { "title": { "fa": "ویرایش پاسخ مصاحبه", "en": "Edit interview answer" } },
-        "fields": ["interviewId", "questionId", { "name": "answer", "kind": "textArea" }]
+        "fields": ["interview", "question", { "name": "answer", "kind": "textArea" }]
       }
     },
     "sources": {
@@ -48,11 +51,12 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-interview-answer",
-            "fields": ["interviewId", "questionId", "isActive"],
+            "recordType": "km.interview-answer",
+            "fields": ["interview", "question", "is-active"],
             "search": [],
-            "sort": ["interviewId"],
-            "lookups": [{ "name": "interviewLabel", "field": "interviewId", "label": "code" }, { "name": "questionLabel", "field": "questionId", "label": "title" }]
+            "sort": ["interview"],
+            "lookups": [{ "name": "interviewLabel", "field": "interview", "label": "code" }, { "name": "questionLabel", "field": "question", "label": "title" }],
+            "as": { "interviewId": "interview", "questionId": "question", "isActive": "is-active" }
           }
         }
       }

@@ -16,15 +16,18 @@
       "module": "km",
       "slug": "lesson-score",
       "titleField": "comment",
-      "legacy": { "recordType": "km-lesson-score" },
-      "origin": { "kind": "record-type", "key": "km-lesson-score", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "km-lesson-score", "columns": { "lessonId": "lesson" } },
+      "origin": { "kind": "model", "key": "km.lesson-score", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "fields": [
-      { "name": "lessonId", "type": "lookup", "title": { "fa": "درس‌آموخته", "en": "Lesson learned" }, "required": true, "target": "km-lesson", "sortable": "asc" },
-      { "name": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "required": true, "min": 0, "max": 10 },
-      { "name": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
+      { "slug": "lesson", "type": "lookup", "title": { "fa": "درس‌آموخته", "en": "Lesson learned" }, "required": true, "target": "km.lesson" },
+      { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "required": true, "min": 0, "max": 10 },
+      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
     ],
-    "access": { "permissions": { "read": "Knowledge.Review", "create": "Knowledge.Review", "edit": "Knowledge.Review", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.Review", "create": "Knowledge.Review", "edit": "Knowledge.Review", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-lesson-review" },
     "form": {
       "km-lesson-score": {
@@ -33,7 +36,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت امتیاز خبره", "en": "New expert score" } },
         "edit": { "title": { "fa": "ویرایش امتیاز خبره", "en": "Edit expert score" } },
-        "fields": ["lessonId", "score", "comment"]
+        "fields": ["lesson", "score", "comment"]
       }
     },
     "sources": {
@@ -45,11 +48,11 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-lesson-score",
-            "fields": ["lessonId", "score", "comment", "isActive"],
+            "recordType": "km.lesson-score",
             "search": [],
-            "sort": ["lessonId"],
-            "lookups": [{ "name": "lessonLabel", "field": "lessonId", "label": "subject" }]
+            "sort": ["lesson"],
+            "lookups": [{ "name": "lessonLabel", "field": "lesson", "label": "subject" }],
+            "as": { "lessonId": "lesson", "isActive": "is-active" }
           }
         }
       }

@@ -15,52 +15,53 @@
     "model": {
       "module": "corp-strategy",
       "slug": "risk-notice",
-      "titleField": "unitStrategyId",
-      "legacy": { "recordType": "corp-strategy-risk-notice" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-risk-notice", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "unit-strategy",
+      "legacy": { "recordType": "corp-strategy-risk-notice", "columns": { "unitStrategyId": "unit-strategy", "scorecardShare": "scorecard-share", "sentOn": "sent-on" } },
+      "origin": { "kind": "model", "key": "corp-strategy.risk-notice", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 47, "key": "corp-strategy-risk-notice-link" },
     "fields": [
       {
-        "name": "unitStrategyId",
+        "slug": "unit-strategy",
         "type": "lookup",
         "title": { "fa": "برنامه (استراتژی واحد)", "en": "Programme (unit strategy)" },
-        "target": "corp-strategy-unit-strategy",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "target": "corp-strategy.unit-strategy",
+        "required": true
       },
-      { "name": "factor1", "type": "number", "title": { "fa": "عامل سهم وزن کارت امتیازی", "en": "Factor: scorecard weight share" }, "min": 1, "max": 3 },
-      { "name": "factor2", "type": "number", "title": { "fa": "عامل بودجه", "en": "Factor: budget" }, "min": 1, "max": 3 },
-      { "name": "factor3", "type": "number", "title": { "fa": "عامل مدت", "en": "Factor: duration" }, "min": 1, "max": 3 },
-      { "name": "factor4", "type": "number", "title": { "fa": "عامل تعداد واحدهای درگیر", "en": "Factor: units involved" }, "min": 1, "max": 3 },
-      { "name": "factor5", "type": "number", "title": { "fa": "عامل پوشش عوامل", "en": "Factor: factor coverage" }, "min": 1, "max": 3 },
-      { "name": "factor6", "type": "number", "title": { "fa": "عامل وابستگی بیرونی", "en": "Factor: external dependency" }, "min": 1, "max": 3 },
-      { "name": "factor7", "type": "number", "title": { "fa": "عامل پیامد شکست", "en": "Factor: consequence of failure" }, "min": 1, "max": 3 },
-      { "name": "scorecardShare", "type": "decimal", "title": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" }, "precision": 5, "scale": 2 },
+      { "slug": "factor1", "type": "number", "title": { "fa": "عامل سهم وزن کارت امتیازی", "en": "Factor: scorecard weight share" }, "min": 1, "max": 3 },
+      { "slug": "factor2", "type": "number", "title": { "fa": "عامل بودجه", "en": "Factor: budget" }, "min": 1, "max": 3 },
+      { "slug": "factor3", "type": "number", "title": { "fa": "عامل مدت", "en": "Factor: duration" }, "min": 1, "max": 3 },
+      { "slug": "factor4", "type": "number", "title": { "fa": "عامل تعداد واحدهای درگیر", "en": "Factor: units involved" }, "min": 1, "max": 3 },
+      { "slug": "factor5", "type": "number", "title": { "fa": "عامل پوشش عوامل", "en": "Factor: factor coverage" }, "min": 1, "max": 3 },
+      { "slug": "factor6", "type": "number", "title": { "fa": "عامل وابستگی بیرونی", "en": "Factor: external dependency" }, "min": 1, "max": 3 },
+      { "slug": "factor7", "type": "number", "title": { "fa": "عامل پیامد شکست", "en": "Factor: consequence of failure" }, "min": 1, "max": 3 },
+      { "slug": "scorecard-share", "type": "decimal", "title": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" }, "precision": 5, "scale": 2 },
       {
-        "name": "total",
+        "slug": "total",
         "type": "number",
         "title": { "fa": "جمع امتیاز", "en": "Total score" },
-        "compute": "coalesce(values.factor1, 0) + coalesce(values.factor2, 0) + coalesce(values.factor3, 0) + coalesce(values.factor4, 0) + coalesce(values.factor5, 0) + coalesce(values.factor6, 0) + coalesce(values.factor7, 0)"
+        "formula": "coalesce(values.factor1, 0) + coalesce(values.factor2, 0) + coalesce(values.factor3, 0) + coalesce(values.factor4, 0) + coalesce(values.factor5, 0) + coalesce(values.factor6, 0) + coalesce(values.factor7, 0)"
       },
       {
-        "name": "mandatory",
+        "slug": "mandatory",
         "type": "bool",
         "title": { "fa": "اعلام الزامی", "en": "Mandatory notice" },
-        "compute": "values.total >= settings.mandatoryTotal or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values.scorecardShare, 0) >= settings.mandatoryShare",
-        "settings": "corp-strategy-settings"
+        "formula": "values.total >= settings['mandatory-total'] or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values['scorecard-share'], 0) >= settings['mandatory-share']",
+        "settings": "corp-strategy.settings"
       },
       {
-        "name": "watch",
+        "slug": "watch",
         "type": "bool",
         "title": { "fa": "تحت نظر", "en": "Watch" },
-        "compute": "not values.mandatory and values.total >= settings.watchTotal",
-        "settings": "corp-strategy-settings"
+        "formula": "not values.mandatory and values.total >= settings['watch-total']",
+        "settings": "corp-strategy.settings"
       },
-      { "name": "sentOn", "type": "date", "title": { "fa": "تاریخ اعلام", "en": "Sent on" } }
+      { "slug": "sent-on", "type": "date", "title": { "fa": "تاریخ اعلام", "en": "Sent on" } }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-risk-notice": {
         "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
@@ -72,9 +73,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های اعلام برنامه به ریسک", "en": "Programme risk notice rows" },
           "description": { "fa": "خواندن جدول اعلام برنامه به ریسک", "en": "Reads the programme risk notice table" },
-          "search": ["unitStrategyId"],
-          "sort": ["unitStrategyId"],
-          "lookups": { "unitStrategyName": "unitStrategyId.title" }
+          "search": ["unit-strategy"],
+          "sort": ["unit-strategy"],
+          "lookups": { "unitStrategyName": "unit-strategy.title" },
+          "as": { "unitStrategyId": "unit-strategy", "scorecardShare": "scorecard-share", "sentOn": "sent-on", "isActive": "is-active" }
         }
       }
     },
@@ -87,7 +89,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "اعلام برنامه به ریسک جدید", "en": "New programme risk notice" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: اعلام برنامه به ریسک", "en": "Edit: Programme risk notice" }, "actionKey": "corp-strategy-risk-notice-update", "warnOnLeave": true },
-        "fields": ["unitStrategyId", "factor1", "factor2", "factor3", "factor4", "factor5", "factor6", "factor7", "scorecardShare", "sentOn"]
+        "fields": ["unit-strategy", "factor1", "factor2", "factor3", "factor4", "factor5", "factor6", "factor7", "scorecard-share", "sent-on"]
       }
     },
     "detail": {
@@ -121,9 +123,9 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "corp-strategy-risk-notice",
+            "recordType": "corp-strategy.risk-notice",
             "measures": [{ "name": "count", "fn": "count" }],
-            "where": { "isActive": true },
+            "where": { "is-active": true },
             "groupBy": ["factor6", "factor7"]
           }
         }
@@ -135,7 +137,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "corp-strategy-risk-notice", "measures": [{ "name": "value", "fn": "count" }], "where": { "isActive": true, "mandatory": true } }
+          "parameters": { "recordType": "corp-strategy.risk-notice", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true, "mandatory": true } }
         }
       }
     }

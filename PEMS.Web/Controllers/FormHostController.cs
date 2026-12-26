@@ -70,6 +70,9 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
         foreach (var (name, v) in Request.Query) if (values.ContainsKey(name)) values[name] = v.ToString();   // a link may pre-fill a field
+        if (records is not null && loaded.Form.ActionKey is { } filled && Request.Query.Any(q => !values.ContainsKey(q.Key)))   // SCRUM-1425: also by the name the field had before its model was converted
+            foreach (var (name, old) in await records.OldNamesAsync(await actions.ParametersAsync(filled, "core", ct), ct))
+                if (values.ContainsKey(name) && !Request.Query.ContainsKey(name) && Request.Query.TryGetValue(old, out var given)) values[name] = given.ToString();
         foreach (var f in loaded.Form.Fields) if (!string.IsNullOrEmpty(f.Default) && values.TryGetValue(f.Name, out var current0) && string.IsNullOrEmpty(current0)) values[f.Name] = f.Default;   // SCRUM-835: the starting value of a field nothing else filled
         return await Show(key, await ChosenAsync(loaded, values, ct), values, new Dictionary<string, TranslatableText>(), []);
     }

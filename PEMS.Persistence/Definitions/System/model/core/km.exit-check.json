@@ -16,18 +16,21 @@
       "module": "km",
       "slug": "exit-check",
       "titleField": "title",
-      "legacy": { "recordType": "km-exit-check" },
-      "origin": { "kind": "record-type", "key": "km-exit-check", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
+      "legacy": { "recordType": "km-exit-check", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } },
+      "origin": { "kind": "model", "key": "km.exit-check", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
     },
     "menu": { "in": "km", "order": 170, "title": { "en": "Exit checklist", "fa": "چک‌لیست خروج" }, "icon": "bi-check2-square" },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true, "searchable": true, "sortable": "desc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
-      { "name": "displayOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/km-exit-check-list",
       "km-exit-check-list": {
@@ -45,9 +48,10 @@
           "key": "km-exit-check-grid",
           "title": { "fa": "ردیف‌های بندهای چک‌لیست خروج", "en": "Exit checklist items rows" },
           "description": { "fa": "ردیف‌های جدول بندهای چک‌لیست خروج.", "en": "Grid rows of exit checklist items." },
-          "fields": ["code", "title", "displayOrder", "isActive"],
+          "fields": ["code", "title", "display-order", "is-active"],
           "search": ["code", "title"],
-          "sort": ["-code"]
+          "sort": ["-code"],
+          "as": { "displayOrder": "display-order", "isActive": "is-active" }
         }
       }
     },
@@ -61,7 +65,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت بندهای چک‌لیست خروج", "en": "New exit checklist items" } },
         "edit": { "title": { "fa": "ویرایش بندهای چک‌لیست خروج", "en": "Edit exit checklist items" } },
-        "fields": ["code", "title", "titleFa", "displayOrder"]
+        "fields": ["code", "title", "title-fa", "display-order"]
       }
     }
   }

@@ -16,61 +16,122 @@
       "module": "km",
       "slug": "critical-item",
       "titleField": "title",
-      "legacy": { "recordType": "km-critical-item" },
-      "origin": { "kind": "record-type", "key": "km-critical-item", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
+      "legacy": {
+        "recordType": "km-critical-item",
+        "columns": {
+          "unitFa": "unit-fa",
+          "categoryId": "category",
+          "titleFa": "title-fa",
+          "descriptionFa": "description-fa",
+          "knowledgeType": "knowledge-type",
+          "knowledgeTypeFa": "knowledge-type-fa",
+          "lossProbability": "loss-probability",
+          "lossRisk": "loss-risk",
+          "mapStatus": "map-status",
+          "mapStatusFa": "map-status-fa"
+        }
+      },
+      "origin": { "kind": "model", "key": "km.critical-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
     },
     "menu": { "in": "km", "order": 20, "icon": "bi-diagram-3" },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KN-{seq:4}" },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان دانش", "en": "Knowledge title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان دانش (فارسی)", "en": "Knowledge title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true, "twin": "description-fa" },
+      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "required": true },
       {
-        "name": "code",
+        "slug": "knowledge-type",
         "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "KN-{seq:4}",
-        "searchable": true,
-        "sortable": "desc"
+        "title": { "fa": "نوع دانش", "en": "Knowledge type" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "knowledge-type-fa",
+        "choices": [
+          { "slug": "tacit", "value": "Tacit", "title": { "fa": "ضمنی", "en": "Tacit" } },
+          { "slug": "explicit", "value": "Explicit", "title": { "fa": "صریح", "en": "Explicit" } }
+        ]
       },
-      { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
-      { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
-      { "name": "categoryId", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km-category" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان دانش", "en": "Knowledge title" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان دانش (فارسی)", "en": "Knowledge title (Persian)" }, "maxLength": 200, "required": true },
-      { "name": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true },
-      { "name": "descriptionFa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "required": true },
-      { "name": "knowledgeType", "type": "text", "title": { "fa": "نوع دانش", "en": "Knowledge type" }, "required": true, "maxLength": 40 },
       {
-        "name": "knowledgeTypeFa",
+        "slug": "knowledge-type-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "نوع دانش (فارسی)", "en": "Knowledge type (Persian)" },
-        "compute": "values.knowledgeType == 'Tacit' ? 'ضمنی' : (values.knowledgeType == 'Explicit' ? 'صریح' : (''))"
+        "formula": "choices['knowledge-type'].fa"
       },
-      { "name": "importance", "type": "number", "title": { "fa": "اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "required": true, "min": 1, "max": 5 },
-      { "name": "lossProbability", "type": "number", "title": { "fa": "احتمال خروج (۱ تا ۵)", "en": "Loss probability (1-5)" }, "required": true, "min": 1, "max": 5 },
       {
-        "name": "lossRisk",
+        "slug": "importance",
+        "type": "number",
+        "title": { "fa": "اهمیت (۱ تا ۵)", "en": "Importance (1-5)" },
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "choices": [
+          { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
+          { "slug": "level-2", "value": "2", "title": { "fa": "۲", "en": "2" } },
+          { "slug": "level-3", "value": "3", "title": { "fa": "۳", "en": "3" } },
+          { "slug": "level-4", "value": "4", "title": { "fa": "۴", "en": "4" } },
+          { "slug": "level-5", "value": "5", "title": { "fa": "۵", "en": "5" } }
+        ]
+      },
+      {
+        "slug": "loss-probability",
+        "type": "number",
+        "title": { "fa": "احتمال خروج (۱ تا ۵)", "en": "Loss probability (1-5)" },
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "choices": [
+          { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
+          { "slug": "level-2", "value": "2", "title": { "fa": "۲", "en": "2" } },
+          { "slug": "level-3", "value": "3", "title": { "fa": "۳", "en": "3" } },
+          { "slug": "level-4", "value": "4", "title": { "fa": "۴", "en": "4" } },
+          { "slug": "level-5", "value": "5", "title": { "fa": "۵", "en": "5" } }
+        ]
+      },
+      {
+        "slug": "loss-risk",
         "type": "number",
         "title": { "fa": "ریسک خروج", "en": "Loss risk" },
-        "compute": "coalesce(values.importance, 0) * coalesce(values.lossProbability, 0)"
+        "formula": "coalesce(values.importance, 0) * coalesce(values['loss-probability'], 0)"
       },
       {
-        "name": "priority",
+        "slug": "priority",
         "type": "number",
         "title": { "fa": "اولویت (۱ بالاترین)", "en": "Priority (1 highest)" },
-        "compute": "values.lossRisk >= 15 ? 1 : (values.lossRisk >= 8 ? 2 : 3)"
+        "formula": "values['loss-risk'] >= settings['risk-first-from'] ? 1 : (values['loss-risk'] >= settings['risk-second-from'] ? 2 : 3)",
+        "settings": "km.limits"
       },
-      { "name": "mapStatus", "type": "text", "title": { "fa": "وضعیت در نقشه", "en": "Map status" }, "required": true, "maxLength": 40 },
       {
-        "name": "mapStatusFa",
+        "slug": "map-status",
+        "type": "text",
+        "title": { "fa": "وضعیت در نقشه", "en": "Map status" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "map-status-fa",
+        "choices": [
+          { "slug": "identified", "value": "Identified", "title": { "fa": "شناسایی‌شده", "en": "Identified" } },
+          { "slug": "documented", "value": "Documented", "title": { "fa": "مستندشده", "en": "Documented" } },
+          { "slug": "transferred", "value": "Transferred", "title": { "fa": "منتقل‌شده", "en": "Transferred" } },
+          { "slug": "retired", "value": "Retired", "title": { "fa": "بازنشسته", "en": "Retired" } }
+        ]
+      },
+      {
+        "slug": "map-status-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "وضعیت در نقشه (فارسی)", "en": "Map status (Persian)" },
-        "compute": "values.mapStatus == 'Identified' ? 'شناسایی‌شده' : (values.mapStatus == 'Documented' ? 'مستندشده' : (values.mapStatus == 'Transferred' ? 'منتقل‌شده' : (values.mapStatus == 'Retired' ? 'بازنشسته' : (''))))"
+        "formula": "choices['map-status'].fa"
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/km-critical-map",
       "km-critical-map": {
@@ -96,10 +157,18 @@
           "key": "km-critical-item-grid",
           "title": { "fa": "ردیف‌های دانش حیاتی", "en": "Critical knowledge item rows" },
           "description": { "fa": "ردیف‌های جدول دانش حیاتی.", "en": "Grid rows of critical knowledge item." },
-          "fields": ["code", "unit", "categoryId", "title", "knowledgeType", "importance", "lossProbability", "lossRisk", "priority", "mapStatus", "isActive"],
+          "fields": ["code", "unit", "category", "title", "knowledge-type", "importance", "loss-probability", "loss-risk", "priority", "map-status", "is-active"],
           "search": ["code", "unit", "title"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "categoryId.title" }
+          "lookups": { "categoryLabel": "category.title" },
+          "as": {
+            "categoryId": "category",
+            "knowledgeType": "knowledge-type",
+            "lossProbability": "loss-probability",
+            "lossRisk": "loss-risk",
+            "mapStatus": "map-status",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -116,55 +185,16 @@
         "fields": [
           "code",
           "unit",
-          "unitFa",
-          "categoryId",
+          "unit-fa",
+          "category",
           "title",
-          "titleFa",
+          "title-fa",
           { "name": "description", "kind": "textArea" },
-          { "name": "descriptionFa", "kind": "textArea" },
-          {
-            "name": "knowledgeType",
-            "kind": "select",
-            "options": [{ "value": "Tacit", "label": { "fa": "ضمنی", "en": "Tacit" } }, { "value": "Explicit", "label": { "fa": "صریح", "en": "Explicit" } }],
-            "maxLength": null
-          },
-          {
-            "name": "importance",
-            "kind": "select",
-            "options": [
-              { "value": "1", "label": { "fa": "۱", "en": "1" } },
-              { "value": "2", "label": { "fa": "۲", "en": "2" } },
-              { "value": "3", "label": { "fa": "۳", "en": "3" } },
-              { "value": "4", "label": { "fa": "۴", "en": "4" } },
-              { "value": "5", "label": { "fa": "۵", "en": "5" } }
-            ],
-            "min": null,
-            "max": null
-          },
-          {
-            "name": "lossProbability",
-            "kind": "select",
-            "options": [
-              { "value": "1", "label": { "fa": "۱", "en": "1" } },
-              { "value": "2", "label": { "fa": "۲", "en": "2" } },
-              { "value": "3", "label": { "fa": "۳", "en": "3" } },
-              { "value": "4", "label": { "fa": "۴", "en": "4" } },
-              { "value": "5", "label": { "fa": "۵", "en": "5" } }
-            ],
-            "min": null,
-            "max": null
-          },
-          {
-            "name": "mapStatus",
-            "kind": "select",
-            "options": [
-              { "value": "Identified", "label": { "fa": "شناسایی‌شده", "en": "Identified" } },
-              { "value": "Documented", "label": { "fa": "مستندشده", "en": "Documented" } },
-              { "value": "Transferred", "label": { "fa": "منتقل‌شده", "en": "Transferred" } },
-              { "value": "Retired", "label": { "fa": "بازنشسته", "en": "Retired" } }
-            ],
-            "maxLength": null
-          }
+          { "name": "description-fa", "kind": "textArea" },
+          "knowledge-type",
+          "importance",
+          "loss-probability",
+          "map-status"
         ]
       }
     },
@@ -176,7 +206,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "km-critical-item", "groupBy": "priority", "measures": [{ "name": "items", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": { "recordType": "km.critical-item", "groupBy": "priority", "measures": [{ "name": "items", "fn": "count" }], "where": { "is-active": true } }
         }
       },
       "km-critical-by-unit": {
@@ -187,10 +217,10 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "km-critical-item",
+            "recordType": "km.critical-item",
             "groupBy": "unit",
-            "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "lossRisk" }, { "name": "maxRisk", "fn": "max", "field": "lossRisk" }],
-            "where": { "isActive": true }
+            "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
+            "where": { "is-active": true }
           }
         }
       },
@@ -201,7 +231,13 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "km-critical-item", "groupBy": "isActive", "measures": [{ "name": "value", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": {
+            "recordType": "km.critical-item",
+            "groupBy": "is-active",
+            "measures": [{ "name": "value", "fn": "count" }],
+            "where": { "is-active": true },
+            "as": { "isActive": "is-active" }
+          }
         }
       }
     }

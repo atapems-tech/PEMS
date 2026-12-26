@@ -1,0 +1,52 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.limits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حدهای مدیریت استراتژیک",
+    "en": "Strategic management limits"
+  },
+  "description": {
+    "fa": "امتیازی که ستون و سطر ماتریس داخلی و خارجی را می‌سازد و سقف درصد تحقق شاخص. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر رکورد اثر می‌کند.",
+    "en": "The scores that give the column and row of the internal-external matrix, and the highest achievement of an indicator. One row; until it is saved these defaults apply. A new value counts from the next save of each record."
+  },
+  "payload": {
+    "model": { "module": "corp-strategy", "slug": "limits", "singleton": true },
+    "menu": { "in": "corp-strategy", "order": 49, "icon": "bi-sliders2" },
+    "fields": [
+      {
+        "slug": "matrix-strong-from",
+        "type": "decimal",
+        "title": { "fa": "ماتریس: قوی از امتیاز", "en": "Matrix: strong from score" },
+        "precision": 9,
+        "scale": 2,
+        "required": true,
+        "min": 0,
+        "max": 4,
+        "default": 3
+      },
+      {
+        "slug": "matrix-average-from",
+        "type": "decimal",
+        "title": { "fa": "ماتریس: متوسط از امتیاز", "en": "Matrix: average from score" },
+        "precision": 9,
+        "scale": 2,
+        "required": true,
+        "min": 0,
+        "max": 4,
+        "default": 2
+      },
+      {
+        "slug": "achievement-up-to",
+        "type": "number",
+        "title": { "fa": "سقف درصد تحقق", "en": "Highest achievement (%)" },
+        "required": true,
+        "min": 0,
+        "max": 1000,
+        "default": 120
+      }
+    ],
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } }
+  }
+}

@@ -15,31 +15,36 @@
     "model": {
       "module": "corp-strategy",
       "slug": "stakeholder-review",
-      "titleField": "stakeholderId",
-      "legacy": { "recordType": "corp-strategy-stakeholder-review" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-stakeholder-review", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "stakeholder",
+      "legacy": {
+        "recordType": "corp-strategy-stakeholder-review",
+        "columns": { "stakeholderId": "stakeholder", "reviewYear": "review-year", "findingFa": "finding-fa", "followUp": "follow-up", "followUpFa": "follow-up-fa" }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.stakeholder-review", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
+      { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },
+      { "slug": "review-year", "type": "number", "title": { "fa": "سال", "en": "Year" }, "required": true },
+      { "slug": "half", "type": "number", "title": { "fa": "نیمسال", "en": "Half" }, "min": 1, "max": 2, "required": true },
+      { "slug": "satisfaction", "type": "number", "title": { "fa": "رضایت", "en": "Satisfaction" }, "min": 1, "max": 5 },
+      { "slug": "trend", "type": "lookup", "title": { "fa": "روند", "en": "Trend" }, "target": "corp-strategy.trend" },
+      { "slug": "finding", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "multiline": true, "maxLength": 2000, "twin": "finding-fa" },
+      { "slug": "finding-fa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "multiline": true, "maxLength": 2000 },
       {
-        "name": "stakeholderId",
-        "type": "lookup",
-        "title": { "fa": "ذی‌نفع", "en": "Stakeholder" },
-        "target": "corp-strategy-stakeholder",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "slug": "follow-up",
+        "type": "text",
+        "title": { "fa": "پیگیری (انگلیسی)", "en": "Follow-up (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "follow-up-fa"
       },
-      { "name": "reviewYear", "type": "number", "title": { "fa": "سال", "en": "Year" }, "required": true },
-      { "name": "half", "type": "number", "title": { "fa": "نیمسال", "en": "Half" }, "min": 1, "max": 2, "required": true },
-      { "name": "satisfaction", "type": "number", "title": { "fa": "رضایت", "en": "Satisfaction" }, "min": 1, "max": 5 },
-      { "name": "trend", "type": "lookup", "title": { "fa": "روند", "en": "Trend" }, "target": "corp-strategy-trend" },
-      { "name": "finding", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "findingFa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "followUp", "type": "text", "title": { "fa": "پیگیری (انگلیسی)", "en": "Follow-up (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "followUpFa", "type": "text", "title": { "fa": "پیگیری (فارسی)", "en": "Follow-up (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "follow-up-fa", "type": "text", "title": { "fa": "پیگیری (فارسی)", "en": "Follow-up (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-stakeholder-review": {
         "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
@@ -61,9 +66,17 @@
         "rows": {
           "title": { "fa": "ردیف‌های پایش ذی‌نفع", "en": "Stakeholder review rows" },
           "description": { "fa": "خواندن جدول پایش ذی‌نفع", "en": "Reads the stakeholder review table" },
-          "search": ["stakeholderId"],
-          "sort": ["stakeholderId"],
-          "lookups": { "stakeholderName": "stakeholderId.title", "trendName": "trend.title" }
+          "search": ["stakeholder"],
+          "sort": ["stakeholder"],
+          "lookups": { "stakeholderName": "stakeholder.title", "trendName": "trend.title" },
+          "as": {
+            "stakeholderId": "stakeholder",
+            "reviewYear": "review-year",
+            "findingFa": "finding-fa",
+            "followUp": "follow-up",
+            "followUpFa": "follow-up-fa",
+            "isActive": "is-active"
+          }
         },
         "actions": {
           "corp-strategy-stakeholder-review-export": {
@@ -87,7 +100,17 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پایش ذی‌نفع جدید", "en": "New stakeholder review" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پایش ذی‌نفع", "en": "Edit: Stakeholder review" }, "actionKey": "corp-strategy-stakeholder-review-update", "warnOnLeave": true },
-        "fields": ["stakeholderId", "reviewYear", "half", "satisfaction", "trend", "finding", "findingFa", "followUp", "followUpFa"]
+        "fields": [
+          "stakeholder",
+          "review-year",
+          "half",
+          "satisfaction",
+          { "name": "trend", "optionsFrom": "corp-strategy-trend-options" },
+          "finding",
+          "finding-fa",
+          "follow-up",
+          "follow-up-fa"
+        ]
       }
     },
     "detail": {

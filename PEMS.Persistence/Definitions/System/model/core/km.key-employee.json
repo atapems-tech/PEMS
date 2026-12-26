@@ -16,28 +16,31 @@
       "module": "km",
       "slug": "key-employee",
       "titleField": "code",
-      "legacy": { "recordType": "km-key-employee" },
-      "origin": { "kind": "record-type", "key": "km-key-employee", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
-    },
-    "menu": { "in": "km", "order": 40, "icon": "bi-person-badge" },
-    "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "KE-{seq:3}",
-        "searchable": true,
-        "sortable": "desc"
+      "legacy": {
+        "recordType": "km-key-employee",
+        "columns": {
+          "jobTitle": "job-title",
+          "jobTitleFa": "job-title-fa",
+          "unitFa": "unit-fa",
+          "exitYear": "exit-year",
+          "remainingYears": "remaining-years",
+          "transferPriority": "transfer-priority",
+          "transferStatus": "transfer-status",
+          "transferStatusFa": "transfer-status-fa"
+        }
       },
-      { "name": "person", "type": "user", "title": { "fa": "کارمند (نام کاربری)", "en": "Employee (user name)" }, "required": true },
-      { "name": "jobTitle", "type": "text", "title": { "fa": "عنوان شغل", "en": "Job title" }, "maxLength": 150, "required": true, "searchable": true },
-      { "name": "jobTitleFa", "type": "text", "title": { "fa": "عنوان شغل (فارسی)", "en": "Job title (Persian)" }, "maxLength": 150, "required": true },
-      { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
-      { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      "origin": { "kind": "model", "key": "km.key-employee", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+    },
+    "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
+    "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },
+      { "slug": "person", "type": "user", "title": { "fa": "کارمند (نام کاربری)", "en": "Employee (user name)" }, "required": true },
+      { "slug": "job-title", "type": "text", "title": { "fa": "عنوان شغل", "en": "Job title" }, "maxLength": 150, "required": true, "twin": "job-title-fa" },
+      { "slug": "job-title-fa", "type": "text", "title": { "fa": "عنوان شغل (فارسی)", "en": "Job title (Persian)" }, "maxLength": 150, "required": true },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       {
-        "name": "exitYear",
+        "slug": "exit-year",
         "type": "number",
         "title": { "fa": "سال خروج پیش‌بینی‌شده (شمسی)", "en": "Expected exit year (Jalali)" },
         "required": true,
@@ -45,29 +48,45 @@
         "max": 1600
       },
       {
-        "name": "remainingYears",
+        "slug": "remaining-years",
         "type": "number",
         "title": { "fa": "سال‌های باقی‌مانده", "en": "Years remaining" },
-        "compute": "coalesce(values.exitYear, 0) - jalaliYear(today())"
+        "formula": "coalesce(values['exit-year'], 0) - jalaliYear(today())"
       },
       {
-        "name": "transferPriority",
+        "slug": "transfer-priority",
         "type": "number",
         "title": { "fa": "اولویت انتقال (۱ بالاترین)", "en": "Transfer priority (1 highest)" },
-        "compute": "values.remainingYears < 2 ? 1 : (values.remainingYears <= 4 ? 2 : 3)"
+        "formula": "values['remaining-years'] < settings['years-first-under'] ? 1 : (values['remaining-years'] <= settings['years-second-up-to'] ? 2 : 3)",
+        "settings": "km.limits"
       },
-      { "name": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" } },
-      { "name": "transferStatus", "type": "text", "title": { "fa": "وضعیت انتقال", "en": "Transfer status" }, "required": true, "maxLength": 40 },
+      { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" } },
       {
-        "name": "transferStatusFa",
+        "slug": "transfer-status",
+        "type": "text",
+        "title": { "fa": "وضعیت انتقال", "en": "Transfer status" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "transfer-status-fa",
+        "choices": [
+          { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
+          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
+        ]
+      },
+      {
+        "slug": "transfer-status-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "وضعیت انتقال (فارسی)", "en": "Transfer status (Persian)" },
-        "compute": "values.transferStatus == 'NotStarted' ? 'شروع‌نشده' : (values.transferStatus == 'InProgress' ? 'در جریان' : (values.transferStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+        "formula": "choices['transfer-status'].fa"
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/km-key-employees",
       "km-key-employees": {
@@ -94,9 +113,17 @@
           "key": "km-key-employee-grid",
           "title": { "fa": "ردیف‌های کارمند کلیدی", "en": "Key employee rows" },
           "description": { "fa": "ردیف‌های جدول کارمند کلیدی.", "en": "Grid rows of key employee." },
-          "fields": ["code", "jobTitle", "unit", "exitYear", "remainingYears", "transferPriority", "transferStatus", "isActive"],
-          "search": ["code", "jobTitle", "unit"],
-          "sort": ["-code"]
+          "fields": ["code", "job-title", "unit", "exit-year", "remaining-years", "transfer-priority", "transfer-status", "is-active"],
+          "search": ["code", "job-title", "unit"],
+          "sort": ["-code"],
+          "as": {
+            "jobTitle": "job-title",
+            "exitYear": "exit-year",
+            "remainingYears": "remaining-years",
+            "transferPriority": "transfer-priority",
+            "transferStatus": "transfer-status",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -115,28 +142,107 @@
             "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
             "optionsFrom": "erm-user-options"
           },
-          "jobTitle",
-          "jobTitleFa",
+          "job-title",
+          "job-title-fa",
           "unit",
-          "unitFa",
-          "exitYear",
+          "unit-fa",
+          "exit-year",
           {
             "name": "successor",
             "label": { "fa": "جانشین", "en": "Successor" },
             "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
             "optionsFrom": "erm-user-options"
           },
-          {
-            "name": "transferStatus",
-            "kind": "select",
-            "options": [
-              { "value": "NotStarted", "label": { "fa": "شروع‌نشده", "en": "Not started" } },
-              { "value": "InProgress", "label": { "fa": "در جریان", "en": "In progress" } },
-              { "value": "Completed", "label": { "fa": "تکمیل‌شده", "en": "Completed" } }
-            ],
-            "maxLength": null
-          }
+          "transfer-status"
         ]
+      }
+    },
+    "detail": {
+      "km-key-employee-view": {
+        "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
+        "description": { "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.", "en": "Details of a key employee with its rows." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "km-key-employee-record",
+                "fields": [
+                  "code",
+                  "job-title",
+                  "unit",
+                  { "key": "exit-year", "type": null },
+                  { "key": "remaining-years", "type": null },
+                  { "key": "transfer-priority", "type": null },
+                  "transfer-status"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/km-key-employee-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/km-key-employee/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/f/km-key-knowledge", "text": { "fa": "افزودن دانش در اختیار", "en": "Add knowledge held" } },
+                  { "type": "link", "href": "/f/km-exit-item", "text": { "fa": "افزودن بند چک‌لیست", "en": "Add a checklist line" } },
+                  { "type": "link", "href": "/p/km-key-employees", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "km-key-knowledge",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "km-key-knowledge",
+                "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
+                "url": "/d/km-key-knowledge-grid?f.keyEmployeeId=eq:{{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "criticalItemLabel", "header": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "width": 200 },
+                  { "key": "note", "header": { "fa": "یادداشت", "en": "Note" }, "width": 150 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 140,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "edit", "url": "/f/km-key-knowledge/{id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "km-exit-item",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "km-exit-item",
+                "title": { "fa": "چک‌لیست خروج", "en": "Exit checklist" },
+                "url": "/d/km-exit-item-grid?f.keyEmployeeId=eq:{{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "checkLabel", "header": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "width": 200 },
+                  { "key": "done", "header": { "fa": "انجام شد", "en": "Done" }, "width": 110, "type": "bool" },
+                  { "key": "confirmedBy", "header": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" }, "width": 150 },
+                  { "key": "confirmedOn", "header": { "fa": "تاریخ تأیید", "en": "Confirmed on" }, "width": 130, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 140,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "edit", "url": "/f/km-exit-item/{id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
       }
     },
     "sources": {
@@ -147,7 +253,13 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "km-key-employee", "groupBy": "transferStatus", "measures": [{ "name": "employees", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": {
+            "recordType": "km.key-employee",
+            "groupBy": "transfer-status",
+            "measures": [{ "name": "employees", "fn": "count" }],
+            "where": { "is-active": true },
+            "as": { "transferStatus": "transfer-status" }
+          }
         }
       }
     }
