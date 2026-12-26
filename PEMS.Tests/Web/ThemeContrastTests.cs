@@ -28,7 +28,7 @@ public class ThemeContrastTests
 
     /// <summary>ترتیب واقعی بارگذاری در _Layout.cshtml (فایل‌های RTL آخر).</summary>
     private static readonly string[] LayoutOrder =
-        { "tokens.css", "site.css", "pems-global-search.css", "pems-data-grid.css", "admin.css", "pems-workspace.css", "pems-glass.css", "admin.rtl.css" };
+        { "tokens.css", "site.css", "pems-data-grid.css", "admin.css", "pems-workspace.css", "pems-glass.css", "admin.rtl.css" };
 
     private static readonly Regex Rule = new(@"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
     private static readonly Regex Decl = new(@"(?<n>--[\w-]+)\s*:\s*(?<v>[^;]+?)\s*(;|$)", RegexOptions.Compiled);

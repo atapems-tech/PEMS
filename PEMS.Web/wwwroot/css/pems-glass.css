@@ -297,8 +297,7 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .btn-pems-solid,
 [data-theme="turquoise"] .vs-page .btn-pems-solid,
 [data-theme="turquoise"] .btn-pems,
-[data-theme="turquoise"] .admin-page-shell .btn-pems-solid,
-[data-theme="turquoise"] .admin-area .btn-pems-solid {
+[data-theme="turquoise"] .admin-page-shell .btn-pems-solid {
     background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo));
     border: 1px solid rgba(255, 255, 255, .14);
     color: var(--pems-on-gold);
@@ -407,86 +406,14 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 
 /* وضعیت «معوق» (مکاتبات و ...): متن + آیکون با رنگ متنی AA */
 
-/* --- ناحیه‌ی Administration: هدر صفحه با شیب فیروزه‌ای (نه مس) و نشان لاجورد/فیروزه‌ای (آیکون سفید ≥۴.۸:۱) --- */
-[data-theme="turquoise"] .admin-area .admin-hero {
-    background: linear-gradient(135deg, var(--pems-elev-1), rgba(27, 197, 179, .09));
-    box-shadow: inset 0 1px 0 var(--pems-glass-highlight), 0 12px 28px rgba(0, 0, 0, .34);
-}
-
-/* =========================================================================================
-   PEMS Loading Experience — طبق بند ۲۳-۲۷ سند: یک نشانه‌ی گرافیکی قابل‌شناسایی به‌جای اسپینر
-   عمومی Bootstrap. یک نماد هندسی ایرانی که خط فیروزه‌ای مسیرش را «می‌کشد» - فنی، مینیمال،
-   سریع. هر سه تم را پوشش می‌دهد (پس‌زمینه از توکن‌های موجود گرفته می‌شود)، ولی هویتش
-   بیشترین معنا را در Turquoise دارد. طبق حرکت‌شناسی ui-ux-pro-max (motion-consistency،
-   reduced-motion): مدت‌زمان‌های مشترک، غیرمسدودکننده، و کاملاً غیرفعال زیر
-   prefers-reduced-motion.
-   ========================================================================================= */
-.pems-loading-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: color-mix(in srgb, var(--pems-bg, #0a0d12) 88%, transparent);
-}
-
 /* طبق قاعده‌ی UA Stylesheet: display:flex بالا با اولویت یکسان روی [hidden] پیش‌فرض مرورگر
    برنده می‌شد (چون Author Style همیشه روی UA Style برنده است) - این‌جا صراحتاً override
    می‌شود تا ویژگی hidden واقعاً کار کند. */
-.pems-loading-overlay[hidden] {
-    display: none;
-}
 
-@supports (backdrop-filter: blur(1px)) {
-    .pems-loading-overlay { backdrop-filter: blur(6px); }
-}
-
-.pems-loading-emblem {
-    width: 76px;
-    height: 76px;
-}
-
-.pems-loading-emblem .pems-le-grid {
-    stroke: var(--pems-surface-border, #334155);
-    stroke-width: 1;
-    fill: none;
-    opacity: .5;
-}
-
-.pems-loading-emblem .pems-le-trace {
-    stroke: var(--pems-turquoise, var(--pems-primary, #0ea5a6));
-    stroke-width: 2;
-    fill: none;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: pems-trace 1.4s ease-in-out infinite;
-}
-
-.pems-loading-emblem .pems-le-core {
-    fill: var(--pems-turquoise, var(--pems-primary, #0ea5a6));
-    animation: pems-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pems-trace {
-    0%   { stroke-dashoffset: 100; opacity: .35; }
-    55%  { stroke-dashoffset: 0; opacity: 1; }
-    100% { stroke-dashoffset: -100; opacity: .35; }
-}
-
+/* the skeleton lines (pems-ui.css) pulse with these values: this file loads later, so it wins over the same name there */
 @keyframes pems-pulse {
     0%, 100% { opacity: .55; r: 3; }
     50%      { opacity: 1; r: 4; }
-}
-
-.pems-loading-label {
-    margin-top: 14px;
-    font-size: 12.5px;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--pems-text-muted, #8ea0a5);
-    text-align: center;
 }
 
 .pems-inline-progress {
@@ -538,8 +465,6 @@ button:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pems-loading-emblem .pems-le-trace,
-    .pems-loading-emblem .pems-le-core,
     .pems-inline-progress .pems-dot {
         animation: none !important;
     }

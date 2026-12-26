@@ -17,14 +17,12 @@ public class PremiumGlassSystemTests
     private static string Ui(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root(), "PEMS.UI" }.Concat(parts).ToArray()));   // shared partials moved to PEMS.UI (SCRUM-29)
 
     [Fact]
-    public void Layout_LoadsGlassLayer_AfterSiteCss_AndLoadingOverlayPartial()
+    public void Layout_LoadsGlassLayer_AfterSiteCss()
     {
         var layout = Web("Views", "Shared", "_Layout.cshtml");
         var site = layout.IndexOf("~/css/site.css", StringComparison.Ordinal);
         var glass = layout.IndexOf("~/css/pems-glass.css", StringComparison.Ordinal);
         Assert.True(site >= 0 && glass > site, "pems-glass.css must load after site.css so its overrides can extend the base tokens");
-        Assert.Contains("_PemsLoadingOverlay", layout);
-        Assert.Contains("~/js/pems-loading.js", layout);
     }
 
     [Fact]
@@ -99,28 +97,6 @@ public class PremiumGlassSystemTests
         var css = Web("wwwroot", "css", "pems-glass.css");
         Assert.Contains(":focus-visible", css);
         Assert.Contains("outline-offset: 2px", css);
-    }
-
-    [Fact]
-    public void LoadingOverlay_HiddenAttribute_ActuallyHidesIt()
-    {
-        // طبق باگ واقعی که در همین جلسه پیدا و رفع شد: بدون این override، Author Style
-        // (display:flex) روی UA Stylesheet پیش‌فرض [hidden] برنده می‌شد و overlay هرگز واقعاً
-        // پنهان نمی‌شد.
-        var css = Web("wwwroot", "css", "pems-glass.css");
-        Assert.Contains(".pems-loading-overlay[hidden] {", css);
-        var idx = css.IndexOf(".pems-loading-overlay[hidden] {", StringComparison.Ordinal);
-        var end = css.IndexOf('}', idx);
-        Assert.Contains("display: none", css.Substring(idx, end - idx));
-    }
-
-    [Fact]
-    public void LoadingOverlayPartial_Exists_AndUsesPathLengthNormalizedTrace()
-    {
-        var partial = Ui("Views", "Shared", "_PemsLoadingOverlay.cshtml");
-        Assert.Contains("pemsGlobalLoading", partial);
-        Assert.Contains("pathLength=\"100\"", partial);
-        Assert.Contains("hidden", partial);
     }
 
     [Fact]

@@ -229,8 +229,7 @@
 .pems-notif-menu { min-width: 320px; max-height: 400px; overflow-y: auto; }
 .pems-signature-pad { width: 100%; height: 200px; cursor: crosshair; }
 .pems-signature-view { max-height: 100px; border: 1px solid var(--bs-border-color); background: var(--bs-white); padding: 4px; border-radius: 4px; }
-/* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page, not only inside .admin-page;
- admin pages keep their own, more specific rules in administration-design-system.css. 4 columns, 2 below 992px, 1 below 576px. */
+/* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page. 4 columns, 2 below 992px, 1 below 576px. */
 .admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
 .admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
 .kpi-card[data-pems-variant="minimal"] { padding: .65rem .85rem; gap: .7rem; border-radius: .6rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); box-shadow: none; position: relative; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }

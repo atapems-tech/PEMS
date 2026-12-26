@@ -12,7 +12,7 @@
 
 /* --- اقدام اصلی: کهربایی با متن تیره (۶.۷ تا ۹.۹:۱)، یک ظاهر برای همه‌ی خانواده‌های «دکمه‌ی اصلی» پروژه --- */
 :is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid, .admin-area .btn-pems-solid) {
+        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid) {
     background: linear-gradient(135deg, var(--pems-cta-start), var(--pems-cta-end));
     border: 1px solid rgba(0, 0, 0, .10);
     color: var(--pems-on-accent);

@@ -76,17 +76,13 @@ public class SkeletonComponentTests
     [Fact]
     public void Layouts_LoadTheScript_AndGiveItTheLabel()
     {
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
-        {
-            var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout));
-            Assert.Contains("_content/PEMS.UI/pems-skeleton.js", text);
-            Assert.Contains("data-pems-skeleton-label=\"@Localizer[\"Loading\"]\"", text);
-        }
+        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        Assert.Contains("_content/PEMS.UI/pems-skeleton.js", text);
+        Assert.Contains("data-pems-skeleton-label=\"@Localizer[\"Loading\"]\"", text);
     }
 
     [Theory]
     [InlineData("wwwroot/js/views/shared-context-drawer.js", "PemsSkeleton.show(body, 'card')")]
-    [InlineData("wwwroot/js/pems-global-search.js", "PemsSkeleton.show(loading, 'table'")]
     public void WaveS1_PanelsShowTheSkeletonWhileLoading(string file, string call)
     {
         var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", file));
