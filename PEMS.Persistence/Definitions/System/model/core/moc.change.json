@@ -187,280 +187,11 @@
       { "slug": "closed-date", "type": "datetime", "title": { "fa": "بسته شد", "en": "Closed" } }
     ],
     "access": { "everyone": ["read", "create", "edit", "steps"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
-    "form": {
-      "moc-approve": {
-        "title": { "en": "Approve", "fa": "تأیید" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Approve MOC", "fa": "Approve MOC" },
-          "success": { "en": "Approved.", "fa": "تایید شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "moc.change" },
-              "values": { "id": "field:mocId", "transition": "literal:approve,approve-high,senior-approve" }
-            }
-          ]
-        },
-        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
-        "columns": 1
-      },
-      "moc-assess-risk": {
-        "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Assess MOC risk", "fa": "Assess MOC risk" },
-          "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "text",
-              "handler": "record.update",
-              "parameters": { "recordType": "moc.change", "map": { "riskAssessmentText": "risk-assessment-text" }, "required": ["risk-assessment-text"] },
-              "values": { "id": "field:mocId" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "moc.change" },
-              "values": { "id": "field:mocId", "transition": "literal:assess", "comment": "field:riskAssessmentText" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "riskAssessmentText", "label": { "en": "Risk assessment", "fa": "ارزیابی ریسک" }, "required": true, "maxLength": 4000 }
-        ],
-        "columns": 1
-      },
-      "moc-close": {
-        "title": { "en": "Close the MOC", "fa": "بستن MOC" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Close MOC", "fa": "Close MOC" },
-          "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "moc.change" },
-              "values": { "id": "field:mocId", "transition": "literal:close,close-high" }
-            }
-          ]
-        },
-        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
-        "columns": 1
-      },
-      "moc-mark-documents-updated": {
-        "title": { "en": "Mark documents updated", "fa": "اعلام به‌روزرسانی مدارک" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Mark MOC documents updated", "fa": "Mark MOC documents updated" },
-          "success": { "en": "The document update was recorded.", "fa": "به‌روزرسانی مدارک ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "mark",
-              "handler": "record.update",
-              "parameters": {
-                "recordType": "moc.change",
-                "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
-                "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }]
-              },
-              "values": { "id": "field:mocId", "documentsUpdated": "literal:true" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "maxLength": 1000 }
-        ],
-        "columns": 1
-      },
-      "moc-mark-training-completed": {
-        "title": { "en": "Mark training completed", "fa": "اعلام تکمیل آموزش" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Mark MOC training completed", "fa": "Mark MOC training completed" },
-          "success": { "en": "The training was recorded as completed.", "fa": "آموزش تکمیل‌شده ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "mark",
-              "handler": "record.update",
-              "parameters": {
-                "recordType": "moc.change",
-                "map": { "trainingCompleted": "training-completed" },
-                "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }]
-              },
-              "values": { "id": "field:mocId", "trainingCompleted": "literal:true" }
-            }
-          ]
-        },
-        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
-        "columns": 1
-      },
-      "moc-record-implementation": {
-        "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Record MOC implementation", "fa": "Record MOC implementation" },
-          "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "plan",
-              "handler": "record.update",
-              "parameters": {
-                "recordType": "moc.change",
-                "map": { "implementationPlan": "implementation-plan" },
-                "deny": [
-                  { "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } },
-                  {
-                    "when": "row.status != 'approved' and row.status != 'implementing'",
-                    "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
-                  }
-                ]
-              },
-              "values": { "id": "field:mocId" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "moc.change" },
-              "values": { "id": "field:mocId", "transition": "literal:implement" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "implementationPlan", "label": { "en": "Implementation", "fa": "شرح اجرا" }, "required": true, "maxLength": 4000 }
-        ],
-        "columns": 1
-      },
-      "moc-reject": {
-        "title": { "en": "Reject", "fa": "رد" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Reject MOC", "fa": "Reject MOC" },
-          "success": { "en": "Rejected.", "fa": "رد شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "moc.change" },
-              "values": { "id": "field:mocId", "transition": "literal:reject,senior-reject", "comment": "field:reason" }
-            },
-            {
-              "as": "reason",
-              "handler": "record.update",
-              "parameters": { "recordType": "moc.change", "map": { "reason": "rejection-reason" } },
-              "values": { "id": "field:mocId" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "reason", "kind": "text", "required": true, "span": null }
-        ],
-        "columns": 1
-      },
-      "moc-upload-attachment": {
-        "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
-        "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
-        "save": {
-          "success": { "en": "The attachment was added.", "fa": "پیوست اضافه شد." },
-          "redirect": "/moc/change/{mocId}",
-          "handler": "record.attach",
-          "id": "mocId",
-          "file": "file",
-          "nameField": "fileName"
-        },
-        "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
-          { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
-        ],
-        "columns": 1
-      },
-      "moc.change": {
-        "title": { "en": "New MOC", "fa": "MOC جدید" },
-        "submitLabel": { "en": "Raise", "fa": "ثبت" },
-        "actionKey": "moc-raise",
-        "edit": false,
-        "fields": [
-          "title",
-          { "name": "description", "kind": "text", "span": null },
-          { "name": "reason", "kind": "text", "span": null },
-          {
-            "name": "changeType",
-            "label": { "en": "Change type", "fa": "نوع تغییر" },
-            "kind": "select",
-            "required": true,
-            "options": [{ "value": "permanent", "label": { "en": "Permanent", "fa": "دائمی" } }, { "value": "temporary", "label": { "en": "Temporary", "fa": "موقت" } }]
-          },
-          {
-            "name": "riskLevel",
-            "label": { "en": "Risk level", "fa": "سطح ریسک" },
-            "kind": "select",
-            "required": true,
-            "options": [
-              { "value": "low", "label": { "en": "Low", "fa": "کم" } },
-              { "value": "medium", "label": { "en": "Medium", "fa": "متوسط" } },
-              { "value": "high", "label": { "en": "High", "fa": "زیاد" } }
-            ]
-          },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "moc-disciplines" },
-          { "name": "relatedDocumentId", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" }, "kind": "number" },
-          { "name": "relatedEquipmentId", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" }, "kind": "number" },
-          { "name": "temporaryExpiryDate", "label": { "en": "Temporary expiry date", "fa": "تاریخ پایان موقت" }, "kind": "date" },
-          { "name": "trainingRequired", "label": { "en": "Training required", "fa": "نیازمند آموزش" }, "kind": "checkbox" }
-        ],
-        "reads": {
-          "moc-disciplines": {
-            "title": { "fa": "دیسیپلین‌ها", "en": "Disciplines" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "organization.discipline",
-            "label": "name",
-            "model": "moc.change",
-            "field": "discipline"
-          }
-        },
-        "actions": {
-          "moc-raise": {
-            "title": { "en": "Raise a MOC", "fa": "ثبت MOC" },
-            "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
-            "redirect": "/moc/change",
-            "handler": "record.create",
-            "map": {
-              "title": "title",
-              "description": "description",
-              "reason": "reason",
-              "changeType": "change-type",
-              "riskLevel": "risk-level",
-              "projectId": "project",
-              "disciplineId": "discipline",
-              "relatedDocumentId": "related-document",
-              "relatedEquipmentId": "related-equipment",
-              "temporaryExpiryDate": "temporary-expiry-date",
-              "trainingRequired": "training-required"
-            }
-          }
-        }
-      }
-    },
-    "detail": {
-      "page": "/p/moc.change-details?id={id}",
+    "list": {
       "moc.change": {
         "title": { "en": "Management of Change (MOC)", "fa": "مدیریت تغییر (MOC)" },
         "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
+        "layout": "detail-page",
         "route": null,
         "parts": {
           "content": [
@@ -471,33 +202,18 @@
                 "id": "moc-filters",
                 "resetUrl": "/moc/change",
                 "fields": [
-                  {
-                    "name": "riskLevel",
-                    "label": { "en": "Risk", "fa": "ریسک" },
-                    "kind": "select",
-                    "value": "{{params.riskLevel}}",
-                    "options": [
-                      { "value": "low", "label": { "en": "Low", "fa": "Low" } },
-                      { "value": "medium", "label": { "en": "Medium", "fa": "Medium" } },
-                      { "value": "high", "label": { "en": "High", "fa": "High" } }
-                    ]
-                  },
-                  {
-                    "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "pending-approval", "label": { "en": "PendingApproval", "fa": "در انتظار تأیید" } },
-                      { "value": "approved", "label": { "en": "Approved", "fa": "تأییدشده" } },
-                      { "value": "closed", "label": { "en": "Closed", "fa": "بسته" } },
-                      { "value": "rejected", "label": { "en": "Rejected", "fa": "ردشده" } }
-                    ]
-                  },
+                  { "name": "riskLevel", "label": { "en": "Risk", "fa": "ریسک" }, "kind": "select", "value": "{{params.riskLevel}}", "options": [] },
+                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}", "options": [] },
                   { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] }
                 ]
               },
-              "bindings": { "filterOptions": [{ "field": "projectId", "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }] }
+              "bindings": {
+                "filterOptions": [
+                  { "field": "riskLevel", "source": "/d/moc.change.risk-level.options", "valueField": "value" },
+                  { "field": "status", "source": "/d/moc.change.status.options", "valueField": "value" },
+                  { "field": "projectId", "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }
+                ]
+              }
             },
             {
               "id": "new",
@@ -599,7 +315,269 @@
             "as": { "mocId": "id", "mocNumber": "moc-number", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
           }
         }
+      }
+    },
+    "form": {
+      "moc-approve": {
+        "title": { "en": "Approve", "fa": "تأیید" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Approve MOC", "fa": "تأیید MOC" },
+          "success": { "en": "Approved.", "fa": "تایید شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "moc.change" },
+              "values": { "id": "field:mocId", "transition": "literal:approve,approve-high,senior-approve" }
+            }
+          ]
+        },
+        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
+        "columns": 1
       },
+      "moc-assess-risk": {
+        "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Assess MOC risk", "fa": "ارزیابی ریسک MOC" },
+          "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "text",
+              "handler": "record.update",
+              "parameters": { "recordType": "moc.change", "map": { "riskAssessmentText": "risk-assessment-text" }, "required": ["risk-assessment-text"] },
+              "values": { "id": "field:mocId" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "moc.change" },
+              "values": { "id": "field:mocId", "transition": "literal:assess", "comment": "field:riskAssessmentText" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+          { "name": "riskAssessmentText", "label": { "en": "Risk assessment", "fa": "ارزیابی ریسک" }, "required": true, "maxLength": 4000 }
+        ],
+        "columns": 1
+      },
+      "moc-close": {
+        "title": { "en": "Close the MOC", "fa": "بستن MOC" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Close MOC", "fa": "بستن MOC" },
+          "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "moc.change" },
+              "values": { "id": "field:mocId", "transition": "literal:close,close-high" }
+            }
+          ]
+        },
+        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
+        "columns": 1
+      },
+      "moc-mark-documents-updated": {
+        "title": { "en": "Mark documents updated", "fa": "اعلام به‌روزرسانی مدارک" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Mark MOC documents updated", "fa": "اعلام به‌روزرسانی مدارک MOC" },
+          "success": { "en": "The document update was recorded.", "fa": "به‌روزرسانی مدارک ثبت شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "mark",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "moc.change",
+                "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
+                "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }]
+              },
+              "values": { "id": "field:mocId", "documentsUpdated": "literal:true" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+          { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "moc-mark-training-completed": {
+        "title": { "en": "Mark training completed", "fa": "اعلام تکمیل آموزش" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Mark MOC training completed", "fa": "اعلام تکمیل آموزش MOC" },
+          "success": { "en": "The training was recorded as completed.", "fa": "آموزش تکمیل‌شده ثبت شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "mark",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "moc.change",
+                "map": { "trainingCompleted": "training-completed" },
+                "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }]
+              },
+              "values": { "id": "field:mocId", "trainingCompleted": "literal:true" }
+            }
+          ]
+        },
+        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
+        "columns": 1
+      },
+      "moc-record-implementation": {
+        "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Record MOC implementation", "fa": "ثبت اجرای MOC" },
+          "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "plan",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "moc.change",
+                "map": { "implementationPlan": "implementation-plan" },
+                "deny": [
+                  { "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } },
+                  {
+                    "when": "row.status != 'approved' and row.status != 'implementing'",
+                    "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
+                  }
+                ]
+              },
+              "values": { "id": "field:mocId" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "moc.change" },
+              "values": { "id": "field:mocId", "transition": "literal:implement" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+          { "name": "implementationPlan", "label": { "en": "Implementation", "fa": "شرح اجرا" }, "required": true, "maxLength": 4000 }
+        ],
+        "columns": 1
+      },
+      "moc-reject": {
+        "title": { "en": "Reject", "fa": "رد" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Reject MOC", "fa": "رد MOC" },
+          "success": { "en": "Rejected.", "fa": "رد شد." },
+          "redirect": "/moc/change/{mocId}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "moc.change" },
+              "values": { "id": "field:mocId", "transition": "literal:reject,senior-reject", "comment": "field:reason" }
+            },
+            {
+              "as": "reason",
+              "handler": "record.update",
+              "parameters": { "recordType": "moc.change", "map": { "reason": "rejection-reason" } },
+              "values": { "id": "field:mocId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+          { "name": "reason", "kind": "text", "required": true, "span": null }
+        ],
+        "columns": 1
+      },
+      "moc-upload-attachment": {
+        "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
+        "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
+        "save": {
+          "success": { "en": "The attachment was added.", "fa": "پیوست اضافه شد." },
+          "redirect": "/moc/change/{mocId}",
+          "handler": "record.attach",
+          "id": "mocId",
+          "file": "file",
+          "nameField": "fileName"
+        },
+        "fields": [
+          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
+          { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
+        ],
+        "columns": 1
+      },
+      "moc.change": {
+        "title": { "en": "New MOC", "fa": "MOC جدید" },
+        "submitLabel": { "en": "Raise", "fa": "ثبت" },
+        "actionKey": "moc-raise",
+        "edit": false,
+        "fields": [
+          "title",
+          { "name": "description", "kind": "text", "span": null },
+          { "name": "reason", "kind": "text", "span": null },
+          {
+            "name": "changeType",
+            "label": { "en": "Change type", "fa": "نوع تغییر" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "moc.change.change-type.options"
+          },
+          { "name": "riskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" }, "kind": "select", "required": true, "optionsFrom": "moc.change.risk-level.options" },
+          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "moc-disciplines" },
+          { "name": "relatedDocumentId", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" }, "kind": "number" },
+          { "name": "relatedEquipmentId", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" }, "kind": "number" },
+          { "name": "temporaryExpiryDate", "label": { "en": "Temporary expiry date", "fa": "تاریخ پایان موقت" }, "kind": "date" },
+          { "name": "trainingRequired", "label": { "en": "Training required", "fa": "نیازمند آموزش" }, "kind": "checkbox" }
+        ],
+        "reads": {
+          "moc-disciplines": {
+            "title": { "fa": "دیسیپلین‌ها", "en": "Disciplines" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name",
+            "model": "moc.change",
+            "field": "discipline"
+          }
+        },
+        "actions": {
+          "moc-raise": {
+            "title": { "en": "Raise a MOC", "fa": "ثبت MOC" },
+            "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
+            "redirect": "/moc/change",
+            "handler": "record.create",
+            "map": {
+              "title": "title",
+              "description": "description",
+              "reason": "reason",
+              "changeType": "change-type",
+              "riskLevel": "risk-level",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "relatedDocumentId": "related-document",
+              "relatedEquipmentId": "related-equipment",
+              "temporaryExpiryDate": "temporary-expiry-date",
+              "trainingRequired": "training-required"
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "page": "/p/moc.change-details?id={id}",
       "moc.change-details": {
         "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
         "description": { "en": "One MOC with its workflow commands (page definition)", "fa": "یک MOC با دستورهای گردش کار (تعریف صفحه)" },
@@ -741,8 +719,8 @@
     "sources": {
       "equipment-mocs": {
         "version": 1,
-        "title": { "en": "equipment mocs", "fa": "equipment mocs" },
-        "description": { "en": "equipment mocs", "fa": "equipment mocs" },
+        "title": { "fa": "MOCهای یک تجهیز", "en": "MOCs of an equipment" },
+        "description": { "fa": "تغییرهای ثبت‌شده برای یک تجهیز، جدیدترین اول", "en": "The changes recorded for one equipment, newest first" },
         "payload": {
           "kind": "grid",
           "provider": "record",
