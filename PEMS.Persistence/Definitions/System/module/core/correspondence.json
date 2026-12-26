@@ -36,6 +36,7 @@
         "correspondence.letter-view",
         "correspondence.party",
         "correspondence.routing-rule",
+        "correspondence.settings",
         "correspondence.tag"
       ],
       "flows": [
@@ -43,13 +44,7 @@
       ],
       "screens": [
         "core.dcc",
-        "core.letter-details",
-        "core.letter-history",
-        "core.letter-my-referrals",
-        "core.letter-settings",
-        "core.letter-tags",
-        "core.letters",
-        "core.report-correspondence"
+        "core.letter-settings"
       ]
     },
     "permissions": {
@@ -495,64 +490,8 @@
               "kind": "select",
               "span": 2,
               "visible": "values.isReferral != 'true'",
-              "options": [
-                {
-                  "value": "",
-                  "label": {
-                    "en": "Choose a category",
-                    "fa": "یک دسته انتخاب کنید"
-                  }
-                },
-                {
-                  "value": "Information",
-                  "label": {
-                    "en": "Information",
-                    "fa": "اطلاع‌رسانی"
-                  }
-                },
-                {
-                  "value": "Request",
-                  "label": {
-                    "en": "Request",
-                    "fa": "درخواست"
-                  }
-                },
-                {
-                  "value": "Instruction",
-                  "label": {
-                    "en": "Instruction",
-                    "fa": "دستور"
-                  }
-                },
-                {
-                  "value": "Approval",
-                  "label": {
-                    "en": "Approval",
-                    "fa": "تایید"
-                  }
-                },
-                {
-                  "value": "Recommendation",
-                  "label": {
-                    "en": "Recommendation",
-                    "fa": "پیشنهاد"
-                  }
-                },
-                {
-                  "value": "Notice",
-                  "label": {
-                    "en": "Notice",
-                    "fa": "ابلاغیه"
-                  }
-                },
-                {
-                  "value": "StatusReport",
-                  "label": {
-                    "en": "Status report",
-                    "fa": "گزارش وضعیت"
-                  }
-                }
-              ]
+              "optionsFrom": "correspondence.letter.category.options",
+              "placeholder": { "en": "Choose a category", "fa": "یک دسته انتخاب کنید" }
             },
             {
               "name": "templateId",
@@ -722,36 +661,7 @@
               "kind": "select",
               "required": true,
               "default": "Normal",
-              "options": [
-                {
-                  "value": "Low",
-                  "label": {
-                    "en": "Low",
-                    "fa": "کم"
-                  }
-                },
-                {
-                  "value": "Normal",
-                  "label": {
-                    "en": "Normal",
-                    "fa": "عادی"
-                  }
-                },
-                {
-                  "value": "High",
-                  "label": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  }
-                },
-                {
-                  "value": "Urgent",
-                  "label": {
-                    "en": "Urgent",
-                    "fa": "فوری"
-                  }
-                }
-              ]
+              "optionsFrom": "correspondence.letter.priority.options"
             },
             {
               "name": "confidentialityLevel",
@@ -762,43 +672,7 @@
               "kind": "select",
               "required": true,
               "default": "Internal",
-              "options": [
-                {
-                  "value": "Public",
-                  "label": {
-                    "en": "Public",
-                    "fa": "عمومی"
-                  }
-                },
-                {
-                  "value": "Internal",
-                  "label": {
-                    "en": "Internal",
-                    "fa": "داخلی"
-                  }
-                },
-                {
-                  "value": "Confidential",
-                  "label": {
-                    "en": "Confidential",
-                    "fa": "محرمانه"
-                  }
-                },
-                {
-                  "value": "Restricted",
-                  "label": {
-                    "en": "Restricted",
-                    "fa": "محدود"
-                  }
-                },
-                {
-                  "value": "HighlyConfidential",
-                  "label": {
-                    "en": "Highly confidential",
-                    "fa": "بسیار محرمانه"
-                  }
-                }
-              ],
+              "optionsFrom": "correspondence.letter.confidentiality.options",
               "helpText": {
                 "en": "A reply cannot be less confidential than the original letter.",
                 "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی باشد."

@@ -39,7 +39,18 @@
         "targetLabel": "{FullName}",
         "labelWith": "model"
       },
-      { "slug": "decision", "type": "text", "title": { "fa": "تصمیم", "en": "Decision" }, "maxLength": 30 },
+      {
+        "slug": "decision",
+        "type": "text",
+        "title": { "fa": "تصمیم", "en": "Decision" },
+        "maxLength": 30,
+        "choices": [
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "returned", "value": "Returned", "title": { "fa": "برگشت برای اصلاح", "en": "Returned" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+          { "slug": "resubmitted", "value": "Resubmitted", "title": { "fa": "ارسال مجدد", "en": "Resubmitted" } }
+        ]
+      },
       { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" } },
       { "slug": "previous-subject", "type": "text", "title": { "fa": "موضوع پیشین", "en": "Previous subject" } },
       { "slug": "previous-body", "type": "text", "title": { "fa": "متن پیشین", "en": "Previous body" } }
@@ -63,7 +74,8 @@
             "where": { "letter": "param:id", "is-active": true },
             "sort": ["-created-at"],
             "lookups": [{ "name": "reviewer", "field": "reviewer", "label": "{FullName}" }],
-            "as": { "created": "created-at" }
+            "as": { "created": "created-at" },
+            "computed": [{ "name": "decisionText", "expression": "row.decision", "texts": "correspondence.letter-review.decision" }]
           },
           "permission": "Correspondence.View"
         }

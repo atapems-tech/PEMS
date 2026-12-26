@@ -33,7 +33,7 @@ public sealed record GridColumn
     /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info, primary, accent or neutral.
     /// SCRUM-1417: a value without an entry is neutral, never guessed from its word.</summary>
     public IReadOnlyDictionary<string, string>? Tones { get; init; }
-    /// <summary>SCRUM-1417: for a column of type <c>badge</c> that shows a translated text: the row property whose value picks the tone; empty = the value shown.</summary>
+    /// <summary>SCRUM-1417: for a column of type <c>badge</c> that shows a translated text: the row property whose value picks the tone and the icon; empty = the value shown.</summary>
     public string? ToneField { get; init; }
     /// <summary>SCRUM-1249: optional map of cell value to Bootstrap icon class (e.g. Urgent -> bi-flag-fill).</summary>
     public IReadOnlyDictionary<string, string>? Icons { get; init; }

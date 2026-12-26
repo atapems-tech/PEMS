@@ -453,7 +453,7 @@ No flow. Screens core.help, core.help-article-view, core.help-admin, core.help-v
 | Flow cut-over of running `vdr-vendor-document-review` instances | P18 (`legacyRole`), EntityFlowCutover (exists) | flow vdr.item `legacy` block (count before/after recorded) |
 | Hold, ReleaseHold, SetCommentAction, AddPin, Comments, Preview/Pins, file comment actions, FTP, import, report, search provider | - | out of scope (stay) |
 | GetAllAsync, dashboard dead members, VdrUi tones, VdrFiles.Kinds/Selected | - | dead, deleted |
-Models: vdr.item (VDRItem + base Document, P1), vdr.submission (VDRSubmission, P2). Flow: vdr.item (replaces vdr.vendor-document-review). Screen core.vdr stays a screen (dashboard joins two models); core.numbering-vdr stays a screen of Numbering using vdr.item actions.
+Models: vdr.item (VDRItem + base Document, P1), vdr.submission (VDRSubmission, P2). Flow: vdr.item (replaces vdr.vendor-document-review). Since SCRUM-1426 the page vdr stands in the model; before it was the screen core.vdr (dashboard joins two models); core.numbering-vdr stays a screen of Numbering using vdr.item actions.
 
 ### Tasks (61 operations + 5 named; C# to delete: Functions/Tasks 2028 lines, TaskManagerDtos 312, ITaskManagerService 72, rows 39, TaskAccess 108, TaskManagerUi 57; WorkSpace.cs entities stay until step 2)
 Models (all adopt, P2 where the table lacks columns): tasks.work-space, tasks.member, tasks.status, tasks.transition, tasks.type, tasks.sprint, tasks.item, tasks.comment, tasks.link, tasks.watcher. Flows: tasks.item (P17), tasks.sprint (fixed statuses Planned/Active/Closed).
@@ -1913,10 +1913,18 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **`choices` on a `text` field** are offered and not enforced: rows may hold other words. On a `choice` field any other word is refused.
 - **A limit in an expression of a source or an action** is `settings['m.x']['field']`: before the run it becomes the number of the settings model `m.x` (`ParameterSettings`), in the database and in memory.
   A computed field and a rule name their model with `settings` and read `settings['field']`.
+- **The names of choices and statuses in the rows of a source or an action** are `"texts": "m.x.f"` where a map of value to text may stand (a `computed` column, `rows-pipeline` `texts`; SCRUM-1426): the titles of
+  the choices by the word they are kept as, or of the statuses of the flow by slug and stored word, retired ones too, in the reader's language (`m.x.f.stored`: the word the table keeps for a status). A badge over such a column takes its colour from the raw one: `"toneField": "status"`.
+- **Whether a value is one of the choices** an expression of a source or an action asks with `values.kind in choices['m.x.f']`, not with a list of its own, so a choice added to the model is accepted too.
+- **A text an effect of a flow stores** (a subject, a note) stands in both languages in `texts` of the `create-record` or `update-records` effect and is read as `step.texts.name`, in the language of the user who
+  takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
+  A name may stand for the choices of a field: `"result": { "texts": "shop.order.result" }`, then `step.texts.result[record.result]` is the title of the value the record holds.
+  In an action the same is `texts` of `values.compute`.
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
 - **`choices` on a `number` or `decimal` field** (SCRUM-1425) are the levels a form offers, each with a number as its `value`; offered and not enforced, `min` and `max` still hold.
 - **A formula writes the title of a choice** with `choices.kind.fa` or `choices['source-kind'].en` (SCRUM-1425); a word that is none of the choices gives an empty text. No formula repeats the titles.
 - **`list` on a `choice` field** (SCRUM-1425) names a value list of the reference data, whose rows an administrator edits; not beside `choices`.
 - **The old field names of a converted model** go on in addresses (SCRUM-1425): a link that fills a form by the old name fills the field, and a page filters a total by the name in `as`.
 - **A value list without a page** gets its derived list and form: `derivedOff` without `create` and `edit`, a unique rule on `code`, and a card on the page "Value lists" of the module.
-- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`, `RecordWhereTests`, `ModelAggregateTests`, `FormOldNamesTests`.
+- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `ParameterTextsTests`, `EditableModelsShippedTests`, `RecordWhereTests`, `ModelAggregateTests`, `FormOldNamesTests`.
+

@@ -325,11 +325,21 @@
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
+            "texts": {
+              "subject": {
+                "fa": "رد مدرک {{number}} در مرحله‌ی بررسی",
+                "en": "Rejection of the document {{number}} at the stage Check"
+              },
+              "none": {
+                "fa": "بدون توضیح ثبت‌شده.",
+                "en": "No comment was given."
+              }
+            },
             "values": {
               "letter-type": "'Internal'",
               "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "'رد مدرک ' + record['document-no'] + ' در مرحله‌ی Check'",
-              "body": "isEmpty(trim(step.comment)) ? 'بدون توضیح ثبت‌شده.' : step.comment",
+              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
               "priority": "'High'",
               "state": "'sent'",
               "letter-date": "now()",
@@ -384,11 +394,21 @@
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
+            "texts": {
+              "subject": {
+                "fa": "رد مدرک {{number}} در مرحله‌ی تأیید",
+                "en": "Rejection of the document {{number}} at the stage Approval"
+              },
+              "none": {
+                "fa": "بدون توضیح ثبت‌شده.",
+                "en": "No comment was given."
+              }
+            },
             "values": {
               "letter-type": "'Internal'",
               "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "'رد مدرک ' + record['document-no'] + ' در مرحله‌ی Approval'",
-              "body": "isEmpty(trim(step.comment)) ? 'بدون توضیح ثبت‌شده.' : step.comment",
+              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
               "priority": "'High'",
               "state": "'sent'",
               "letter-date": "now()",
@@ -444,11 +464,21 @@
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
+            "texts": {
+              "subject": {
+                "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد",
+                "en": "Rejection of the document {{number}} at the stage Revise & Resubmit"
+              },
+              "none": {
+                "fa": "بدون توضیح ثبت‌شده.",
+                "en": "No comment was given."
+              }
+            },
             "values": {
               "letter-type": "'Internal'",
               "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "'رد مدرک ' + record['document-no'] + ' در مرحله‌ی Revise & Resubmit'",
-              "body": "isEmpty(trim(step.comment)) ? 'بدون توضیح ثبت‌شده.' : step.comment",
+              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
               "priority": "'High'",
               "state": "'sent'",
               "letter-date": "now()",
@@ -503,11 +533,21 @@
             "kind": "create-record",
             "model": "correspondence.letter",
             "field": "related-document",
+            "texts": {
+              "subject": {
+                "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد",
+                "en": "Rejection of the document {{number}} at the stage Revise & Resubmit"
+              },
+              "none": {
+                "fa": "بدون توضیح ثبت‌شده.",
+                "en": "No comment was given."
+              }
+            },
             "values": {
               "letter-type": "'Internal'",
               "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
-              "subject": "'رد مدرک ' + record['document-no'] + ' در مرحله‌ی Revise & Resubmit'",
-              "body": "isEmpty(trim(step.comment)) ? 'بدون توضیح ثبت‌شده.' : step.comment",
+              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+              "body": "isEmpty(trim(step.comment)) ? step.texts.none : step.comment",
               "priority": "'High'",
               "state": "'sent'",
               "letter-date": "now()",

@@ -46,10 +46,7 @@
         },
         "system": { "is-active": null, "created-at": "RaisedDate", "created-by": null, "updated-at": null, "updated-by": null }
       },
-      "attachments": {
-        "fields": ["attachment", "reply-attachment"],
-        "access": { "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] }
-      }
+      "attachments": { "fields": ["attachment", "reply-attachment"], "access": { "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] } }
     },
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item", "required": true },
@@ -58,13 +55,51 @@
       { "slug": "sheet", "type": "text", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
       { "slug": "zone", "type": "text", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
       { "slug": "reference", "type": "text", "title": { "fa": "مرجع", "en": "Reference" }, "maxLength": 200 },
-      { "slug": "comment-category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 50 },
-      { "slug": "comment-severity", "type": "text", "title": { "fa": "شدت", "en": "Severity" }, "maxLength": 50 },
+      {
+        "slug": "comment-category",
+        "type": "text",
+        "title": { "fa": "دسته", "en": "Category" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "technical", "value": "Technical", "title": { "fa": "فنی", "en": "Technical" } },
+          { "slug": "safety", "value": "Safety", "title": { "fa": "ایمنی", "en": "Safety" } },
+          { "slug": "constructability", "value": "Constructability", "title": { "fa": "قابلیت اجرا", "en": "Constructability" } },
+          { "slug": "documentation", "value": "Documentation", "title": { "fa": "مستندسازی", "en": "Documentation" } },
+          { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات", "en": "Specification" } },
+          { "slug": "calculation", "value": "Calculation", "title": { "fa": "محاسبات", "en": "Calculation" } },
+          { "slug": "typographical", "value": "Typographical", "title": { "fa": "تایپی", "en": "Typographical" } },
+          { "slug": "clarification", "value": "Clarification", "title": { "fa": "شفاف‌سازی", "en": "Clarification" } }
+        ]
+      },
+      {
+        "slug": "comment-severity",
+        "type": "text",
+        "title": { "fa": "شدت", "en": "Severity" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
+        ]
+      },
       { "slug": "required-action", "type": "text", "title": { "fa": "اقدام لازم", "en": "Required action" }, "maxLength": 1000 },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "مهلت", "en": "Due" } },
       { "slug": "comment-text", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "required": true, "maxLength": 4000 },
       { "slug": "raised-by", "type": "text", "title": { "fa": "مطرح‌کننده", "en": "Raised by" }, "maxLength": 200 },
-      { "slug": "action-status", "type": "text", "title": { "fa": "وضعیت اقدام", "en": "Action status" }, "maxLength": 50 },
+      {
+        "slug": "action-status",
+        "type": "text",
+        "title": { "fa": "وضعیت اقدام", "en": "Action status" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "open-comment", "value": "OpenComment", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "vendor-response-pending", "value": "VendorResponsePending", "title": { "fa": "در انتظار پاسخ فروشنده", "en": "Vendor response pending" } },
+          { "slug": "verified", "value": "Verified", "title": { "fa": "تاییدشده", "en": "Verified" } },
+          { "slug": "no-action-required", "value": "NoActionRequired", "title": { "fa": "نیازی به اقدام نیست", "en": "No action required" } },
+          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+        ]
+      },
       {
         "slug": "attachment",
         "type": "lookup",
@@ -148,41 +183,9 @@
             "sort": ["-created-at"],
             "lookups": [{ "name": "revision", "field": "submission", "label": "revision-no" }],
             "computed": [
-              {
-                "name": "category",
-                "expression": "row['comment-category']",
-                "texts": {
-                  "Technical": { "fa": "فنی", "en": "Technical" },
-                  "Safety": { "fa": "ایمنی", "en": "Safety" },
-                  "Constructability": { "fa": "قابلیت اجرا", "en": "Constructability" },
-                  "Documentation": { "fa": "مستندسازی", "en": "Documentation" },
-                  "Specification": { "fa": "مشخصات", "en": "Specification" },
-                  "Calculation": { "fa": "محاسبات", "en": "Calculation" },
-                  "Typographical": { "fa": "تایپی", "en": "Typographical" },
-                  "Clarification": { "fa": "شفاف‌سازی", "en": "Clarification" }
-                }
-              },
-              {
-                "name": "severity",
-                "expression": "row['comment-severity']",
-                "texts": {
-                  "Low": { "fa": "کم", "en": "Low" },
-                  "Medium": { "fa": "متوسط", "en": "Medium" },
-                  "High": { "fa": "زیاد", "en": "High" },
-                  "Critical": { "fa": "بحرانی", "en": "Critical" }
-                }
-              },
-              {
-                "name": "status",
-                "expression": "row['action-status']",
-                "texts": {
-                  "OpenComment": { "fa": "باز", "en": "Open" },
-                  "VendorResponsePending": { "fa": "در انتظار پاسخ فروشنده", "en": "Vendor response pending" },
-                  "Verified": { "fa": "تاییدشده", "en": "Verified" },
-                  "NoActionRequired": { "fa": "نیازی به اقدام نیست", "en": "No action required" },
-                  "Closed": { "fa": "بسته‌شده", "en": "Closed" }
-                }
-              },
+              { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
+              { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
+              { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
               { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
               { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
               { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },

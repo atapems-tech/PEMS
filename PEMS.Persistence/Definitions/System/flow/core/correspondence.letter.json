@@ -100,14 +100,14 @@
       {
         "slug": "closed",
         "title": {
-          "fa": "بسته",
+          "fa": "بسته‌شده",
           "en": "Closed"
         }
       },
       {
         "slug": "archived",
         "title": {
-          "fa": "بایگانی",
+          "fa": "بایگانی‌شده",
           "en": "Archived"
         },
         "final": true
@@ -141,10 +141,11 @@
             }
           },
           {
-            "when": "not isEmpty(values.category) and values['is-referral'] != true and trim(values.subject).length > 80",
+            "when": "not isEmpty(values.category) and values['is-referral'] != true and trim(values.subject).length > settings['subject-length-max']",
+            "settings": "correspondence.settings",
             "message": {
-              "fa": "موضوع نامه حداکثر 80 نویسه است.",
-              "en": "The subject has at most 80 characters."
+              "fa": "موضوع نامه حداکثر {settings.subject-length-max} نویسه است.",
+              "en": "The subject has at most {settings.subject-length-max} characters."
             }
           },
           {
@@ -265,7 +266,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Letter awaiting your approval",
+              "fa": "نامه‌ای در انتظار تأیید شماست",
               "en": "Letter awaiting your approval"
             },
             "text": {
@@ -437,7 +438,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Letter awaiting your approval",
+              "fa": "نامه‌ای در انتظار تأیید شماست",
               "en": "Letter awaiting your approval"
             },
             "text": {
@@ -455,7 +456,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Your letter passed an approval step",
+              "fa": "نامه‌ی شما یک مرحله‌ی تأیید را گذراند",
               "en": "Your letter passed an approval step"
             },
             "text": {
@@ -619,7 +620,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Your letter was approved",
+              "fa": "نامه‌ی شما تأیید شد",
               "en": "Your letter was approved"
             },
             "text": {
@@ -771,11 +772,11 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Your letter was returned for revision",
+              "fa": "نامه‌ی شما برای اصلاح برگشت داده شد",
               "en": "Your letter was returned for revision"
             },
             "text": {
-              "fa": "{letter-number} - {subject} Reason/comment: {return-reason}",
+              "fa": "{letter-number} - {subject} دلیل / نظر: {return-reason}",
               "en": "{letter-number} - {subject} Reason/comment: {return-reason}"
             },
             "link": "/Letter/Details/{id}"
@@ -921,11 +922,11 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Your letter was rejected",
+              "fa": "نامه‌ی شما رد شد",
               "en": "Your letter was rejected"
             },
             "text": {
-              "fa": "{letter-number} - {subject} Reason/comment: {reject-reason}",
+              "fa": "{letter-number} - {subject} دلیل / نظر: {reject-reason}",
               "en": "{letter-number} - {subject} Reason/comment: {reject-reason}"
             },
             "link": "/Letter/Details/{id}"
@@ -1010,7 +1011,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Revised letter awaiting your approval",
+              "fa": "نامه‌ی اصلاح‌شده در انتظار تأیید شماست",
               "en": "Revised letter awaiting your approval"
             },
             "text": {
@@ -1142,12 +1143,18 @@
                 "ne": "Completed"
               }
             },
+            "texts": {
+              "answered": {
+                "fa": "پاسخ داده شد: {{number}}",
+                "en": "Answered: {{number}}"
+              }
+            },
             "set": {
               "status": "'Completed'",
               "completed-date": "now()",
               "is-read": "true",
               "read-date": "coalesce(row['read-date'], now())",
-              "response-note": "'پاسخ داده شد: ' + record['letter-number']"
+              "response-note": "fillTokens(step.texts.answered, 'number', record['letter-number'])"
             }
           },
           {
@@ -1163,12 +1170,18 @@
                 "ne": "Completed"
               }
             },
+            "texts": {
+              "answered": {
+                "fa": "پاسخ داده شد: {{number}}",
+                "en": "Answered: {{number}}"
+              }
+            },
             "set": {
               "status": "'Completed'",
               "completed-date": "now()",
               "is-read": "true",
               "read-date": "coalesce(row['read-date'], now())",
-              "response-note": "'پاسخ داده شد: ' + record['letter-number']"
+              "response-note": "fillTokens(step.texts.answered, 'number', record['letter-number'])"
             }
           },
           {
@@ -1180,7 +1193,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "Your letter was issued",
+              "fa": "نامه‌ی شما صادر شد",
               "en": "Your letter was issued"
             },
             "text": {
@@ -1227,10 +1240,11 @@
             }
           },
           {
-            "when": "not isEmpty(values.category) and values['is-referral'] != true and trim(values.subject).length > 80",
+            "when": "not isEmpty(values.category) and values['is-referral'] != true and trim(values.subject).length > settings['subject-length-max']",
+            "settings": "correspondence.settings",
             "message": {
-              "fa": "موضوع نامه حداکثر 80 نویسه است.",
-              "en": "The subject has at most 80 characters."
+              "fa": "موضوع نامه حداکثر {settings.subject-length-max} نویسه است.",
+              "en": "The subject has at most {settings.subject-length-max} characters."
             }
           },
           {
@@ -1405,12 +1419,18 @@
                 "ne": "Completed"
               }
             },
+            "texts": {
+              "answered": {
+                "fa": "پاسخ داده شد: {{number}}",
+                "en": "Answered: {{number}}"
+              }
+            },
             "set": {
               "status": "'Completed'",
               "completed-date": "now()",
               "is-read": "true",
               "read-date": "coalesce(row['read-date'], now())",
-              "response-note": "'پاسخ داده شد: ' + record['letter-number']"
+              "response-note": "fillTokens(step.texts.answered, 'number', record['letter-number'])"
             }
           },
           {
@@ -1426,12 +1446,18 @@
                 "ne": "Completed"
               }
             },
+            "texts": {
+              "answered": {
+                "fa": "پاسخ داده شد: {{number}}",
+                "en": "Answered: {{number}}"
+              }
+            },
             "set": {
               "status": "'Completed'",
               "completed-date": "now()",
               "is-read": "true",
               "read-date": "coalesce(row['read-date'], now())",
-              "response-note": "'پاسخ داده شد: ' + record['letter-number']"
+              "response-note": "fillTokens(step.texts.answered, 'number', record['letter-number'])"
             }
           },
           {
@@ -1455,10 +1481,10 @@
             "exceptActor": true,
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -1485,7 +1511,7 @@
             "exceptActor": true,
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
               "fa": "{letter-number} - {subject}",
@@ -1514,11 +1540,11 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -1544,7 +1570,7 @@
             ],
             "exceptActor": true,
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
@@ -1637,13 +1663,6 @@
                     "employee"
                   ],
                   "onExisting": "keep",
-                  "values": {
-                    "employee": "row['refer-to']",
-                    "instructions": "row.instruction",
-                    "status": "'Pending'",
-                    "is-read": "false",
-                    "referred-by": "user.fullName + ' (قانون خودکار)'"
-                  },
                   "after": [
                     {
                       "kind": "notify",
@@ -1655,7 +1674,7 @@
                       "about": "letter",
                       "title": {
                         "fa": "نامه‌ای به شما ارجاع شد",
-                        "en": "نامه‌ای به شما ارجاع شد"
+                        "en": "A letter was referred to you"
                       },
                       "text": {
                         "fa": "{letter-number} - {subject}",
@@ -1663,7 +1682,20 @@
                       },
                       "link": "/Letter/Details/{id}"
                     }
-                  ]
+                  ],
+                  "texts": {
+                    "byRule": {
+                      "fa": "{{name}} (قانون خودکار)",
+                      "en": "{{name}} (automatic rule)"
+                    }
+                  },
+                  "values": {
+                    "employee": "row['refer-to']",
+                    "instructions": "row.instruction",
+                    "status": "'Pending'",
+                    "is-read": "false",
+                    "referred-by": "fillTokens(step.texts.byRule, 'name', user.fullName)"
+                  }
                 },
                 {
                   "kind": "update-records",
@@ -1794,10 +1826,10 @@
             ],
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -1823,7 +1855,7 @@
             ],
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
               "fa": "{letter-number} - {subject}",
@@ -1852,11 +1884,11 @@
               }
             ],
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -1882,7 +1914,7 @@
               }
             ],
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
@@ -1975,13 +2007,6 @@
                     "employee"
                   ],
                   "onExisting": "keep",
-                  "values": {
-                    "employee": "row['refer-to']",
-                    "instructions": "row.instruction",
-                    "status": "'Pending'",
-                    "is-read": "false",
-                    "referred-by": "user.fullName + ' (قانون خودکار)'"
-                  },
                   "after": [
                     {
                       "kind": "notify",
@@ -1993,7 +2018,7 @@
                       "about": "letter",
                       "title": {
                         "fa": "نامه‌ای به شما ارجاع شد",
-                        "en": "نامه‌ای به شما ارجاع شد"
+                        "en": "A letter was referred to you"
                       },
                       "text": {
                         "fa": "{letter-number} - {subject}",
@@ -2001,7 +2026,20 @@
                       },
                       "link": "/Letter/Details/{id}"
                     }
-                  ]
+                  ],
+                  "texts": {
+                    "byRule": {
+                      "fa": "{{name}} (قانون خودکار)",
+                      "en": "{{name}} (automatic rule)"
+                    }
+                  },
+                  "values": {
+                    "employee": "row['refer-to']",
+                    "instructions": "row.instruction",
+                    "status": "'Pending'",
+                    "is-read": "false",
+                    "referred-by": "fillTokens(step.texts.byRule, 'name', user.fullName)"
+                  }
                 },
                 {
                   "kind": "update-records",
@@ -2061,10 +2099,10 @@
             ],
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -2090,7 +2128,7 @@
             ],
             "title": {
               "fa": "نامه‌ای به شما ارجاع شد",
-              "en": "نامه‌ای به شما ارجاع شد"
+              "en": "A letter was referred to you"
             },
             "text": {
               "fa": "{letter-number} - {subject}",
@@ -2119,11 +2157,11 @@
               }
             ],
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
-              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})",
               "en": "{letter-number} - {subject} (response required by {response-due-date})"
             },
             "link": "/Letter/Details/{id}",
@@ -2149,7 +2187,7 @@
               }
             ],
             "title": {
-              "fa": "New letter received",
+              "fa": "نامه‌ی جدید دریافت شد",
               "en": "New letter received"
             },
             "text": {
@@ -2242,13 +2280,6 @@
                     "employee"
                   ],
                   "onExisting": "keep",
-                  "values": {
-                    "employee": "row['refer-to']",
-                    "instructions": "row.instruction",
-                    "status": "'Pending'",
-                    "is-read": "false",
-                    "referred-by": "user.fullName + ' (قانون خودکار)'"
-                  },
                   "after": [
                     {
                       "kind": "notify",
@@ -2260,7 +2291,7 @@
                       "about": "letter",
                       "title": {
                         "fa": "نامه‌ای به شما ارجاع شد",
-                        "en": "نامه‌ای به شما ارجاع شد"
+                        "en": "A letter was referred to you"
                       },
                       "text": {
                         "fa": "{letter-number} - {subject}",
@@ -2268,7 +2299,20 @@
                       },
                       "link": "/Letter/Details/{id}"
                     }
-                  ]
+                  ],
+                  "texts": {
+                    "byRule": {
+                      "fa": "{{name}} (قانون خودکار)",
+                      "en": "{{name}} (automatic rule)"
+                    }
+                  },
+                  "values": {
+                    "employee": "row['refer-to']",
+                    "instructions": "row.instruction",
+                    "status": "'Pending'",
+                    "is-read": "false",
+                    "referred-by": "fillTokens(step.texts.byRule, 'name', user.fullName)"
+                  }
                 },
                 {
                   "kind": "update-records",

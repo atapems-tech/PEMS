@@ -110,7 +110,8 @@
               { "name": "sent", "field": "transmittal", "label": "sent-date" },
               { "name": "purpose", "field": "transmittal", "label": "purpose-code" }
             ],
-            "as": { "revision": "revision-no", "transmittalId": "transmittal" }
+            "as": { "revision": "revision-no", "transmittalId": "transmittal" },
+            "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }]
           },
           "permission": "EngineeringDocuments.View"
         }

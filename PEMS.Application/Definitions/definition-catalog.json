@@ -2060,6 +2060,7 @@
       "lookups": { "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
       "first": { "$ref": "#/inputs/flow.effect.first", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
       "post": { "description": { "en": "A posting: the balances changed for the record or line.", "fa": "یک ثبت: مانده‌هایی که برای رکورد یا خط تغییر می‌کنند." } },
+        "texts": {"type": "object", "description": {"en": "create-record and update-records: names to a text in fa and en; the expressions read each as step.texts.name, in the language of the user who takes the step. A name may hold { \"texts\": \"module.model.field\" }: step.texts.name[value] is the title of that choice.", "fa": "create-record و update-records: نام به متنی به فارسی و انگلیسی؛ عبارت‌ها هر کدام را با step.texts.name به زبان کاربری که گام را برمی‌دارد می‌خوانند. یک نام می‌تواند { \"texts\": \"module.model.field\" } باشد: آن‌گاه step.texts.name[value] عنوان همان گزینه است."}},
         "after": {"type": "array", "description": {"en": "create-record: effects after the new row, over that row.", "fa": "create-record: اثرهای پس از ردیف جدید، روی همان ردیف."}},
         "onExisting": {"type": "string", "description": {"en": "create-record with a key: keep leaves a row of the same key as it is.", "fa": "create-record با کلید: keep ردیفی با همان کلید را همان‌طور که هست می‌گذارد."}},
         "each": {"type": "object", "description": {"en": "create-record: one new record for each matched row { model, match, where }, read as row.", "fa": "create-record: یک رکورد جدید برای هر ردیف منطبق { model, match, where } که با row خوانده می‌شود."}},
@@ -2545,7 +2546,7 @@
     } },
     "pipeline.texts": { "type": "object", "description": { "en": "The inputs of a column of pipeline.texts.", "fa": "ورودی‌های یک ستون pipeline.texts." }, "properties": {
       "of": { "type": "string", "description": { "en": "The column whose value is named.", "fa": "ستونی که مقدارش نام داده می‌شود." } },
-      "texts": { "type": "object", "description": { "en": "A value to its text in fa and en; {column} in a text is that column of the row.", "fa": "مقدار به متن آن به فارسی و انگلیسی؛ {ستون} در متن مقدار همان ستون ردیف است." } }
+      "texts": { "type": ["object", "string"], "description": { "en": "A value to its text in fa and en; {column} in a text is that column of the row. Or a field (module.model.field): the titles of its choices or statuses.", "fa": "مقدار به متن آن به فارسی و انگلیسی؛ {ستون} در متن مقدار همان ستون ردیف است. یا یک فیلد (module.model.field): عنوان‌های گزینه‌ها یا وضعیت‌های آن." } }
     } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
@@ -2800,7 +2801,7 @@
       "search": { "type": "array", "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "as": { "type": "object", "description": { "en": "The name a value or a row is known by afterwards.", "fa": "نامی که مقدار یا ردیف پس از آن با آن شناخته می‌شود." } },
-      "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable.", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable." } },
+      "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable, texts (value to text, or a field whose choices or statuses are named).", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable، texts (مقدار به متن، یا فیلدی که گزینه‌ها یا وضعیت‌هایش نام داده می‌شوند)." } },
       "counts": { "type": "array", "description": { "en": "Named counts of child rows the part may use.", "fa": "شمارش‌های نام‌دار از ردیف‌های فرزند که این بخش به‌کار می‌برد." } },
       "limit": { "type": "number", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
       "searchParam": { "type": "string", "description": { "en": "The request parameter whose text searches the grid.", "fa": "پارامتر درخواستی که متنش جدول را جست‌وجو می‌کند." } },
@@ -2906,7 +2907,7 @@
       } },
     "source:user-row": { "type": "object", "description": { "en": "The parameters of the data provider user-row.", "fa": "پارامترهای فراهم‌کننده داده user-row." }, "properties": {
       "employee": { "type": "object", "description": { "en": "Column to a text with {Property} of the reader's own employee record.", "fa": "ستون به متنی با {Property} از رکورد کارمندی خود خواننده." } },
-      "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable.", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable." } }
+      "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable, texts (value to text, or a field whose choices or statuses are named).", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable، texts (مقدار به متن، یا فیلدی که گزینه‌ها یا وضعیت‌هایش نام داده می‌شوند)." } }
     } },
     "action:mail.check": { "type": "object", "description": { "en": "The parameters of the action handler mail.check.", "fa": "پارامترهای هندلر کنش mail.check." }, "properties": {} },
     "action:record.mail": { "type": "object", "description": { "en": "The parameters of the action handler record.mail.", "fa": "پارامترهای هندلر کنش record.mail." }, "properties": {

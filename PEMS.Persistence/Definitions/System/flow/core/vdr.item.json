@@ -533,13 +533,34 @@
                 "label": "Name"
               }
             ],
+            "texts": {
+              "subject": {
+                "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}",
+                "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}"
+              },
+              "body": {
+                "fa": "نتیجه‌ی بازبینی مدرک {{number}} (رویژن {{revision}}): {{result}}.",
+                "en": "Review result of the document {{number}} (revision {{revision}}): {{result}}."
+              },
+              "sheet": {
+                "fa": " شماره برگه پاسخ: {{sheet}}",
+                "en": " Reply sheet number: {{sheet}}"
+              },
+              "none": {
+                "fa": "نامشخص",
+                "en": "N/A"
+              },
+              "result": {
+                "texts": "vdr.submission.review-category"
+              }
+            },
             "values": {
               "letter-type": "'Outgoing'",
               "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + coalesce(record['document-no'], record['document-number']) + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
               "letter-date": "now()",
               "receiver": "record.vendorName",
-              "subject": "'Review Result: ' + coalesce(record['document-no'], record['document-number']) + ' Rev.' + record['revision-no'] + ' - ' + (record['comment-status'] == 'AP' ? 'Approved' : (record['comment-status'] == 'NC' ? 'No Comment' : (record['comment-status'] == 'AC' ? 'Approved with Comments' : (record['comment-status'] == 'CO' ? 'Comment / Revise & Resubmit' : (record['comment-status'] == 'RE' ? 'Rejected' : 'N/A')))))",
-              "body": "'نتیجه‌ی بازبینی مدرک ' + coalesce(record['document-no'], record['document-number']) + ' (رویژن ' + record['revision-no'] + '): ' + (record['comment-status'] == 'AP' ? 'Approved' : (record['comment-status'] == 'NC' ? 'No Comment' : (record['comment-status'] == 'AC' ? 'Approved with Comments' : (record['comment-status'] == 'CO' ? 'Comment / Revise & Resubmit' : (record['comment-status'] == 'RE' ? 'Rejected' : 'N/A'))))) + '.' + (isEmpty(posted.replySheetNo) ? '' : ' شماره برگه پاسخ: ' + posted.replySheetNo)",
+              "subject": "fillTokens(step.texts.subject, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none))",
+              "body": "fillTokens(step.texts.body, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none)) + (isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))",
               "priority": "'Normal'",
               "confidentiality": "'Internal'",
               "status": "'Draft'",
@@ -622,13 +643,34 @@
                 "label": "Name"
               }
             ],
+            "texts": {
+              "subject": {
+                "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}",
+                "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}"
+              },
+              "body": {
+                "fa": "نتیجه‌ی بازبینی مدرک {{number}} (رویژن {{revision}}): {{result}}.",
+                "en": "Review result of the document {{number}} (revision {{revision}}): {{result}}."
+              },
+              "sheet": {
+                "fa": " شماره برگه پاسخ: {{sheet}}",
+                "en": " Reply sheet number: {{sheet}}"
+              },
+              "none": {
+                "fa": "نامشخص",
+                "en": "N/A"
+              },
+              "result": {
+                "texts": "vdr.submission.review-category"
+              }
+            },
             "values": {
               "letter-type": "'Outgoing'",
               "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + coalesce(record['document-no'], record['document-number']) + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
               "letter-date": "now()",
               "receiver": "record.vendorName",
-              "subject": "'Review Result: ' + coalesce(record['document-no'], record['document-number']) + ' Rev.' + record['revision-no'] + ' - ' + (record['comment-status'] == 'AP' ? 'Approved' : (record['comment-status'] == 'NC' ? 'No Comment' : (record['comment-status'] == 'AC' ? 'Approved with Comments' : (record['comment-status'] == 'CO' ? 'Comment / Revise & Resubmit' : (record['comment-status'] == 'RE' ? 'Rejected' : 'N/A')))))",
-              "body": "'نتیجه‌ی بازبینی مدرک ' + coalesce(record['document-no'], record['document-number']) + ' (رویژن ' + record['revision-no'] + '): ' + (record['comment-status'] == 'AP' ? 'Approved' : (record['comment-status'] == 'NC' ? 'No Comment' : (record['comment-status'] == 'AC' ? 'Approved with Comments' : (record['comment-status'] == 'CO' ? 'Comment / Revise & Resubmit' : (record['comment-status'] == 'RE' ? 'Rejected' : 'N/A'))))) + '.' + (isEmpty(posted.replySheetNo) ? '' : ' شماره برگه پاسخ: ' + posted.replySheetNo)",
+              "subject": "fillTokens(step.texts.subject, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none))",
+              "body": "fillTokens(step.texts.body, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none)) + (isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))",
               "priority": "'Normal'",
               "confidentiality": "'Internal'",
               "status": "'Draft'",

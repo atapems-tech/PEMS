@@ -16,17 +16,18 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     [GeneratedRegex(@"\bsettings\['(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]\['(?<field>[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
     private static partial Regex Setting();
 
-    /// <summary>The <c>parameters</c> of a definition with its settings filled in; the same object when it asks none.</summary>
+    /// <summary>The <c>parameters</c> of a definition with its settings and named texts filled in; the same object when it asks none.</summary>
     public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
     {
+        parameters = await WithTextsAsync(parameters, ct);   // SCRUM-1426
         var asked = Setting().Matches(parameters?.ToJsonString(PemsJson.Options) ?? "").Select(m => m.Groups["model"].Value).ToHashSet(StringComparer.Ordinal);
         if (asked.Count == 0) return parameters;
         var rows = await RecordRules.SettingsAsync(services, services.GetRequiredService<PEMSDbContext>(), asked, ct);
         return Filled(parameters!, (model, field) => rows.GetValueOrDefault(model)?.GetValueOrDefault(field));
     }
 
-    /// <summary>The payload as the definition check reads it: a setting is a number there.</summary>
-    public static JsonObject Checked(JsonObject payload) => (JsonObject)Filled(payload, (_, _) => 1);
+    /// <summary>The payload as the definition check reads it: a setting is a number there, a named list of texts holds one.</summary>
+    public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(payload, (_, _) => 1), _ => Map([("value", "text", null)]));
 
     /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure. (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
     public static JsonNode Filled(JsonNode node, Func<string, string, object?> value)

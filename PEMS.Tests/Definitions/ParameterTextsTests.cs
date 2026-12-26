@@ -1,0 +1,103 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1426: the names of choices and statuses in the rows of a source stand once, in the model or its flow, and a text an effect stores stands in both languages.</summary>
+public sealed partial class ParameterTextsTests
+{
+    [GeneratedRegex(@"""texts"":\s*""(?<field>[^""]*)""|choices\[(?:'|\\u0027)(?<field>[^'\\]*)")]
+    private static partial Regex Named();
+
+    private static readonly RecordType Order = ModelRecords.Parse("shop", "order", """
+        { "fields": [
+            { "slug": "kind", "type": "text", "maxLength": 20, "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } } ] },
+            { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } } ],
+          "adopt": { "entity": "Order", "columns": { "kind": "Kind", "state": { "column": "Status", "values": { "open": "IsOpen" } } } } }
+        """);
+
+    [Fact]
+    public void A_choice_is_named_by_the_word_it_is_kept_as_and_a_status_by_its_slug()
+    {
+        Assert.Equal("کار سرد", (string?)ParameterSettings.TextsOf(Order, Order.Field("kind")!, null)!["Cold Work"]!["fa"]);
+        const string Flow = """{ "statuses": [ { "slug": "open", "title": { "fa": "باز", "en": "Open" } }, { "slug": "old", "retired": true, "title": { "fa": "قدیمی", "en": "Old" } } ] }""";
+        var states = ParameterSettings.TextsOf(Order, Order.Field("state")!, Flow)!;
+        Assert.Equal(["open Open", "old Old", "IsOpen Open"], states.Select(s => $"{s.Key} {s.Value!["en"]}"));   // a row may still hold a retired one, a history the stored word
+        Assert.Equal(["IsOpen", "old"], ParameterSettings.TextsOf(Order, Order.Field("state")!, Flow, stored: true)!.Select(s => (string?)s.Value!["fa"]));
+        Assert.Null(ParameterSettings.TextsOf(Order, Order.Field("state")!, null));
+    }
+
+    [Fact]
+    public void A_named_list_becomes_the_map_and_other_texts_stay()
+    {
+        var given = JsonNode.Parse("""{ "computed": [ { "name": "a", "texts": "shop.order.kind" }, { "name": "b", "texts": { "x": { "fa": "ب", "en": "B" } } }, { "name": "c", "texts": "shop.order.gone" } ] }""")!;
+        var filled = ParameterSettings.WithTexts(given, f => f == "shop.order.kind" ? ParameterSettings.TextsOf(Order, Order.Field("kind")!, null) : null)["computed"]!.AsArray();
+        Assert.Equal("Cold work", (string?)filled[0]!["texts"]!["Cold Work"]!["en"]);
+        Assert.Equal("ب", (string?)filled[1]!["texts"]!["x"]!["fa"]);
+        Assert.Null(filled[2]!["texts"]);
+        Assert.Equal("shop.order.kind", (string?)given["computed"]![0]!["texts"]);   // the definition itself stays
+    }
+
+    [Fact]
+    public void An_expression_asks_whether_a_value_is_one_of_the_choices()
+    {
+        var filled = ParameterSettings.WithTexts(JsonNode.Parse("""{ "when": "!(values.kind in choices['shop.order.kind'])", "none": "values.kind in choices['shop.order.gone']" }""")!,
+            f => f == "shop.order.kind" ? ParameterSettings.TextsOf(Order, Order.Field("kind")!, null) : null);
+        Assert.Equal(["!(values.kind in ['Cold Work'])", "values.kind in []"], filled.AsObject().Select(p => (string?)p.Value));
+    }
+
+    [Fact]
+    public void Every_list_a_shipped_source_or_action_names_has_texts_in_both_languages()
+    {
+        var asked = ShippedDefinitions.All("data-source").Concat(ShippedDefinitions.All("action"))
+            .SelectMany(d => Named().Matches(d.PayloadJson).Select(m => (Place: $"{d.Kind} {d.Key}", Field: m.Groups["field"].Value))).ToList();
+        Assert.NotEmpty(asked);
+        Assert.Empty(asked.Where(a => ShippedSettings.TextsOf(a.Field) is not { Count: > 0 }).Select(a => $"{a.Place}: {a.Field}"));
+    }
+
+    [Theory]
+    [InlineData("fa", "رد D-1")]
+    [InlineData("en", "Rejected D-1")]
+    public void An_effect_reads_its_texts_in_the_language_of_the_user(string culture, string expected)
+    {
+        var texts = EffectTexts.Of((JsonObject)JsonNode.Parse("""{ "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }""")!, culture);
+        Assert.Equal(expected, ExpressionCompiler.Compile("fillTokens(step.texts.subject, 'number', record['document-no'])", ["step", "record"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+        {
+            ["step"] = new Dictionary<string, object?> { ["texts"] = texts }, ["record"] = new Dictionary<string, object?> { ["document-no"] = "D-1" },
+        }, new DateTime(2027, 1, 1))));
+        Assert.Empty(EffectTexts.Of(null, culture));
+    }
+
+    [Theory]
+    [InlineData("fa", "کار سرد")]
+    [InlineData("en", "Cold work")]
+    public void An_effect_reads_the_title_of_a_choice_from_the_model(string culture, string expected)
+    {
+        var filled = (JsonObject)ParameterSettings.WithTexts(JsonNode.Parse("""{ "kind": { "texts": "shop.order.kind" }, "gone": { "texts": "shop.order.gone" } }""")!,
+            f => f == "shop.order.kind" ? new JsonObject { ["Cold Work"] = new JsonObject { ["fa"] = "کار سرد", ["en"] = "Cold work" } } : null);
+        var step = new Dictionary<string, object?> { ["texts"] = EffectTexts.Of(filled, culture) };
+        object? Read(string expression, string kind) => ExpressionCompiler.Compile(expression, ["step", "record"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+        {
+            ["step"] = step, ["record"] = new Dictionary<string, object?> { ["kind"] = kind },
+        }, new DateTime(2027, 1, 1)));
+        Assert.Equal(expected, Read("step.texts.kind[record.kind]", "Cold Work"));
+        Assert.Equal("Else", Read("coalesce(step.texts.kind[record.kind], step.texts.gone[record.kind], 'Else')", "Other"));
+    }
+
+    [Theory]
+    [InlineData("""{ "note": { "fa": "یادداشت", "en": "Note" } }""", 0)]
+    [InlineData("""{ "kind": { "texts": "shop.order.kind" } }""", 0)]
+    [InlineData("""{ "kind": { "texts": "kind" } }""", 1)]
+    [InlineData("""{ "note": { "en": "Note" } }""", 1)]
+    [InlineData("""{ }""", 1)]
+    [InlineData("\"note\"", 1)]
+    public void The_texts_of_an_effect_are_in_both_languages(string texts, int errors)
+    {
+        var found = new List<DefinitionFieldError>();
+        EffectTexts.Check(new JsonObject { ["kind"] = "create-record", ["texts"] = JsonNode.Parse(texts) }, "/effects/0", found);
+        Assert.Equal(errors, found.Count);
+    }
+}
