@@ -110,9 +110,8 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
 {
     public const int MaxOptions = 2000;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
+    protected override void Check(System.Text.Json.Nodes.JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
             if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
                 errors.WrongType("/" + flag, flag + " is true or false.");
@@ -122,7 +121,6 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
             errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
         if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName"))
             errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
-        return errors;
     }
 
     /// <summary>SCRUM-1080: the place of an employee in <c>byRelation</c>: 0 a manager of the reader, 1 a peer, 2 somebody below, 3 anybody else. Pure.</summary>

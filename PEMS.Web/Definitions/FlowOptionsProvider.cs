@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-options"), IDataSourceProvider
 {
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
         => parameters is { Count: > 0 } ? [new("/" + parameters.First().Key, "unknown-property", "Def_Err_UnknownProperty", "flow-options takes no parameter.")] : [];
 
     /// <summary>The options of the flows with the addresses <paramref name="flowKeys"/>, in the order they are offered. Pure.</summary>

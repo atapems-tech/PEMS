@@ -158,11 +158,11 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
         var change = services.GetRequiredService<ChangeSetService>();
         var detail = $"/p/change-set?id={id}";
 
-        if (key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
+        if (Key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
             && !await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, "Definitions", "Approve"))
             return ActionOutcome.Refused(Msg($"Only {set.Owner}, who owns the change set, or an administrator may do this.", $"این کار را فقط {set.Owner}، صاحب بسته، یا مدیر می‌تواند انجام دهد."));
 
-        switch (key)
+        switch (Key)
         {
             case Ready: return ChangeSetRows.Outcome(await change.MarkReadyAsync(id, actor, ct));
             case SendBack: return ChangeSetRows.Outcome(await change.SendBackAsync(id, actor, ct));
