@@ -82,10 +82,8 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         }
 
         if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { errors.WrongType(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }
-        for (var i = 0; i < rows.Count; i++)
+        foreach (var (row, at) in errors.EachObject(rows, place, "A row is an object of columns and when."))
         {
-            var at = $"{place}/{i}";
-            if (rows[i] is not JsonObject row) { errors.WrongType(at, "A row is an object of columns and when."); continue; }
             errors.ExpectOnly(row, RowInputs, at, "an input here");
             if (row["when"] is { } when) Expression(when, at + "/when");
             if (row["columns"] is not JsonObject { Count: > 0 and <= MaxColumns } columns || columns.Any(c => !Name.IsMatch(c.Key))) { errors.WrongType(at + "/columns", $"columns is an object of 1 to {MaxColumns} columns."); continue; }

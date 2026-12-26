@@ -84,10 +84,8 @@ public static class StagedImportRuns
         {
             if (check is not JsonArray { Count: > 0 and <= MaxChecks } checks) errors.WrongType("/check", $"check lists 1 to {MaxChecks} data sources to ask.");
             else
-                for (var i = 0; i < checks.Count; i++)
+                foreach (var (one, at) in errors.EachObject(checks, "/check", "A check is { source, args, match, refuse }."))
                 {
-                    var at = $"/check/{i}";
-                    if (checks[i] is not JsonObject one) { errors.WrongType(at, "A check is { source, args, match, refuse }."); continue; }
                     Unknown(one, CheckInputs, at);
                     Source(one, at);
                     if (!Names(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");

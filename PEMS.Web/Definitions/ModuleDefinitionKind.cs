@@ -97,10 +97,8 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         if (groups[ModuleSettings.TopbarLinks] is { } links)
         {
             if (links is not JsonArray list || list.Count > 20) errors.WrongType("/settings/topbarLinks", "topbarLinks is a list of at most 20 links: { url, icon, title }.");
-            else for (var i = 0; i < list.Count; i++)
+            else foreach (var (link, at) in errors.EachObject(list, "/settings/topbarLinks", "A link is { url, icon, title }."))
             {
-                var at = $"/settings/topbarLinks/{i}";
-                if (list[i] is not JsonObject link) { errors.WrongType(at, "A link is { url, icon, title }."); continue; }
                 KindChecks.UnknownProperties(link, at, CatalogInputs.Of("module.topbarLink"), errors);
                 errors.ExpectLink(link, at);
             }

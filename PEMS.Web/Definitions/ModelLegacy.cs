@@ -78,10 +78,8 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
         if (o["views"] is { } vs)
         {
             if (vs is not JsonArray views) errors.WrongType("/legacy/views", "views is a list of { key, columns }.");
-            else for (var i = 0; i < views.Count; i++)
+            else foreach (var (v, at) in errors.EachObject(views, "/legacy/views", "A view move is { key, columns }."))
             {
-                var at = $"/legacy/views/{i}";
-                if (views[i] is not JsonObject v) { errors.WrongType(at, "A view move is { key, columns }."); continue; }
                 KindChecks.UnknownProperties(v, at, ViewProperties, errors);
                 if (Str(v["key"]) is not { } key || !ViewsKey.IsMatch(key)) errors.Required(at + "/key", "key is the views key of the old list.");
                 if (v["columns"] is null) continue;
@@ -94,10 +92,8 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
         if (o["choices"] is { } ch)
         {
             if (ch is not JsonArray list) { errors.WrongType("/legacy/choices", "choices is a list."); return; }
-            for (var i = 0; i < list.Count; i++)
+            foreach (var (c, at) in errors.EachObject(list, "/legacy/choices", "A choice fill is { column, field, recordType, value }."))
             {
-                var at = $"/legacy/choices/{i}";
-                if (list[i] is not JsonObject c) { errors.WrongType(at, "A choice fill is { column, field, recordType, value }."); continue; }
                 KindChecks.UnknownProperties(c, at, ChoiceProperties, errors);
                 if (Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col)) errors.Required(at + "/column", "column is the old field that held the id of a value list row.");
                 if (Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice") errors.UnknownField(at + "/field", "field is a choice field of the model.");

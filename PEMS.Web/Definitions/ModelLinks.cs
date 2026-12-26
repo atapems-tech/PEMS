@@ -34,10 +34,8 @@ public static class ModelLinks
     {
         if (actions is null) return;
         if (actions is not JsonArray list || list.Count > 20) { errors.WrongType(at, "A palette is a list of at most 20 actions: { url, icon, title, permission }."); return; }
-        for (var i = 0; i < list.Count; i++)
+        foreach (var (action, here) in errors.EachObject(list, at, "An action is { url, icon, title, permission }."))
         {
-            var here = $"{at}/{i}";
-            if (list[i] is not JsonObject action) { errors.WrongType(here, "An action is { url, icon, title, permission }."); continue; }
             KindChecks.UnknownProperties(action, here, CatalogInputs.Of("model.palette.action"), errors);
             errors.ExpectLink(action, here);
             if (action["permission"] is { } permission && !System.Text.RegularExpressions.Regex.IsMatch(Str(permission) ?? "", "^[A-Za-z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$")) errors.WrongType($"{here}/permission", "permission is Module.Action, the right the page needs; without it every user sees the action.");

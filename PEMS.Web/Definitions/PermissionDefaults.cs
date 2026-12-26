@@ -61,10 +61,8 @@ public static class PermissionDefaults
     {
         if (root[section] is not { } node) yield break;
         if (node is not JsonArray rows) { errors.WrongType("/" + section, section + " is a list."); yield break; }
-        for (var i = 0; i < rows.Count; i++)
+        foreach (var (row, at) in errors.EachObject(rows, $"/{section}", "A row is an object."))
         {
-            var at = $"/{section}/{i}";
-            if (rows[i] is not JsonObject row) { errors.WrongType(at, "A row is an object."); continue; }
             if (Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Required($"{at}/module", "A row names its module in PascalCase.");
             yield return (row, at);
         }

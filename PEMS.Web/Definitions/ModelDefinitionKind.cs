@@ -271,10 +271,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         if (root["workflow"] is { } workflow && !IsSlug(workflow)) errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } node) return;
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
-        for (var i = 0; i < indexes.Count; i++)
+        foreach (var (index, at) in errors.EachObject(indexes, "/indexes", "An index is an object."))
         {
-            var at = $"/indexes/{i}";
-            if (indexes[i] is not JsonObject index) { errors.WrongType(at, "An index is an object."); continue; }
             KindChecks.UnknownProperties(index, at, IndexProperties, errors);
             var names = (index["fields"] as JsonArray ?? []).Select(Str).ToList();
             if (names.Count == 0) errors.Required(at + "/fields", "An index names one field or more.");
@@ -301,10 +299,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         if (node is not JsonArray choices) { errors.WrongType(at + "/choices", "choices is a list."); return; }
         var mapped = (((root["adopt"] as JsonObject)?["columns"] as JsonObject)?[slug ?? ""] as JsonObject)?["values"] is not null;
         var (slugs, values) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
-        for (var c = 0; c < choices.Count; c++)
+        foreach (var (choice, here) in errors.EachObject(choices, $"{at}/choices", "A choice is an object."))
         {
-            var here = $"{at}/choices/{c}";
-            if (choices[c] is not JsonObject choice) { errors.WrongType(here, "A choice is an object."); continue; }
             KindChecks.UnknownProperties(choice, here, ChoiceProperties, errors);
             var own = Str(choice["slug"]);
             if (!Slug.IsValid(own)) errors.Add(new(here + "/slug", "slug", "Def_Err_Type", SlugRule));

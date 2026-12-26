@@ -110,10 +110,8 @@ public sealed class WorkbookProvider : IDataSourceProvider
         if (parameters["sheets"] is { } sheetsNode)
         {
             if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return errors; }
-            for (var i = 0; i < sheets.Count; i++)
+            foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
             {
-                var at = $"/sheets/{i}";
-                if (sheets[i] is not JsonObject sheet) { errors.WrongType(at, "A sheet is { key, name, dataset, columns }."); continue; }
                 Known(sheet, SheetProperties, at);
                 if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en."); else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
                 if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset)) errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
