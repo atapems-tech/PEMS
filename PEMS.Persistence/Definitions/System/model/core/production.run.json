@@ -284,6 +284,28 @@
           "rows": "rows",
           "columns": ["materialCode", "materialName", "unit", "plannedGrossQuantity", "actualInputQuantity", "varianceQuantity", "variancePercent", "status"]
         }
+      },
+      "production-oee-oee": {
+        "title": { "en": "ISO 22400 OEE analytics", "fa": "تحلیل OEE (استاندارد ISO 22400)" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 500 },
+        "width": 120,
+        "columns": [
+          { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
+          { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 200 },
+          { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" },
+          { "key": "plannedRunMinutes", "header": { "en": "Run (min)", "fa": "زمان اجرا (دقیقه)" }, "type": "number" },
+          { "key": "downtimeMinutes", "header": { "en": "Downtime (min)", "fa": "توقف (دقیقه)" }, "type": "number" },
+          { "key": "goodOutputQuantity", "header": { "en": "Good qty", "fa": "تولید سالم" }, "width": 110, "type": "number" },
+          { "key": "lossQuantity", "header": { "en": "Loss", "fa": "افت" }, "width": 90, "type": "number" },
+          { "key": "orderAttainmentPercent", "header": { "en": "Order attainment %", "fa": "تحقق سفارش ٪" }, "width": 140, "type": "number" },
+          { "key": "availabilityPercent", "header": { "en": "Availability %", "fa": "دسترس‌پذیری ٪" }, "type": "number" },
+          { "key": "performancePercent", "header": { "en": "Performance %", "fa": "عملکرد ٪" }, "type": "number" },
+          { "key": "qualityPercent", "header": { "en": "Quality %", "fa": "کیفیت ٪" }, "width": 110, "type": "number" },
+          { "key": "oeePercent", "header": { "en": "OEE %", "fa": "OEE ٪" }, "width": 100, "type": "number" },
+          { "key": "oeeBand", "header": { "en": "Band", "fa": "سطح" }, "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" } } }
+        ],
+        "args": { "id": "work-center-oee", "url": "/d/production-oee", "idField": "productionWorkCenterId" }
       }
     },
     "form": {
@@ -499,28 +521,8 @@
             },
             {
               "id": "oee",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 500, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "work-center-oee",
-                "url": "/d/production-oee?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}",
-                "idField": "productionWorkCenterId",
-                "columns": [
-                  { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
-                  { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 200 },
-                  { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" },
-                  { "key": "plannedRunMinutes", "header": { "en": "Run (min)", "fa": "زمان اجرا (دقیقه)" }, "width": 120, "type": "number" },
-                  { "key": "downtimeMinutes", "header": { "en": "Downtime (min)", "fa": "توقف (دقیقه)" }, "width": 120, "type": "number" },
-                  { "key": "goodOutputQuantity", "header": { "en": "Good qty", "fa": "تولید سالم" }, "width": 110, "type": "number" },
-                  { "key": "lossQuantity", "header": { "en": "Loss", "fa": "افت" }, "width": 90, "type": "number" },
-                  { "key": "orderAttainmentPercent", "header": { "en": "Order attainment %", "fa": "تحقق سفارش ٪" }, "width": 140, "type": "number" },
-                  { "key": "availabilityPercent", "header": { "en": "Availability %", "fa": "دسترس‌پذیری ٪" }, "width": 120, "type": "number" },
-                  { "key": "performancePercent", "header": { "en": "Performance %", "fa": "عملکرد ٪" }, "width": 120, "type": "number" },
-                  { "key": "qualityPercent", "header": { "en": "Quality %", "fa": "کیفیت ٪" }, "width": 110, "type": "number" },
-                  { "key": "oeePercent", "header": { "en": "OEE %", "fa": "OEE ٪" }, "width": 100, "type": "number" },
-                  { "key": "oeeBand", "header": { "en": "Band", "fa": "سطح" }, "width": 120, "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" } } }
-                ]
-              }
+              "component": "def:production-oee-oee",
+              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" }
             }
           ]
         },

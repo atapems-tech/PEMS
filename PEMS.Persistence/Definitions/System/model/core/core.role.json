@@ -29,6 +29,25 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] }
     },
+    "list": {
+      "navigation-visibility-roles": {
+        "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
+        "table": "def:entity-list",
+        "buttons": [
+          { "key": "edit", "label": { "en": "Edit overrides", "fa": "ویرایش استثناها" }, "url": "/f/navigation-visibility-edit/{id}" },
+          { "key": "preview", "label": { "en": "Sidebar of this role", "fa": "سایدبار این نقش" }, "url": "/p/navigation-visibility-role?roleName={id}" }
+        ],
+        "buttonsWidth": 200,
+        "width": 160,
+        "columns": [
+          { "key": "name", "header": { "en": "Role", "fa": "نقش" }, "width": 260 },
+          { "key": "displayName", "header": { "en": "Display name", "fa": "نام نمایشی" }, "width": 240 },
+          "domain",
+          "category"
+        ],
+        "args": { "id": "navigation-visibility", "idField": "name", "viewsKey": null }
+      }
+    },
     "form": {
       "roles-create": {
         "title": { "en": "New role", "fa": "نقش جدید" },

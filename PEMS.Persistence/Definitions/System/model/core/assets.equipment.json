@@ -362,6 +362,21 @@
           "sort": ["tag-number"],
           "as": { "equipmentId": "id", "tagNumber": "tag-number" }
         }
+      },
+      "equipment-by-location": {
+        "title": { "en": "equipment by location", "fa": "equipment by location" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 460 },
+        "width": 150,
+        "columns": [
+          { "key": "tagNumber", "header": { "en": "Tag", "fa": "شماره تگ" }, "width": 170, "href": "/p/equipment-passport?id={id}" },
+          { "key": "name", "header": { "en": "Name", "fa": "نام تجهیز" }, "width": 240 },
+          { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+          { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
+          { "key": "pIDNumber", "header": { "en": "P&ID", "fa": "P&ID" } },
+          { "key": "status", "width": 100, "header": null }
+        ],
+        "args": { "id": "location-equipments-grid", "idField": "equipmentId" }
       }
     },
     "form": {
@@ -671,21 +686,8 @@
           "content": [
             {
               "id": "location-equipments-grid",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 460, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "location-equipments-grid",
-                "url": "/d/equipment-by-location?f.functionalLocationId={{params.functionalLocationId|url}}",
-                "idField": "equipmentId",
-                "columns": [
-                  { "key": "tagNumber", "header": { "en": "Tag", "fa": "شماره تگ" }, "width": 170, "href": "/p/equipment-passport?id={id}" },
-                  { "key": "name", "header": { "en": "Name", "fa": "نام تجهیز" }, "width": 240 },
-                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
-                  { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 150 },
-                  { "key": "pIDNumber", "header": { "en": "P&ID", "fa": "P&ID" }, "width": 150 },
-                  { "key": "status", "width": 100 }
-                ]
-              }
+              "component": "def:equipment-by-location",
+              "inputs": { "asked": "?f.functionalLocationId={{params.functionalLocationId|url}}" }
             }
           ]
         },

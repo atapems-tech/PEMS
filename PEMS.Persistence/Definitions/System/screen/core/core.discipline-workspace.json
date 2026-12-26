@@ -79,38 +79,9 @@
             },
             {
               "id": "tasks",
-              "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-              "inputs": {
-                "id": "tasks",
-                "idField": "disciplineTaskId",
-                "columns": [
-                  { "key": "type", "width": 120, "type": "badge" },
-                  { "key": "title", "width": 260 },
-                  { "key": "project", "width": 160 },
-                  { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
-                  { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                  { "key": "status", "width": 120, "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
-                  { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
-                  {
-                    "key": "_actions",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "type": "actions",
-                    "width": 280,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post" },
-                      { "key": "progress", "label": { "en": "In progress", "fa": "در جریان" }, "url": "/a/discipline-task-in-progress", "method": "post" },
-                      { "key": "done", "label": { "en": "Completed", "fa": "تکمیل" }, "url": "/a/discipline-task-completed", "method": "post" }
-                    ]
-                  }
-                ],
-                "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
-                "rowToneField": "overdue",
-                "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] }
-              },
-              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" }
+              "component": "def:dw-tasks",
+              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" },
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {
               "id": "documents",

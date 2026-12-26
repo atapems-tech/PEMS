@@ -32,40 +32,7 @@
                 ]
               }
             },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "navigation-visibility",
-                "url": "/d/navigation-visibility-roles",
-                "idField": "name",
-                "columns": [
-                  { "key": "name", "header": { "en": "Role", "fa": "نقش" }, "width": 260 },
-                  { "key": "displayName", "header": { "en": "Display name", "fa": "نام نمایشی" }, "width": 240 },
-                  { "key": "domain", "header": { "en": "Domain", "fa": "حوزه" }, "width": 160 },
-                  { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 200,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "label": { "en": "Edit overrides", "fa": "ویرایش استثناها" }, "url": "/f/navigation-visibility-edit/{id}", "method": "get" },
-                      {
-                        "key": "preview",
-                        "label": { "en": "Sidebar of this role", "fa": "سایدبار این نقش" },
-                        "url": "/p/navigation-visibility-role?roleName={id}",
-                        "method": "get"
-                      }
-                    ]
-                  }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
-            }
+            { "id": "list", "component": "def:navigation-visibility-roles" }
           ]
         },
         "layout": "list-page"

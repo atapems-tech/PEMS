@@ -474,6 +474,28 @@
             ]
           }
         }
+      },
+      "help-articles-grid": {
+        "title": { "en": "Help articles", "fa": "مقالات راهنما" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 560 },
+        "buttons": [{ "key": "open", "url": "/p/help-article-view?code={raw.code}" }],
+        "buttonsWidth": 110,
+        "columns": [
+          { "key": "title", "header": { "en": "Article", "fa": "مقاله" }, "width": 320 },
+          { "key": "category", "width": 200 },
+          { "key": "articleType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+          { "key": "summary", "header": { "en": "Summary", "fa": "خلاصه" }, "width": 480 }
+        ],
+        "args": { "id": "help-articles", "idField": "code" }
+      },
+      "help-article-related": {
+        "title": { "en": "Related help", "fa": "راهنمای مرتبط" },
+        "table": "def:related-table",
+        "buttons": [{ "key": "open", "url": "/p/help-article-view?code={code}" }],
+        "buttonsWidth": 120,
+        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type", "width": 140 }],
+        "args": { "id": "related", "idField": "id", "title": null }
       }
     },
     "form": {
@@ -993,30 +1015,7 @@
               },
               "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/help-categories", "valueField": "value", "labelField": "label" }] }
             },
-            {
-              "id": "articles",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "help-articles",
-                "idField": "code",
-                "columns": [
-                  { "key": "title", "header": { "en": "Article", "fa": "مقاله" }, "width": 320 },
-                  { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 200 },
-                  { "key": "articleType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
-                  { "key": "summary", "header": { "en": "Summary", "fa": "خلاصه" }, "width": 480 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/help-article-view?code={raw.code}", "method": "get" }]
-                  }
-                ],
-                "url": "/d/help-articles-grid?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}"
-              }
-            }
+            { "id": "articles", "component": "def:help-articles-grid", "inputs": { "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}" } }
           ]
         },
         "reads": {
@@ -1067,28 +1066,7 @@
               "bindings": { "record": { "source": "/d/help-article-row?f.code={{params.code|url}}", "first": true } }
             },
             { "id": "h-related", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
-            {
-              "id": "related",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "related",
-                "url": "/d/help-article-related?f.code={{params.code|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "title", "width": 360 },
-                  { "key": "type", "width": 140 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/help-article-view?code={code}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
-            }
+            { "id": "related", "component": "def:help-article-related", "inputs": { "asked": "?f.code={{params.code|url}}" } }
           ]
         },
         "reads": {

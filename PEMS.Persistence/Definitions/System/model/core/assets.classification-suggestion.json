@@ -76,6 +76,45 @@
           "lookups": { "tagNumber": "equipment.tag-number", "suggestedEquipmentClassName": "suggested-class.name" },
           "as": { "suggestionId": "id", "equipmentId": "equipment" }
         }
+      },
+      "classification-review-queue-queue": {
+        "title": { "en": "Classification review queue", "fa": "صف بازبینی طبقه‌بندی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 50, "height": 560 },
+        "buttons": [
+          {
+            "key": "accept",
+            "label": { "en": "Accept", "fa": "پذیرش" },
+            "url": "/a/classification-accept",
+            "method": "post",
+            "confirm": { "en": "Accept this classification and apply it?", "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟" },
+            "showWhen": "row.status == 'PENDING'"
+          },
+          {
+            "key": "reject",
+            "url": "/a/classification-reject",
+            "method": "post",
+            "confirm": { "en": "Reject this suggestion?", "fa": "این پیشنهاد رد شود؟" },
+            "showWhen": "row.status == 'PENDING'"
+          }
+        ],
+        "buttonsWidth": 220,
+        "width": 130,
+        "columns": [
+          "tagNumber",
+          { "key": "equipmentName", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 200 },
+          { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
+          "discipline",
+          { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
+          { "key": "confidence", "width": 100 },
+          { "key": "source", "width": 110 },
+          { "key": "reason", "width": 260, "header": null },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
+          { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
+        ],
+        "args": { "id": "queue", "url": "/d/classification-review-queue", "idField": "id" }
       }
     },
     "detail": {
@@ -101,54 +140,7 @@
                 { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
               ]
             },
-            {
-              "id": "queue",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "queue",
-                "url": "/d/classification-review-queue?f.status={{params.status|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "tagNumber", "width": 130 },
-                  { "key": "equipmentName", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 200 },
-                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
-                  { "key": "discipline", "width": 130 },
-                  { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
-                  { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 100 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 110 },
-                  { "key": "reason", "width": 260 },
-                  { "key": "status", "width": 100 },
-                  { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
-                  { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
-                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "accept",
-                        "label": { "en": "Accept", "fa": "پذیرش" },
-                        "url": "/a/classification-accept",
-                        "method": "post",
-                        "confirm": { "en": "Accept this classification and apply it?", "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/a/classification-reject",
-                        "method": "post",
-                        "confirm": { "en": "Reject this suggestion?", "fa": "این پیشنهاد رد شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
+            { "id": "queue", "component": "def:classification-review-queue-queue", "inputs": { "asked": "?f.status={{params.status|url}}" } }
           ]
         },
         "reads": {
