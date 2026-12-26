@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
@@ -192,18 +193,30 @@ public sealed partial class KindDesigner
         return null;
     }
 
-    public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor)
+    private static JsonObject? FieldOf(JsonObject root, string? slug) => (root["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == slug);
+
+    private static bool IsNumber(JsonObject? field) => Str(field?["type"]) is "number" or "decimal";
+
+    public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor, string? value = null)
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A choice has its name in English and in Persian.");
         var parent = Clean(item);
         if (parent is null) return (false, "A choice belongs to a field.");
         return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
         {
-            var field = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == parent);
+            var field = FieldOf(root, parent);
             if (field is null) return $"The model has no field '{parent}'.";
             if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
-            var publishedChoices = Slug.SlugsIn((published?["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == parent)?["choices"]);
-            return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, _ => null, publishedChoices);
+            var publishedChoices = Slug.SlugsIn((published is null ? null : FieldOf(published, parent))?["choices"]);
+            return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, choice =>
+            {
+                if (!IsNumber(field)) return null;
+                if (!decimal.TryParse(Clean(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var number)) return "A choice of a number field needs the number a record keeps.";
+                var kept = number.ToString("G29", CultureInfo.InvariantCulture);
+                if (publishedChoices.Contains(Str(choice["slug"])!) && Str(choice["value"]) != kept) return "The number of a published choice is fixed, because records keep it. Add another choice.";
+                choice["value"] = kept;
+                return null;
+            }, publishedChoices);
         });
     }
 }

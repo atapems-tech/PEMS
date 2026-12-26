@@ -1473,7 +1473,6 @@
                     "key": "_actions",
                     "type": "actions",
                     "width": 160,
-                    "actionStyle": "icon",
                     "sortable": false,
                     "filterable": false,
                     "actions": [
@@ -1481,7 +1480,6 @@
                         "key": "upload-ftp",
                         "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
                         "method": "get",
-                        "modal": true,
                         "icon": "bi-cloud-upload",
                         "showWhen": "row.ftp == null",
                         "label": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" }
@@ -1490,7 +1488,6 @@
                         "key": "comment-sheet",
                         "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
                         "method": "get",
-                        "modal": true,
                         "icon": "bi-file-earmark-arrow-up",
                         "showWhen": "row.canCommentSheet == true",
                         "label": { "en": "Comment sheet", "fa": "برگه‌ی نظر" }
@@ -1499,7 +1496,6 @@
                         "key": "reply-sheet",
                         "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
                         "method": "get",
-                        "modal": true,
                         "icon": "bi-reply-all",
                         "showWhen": "row.canReplySheet == true",
                         "label": { "en": "Reply sheet", "fa": "برگه‌ی پاسخ" }
@@ -1548,7 +1544,6 @@
                     "key": "_actions",
                     "type": "actions",
                     "width": 110,
-                    "actionStyle": "icon",
                     "sortable": false,
                     "filterable": false,
                     "actions": [
@@ -1573,7 +1568,6 @@
               "component": "def:entity-file-preview",
               "inputs": {
                 "id": "vdr-viewer",
-                "variant": "modal",
                 "url": "/d/vdr-preview?f.id={{params.id|url}}",
                 "idField": "fileId",
                 "srcField": "src",
@@ -1612,7 +1606,6 @@
                     "key": "_actions",
                     "type": "actions",
                     "width": 150,
-                    "actionStyle": "icon",
                     "sortable": false,
                     "filterable": false,
                     "actions": [
@@ -1620,7 +1613,6 @@
                         "key": "status",
                         "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
                         "method": "get",
-                        "modal": true,
                         "icon": "bi-sliders",
                         "label": { "en": "Status", "fa": "وضعیت" }
                       },
@@ -1628,7 +1620,6 @@
                         "key": "reply",
                         "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
                         "method": "get",
-                        "modal": true,
                         "icon": "bi-reply",
                         "showWhen": "row.canReply == true",
                         "label": { "en": "Reply", "fa": "پاسخ" }
