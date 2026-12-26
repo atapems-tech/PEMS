@@ -199,7 +199,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     {
         if (rules.Count == 0) return null;
         try { return EntityJson.Denied(rules, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), new Dictionary<string, string?>(), user); }
-        catch (ExpressionException) { return TranslatableText.Of(("en", "The rule of this step could not be worked out."), ("fa", "قاعده‌ی این گام قابل محاسبه نبود.")); }   // fail closed, as a condition
+        catch (ExpressionException) { return Msg("The rule of this step could not be worked out.", "قاعده‌ی این گام قابل محاسبه نبود."); }   // fail closed, as a condition
     }
 
     /// <summary>SCRUM-1069: the check of the whole route before this step (<see cref="ModelFlowRouting"/>); null for none.</summary>

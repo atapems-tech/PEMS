@@ -43,11 +43,11 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (Runner is not { } runner) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (Runner is not { } runner) return ActionOutcome.NotSetUp;
         var field = EntityJson.Str(p?["field"]) ?? "";
         var files = invocation.Files?.Where(f => f.Field == field).ToList() ?? [];
         var most = WholeNumber(p?["maxFiles"]) ?? DefaultFiles;
-        if (files.Count > most) return ActionOutcome.Refused(field, TranslatableText.Of(("en", $"Choose at most {most} files at a time."), ("fa", $"در هر بار حداکثر {most} فایل انتخاب کنید.")));
+        if (files.Count > most) return ActionOutcome.Refused(field, Msg($"Choose at most {most} files at a time.", $"در هر بار حداکثر {most} فایل انتخاب کنید."));
         if (files.Count == 0 && await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [] }, ct) is { Ok: false } none) return none;   // required
         foreach (var file in files)
         {

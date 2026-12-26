@@ -116,17 +116,17 @@ public static class ModelFlowAuthority
 
     private static TranslatableText Message(JsonObject? text, string? role, string en, string fa)
     {
-        if (text is null) return TranslatableText.Of(("en", en.Replace("{role}", role ?? "")), ("fa", fa.Replace("{role}", role ?? "")));
+        if (text is null) return Msg(en.Replace("{role}", role ?? ""), fa.Replace("{role}", role ?? ""));
         var filled = new JsonObject();
         foreach (var (language, value) in text) filled[language] = (KindChecks.Str(value) ?? "").Replace("{role}", role ?? "", StringComparison.Ordinal);
-        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", en), ("fa", fa));
+        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg(en, fa);
     }
 
     /// <summary>The refusal when no rule row fits; with more rows than are asked it names the limit.</summary>
     public static TranslatableText NoMatch(FlowAuthority authority, int found) => found <= MaxRules
         ? Message(authority.NoMatch, null, "No approval rule fits this record; the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است.")
-        : TranslatableText.Of(("en", $"None of the first {MaxRules} approval rules fits this record, and the rules after them are not asked; reduce the rules."),
-            ("fa", $"هیچ‌یک از {MaxRules} قاعده‌ی نخست تأیید با این رکورد جور نیست و قاعده‌های پس از آن بررسی نمی‌شود؛ قاعده‌ها را کمتر کنید."));
+        : Msg($"None of the first {MaxRules} approval rules fits this record, and the rules after them are not asked; reduce the rules.",
+            $"هیچ‌یک از {MaxRules} قاعده‌ی نخست تأیید با این رکورد جور نیست و قاعده‌های پس از آن بررسی نمی‌شود؛ قاعده‌ها را کمتر کنید.");
 
     /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot be read refuses (fail closed).</summary>
     public static async Task<FlowCheck?> CheckAsync(IServiceProvider services, FlowAuthority authority, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, CancellationToken ct)

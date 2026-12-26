@@ -26,8 +26,8 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        if (catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        if (catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity) return ActionOutcome.NotSetUp;
+        if (!await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         return await RunAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, invocation.Parameters!, invocation, ct);
     }
 

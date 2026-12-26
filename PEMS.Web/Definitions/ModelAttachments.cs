@@ -226,7 +226,7 @@ public static class ModelAttachments
     public static UploadProfile? ProfileOf(string profile)
         => FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal) && Enum.TryParse<UploadProfile>(profile, ignoreCase: true, out var p) ? p : null;
 
-    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+    private static TranslatableText Text(string en, string fa) => Msg(en, fa);
 
     // the refusals of the old upload path (operation.invoke with "upload"), word for word
     public static readonly TranslatableText NotSetUp = Text("The action is not set up.", "کنش درست تنظیم نشده است.");
@@ -341,7 +341,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = "" }) : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
         if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)   // SCRUM-1130
-            return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"At most {most} files are allowed."), ("fa", $"حداکثر {most} فایل مجاز است.")));
+            return ActionOutcome.Refused(fileField, Msg($"At most {most} files are allowed.", $"حداکثر {most} فایل مجاز است."));
         var names = new List<string>();
         foreach (var file in files)
         {

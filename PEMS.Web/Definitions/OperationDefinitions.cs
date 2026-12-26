@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.DTOs;
 using PEMS.Application.Uploads;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -57,8 +58,13 @@ public sealed class OperationCatalog
 
     public IReadOnlyList<OperationDescription> Describe()
         => _operations.Values.OrderBy(o => o.Model, StringComparer.Ordinal).ThenBy(o => o.Action, StringComparer.Ordinal)
-            .Select(o => new OperationDescription(o.Model, o.Action, o.Permission, o.Method.GetParameters().Where(p => p.ParameterType != typeof(CancellationToken) && (Nullable.GetUnderlyingType(p.ParameterType) ?? p.ParameterType) is { } t
-                && (t == typeof(string) || t.IsPrimitive || t == typeof(decimal) || t == typeof(DateTime) || t.IsEnum)).Select(p => p.Name!).ToList(), o.Roles)).ToList();
+            .Select(o => new OperationDescription(o.Model, o.Action, o.Permission, o.Method.GetParameters().Where(p => IsPlain(p.ParameterType)).Select(p => p.Name!).ToList(), o.Roles)).ToList();
+
+    private static bool IsPlain(Type t)
+    {
+        t = Nullable.GetUnderlyingType(t) ?? t;
+        return t == typeof(string) || t.IsPrimitive || t == typeof(decimal) || t == typeof(DateTime) || t.IsEnum;
+    }
 }
 
 /// <summary>
@@ -71,7 +77,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <summary>SCRUM-1283: the gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (catalog.Get(EntityJson.Str(invocation.Parameters?["model"]), EntityJson.Str(invocation.Parameters?["action"])) is not { } op) return true;
+        if (catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"])) is not { } op) return true;
         using var scope = ActionScope.Open(scopes);
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
@@ -79,42 +85,56 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     public string Key => "operation.invoke";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    private static bool IsSimple(Type t)
-    {
-        t = Nullable.GetUnderlyingType(t) ?? t;
-        return t == typeof(string) || t == typeof(int) || t == typeof(long) || t == typeof(decimal) || t == typeof(double) || t == typeof(bool) || t == typeof(DateTime) || t.IsEnum;
-    }
-
     /// <summary>SCRUM-635: the upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
     internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
     {
-        ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv, ["pdf"] = UploadProfile.Pdf, ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
+        ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv,
+        ["pdf"] = UploadProfile.Pdf, ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
     };
 
     private static readonly HashSet<string> ContextNames = new(StringComparer.OrdinalIgnoreCase) { "employeeId", "roles", "userName", "culture", "ip", "userAgent", "userId", "disciplineId" };
 
-    /// <summary>A plain options object (settable simple properties, no constructor arguments), such as a completion-data record: its properties are bound from the form values of the same name (first letter lower-case), or from the sources the definition lists for them.</summary>
     /// <summary>A record whose constructor takes only simple values (a positional "input" record): built from the sources the definition lists for each constructor parameter (default: the form field of the same name).</summary>
-    private static bool IsInput(Type t) => t.IsClass && t != typeof(string) && t != typeof(OperationFile) && !IsFileList(t) && !IsTextList(t) && !IsIdList(t) && t.GetConstructors().OrderByDescending(c => c.GetParameters().Length).FirstOrDefault() is { } c
-        && c.GetParameters().Length > 0 && c.GetParameters().All(cp => IsSimple(cp.ParameterType)) && !c.GetParameters().All(cp => ContextNames.Contains(cp.Name!));
+    private static bool IsInput(Type t)
+    {
+        if (!t.IsClass || t == typeof(string) || t == typeof(OperationFile) || IsFileList(t) || IsTextList(t) || IsIdList(t) || t.GetConstructors().Length == 0) return false;
+        var taken = Widest(t).GetParameters();
+        return taken.Length > 0 && taken.All(p => OperationReader.IsSimple(p.ParameterType)) && !taken.All(p => ContextNames.Contains(p.Name!));
+    }
 
-    private static bool IsBag(Type t) => t.IsClass && t != typeof(string) && t.GetConstructor(Type.EmptyTypes) is not null
-        && t.GetProperties().Any(pr => pr.CanWrite && IsSimple(pr.PropertyType));
+    /// <summary>A plain options object (settable simple properties, no constructor arguments), such as a completion-data record: its properties are bound from the form values of the same name (first letter lower-case), or from the sources the definition lists for them.</summary>
+    private static bool IsBag(Type t) => t.IsClass && t != typeof(string) && t.GetConstructor(Type.EmptyTypes) is not null && Settable(t).Any();
+
+    private static IEnumerable<PropertyInfo> Settable(Type t) => t.GetProperties().Where(p => p.CanWrite && OperationReader.IsSimple(p.PropertyType));
+
+    private static ConstructorInfo Widest(Type type) => type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
 
     private static string CamelCase(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
     /// <summary>The text of a simple source: <c>literal:text</c>, <c>context:name</c>, <c>field:name</c>, or SCRUM-1268 <c>fields:prefix</c>: every posted field whose name starts so, as one JSON object of texts.</summary>
     public static string? SourceText(string source, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> context)
-        => source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]])
-            : source.StartsWith("fields:") ? System.Text.Json.JsonSerializer.Serialize(values.Where(v => v.Key.StartsWith(source[7..], StringComparison.Ordinal)).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal))
-            : values.GetValueOrDefault(source[6..]);
+    {
+        if (source.StartsWith("literal:")) return source[8..];
+        if (source.StartsWith("context:")) return EntityJson.Show(context[source[8..]]);
+        if (!source.StartsWith("fields:")) return values.GetValueOrDefault(source[6..]);
+        var posted = values.Where(v => v.Key.StartsWith(source[7..], StringComparison.Ordinal)).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+        return System.Text.Json.JsonSerializer.Serialize(posted);
+    }
 
-    private static bool IsSource(string s) => s.StartsWith("field:") && s.Length > 6 || s.StartsWith("fields:") && s.Length > 7 || s.StartsWith("file:") && s.Length > 5 || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]);
+    private static bool IsSource(string? s) => s is not null
+        && (s.StartsWith("field:") && s.Length > 6 || s.StartsWith("fields:") && s.Length > 7 || s.StartsWith("file:") && s.Length > 5
+            || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]));
 
     /// <summary>SCRUM-818: a list of numbers (List&lt;int&gt;, IReadOnlyList&lt;int&gt;, int[]) is bound from the repeated form field of the source field:name (the values arrive as one comma separated text; a checkbox group).</summary>
-    private static bool IsFileList(Type t) => t.IsGenericType && t.GetGenericArguments() is [var a] && a == typeof(OperationFile) && t.IsAssignableFrom(typeof(List<OperationFile>));
+    private static bool IsIdList(Type t) => t == typeof(int[]) || IsListOf(t, typeof(int), typeof(List<int>));
 
-    private static bool IsIdList(Type t) => t == typeof(int[]) || t.IsGenericType && t.GetGenericArguments() is [var a] && a == typeof(int) && typeof(IEnumerable<int>).IsAssignableFrom(t) && t.IsAssignableFrom(typeof(List<int>));
+    private static bool IsFileList(Type t) => IsListOf(t, typeof(OperationFile), typeof(List<OperationFile>));
+
+    /// <summary>A generic type of <paramref name="item"/> that takes the list the engine builds (<paramref name="list"/>).</summary>
+    private static bool IsListOf(Type t, Type item, Type list) => t.IsGenericType && t.GetGenericArguments() is [var one] && one == item && t.IsAssignableFrom(list);
+
+    /// <summary>SCRUM-635: a parameter that gets uploaded files: the bytes of one, one with its name, or a list of them.</summary>
+    private static bool IsFile(Type t) => t == typeof(byte[]) || t == typeof(OperationFile) || IsFileList(t);
 
     private const int MaxTextListItems = 500;
     private const int MaxTextListLength = 200;
@@ -124,84 +144,87 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <summary>A list of text named "...Roles" is the roles of the user (context:roles); any other optional list of text is not settable from a definition and is passed as null.</summary>
     private static bool IsRoles(ParameterInfo p) => p.Name!.EndsWith("Roles", StringComparison.OrdinalIgnoreCase);
 
+    private const string SourceRule = "A source is field:name, literal:text or context:employeeId|roles|userName|culture.";
+
+    private static void WrongSource(List<DefinitionFieldError> errors, string at, string message = SourceRule) => errors.Add(new(at, "wrong-source", "Def_Err_Type", message));
+
+    private static void UnknownParameter(List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-parameter", "Def_Err_UnknownField", message));
+
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var model = EntityJson.Str(parameters?["model"]);
-        if (catalog.Get(model, EntityJson.Str(parameters?["action"])) is not { } op)
+        var model = Str(parameters?["model"]);
+        if (catalog.Get(model, Str(parameters?["action"])) is not { } op)
         {
-            if (model is null || !catalog.Models.Contains(model)) return [new("/model", "unknown-model", "Def_Err_UnknownOperation", $"parameters.model must be one of: {string.Join(", ", catalog.Models)}.")];
+            if (model is null || !catalog.Models.Contains(model))
+                return [new("/model", "unknown-model", "Def_Err_UnknownOperation", $"parameters.model must be one of: {string.Join(", ", catalog.Models)}.")];
             return [new("/action", "unknown-action", "Def_Err_UnknownOperation", $"parameters.action of {model} must be one of: {string.Join(", ", catalog.Actions(model))}.")];
         }
         var errors = new List<DefinitionFieldError>();
-        if (parameters!["guard"] is { } guardNode)
-        {
-            if (guardNode is not JsonObject g) errors.Add(new("/guard", "wrong-guard", "Def_Err_Type", "guard is an object: { resource, action, resourceId, mode }."));
-            else
-            {
-                foreach (var key in g.Select(kv => kv.Key).Where(k => k is not ("resource" or "action" or "resourceId" or "mode" or "message")))
-                    errors.Add(new("/guard/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a guard setting (resource, action, resourceId, mode, message)."));
-                if (string.IsNullOrWhiteSpace(EntityJson.Str(g["resource"])) || string.IsNullOrWhiteSpace(EntityJson.Str(g["action"])))
-                    errors.Add(new("/guard", "wrong-guard", "Def_Err_Required", "A guard names the resource and the action of the access decision (for example Production and Approve)."));
-                if (g["resourceId"] is not null && !IsSource(EntityJson.Str(g["resourceId"]) ?? "")) errors.Add(new("/guard/resourceId", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture."));
-                if (EntityJson.Str(g["mode"]) is { } mode && mode is not ("sod" or "strict")) errors.Add(new("/guard/mode", "wrong-guard", "Def_Err_Type", "mode is sod (only a separation-of-duties refusal stops the action) or strict (anything but an explicit allow stops it)."));
-            }
-        }
+        if (parameters!["guard"] is JsonObject guard) CheckGuard(guard, errors);
+        else if (parameters["guard"] is not null) errors.Add(new("/guard", "wrong-guard", "Def_Err_Type", "guard is an object: { resource, action, resourceId, mode }."));
         // SCRUM-781: require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed first
         if (parameters["require"] is not null and not JsonObject) errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
         if (parameters["precondition"] is JsonObject pre) errors.AddRange(ValidateParameters(pre).Select(e => e with { Pointer = "/precondition" + e.Pointer }));
         else if (parameters["precondition"] is not null) errors.Add(new("/precondition", "wrong-precondition", "Def_Err_Type", "precondition is an operation: { model, action, args }."));
         errors.AddRange(PhaseGuard.Validate(parameters[PhaseGuard.Setting], IsSource));
         var args = parameters["args"] as JsonObject ?? [];
-        var names = op.Method.GetParameters().Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
-        foreach (var (name, source) in args)
-        {
-            var s = EntityJson.Str(source) ?? "";
-            if (!names.Contains(name)) errors.Add(new("/args/" + name, "unknown-parameter", "Def_Err_UnknownField", $"'{name}' is not a parameter of {op.Name}."));
-            else if (source is JsonObject inputMap && IsInput(op.Method.GetParameters().First(pp => pp.Name == name).ParameterType))
-            {
-                var ctor = op.Method.GetParameters().First(pp => pp.Name == name).ParameterType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
-                foreach (var (property, propertySource) in inputMap)
-                    if (ctor.GetParameters().All(cp => !string.Equals(cp.Name, property, StringComparison.OrdinalIgnoreCase))) errors.Add(new($"/args/{name}/{property}", "unknown-parameter", "Def_Err_UnknownField", $"'{property}' is not a value of {name}."));
-                    else if (!IsSource(EntityJson.Str(propertySource) ?? "")) errors.Add(new($"/args/{name}/{property}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture."));
-            }
-            else if (source is JsonObject bag)
-            {
-                var type = op.Method.GetParameters().First(pp => pp.Name == name).ParameterType;
-                if (!IsBag(type)) errors.Add(new("/args/" + name, "wrong-source", "Def_Err_Type", $"'{name}' of {op.Name} is not an options object."));
-                else
-                    foreach (var (property, propertySource) in bag)
-                    {
-                        if (!type.GetProperties().Any(pr => pr.Name == property && pr.CanWrite && IsSimple(pr.PropertyType))) errors.Add(new($"/args/{name}/{property}", "unknown-parameter", "Def_Err_UnknownField", $"'{property}' is not a property of {name}."));
-                        else if (!IsSource(EntityJson.Str(propertySource) ?? "")) errors.Add(new($"/args/{name}/{property}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture."));
-                    }
-            }
-            else if (!IsSource(s)) errors.Add(new("/args/" + name, "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture."));
-        }
-        foreach (var p in op.Method.GetParameters())
-        {
-            if (p.ParameterType == typeof(CancellationToken)) continue;
-            if (IsSimple(p.ParameterType)) continue;
-            if (p.ParameterType == typeof(byte[]) || p.ParameterType == typeof(OperationFile) || IsFileList(p.ParameterType))
-            {
-                // SCRUM-635: the bytes of an uploaded file: args names the form field as file:field and the action names the upload profile
-                if (!(EntityJson.Str(args[p.Name!]) ?? "").StartsWith("file:")) errors.Add(new("/args/" + p.Name, "wrong-source", "Def_Err_Type", $"The file parameter '{p.Name}' of {op.Name} takes file:field."));
-                if (parameters["upload"] is not JsonObject up || !UploadProfiles.ContainsKey(EntityJson.Str(up["profile"]) ?? "")) errors.Required("/upload", $"upload: {{ profile, maxFileMb }} is required for a file parameter; profile is one of: {string.Join(", ", UploadProfiles.Keys)}.");
-                continue;
-            }
-            if (IsIdList(p.ParameterType)) continue;      // field:name, a comma separated list of numbers
-            if (IsTextList(p.ParameterType))
-            {
-                // SCRUM-824: a list of text values is the repeated values of one form field (field:name, joined by commas on the wire), each value kept as text
-                if (!IsRoles(p)) { if (args.ContainsKey(p.Name!) && !(EntityJson.Str(args[p.Name!]) ?? "").StartsWith("field:")) errors.Add(new("/args/" + p.Name, "wrong-source", "Def_Err_Type", $"The list '{p.Name}' of {op.Name} takes field:name (the repeated values of one form field).")); continue; }
-                if (EntityJson.Str(args[p.Name!]) is not "context:roles") errors.Add(new("/args/" + p.Name, "wrong-source", "Def_Err_Type", $"The list parameter '{p.Name}' of {op.Name} is the roles of the user: set it to context:roles."));
-                continue;
-            }
-            if (IsBag(p.ParameterType) || IsInput(p.ParameterType)) continue;
-            var ctor = p.ParameterType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).FirstOrDefault();
-            if (ctor is null || ctor.GetParameters().Any(cp => !ContextNames.Contains(cp.Name!)))
-                errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type", $"The parameter '{p.Name}' of {op.Name} is neither a simple value nor an object built from the context (employeeId, roles, userName, culture)."));
-        }
+        foreach (var (name, source) in args) CheckArgument(op, name, source, errors);
+        foreach (var p in op.Method.GetParameters()) CheckParameter(op, p, args, parameters["upload"] as JsonObject, errors);
         return errors;
+    }
+
+    private static void CheckGuard(JsonObject guard, List<DefinitionFieldError> errors)
+    {
+        foreach (var key in guard.Select(kv => kv.Key).Where(k => k is not ("resource" or "action" or "resourceId" or "mode" or "message")))
+            UnknownParameter(errors, "/guard/" + key, $"'{key}' is not a guard setting (resource, action, resourceId, mode, message).");
+        if (string.IsNullOrWhiteSpace(Str(guard["resource"])) || string.IsNullOrWhiteSpace(Str(guard["action"])))
+            errors.Add(new("/guard", "wrong-guard", "Def_Err_Required", "A guard names the resource and the action of the access decision (for example Production and Approve)."));
+        if (guard["resourceId"] is { } id && !IsSource(Str(id))) WrongSource(errors, "/guard/resourceId");
+        if (Str(guard["mode"]) is not (null or "sod" or "strict"))
+            errors.Add(new("/guard/mode", "wrong-guard", "Def_Err_Type", "mode is sod (only a separation-of-duties refusal stops the action) or strict (anything but an explicit allow stops it)."));
+    }
+
+    /// <summary>One entry of <c>args</c>: a source for a value, or an object of sources for a record or an options object.</summary>
+    private static void CheckArgument(OperationRegistration op, string name, JsonNode? source, List<DefinitionFieldError> errors)
+    {
+        var at = "/args/" + name;
+        if (op.Method.GetParameters().FirstOrDefault(p => p.Name == name)?.ParameterType is not { } type) UnknownParameter(errors, at, $"'{name}' is not a parameter of {op.Name}.");
+        else if (source is not JsonObject parts) { if (!IsSource(Str(source))) WrongSource(errors, at); }
+        else if (IsInput(type)) CheckParts(parts, Widest(type).GetParameters().Select(p => p.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase), "value");
+        else if (IsBag(type)) CheckParts(parts, Settable(type).Select(p => p.Name).ToHashSet(StringComparer.Ordinal), "property");
+        else WrongSource(errors, at, $"'{name}' of {op.Name} is not an options object.");
+
+        void CheckParts(JsonObject given, HashSet<string> known, string word)
+        {
+            foreach (var (part, partSource) in given)
+                if (!known.Contains(part)) UnknownParameter(errors, $"{at}/{part}", $"'{part}' is not a {word} of {name}.");
+                else if (!IsSource(Str(partSource))) WrongSource(errors, $"{at}/{part}");
+        }
+    }
+
+    /// <summary>One parameter of the operation: a value that is not simple needs the source its type asks for.</summary>
+    private static void CheckParameter(OperationRegistration op, ParameterInfo p, JsonObject args, JsonObject? upload, List<DefinitionFieldError> errors)
+    {
+        var (type, at, source) = (p.ParameterType, "/args/" + p.Name, Str(args[p.Name!]) ?? "");
+        if (type == typeof(CancellationToken) || OperationReader.IsSimple(type) || IsIdList(type)) return;   // an id list: field:name, a comma separated list of numbers
+        if (IsFile(type))
+        {
+            // SCRUM-635: the bytes of an uploaded file: args names the form field as file:field and the action names the upload profile
+            if (!source.StartsWith("file:")) WrongSource(errors, at, $"The file parameter '{p.Name}' of {op.Name} takes file:field.");
+            if (!UploadProfiles.ContainsKey(Str(upload?["profile"]) ?? ""))
+                errors.Required("/upload", $"upload: {{ profile, maxFileMb }} is required for a file parameter; profile is one of: {string.Join(", ", UploadProfiles.Keys)}.");
+        }
+        else if (IsTextList(type) && IsRoles(p))
+        {
+            if (source != "context:roles") WrongSource(errors, at, $"The list parameter '{p.Name}' of {op.Name} is the roles of the user: set it to context:roles.");
+        }
+        else if (IsTextList(type))
+        {
+            // SCRUM-824: a list of text values is the repeated values of one form field (field:name, joined by commas on the wire), each value kept as text
+            if (args.ContainsKey(p.Name!) && !source.StartsWith("field:")) WrongSource(errors, at, $"The list '{p.Name}' of {op.Name} takes field:name (the repeated values of one form field).");
+        }
+        else if (!IsBag(type) && !IsInput(type) && (type.GetConstructors().Length == 0 || Widest(type).GetParameters().Any(cp => !ContextNames.Contains(cp.Name!))))
+            errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type", $"The parameter '{p.Name}' of {op.Name} is neither a simple value nor an object built from the context (employeeId, roles, userName, culture)."));
     }
 
     /// <summary>
@@ -212,86 +235,85 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId)
     {
         var access = services.GetRequiredService<PEMS.Application.Interfaces.IAccessControlService>();
-        var resource = EntityJson.Str(guard["resource"])!;
-        var action = EntityJson.Str(guard["action"])!;
-        var strict = EntityJson.Str(guard["mode"]) == "strict";
-        var source = EntityJson.Str(guard["resourceId"]);
+        var resource = Str(guard["resource"])!;
+        var action = Str(guard["action"])!;
+        var strict = Str(guard["mode"]) == "strict";
+        var source = Str(guard["resourceId"]);
         var resourceId = source is null ? null : SourceText(source, invocation.Values, context);
-        var refused = TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
 
         if (userId is null)
         {
             if (!strict) return null;                    // the old controller let an unidentified caller through to the permission check
-            try { await access.RecordDenialAsync(null, resource, action, resourceId, invocation.IpAddress, PEMS.Application.DTOs.AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."); } catch (Exception) { /* an audit failure never becomes an allow */ }
-            return ActionOutcome.Refused(refused);
+            try { await access.RecordDenialAsync(null, resource, action, resourceId, invocation.IpAddress, AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."); }
+            catch (Exception) { /* an audit failure never becomes an allow */ }
+            return ActionOutcome.NotPermitted;
         }
 
-        PEMS.Application.DTOs.AccessDecision? decision;
+        AccessDecision? decision;
         try
         {
-            decision = await access.AuthorizeAsync(new PEMS.Application.DTOs.AccessControlRequest { UserId = userId.Value, ResourceName = resource, ActionName = action, ResourceId = resourceId, IpAddress = invocation.IpAddress });
+            decision = await access.AuthorizeAsync(new AccessControlRequest
+            {
+                UserId = userId.Value, ResourceName = resource, ActionName = action, ResourceId = resourceId, IpAddress = invocation.IpAddress
+            });
         }
-        catch (Exception) when (strict) { return ActionOutcome.Refused(refused); }
+        catch (Exception) when (strict) { return ActionOutcome.NotPermitted; }
 
-        if (decision is null) return strict ? ActionOutcome.Refused(refused) : null;
-        if (decision.Reason == PEMS.Application.DTOs.AccessDecisionReason.DeniedBySoD)
-        {
-            var message = string.IsNullOrWhiteSpace(decision.Detail)
-                ? TranslatableText.Of(("en", "Under the separation-of-duties policy you may not do this."), ("fa", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست."))
-                : TranslatableText.Literal(decision.Detail);
-            return ActionOutcome.Refused(message);
-        }
-        if (strict && !(decision.Allowed && decision.Reason == PEMS.Application.DTOs.AccessDecisionReason.Allow)) return ActionOutcome.Refused(refused);
-        return null;
+        if (decision?.Reason == AccessDecisionReason.DeniedBySoD)
+            return ActionOutcome.Refused(string.IsNullOrWhiteSpace(decision.Detail)
+                ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
+                : TranslatableText.Literal(decision.Detail));
+        return strict && decision is not { Allowed: true, Reason: AccessDecisionReason.Allow } ? ActionOutcome.NotPermitted : null;
     }
 
-    /// <summary>A result object of the shape { Success, Error, Args } (the Po result of procurement and its kind): the refusal text is the Error, a resource key when the shared resources know it (filled with Args), in both languages.</summary>
+    /// <summary>A named value of an operation's answer; null when the answer has no such property.</summary>
+    private static object? Read(object answer, string name) => answer.GetType().GetProperty(name)?.GetValue(answer);
+
     /// <summary>SCRUM-816: a result object with SecretValue (and SecretLabel, SecretTitle, SecretNote, BackUrl, BackLabel as resource keys) is a value to show once; a result with Success false is a refusal.</summary>
     private static ActionSecret? SecretOf(IServiceProvider services, object answer)
     {
-        var t = answer.GetType();
-        if (t.GetProperty("SecretValue")?.GetValue(answer) is not string value || value.Length == 0) return null;
-        if (t.GetProperty("Success")?.GetValue(answer) is false) return null;
-        string? Key(string name) => t.GetProperty(name)?.GetValue(answer) as string;
+        if (Read(answer, "SecretValue") is not string { Length: > 0 } value || Read(answer, "Success") is false) return null;
+        string? Key(string name) => Read(answer, name) as string;
         TranslatableText Text(string? key, string fallback) => ResultMessage(services, (true, string.IsNullOrWhiteSpace(key) ? fallback : key, []));
         var note = Key("SecretNote");
-        return new ActionSecret(Text(Key("SecretTitle"), "Secret"), string.IsNullOrWhiteSpace(note) ? null : Text(note, note), [new SecretItem(Text(Key("SecretLabel"), "Secret"), value)], Key("BackUrl"), Text(Key("BackLabel"), "Back"));
+        return new ActionSecret(Text(Key("SecretTitle"), "Secret"), string.IsNullOrWhiteSpace(note) ? null : Text(note, note),
+            [new SecretItem(Text(Key("SecretLabel"), "Secret"), value)], Key("BackUrl"), Text(Key("BackLabel"), "Back"));
     }
 
     /// <summary>A result object with Bytes (and FileName, ContentType) is a file for the user to download; a result with Success false is a refusal, not a file (SCRUM-635).</summary>
     private static FileResult? FileOf(object answer)
     {
-        var t = answer.GetType();
-        if (t.GetProperty("Bytes")?.GetValue(answer) is not byte[] bytes) return null;
-        if (t.GetProperty("Success")?.GetValue(answer) is false) return null;
-        return new FileResult(bytes, t.GetProperty("FileName")?.GetValue(answer) as string ?? "download", t.GetProperty("ContentType")?.GetValue(answer) as string ?? "application/octet-stream");
+        if (Read(answer, "Bytes") is not byte[] bytes || Read(answer, "Success") is false) return null;
+        return new FileResult(bytes, Read(answer, "FileName") as string ?? "download", Read(answer, "ContentType") as string ?? "application/octet-stream");
     }
 
     /// <summary>SCRUM-817: a result object with a NewId (the id of the row a command created) gives {result} to the redirect, as a plain int answer does.</summary>
-    private static IReadOnlyDictionary<string, string?>? ReturnedOf(object answer) =>
-        answer.GetType().GetProperty("NewId")?.GetValue(answer) is { } id ? new Dictionary<string, string?> { ["result"] = System.Convert.ToString(id, System.Globalization.CultureInfo.InvariantCulture) } : null;
+    private static IReadOnlyDictionary<string, string?>? ReturnedOf(object answer)
+        => Read(answer, "NewId") is { } id ? new Dictionary<string, string?> { ["result"] = Convert.ToString(id, CultureInfo.InvariantCulture) } : null;
 
-
+    /// <summary>A result object of the shape { Success, Error, Args } (the Po result of procurement and its kind): the refusal text is the Error, a resource key when the shared resources know it (filled with Args), in both languages.</summary>
     private static (bool Success, string? Error, object?[] Args)? ResultOf(object answer)
     {
-        var t = answer.GetType();
-        if (t.GetProperty("Success")?.GetValue(answer) is not bool ok)
-            return t.GetProperty("Succeeded")?.GetValue(answer) is bool done ? (done, t.GetProperty("Message")?.GetValue(answer) as string, [])
-                : t.GetProperty("Message")?.GetValue(answer) is string text && t.IsClass && t != typeof(string) ? (true, text, []) : null;
-        var args = t.GetProperty("Args")?.GetValue(answer) as object?[] ?? [];
-        var error = t.GetProperty("Error")?.GetValue(answer) as string ?? t.GetProperty("ErrorKey")?.GetValue(answer) as string;
-        var detail = t.GetProperty("Detail")?.GetValue(answer) as string;
+        if (Read(answer, "Success") is not bool ok)
+        {
+            var message = Read(answer, "Message") as string;
+            if (Read(answer, "Succeeded") is bool done) return (done, message, []);
+            return message is not null && answer.GetType().IsClass && answer is not string ? (true, message, []) : null;
+        }
+        var args = Read(answer, "Args") as object?[] ?? [];
+        var error = Read(answer, "Error") as string ?? Read(answer, "ErrorKey") as string;
+        var detail = Read(answer, "Detail") as string;
         if (!ok && !string.IsNullOrWhiteSpace(detail) && args.Length == 0) args = [detail];      // the detail is the first argument of the message ({0}) when there is no other
         return (ok, error, args);
     }
 
     /// <summary>SCRUM-767: the text of an <see cref="OperationAnswer"/> in both languages; null when it has none.</summary>
     private static TranslatableText? AnswerText(OperationAnswer answer)
-        => answer.Message is not { } en ? null : answer.MessageFa is { } fa ? TranslatableText.Of(("en", en), ("fa", fa)) : TranslatableText.Literal(en);
+        => answer.Message is not { } en ? null : answer.MessageFa is { } fa ? Msg(en, fa) : TranslatableText.Literal(en);
 
     /// <summary>SCRUM-1272: a result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
     private static TranslatableText WithFa(TranslatableText text, object answer) =>
-        answer.GetType().GetProperty("MessageFa")?.GetValue(answer) is string fa && fa.Length > 0 ? text.With("fa", fa) : text;
+        Read(answer, "MessageFa") is string { Length: > 0 } fa ? text.With("fa", fa) : text;
 
     private static TranslatableText ResultMessage(IServiceProvider services, (bool Success, string? Error, object?[] Args) result)
     {
@@ -300,19 +322,23 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         string In(string culture)
         {
             var previous = CultureInfo.CurrentUICulture;
-            try { CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture); var s = localizer?[key, result.Args!]; return s is { ResourceNotFound: false } ? s.Value : key; }
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                return localizer?[key, result.Args!] is { ResourceNotFound: false } text ? text.Value : key;
+            }
             finally { CultureInfo.CurrentUICulture = previous; }
         }
-        return TranslatableText.Of(("en", In("en")), ("fa", In("fa")));
+        return Msg(In("en"), In("fa"));
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        var op = catalog.Get(EntityJson.Str(invocation.Parameters?["model"]), EntityJson.Str(invocation.Parameters?["action"]));
-        if (op is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        var op = catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"]));
+        if (op is null) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         if (!await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct))      // SCRUM-773: an operation may also name the roles that can run it; SCRUM-1283: the gate MayAsync asks
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+            return ActionOutcome.NotPermitted;
 
         // SCRUM-781: fields that must be ticked (a confirmation), then a precondition operation of a service (entitlement, state) that must succeed
         if (Unconfirmed(invocation) is { } unconfirmed) return unconfirmed;
@@ -327,7 +353,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var employeeId = identity?.EmployeeId;
         var disciplineId = employeeId is null ? null : await db.Employees.Where(e => e.EmployeeId == employeeId).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync(ct);
         var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
-            { ["employeeId"] = employeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture, ["userId"] = identity?.Id, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent };
+        {
+            ["employeeId"] = employeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture,
+            ["userId"] = identity?.Id, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent
+        };
 
         if (invocation.Parameters?["guard"] is JsonObject guard)
         {
@@ -361,9 +390,9 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             await (Task)task;
             answer = task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
         }
-        catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException or UnauthorizedAccessException or DbUpdateConcurrencyException || ex.InnerException?.GetType() == typeof(Exception))   // a business rule thrown as a plain Exception (MOC) is shown; a crash is not
+        catch (TargetInvocationException ex) when (IsBusinessRule(ex.InnerException))
         {
-            return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException.Message));
+            return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException!.Message));
         }
 
         var outcome = OutcomeOf(scope.ServiceProvider, answer);
@@ -375,40 +404,49 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         return outcome;
     }
 
+    /// <summary>A refusal the service threw is shown, a business rule thrown as a plain Exception (MOC) too; a crash is not.</summary>
+    private static bool IsBusinessRule(Exception? ex)
+        => ex is InvalidOperationException or UnauthorizedAccessException or DbUpdateConcurrencyException || ex?.GetType() == typeof(Exception);
+
     /// <summary>The refusal of the first field of <c>require</c> that is not ticked; null when all are.</summary>
     private static ActionOutcome? Unconfirmed(ActionInvocation invocation)
     {
-        if (invocation.Parameters?["require"] is JsonObject required)
-            foreach (var (field, message) in required)
-                if (invocation.Values.GetValueOrDefault(field) is not ("true" or "on" or "1" or "True"))
-                    return ActionOutcome.Refused(message is JsonObject mo
-                        ? TranslatableText.Of(("en", EntityJson.Str(mo["en"]) ?? "Confirm first."), ("fa", EntityJson.Str(mo["fa"]) ?? "ابتدا تأیید کنید."))
-                        : TranslatableText.Literal(EntityJson.Str(message) ?? "Confirm first."));
+        foreach (var (field, message) in invocation.Parameters?["require"] as JsonObject ?? [])
+        {
+            if (invocation.Values.GetValueOrDefault(field) is "true" or "on" or "1" or "True") continue;
+            return ActionOutcome.Refused(message is JsonObject texts
+                ? Msg(Str(texts["en"]) ?? "Confirm first.", Str(texts["fa"]) ?? "ابتدا تأیید کنید.")
+                : TranslatableText.Literal(Str(message) ?? "Confirm first."));
+        }
         return null;
     }
 
-    private static ActionOutcome NotValid(string? name) => ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{name}' is not valid."), ("fa", $"مقدار «{name}» معتبر نیست.")));
+    private static ActionOutcome NotValid(string? name) => ActionOutcome.Refused(Msg($"The value of '{name}' is not valid.", $"مقدار «{name}» معتبر نیست."));
 
-    private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(TranslatableText.Of(("en", $"'{name}' is required."), ("fa", $"«{name}» الزامی است.")));
+    private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(Msg($"'{name}' is required.", $"«{name}» الزامی است."));
 
     /// <summary>The value of one parameter of the operation, by its type: a file, a list, a plain value, an object built from fields, or a value of the caller; or the refusal of what was sent.</summary>
     private static async Task<(object? Value, ActionOutcome? Refused)> ArgumentAsync(IServiceProvider services, ParameterInfo p, ActionInvocation invocation, Dictionary<string, object?> context, CancellationToken ct)
     {
         var type = p.ParameterType;
-        var arg = (invocation.Parameters?["args"] as JsonObject)?[p.Name!];
+        var args = invocation.Parameters?["args"] as JsonObject;
+        var arg = args?[p.Name!];
         if (type == typeof(CancellationToken)) return (ct, null);
-        if (type == typeof(byte[]) || type == typeof(OperationFile) || IsFileList(type)) return await FilesAsync(services, p, EntityJson.Str(arg), invocation, ct);
-        if (IsIdList(type)) return Ids(p, EntityJson.Str(arg), invocation);
-        if (IsTextList(type)) return IsRoles(p) ? (invocation.Roles.ToList(), null) : Texts(p, EntityJson.Str(arg), invocation);
-        if (IsSimple(type)) return Plain(type, p.Name!, EntityJson.Str(arg) ?? "field:" + p.Name, p.HasDefaultValue, invocation, context);
+        if (IsFile(type)) return await FilesAsync(services, p, Str(arg), invocation, ct);
+        if (IsIdList(type)) return Ids(p, Str(arg), invocation);
+        if (IsTextList(type)) return IsRoles(p) ? (invocation.Roles.ToList(), null) : Texts(p, Str(arg), invocation);
+        if (OperationReader.IsSimple(type)) return Plain(type, p.Name!, Str(arg) ?? "field:" + p.Name, p.HasDefaultValue, invocation, context);
         if (IsInput(type)) return Input(type, arg as JsonObject ?? [], invocation, context);
-        // only built when the definition names it: an optional options object stays null otherwise
-        if (IsBag(type)) return arg is null && (invocation.Parameters?["args"] as JsonObject)?.ContainsKey(p.Name!) != true ? (p.HasDefaultValue ? p.DefaultValue : null, null) : Bag(type, arg as JsonObject ?? [], invocation, context);
+        if (IsBag(type))
+        {
+            // only built when the definition names it: an optional options object stays null otherwise
+            var named = args?.ContainsKey(p.Name!) == true;
+            return named ? Bag(type, arg as JsonObject ?? [], invocation, context) : (p.HasDefaultValue ? p.DefaultValue : null, null);
+        }
         var ctor = Widest(type);
-        return (ctor.Invoke(ctor.GetParameters().Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? (object)roles.AsReadOnly() : context[cp.Name!]).ToArray()), null);
+        var given = ctor.GetParameters().Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? roles.AsReadOnly() : context[cp.Name!]);
+        return (ctor.Invoke(given.ToArray()), null);
     }
-
-    private static ConstructorInfo Widest(Type type) => type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
 
     /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them (every file of the field, none is an empty
     /// list); source "file:&lt;field&gt;", else the parameter name (SCRUM-685).</summary>
@@ -416,19 +454,20 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     {
         var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
         var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
-        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
+        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, Msg("Choose a file.", "یک فایل انتخاب کنید.")));
         if (chosen.Count == 0) return (type == typeof(OperationFile) ? null : new List<OperationFile>(), null);
         var upload = invocation.Parameters?["upload"] as JsonObject;
         var uploadGuard = services.GetService<IUploadGuard>();
-        if (uploadGuard is null || upload is null || !UploadProfiles.TryGetValue(EntityJson.Str(upload["profile"]) ?? "", out var profile))
-            return (null, ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."))));
+        if (uploadGuard is null || upload is null || !UploadProfiles.TryGetValue(Str(upload["profile"]) ?? "", out var profile))
+            return (null, ActionOutcome.NotSetUp);
         var limitMb = WholeNumber(upload["maxFileMb"]) ?? 0;
         var read = new List<OperationFile>();
         foreach (var file in type == typeof(OperationFile) || type == typeof(byte[]) ? chosen.Take(1) : chosen)
         {
-            if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} is larger than {limitMb} MB."), ("fa", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است."))));
+            if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
+                return (null, ActionOutcome.Refused(fileField, Msg($"File {file.FileName} is larger than {limitMb} MB.", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است.")));
             var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"File {file.FileName} was refused ({check.Error})."), ("fa", $"فایل {file.FileName} رد شد ({check.Error})."))));
+            if (!check.Ok) return (null, ActionOutcome.Refused(fileField, Msg($"File {file.FileName} was refused ({check.Error}).", $"فایل {file.FileName} رد شد ({check.Error}).")));
             await using var stream = file.Open();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer, ct);
@@ -443,7 +482,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var text = source.StartsWith("literal:") ? source[8..] : invocation.Values.GetValueOrDefault(source.StartsWith("field:") ? source[6..] : p.Name!);
         var ids = new List<int>();
         foreach (var part in (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            if (int.TryParse(FormEngine.NormalizeDigits(part), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var id)) ids.Add(id);
+            if (int.TryParse(FormEngine.NormalizeDigits(part), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)) ids.Add(id);
             else return (null, NotValid(p.Name));
         return (p.ParameterType == typeof(int[]) ? ids.ToArray() : ids, null);
     }
@@ -452,7 +491,8 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
     private static (object? Value, ActionOutcome? Refused) Texts(ParameterInfo p, string? source, ActionInvocation invocation)
     {
-        var items = (invocation.Values.GetValueOrDefault(source?.StartsWith("field:") == true ? source[6..] : p.Name!) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var field = source?.StartsWith("field:") == true ? source[6..] : p.Name!;
+        var items = (invocation.Values.GetValueOrDefault(field) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         if (items.Count > MaxTextListItems || items.Any(x => x.Length > MaxTextListLength)) return (null, NotValid(p.Name));
         return (p.ParameterType.IsArray ? items.ToArray() : items, null);
     }
@@ -473,7 +513,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var built = new List<object?>();
         foreach (var cp in ctor.GetParameters())
         {
-            var source = EntityJson.Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
+            var source = Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
             var (value, refused) = Plain(cp.ParameterType, cp.Name!, source, false, invocation, context);
             if (refused is not null) return (null, refused);
             built.Add(value);
@@ -484,9 +524,9 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     private static (object? Value, ActionOutcome? Refused) Bag(Type type, JsonObject map, ActionInvocation invocation, Dictionary<string, object?> context)
     {
         var bag = Activator.CreateInstance(type)!;
-        foreach (var property in type.GetProperties().Where(pr => pr.CanWrite && IsSimple(pr.PropertyType)))
+        foreach (var property in Settable(type))
         {
-            var (value, refused) = Plain(property.PropertyType, property.Name, EntityJson.Str(map[property.Name]) ?? "field:" + CamelCase(property.Name), true, invocation, context);
+            var (value, refused) = Plain(property.PropertyType, property.Name, Str(map[property.Name]) ?? "field:" + CamelCase(property.Name), true, invocation, context);
             if (refused is not null) return (null, refused);
             property.SetValue(bag, value);
         }
@@ -496,13 +536,19 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <summary>What the operation answered: (bool Success, string? Error), an <see cref="OperationAnswer"/> or a bool; anything else is a success.</summary>
     private static ActionOutcome OutcomeOf(IServiceProvider services, object? answer) => answer switch
     {
-        OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
-        bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
+        OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
+        bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
         ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
-        int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
+        int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
         _ when answer is not null && SecretOf(services, answer) is { } secret => ActionOutcome.Revealed(secret),
         _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
-        _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(services, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(services, result), answer)),
+        _ when answer is not null && ResultOf(answer) is { } result => Told(services, answer, result),
         _ => ActionOutcome.Done()
     };
+
+    private static ActionOutcome Told(IServiceProvider services, object answer, (bool Success, string? Error, object?[] Args) result)
+    {
+        if (!result.Success) return ActionOutcome.Refused(WithFa(ResultMessage(services, result), answer));
+        return ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(services, result), answer), returned: ReturnedOf(answer));
+    }
 }

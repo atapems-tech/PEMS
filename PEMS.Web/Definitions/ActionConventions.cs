@@ -133,7 +133,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             else if (title is JsonValue v && v.TryGetValue<string>(out var s)) en = fa = s;
         }
         catch (System.Text.Json.JsonException) { }
-        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", TranslatableText.Of(("en", en), ("fa", fa)));
+        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", Msg(en, fa));
     }
 
     /// <summary>SCRUM-1279: an engine text of default-texts.json (fa and en) as the JSON map of the action result.</summary>

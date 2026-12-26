@@ -124,11 +124,11 @@ public static class RefusalTexts
     public static ActionOutcome NotFound(this RecordType type)
     {
         string Of(string language) => type.Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
-        return ActionOutcome.Refused(TranslatableText.Of(("en", Of("en") + "The record no longer exists."), ("fa", Of("fa") + "رکورد دیگر وجود ندارد.")));
+        return ActionOutcome.Refused(Msg(Of("en") + "The record no longer exists.", Of("fa") + "رکورد دیگر وجود ندارد."));
     }
 
     /// <summary>The refusal of a step that does not leave the record's status, for a caller that has no record.</summary>
-    public static TranslatableText NotAvailable { get; } = TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
+    public static TranslatableText NotAvailable { get; } = Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست.");
 
     /// <summary>
     /// The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles. Without them for a user who
@@ -141,8 +141,8 @@ public static class RefusalTexts
         if (from.Count == 0 || ModelFlow.StatusField(type) is not { } field || (await HiddenAsync(services, type, ct)).Contains(field.Name)) return NotAvailable;
         string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
         string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
-        return TranslatableText.Of(("en", $"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}."),
-            ("fa", $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود."));
+        return Msg($"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}.",
+            $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود.");
     }
 
     /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>

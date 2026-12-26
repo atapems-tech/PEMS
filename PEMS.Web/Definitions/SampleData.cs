@@ -45,7 +45,7 @@ public static class SampleData
             return (object)values;
         }).ToList();
 
-    private static readonly TranslatableText Word = TranslatableText.Of(("en", "Sample"), ("fa", "نمونه"));
+    private static readonly TranslatableText Word = Msg("Sample", "نمونه");
 }
 
 /// <summary>SCRUM-1269: a source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
@@ -84,7 +84,7 @@ internal sealed class SampleOptionsProvider(string key) : IDataSourceProvider
 /// </summary>
 public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
 {
-    private static readonly TranslatableText Caption = TranslatableText.Of(("en", "Sample rows"), ("fa", "ردیف‌های نمونه"));
+    private static readonly TranslatableText Caption = Msg("Sample rows", "ردیف‌های نمونه");
 
     public Task<string> RenderAsync(string key, IDictionary<string, object?> parameters, CultureInfo? culture = null)
     {

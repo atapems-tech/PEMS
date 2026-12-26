@@ -42,7 +42,7 @@ public static class ModelFlowRouting
     private static readonly Regex FactName = new("^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly CatalogInputs FactProperties = CatalogInputs.Of("flow.fact"), RouteProperties = CatalogInputs.Of("flow.route");
 
-    public static TranslatableText CommentNeeded { get; } = TranslatableText.Of(("en", "A comment is required for this step."), ("fa", "برای این گام توضیح الزامی است."));
+    public static TranslatableText CommentNeeded { get; } = Msg("A comment is required for this step.", "برای این گام توضیح الزامی است.");
 
     // ---- reading
 
@@ -151,7 +151,7 @@ public static class ModelFlowRouting
     public static TranslatableText Refusal(IReadOnlyList<(FlowStatus Status, string State)> failed, bool explain)
     {
         string Names(string culture) => string.Join(culture == "fa" ? "، " : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
-        return TranslatableText.Of(("en", $"No one can take these steps: {Names("en")}."), ("fa", $"برای این گام‌ها فرد واجد شرایطی نیست: {Names("fa")}."));
+        return Msg($"No one can take these steps: {Names("en")}.", $"برای این گام‌ها فرد واجد شرایطی نیست: {Names("fa")}.");
     }
 
     /// <summary>

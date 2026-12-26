@@ -40,7 +40,7 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : IActionHan
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = scopes.CreateScope();
         var culture = CultureInfo.GetCultureInfo(scope.ServiceProvider.GetService<Microsoft.Extensions.Options.IOptions<RecordReminderOptions>>()?.Value.Culture is { Length: > 0 } set ? set : "fa");
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);

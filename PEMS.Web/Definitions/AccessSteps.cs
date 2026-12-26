@@ -65,11 +65,11 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>
     public static TranslatableText? Refusal(AccessDecision? decision, bool strict, TranslatableText? sod, TranslatableText? denied)
     {
-        var refused = denied ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
+        var refused = denied ?? Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
         if (decision is null) return strict ? refused : null;
         if (!decision.Allowed && decision.Reason == AccessDecisionReason.DeniedBySoD)
             return sod ?? (string.IsNullOrWhiteSpace(decision.Detail)
-                ? TranslatableText.Of(("en", "Under the separation-of-duties policy you may not do this."), ("fa", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست."))
+                ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
                 : TranslatableText.Literal(decision.Detail));
         return strict && !(decision.Allowed && decision.Reason == AccessDecisionReason.Allow) ? refused : null;
     }
@@ -136,7 +136,7 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHan
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         if (AccessSteps.ResourceId(invocation) is not { } resourceId)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+            return ActionOutcome.NotSetUp;
         // without a known user the event cannot be attributed (a separation-of-duties policy reads the user id)
         if (await AccessSteps.UserIdAsync(db, invocation.UserName, ct) is { } userId)
         {

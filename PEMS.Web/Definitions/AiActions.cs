@@ -116,8 +116,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (p is null || p["context"] is not JsonObject context || p["answer"] is not JsonObject answer || EntityJson.Str(p["prompt"]) is not { } wording) return notSetUp;
+        if (p is null || p["context"] is not JsonObject context || p["answer"] is not JsonObject answer || EntityJson.Str(p["prompt"]) is not { } wording) return ActionOutcome.NotSetUp;
         var questionField = EntityJson.Str(p["question"]) ?? "question";
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
@@ -127,9 +126,9 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (services.GetServices<IAiPart>().FirstOrDefault(part => part.Key == EntityJson.Str(p["part"])) is not { } named) return notSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(context["recordType"]), ct) is not { } type || context["match"] is not JsonObject { Count: 1 } match) return notSetUp;
-        if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        if (services.GetServices<IAiPart>().FirstOrDefault(part => part.Key == EntityJson.Str(p["part"])) is not { } named) return ActionOutcome.NotSetUp;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(context["recordType"]), ct) is not { } type || context["match"] is not JsonObject { Count: 1 } match) return ActionOutcome.NotSetUp;
+        if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
 
         // the content: the one row the posted value finds, under the reader's row access and the where; no posted value = no record is open
         var posted = invocation.Values.GetValueOrDefault(EntityJson.Str(match.First().Value) ?? "");
@@ -151,8 +150,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
             p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
 
         TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
-        var answerText = TranslatableText.Of(("en", "Answer"), ("fa", "پاسخ"));
-        var backText = TranslatableText.Of(("en", "Back"), ("fa", "بازگشت"));
+        var answerText = Msg("Answer", "پاسخ");
+        var backText = Msg("Back", "بازگشت");
         return ActionOutcome.Revealed(new ActionSecret(Label("title", answerText), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
             [new SecretItem(Label("label", answerText), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values), Label("backLabel", backText)));
     }

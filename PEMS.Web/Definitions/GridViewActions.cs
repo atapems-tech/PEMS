@@ -114,7 +114,7 @@ public sealed class GridViewDeleteAction(IServiceScopeFactory scopes) : IActionH
         var name = invocation.Values.GetValueOrDefault("name")?.Trim();
         if (string.IsNullOrEmpty(viewsKey) || string.IsNullOrEmpty(name)
             || ViewScopes.Parse(invocation.Values.GetValueOrDefault("scope")) is not { } parsed || ViewScopes.Resolve(parsed, invocation.UserName, invocation.Roles) is not { } scopeKey)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not delete this view."), ("fa", "اجازه حذف این نما را ندارید.")));
+            return ActionOutcome.Refused(Msg("You may not delete this view.", "اجازه حذف این نما را ندارید."));
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var view = await db.GridSavedViews.FirstOrDefaultAsync(v => v.ViewsKey == viewsKey && v.ScopeKind == parsed.Kind && v.ScopeKey == scopeKey && v.Name == name, ct);

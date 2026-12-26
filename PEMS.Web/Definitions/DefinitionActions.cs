@@ -49,6 +49,12 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
 
     /// <summary>SCRUM-594: <paramref name="returned"/> are values the action produced (the id of a new row): later steps and the {name} placeholders of the redirect can use them.</summary>
     public static ActionOutcome Done(TranslatableText? message = null, string? redirect = null, IReadOnlyDictionary<string, string?>? returned = null) => new(true, message, null, null, redirect, returned);
+    /// <summary>The refusal of an action whose definition misses something the run needs.</summary>
+    public static readonly ActionOutcome NotSetUp = Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+
+    /// <summary>The refusal of a caller without the right.</summary>
+    public static readonly ActionOutcome NotPermitted = Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+
     public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
     public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });
 
@@ -302,8 +308,8 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     /// <summary>SCRUM-1383: the text of a forbidden action: the right the user lacks, when it is the definition's permission.</summary>
     private async Task<TranslatableText> ForbiddenAsync(string key, JsonObject root, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DataSourceDefinitionKind.Str(root["permission"]) is { } permission && permission.LastIndexOf('.') is > 0 and var dot && !await access.CanOpenAsync("action", key, permission, roles, ct)
-            ? TranslatableText.Of(("en", $"Your role does not have the right «{permission[(dot + 1)..]}» of the module «{permission[..dot]}»."), ("fa", $"نقش کاربر اجازه‌ی «{permission[(dot + 1)..]}» روی ماژول «{permission[..dot]}» را ندارد."))
-            : TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
+            ? Msg($"Your role does not have the right «{permission[(dot + 1)..]}» of the module «{permission[..dot]}».", $"نقش کاربر اجازه‌ی «{permission[(dot + 1)..]}» روی ماژول «{permission[..dot]}» را ندارد.")
+            : Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
 
     /// <summary>
     /// SCRUM-1283: whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written: not found, forbidden by the executor
@@ -330,13 +336,13 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
 
         if (root["stepUp"] is JsonObject su)
         {
-            var refused = ActionOutcome.Refused(TranslatableText.Of(("en", "Confirm with your security key to continue."), ("fa", "برای ادامه با کلید امنیتی خود تأیید کنید.")));
+            var refused = ActionOutcome.Refused(Msg("Confirm with your security key to continue.", "برای ادامه با کلید امنیتی خود تأیید کنید."));
             if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);      // a definition that needs a confirmation never runs without a verifier
             var check = await stepUp.VerifyAsync(new StepUpRequest(invocation.UserName, DataSourceDefinitionKind.Str(su["resource"]) ?? "", DataSourceDefinitionKind.Str(su["action"]) ?? "",
                 invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.Values.GetValueOrDefault("webAuthnOptionsJson"), invocation.IpAddress), ct);
             if (check.Status == StepUpStatus.Challenge) return new ActionResult(ActionStatus.StepUpRequired, refused, null, null, check.OptionsJson);
             if (check.Status == StepUpStatus.Denied)
-                return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(TranslatableText.Of(("en", "The security key confirmation was refused."), ("fa", "تأیید با کلید امنیتی پذیرفته نشد."))), null, null);
+                return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(Msg("The security key confirmation was refused.", "تأیید با کلید امنیتی پذیرفته نشد.")), null, null);
         }
 
         var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct);   // SCRUM-1420

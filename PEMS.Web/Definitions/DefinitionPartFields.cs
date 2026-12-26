@@ -52,7 +52,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         var help = Help(input);
         foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
         {
-            var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts ? TranslatableText.Of(("en", $"{input.Name} ({(i == 0 ? "English" : "Persian")})"), ("fa", $"{input.Name} ({(i == 0 ? "انگلیسی" : "فارسی")})"))
+            var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts ? Msg($"{input.Name} ({(i == 0 ? "English" : "Persian")})", $"{input.Name} ({(i == 0 ? "انگلیسی" : "فارسی")})")
                 : TranslatableText.Literal(input.Name);
             var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
             yield return input.Type switch
@@ -86,8 +86,8 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     {
         var parts = new List<string>();
         if (input.Property.Description is { Length: > 0 } described) parts.Add(described);
-        if (input.Type == DefinitionParts.Lines) return TranslatableText.Of(("en", string.Join(" ", parts.Append("One in each line."))), ("fa", string.Join(" ", parts.Append("هر کدام در یک خط."))));
-        if (parts.Count == 0 && input.Property.Examples.Count > 0) return TranslatableText.Of(("en", "For example: " + string.Join(" | ", input.Property.Examples)), ("fa", "نمونه: " + string.Join(" | ", input.Property.Examples)));
+        if (input.Type == DefinitionParts.Lines) return Msg(string.Join(" ", parts.Append("One in each line.")), string.Join(" ", parts.Append("هر کدام در یک خط.")));
+        if (parts.Count == 0 && input.Property.Examples.Count > 0) return Msg("For example: " + string.Join(" | ", input.Property.Examples), "نمونه: " + string.Join(" | ", input.Property.Examples));
         return parts.Count == 0 ? null : TranslatableText.Literal(parts[0]);
     }
 
@@ -97,11 +97,11 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
 
     private static readonly IReadOnlyList<FieldOption> YesNo =
     [
-        new() { Value = "true", Label = TranslatableText.Of(("en", "Yes"), ("fa", "بله")) },
-        new() { Value = "false", Label = TranslatableText.Of(("en", "No"), ("fa", "خیر")) },
+        new() { Value = "true", Label = Msg("Yes", "بله") },
+        new() { Value = "false", Label = Msg("No", "خیر") },
     ];
 
-    private static readonly TranslatableText EntryName = TranslatableText.Of(("en", "Name of the new part"), ("fa", "نام بخش تازه"));
-    private static readonly TranslatableText EntryHelp = TranslatableText.Of(("en", "The name it is known by here, for example a field, an address or a key."), ("fa", "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید."));
-    private static readonly TranslatableText OwnValue = TranslatableText.Of(("en", "Value"), ("fa", "مقدار"));
+    private static readonly TranslatableText EntryName = Msg("Name of the new part", "نام بخش تازه");
+    private static readonly TranslatableText EntryHelp = Msg("The name it is known by here, for example a field, an address or a key.", "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید.");
+    private static readonly TranslatableText OwnValue = Msg("Value", "مقدار");
 }

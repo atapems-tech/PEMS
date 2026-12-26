@@ -16,7 +16,7 @@ public static class ModelSingletons
     public const string Property = "singleton";
     private const string Count = "active";
 
-    private static readonly TranslatableText Second = TranslatableText.Of(("en", "These settings have one active row; edit it instead of adding another."), ("fa", "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."));
+    private static readonly TranslatableText Second = Msg("These settings have one active row; edit it instead of adding another.", "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید.");
 
     /// <summary>Whether a model payload is a singleton.</summary>
     public static bool IsSingleton(JsonObject root) => On(root[Property]);

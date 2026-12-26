@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>A text of the change sets in both languages.</summary>
 public sealed record ChangeSetText(string En, string Fa)
 {
-    public TranslatableText Text => TranslatableText.Of(("en", En), ("fa", Fa));
+    public TranslatableText Text => Msg(En, Fa);
 
     public string In(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa : En;
 

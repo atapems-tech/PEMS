@@ -10,7 +10,7 @@ public static class ModelSystemTables
 {
     public const string Property = "system";
 
-    private static readonly TranslatableText Refusal = TranslatableText.Of(("en", "These records are kept by the system; they can only be read."), ("fa", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند."));
+    private static readonly TranslatableText Refusal = Msg("These records are kept by the system; they can only be read.", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند.");
 
     /// <summary>Whether a model payload is kept by the engine.</summary>
     public static bool IsSystem(JsonObject? root) => On(root?[Property]);

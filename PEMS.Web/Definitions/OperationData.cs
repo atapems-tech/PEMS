@@ -28,12 +28,13 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
             if (!names.Contains(name)) errors.Add(new("/args/" + name, "unknown-parameter", "Def_Err_UnknownField", $"'{name}' is not a parameter of {op.Name}."));
             else if (!IsSource(EntityJson.Str(source) ?? "")) errors.Add(new("/args/" + name, "wrong-source", "Def_Err_Type", "A source of a read operation is literal:text, param:name (a value typed in a column filter of the grid) or context:employeeId|userId|roles|userName|culture."));
         foreach (var p in op.Method.GetParameters())
-            if (p.ParameterType != typeof(CancellationToken) && !Simple(p.ParameterType) && !(IsRoles(p) && EntityJson.Str(args[p.Name!]) == "context:roles"))
+            if (p.ParameterType != typeof(CancellationToken) && !IsSimple(p.ParameterType) && !(IsRoles(p) && EntityJson.Str(args[p.Name!]) == "context:roles"))
                 errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type", $"The parameter '{p.Name}' of {op.Name} must be a simple value (give it a literal or a context source) or the roles of the user (context:roles)."));
         return errors;
     }
 
-    private static bool Simple(Type t)
+    /// <summary>A type whose value is read from one text.</summary>
+    internal static bool IsSimple(Type t)
     {
         t = Nullable.GetUnderlyingType(t) ?? t;
         return t == typeof(string) || t == typeof(int) || t == typeof(long) || t == typeof(decimal) || t == typeof(double) || t == typeof(bool) || t == typeof(DateTime) || t.IsEnum;

@@ -11,8 +11,8 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class FlowPicture
 {
-    private static readonly TranslatableText Title = TranslatableText.Of(("en", "The statuses of the flow and the steps between them"), ("fa", "وضعیت‌های گردش‌کار و گام‌های میان آن‌ها"));
-    private static readonly TranslatableText Apart = TranslatableText.Of(("en", "No step leads here"), ("fa", "هیچ گامی به اینجا نمی‌رسد"));
+    private static readonly TranslatableText Title = Msg("The statuses of the flow and the steps between them", "وضعیت‌های گردش‌کار و گام‌های میان آن‌ها");
+    private static readonly TranslatableText Apart = Msg("No step leads here", "هیچ گامی به اینجا نمی‌رسد");
 
     public static LayeredDiagramOptions Of(JsonObject flow, CultureInfo culture)
     {
@@ -40,7 +40,7 @@ public static class FlowPicture
 
     private static string Layer(int n) => n.ToString(CultureInfo.InvariantCulture);
 
-    private static TranslatableText Numbered(int n) => TranslatableText.Of(("en", $"Step {n}"), ("fa", $"گام {n}"));
+    private static TranslatableText Numbered(int n) => Msg($"Step {n}", $"گام {n}");
 
     private static IEnumerable<DiagramLink> Arrows(JsonObject step, CultureInfo culture)
     {

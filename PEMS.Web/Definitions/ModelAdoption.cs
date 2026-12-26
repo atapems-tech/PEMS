@@ -139,7 +139,7 @@ public static partial class ModelAdoptions
     public static bool LacksActive(RecordType type) => type.Adopt?.Absent.Contains("is-active") == true;
 
     /// <summary>SCRUM-1250 (P2): the refusal of switching off a record whose table has no active column.</summary>
-    public static readonly TranslatableText NoActive = TranslatableText.Of(("en", "These records cannot be switched off: their table has no active column."), ("fa", "این رکوردها غیرفعال نمی‌شوند: جدول آن‌ها ستون فعال ندارد."));
+    public static readonly TranslatableText NoActive = Msg("These records cannot be switched off: their table has no active column.", "این رکوردها غیرفعال نمی‌شوند: جدول آن‌ها ستون فعال ندارد.");
 
     /// <summary>
     /// SCRUM-1250 (P3): the expression that reads a field of a side row. The inner select renames the side table's columns, so the unqualified <paramref name="parentKey"/> binds to the

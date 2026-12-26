@@ -31,7 +31,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
     public const string HandlerKey = "account.create";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:account.create"), SecretProperties = CatalogInputs.Of("action:account.create.secret");
     private static readonly string[] Texts = ["title", "label", "note", "backLabel"];
-    private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(TranslatableText.Of(("en", en), ("fa", fa)));
+    private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(Msg(en, fa));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
@@ -49,7 +49,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)
-        => secret[name] is JsonObject text && EntityJson.Str(text["en"]) is { Length: > 0 } en && EntityJson.Str(text["fa"]) is { Length: > 0 } fa ? TranslatableText.Of(("en", en), ("fa", fa)) : null;
+        => secret[name] is JsonObject text && EntityJson.Str(text["en"]) is { Length: > 0 } en && EntityJson.Str(text["fa"]) is { Length: > 0 } fa ? Msg(en, fa) : null;
 
     /// <summary>The page that shows <paramref name="password"/> once. Pure.</summary>
     public static ActionSecret Secret(JsonObject secret, string password)

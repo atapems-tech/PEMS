@@ -63,7 +63,7 @@ public sealed record FileReading(bool Success, string? Error = null)
 
     public static FileReading Failed(string en, string fa) => new(false, Say(en, fa));
 
-    public static string Say(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa)).Resolve(CultureInfo.CurrentUICulture) ?? en;
+    public static string Say(string en, string fa) => Msg(en, fa).Resolve(CultureInfo.CurrentUICulture) ?? en;
 
     public static string? Text(IReadOnlyDictionary<string, object?> row, string? column)
         => column is not null && Convert.ToString(row.GetValueOrDefault(column), CultureInfo.InvariantCulture) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;

@@ -83,12 +83,12 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     {
         var values = invocation.Values;
         if (!int.TryParse(new[] { "id", "recordId", "instanceId" }.Select(name => values.GetValueOrDefault(name)).FirstOrDefault(v => !string.IsNullOrEmpty(v)), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record is missing."), ("fa", "رکورد مشخص نیست.")));
+            return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
         var transition = Asked(invocation);
         if (string.IsNullOrEmpty(transition)) transition = values.GetValueOrDefault("to")?.Trim();   // SCRUM-1250 (wave 2, P17): the status row a record with a scope moves to
         using var scope = ActionScope.Open(scopes);
         var type = await NamedAsync(scope.ServiceProvider, invocation, ct);
-        if (type is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (type is null) return ActionOutcome.NotSetUp;
         // SCRUM-1250 (Tasks): "version" = the posted name of the row version the page was built on, "stale" = the refusal text; a changed row is refused before the move
         if (EntityJson.Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
         {
@@ -225,8 +225,8 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
     public static IEnumerable<TranslatableText> Warnings(FlowStatus? current, FlowInfo? info, IReadOnlyList<DateTime> openEntries, DateTime now)
     {
         if (current is not { Final: false }) yield break;
-        if (info is { Started: true, WaitingFor.Count: 0 }) yield return TranslatableText.Of(("en", "The current stage has no pending participant."), ("fa", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد."));
-        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return TranslatableText.Of(("en", "The current stage is past its time."), ("fa", "مهلت مرحله‌ی جاری گذشته است."));
+        if (info is { Started: true, WaitingFor.Count: 0 }) yield return Msg("The current stage has no pending participant.", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد.");
+        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return Msg("The current stage is past its time.", "مهلت مرحله‌ی جاری گذشته است.");
     }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
