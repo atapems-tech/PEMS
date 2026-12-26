@@ -46,10 +46,8 @@
             }
           ],
           "grants": [
-            { "permission": "Definitions.View", "roles": ["SystemAdmin", "Definitions.Editor"] },
-            { "permission": "Definitions.Create", "roles": ["SystemAdmin", "Definitions.Editor"] },
-            { "permission": "Definitions.Edit", "roles": ["SystemAdmin", "Definitions.Editor"] },
-            { "permission": "Definitions.Approve", "roles": ["SystemAdmin"] }
+            { "permission": "Definitions.Approve", "roles": ["SystemAdmin"] },
+            { "roles": ["SystemAdmin", "Definitions.Editor"], "permissions": ["Definitions.Create", "Definitions.Edit", "Definitions.View"] }
           ]
         }
       },

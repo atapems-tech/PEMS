@@ -40,16 +40,21 @@
         "payload": {
           "module": "Tasks",
           "grants": [
-            { "permission": "tasks.work-space.write", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.work-space.delete", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.member.write", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.member.delete", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.status.write", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.status.delete", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.type.write", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.type.delete", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.transition.write", "roles": ["SystemAdmin"] },
-            { "permission": "tasks.transition.delete", "roles": ["SystemAdmin"] }
+            {
+              "roles": ["SystemAdmin"],
+              "permissions": [
+                "tasks.member.delete",
+                "tasks.member.write",
+                "tasks.status.delete",
+                "tasks.status.write",
+                "tasks.transition.delete",
+                "tasks.transition.write",
+                "tasks.type.delete",
+                "tasks.type.write",
+                "tasks.work-space.delete",
+                "tasks.work-space.write"
+              ]
+            }
           ]
         }
       },

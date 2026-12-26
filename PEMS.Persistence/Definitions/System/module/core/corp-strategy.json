@@ -120,6 +120,9 @@
             { "name": "CorpStrategy.Viewer", "title": { "fa": "مشاهده‌گر استراتژی", "en": "Strategy viewer" } }
           ],
           "grants": [
+            { "permission": "CorpStrategy.Approve", "roles": ["CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.UnitManager", "CorpStrategy.Office"] },
+            { "permission": "CorpStrategy.Edit", "roles": ["CorpStrategy.Office", "CorpStrategy.Committee", "SystemAdmin"] },
+            { "permission": "CorpStrategy.UnitEdit", "roles": ["CorpStrategy.Office", "CorpStrategy.UnitManager", "CorpStrategy.UnitRep", "SystemAdmin"] },
             {
               "permission": "CorpStrategy.View",
               "roles": [
@@ -131,10 +134,7 @@
                 "CorpStrategy.Viewer",
                 "SystemAdmin"
               ]
-            },
-            { "permission": "CorpStrategy.Edit", "roles": ["CorpStrategy.Office", "CorpStrategy.Committee", "SystemAdmin"] },
-            { "permission": "CorpStrategy.UnitEdit", "roles": ["CorpStrategy.Office", "CorpStrategy.UnitManager", "CorpStrategy.UnitRep", "SystemAdmin"] },
-            { "permission": "CorpStrategy.Approve", "roles": ["CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.UnitManager", "CorpStrategy.Office"] }
+            }
           ]
         }
       }
