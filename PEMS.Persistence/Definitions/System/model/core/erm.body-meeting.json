@@ -16,18 +16,21 @@
       "module": "erm",
       "slug": "body-meeting",
       "titleField": "decisions",
-      "legacy": { "recordType": "erm-body-meeting" },
-      "origin": { "kind": "record-type", "key": "erm-body-meeting", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "erm-body-meeting", "columns": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up" } },
+      "origin": { "kind": "model", "key": "erm.body-meeting", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "erm", "order": 18, "key": "erm-body-meeting-link" },
     "fields": [
-      { "name": "bodyId", "type": "lookup", "target": "erm-body", "title": { "fa": "رکن", "en": "Body" }, "required": true, "sortable": "asc" },
-      { "name": "meetingId", "type": "lookup", "target": "tasks.meeting", "required": true, "title": { "fa": "جلسه", "en": "Meeting" } },
-      { "name": "decisions", "type": "text", "title": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "multiline": true, "searchable": true },
-      { "name": "decisionsFa", "type": "text", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true, "searchable": true },
-      { "name": "followUp", "type": "text", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" }, "searchable": true }
+      { "slug": "body", "type": "lookup", "target": "erm.body", "title": { "fa": "رکن", "en": "Body" }, "required": true },
+      { "slug": "meeting", "type": "lookup", "target": "tasks.meeting", "required": true, "title": { "fa": "جلسه", "en": "Meeting" } },
+      { "slug": "decisions", "type": "text", "title": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "multiline": true, "twin": "decisions-fa" },
+      { "slug": "decisions-fa", "type": "text", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true },
+      { "slug": "follow-up", "type": "text", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-body-meeting": {
         "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
@@ -42,9 +45,10 @@
         "rows": {
           "title": { "fa": "فهرست جلسات ارکان", "en": "Body meetings list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["decisions", "followUp", "decisionsFa"],
-          "sort": ["bodyId"],
-          "lookups": { "bodyName": "bodyId.title", "meetingTitle": "meetingId.Title" }
+          "search": ["decisions", "follow-up", "decisions-fa"],
+          "sort": ["body"],
+          "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.Title" },
+          "as": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up", "isActive": "is-active" }
         }
       }
     },
@@ -59,11 +63,11 @@
         "create": { "title": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } },
         "edit": { "title": { "fa": "ویرایش: جلسات ارکان", "en": "Edit: Body meetings" }, "actionKey": "erm-body-meeting-update" },
         "fields": [
-          "bodyId",
-          { "name": "meetingId", "optionsFrom": "km-meeting-options" },
+          "body",
+          { "name": "meeting", "optionsFrom": "km-meeting-options" },
           { "name": "decisions", "kind": "textArea" },
-          { "name": "decisionsFa", "kind": "textArea" },
-          "followUp"
+          { "name": "decisions-fa", "kind": "textArea" },
+          "follow-up"
         ]
       }
     }

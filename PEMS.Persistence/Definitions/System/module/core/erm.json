@@ -54,6 +54,7 @@
         "erm.kri-state",
         "erm.kri-value",
         "erm.level",
+        "erm.limits",
         "erm.objective",
         "erm.origin",
         "erm.period",
@@ -75,7 +76,8 @@
         "erm.quarterly"
       ],
       "screens": [
-        "erm.dashboard"
+        "erm.dashboard",
+        "erm.value-lists"
       ]
     },
     "menu": {
@@ -247,7 +249,8 @@
             {
               "key": "erm-action-state",
               "list": "erm-action-state",
-              "recordType": "erm-action-state",
+              "recordType": "erm.action-state",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -255,8 +258,8 @@
                   "values": {
                     "code": "PLANNED",
                     "title": "Planned",
-                    "titleFa": "برنامه‌ریزی‌شده",
-                    "displayOrder": 10
+                    "title-fa": "برنامه‌ریزی‌شده",
+                    "display-order": 10
                   }
                 },
                 {
@@ -264,8 +267,8 @@
                   "values": {
                     "code": "IN_PROGRESS",
                     "title": "In progress",
-                    "titleFa": "در جریان",
-                    "displayOrder": 20
+                    "title-fa": "در جریان",
+                    "display-order": 20
                   }
                 },
                 {
@@ -273,8 +276,8 @@
                   "values": {
                     "code": "DONE",
                     "title": "Done",
-                    "titleFa": "انجام‌شده",
-                    "displayOrder": 30
+                    "title-fa": "انجام‌شده",
+                    "display-order": 30
                   }
                 },
                 {
@@ -282,8 +285,8 @@
                   "values": {
                     "code": "CANCELLED",
                     "title": "Cancelled",
-                    "titleFa": "لغوشده",
-                    "displayOrder": 40
+                    "title-fa": "لغوشده",
+                    "display-order": 40
                   }
                 }
               ]
@@ -291,7 +294,8 @@
             {
               "key": "erm-appetite-level",
               "list": "erm-appetite-level",
-              "recordType": "erm-appetite-level",
+              "recordType": "erm.appetite-level",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -299,8 +303,8 @@
                   "values": {
                     "code": "AVERSE",
                     "title": "Very low (risk-averse)",
-                    "titleFa": "بسیار پایین (ریسک‌گریز)",
-                    "displayOrder": 10
+                    "title-fa": "بسیار پایین (ریسک‌گریز)",
+                    "display-order": 10
                   }
                 },
                 {
@@ -308,8 +312,8 @@
                   "values": {
                     "code": "LOW",
                     "title": "Low",
-                    "titleFa": "پایین",
-                    "displayOrder": 20
+                    "title-fa": "پایین",
+                    "display-order": 20
                   }
                 },
                 {
@@ -317,8 +321,8 @@
                   "values": {
                     "code": "MODERATE",
                     "title": "Moderate",
-                    "titleFa": "متوسط",
-                    "displayOrder": 30
+                    "title-fa": "متوسط",
+                    "display-order": 30
                   }
                 },
                 {
@@ -326,8 +330,8 @@
                   "values": {
                     "code": "HIGH",
                     "title": "High",
-                    "titleFa": "بالا",
-                    "displayOrder": 40
+                    "title-fa": "بالا",
+                    "display-order": 40
                   }
                 }
               ]
@@ -335,7 +339,8 @@
             {
               "key": "erm-assessment-kind",
               "list": "erm-assessment-kind",
-              "recordType": "erm-assessment-kind",
+              "recordType": "erm.assessment-kind",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -343,8 +348,8 @@
                   "values": {
                     "code": "INHERENT",
                     "title": "Inherent",
-                    "titleFa": "ذاتی",
-                    "displayOrder": 10
+                    "title-fa": "ذاتی",
+                    "display-order": 10
                   }
                 },
                 {
@@ -352,8 +357,8 @@
                   "values": {
                     "code": "RESIDUAL",
                     "title": "Residual",
-                    "titleFa": "باقیمانده",
-                    "displayOrder": 20
+                    "title-fa": "باقیمانده",
+                    "display-order": 20
                   }
                 }
               ]
@@ -361,7 +366,8 @@
             {
               "key": "erm-audit-kind",
               "list": "erm-audit-kind",
-              "recordType": "erm-audit-kind",
+              "recordType": "erm.audit-kind",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -369,8 +375,8 @@
                   "values": {
                     "code": "UNIT",
                     "title": "Unit audit",
-                    "titleFa": "ممیزی واحد",
-                    "displayOrder": 10
+                    "title-fa": "ممیزی واحد",
+                    "display-order": 10
                   }
                 },
                 {
@@ -378,8 +384,8 @@
                   "values": {
                     "code": "PROCESS",
                     "title": "Process audit",
-                    "titleFa": "ممیزی فرآیند",
-                    "displayOrder": 20
+                    "title-fa": "ممیزی فرآیند",
+                    "display-order": 20
                   }
                 },
                 {
@@ -387,8 +393,8 @@
                   "values": {
                     "code": "EXTERNAL",
                     "title": "External ISO 31000 audit",
-                    "titleFa": "ممیزی بیرونی ISO 31000",
-                    "displayOrder": 30
+                    "title-fa": "ممیزی بیرونی ISO 31000",
+                    "display-order": 30
                   }
                 }
               ]
@@ -396,7 +402,8 @@
             {
               "key": "erm-audit-result",
               "list": "erm-audit-result",
-              "recordType": "erm-audit-result",
+              "recordType": "erm.audit-result",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -404,8 +411,8 @@
                   "values": {
                     "code": "VERY_GOOD",
                     "title": "Very good (90-100)",
-                    "titleFa": "بسیار خوب (۹۰ تا ۱۰۰)",
-                    "displayOrder": 10
+                    "title-fa": "بسیار خوب (۹۰ تا ۱۰۰)",
+                    "display-order": 10
                   }
                 },
                 {
@@ -413,8 +420,8 @@
                   "values": {
                     "code": "GOOD",
                     "title": "Good (80-89)",
-                    "titleFa": "خوب (۸۰ تا ۸۹)",
-                    "displayOrder": 20
+                    "title-fa": "خوب (۸۰ تا ۸۹)",
+                    "display-order": 20
                   }
                 },
                 {
@@ -422,8 +429,8 @@
                   "values": {
                     "code": "ACCEPTABLE",
                     "title": "Acceptable (70-79)",
-                    "titleFa": "قابل قبول (۷۰ تا ۷۹)",
-                    "displayOrder": 30
+                    "title-fa": "قابل قبول (۷۰ تا ۷۹)",
+                    "display-order": 30
                   }
                 },
                 {
@@ -431,8 +438,8 @@
                   "values": {
                     "code": "WEAK",
                     "title": "Weak (60-69)",
-                    "titleFa": "ضعیف (۶۰ تا ۶۹)",
-                    "displayOrder": 40
+                    "title-fa": "ضعیف (۶۰ تا ۶۹)",
+                    "display-order": 40
                   }
                 },
                 {
@@ -440,8 +447,8 @@
                   "values": {
                     "code": "INEFFECTIVE",
                     "title": "Ineffective (below 60)",
-                    "titleFa": "غیراثربخش (کمتر از ۶۰)",
-                    "displayOrder": 50
+                    "title-fa": "غیراثربخش (کمتر از ۶۰)",
+                    "display-order": 50
                   }
                 },
                 {
@@ -449,8 +456,8 @@
                   "values": {
                     "code": "IMMEDIATE",
                     "title": "Immediate action needed",
-                    "titleFa": "نیازمند اقدام فوری",
-                    "displayOrder": 60
+                    "title-fa": "نیازمند اقدام فوری",
+                    "display-order": 60
                   }
                 }
               ]
@@ -458,175 +465,176 @@
             {
               "key": "erm-checklist",
               "list": "erm-checklist",
-              "recordType": "erm-checklist-item",
+              "recordType": "erm.checklist-item",
+              "keyField": "record-key",
               "owner": "application",
               "rows": [
                 {
                   "key": "CHK-01",
                   "values": {
-                    "sortOrder": 10,
+                    "sort-order": 10,
                     "area": "Leadership",
-                    "areaFa": "رهبری",
+                    "area-fa": "رهبری",
                     "question": "The risk policy is approved, communicated and reviewed on schedule.",
-                    "questionFa": "خط‌مشی ریسک تصویب، ابلاغ و طبق برنامه بازنگری شده است.",
+                    "question-fa": "خط‌مشی ریسک تصویب، ابلاغ و طبق برنامه بازنگری شده است.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-02",
                   "values": {
-                    "sortOrder": 20,
+                    "sort-order": 20,
                     "area": "Integration",
-                    "areaFa": "یکپارچگی",
+                    "area-fa": "یکپارچگی",
                     "question": "Risks are considered in the plans and decisions of the unit.",
-                    "questionFa": "ریسک‌ها در برنامه‌ها و تصمیم‌های واحد در نظر گرفته می‌شوند.",
+                    "question-fa": "ریسک‌ها در برنامه‌ها و تصمیم‌های واحد در نظر گرفته می‌شوند.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-03",
                   "values": {
-                    "sortOrder": 30,
+                    "sort-order": 30,
                     "area": "Roles",
-                    "areaFa": "نقش‌ها",
+                    "area-fa": "نقش‌ها",
                     "question": "Every registered risk has a named owner.",
-                    "questionFa": "هر ریسک ثبت‌شده مالک مشخص دارد.",
+                    "question-fa": "هر ریسک ثبت‌شده مالک مشخص دارد.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-04",
                   "values": {
-                    "sortOrder": 40,
+                    "sort-order": 40,
                     "area": "Context and criteria",
-                    "areaFa": "زمینه و معیارها",
+                    "area-fa": "زمینه و معیارها",
                     "question": "Internal and external context and risk criteria are documented and current.",
-                    "questionFa": "زمینه‌ی درونی و بیرونی و معیارهای ریسک مستند و به‌روز است.",
+                    "question-fa": "زمینه‌ی درونی و بیرونی و معیارهای ریسک مستند و به‌روز است.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-05",
                   "values": {
-                    "sortOrder": 50,
+                    "sort-order": 50,
                     "area": "Identification",
-                    "areaFa": "شناسایی",
+                    "area-fa": "شناسایی",
                     "question": "The register of the unit is complete and was reviewed in the period.",
-                    "questionFa": "ثبت ریسک واحد کامل است و در دوره بازنگری شده است.",
+                    "question-fa": "ثبت ریسک واحد کامل است و در دوره بازنگری شده است.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-06",
                   "values": {
-                    "sortOrder": 60,
+                    "sort-order": 60,
                     "area": "Analysis",
-                    "areaFa": "تحلیل",
+                    "area-fa": "تحلیل",
                     "question": "Severity and probability are scored with the approved scales and supported by evidence.",
-                    "questionFa": "شدت و احتمال با مقیاس‌های مصوب و با پشتوانه‌ی شواهد امتیازدهی شده‌اند.",
+                    "question-fa": "شدت و احتمال با مقیاس‌های مصوب و با پشتوانه‌ی شواهد امتیازدهی شده‌اند.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-07",
                   "values": {
-                    "sortOrder": 70,
+                    "sort-order": 70,
                     "area": "Evaluation",
-                    "areaFa": "ارزیابی",
+                    "area-fa": "ارزیابی",
                     "question": "Risks above the appetite are escalated to the committee.",
-                    "questionFa": "ریسک‌های فراتر از اشتها به کمیته ارجاع می‌شوند.",
+                    "question-fa": "ریسک‌های فراتر از اشتها به کمیته ارجاع می‌شوند.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-08",
                   "values": {
-                    "sortOrder": 80,
+                    "sort-order": 80,
                     "area": "Treatment",
-                    "areaFa": "تیمار",
+                    "area-fa": "تیمار",
                     "question": "Every high risk has an approved treatment plan with owners and dates.",
-                    "questionFa": "هر ریسک بالا برنامه‌ی تیمار مصوب با مسئول و تاریخ دارد.",
+                    "question-fa": "هر ریسک بالا برنامه‌ی تیمار مصوب با مسئول و تاریخ دارد.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-09",
                   "values": {
-                    "sortOrder": 90,
+                    "sort-order": 90,
                     "area": "Treatment follow-up",
-                    "areaFa": "پیگیری تیمار",
+                    "area-fa": "پیگیری تیمار",
                     "question": "Treatment actions are done on time and the residual risk is reassessed.",
-                    "questionFa": "اقدام‌های تیمار در موعد انجام و ریسک باقیمانده دوباره ارزیابی می‌شود.",
+                    "question-fa": "اقدام‌های تیمار در موعد انجام و ریسک باقیمانده دوباره ارزیابی می‌شود.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-10",
                   "values": {
-                    "sortOrder": 100,
+                    "sort-order": 100,
                     "area": "Monitoring",
-                    "areaFa": "پایش",
+                    "area-fa": "پایش",
                     "question": "Key risk indicators are measured on schedule and breaches are reported.",
-                    "questionFa": "شاخص‌های کلیدی ریسک طبق برنامه اندازه‌گیری و نقض حدود گزارش می‌شود.",
+                    "question-fa": "شاخص‌های کلیدی ریسک طبق برنامه اندازه‌گیری و نقض حدود گزارش می‌شود.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-11",
                   "values": {
-                    "sortOrder": 110,
+                    "sort-order": 110,
                     "area": "Events and lessons",
-                    "areaFa": "رخدادها و درس‌ها",
+                    "area-fa": "رخدادها و درس‌ها",
                     "question": "Risk events and losses are recorded and analysed for lessons.",
-                    "questionFa": "رخدادها و زیان‌ها ثبت و برای درس‌آموخته تحلیل می‌شوند.",
+                    "question-fa": "رخدادها و زیان‌ها ثبت و برای درس‌آموخته تحلیل می‌شوند.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-12",
                   "values": {
-                    "sortOrder": 120,
+                    "sort-order": 120,
                     "area": "Reporting",
-                    "areaFa": "گزارش‌دهی",
+                    "area-fa": "گزارش‌دهی",
                     "question": "Periodic risk reports reach the committee on time.",
-                    "questionFa": "گزارش‌های دوره‌ای ریسک به‌موقع به کمیته می‌رسد.",
+                    "question-fa": "گزارش‌های دوره‌ای ریسک به‌موقع به کمیته می‌رسد.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-13",
                   "values": {
-                    "sortOrder": 130,
+                    "sort-order": 130,
                     "area": "Records",
-                    "areaFa": "سوابق",
+                    "area-fa": "سوابق",
                     "question": "Risk records are kept, traceable and protected.",
-                    "questionFa": "سوابق ریسک نگهداری، قابل ردیابی و محافظت‌شده است.",
+                    "question-fa": "سوابق ریسک نگهداری، قابل ردیابی و محافظت‌شده است.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 },
                 {
                   "key": "CHK-14",
                   "values": {
-                    "sortOrder": 140,
+                    "sort-order": 140,
                     "area": "Improvement",
-                    "areaFa": "بهبود",
+                    "area-fa": "بهبود",
                     "question": "Findings of earlier audits are closed by their deadlines.",
-                    "questionFa": "یافته‌های ممیزی‌های قبلی در مهلت خود بسته شده‌اند.",
+                    "question-fa": "یافته‌های ممیزی‌های قبلی در مهلت خود بسته شده‌اند.",
                     "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
-                    "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+                    "guide-fa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
                   }
                 }
               ]
@@ -634,7 +642,8 @@
             {
               "key": "erm-control-type",
               "list": "erm-control-type",
-              "recordType": "erm-control-type",
+              "recordType": "erm.control-type",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -642,8 +651,8 @@
                   "values": {
                     "code": "PREVENTIVE",
                     "title": "Preventive",
-                    "titleFa": "پیشگیرانه",
-                    "displayOrder": 10
+                    "title-fa": "پیشگیرانه",
+                    "display-order": 10
                   }
                 },
                 {
@@ -651,8 +660,8 @@
                   "values": {
                     "code": "DETECTIVE",
                     "title": "Detective",
-                    "titleFa": "کشف‌کننده",
-                    "displayOrder": 20
+                    "title-fa": "کشف‌کننده",
+                    "display-order": 20
                   }
                 },
                 {
@@ -660,8 +669,8 @@
                   "values": {
                     "code": "CORRECTIVE",
                     "title": "Corrective",
-                    "titleFa": "اصلاحی",
-                    "displayOrder": 30
+                    "title-fa": "اصلاحی",
+                    "display-order": 30
                   }
                 }
               ]
@@ -669,16 +678,17 @@
             {
               "key": "erm-criteria-default",
               "list": "erm-criteria-default",
-              "recordType": "erm-criteria",
+              "recordType": "erm.criteria",
+              "keyField": "record-key",
               "owner": "application",
               "rows": [
                 {
                   "key": "ERM-CRIT-DEFAULT",
                   "values": {
                     "title": "Default criteria (5 x 5)",
-                    "titleFa": "معیارهای پیش‌فرض (۵ در ۵)",
-                    "mediumFrom": 6,
-                    "highFrom": 10
+                    "title-fa": "معیارهای پیش‌فرض (۵ در ۵)",
+                    "medium-from": 6,
+                    "high-from": 10
                   }
                 }
               ]
@@ -686,7 +696,8 @@
             {
               "key": "erm-declaration-result",
               "list": "erm-declaration-result",
-              "recordType": "erm-declaration-result",
+              "recordType": "erm.declaration-result",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -694,8 +705,8 @@
                   "values": {
                     "code": "MANDATORY",
                     "title": "Mandatory",
-                    "titleFa": "اعلام الزامی",
-                    "displayOrder": 10
+                    "title-fa": "اعلام الزامی",
+                    "display-order": 10
                   }
                 },
                 {
@@ -703,8 +714,8 @@
                   "values": {
                     "code": "WATCH",
                     "title": "Watch",
-                    "titleFa": "تحت نظر",
-                    "displayOrder": 20
+                    "title-fa": "تحت نظر",
+                    "display-order": 20
                   }
                 }
               ]
@@ -712,7 +723,8 @@
             {
               "key": "erm-dimension",
               "list": "erm-dimension",
-              "recordType": "erm-dimension",
+              "recordType": "erm.dimension",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -720,8 +732,8 @@
                   "values": {
                     "code": "GOVERNANCE",
                     "title": "Governance and policy",
-                    "titleFa": "حاکمیت و سیاست‌گذاری",
-                    "displayOrder": 10
+                    "title-fa": "حاکمیت و سیاست‌گذاری",
+                    "display-order": 10
                   }
                 },
                 {
@@ -729,8 +741,8 @@
                   "values": {
                     "code": "TECHNOLOGY",
                     "title": "Technology",
-                    "titleFa": "فناوری",
-                    "displayOrder": 20
+                    "title-fa": "فناوری",
+                    "display-order": 20
                   }
                 },
                 {
@@ -738,8 +750,8 @@
                   "values": {
                     "code": "PEOPLE",
                     "title": "People",
-                    "titleFa": "منابع انسانی",
-                    "displayOrder": 30
+                    "title-fa": "منابع انسانی",
+                    "display-order": 30
                   }
                 },
                 {
@@ -747,8 +759,8 @@
                   "values": {
                     "code": "PROCESS",
                     "title": "Model and process",
-                    "titleFa": "مدل و فرآیند",
-                    "displayOrder": 40
+                    "title-fa": "مدل و فرآیند",
+                    "display-order": 40
                   }
                 },
                 {
@@ -756,8 +768,8 @@
                   "values": {
                     "code": "DATA",
                     "title": "Valid data",
-                    "titleFa": "داده‌ی معتبر",
-                    "displayOrder": 50
+                    "title-fa": "داده‌ی معتبر",
+                    "display-order": 50
                   }
                 },
                 {
@@ -765,8 +777,8 @@
                   "values": {
                     "code": "REPORTING",
                     "title": "Management reporting",
-                    "titleFa": "گزارش‌های مدیریتی",
-                    "displayOrder": 60
+                    "title-fa": "گزارش‌های مدیریتی",
+                    "display-order": 60
                   }
                 }
               ]
@@ -774,7 +786,8 @@
             {
               "key": "erm-direction",
               "list": "erm-direction",
-              "recordType": "erm-direction",
+              "recordType": "erm.direction",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -782,8 +795,8 @@
                   "values": {
                     "code": "UP_BAD",
                     "title": "Increase is bad",
-                    "titleFa": "افزایش نامطلوب",
-                    "displayOrder": 10
+                    "title-fa": "افزایش نامطلوب",
+                    "display-order": 10
                   }
                 },
                 {
@@ -791,8 +804,8 @@
                   "values": {
                     "code": "UP_GOOD",
                     "title": "Increase is good",
-                    "titleFa": "افزایش مطلوب",
-                    "displayOrder": 20
+                    "title-fa": "افزایش مطلوب",
+                    "display-order": 20
                   }
                 }
               ]
@@ -800,7 +813,8 @@
             {
               "key": "erm-entry-type",
               "list": "erm-entry-type",
-              "recordType": "erm-entry-type",
+              "recordType": "erm.entry-type",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -808,8 +822,8 @@
                   "values": {
                     "code": "RISK",
                     "title": "Risk",
-                    "titleFa": "ریسک",
-                    "displayOrder": 10
+                    "title-fa": "ریسک",
+                    "display-order": 10
                   }
                 },
                 {
@@ -817,8 +831,8 @@
                   "values": {
                     "code": "OPPORTUNITY",
                     "title": "Opportunity",
-                    "titleFa": "فرصت",
-                    "displayOrder": 20
+                    "title-fa": "فرصت",
+                    "display-order": 20
                   }
                 }
               ]
@@ -826,7 +840,8 @@
             {
               "key": "erm-finding-class",
               "list": "erm-finding-class",
-              "recordType": "erm-finding-class",
+              "recordType": "erm.finding-class",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -834,8 +849,8 @@
                   "values": {
                     "code": "CRITICAL",
                     "title": "Critical (7 days)",
-                    "titleFa": "بحرانی (۷ روز)",
-                    "displayOrder": 10
+                    "title-fa": "بحرانی (۷ روز)",
+                    "display-order": 10
                   }
                 },
                 {
@@ -843,8 +858,8 @@
                   "values": {
                     "code": "MAJOR",
                     "title": "Major (30 days)",
-                    "titleFa": "عمده (۳۰ روز)",
-                    "displayOrder": 20
+                    "title-fa": "عمده (۳۰ روز)",
+                    "display-order": 20
                   }
                 },
                 {
@@ -852,8 +867,8 @@
                   "values": {
                     "code": "MINOR",
                     "title": "Minor (60 days)",
-                    "titleFa": "جزئی (۶۰ روز)",
-                    "displayOrder": 30
+                    "title-fa": "جزئی (۶۰ روز)",
+                    "display-order": 30
                   }
                 },
                 {
@@ -861,8 +876,8 @@
                   "values": {
                     "code": "OFI",
                     "title": "Opportunity for improvement",
-                    "titleFa": "فرصت بهبود",
-                    "displayOrder": 40
+                    "title-fa": "فرصت بهبود",
+                    "display-order": 40
                   }
                 }
               ]
@@ -870,7 +885,8 @@
             {
               "key": "erm-kri-state",
               "list": "erm-kri-state",
-              "recordType": "erm-kri-state",
+              "recordType": "erm.kri-state",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -878,8 +894,8 @@
                   "values": {
                     "code": "NO_DATA",
                     "title": "No data",
-                    "titleFa": "بدون داده",
-                    "displayOrder": 10
+                    "title-fa": "بدون داده",
+                    "display-order": 10
                   }
                 },
                 {
@@ -887,8 +903,8 @@
                   "values": {
                     "code": "NORMAL",
                     "title": "Normal",
-                    "titleFa": "عادی",
-                    "displayOrder": 20
+                    "title-fa": "عادی",
+                    "display-order": 20
                   }
                 },
                 {
@@ -896,8 +912,8 @@
                   "values": {
                     "code": "WARNING",
                     "title": "Warning",
-                    "titleFa": "هشدار",
-                    "displayOrder": 30
+                    "title-fa": "هشدار",
+                    "display-order": 30
                   }
                 },
                 {
@@ -905,8 +921,8 @@
                   "values": {
                     "code": "TOLERANCE",
                     "title": "Over tolerance",
-                    "titleFa": "فراتر از حد تحمل",
-                    "displayOrder": 40
+                    "title-fa": "فراتر از حد تحمل",
+                    "display-order": 40
                   }
                 },
                 {
@@ -914,8 +930,8 @@
                   "values": {
                     "code": "BREACH",
                     "title": "Breach",
-                    "titleFa": "نقض",
-                    "displayOrder": 50
+                    "title-fa": "نقض",
+                    "display-order": 50
                   }
                 }
               ]
@@ -923,7 +939,8 @@
             {
               "key": "erm-level",
               "list": "erm-level",
-              "recordType": "erm-level",
+              "recordType": "erm.level",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -931,8 +948,8 @@
                   "values": {
                     "code": "LOW",
                     "title": "Low",
-                    "titleFa": "پایین",
-                    "displayOrder": 10
+                    "title-fa": "پایین",
+                    "display-order": 10
                   }
                 },
                 {
@@ -940,8 +957,8 @@
                   "values": {
                     "code": "MEDIUM",
                     "title": "Medium",
-                    "titleFa": "متوسط",
-                    "displayOrder": 20
+                    "title-fa": "متوسط",
+                    "display-order": 20
                   }
                 },
                 {
@@ -949,8 +966,8 @@
                   "values": {
                     "code": "HIGH",
                     "title": "High",
-                    "titleFa": "بالا",
-                    "displayOrder": 30
+                    "title-fa": "بالا",
+                    "display-order": 30
                   }
                 }
               ]
@@ -1267,7 +1284,8 @@
             {
               "key": "erm-origin",
               "list": "erm-origin",
-              "recordType": "erm-origin",
+              "recordType": "erm.origin",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -1275,8 +1293,8 @@
                   "values": {
                     "code": "TECHNICAL",
                     "title": "Technical",
-                    "titleFa": "فنی",
-                    "displayOrder": 10
+                    "title-fa": "فنی",
+                    "display-order": 10
                   }
                 },
                 {
@@ -1284,8 +1302,8 @@
                   "values": {
                     "code": "MANAGERIAL",
                     "title": "Managerial and organizational",
-                    "titleFa": "مدیریتی و سازمانی",
-                    "displayOrder": 20
+                    "title-fa": "مدیریتی و سازمانی",
+                    "display-order": 20
                   }
                 },
                 {
@@ -1293,8 +1311,8 @@
                   "values": {
                     "code": "LEGAL",
                     "title": "Legal",
-                    "titleFa": "قانونی",
-                    "displayOrder": 30
+                    "title-fa": "قانونی",
+                    "display-order": 30
                   }
                 },
                 {
@@ -1302,8 +1320,8 @@
                   "values": {
                     "code": "ENVIRONMENTAL",
                     "title": "Environmental",
-                    "titleFa": "زیست‌محیطی",
-                    "displayOrder": 40
+                    "title-fa": "زیست‌محیطی",
+                    "display-order": 40
                   }
                 },
                 {
@@ -1311,8 +1329,8 @@
                   "values": {
                     "code": "HUMAN",
                     "title": "Human",
-                    "titleFa": "انسانی",
-                    "displayOrder": 50
+                    "title-fa": "انسانی",
+                    "display-order": 50
                   }
                 },
                 {
@@ -1320,8 +1338,8 @@
                   "values": {
                     "code": "EXTERNAL",
                     "title": "External",
-                    "titleFa": "بیرونی",
-                    "displayOrder": 60
+                    "title-fa": "بیرونی",
+                    "display-order": 60
                   }
                 }
               ]
@@ -1329,7 +1347,8 @@
             {
               "key": "erm-period",
               "list": "erm-period",
-              "recordType": "erm-period",
+              "recordType": "erm.period",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -1337,8 +1356,8 @@
                   "values": {
                     "code": "MONTHLY",
                     "title": "Monthly",
-                    "titleFa": "ماهانه",
-                    "displayOrder": 10
+                    "title-fa": "ماهانه",
+                    "display-order": 10
                   }
                 },
                 {
@@ -1346,8 +1365,8 @@
                   "values": {
                     "code": "QUARTERLY",
                     "title": "Quarterly",
-                    "titleFa": "فصلی",
-                    "displayOrder": 20
+                    "title-fa": "فصلی",
+                    "display-order": 20
                   }
                 },
                 {
@@ -1355,8 +1374,8 @@
                   "values": {
                     "code": "YEARLY",
                     "title": "Yearly",
-                    "titleFa": "سالانه",
-                    "displayOrder": 30
+                    "title-fa": "سالانه",
+                    "display-order": 30
                   }
                 },
                 {
@@ -1364,8 +1383,8 @@
                   "values": {
                     "code": "EVENT",
                     "title": "Event-driven",
-                    "titleFa": "رخدادمحور",
-                    "displayOrder": 40
+                    "title-fa": "رخدادمحور",
+                    "display-order": 40
                   }
                 }
               ]
@@ -1373,7 +1392,8 @@
             {
               "key": "erm-report-validity",
               "list": "erm-report-validity",
-              "recordType": "erm-report-validity",
+              "recordType": "erm.report-validity",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -1381,8 +1401,8 @@
                   "values": {
                     "code": "CURRENT",
                     "title": "Current",
-                    "titleFa": "جاری",
-                    "displayOrder": 10
+                    "title-fa": "جاری",
+                    "display-order": 10
                   }
                 },
                 {
@@ -1390,8 +1410,8 @@
                   "values": {
                     "code": "NEEDS_REVIEW",
                     "title": "Needs review",
-                    "titleFa": "نیازمند بازبینی",
-                    "displayOrder": 20
+                    "title-fa": "نیازمند بازبینی",
+                    "display-order": 20
                   }
                 },
                 {
@@ -1399,8 +1419,8 @@
                   "values": {
                     "code": "SUPERSEDED",
                     "title": "Superseded",
-                    "titleFa": "جایگزین‌شده",
-                    "displayOrder": 30
+                    "title-fa": "جایگزین‌شده",
+                    "display-order": 30
                   }
                 }
               ]
@@ -1514,7 +1534,8 @@
             {
               "key": "erm-sample-1-appetite",
               "list": "erm-sample-1-appetite",
-              "recordType": "erm-appetite",
+              "recordType": "erm.appetite",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1523,9 +1544,9 @@
                   "values": {
                     "level": "AVERSE",
                     "area": "Health and safety",
-                    "areaFa": "سلامت و ایمنی",
+                    "area-fa": "سلامت و ایمنی",
                     "indicator": "Zero serious injury",
-                    "indicatorFa": "صفر آسیب جدی"
+                    "indicator-fa": "صفر آسیب جدی"
                   }
                 },
                 {
@@ -1533,9 +1554,9 @@
                   "values": {
                     "level": "MODERATE",
                     "area": "Financial",
-                    "areaFa": "مالی",
+                    "area-fa": "مالی",
                     "indicator": "Cash covers at least 3 months of cost",
-                    "indicatorFa": "نقدینگی دست‌کم برای ۳ ماه هزینه"
+                    "indicator-fa": "نقدینگی دست‌کم برای ۳ ماه هزینه"
                   }
                 }
               ]
@@ -1543,7 +1564,8 @@
             {
               "key": "erm-sample-1-body",
               "list": "erm-sample-1-body",
-              "recordType": "erm-body",
+              "recordType": "erm.body",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1551,18 +1573,18 @@
                   "key": "BD-01",
                   "values": {
                     "code": "BD-01",
-                    "meetingsPerYear": 3,
+                    "meetings-per-year": 3,
                     "title": "Risk committee",
-                    "titleFa": "کمیته‌ی ریسک"
+                    "title-fa": "کمیته‌ی ریسک"
                   }
                 },
                 {
                   "key": "BD-02",
                   "values": {
                     "code": "BD-02",
-                    "meetingsPerYear": 6,
+                    "meetings-per-year": 6,
                     "title": "Strategic risk working group",
-                    "titleFa": "کارگروه ریسک‌های راهبردی"
+                    "title-fa": "کارگروه ریسک‌های راهبردی"
                   }
                 }
               ]
@@ -1570,7 +1592,8 @@
             {
               "key": "erm-sample-1-criteria",
               "list": "erm-sample-1-criteria",
-              "recordType": "erm-criteria",
+              "recordType": "erm.criteria",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1578,9 +1601,9 @@
                   "key": "CRIT-V1",
                   "values": {
                     "title": "Criteria version 1",
-                    "titleFa": "معیارهای نسخه‌ی ۱",
-                    "mediumFrom": 6,
-                    "highFrom": 10
+                    "title-fa": "معیارهای نسخه‌ی ۱",
+                    "medium-from": 6,
+                    "high-from": 10
                   }
                 }
               ]
@@ -1588,7 +1611,8 @@
             {
               "key": "erm-sample-1-unit",
               "list": "erm-sample-1-unit",
-              "recordType": "erm-unit",
+              "recordType": "erm.unit",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1597,9 +1621,9 @@
                   "values": {
                     "code": "PRD",
                     "title": "Production",
-                    "titleFa": "تولید",
+                    "title-fa": "تولید",
                     "category": "Operations",
-                    "categoryFa": "عملیات"
+                    "category-fa": "عملیات"
                   }
                 },
                 {
@@ -1607,9 +1631,9 @@
                   "values": {
                     "code": "MNT",
                     "title": "Maintenance",
-                    "titleFa": "نگهداری و تعمیرات",
+                    "title-fa": "نگهداری و تعمیرات",
                     "category": "Technical and assets",
-                    "categoryFa": "فنی و دارایی"
+                    "category-fa": "فنی و دارایی"
                   }
                 },
                 {
@@ -1617,9 +1641,9 @@
                   "values": {
                     "code": "FIN",
                     "title": "Finance",
-                    "titleFa": "مالی",
+                    "title-fa": "مالی",
                     "category": "Financial and reporting",
-                    "categoryFa": "مالی و گزارشگری"
+                    "category-fa": "مالی و گزارشگری"
                   }
                 },
                 {
@@ -1627,9 +1651,9 @@
                   "values": {
                     "code": "ITS",
                     "title": "Information technology",
-                    "titleFa": "فناوری اطلاعات",
+                    "title-fa": "فناوری اطلاعات",
                     "category": "Information and cyber",
-                    "categoryFa": "اطلاعات و سایبری"
+                    "category-fa": "اطلاعات و سایبری"
                   }
                 }
               ]
@@ -1637,7 +1661,8 @@
             {
               "key": "erm-sample-2-rbs",
               "list": "erm-sample-2-rbs",
-              "recordType": "erm-rbs",
+              "recordType": "erm.rbs",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1647,7 +1672,7 @@
                     "code": "RBS-1",
                     "level": 1,
                     "title": "Compliance",
-                    "titleFa": "تطبیق"
+                    "title-fa": "تطبیق"
                   }
                 },
                 {
@@ -1656,7 +1681,7 @@
                     "code": "RBS-2",
                     "level": 1,
                     "title": "Financial",
-                    "titleFa": "مالی"
+                    "title-fa": "مالی"
                   }
                 },
                 {
@@ -1665,7 +1690,7 @@
                     "code": "RBS-3",
                     "level": 1,
                     "title": "Operational",
-                    "titleFa": "عملیاتی"
+                    "title-fa": "عملیاتی"
                   }
                 },
                 {
@@ -1674,7 +1699,7 @@
                     "code": "RBS-4",
                     "level": 1,
                     "title": "Strategic",
-                    "titleFa": "راهبردی"
+                    "title-fa": "راهبردی"
                   }
                 }
               ]
@@ -1682,7 +1707,8 @@
             {
               "key": "erm-sample-3-rbs-child",
               "list": "erm-sample-3-rbs-child",
-              "recordType": "erm-rbs",
+              "recordType": "erm.rbs",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1691,9 +1717,9 @@
                   "values": {
                     "code": "RBS-1-01",
                     "level": 2,
-                    "parentId": "RBS-1",
+                    "parent": "RBS-1",
                     "title": "Ethics standards",
-                    "titleFa": "استانداردهای اخلاقی"
+                    "title-fa": "استانداردهای اخلاقی"
                   }
                 },
                 {
@@ -1701,9 +1727,9 @@
                   "values": {
                     "code": "RBS-2-01",
                     "level": 2,
-                    "parentId": "RBS-2",
+                    "parent": "RBS-2",
                     "title": "Liquidity",
-                    "titleFa": "نقدینگی"
+                    "title-fa": "نقدینگی"
                   }
                 },
                 {
@@ -1711,9 +1737,9 @@
                   "values": {
                     "code": "RBS-3-01",
                     "level": 2,
-                    "parentId": "RBS-3",
+                    "parent": "RBS-3",
                     "title": "Assets and equipment",
-                    "titleFa": "دارایی‌ها و تجهیزات"
+                    "title-fa": "دارایی‌ها و تجهیزات"
                   }
                 },
                 {
@@ -1721,9 +1747,9 @@
                   "values": {
                     "code": "RBS-4-01",
                     "level": 2,
-                    "parentId": "RBS-4",
+                    "parent": "RBS-4",
                     "title": "Market and demand",
-                    "titleFa": "بازار و تقاضا"
+                    "title-fa": "بازار و تقاضا"
                   }
                 }
               ]
@@ -1731,7 +1757,8 @@
             {
               "key": "erm-sample-4-entry",
               "list": "erm-sample-4-entry",
-              "recordType": "erm-entry",
+              "recordType": "erm.entry",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1739,80 +1766,80 @@
                   "key": "PRD-001",
                   "values": {
                     "code": "PRD-001",
-                    "unitId": "PRD",
-                    "entryType": "RISK",
+                    "unit": "PRD",
+                    "entry-type": "RISK",
                     "origin": "TECHNICAL",
-                    "identifiedOn": "2025-01-10",
+                    "identified-on": "2025-01-10",
                     "strategy": "REDUCE",
-                    "rbsId": "RBS-3-01",
+                    "rbs": "RBS-3-01",
                     "severity": 4,
                     "probability": 3,
                     "description": "Unplanned stop of a key line",
-                    "descriptionFa": "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی",
+                    "description-fa": "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی",
                     "cause": "Ageing equipment",
-                    "causeFa": "فرسودگی تجهیزات",
+                    "cause-fa": "فرسودگی تجهیزات",
                     "consequence": "Lost output",
-                    "consequenceFa": "کاهش تولید"
+                    "consequence-fa": "کاهش تولید"
                   }
                 },
                 {
                   "key": "FIN-001",
                   "values": {
                     "code": "FIN-001",
-                    "unitId": "FIN",
-                    "entryType": "RISK",
+                    "unit": "FIN",
+                    "entry-type": "RISK",
                     "origin": "EXTERNAL",
-                    "identifiedOn": "2025-01-10",
+                    "identified-on": "2025-01-10",
                     "strategy": "TRANSFER",
-                    "rbsId": "RBS-2-01",
+                    "rbs": "RBS-2-01",
                     "severity": 3,
                     "probability": 3,
                     "description": "Late customer payments",
-                    "descriptionFa": "تأخیر در وصول مطالبات",
+                    "description-fa": "تأخیر در وصول مطالبات",
                     "cause": "Market slowdown",
-                    "causeFa": "رکود بازار",
+                    "cause-fa": "رکود بازار",
                     "consequence": "Cash shortage",
-                    "consequenceFa": "کمبود نقدینگی"
+                    "consequence-fa": "کمبود نقدینگی"
                   }
                 },
                 {
                   "key": "ITS-001",
                   "values": {
                     "code": "ITS-001",
-                    "unitId": "ITS",
-                    "entryType": "RISK",
+                    "unit": "ITS",
+                    "entry-type": "RISK",
                     "origin": "TECHNICAL",
-                    "identifiedOn": "2025-01-10",
+                    "identified-on": "2025-01-10",
                     "strategy": "REDUCE",
-                    "rbsId": "RBS-3-01",
+                    "rbs": "RBS-3-01",
                     "severity": 5,
                     "probability": 2,
                     "description": "Loss of a central server",
-                    "descriptionFa": "از کار افتادن سرور مرکزی",
+                    "description-fa": "از کار افتادن سرور مرکزی",
                     "cause": "No tested backup",
-                    "causeFa": "نبود پشتیبان آزموده",
+                    "cause-fa": "نبود پشتیبان آزموده",
                     "consequence": "Service outage",
-                    "consequenceFa": "قطع خدمت"
+                    "consequence-fa": "قطع خدمت"
                   }
                 },
                 {
                   "key": "MNT-001",
                   "values": {
                     "code": "MNT-001",
-                    "unitId": "MNT",
-                    "entryType": "OPPORTUNITY",
+                    "unit": "MNT",
+                    "entry-type": "OPPORTUNITY",
                     "origin": "MANAGERIAL",
-                    "identifiedOn": "2025-01-10",
+                    "identified-on": "2025-01-10",
                     "strategy": "EXPLOIT",
-                    "rbsId": "RBS-3-01",
+                    "rbs": "RBS-3-01",
                     "severity": 3,
                     "probability": 4,
                     "description": "Condition monitoring on pumps",
-                    "descriptionFa": "پایش وضعیت پمپ‌ها",
+                    "description-fa": "پایش وضعیت پمپ‌ها",
                     "cause": "New sensors available",
-                    "causeFa": "در دسترس بودن حسگرهای تازه",
+                    "cause-fa": "در دسترس بودن حسگرهای تازه",
                     "consequence": "Fewer failures",
-                    "consequenceFa": "خرابی کمتر"
+                    "consequence-fa": "خرابی کمتر"
                   }
                 }
               ]
@@ -1820,7 +1847,8 @@
             {
               "key": "erm-sample-5-action",
               "list": "erm-sample-5-action",
-              "recordType": "erm-action",
+              "recordType": "erm.action",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1828,39 +1856,39 @@
                   "key": "ACT-DEMO-001",
                   "values": {
                     "code": "ACT-DEMO-001",
-                    "entryId": "PRD-001",
-                    "startOn": "2025-02-01",
-                    "dueOn": "2025-08-01",
+                    "entry": "PRD-001",
+                    "start-on": "2025-02-01",
+                    "due-on": "2025-08-01",
                     "progress": 100,
-                    "actionState": "DONE",
+                    "action-state": "DONE",
                     "description": "Replace worn gearbox",
-                    "descriptionFa": "تعویض گیربکس فرسوده"
+                    "description-fa": "تعویض گیربکس فرسوده"
                   }
                 },
                 {
                   "key": "ACT-DEMO-002",
                   "values": {
                     "code": "ACT-DEMO-002",
-                    "entryId": "ITS-001",
-                    "startOn": "2025-04-01",
-                    "dueOn": "2025-07-01",
+                    "entry": "ITS-001",
+                    "start-on": "2025-04-01",
+                    "due-on": "2025-07-01",
                     "progress": 40,
-                    "actionState": "IN_PROGRESS",
+                    "action-state": "IN_PROGRESS",
                     "description": "Test restore every quarter",
-                    "descriptionFa": "آزمون بازیابی هر فصل"
+                    "description-fa": "آزمون بازیابی هر فصل"
                   }
                 },
                 {
                   "key": "ACT-DEMO-003",
                   "values": {
                     "code": "ACT-DEMO-003",
-                    "entryId": "FIN-001",
-                    "startOn": "2025-03-01",
-                    "dueOn": "2025-07-01",
+                    "entry": "FIN-001",
+                    "start-on": "2025-03-01",
+                    "due-on": "2025-07-01",
                     "progress": 0,
-                    "actionState": "PLANNED",
+                    "action-state": "PLANNED",
                     "description": "Credit insurance for large customers",
-                    "descriptionFa": "بیمه‌ی اعتباری مشتریان بزرگ"
+                    "description-fa": "بیمه‌ی اعتباری مشتریان بزرگ"
                   }
                 }
               ]
@@ -1868,15 +1896,16 @@
             {
               "key": "erm-sample-5-assessment",
               "list": "erm-sample-5-assessment",
-              "recordType": "erm-assessment",
+              "recordType": "erm.assessment",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "ASM-001",
                   "values": {
-                    "entryId": "PRD-001",
-                    "assessedOn": "2025-01-15",
+                    "entry": "PRD-001",
+                    "assessed-on": "2025-01-15",
                     "kind": "INHERENT",
                     "severity": 4,
                     "probability": 3
@@ -1885,8 +1914,8 @@
                 {
                   "key": "ASM-002",
                   "values": {
-                    "entryId": "PRD-001",
-                    "assessedOn": "2025-07-15",
+                    "entry": "PRD-001",
+                    "assessed-on": "2025-07-15",
                     "kind": "RESIDUAL",
                     "severity": 4,
                     "probability": 2
@@ -1895,8 +1924,8 @@
                 {
                   "key": "ASM-003",
                   "values": {
-                    "entryId": "FIN-001",
-                    "assessedOn": "2025-02-01",
+                    "entry": "FIN-001",
+                    "assessed-on": "2025-02-01",
                     "kind": "INHERENT",
                     "severity": 3,
                     "probability": 3
@@ -1905,8 +1934,8 @@
                 {
                   "key": "ASM-004",
                   "values": {
-                    "entryId": "ITS-001",
-                    "assessedOn": "2025-03-10",
+                    "entry": "ITS-001",
+                    "assessed-on": "2025-03-10",
                     "kind": "INHERENT",
                     "severity": 5,
                     "probability": 2
@@ -1915,8 +1944,8 @@
                 {
                   "key": "ASM-005",
                   "values": {
-                    "entryId": "MNT-001",
-                    "assessedOn": "2025-04-05",
+                    "entry": "MNT-001",
+                    "assessed-on": "2025-04-05",
                     "kind": "INHERENT",
                     "severity": 3,
                     "probability": 4
@@ -1927,7 +1956,8 @@
             {
               "key": "erm-sample-5-audit",
               "list": "erm-sample-5-audit",
-              "recordType": "erm-audit",
+              "recordType": "erm.audit",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1935,8 +1965,8 @@
                   "key": "AUD-001",
                   "values": {
                     "code": "AUD-001",
-                    "auditKind": "UNIT",
-                    "unitId": "PRD",
+                    "audit-kind": "UNIT",
+                    "unit": "PRD",
                     "criteria": "Risk process checklist (demo)",
                     "score": 75
                   }
@@ -1946,28 +1976,29 @@
             {
               "key": "erm-sample-5-control",
               "list": "erm-sample-5-control",
-              "recordType": "erm-control",
+              "recordType": "erm.control",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "CTL-001",
                   "values": {
-                    "entryId": "PRD-001",
-                    "controlType": "PREVENTIVE",
+                    "entry": "PRD-001",
+                    "control-type": "PREVENTIVE",
                     "effectiveness": 3,
                     "description": "Preventive maintenance plan",
-                    "descriptionFa": "برنامه‌ی نگهداری پیشگیرانه"
+                    "description-fa": "برنامه‌ی نگهداری پیشگیرانه"
                   }
                 },
                 {
                   "key": "CTL-002",
                   "values": {
-                    "entryId": "ITS-001",
-                    "controlType": "CORRECTIVE",
+                    "entry": "ITS-001",
+                    "control-type": "CORRECTIVE",
                     "effectiveness": 2,
                     "description": "Daily backup",
-                    "descriptionFa": "پشتیبان‌گیری روزانه"
+                    "description-fa": "پشتیبان‌گیری روزانه"
                   }
                 }
               ]
@@ -1975,7 +2006,8 @@
             {
               "key": "erm-sample-5-event",
               "list": "erm-sample-5-event",
-              "recordType": "erm-event",
+              "recordType": "erm.event",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1983,13 +2015,13 @@
                   "key": "EVT-001",
                   "values": {
                     "code": "EVT-001",
-                    "occurredOn": "2025-02-20",
-                    "entryId": "PRD-001",
+                    "occurred-on": "2025-02-20",
+                    "entry": "PRD-001",
                     "loss": 1000,
                     "description": "Line stopped for 6 hours",
-                    "descriptionFa": "توقف خط به مدت ۶ ساعت",
+                    "description-fa": "توقف خط به مدت ۶ ساعت",
                     "lesson": "Keep a spare gearbox",
-                    "lessonFa": "نگهداری گیربکس یدکی"
+                    "lesson-fa": "نگهداری گیربکس یدکی"
                   }
                 }
               ]
@@ -1997,7 +2029,8 @@
             {
               "key": "erm-sample-5-kri",
               "list": "erm-sample-5-kri",
-              "recordType": "erm-kri",
+              "recordType": "erm.kri",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -2005,32 +2038,32 @@
                   "key": "KRI-01",
                   "values": {
                     "code": "KRI-01",
-                    "unitId": "PRD",
+                    "unit": "PRD",
                     "period": "MONTHLY",
                     "direction": "UP_BAD",
                     "target": 10,
                     "warning": 11,
                     "tolerance": 12.5,
                     "breach": 15,
-                    "entryId": "PRD-001",
+                    "entry": "PRD-001",
                     "title": "Unplanned downtime hours",
-                    "titleFa": "ساعات توقف برنامه‌ریزی‌نشده"
+                    "title-fa": "ساعات توقف برنامه‌ریزی‌نشده"
                   }
                 },
                 {
                   "key": "KRI-02",
                   "values": {
                     "code": "KRI-02",
-                    "unitId": "FIN",
+                    "unit": "FIN",
                     "period": "QUARTERLY",
                     "direction": "UP_BAD",
                     "target": 5,
                     "warning": 5.5,
                     "tolerance": 6.25,
                     "breach": 8,
-                    "entryId": "FIN-001",
+                    "entry": "FIN-001",
                     "title": "Overdue receivables share",
-                    "titleFa": "سهم مطالبات معوق"
+                    "title-fa": "سهم مطالبات معوق"
                   }
                 }
               ]
@@ -2038,17 +2071,18 @@
             {
               "key": "erm-sample-6-finding",
               "list": "erm-sample-6-finding",
-              "recordType": "erm-finding",
+              "recordType": "erm.finding",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "FND-001",
                   "values": {
-                    "auditId": "AUD-001",
-                    "findingClass": "MAJOR",
+                    "audit": "AUD-001",
+                    "finding-class": "MAJOR",
                     "text": "Two actions overdue without follow-up",
-                    "textFa": "دو اقدام بدون پیگیری سررسیدگذشته"
+                    "text-fa": "دو اقدام بدون پیگیری سررسیدگذشته"
                   }
                 }
               ]
@@ -2056,14 +2090,15 @@
             {
               "key": "erm-sample-6-kri-value",
               "list": "erm-sample-6-kri-value",
-              "recordType": "erm-kri-value",
+              "recordType": "erm.kri-value",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "KRI-01-2025-01",
                   "values": {
-                    "kriId": "KRI-01",
+                    "kri": "KRI-01",
                     "period": "2025-01",
                     "value": 9.0,
                     "verified": true
@@ -2072,7 +2107,7 @@
                 {
                   "key": "KRI-01-2025-02",
                   "values": {
-                    "kriId": "KRI-01",
+                    "kri": "KRI-01",
                     "period": "2025-02",
                     "value": 13.0,
                     "verified": true
@@ -2081,7 +2116,7 @@
                 {
                   "key": "KRI-02-2025-Q1",
                   "values": {
-                    "kriId": "KRI-02",
+                    "kri": "KRI-02",
                     "period": "2025-Q1",
                     "value": 4.8,
                     "verified": true
@@ -2092,7 +2127,8 @@
             {
               "key": "erm-strategy",
               "list": "erm-strategy",
-              "recordType": "erm-strategy",
+              "recordType": "erm.strategy",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -2100,8 +2136,8 @@
                   "values": {
                     "code": "ACCEPT",
                     "title": "Accept",
-                    "titleFa": "پذیرش",
-                    "displayOrder": 10
+                    "title-fa": "پذیرش",
+                    "display-order": 10
                   }
                 },
                 {
@@ -2109,8 +2145,8 @@
                   "values": {
                     "code": "TRANSFER",
                     "title": "Transfer or share",
-                    "titleFa": "انتقال یا مشارکت",
-                    "displayOrder": 20
+                    "title-fa": "انتقال یا مشارکت",
+                    "display-order": 20
                   }
                 },
                 {
@@ -2118,8 +2154,8 @@
                   "values": {
                     "code": "AVOID",
                     "title": "Avoid or eliminate",
-                    "titleFa": "اجتناب یا حذف",
-                    "displayOrder": 30
+                    "title-fa": "اجتناب یا حذف",
+                    "display-order": 30
                   }
                 },
                 {
@@ -2127,8 +2163,8 @@
                   "values": {
                     "code": "REDUCE",
                     "title": "Reduce",
-                    "titleFa": "کاهش",
-                    "displayOrder": 40
+                    "title-fa": "کاهش",
+                    "display-order": 40
                   }
                 },
                 {
@@ -2136,8 +2172,8 @@
                   "values": {
                     "code": "EXPLOIT",
                     "title": "Exploit (opportunity)",
-                    "titleFa": "بهره‌برداری (فرصت)",
-                    "displayOrder": 50
+                    "title-fa": "بهره‌برداری (فرصت)",
+                    "display-order": 50
                   }
                 },
                 {
@@ -2145,8 +2181,8 @@
                   "values": {
                     "code": "ENHANCE",
                     "title": "Enhance (opportunity)",
-                    "titleFa": "افزایش (فرصت)",
-                    "displayOrder": 60
+                    "title-fa": "افزایش (فرصت)",
+                    "display-order": 60
                   }
                 }
               ]

@@ -16,35 +16,40 @@
       "module": "erm",
       "slug": "action",
       "titleField": "description",
-      "legacy": { "recordType": "erm-action" },
-      "origin": { "kind": "record-type", "key": "erm-action", "props": ["titleField", "fields", "permissions", "reminders", "unique"] }
+      "legacy": {
+        "recordType": "erm-action",
+        "columns": {
+          "entryId": "entry",
+          "descriptionFa": "description-fa",
+          "unitId": "unit",
+          "followUpOwner": "follow-up-owner",
+          "startOn": "start-on",
+          "dueOn": "due-on",
+          "actionState": "action-state"
+        }
+      },
+      "origin": { "kind": "model", "key": "erm.action", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique", "reminders"] }
     },
     "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "maxLength": 30,
-        "unique": true,
-        "title": { "fa": "کد", "en": "Code" },
-        "numbering": "ACT-{jyyyy}-{seq:4}",
-        "searchable": true,
-        "sortable": "asc"
-      },
-      { "name": "entryId", "type": "lookup", "target": "erm-entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
-      { "name": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "searchable": true },
-      { "name": "descriptionFa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500, "searchable": true },
-      { "name": "unitId", "type": "lookup", "target": "erm-unit", "title": { "fa": "واحد مسئول", "en": "Responsible unit" } },
-      { "name": "doer", "type": "user", "title": { "fa": "انجام‌دهنده", "en": "Doer" } },
-      { "name": "followUpOwner", "type": "user", "title": { "fa": "مسئول پیگیری", "en": "Follow-up owner" } },
-      { "name": "startOn", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
-      { "name": "dueOn", "type": "date", "title": { "fa": "سررسید", "en": "Due" }, "required": true },
-      { "name": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
-      { "name": "actionState", "type": "choice", "list": "erm-action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
-      { "name": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "ACT-{jyyyy}-{seq:4}" },
+      { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
+      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
+      { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مسئول", "en": "Responsible unit" } },
+      { "slug": "doer", "type": "user", "title": { "fa": "انجام‌دهنده", "en": "Doer" } },
+      { "slug": "follow-up-owner", "type": "user", "title": { "fa": "مسئول پیگیری", "en": "Follow-up owner" } },
+      { "slug": "start-on", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
+      { "slug": "due-on", "type": "date", "title": { "fa": "سررسید", "en": "Due" }, "required": true },
+      { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
+      { "slug": "action-state", "type": "choice", "list": "erm-action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
+      { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-action": {
         "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
@@ -59,10 +64,20 @@
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
-          "search": ["code", "description", "descriptionFa"],
+          "fields": ["code", "entry", "description", "description-fa", "unit", "doer", "follow-up-owner", "start-on", "due-on", "progress", "action-state", "is-active"],
+          "search": ["code", "description", "description-fa"],
           "sort": ["code"],
-          "lookups": { "entryCode": "entryId.code", "unitName": "unitId.title" }
+          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" },
+          "as": {
+            "entryId": "entry",
+            "descriptionFa": "description-fa",
+            "unitId": "unit",
+            "followUpOwner": "follow-up-owner",
+            "startOn": "start-on",
+            "dueOn": "due-on",
+            "actionState": "action-state",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -80,49 +95,22 @@
             "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" },
             "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-action",
-            "steps": [
-              { "handler": "file.upload", "as": "evidence", "parameters": { "field": "evidence", "profile": "attachment", "folder": "erm" } },
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "erm-action",
-                  "map": {
-                    "code": "code",
-                    "entryId": "entryId",
-                    "description": "description",
-                    "descriptionFa": "descriptionFa",
-                    "unitId": "unitId",
-                    "doer": "doer",
-                    "followUpOwner": "followUpOwner",
-                    "startOn": "startOn",
-                    "dueOn": "dueOn",
-                    "progress": "progress",
-                    "actionState": "actionState",
-                    "evidenceKey": "evidence"
-                  },
-                  "required": ["entryId", "dueOn"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
-                },
-                "values": { "evidenceKey": "step:evidence.key" }
-              }
-            ]
+            "redirect": "/p/erm-action"
           }
         },
         "edit": { "title": { "fa": "ویرایش: اقدام‌های تیمار", "en": "Edit: Treatment actions" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
         "fields": [
           "code",
-          "entryId",
+          "entry",
           "description",
-          "descriptionFa",
-          "unitId",
+          "description-fa",
+          "unit",
           { "name": "doer", "optionsFrom": "erm-user-options" },
-          { "name": "followUpOwner", "optionsFrom": "erm-user-options" },
-          "startOn",
-          "dueOn",
+          { "name": "follow-up-owner", "optionsFrom": "erm-user-options" },
+          "start-on",
+          "due-on",
           "progress",
-          "actionState",
+          "action-state",
           { "name": "evidence", "kind": "file", "span": 2 }
         ]
       }
@@ -130,14 +118,14 @@
     "reminders": [
       {
         "name": "overdue",
-        "when": "values.dueOn != null and diffDays(today(), values.dueOn) > 0 and values.actionState != 'DONE' and values.actionState != 'CANCELLED'",
-        "to": ["doer", "followUpOwner"],
+        "when": "values['due-on'] != null and diffDays(today(), values['due-on']) > 0 and values['action-state'] != 'DONE' and values['action-state'] != 'CANCELLED'",
+        "to": ["doer", "follow-up-owner"],
         "title": { "fa": "اقدام ریسک با سررسید گذشته", "en": "Overdue risk action" },
         "message": {
-          "fa": "سررسید اقدام ریسک {code} ({description}) در {dueOn} گذشته و انجام نشده است.",
-          "en": "The risk action {code} ({description}) was due on {dueOn} and is not done."
+          "fa": "سررسید اقدام ریسک {code} ({description}) در {due-on} گذشته و انجام نشده است.",
+          "en": "The risk action {code} ({description}) was due on {due-on} and is not done."
         },
-        "url": "/p/erm-entry-details?id={entryId}"
+        "url": "/p/erm-entry-details?id={entry}"
       }
     ],
     "sources": {
@@ -149,10 +137,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-action",
-            "groupBy": "actionState",
+            "recordType": "erm.action",
+            "groupBy": "action-state",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true },
+            "as": { "actionState": "action-state" }
           }
         }
       },
@@ -164,11 +153,12 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-action",
-            "groupBy": "unitId",
+            "recordType": "erm.action",
+            "groupBy": "unit",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "isActive": true },
-            "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
+            "where": { "is-active": true },
+            "lookups": [{ "name": "unitName", "field": "unit", "label": "title" }],
+            "as": { "unitId": "unit" }
           }
         }
       },
@@ -180,10 +170,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-action",
-            "groupBy": "actionState",
+            "recordType": "erm.action",
+            "groupBy": "action-state",
             "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "actionState": "IN_PROGRESS", "isActive": true }
+            "where": { "action-state": "IN_PROGRESS", "is-active": true },
+            "as": { "actionState": "action-state" }
           }
         }
       }

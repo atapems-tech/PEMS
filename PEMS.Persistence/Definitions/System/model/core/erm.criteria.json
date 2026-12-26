@@ -16,34 +16,30 @@
       "module": "erm",
       "slug": "criteria",
       "titleField": "title",
-      "legacy": { "recordType": "erm-criteria" },
-      "origin": { "kind": "record-type", "key": "erm-criteria", "props": ["titleField", "fields", "permissions"] }
+      "workflow": "approval",
+      "legacy": { "recordType": "erm-criteria", "columns": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on" } },
+      "origin": { "kind": "model", "key": "erm.criteria", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "erm", "order": 4, "key": "erm-criteria-link" },
     "fields": [
       {
-        "name": "title",
+        "slug": "title",
         "type": "text",
         "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" },
         "maxLength": 200,
         "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "twin": "title-fa"
       },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": { "fa": "عنوان نسخه (فارسی)", "en": "Version title (Persian)" },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      { "name": "mediumFrom", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
-      { "name": "highFrom", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
-      { "name": "approvedOn", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
-      { "name": "status", "type": "status", "workflow": "erm.criteria", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان نسخه (فارسی)", "en": "Version title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "medium-from", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
+      { "slug": "high-from", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
+      { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-criteria": {
         "title": { "fa": "معیارهای ریسک", "en": "Risk criteria" },
@@ -58,8 +54,9 @@
         "rows": {
           "title": { "fa": "فهرست معیارهای ریسک", "en": "Risk criteria list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["title", "titleFa"],
-          "sort": ["title"]
+          "search": ["title", "title-fa"],
+          "sort": ["title"],
+          "as": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on", "isActive": "is-active" }
         }
       }
     },
@@ -77,23 +74,11 @@
             "title": { "fa": "ثبت: معیارهای ریسک", "en": "Create: Risk criteria" },
             "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-criteria",
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "erm-criteria",
-                  "map": { "title": "title", "titleFa": "titleFa", "mediumFrom": "mediumFrom", "highFrom": "highFrom", "approvedOn": "approvedOn" },
-                  "required": ["title", "titleFa"],
-                  "unique": []
-                }
-              }
-            ]
+            "redirect": "/p/erm-criteria"
           }
         },
         "edit": { "title": { "fa": "ویرایش: معیارهای ریسک", "en": "Edit: Risk criteria" }, "actionKey": "erm-criteria-update" },
-        "fields": ["title", "titleFa", "mediumFrom", "highFrom", "approvedOn"]
+        "fields": ["title", "title-fa", "medium-from", "high-from", "approved-on"]
       }
     }
   }

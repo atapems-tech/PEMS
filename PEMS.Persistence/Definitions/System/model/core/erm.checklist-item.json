@@ -16,20 +16,23 @@
       "module": "erm",
       "slug": "checklist-item",
       "titleField": "question",
-      "legacy": { "recordType": "erm-checklist-item" },
-      "origin": { "kind": "record-type", "key": "erm-checklist-item", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "erm-checklist-item", "columns": { "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa" } },
+      "origin": { "kind": "model", "key": "erm.checklist-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "erm", "order": 21, "key": "erm-checklist-item-link" },
     "fields": [
-      { "name": "sortOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "min": 0, "sortable": "asc" },
-      { "name": "area", "type": "text", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 100, "required": true, "searchable": true },
-      { "name": "areaFa", "type": "text", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 100, "required": true, "searchable": true },
-      { "name": "question", "type": "text", "title": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "maxLength": 500, "required": true, "searchable": true },
-      { "name": "questionFa", "type": "text", "title": { "fa": "پرسش (فارسی)", "en": "Question (Persian)" }, "maxLength": 500, "required": true },
-      { "name": "guide", "type": "text", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "searchable": true },
-      { "name": "guideFa", "type": "text", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 }
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "min": 0 },
+      { "slug": "area", "type": "text", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 100, "required": true, "twin": "area-fa" },
+      { "slug": "area-fa", "type": "text", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 100, "required": true },
+      { "slug": "question", "type": "text", "title": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "maxLength": 500, "required": true, "twin": "question-fa" },
+      { "slug": "question-fa", "type": "text", "title": { "fa": "پرسش (فارسی)", "en": "Question (Persian)" }, "maxLength": 500, "required": true },
+      { "slug": "guide", "type": "text", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "twin": "guide-fa" },
+      { "slug": "guide-fa", "type": "text", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-checklist-item": {
         "title": { "fa": "الگوی چک‌لیست ممیزی", "en": "Audit checklist template" },
@@ -41,8 +44,9 @@
         "rows": {
           "title": { "fa": "فهرست الگوی چک‌لیست ممیزی", "en": "Audit checklist template list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["area", "question", "guide", "areaFa"],
-          "sort": ["sortOrder"]
+          "search": ["area", "question", "guide", "area-fa"],
+          "sort": ["sort-order"],
+          "as": { "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
         }
       }
     },
@@ -56,7 +60,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" } },
         "edit": { "title": { "fa": "ویرایش: الگوی چک‌لیست ممیزی", "en": "Edit: Audit checklist template" }, "actionKey": "erm-checklist-item-update" },
-        "fields": ["sortOrder", "area", "areaFa", "question", "questionFa", "guide", "guideFa"]
+        "fields": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"]
       }
     }
   }

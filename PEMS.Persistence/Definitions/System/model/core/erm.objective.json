@@ -16,18 +16,21 @@
       "module": "erm",
       "slug": "objective",
       "titleField": "title",
-      "legacy": { "recordType": "erm-objective" },
-      "origin": { "kind": "record-type", "key": "erm-objective", "props": ["titleField", "fields", "permissions", "unique"] }
+      "legacy": { "recordType": "erm-objective", "columns": { "titleFa": "title-fa", "parentId": "parent" } },
+      "origin": { "kind": "model", "key": "erm.objective", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
     },
     "menu": { "in": "erm", "order": 3, "key": "erm-objective-link" },
     "fields": [
-      { "name": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true, "searchable": true, "sortable": "asc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "parentId", "type": "lookup", "target": "erm-objective", "title": { "fa": "والد", "en": "Parent" } }
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "parent", "type": "lookup", "target": "erm.objective", "title": { "fa": "والد", "en": "Parent" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-objective": {
         "title": { "fa": "ساختار شکست اهداف", "en": "Objective breakdown structure" },
@@ -44,10 +47,11 @@
         "rows": {
           "title": { "fa": "فهرست ساختار شکست اهداف", "en": "Objective breakdown structure list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["code", "title", "titleFa"],
+          "search": ["code", "title", "title-fa"],
           "sort": ["code"],
-          "lookups": { "parentName": "parentId.title" },
-          "tree": { "parent": "parentId", "label": "title" }
+          "lookups": { "parentName": "parent.title" },
+          "tree": { "parent": "parent", "label": "title" },
+          "as": { "titleFa": "title-fa", "parentId": "parent", "isActive": "is-active" }
         }
       }
     },
@@ -61,7 +65,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ساختار شکست اهداف", "en": "New: Objective breakdown structure" } },
         "edit": { "title": { "fa": "ویرایش: ساختار شکست اهداف", "en": "Edit: Objective breakdown structure" }, "actionKey": "erm-objective-update" },
-        "fields": ["code", "title", "titleFa", "parentId"]
+        "fields": ["code", "title", "title-fa", "parent"]
       }
     }
   }

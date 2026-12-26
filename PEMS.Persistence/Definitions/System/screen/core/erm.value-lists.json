@@ -1,0 +1,109 @@
+{
+  "kind": "screen",
+  "key": "erm.value-lists",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست‌های مقادیر",
+    "en": "Value lists"
+  },
+  "description": {
+    "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+    "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+  },
+  "payload": {
+    "screen": { "module": "erm", "slug": "value-lists", "origin": { "kind": "page", "key": "erm-value-lists" } },
+    "menu": { "in": "erm", "order": 25, "key": "erm-value-lists-link", "icon": "bi-card-list" },
+    "pages": {
+      "erm-value-lists": {
+        "version": 1,
+        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
+        "description": {
+          "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+          "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+        },
+        "payload": {
+          "layout": "dashboard-page",
+          "route": "erm-value-lists",
+          "permission": "Erm.Configure",
+          "regions": {
+            "main": [
+              {
+                "id": "lists",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "erm-value-lists",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+                        "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+                      }
+                    },
+                    {
+                      "type": "cards",
+                      "columns": 3,
+                      "cards": [
+                        {
+                          "title": { "fa": "وضعیت اقدام", "en": "Action states" },
+                          "links": [{ "href": "/erm/action-state", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "سطح اشتها", "en": "Appetite levels" },
+                          "links": [{ "href": "/erm/appetite-level", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع ارزیابی", "en": "Assessment kinds" },
+                          "links": [{ "href": "/erm/assessment-kind", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        { "title": { "fa": "نوع ممیزی", "en": "Audit kinds" }, "links": [{ "href": "/erm/audit-kind", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        {
+                          "title": { "fa": "طبقه‌ی نتیجه‌ی ممیزی", "en": "Audit result classes" },
+                          "links": [{ "href": "/erm/audit-result", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع کنترل", "en": "Control types" },
+                          "links": [{ "href": "/erm/control-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نتیجه‌ی اعلام برنامه", "en": "Programme declaration result" },
+                          "links": [{ "href": "/erm/declaration-result", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "ابعاد بلوغ", "en": "Maturity dimensions" },
+                          "links": [{ "href": "/erm/dimension", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
+                          "links": [{ "href": "/erm/direction", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        { "title": { "fa": "نوع ردیف", "en": "Entry types" }, "links": [{ "href": "/erm/entry-type", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        {
+                          "title": { "fa": "طبقه‌ی یافته", "en": "Finding classes" },
+                          "links": [{ "href": "/erm/finding-class", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        { "title": { "fa": "وضعیت شاخص", "en": "KRI states" }, "links": [{ "href": "/erm/kri-state", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        { "title": { "fa": "سطح ریسک", "en": "Risk levels" }, "links": [{ "href": "/erm/level", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        { "title": { "fa": "منشأ ریسک", "en": "Risk origins" }, "links": [{ "href": "/erm/origin", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        { "title": { "fa": "دوره", "en": "Periods" }, "links": [{ "href": "/erm/period", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        {
+                          "title": { "fa": "اعتبار گزارش", "en": "Report validity" },
+                          "links": [{ "href": "/erm/report-validity", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "راهبرد تیمار", "en": "Treatment strategies" },
+                          "links": [{ "href": "/erm/strategy", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

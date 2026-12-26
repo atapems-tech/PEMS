@@ -16,21 +16,24 @@
       "module": "erm",
       "slug": "unit",
       "titleField": "title",
-      "legacy": { "recordType": "erm-unit" },
-      "origin": { "kind": "record-type", "key": "erm-unit", "props": ["titleField", "fields", "permissions", "unique"] }
+      "legacy": { "recordType": "erm-unit", "columns": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department" } },
+      "origin": { "kind": "model", "key": "erm.unit", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
     },
     "menu": { "in": "erm", "order": 1, "key": "erm-unit-link" },
     "fields": [
-      { "name": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true, "searchable": true, "sortable": "asc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true, "searchable": true },
-      { "name": "category", "type": "text", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "searchable": true },
-      { "name": "categoryFa", "type": "text", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
-      { "name": "specialistOwner", "type": "user", "title": { "fa": "مالک تخصصی", "en": "Specialist owner" } },
-      { "name": "departmentId", "type": "lookup", "target": "entity:Department", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "category", "type": "text", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "twin": "category-fa" },
+      { "slug": "category-fa", "type": "text", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
+      { "slug": "specialist-owner", "type": "user", "title": { "fa": "مالک تخصصی", "en": "Specialist owner" } },
+      { "slug": "department", "type": "lookup", "target": "entity:Department", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-unit": {
         "title": { "fa": "واحدهای ثبت‌کننده", "en": "Registering units" },
@@ -42,9 +45,10 @@
         "rows": {
           "title": { "fa": "فهرست واحدهای ثبت‌کننده", "en": "Registering units list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["code", "title", "category", "titleFa"],
+          "search": ["code", "title", "category", "title-fa"],
           "sort": ["code"],
-          "lookups": { "departmentName": "departmentId.Name" }
+          "lookups": { "departmentName": "department.Name" },
+          "as": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department", "isActive": "is-active" }
         }
       }
     },
@@ -61,11 +65,11 @@
         "fields": [
           "code",
           "title",
-          "titleFa",
+          "title-fa",
           "category",
-          "categoryFa",
-          { "name": "specialistOwner", "optionsFrom": "erm-user-options" },
-          { "name": "departmentId", "optionsFrom": "corp-strategy-department-options" }
+          "category-fa",
+          { "name": "specialist-owner", "optionsFrom": "erm-user-options" },
+          { "name": "department", "optionsFrom": "corp-strategy-department-options" }
         ]
       }
     }

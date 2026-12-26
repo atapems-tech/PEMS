@@ -16,59 +16,66 @@
       "module": "erm",
       "slug": "entry",
       "titleField": "description",
-      "legacy": { "recordType": "erm-entry" },
-      "origin": { "kind": "record-type", "key": "erm-entry", "props": ["titleField", "fields", "permissions", "rowAccess", "unique"] }
+      "workflow": "approval",
+      "legacy": {
+        "recordType": "erm-entry",
+        "columns": {
+          "unitId": "unit",
+          "entryType": "entry-type",
+          "rbsId": "rbs",
+          "objectiveId": "objective",
+          "identifiedOn": "identified-on",
+          "descriptionFa": "description-fa",
+          "causeFa": "cause-fa",
+          "consequenceFa": "consequence-fa",
+          "targetLevel": "target-level",
+          "sameAsId": "same-as"
+        }
+      },
+      "origin": { "kind": "model", "key": "erm.entry", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "rowAccess", "unique"] }
     },
     "menu": { "in": "erm", "order": 6, "key": "erm-entry-link" },
     "fields": [
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "RSK-{jyyyy}-{seq:4}" },
+      { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد", "en": "Unit" }, "required": true },
+      { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
+      { "slug": "origin", "type": "choice", "list": "erm-origin", "title": { "fa": "منشأ", "en": "Origin" } },
+      { "slug": "rbs", "type": "lookup", "target": "erm.rbs", "title": { "fa": "ساختار شکست ریسک", "en": "RBS" } },
+      { "slug": "objective", "type": "lookup", "target": "erm.objective", "title": { "fa": "هدف", "en": "Objective" } },
+      { "slug": "identified-on", "type": "date", "title": { "fa": "تاریخ شناسایی", "en": "Identified on" }, "required": true },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
+      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
+      { "slug": "cause", "type": "text", "title": { "fa": "علت (انگلیسی)", "en": "Cause (English)" }, "multiline": true, "twin": "cause-fa" },
+      { "slug": "cause-fa", "type": "text", "title": { "fa": "علت (فارسی)", "en": "Cause (Persian)" }, "multiline": true },
+      { "slug": "consequence", "type": "text", "title": { "fa": "پیامد (انگلیسی)", "en": "Consequence (English)" }, "multiline": true, "twin": "consequence-fa" },
+      { "slug": "consequence-fa", "type": "text", "title": { "fa": "پیامد (فارسی)", "en": "Consequence (Persian)" }, "multiline": true },
+      { "slug": "owner", "type": "user", "title": { "fa": "مالک ریسک", "en": "Risk owner" } },
+      { "slug": "severity", "type": "number", "title": { "fa": "شدت", "en": "Severity" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
-        "name": "code",
-        "type": "text",
-        "maxLength": 30,
-        "unique": true,
-        "title": { "fa": "کد", "en": "Code" },
-        "numbering": "RSK-{jyyyy}-{seq:4}",
-        "searchable": true,
-        "sortable": "asc"
-      },
-      { "name": "unitId", "type": "lookup", "target": "erm-unit", "title": { "fa": "واحد", "en": "Unit" }, "required": true },
-      { "name": "entryType", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
-      { "name": "origin", "type": "choice", "list": "erm-origin", "title": { "fa": "منشأ", "en": "Origin" } },
-      { "name": "rbsId", "type": "lookup", "target": "erm-rbs", "title": { "fa": "ساختار شکست ریسک", "en": "RBS" } },
-      { "name": "objectiveId", "type": "lookup", "target": "erm-objective", "title": { "fa": "هدف", "en": "Objective" } },
-      { "name": "identifiedOn", "type": "date", "title": { "fa": "تاریخ شناسایی", "en": "Identified on" }, "required": true },
-      { "name": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "searchable": true },
-      { "name": "descriptionFa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500, "searchable": true },
-      { "name": "cause", "type": "text", "title": { "fa": "علت (انگلیسی)", "en": "Cause (English)" }, "multiline": true, "searchable": true },
-      { "name": "causeFa", "type": "text", "title": { "fa": "علت (فارسی)", "en": "Cause (Persian)" }, "multiline": true },
-      { "name": "consequence", "type": "text", "title": { "fa": "پیامد (انگلیسی)", "en": "Consequence (English)" }, "multiline": true },
-      { "name": "consequenceFa", "type": "text", "title": { "fa": "پیامد (فارسی)", "en": "Consequence (Persian)" }, "multiline": true },
-      { "name": "owner", "type": "user", "title": { "fa": "مالک ریسک", "en": "Risk owner" } },
-      { "name": "severity", "type": "number", "title": { "fa": "شدت", "en": "Severity" }, "required": true, "min": 1, "max": 5 },
-      { "name": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
-      {
-        "name": "rpn",
+        "slug": "rpn",
         "type": "number",
         "title": { "fa": "عدد اولویت (شدت در احتمال)", "en": "RPN (severity x probability)" },
-        "compute": "values.severity * values.probability"
+        "formula": "values.severity * values.probability"
       },
       {
-        "name": "level",
+        "slug": "level",
         "type": "choice",
         "list": "erm-level",
         "title": { "fa": "سطح", "en": "Level" },
-        "compute": "values.rpn >= coalesce(settings.highFrom, 10) ? 'HIGH' : (values.rpn >= coalesce(settings.mediumFrom, 6) ? 'MEDIUM' : 'LOW')",
-        "settings": "erm-criteria"
+        "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+        "settings": "erm.criteria"
       },
-      { "name": "strategy", "type": "choice", "list": "erm-strategy", "title": { "fa": "راهبرد", "en": "Strategy" } },
-      { "name": "targetLevel", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
-      { "name": "sameAsId", "type": "lookup", "target": "erm-entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
-      { "name": "status", "type": "status", "workflow": "erm.entry", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "strategy", "type": "choice", "list": "erm-strategy", "title": { "fa": "راهبرد", "en": "Strategy" } },
+      { "slug": "target-level", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
+      { "slug": "same-as", "type": "lookup", "target": "erm.entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
-      "rowAccess": [{ "roles": ["SystemAdmin", "Erm.RiskManager", "Erm.RiskExpert", "Erm.Committee", "Erm.Auditor"] }, { "roles": ["Erm.RiskOwner"], "where": { "owner": "$user" } }]
+      "rowAccess": [{ "roles": ["SystemAdmin", "Erm.RiskManager", "Erm.RiskExpert", "Erm.Committee", "Erm.Auditor"] }, { "roles": ["Erm.RiskOwner"], "where": { "owner": "$user" } }],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
     },
     "list": {
       "erm-entry": {
@@ -89,6 +96,26 @@
         "new": { "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها", "en": "New: Risk and opportunity register" },
         "args": {
           "url": "/d/erm-entry-grid?f.severity={{params.severity|url}}&f.probability={{params.probability|url}}&f.level={{params.level|url}}&f.entryType={{params.entryType|url}}"
+        },
+        "rows": {
+          "title": { "fa": "فهرست ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": ["code", "description", "cause", "description-fa"],
+          "sort": ["code"],
+          "lookups": { "unitName": "unit.title" },
+          "as": {
+            "unitId": "unit",
+            "entryType": "entry-type",
+            "rbsId": "rbs",
+            "objectiveId": "objective",
+            "identifiedOn": "identified-on",
+            "descriptionFa": "description-fa",
+            "causeFa": "cause-fa",
+            "consequenceFa": "consequence-fa",
+            "targetLevel": "target-level",
+            "sameAsId": "same-as",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -106,62 +133,30 @@
             "title": { "fa": "ثبت: ثبت ریسک‌ها و فرصت‌ها", "en": "Create: Risk and opportunity register" },
             "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-entry",
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "erm-entry",
-                  "map": {
-                    "code": "code",
-                    "unitId": "unitId",
-                    "entryType": "entryType",
-                    "origin": "origin",
-                    "rbsId": "rbsId",
-                    "objectiveId": "objectiveId",
-                    "identifiedOn": "identifiedOn",
-                    "description": "description",
-                    "descriptionFa": "descriptionFa",
-                    "cause": "cause",
-                    "causeFa": "causeFa",
-                    "consequence": "consequence",
-                    "consequenceFa": "consequenceFa",
-                    "owner": "owner",
-                    "severity": "severity",
-                    "probability": "probability",
-                    "strategy": "strategy",
-                    "targetLevel": "targetLevel",
-                    "sameAsId": "sameAsId"
-                  },
-                  "required": ["unitId", "entryType", "identifiedOn", "severity", "probability"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
-                }
-              }
-            ]
+            "redirect": "/p/erm-entry"
           }
         },
         "edit": { "title": { "fa": "ویرایش: ثبت ریسک‌ها و فرصت‌ها", "en": "Edit: Risk and opportunity register" }, "actionKey": "erm-entry-update" },
         "fields": [
           "code",
-          "unitId",
-          "entryType",
+          "unit",
+          "entry-type",
           "origin",
-          "rbsId",
-          "objectiveId",
-          "identifiedOn",
+          "rbs",
+          "objective",
+          "identified-on",
           "description",
-          "descriptionFa",
+          "description-fa",
           { "name": "cause", "kind": "textArea" },
-          { "name": "causeFa", "kind": "textArea" },
+          { "name": "cause-fa", "kind": "textArea" },
           { "name": "consequence", "kind": "textArea" },
-          { "name": "consequenceFa", "kind": "textArea" },
+          { "name": "consequence-fa", "kind": "textArea" },
           { "name": "owner", "optionsFrom": "erm-user-options" },
           "severity",
           "probability",
           "strategy",
-          "targetLevel",
-          "sameAsId"
+          "target-level",
+          "same-as"
         ]
       }
     },
@@ -366,10 +361,10 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
+            "recordType": "erm.entry",
             "groupBy": "level",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true }
           }
         }
       },
@@ -381,10 +376,10 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
+            "recordType": "erm.entry",
             "groupBy": "strategy",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true }
           }
         }
       },
@@ -396,10 +391,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
-            "groupBy": "entryType",
+            "recordType": "erm.entry",
+            "groupBy": "entry-type",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true },
+            "as": { "entryType": "entry-type" }
           }
         }
       },
@@ -411,51 +407,12 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
-            "groupBy": "unitId",
+            "recordType": "erm.entry",
+            "groupBy": "unit",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-            "where": { "isActive": true },
-            "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
-          }
-        }
-      },
-      "erm-entry-grid": {
-        "version": 1,
-        "title": { "fa": "فهرست ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register list" },
-        "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-entry",
-            "fields": [
-              "code",
-              "unitId",
-              "entryType",
-              "origin",
-              "rbsId",
-              "objectiveId",
-              "identifiedOn",
-              "description",
-              "descriptionFa",
-              "cause",
-              "causeFa",
-              "consequence",
-              "consequenceFa",
-              "owner",
-              "severity",
-              "probability",
-              "rpn",
-              "level",
-              "strategy",
-              "targetLevel",
-              "sameAsId",
-              "status",
-              "isActive"
-            ],
-            "search": ["code", "description", "cause", "descriptionFa"],
-            "sort": ["code"],
-            "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
+            "where": { "is-active": true },
+            "lookups": [{ "name": "unitName", "field": "unit", "label": "title" }],
+            "as": { "unitId": "unit" }
           }
         }
       },
@@ -467,10 +424,10 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
+            "recordType": "erm.entry",
             "groupBy": ["severity", "probability"],
             "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
-            "where": { "isActive": true, "entryType": "RISK" }
+            "where": { "is-active": true, "entry-type": "RISK" }
           }
         }
       },
@@ -482,10 +439,10 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
+            "recordType": "erm.entry",
             "groupBy": ["severity", "probability"],
             "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
-            "where": { "isActive": true, "entryType": "OPPORTUNITY" }
+            "where": { "is-active": true, "entry-type": "OPPORTUNITY" }
           }
         }
       },
@@ -497,10 +454,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-entry",
-            "groupBy": "isActive",
+            "recordType": "erm.entry",
+            "groupBy": "is-active",
             "measures": [{ "name": "value", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true },
+            "as": { "isActive": "is-active" }
           }
         }
       },
@@ -511,7 +469,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "erm-entry", "groupBy": "level", "measures": [{ "name": "value", "fn": "count" }], "where": { "level": "HIGH", "isActive": true } }
+          "parameters": { "recordType": "erm.entry", "groupBy": "level", "measures": [{ "name": "value", "fn": "count" }], "where": { "level": "HIGH", "is-active": true } }
         }
       }
     }

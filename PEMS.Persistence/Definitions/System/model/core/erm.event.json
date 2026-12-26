@@ -16,35 +16,33 @@
       "module": "erm",
       "slug": "event",
       "titleField": "description",
-      "legacy": { "recordType": "erm-event" },
-      "origin": { "kind": "record-type", "key": "erm-event", "props": ["titleField", "fields", "permissions", "unique"] }
+      "workflow": "approval",
+      "legacy": {
+        "recordType": "erm-event",
+        "columns": { "occurredOn": "occurred-on", "entryId": "entry", "descriptionFa": "description-fa", "consequenceFa": "consequence-fa", "lessonFa": "lesson-fa" }
+      },
+      "origin": { "kind": "model", "key": "erm.event", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "unique"] }
     },
     "menu": { "in": "erm", "order": 12, "key": "erm-event-link" },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "maxLength": 30,
-        "unique": true,
-        "title": { "fa": "کد", "en": "Code" },
-        "numbering": "EVT-{jyyyy}-{seq:4}",
-        "searchable": true,
-        "sortable": "asc"
-      },
-      { "name": "occurredOn", "type": "date", "title": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "required": true },
-      { "name": "entryId", "type": "lookup", "target": "erm-entry", "title": { "fa": "ریسک مرتبط", "en": "Linked risk" } },
-      { "name": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "searchable": true },
-      { "name": "descriptionFa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500, "searchable": true },
-      { "name": "consequence", "type": "text", "title": { "fa": "پیامد (انگلیسی)", "en": "Consequence (English)" }, "multiline": true, "searchable": true },
-      { "name": "consequenceFa", "type": "text", "title": { "fa": "پیامد (فارسی)", "en": "Consequence (Persian)" }, "multiline": true },
-      { "name": "loss", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "مبلغ زیان", "en": "Loss amount" } },
-      { "name": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
-      { "name": "lesson", "type": "text", "title": { "fa": "درس‌آموخته (انگلیسی)", "en": "Lesson learned (English)" }, "multiline": true },
-      { "name": "lessonFa", "type": "text", "title": { "fa": "درس‌آموخته (فارسی)", "en": "Lesson learned (Persian)" }, "multiline": true },
-      { "name": "status", "type": "status", "workflow": "erm.event", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "EVT-{jyyyy}-{seq:4}" },
+      { "slug": "occurred-on", "type": "date", "title": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "required": true },
+      { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک مرتبط", "en": "Linked risk" } },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
+      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
+      { "slug": "consequence", "type": "text", "title": { "fa": "پیامد (انگلیسی)", "en": "Consequence (English)" }, "multiline": true, "twin": "consequence-fa" },
+      { "slug": "consequence-fa", "type": "text", "title": { "fa": "پیامد (فارسی)", "en": "Consequence (Persian)" }, "multiline": true },
+      { "slug": "loss", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "مبلغ زیان", "en": "Loss amount" } },
+      { "slug": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
+      { "slug": "lesson", "type": "text", "title": { "fa": "درس‌آموخته (انگلیسی)", "en": "Lesson learned (English)" }, "multiline": true, "twin": "lesson-fa" },
+      { "slug": "lesson-fa", "type": "text", "title": { "fa": "درس‌آموخته (فارسی)", "en": "Lesson learned (Persian)" }, "multiline": true },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-event": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
@@ -63,9 +61,17 @@
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["code", "description", "consequence", "descriptionFa"],
+          "search": ["code", "description", "consequence", "description-fa"],
           "sort": ["code"],
-          "lookups": { "entryCode": "entryId.code" }
+          "lookups": { "entryCode": "entry.code" },
+          "as": {
+            "occurredOn": "occurred-on",
+            "entryId": "entry",
+            "descriptionFa": "description-fa",
+            "consequenceFa": "consequence-fa",
+            "lessonFa": "lesson-fa",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -83,46 +89,22 @@
             "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
             "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-event",
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "erm-event",
-                  "map": {
-                    "code": "code",
-                    "occurredOn": "occurredOn",
-                    "entryId": "entryId",
-                    "description": "description",
-                    "descriptionFa": "descriptionFa",
-                    "consequence": "consequence",
-                    "consequenceFa": "consequenceFa",
-                    "loss": "loss",
-                    "reporter": "reporter",
-                    "lesson": "lesson",
-                    "lessonFa": "lessonFa"
-                  },
-                  "required": ["occurredOn"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
-                }
-              }
-            ]
+            "redirect": "/p/erm-event"
           }
         },
         "edit": { "title": { "fa": "ویرایش: رخدادها و زیان‌ها", "en": "Edit: Risk events and losses" }, "actionKey": "erm-event-update" },
         "fields": [
           "code",
-          "occurredOn",
-          "entryId",
+          "occurred-on",
+          "entry",
           "description",
-          "descriptionFa",
+          "description-fa",
           { "name": "consequence", "kind": "textArea" },
-          { "name": "consequenceFa", "kind": "textArea" },
+          { "name": "consequence-fa", "kind": "textArea" },
           "loss",
           { "name": "reporter", "optionsFrom": "erm-user-options" },
           { "name": "lesson", "kind": "textArea" },
-          { "name": "lessonFa", "kind": "textArea" }
+          { "name": "lesson-fa", "kind": "textArea" }
         ]
       }
     },
@@ -135,11 +117,12 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-event",
-            "groupBy": "entryId",
+            "recordType": "erm.event",
+            "groupBy": "entry",
             "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
-            "where": { "isActive": true },
-            "lookups": [{ "name": "entryCode", "field": "entryId", "label": "code" }]
+            "where": { "is-active": true },
+            "lookups": [{ "name": "entryCode", "field": "entry", "label": "code" }],
+            "as": { "entryId": "entry" }
           }
         }
       },
@@ -151,10 +134,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "erm-event",
-            "groupBy": "isActive",
+            "recordType": "erm.event",
+            "groupBy": "is-active",
             "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
-            "where": { "isActive": true }
+            "where": { "is-active": true },
+            "as": { "isActive": "is-active" }
           }
         }
       }
