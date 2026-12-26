@@ -597,7 +597,7 @@ public static class RecordWrites
                 || !spec.Scope.Any(s => !RecordWriteAction.Same(row.GetValueOrDefault(s), current.GetValueOrDefault(s)))) continue;
             var scope = RecordRanks.ScopeOf(spec, row);
             var parameters = new List<object?>();
-            var where = spec.Scope.Select(s => RecordSql.Column(type, s) + (row.GetValueOrDefault(s) is null or "" ? " IS NULL" : " = " + RecordDb.Param(parameters, row[s]))).ToList();
+            var where = spec.Scope.Select(s => RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)).ToList();
             var id = RecordSql.Sys(type, "id");
             var rows = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};",
                 parameters, ["id", "rank"], ct);

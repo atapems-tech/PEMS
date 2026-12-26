@@ -74,14 +74,7 @@ public static class RecordReadPick
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, roles, userName);
         filter.Fixed(where, userName);
-        foreach (var (name, valueName) in p["match"] as JsonObject ?? [])
-        {
-            if (RecordFields.Of(type, name) is not { } field) return null;
-            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
-            if (value is EntityJson.NotConvertible) return null;
-            filter.Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + filter.Param(value));
-        }
-        return filter;
+        return filter.Match(p["match"] as JsonObject, values, userName) ? filter : null;
     }
 
     /// <summary>The refusal of a match whose rows do not agree with the picked row; null when they agree, or when the step does not ask.</summary>

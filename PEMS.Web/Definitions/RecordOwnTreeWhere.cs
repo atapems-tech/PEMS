@@ -41,14 +41,8 @@ public static class RecordOwnTreeWhere
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject tree || !IsShape(tree)) { resolved[name] = value?.DeepClone(); continue; }
-            if (type.Field(name) is not { Type: "lookup" } lookup || lookup.Target != type.Key) throw new GridQueryException($"'{name}' is not a lookup of {type.Key} to itself.");
-            var active = tree["active"] is JsonValue on && on.GetValue<bool>() ? $" WHERE {RecordSql.Sys(type, "is-active")} = 1" : "";
-            var parents = new Dictionary<int, int?>();
-            foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-                         $"SELECT {RecordSql.Sys(type, "id")} AS [k], {RecordSql.Column(type, name)} AS [p] FROM {RecordSql.Quoted(type.Key)}{active};", [], ["k", "p"], ct))
-                if (RecordLookups.Id(row["k"]) is { } key) parents[key] = RecordLookups.Id(row["p"]);
-            var ids = int.TryParse(EntityJson.Show(tree["id"]), out var id) ? Find(parents, id) : [];
-            resolved[name] = new JsonObject { [RecordEndlessWhere.Key] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
+            var parents = await RecordTrees.ParentsAsync(services, type, name, On(tree["active"]), ct);
+            resolved[name] = RecordEndlessWhere.Resolved(int.TryParse(EntityJson.Show(tree["id"]), out var id) ? Find(parents, id) : []);
         }
         return resolved;
     }

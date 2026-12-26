@@ -132,7 +132,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, parameter, ct), request.UserName);
+        await filter.WhereAsync(services, where, parameter, request.UserName, ct);
         var hidden = type.HiddenFrom(request.Roles);
         var columns = names.Where(n => n != "id").Select(n => hidden.Contains(n) || RecordFields.Of(type, n) is null ? "NULL" : RecordFields.Shown(type, n, request.Culture));
         var orderBy = order(filter);

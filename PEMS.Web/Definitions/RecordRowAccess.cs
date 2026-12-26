@@ -427,6 +427,10 @@ public static class RecordRowAccess
     /// <summary>SCRUM-1374: the value of <c>{ "null": true | false }</c>, the field is empty or not; null for any other where value.</summary>
     private static bool? IsEmptyTest(JsonNode? value) => value is JsonObject { Count: 1 } o && o["null"] is JsonValue v && v.TryGetValue<bool>(out var empty) ? empty : null;
 
+    /// <summary>The condition of <see cref="Condition"/> to add to a WHERE that exists, its values added to <paramref name="parameters"/>; empty when the user sees every row.</summary>
+    public static string AndCondition(RecordType type, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
+        => Condition(type, roles, userName, v => RecordDb.Param(parameters, v)) is { } condition ? " AND " + condition : "";
+
     /// <summary>
     /// The SQL condition of the rows the user may see, or null when the user may see every row (no rowAccess, or a rule without where). "1 = 0" when no rule is for the user's roles or a value does not
     /// fit its field (fail closed). <paramref name="param"/> adds a parameter and gives its name.

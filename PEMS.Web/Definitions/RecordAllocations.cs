@@ -279,7 +279,7 @@ public static class RecordAllocations
             var value = Evaluate(text, context);
             var converted = value is null ? null : RecordValues.Convert(field, Shown(value), run.Invocation.UserName);
             if (converted is EntityJson.NotConvertible) return (null, null, NotSetUp);
-            filter.Add(converted is null ? RecordSql.Column(model, name) + " IS NULL" : RecordSql.Column(model, name) + " = " + filter.Param(converted));
+            filter.Equal(name, converted);
         }
         var rows = await RowsAsync(run, model, filter.Sql, parameters, 20);
         if (rows.Count > 1) return (model, null, run.Refuse("ambiguous", ("line", lineId), ("ids", string.Join(", ", rows.Select(r => Shown(r["id"]))))));

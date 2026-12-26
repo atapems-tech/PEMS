@@ -312,14 +312,13 @@ public static class RecordRules
                 var filter = new RecordFilter(counted, parameters);
                 // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
                 // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
-                filter.Fixed(await RecordWhere.PrepareAsync(services, filter, counted, c.Where,
-                    name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, ct), userName);
+                await filter.WhereAsync(services, c.Where, name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, userName, ct);
                 foreach (var (countField, own) in c.Match ?? [])
                 {
                     var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
                     // SCRUM-1069: the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
                     if (value is string text && FieldNormalize.Apply(counted.Field(countField)?.Normalize, text) is { } kept) value = kept;
-                    filter.Add(value is null ? RecordSql.Column(counted, countField) + " IS NULL" : RecordSql.Column(counted, countField) + " = " + filter.Param(value));
+                    filter.Equal(countField, value);
                 }
                 if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
                 if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));   // the record itself is not counted

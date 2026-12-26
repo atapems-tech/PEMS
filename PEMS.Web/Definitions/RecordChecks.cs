@@ -225,7 +225,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;   // SCRUM-1398
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
         var filter = new RecordFilter(type, parameters);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, fact["where"] as JsonObject, Value, ct), request.UserName);
+        await filter.WhereAsync(services, fact["where"] as JsonObject, Value, request.UserName, ct);
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
         var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");

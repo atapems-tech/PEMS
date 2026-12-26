@@ -22,7 +22,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, null, ct), null);
+        await filter.WhereAsync(services, where, null, null, ct);
         if (search is { } s)
         {
             if (RecordFields.Unknown(type, s.Fields) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");

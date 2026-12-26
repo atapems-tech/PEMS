@@ -72,7 +72,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, Json("where"), request.Asked, ct), request.UserName);
+        await filter.WhereAsync(services, Json("where"), request.Asked, request.UserName, ct);
         var sort = request.Parameters.Json("sort") as JsonArray;
         var shown = type.HiddenFrom(request.Roles).Contains(label) ? "NULL" : RecordFields.Shown(type, label, request.Culture);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
@@ -90,7 +90,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
             var pairParameters = new List<object?>();
             var pairFilter = new RecordFilter(pairs, pairParameters);
             RecordRowAccess.Apply(pairFilter, pairs, request.Roles, request.UserName);
-            pairFilter.Fixed(await RecordWhere.PrepareAsync(services, pairFilter, pairs, pair["where"] as JsonObject, request.Asked, ct), request.UserName);
+            await pairFilter.WhereAsync(services, pair["where"] as JsonObject, request.Asked, request.UserName, ct);
             pairFilter.Add($"{RecordSql.Column(pairs, from)} IN ({string.Join(", ", rows.Select(r => pairFilter.Param(r.Item1)))})");
             foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(pairs, from)}, {RecordSql.Column(pairs, to)} FROM {RecordSql.Quoted(pairs.Key)}{pairFilter.Sql};", pairParameters, ["from", "to"], ct))
                 if (RecordLookups.Id(row["from"]) is { } f && RecordLookups.Id(row["to"]) is { } t) joined.Add((f, t));

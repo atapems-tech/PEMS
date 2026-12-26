@@ -214,12 +214,7 @@ public static class RecordPosting
     public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyDictionary<string, object?> key, bool activeOnly)
     {
         var parameters = new List<object?>();
-        var conditions = key.Select(k =>
-        {
-            if (k.Value is null or "") return RecordSql.Column(type, k.Key) + " IS NULL";
-            parameters.Add(k.Value);
-            return $"{RecordSql.Column(type, k.Key)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        }).ToList();
+        var conditions = key.Select(k => RecordDb.Holds(RecordSql.Column(type, k.Key), k.Value, parameters)).ToList();
         if (activeOnly && RecordFields.Of(type, RecordSql.SystemName(type, "isActive")) is not null) conditions.Add(RecordSql.Sys(type, "isActive") + " = 1");
         var id = RecordSql.Sys(type, "id");
         return ($"SELECT TOP ({MaxCandidates.ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE {string.Join(" AND ", conditions)} ORDER BY {id};", parameters);
@@ -275,7 +270,7 @@ public static class RecordPosting
             {
                 if (RecordFields.Of(lineType, theirs) is null) return NotSetUp();
                 var value = shownRecord.GetValueOrDefault(EntityJson.Str(mine) ?? "");
-                filter.Add(value is null ? RecordSql.Column(lineType, theirs) + " IS NULL" : RecordSql.Column(lineType, theirs) + " = " + filter.Param(value));
+                filter.Equal(theirs, value);
             }
             var names = RecordFields.All(lineType);
             var id = RecordSql.Sys(lineType, "id");

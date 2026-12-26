@@ -43,15 +43,13 @@ public static class RecordEndlessWhere
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject { Count: 1 } entry || !IsShape(entry[Key])) { resolved[name] = value?.DeepClone(); continue; }
-            if (type.Field(name) is not { Type: "lookup" } lookup || lookup.Target != type.Key) throw new GridQueryException($"'{name}' is not a lookup of {type.Key} to itself.");
-            var parents = new Dictionary<int, int?>();
-            foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-                         $"SELECT {RecordSql.Sys(type, "id")} AS [k], {RecordSql.Column(type, name)} AS [p] FROM {RecordSql.Quoted(type.Key)};", [], ["k", "p"], ct))
-                if (RecordLookups.Id(row["k"]) is { } id) parents[id] = RecordLookups.Id(row["p"]);
-            resolved[name] = new JsonObject { [Key] = new JsonArray(Find(parents).Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
+            resolved[name] = Resolved(Find(await RecordTrees.ParentsAsync(services, type, name, activeOnly: false, ct)));
         }
         return resolved;
     }
+
+    /// <summary>The resolved entry: the ids of the rows it keeps.</summary>
+    internal static JsonObject Resolved(IEnumerable<int> ids) => new() { [Key] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
 
     /// <summary>The condition of a resolved entry on the id column of the rows; "1 = 0" for no row, and for an entry that was not resolved.</summary>
     public static string Sql(string idColumn, JsonNode? operand)

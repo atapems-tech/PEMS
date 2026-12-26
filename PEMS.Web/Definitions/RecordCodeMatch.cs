@@ -254,7 +254,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         if (gateParameters["allRows"] is null) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, s["where"] as JsonObject, asked, ct), request.UserName);
+        await filter.WhereAsync(services, s["where"] as JsonObject, asked, request.UserName, ct);
         var narrow = Narrow(filter, type, codes, texts, compare, look);
         if (narrow.Count == 0) return;
         filter.Add("(" + string.Join(" OR ", narrow) + ")");

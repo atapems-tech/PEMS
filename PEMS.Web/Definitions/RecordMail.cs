@@ -189,7 +189,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+        await filter.WhereAsync(services, where, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         filter.Add(RecordSql.Column(type, spec.Status) + " = " + filter.Param(spec.Queued));   // only rows that wait: a sent, failed or skipped row is never queued by a where that is too wide
         var id = RecordSql.Sys(type, "id");
         var rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);

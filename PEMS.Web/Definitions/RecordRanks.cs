@@ -318,11 +318,13 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         IReadOnlyCollection<int> ids, CancellationToken ct)
     {
         var parameters = new List<object?>();
-        string Param(object? value) => RecordDb.Param(parameters, value);
         var any = new List<string>();
         foreach (var scope in scopeRows)
-            any.Add(spec.Scope.Count == 0 ? "1 = 1" : "(" + string.Join(" AND ", spec.Scope.Select(s => scope.GetValueOrDefault(s) is null or "" ? Column(type, s) + " IS NULL" : $"{Column(type, s)} = {Param(scope[s])}")) + ")");
-        foreach (var id in ids) any.Add($"{RecordSql.Sys(type, "id")} = {Param(id)}");
+        {
+            var held = spec.Scope.Select(s => RecordDb.Holds(Column(type, s), scope.GetValueOrDefault(s), parameters)).ToList();
+            any.Add(held.Count == 0 ? "1 = 1" : "(" + string.Join(" AND ", held) + ")");
+        }
+        foreach (var id in ids) any.Add($"{RecordSql.Sys(type, "id")} = {RecordDb.Param(parameters, id)}");
         if (any.Count == 0) return [];
         var names = new List<string> { "id", "rank", "active" };
         names.AddRange(spec.Scope);
@@ -344,8 +346,8 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         string Param(object? value) => RecordDb.Param(parameters, value);
         // SCRUM-1250 (wave 2, P19): a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param) : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
-        var count = await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};", parameters, ct);
-        return spec.GateName is not null ? Convert.ToInt32(count, CultureInfo.InvariantCulture) > 0 : RecordRanks.Gate(true, spec, _ => Convert.ToInt32(count, CultureInfo.InvariantCulture) > 0);
+        var found = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};", parameters, ct) > 0;
+        return spec.GateName is not null ? found : RecordRanks.Gate(true, spec, _ => found);
     }
 
     /// <summary>The new ranks, in one transaction (with the stamps of the change).</summary>

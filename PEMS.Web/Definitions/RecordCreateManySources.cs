@@ -140,7 +140,7 @@ public static class RecordCreateManySources
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+        await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var id = RecordSql.Sys(type, "id");
         var order = EntityJson.Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
         var rows = await RecordDb.RowsAsync(db,

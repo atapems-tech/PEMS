@@ -175,9 +175,7 @@ public static class RecordNumbering
     /// added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
     /// </summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
-    {
-        return string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordSql.Column(type, s) + (row.GetValueOrDefault(s) is null or "" ? " IS NULL" : " = " + RecordDb.Param(parameters, row[s]))));
-    }
+        => string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)));
 
     /// <summary>The least number of digits of the sequence.</summary>
     public static int Width(string pattern) => pattern[^2] - '0';

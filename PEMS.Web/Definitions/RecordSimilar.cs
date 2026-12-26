@@ -121,7 +121,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         var where = request.Parameters.Json("where") as JsonObject;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, request.Asked, ct), request.UserName);
+        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         if (normalized is not null) filter.Add(NarrowSql(RecordSql.Column(type, normalized), key, filter.Param));
         var stored = normalized is not null ? RecordSql.Column(type, normalized) : RecordSql.Column(type, field);
         var sql = $"SELECT TOP ({MaxCompared.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field)}, {stored} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";

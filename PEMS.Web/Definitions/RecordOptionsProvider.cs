@@ -123,8 +123,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, WhereOf(request.Parameters),
-            name => request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
+        await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
         var db = services.GetRequiredService<PEMSDbContext>();
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         if (request.Search is { } search)   // SCRUM-1384

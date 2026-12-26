@@ -61,12 +61,7 @@ public static class RecordUpserts
     {
         var parameters = new List<object?>();
         var fixedWhere = where is null ? null : RecordRowAccess.WhereCondition(type, where, null, v => RecordDb.Param(parameters, v));   // SCRUM-1080: keyWhere
-        var conditions = key.Select(k =>
-        {
-            if (values.GetValueOrDefault(k) is null or "") return RecordSql.Column(type, k) + " IS NULL";
-            parameters.Add(values[k]);
-            return $"{RecordSql.Column(type, k)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        }).Concat(fixedWhere is null ? [] : [fixedWhere]);
+        var conditions = key.Select(k => RecordDb.Holds(RecordSql.Column(type, k), values.GetValueOrDefault(k), parameters)).Concat(fixedWhere is null ? [] : [fixedWhere]);
         return ($"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE {string.Join(" AND ", conditions)} ORDER BY {RecordSql.Sys(type, "id")};", parameters);
     }
 
@@ -279,19 +274,13 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         if (!AllRows(p)) RecordRowAccess.Apply(filter, type, roles, userName);   // SCRUM-1069
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, p["where"] as JsonObject, key => values.GetValueOrDefault(key), ct), userName);
+        await filter.WhereAsync(services, p["where"] as JsonObject, key => values.GetValueOrDefault(key), userName, ct);
         return Pick(type, p, values, userName, filter, parameters);
     }
 
     private static (string Sql, List<object?> Parameters)? Pick(RecordType type, JsonObject p, IReadOnlyDictionary<string, string?> values, string? userName, RecordFilter filter, List<object?> parameters)
     {
-        foreach (var (name, valueName) in p["match"] as JsonObject ?? [])
-        {
-            if (RecordFields.Of(type, name) is not { } field) return null;
-            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
-            if (value is EntityJson.NotConvertible) return null;
-            filter.Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + filter.Param(value));
-        }
+        if (!filter.Match(p["match"] as JsonObject, values, userName)) return null;
         var id = RecordSql.Sys(type, "id");
         var desc = On(p["desc"]) ? " DESC" : "";
         var order = RecordReadPick.Order(type, p, desc.Length > 0) is { } byExpression ? byExpression : EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;

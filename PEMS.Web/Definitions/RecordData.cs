@@ -103,6 +103,12 @@ internal static class RecordDb
         return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
     }
 
+    /// <summary>The condition that a column holds a value, added to <paramref name="parameters"/>; an empty text counts as no value.</summary>
+    public static string Holds(string column, object? value, List<object?> parameters) => column + (value is null or "" ? " IS NULL" : " = " + Param(parameters, value));
+
+    /// <summary>The names of the parameters of a statement whose parameters are <paramref name="values"/>, for an IN list.</summary>
+    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+
     public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
     {
         if (!db.Database.IsSqlServer()) throw new GridQueryException("Record types need SQL Server.");
@@ -165,6 +171,22 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     public void Add(string condition) => _conditions.Add(condition);
 
+    /// <summary>Keeps the rows whose field holds the value; without a value the rows where it is empty.</summary>
+    public void Equal(string name, object? value) => Add(RecordSql.Column(type, name) + (value is null ? " IS NULL" : " = " + Param(value)));
+
+    /// <summary>Keeps the rows that hold the posted values <paramref name="match"/> names (field to value name); false when a field is unknown or a value does not fit it.</summary>
+    public bool Match(JsonObject? match, IReadOnlyDictionary<string, string?> values, string? userName)
+    {
+        foreach (var (name, valueName) in match ?? [])
+        {
+            if (RecordFields.Of(type, name) is not { } field) return false;
+            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
+            if (value is EntityJson.NotConvertible) return false;
+            Equal(name, value);
+        }
+        return true;
+    }
+
     /// <summary>SCRUM-1384: the column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
     public void Among(string column, IReadOnlyCollection<object?> values)
     {
@@ -174,6 +196,10 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     /// <summary>SCRUM-1250 (P8): the target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
+
+    /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it names.</summary>
+    public async Task WhereAsync(IServiceProvider services, JsonObject? where, Func<string, string?>? parameter, string? userName, CancellationToken ct)
+        => Fixed(await RecordWhere.PrepareAsync(services, this, type, where, parameter, ct), userName);
 
     /// <summary>SCRUM-1250 (P8): a filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
     internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
@@ -204,7 +230,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             }
             var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
             if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
-            Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + Param(value));
+            Equal(name, value);
         }
     }
 

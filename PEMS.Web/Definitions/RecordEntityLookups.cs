@@ -54,16 +54,7 @@ public static class RecordEntityLookups
     /// model's read right: the entity's own rights are not asked for this one property.</param>
     public static async Task<Dictionary<int, object?>?> LabelsAsync(IServiceProvider scope, string entityName, string label, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, CancellationToken ct,
         bool byModel = false)
-    {
-        var catalog = scope.GetRequiredService<EntityCatalog>();
-        if (Problem(catalog, entityName, label) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
-        var entity = catalog.Get(entityName)!;
-        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, [label]))) return null;   // SCRUM-1171: a read grant may cover the label
-        if (ids.Count == 0) return new Dictionary<int, object?>();
-        var db = scope.GetRequiredService<PEMSDbContext>();
-        var method = typeof(RecordEntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        return await (Task<Dictionary<int, object?>>)method.Invoke(null, [db, entity.KeyProperty, label, ids, ct])!;
-    }
+        => (await ValuesAsync(scope, entityName, [label], ids, roles, ct, byModel))?.ToDictionary(row => row.Key, row => row.Value[label]);
 
     /// <summary>
     /// SCRUM-1250 (wave 2, P6): several properties of the given ids (a template label, the <c>columns</c> of a lookup), read as <see cref="LabelsAsync"/> reads one: with the entity's own read
@@ -105,17 +96,6 @@ public static class RecordEntityLookups
         var kp = typeof(T).GetProperty(key)!;
         var read = properties.Distinct(StringComparer.Ordinal).ToDictionary(n => n, n => typeof(T).GetProperty(n)!, StringComparer.Ordinal);
         return rows.ToDictionary(r => (int)kp.GetValue(r)!, r => read.ToDictionary(e => e.Key, e => (object?)System.Convert.ToString(e.Value.GetValue(r), CultureInfo.InvariantCulture), StringComparer.Ordinal));
-    }
-
-    private static async Task<Dictionary<int, object?>> Read<T>(PEMSDbContext db, string key, string label, IReadOnlyCollection<int> ids, CancellationToken ct) where T : class
-    {
-        var p = Expression.Parameter(typeof(T), "x");
-        var keyOf = Expression.Property(p, key);
-        var list = ids.ToList();
-        var contains = Expression.Call(Expression.Constant(list), typeof(List<int>).GetMethod(nameof(List<int>.Contains))!, keyOf);
-        var rows = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(contains, p)).Take(500).ToListAsync(ct);
-        var kp = typeof(T).GetProperty(key)!; var lp = typeof(T).GetProperty(label)!;
-        return rows.ToDictionary(r => (int)kp.GetValue(r)!, r => (object?)System.Convert.ToString(lp.GetValue(r), CultureInfo.InvariantCulture));
     }
 }
 

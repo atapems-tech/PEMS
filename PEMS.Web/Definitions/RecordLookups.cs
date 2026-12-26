@@ -281,7 +281,7 @@ public static class RecordLookups
         if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
         if (!await RecordAccess.CanReadAsync(services, options, roles, ct)) return labels;
         var p = values.Cast<object?>().ToList();
-        var where = $"{RecordSql.Column(options, "code")} IN ({string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))})";
+        var where = $"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})";
         if (options.Field("list") is not null && ListName(listJson) is { } name)
         {
             p.Add(name);
@@ -349,10 +349,10 @@ public static class RecordLookups
     public static (string Sql, List<object?> Parameters) ValuesSql(RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture)
     {
         var p = ids.Cast<object?>().ToList();
-        var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-        var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
+        var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
         var id = RecordSql.Sys(target, "id");
-        return ($"SELECT {string.Join(", ", names.Select(n => RecordFields.Shown(target, n, culture)).Prepend(id))} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p);
+        var columns = names.Select(n => RecordFields.Shown(target, n, culture)).Prepend(id);
+        return ($"SELECT {string.Join(", ", columns)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)}){visible};", p);
     }
 
     private static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
@@ -370,7 +370,7 @@ public static class RecordLookups
     {
         if (ids.Count == 0) return [];
         var id = RecordSql.Sys(target, "id");
-        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", ids.Cast<object?>().ToList(), ["id"], ct);
+        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)});", ids.Cast<object?>().ToList(), ["id"], ct);
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
@@ -378,12 +378,8 @@ public static class RecordLookups
     {
         var labels = new Dictionary<int, object?>();
         if (ids.Count == 0) return labels;
-        var p = ids.Cast<object?>().ToList();
-        var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-        // SCRUM-1005: a row of the target the user may not see gives no label
-        var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
-        var id = RecordSql.Sys(target, "id");   // SCRUM-1258: [id] in a model
-        var found = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordFields.Shown(target, label, culture)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p, ["id", "label"], ct);
+        var (sql, p) = ValuesSql(target, [label], ids, roles, userName, culture);   // SCRUM-1005: a row of the target the user may not see gives no label
+        var found = await RecordDb.RowsAsync(db, sql, p, ["id", "label"], ct);
         foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
         return labels;
     }

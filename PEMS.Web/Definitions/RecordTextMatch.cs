@@ -246,7 +246,7 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         var where = request.Parameters.Json("where") as JsonObject;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, request.Asked, ct), request.UserName);
+        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))
             .Select(r => (Id: RecordLookups.Id(r["id"]), Code: EntityJson.Show(RecordValues.Shown(r["code"])), Name: EntityJson.Show(RecordValues.Shown(r["name"]))))

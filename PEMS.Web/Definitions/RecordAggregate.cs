@@ -281,7 +281,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var filter = new RecordFilter(type, parameters);
         // SCRUM-1005: a count never includes a row the user may not see; SCRUM-1250 (wave 2d): allRows counts the rows the where keeps
         if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.Asked, ct), request.UserName);   // SCRUM-1250 (P8)
+        await filter.WhereAsync(scope.ServiceProvider, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.Asked, request.UserName, ct);   // SCRUM-1250 (P8)
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f, filterable);
@@ -292,7 +292,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         foreach (var measureWhere in measureWheres)   // SCRUM-1250 (E13): the measure's where as a bit, its values parameters of the same read
         {
             var tested = new RecordFilter(type, parameters);
-            tested.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, tested, type, JsonNode.Parse(measureWhere) as JsonObject, request.Asked, ct), request.UserName);   // SCRUM-1087: a measure may test a path, and its parameters
+            await tested.WhereAsync(scope.ServiceProvider, JsonNode.Parse(measureWhere) as JsonObject, request.Asked, request.UserName, ct);   // SCRUM-1087: a measure may test a path, and its parameters
             selected.Add($"CAST(CASE WHEN {tested.Condition} THEN 1 ELSE 0 END AS bit)");
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();

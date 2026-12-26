@@ -39,7 +39,7 @@ public static class RecordTreeWhere
         if (RecordFields.Of(type, field) is null) return null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, (JsonObject)of["where"]!.DeepClone(), parameter, ct), null);
+        await filter.WhereAsync(services, (JsonObject)of["where"]!.DeepClone(), parameter, null, ct);
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};", parameters, ["node"], ct);
         return rows.Count == 0 ? null : RecordLookups.Id(rows[0]["node"])?.ToString(CultureInfo.InvariantCulture);

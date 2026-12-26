@@ -145,7 +145,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+        await filter.WhereAsync(services, where, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var table = RecordSql.Quoted(type.Key);
         var id = RecordSql.Sys(type, "id");
         var (top, order) = FirstOrder(type, p);

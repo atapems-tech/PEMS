@@ -234,7 +234,7 @@ public static class RecordReminders
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, reminder.Where, null, ct), null);
+        await filter.WhereAsync(services, reminder.Where, null, null, ct);
         if (reminder.At is { } at)
         {
             filter.Add($"{RecordSql.Column(type, at)} <= {filter.Param(now)}");

@@ -97,8 +97,8 @@ public static class RecordLookupPaths
                 foreach (var chunk in level.Chunk(ChunkSize))
                 {
                     var p = chunk.Cast<object?>().ToList();
-                    var inList = string.Join(", ", chunk.Select((_, n) => "@p" + n.ToString(CultureInfo.InvariantCulture)));
-                    var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
+                    var inList = RecordDb.Marks(chunk);
+                    var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
                     var id = RecordSql.Sys(target, "id");
                     var sql = $"SELECT {id}, {RecordFields.Shown(target, label, culture)}, {RecordSql.Column(target, parent.Name)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};";
                     foreach (var found in await RecordDb.RowsAsync(db, sql, p, ["id", "label", "parent"], ct))

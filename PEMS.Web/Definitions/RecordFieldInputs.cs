@@ -156,12 +156,7 @@ public static class FieldNormalize
     public static (string Sql, List<object?> Parameters) NextSql(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row)
     {
         var parameters = new List<object?>();
-        var where = field.NextScope!.Select(s =>
-        {
-            if (row.GetValueOrDefault(s) is null or "") return RecordSql.Column(type, s) + " IS NULL";
-            parameters.Add(row[s]);
-            return $"{RecordSql.Column(type, s)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        }).ToList();
+        var where = field.NextScope!.Select(s => RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)).ToList();
         var column = RecordSql.Column(type, field.Name);
         return ($"SELECT ISNULL(MAX({column}), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK){(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};", parameters);
     }

@@ -70,7 +70,7 @@ public static class RecordThreads
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
         {
             var parameters = of.Select(o => (object?)o).ToList();
-            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({string.Join(", ", of.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", parameters, ["k", "p"], ct);
+            return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({RecordDb.Marks(of)});", parameters, ["k", "p"], ct);
         }
         async Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> of) => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"]));
         async Task<Dictionary<int, IReadOnlySet<int>>> Up()

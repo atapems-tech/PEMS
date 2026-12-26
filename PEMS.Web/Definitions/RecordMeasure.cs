@@ -91,7 +91,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
             if (type is null || EntityJson.Str(measure["name"]) is not { } name) return RecordRefusals.NotSetUp();
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
-            filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+            await filter.WhereAsync(services, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
             if (Select(type, measure) is not { } select) return RecordRefusals.NotSetUp();
             var count = await RecordDb.ScalarAsync(db, $"SELECT {select} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ct);
             returned[name] = EntityJson.Str(measure["measure"]) == Sum

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using PEMS.Application.Common;
+using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -45,12 +46,23 @@ public static class RecordTrees
         var found = new List<int>();
         foreach (var chunk in level.Chunk(ChunkSize))
         {
-            var marks = string.Join(", ", chunk.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-            var sql = $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, parent.Name)} IN ({marks});";
+            var sql = $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, parent.Name)} IN ({RecordDb.Marks(chunk)});";
             foreach (var child in await RecordDb.RowsAsync(db, sql, chunk.Select(n => (object?)n).ToList(), ["id"], ct))
                 if (RecordLookups.Id(child.GetValueOrDefault("id")) is int childId) found.Add(childId);
         }
         return found;
+    }
+
+    /// <summary>The parent of every row of a model whose <paramref name="lookup"/> points to the model itself, by the id of the row.</summary>
+    public static async Task<Dictionary<int, int?>> ParentsAsync(IServiceProvider services, RecordType type, string lookup, bool activeOnly, CancellationToken ct)
+    {
+        if (type.Field(lookup) is not { Type: "lookup" } field || field.Target != type.Key) throw new GridQueryException($"'{lookup}' is not a lookup of {type.Key} to itself.");
+        var active = activeOnly ? $" WHERE {RecordSql.Sys(type, "is-active")} = 1" : "";
+        var sql = $"SELECT {RecordSql.Sys(type, "id")} AS [k], {RecordSql.Column(type, lookup)} AS [p] FROM {RecordSql.Quoted(type.Key)}{active};";
+        var parents = new Dictionary<int, int?>();
+        foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, [], ["k", "p"], ct))
+            if (RecordLookups.Id(row["k"]) is { } id) parents[id] = RecordLookups.Id(row["p"]);
+        return parents;
     }
 
     private const int ChunkSize = 1000;
