@@ -49,7 +49,7 @@
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
+    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "sources": {
       "services.taxi-request.total-taxi-requests": {
         "version": 1,

@@ -152,9 +152,7 @@
             "roles": [
               "Services.Requester"
             ],
-            "where": {
-              "requester": "$user"
-            }
+            "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] }
           }
         ]
       }

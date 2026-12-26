@@ -437,7 +437,7 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | OD7 | Improvement | The form "List data source" of the studio wrote a list of the old engine | It writes a list of a model | Studio |
 | OD8 | Limitation | Who may read or write 29 business tables (units, warehouses, skills and the like) stood in the program | It stands in the model, with the same rights as before. An administrator who may publish definitions can change it, as for every other table with a model. Tables of accounts, roles, rights, logs and storage stay fixed: nobody changes their access in the studio | Studio, access of a model |
 | OD9 | Limitation | The figure about role rights on the setup page could be asked by any signed-in user through its address | It is given only to people who may open the setup page (Setup.View) | Setup |
-| OD10 | Improvement | The audit log kept the old and new value of a changed sign-in token and of the encrypted password of a storage provider | It says that the value changed, by whom and when, without the value. Rows written before stay as they are | Administration, audit log |
+| OD10 | Improvement | The audit log kept the old and new value of a changed sign-in token and of the encrypted password of a storage provider | It says that the value changed, by whom and when, without the value. Rows written before: OP3 | Administration, audit log |
 | OD11 | Improvement | The list of sub-equipment on the equipment page was asked by a field that does not exist, so it could not show them | It shows the active equipment below this one | Equipment page, sub-equipment |
 
 ## One approval engine (ERP 4: SCRUM-1399, train 17)
@@ -492,3 +492,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | LO3 | Improvement | A first start on an empty database went on after a problem, with a part of the system missing | It stops and names every problem; the next start tries again. An update goes on as before | Start |
 | LO4 | Improvement | An installation that changed one part of a model (its fields, storage or settings) got nothing new of that model with an update | It gets what the product adds (a new section, property or field). What it changed or removed stays its own; access rules it changed stay whole. If the result is not valid, its version stays as it was | Every customised model, module, screen and flow; first of all part catalogue approvals and the files of documents |
 | LO5 | Limitation | A step whose responsible persons were limited to a kind of scope the system did not know was open to every candidate | Nobody passes, and the reason is told | Approvals: who may take a step |
+
+## Open points the owner approved (SCRUM-1416)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| OP1 | Improvement | A manager with only the role Services.Requester had to approve a request but could not open it: the role sees only its own requests | The person who must decide now also sees and opens the request, as long as that step is open. After the decision the request is closed for this person again | Vehicle request, taxi request, travel cost claim |
+| OP2 | Improvement | A Persian PDF was drawn with Arial of the server; a server without Arial took any other font | It is drawn with Vazirmatn, which is part of the program. English PDFs stay with Arial | Every PDF in Persian |
+| OP3 | Improvement | Old rows of the audit log held password hashes, sign-in tokens and the encrypted password of a storage provider (OD10) | They say that the value changed, by whom and when, without the value. The upgrade does it once and cannot be undone; a backup made before still holds the values | Administration, audit log |

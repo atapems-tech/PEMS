@@ -62854,7 +62854,14 @@
               "Services.Requester"
             ],
             "where": {
-              "requester": "$user"
+              "$or": [
+                {
+                  "requester": "$user"
+                },
+                {
+                  "candidate": true
+                }
+              ]
             }
           }
         ],
@@ -62897,7 +62904,14 @@
               "Services.Requester"
             ],
             "where": {
-              "requester": "$user"
+              "$or": [
+                {
+                  "requester": "$user"
+                },
+                {
+                  "candidate": true
+                }
+              ]
             }
           }
         ],
@@ -63009,7 +63023,14 @@
               "Services.Requester"
             ],
             "where": {
-              "requester": "$user"
+              "$or": [
+                {
+                  "requester": "$user"
+                },
+                {
+                  "candidate": true
+                }
+              ]
             }
           }
         ],

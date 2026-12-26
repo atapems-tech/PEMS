@@ -46,6 +46,8 @@
   <ItemGroup>
     <Content Remove="AcceptedPages\**" />
     <EmbeddedResource Include="AcceptedPages\*.json" LogicalName="code-definitions/%(Filename)%(Extension)" />
+    <!-- SCRUM-1416: the font of the PDF engine and its licence travel inside the program, so a PDF looks the same on every server. -->
+    <EmbeddedResource Include="Definitions\Fonts\*" LogicalName="fonts/%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- Runtime user uploads are data, not part of a release: never ship whatever is in wwwroot/uploads on the build machine. -->
   <ItemGroup>
