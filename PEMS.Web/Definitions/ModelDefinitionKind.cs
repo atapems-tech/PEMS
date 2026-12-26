@@ -74,6 +74,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/format", "wrong-type", "Def_Err_Type", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی.")));
             if (f["images"] is { } imagesNode && (!RecordHtml.IsHtml(KindChecks.Str(f["format"])) || imagesNode is not JsonValue imv || !imv.TryGetValue<bool>(out _)))
                 errors.Add(new(at + "/images", "wrong-type", "Def_Err_Type", Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html.")));
+            if (f[ConvertedKeys.FormerOptions] is { } former && (f["choices"] is null || KindChecks.Str(former) is not { } list || !RecordSql.TypeKey.IsMatch(list)))
+                errors.Add(new($"{at}/{ConvertedKeys.FormerOptions}", "wrong-type", "Def_Err_Type", Both("formerOptions is the key of the choice list the choices of this field replaced.", "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند.")));
             if (f["rank"] is not null && type != "decimal")
                 errors.Add(new(at + "/rank", "wrong-type", "Def_Err_Type", Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است.")));
             // SCRUM-1302 (E1-A7, A11): tree (a bool on a lookup; the start check holds it to the model itself) and its maxDepth (2 to 50, with tree only)
