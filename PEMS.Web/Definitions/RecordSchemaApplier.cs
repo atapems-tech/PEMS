@@ -41,7 +41,7 @@ public static class RecordSchemaApplier
             try { if (await TableAsync(db, type, takenOver, added, problems, ct)) created++; }
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct));   // SCRUM-1258: a data source or action may name a model m.x
+        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));   // SCRUM-1258: a data source or action may name a model m.x
         // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable; SCRUM-1080: the targets of the link lists
         if (catalog is not null) problems.AddRange(all.SelectMany(t => RecordEntityLookups.Problems(t, catalog).Concat(RecordLinkTargets.Problems(t, catalog))));
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
@@ -151,9 +151,16 @@ public static class RecordSchemaApplier
         return false;
     }
 
+    /// <summary>SCRUM-1420: the old record types of every published model, those of a module that is switched off too, which the definition store does not show.</summary>
+    private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
+        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.PublishedVersion!.PayloadJson).ToListAsync(ct))
+            .Select(p => EntityJson.Str(JsonNode.Parse(p)?["model"]?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
     /// <summary>The record names used by data sources and actions (steps included) that the record types do not have.</summary>
-    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct)
+    /// <param name="hidden">The record types of models the store does not show (<see cref="HiddenTypesAsync"/>), asked when a name is unknown: what names one is a note, not a problem.</param>
+    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct, Func<Task<IReadOnlySet<string>>>? hidden = null)
     {
+        IReadOnlySet<string>? closed = null;
         var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
         var problems = new List<string>();
         foreach (var d in await store.ListPublishedAsync("data-source", "core", ct))
@@ -167,8 +174,7 @@ public static class RecordSchemaApplier
             {
                 if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key;   // SCRUM-1420: the key of a record type that is a model now
-                if (named is null) { problems.Add(InstallNote.Kept($"action {d.Key}: its record type '{typeKey}' is not published (its module may be off), so nobody is offered the action.")); continue; }
+                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;   // SCRUM-1420: the key of a record type that is a model now
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
@@ -178,6 +184,11 @@ public static class RecordSchemaApplier
             foreach (var step in steps)
                 if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)   // SCRUM-1250: record.bulk names no record type of its own
                 {
+                    if (hidden is not null && EntityJson.Str((step["parameters"] as JsonObject)?["recordType"]) is { } named && !byKey.ContainsKey(named) && (closed ??= await hidden()).Contains(named))
+                    {
+                        problems.Add(InstallNote.Kept($"action {d.Key}: '{named}' belongs to a module that is switched off, so the action does nothing."));
+                        continue;
+                    }
                     problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
                     if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable) problems.Add($"action {d.Key}: {notApplicable}");   // SCRUM-1250 (P2)
                     problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));   // SCRUM-1004

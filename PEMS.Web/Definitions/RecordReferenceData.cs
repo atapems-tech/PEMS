@@ -70,7 +70,7 @@ public static class RecordReferenceDataApplier
             if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
             var isActive = RecordSql.SystemName(type, "isActive");
             var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
-            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || n == key) is { } unknown)
+            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
             { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}."); continue; }
             if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
             { problems.Add($"reference-data {definition.Key}: '{notLinks}' is not a link-list field of {type.Key}."); continue; }

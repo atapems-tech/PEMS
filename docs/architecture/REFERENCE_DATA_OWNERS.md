@@ -28,7 +28,7 @@ Owners:
 | `HelpContentSeeder` | Help articles and categories | platform | Product documentation, updated with every release | moved: help-article/core/help-*.json, 61 articles (1138) | confirmed 2026-11-25 |
 | `HelpKnowledgeSeeder` | Help knowledge layer (concepts, standard references) | platform | Product documentation | moved: help-article/core/help-concept-*, help-discipline-*, help-standard-*, 29 articles (1139); the 8 standard records stay in the seeder (official addresses, decision 1141) | confirmed 2026-11-25 |
 | `HelpVisualSeeder` | Help visuals | platform | Product documentation | moved: the "visuals" of help-article/core/help-*.json, 12 visuals (1137, 1138) | confirmed 2026-11-25 |
-| `IrnDispositionWorkflowSeeder` | Workflow: irn-disposition | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/warehouse.irn-disposition.json (804, SCRUM-1250 U2) | confirmed 2026-11-25 |
+| `IrnDispositionWorkflowSeeder` | Workflow: irn-disposition | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/warehouse.irn.json (SCRUM-1399; before: a flow of its own, 804) | confirmed 2026-11-25 |
 | `IrnHoldResolutionWorkflowSeeder` | Workflow: irn-hold-resolution | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/warehouse.irn-hold-resolution.json (804, SCRUM-1250 U2) | confirmed 2026-11-25 |
 | `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | moved: reference-data/core/letter-template.json (1147) | confirmed 2026-11-25 |
 | `MaintenanceActivitySeeder` | Maintenance activities | extensible | Standards-based baseline plus customer activities | moved: reference-data/core/maintenance-activities.json (1348) | confirmed 2026-11-25 |
@@ -67,7 +67,7 @@ Owners:
 | `WorkOrderReopenPermissionSeeder` | Work order reopen permission grants | application | Additive grants; a manual deactivation stays | moved: permission set work-order-access of module/core/work.json (SCRUM-1350) | confirmed 2026-11-25 |
 | `WorkOrderReviewWorkflowSeeder` | Work order review workflow, 1 stage | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/work.work-order-review.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
 | `WorkRequestWorkflowSeeder` | Work request workflow, definition and binding | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/work.work-request.json, a flow over the model work.work-request (SCRUM-1350; an installed copy is left as it is) | confirmed 2026-11-25 |
-| `WorkflowBindingBackfillSeeder` | Explicit binding of every module workflow (not a list) | platform | Shipped workflow document (SCRUM-517) | stays code: a backfill over the bindings, not workflow content | confirmed 2026-11-25 |
+| `WorkflowBindingBackfillSeeder` | Explicit binding of every module workflow (not a list) | platform | Shipped workflow document (SCRUM-517) | moved: deleted with the old workflow runtime, no binding is left (SCRUM-1399) | confirmed 2026-11-25 |
 | `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | moved: permission-set/core/workflow-management-access.json (1110) | confirmed 2026-11-25 |
 
 Count: 61 seeder classes (application 18, extensible 18, platform 25).

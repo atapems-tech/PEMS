@@ -29,13 +29,21 @@ public static partial class RecordListTexts
         var name = part.Groups[1].Value;
         if (!part.Groups[2].Success) return RecordFields.Of(child, name) is null ? null : RecordSql.Column(child, name);
         if (child.Field(name) is { Type: "lookup", Target: { } key } && models?.GetValueOrDefault(key) is { } model)   // SCRUM-1082
-            return part.Groups[3].Success || RecordFields.Of(model, part.Groups[2].Value) is null ? null : RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
+        {
+            if (RecordFields.Of(model, part.Groups[2].Value) is null) return null;
+            var value = RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
+            if (!part.Groups[3].Success) return value;
+            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;   // SCRUM-1420: a lookup of that model ({post.team.Name})
+        }
         var first = RecordGridProvider.EntityLabelOrderSql(child, name, part.Groups[2].Value);
         if (!part.Groups[3].Success) return first;
         if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);   // a reference of the entity by its name ({buyer.Department.Name})
-        return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity && RecordWhere.PointedTable(entity, part.Groups[2].Value) is { } next && next.Columns.TryGetValue(part.Groups[3].Value, out var column)
-            ? $"(SELECT TOP (1) n_s.{column} FROM {next.Table} n_s WHERE n_s.{next.Key} = {first})" : null;
+        return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity ? Of(RecordWhere.PointedTable(entity, part.Groups[2].Value), part, first) : null;
     }
+
+    /// <summary>The third name of a placeholder: a property of the row of <paramref name="table"/> with the key <paramref name="id"/>.</summary>
+    private static string? Of((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? table, Match part, string id)
+        => table is { } next && next.Columns.TryGetValue(part.Groups[3].Value, out var column) ? $"(SELECT TOP (1) n_s.{column} FROM {next.Table} n_s WHERE n_s.{next.Key} = {id})" : null;
 
     /// <summary>SCRUM-1364: the placeholder as a text, empty for nothing. A date of the child as yyyy-MM-dd; its long texts (no length, or one above 400) whole, everything else in 400 characters.</summary>
     private static string Shown(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)

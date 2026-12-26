@@ -41,6 +41,17 @@ public sealed class ActionConventionsTests
     private static readonly PublishedDefinition List = Def("page", "test-conv-items", """{"rowActions":[{"url":"/a/test-conv-item-toggle","method":"post"}]}""");
 
     [Fact]
+    public async Task An_action_of_a_module_that_is_switched_off_is_a_note_and_of_an_unknown_type_a_problem()   // SCRUM-1420
+    {
+        var store = new Store(Def("action", "off-create", """{"handler":"record.create","parameters":{"recordType":"off-item"}}"""), Def("action", "wrong-create", """{"handler":"record.create","parameters":{"recordType":"wrong-item"}}"""));
+        var found = await RecordSchemaApplier.CheckUsagesAsync(store, [], default, () => Task.FromResult<IReadOnlySet<string>>(new HashSet<string> { "off-item" }));
+        Assert.Equal(2, found.Count);
+        Assert.True(PEMS.Persistence.Initialization.InstallNote.Is(found[0]));
+        Assert.False(PEMS.Persistence.Initialization.InstallNote.Is(found[1]));
+        Assert.Contains("'wrong-item' does not exist", found[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_used_key_of_a_record_type_is_derived_from_the_record_type_and_its_form()
     {
         var conventions = new ActionConventions(new Store(Type, Form, List));
