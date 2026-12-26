@@ -30,8 +30,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         var stored = await inner.GetPublishedAsync(kind, key, appKey, ct);
-        if (stored is not null || appKey != "core" || kind is not ("page" or "form" or "data-source" or "action") || !key.Contains('.')) return stored;
-        try { return await DeriveAsync(kind, key, appKey, ct); }
+        if (stored is not null || appKey != "core" || kind is not ("page" or "form" or "data-source" or "action")) return stored;
+        try
+        {
+            if (key.Contains('.')) return await DeriveAsync(kind, key, appKey, ct);
+            // SCRUM-1424: a choice list a model took over keeps answering by its old key
+            return kind == DerivedDataSources.Kind && await ConvertedKeys.OptionsNowAsync(inner, key, ct) is { } now ? await DeriveAsync(kind, now, appKey, ct) is { } list ? list with { Key = key } : null : null;
+        }
         catch (JsonException) { return null; }
     }
 

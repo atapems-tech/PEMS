@@ -98,6 +98,7 @@
           "en": "Permit type"
         },
         "required": true,
+        "formerOptions": "permit-types",
         "choices": [
           {
             "slug": "cold-work",
