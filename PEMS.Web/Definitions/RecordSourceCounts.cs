@@ -23,7 +23,7 @@ public static class RecordSourceCounts
     /// <summary>The definition check of one entry; <paramref name="fields"/> are the columns the rows have (its name is checked with the other added columns).</summary>
     public static void Check(JsonObject count, string at, IReadOnlySet<string> fields, List<DefinitionFieldError> errors)
     {
-        errors.ExpectKnown(count, Properties, at, "a property of a source count");
+        errors.ExpectOnly(count, Properties, at, "a property of a source count");
         if (!Slug.IsValid(EntityJson.Str(count["source"]))) errors.Required(at + "/source", "A source count names the grid data source whose rows it counts (source).");
         if (count["match"] is { } asked)
         {

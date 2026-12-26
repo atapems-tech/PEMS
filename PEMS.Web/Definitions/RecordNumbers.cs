@@ -249,7 +249,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         var pattern = EntityJson.Str(p["pattern"]);
         if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null)
             return NotSetUp();
-        if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return RecordRefusals.NotAllowed();
+        if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return ActionOutcome.NotPermitted;
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();
@@ -262,7 +262,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             var number = IsScheme(scheme) ? await RecordNumbers.OfSchemeAsync(services, db, type, scheme!, into[0], id, invocation.UserName, ct) : null;
             TranslatableText? refusal = null;
             if (number is null) (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);
-            if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? RecordRefusals.NotSetUpText);
+            if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? RefusalTexts.NotSetUp);
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
             var changes = into.ToDictionary(n => n, _ => (object?)number, StringComparer.Ordinal);

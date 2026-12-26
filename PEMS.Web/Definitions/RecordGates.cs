@@ -88,7 +88,7 @@ public static class RecordGates
         var at = $"/gates/{name}";
         if (!IsName(name)) errors.InvalidName(at, "A gate name starts with a letter and has letters, digits and dashes (at most 40).");
         if (node is not JsonObject o || o.Count == 0) { errors.WrongType(at, "A gate is { permission, roles, where, any, anyOf, message, values }."); return; }
-        errors.ExpectKnown(o, GateProperties, at, "a property of a gate");
+        errors.ExpectOnly(o, GateProperties, at, "a property of a gate");
         if (o["permission"] is { } permission && (EntityJson.Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
             errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
         if (o["roles"] is { } gateRoles && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))

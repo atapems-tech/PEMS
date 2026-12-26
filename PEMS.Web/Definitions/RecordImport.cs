@@ -33,7 +33,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Allowed, "", "a parameter of record.import");
+        errors.ExpectOnly(parameters, Allowed, "", "a parameter of record.import");
         var columns = EntityJson.Names(parameters["columns"]);
         if (columns.Count is 0 or > 50) errors.Required("/columns", "columns lists the field of each column of the sheet, in order.");
         RecordFields.CheckNames(columns.Where(c => c != RecordImportLookups.Unread), "/columns", errors);
@@ -54,7 +54,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
             {
                 RecordFields.CheckNames(values.Select(v => v.Key), "/values", errors);
                 foreach (var (field, node) in values)
-                    errors.ExpectExpression(node, "/values/" + field, Roots, "An expression over row is expected.", int.MaxValue);
+                    errors.ExpectExpression(node, Roots, "/values/" + field, "An expression over row is expected.", int.MaxValue);
             }
         }
         if (parameters["existing"] is { } existing && EntityJson.Str(existing) is not ("update" or "fill" or "keep"))

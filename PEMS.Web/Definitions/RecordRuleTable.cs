@@ -179,13 +179,13 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
                     errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
         }
 
-        errors.ExpectKnown(parameters, Properties, "", "an input here");
+        errors.ExpectOnly(parameters, Properties, "", "an input here");
         if (parameters["start"] is { } start && !IsYesNo(start)) errors.WrongType("/start", "start is true or false.");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
         if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(EntityJson.Str(result["recordType"])) || !RecordSql.IsName(EntityJson.Str(result["code"])))
             errors.Required("/result", "result is { recordType, code }: the coded list the rules give a row of.");
-        else errors.ExpectKnown(result, Result, "/result", "an input here");
+        else errors.ExpectOnly(result, Result, "/result", "an input here");
         Set(parameters["fill"], "/fill");
         if (parameters["suggest"] is { } s)
         {
@@ -193,7 +193,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
                 errors.WrongType("/suggest", "suggest is { recordType, once, set }.");
             else
             {
-                errors.ExpectKnown(suggest, Suggest, "/suggest", "an input here");
+                errors.ExpectOnly(suggest, Suggest, "/suggest", "an input here");
                 Set(suggest["set"], "/suggest/set");
                 if (suggest["once"] is { } once && (once is not JsonArray names || names.Any(n => EntityJson.Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true)))
                     errors.WrongType("/suggest/once", "once is a list of fields of set.");
@@ -204,7 +204,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
         {
             var at = $"/tiers/{i}";
             if (tiers[i] is not JsonObject tier) { errors.WrongType(at, "A tier is { name, label, do, match, rules }."); continue; }
-            errors.ExpectKnown(tier, Tier, at, "an input here");
+            errors.ExpectOnly(tier, Tier, at, "an input here");
             if (string.IsNullOrWhiteSpace(EntityJson.Str(tier["name"]))) errors.Required(at + "/name", "A tier has a name.");
             if (EntityJson.Str(tier["do"]) is not ("fill" or "suggest") and var act) errors.WrongType(at + "/do", $"do is fill or suggest, not '{act}'.");
             else if (EntityJson.Str(tier["do"]) == "suggest" && parameters["suggest"] is null)
@@ -216,7 +216,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
             {
                 if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count || when.Any(w => string.IsNullOrWhiteSpace(EntityJson.Str(w))) || string.IsNullOrWhiteSpace(EntityJson.Str(rule["result"])))
                 { errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match."); continue; }
-                errors.ExpectKnown(rule, Rule, $"{at}/rules/{r}", "an input here");
+                errors.ExpectOnly(rule, Rule, $"{at}/rules/{r}", "an input here");
             }
         }
         return errors;
@@ -236,8 +236,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
-            return RecordRefusals.NotSetUp();
-        if (!await MayAsync(invocation, ct)) return RecordRefusals.NotAllowed();
+            return ActionOutcome.NotSetUp;
+        if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0) return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
         return ActionOutcome.Done(Msg($"{filled} records were filled and {suggested} suggestions made.", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
@@ -258,7 +258,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (!RecordSql.IsName(EntityJson.Str(parameters?["record"]))) errors.Required("/record", "record names the request parameter with the id of the record.");
         if (parameters?["labels"] is { } labels && (labels is not JsonObject texts || texts.Any(t => !RecordSql.IsName(t.Key) || EntityJson.Str(t.Value?["en"]) is null || EntityJson.Str(t.Value?["fa"]) is null)))
             errors.WrongType("/labels", "labels is an object: a compared field to its name in fa and en.");
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-rule-match");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-rule-match");
         return errors;
     }
 

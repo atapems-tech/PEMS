@@ -84,7 +84,7 @@ public static class RecordReadPick
     {
         if (invocation.Parameters is not { } p || p[Agree] is not JsonObject agree) return null;
         if (DiffersSql(type, p, p["where"] as JsonObject, invocation.Values, picked, invocation.Roles, invocation.UserName) is not { } question)
-            return RecordRefusals.NotSetUp();
+            return ActionOutcome.NotSetUp;
         if (await RecordDb.CountAsync(db, question.Sql, question.Parameters, ct) == 0) return null;
         var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("The rows do not agree.", "ردیف‌ها با هم یکی نیستند.");
         var rows = new Dictionary<string, object?>(StringComparer.Ordinal);

@@ -45,7 +45,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         foreach (var source in Sources(p))
         {
             if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(NotSetUp());
-            if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(RecordRefusals.NotAllowed());
+            if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(ActionOutcome.NotPermitted);
             if (RecordCreateManySources.IsLines(source)) continue;
             var gate = await RecordCreateManySources.GateAsync(services, source, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct);
             if (gate.Refusal is not null) return gate;

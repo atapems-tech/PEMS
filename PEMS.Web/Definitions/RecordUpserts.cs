@@ -52,7 +52,7 @@ public static class RecordUpserts
         if (parameters["existsMessage"] is { } message) { if (!hasKey) errors.WrongType("/existsMessage", "existsMessage goes with key."); else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
         if (parameters["remove"] is { } remove)
         {
-            errors.ExpectExpression(hasKey ? remove : null, "/remove", Roots, "remove is an expression over the posted values, with key.");
+            errors.ExpectExpression(hasKey ? remove : null, Roots, "/remove", "remove is an expression over the posted values, with key.");
         }
     }
 
@@ -86,7 +86,7 @@ public static class RecordUpserts
     internal static async Task<(ActionOutcome? Decided, int? Found)> FindAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters!;
-        var notSetUp = RecordRefusals.NotSetUp();
+        var notSetUp = ActionOutcome.NotSetUp;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (notSetUp, null);
         if (KeyValues(type, p, invocation) is not { } values) return (ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست.")), null);
         var (sql, parameters) = FindSql(type, EntityJson.Names(p["key"]), values, p["keyWhere"] as JsonObject);
@@ -191,7 +191,7 @@ public static class RecordSeeds
     {
         var rows = Rows(parameters);
         if (rows.Count == 0) return null;
-        var notSetUp = RecordRefusals.NotSetUp();
+        var notSetUp = ActionOutcome.NotSetUp;
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var ids = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -234,7 +234,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.read");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.read");
         // SCRUM-1364: the row is read under this permission, not under the model's read right and row access
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         if (parameters["match"] is { } m)
@@ -303,9 +303,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
-        if (p is null || type is null) return RecordRefusals.NotSetUp();
+        if (p is null || type is null) return ActionOutcome.NotSetUp;
         if (await RecordAccess.ReaderAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable)
-            return RecordRefusals.NotAllowed();
+            return ActionOutcome.NotPermitted;
         type = readable;
         var db = services.GetRequiredService<PEMSDbContext>();
         var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
@@ -315,7 +315,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (p["match"] is JsonObject)
         {
             if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick)
-                return RecordRefusals.NotSetUp();
+                return ActionOutcome.NotSetUp;
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
             if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa)
                 return ActionOutcome.Refused(RefusalTexts.Fill(Msg(en, fa), invocation.Values.AsRoot()));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step

@@ -113,7 +113,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) { errors.Required("/sources", "record-code-match needs probes and sources."); return errors; }
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-code-match");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-code-match");
         var probes = parameters["probes"] as JsonObject;
         if (probes is null || probes.Count is 0 or > 5 || probes.Any(p => !RecordLookups.ColumnName.IsMatch(p.Key) || !IsParameter(p.Value)))
             errors.WrongType("/probes", "probes is { name: the request parameter that carries a typed code }, 1 to 5.");
@@ -139,7 +139,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         {
             var at = $"/sources/{i}";
             if (sources[i] is not JsonObject s) { errors.WrongType(at, "A source is an object."); continue; }
-            errors.ExpectKnown(s, SourceProperties, at, "a property of a source of record-code-match");
+            errors.ExpectOnly(s, SourceProperties, at, "a property of a source of record-code-match");
             if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(s["name"]) ?? ""))
                 errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
             if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");

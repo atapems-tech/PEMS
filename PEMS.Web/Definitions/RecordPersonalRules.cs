@@ -29,7 +29,7 @@ public static class RecordPersonalRules
 
     public static void Check(JsonObject effect, string at, List<DefinitionFieldError> errors, Action<JsonNode, string> effects)
     {
-        if (!RecordSql.IsModel(KindChecks.Str(effect["model"])))
+        if (!IsModelName(effect["model"]))
             errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
@@ -57,7 +57,7 @@ public static class RecordPersonalRules
 
     private static void CheckWhen(JsonNode when, string at, List<DefinitionFieldError> errors)
     {
-        errors.ExpectExpression(when, at, Roots, "when is an expression over row, record, user and lookups.", 4000);
+        errors.ExpectExpression(when, Roots, at, "when is an expression over row, record, user and lookups.", 4000);
     }
 
     /// <summary>Whether an expression over the rule, the record, the owner and the rule's looked-up rows holds (no expression: yes; SCRUM-1417: one that cannot be worked out throws).</summary>

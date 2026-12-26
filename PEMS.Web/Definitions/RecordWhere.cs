@@ -169,7 +169,7 @@ public static class RecordWhere
                 if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
                 bool Member(string? n) => entity ? RecordSql.IsProperty(n) : Slug.IsValid(n);
-                if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModel(EntityJson.Str(e["model"])))
+                if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !IsModelName(e["model"]))
                     return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
                 if (CatalogInputs.Of("where.exists").Unknown(e).Any() || !RecordWhereGroups.ExistsShape(e)) return false;
@@ -195,7 +195,7 @@ public static class RecordWhere
                     WhereWords.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     RecordThreads.Key => !inOr && ops.Count == 1 && RecordThreads.IsShape(operand),   // SCRUM-1082
                     RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
-                    LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModel(EntityJson.Str(link["model"])) && Slug.IsValid(EntityJson.Str(link["field"]))
+                    LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
                     RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
                     RecordRowsIn.Key => ops.Count == 1 && RecordRowsIn.IsShape(operand),   // SCRUM-1087

@@ -321,7 +321,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A record type is an object.")];
-        errors.ExpectKnown(root, CatalogInputs.Of("record-type"), "", "a property of a record type");
+        errors.ExpectOnly(root, CatalogInputs.Of("record-type"), "", "a property of a record type");
         if (root["fields"] is not JsonArray { Count: > 0 } fields)
         {
             errors.Required("/fields", "A record type has at least one field.");
@@ -361,7 +361,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// <summary>One field: its name (it joins <paramref name="names"/>), its type and the properties of that type.</summary>
     private static void CheckField(JsonObject f, string at, HashSet<string> names, RecordType model, List<DefinitionFieldError> errors)
     {
-        errors.ExpectKnown(f, FieldProperties, at, "a property of a field");
+        errors.ExpectOnly(f, FieldProperties, at, "a property of a field");
         var name = EntityJson.Str(f["name"]);
         if (name is null || !RecordSql.FieldName.IsMatch(name))
             errors.InvalidName($"{at}/name", "A field name starts with a small letter and has letters and digits only (at most 64).");

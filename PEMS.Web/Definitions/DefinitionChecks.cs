@@ -37,7 +37,7 @@ internal static class DefinitionChecks
     public static bool IsSlug(JsonNode? node) => Slug.IsValid(Str(node));
 
     /// <summary>The value names a model: <c>module.model</c>.</summary>
-    public static bool IsModelName(JsonNode? node) => Slug.TryParseKey(SlugKinds.Model, Str(node), out _, out _, out _);
+    public static bool IsModelName(JsonNode? node) => RecordSql.IsModel(Str(node));
 
     /// <summary>True only for the value true; a missing value or another one is off.</summary>
     public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
@@ -61,9 +61,6 @@ internal static class DefinitionChecks
 
     public static bool IsSourceArg(string? text)
         => text is not null && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal));
-
-    /// <summary>The plain name of a property, table or column: a letter first, then letters and digits.</summary>
-    public static bool IsPropertyName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
     public static bool IsLocalPath(JsonNode? node) => Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
 
@@ -106,6 +103,9 @@ internal static class DefinitionChecks
         foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
     }
 
+    /// <summary>The value as an object that has only the names the catalog declares; null for any other value.</summary>
+    public static JsonObject? Fit(this CatalogInputs inputs, JsonNode? node) => node is JsonObject o && !inputs.Unknown(o).Any() ? o : null;
+
     /// <summary>The check of a part that takes no parameters: every given one is refused.</summary>
     public static IReadOnlyList<DefinitionFieldError> NoParameters(JsonObject? parameters, string of)
     {
@@ -114,18 +114,24 @@ internal static class DefinitionChecks
         return errors;
     }
 
-    /// <summary>Refuses an expression that does not compile over <paramref name="roots"/>, with the compiler's own words.</summary>
-    public static void CheckExpression(this List<DefinitionFieldError> errors, string source, IReadOnlyCollection<string>? roots, string at)
+    /// <summary>Refuses an expression that does not compile over <paramref name="roots"/>, with the compiler's own words. True when it does.</summary>
+    public static bool CheckExpression(this List<DefinitionFieldError> errors, string source, IReadOnlyCollection<string>? roots, string at)
     {
-        if (!ExpressionCompiler.TryCompile(source, out _, out var problem, roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        if (ExpressionCompiler.TryCompile(source, out _, out var problem, roots)) return true;
+        errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        return false;
     }
 
-    /// <summary>The value is an expression over <paramref name="roots"/>; <paramref name="message"/> tells it when there is none.</summary>
-    public static void ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string>? roots, string at, string message)
+    /// <summary>The value is an expression over <paramref name="roots"/> of at most <paramref name="most"/> characters; <paramref name="message"/> refuses any other value. True when it is one.</summary>
+    public static bool ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string>? roots, string at, string message, int most = 2000)
     {
-        if (Str(node) is { Length: > 0 } source) errors.CheckExpression(source, roots, at);
-        else errors.WrongType(at, message);
+        if (Str(node) is { Length: > 0 } source && source.Length <= most) return errors.CheckExpression(source, roots, at);
+        errors.WrongType(at, message);
+        return false;
     }
+
+    /// <summary>The value is a condition on the fields of a record, when it is given.</summary>
+    public static void ExpectWhere(this List<DefinitionFieldError> errors, JsonNode? node, string at) => errors.Expect(node, n => RecordFilter.IsWhere(n), at, RecordFilter.WhereShape);
 
     /// <summary>Whether a true or false value is on; refuses a given value that is neither.</summary>
     public static bool ExpectFlag(this List<DefinitionFieldError> errors, JsonNode? node, string at, string message)

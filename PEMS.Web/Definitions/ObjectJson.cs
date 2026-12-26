@@ -45,7 +45,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
     {
         var errors = new List<DefinitionFieldError>();
         void Known(JsonObject node, CatalogInputs inputs, string at) => errors.ExpectOnly(node, inputs, at, "an input here");
-        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.");
+        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.", int.MaxValue);
         void Source(JsonNode? key, JsonNode? args, string at, string input)
         {
             if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");

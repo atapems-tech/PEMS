@@ -23,7 +23,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Allowed, "", "a setting of file.ftp");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.ftp");
         if (EntityJson.Str(parameters?["field"]) is not { Length: > 0 }) errors.Required("/field", "field is the form field the file comes in.");
         if (parameters?["profile"] is { } profile && (EntityJson.Str(profile) is not { } name || !FileUploadAction.ProfileNames.Contains(name, StringComparer.Ordinal)))
             errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
@@ -37,7 +37,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
     {
         var p = invocation.Parameters;
         var field = EntityJson.Str(p?["field"]);
-        if (field is null) return RecordRefusals.NotSetUp();
+        if (field is null) return ActionOutcome.NotSetUp;
         var profile = Enum.TryParse<UploadProfile>(EntityJson.Str(p?["profile"]), ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
         var none = new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" };
         var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, profile, none, ct);

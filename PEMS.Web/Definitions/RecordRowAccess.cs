@@ -211,7 +211,7 @@ public static class RecordRowAccess
         if (node is null) return;
         if (node is JsonObject form)   // SCRUM-1032: { "default": "none" | "all", "rules": [ ... ] }
         {
-            errors.ExpectKnown(form, CatalogInputs.Of("rowAccess"), root, "a property of rowAccess");
+            errors.ExpectOnly(form, CatalogInputs.Of("rowAccess"), root, "a property of rowAccess");
             if (form["default"] is { } d && EntityJson.Str(d) is not ("none" or "all")) errors.WrongType($"{root}/default", "default is \"none\" or \"all\".");
             if (form["grant"] is { } grantNode) ValidateGrant(grantNode, type, $"{root}/grant", errors);   // SCRUM-1310
             root += "/rules";
@@ -222,7 +222,7 @@ public static class RecordRowAccess
         {
             var at = $"{root}/{i}";
             if (rules[i] is not JsonObject rule) { errors.WrongType(at, "A rule is { roles, where }."); continue; }
-            errors.ExpectKnown(rule, CatalogInputs.Of("rowAccess.rule"), at, "a property of a row access rule");
+            errors.ExpectOnly(rule, CatalogInputs.Of("rowAccess.rule"), at, "a property of a row access rule");
             if (rule["from"] is { } fromNode && (ModelOf(type, EntityJson.Str(fromNode)) is not { } fromModel || fromModel == type.Key))
                 errors.WrongType($"{at}/from", "from names a lookup field of this record to another model: the rows whose lookup points to a row the user may see there.");   // SCRUM-1250 (G3)
             // SCRUM-1324 (G-RA): a rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three
@@ -320,7 +320,7 @@ public static class RecordRowAccess
     private static void ValidateGrant(JsonNode node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject grant) { errors.WrongType(at, "grant is { field, source, through }."); return; }
-        errors.ExpectKnown(grant, CatalogInputs.Of("rowAccess.grant"), at, "a property of grant");
+        errors.ExpectOnly(grant, CatalogInputs.Of("rowAccess.grant"), at, "a property of grant");
         var granted = RecordFields.Of(type, EntityJson.Str(grant["field"]));
         if (granted is null) errors.UnknownField($"{at}/field", "field is a field of the record type.");
         if (EntityJson.Str(grant["source"]) is not { Length: > 0 } source || !source.Split('.').All(Slug.IsValid))
@@ -336,12 +336,12 @@ public static class RecordRowAccess
     private static void ValidateExists(JsonNode? node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject e) { errors.WrongType(at, "exists is { model, match, user, where }."); return; }
-        errors.ExpectKnown(e, CatalogInputs.Of("exists"), at, "a property of exists");
+        errors.ExpectOnly(e, CatalogInputs.Of("exists"), at, "a property of exists");
         // SCRUM-1324 (G-RA): the member is a model (slug names) or a mapped entity of the database (property names, checked when the type is bound: a missing one gives no row)
         var entity = e["entity"] is not null;
         bool IsMemberName(string? name) => entity ? RecordSql.FieldName.IsMatch(name ?? "") || RecordSql.IsProperty(name) : Slug.IsValid(name);
         if (entity == e["model"] is not null) errors.Required($"{at}/model", "exists names the member model as module.model, or a platform entity as entity.");
-        else if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) : !RecordSql.IsModel(EntityJson.Str(e["model"])))
+        else if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) : !IsModelName(e["model"]))
             errors.Required($"{at}/{(entity ? "entity" : "model")}", entity ? "entity names a platform entity (its class name)." : "model names the member model as module.model.");
         if (e["match"] is not JsonObject match || match.Count is 0 or > MaxMatch)
             errors.WrongType($"{at}/match", $"match is 1 to {MaxMatch} entries {{ member field: field of this record }}.");

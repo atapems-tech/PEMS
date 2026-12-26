@@ -343,7 +343,7 @@ public static partial class SlugWorkflowShape
         errors.Expect(p["legacyRole"], role => Str(role) is { Length: > 0 and <= 200 } name && name.Contains("{value}", StringComparison.Ordinal),
             at + "/legacyRole", "legacyRole is the old line's role name with {value} for the value, for example Discipline:{value}.");
 
-        static bool IsProperty(JsonNode? node) => IsPropertyName(Str(node));
+        static bool IsProperty(JsonNode? node) => RecordSql.IsProperty(Str(node));
     }
 
     /// <summary>Every effect of a flow: those of its transitions and (SCRUM-1069) the enter effects of its statuses.</summary>

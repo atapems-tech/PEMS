@@ -423,7 +423,7 @@ public static partial class PhaseGuard
     /// <summary>The model, the part and the action every use names (the part itself is looked up in the model when it runs).</summary>
     internal static IEnumerable<DefinitionFieldError> CheckNames(JsonObject o, string at)
     {
-        if (!RecordSql.IsModel(EntityJson.Str(o["recordType"])))
+        if (!IsModelName(o["recordType"]))
             yield return new(at + "/recordType", "wrong-guard", "Def_Err_Type", "recordType is the address of the model with the phase access (module.model).");
         if (!RecordPhaseAccess.IsName(EntityJson.Str(o["part"])))
             yield return new(at + "/part", "wrong-guard", "Def_Err_Type", "part is a part of the phase access of the model.");
@@ -522,7 +522,7 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", $"{Key} needs parameters: recordType, part and action.")];
-        errors.ExpectKnown(parameters, Properties, "", $"a parameter of {Key}");
+        errors.ExpectOnly(parameters, Properties, "", $"a parameter of {Key}");
         errors.AddRange(PhaseGuard.CheckNames(parameters, ""));
         errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false: a row that belongs to no record is not guarded.");
         foreach (var name in new[] { "audit", "before" })
@@ -627,7 +627,7 @@ public static class PhaseColumns
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType(at, "phase is { recordType, record, columns }."); return; }
         KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
-        if (!RecordSql.IsModel(EntityJson.Str(o["recordType"])))
+        if (!IsModelName(o["recordType"]))
             errors.Required(at + "/recordType", "recordType is the address of the model with the phase access (module.model).");
         if (EntityJson.Str(o["record"]) is not { } record || record != "id" && !fields.Contains(record, StringComparer.Ordinal))
             errors.NotExposed(at + "/record", "record is the field of this data source that holds the id of the record.");

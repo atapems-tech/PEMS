@@ -50,7 +50,7 @@ public static class RecordIndex
         {
             var parent = parents[i] as JsonObject ?? [];
             var field = type.Field(EntityJson.Str(parent["field"]) ?? "");
-            errors.ExpectKnown(parent, ParentInputs, $"/index/parents/{i}", "a property of a parent");
+            errors.ExpectOnly(parent, ParentInputs, $"/index/parents/{i}", "a property of a parent");
             if (field is not { Type: "lookup" or "number" }) errors.UnknownField($"/index/parents/{i}/field", "field is a lookup or a number of the model with the id of the parent.");
             if (!RecordSql.IsModel(EntityJson.Str(parent["model"]) ?? field?.Target))
                 errors.Required($"/index/parents/{i}/model", "model is the model of the parent (module.model); a lookup to a model needs none.");

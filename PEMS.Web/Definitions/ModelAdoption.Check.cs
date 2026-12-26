@@ -94,12 +94,12 @@ public static partial class ModelAdoptions
                 errors.WrongType(at, Both($"The field '{slug}' ({type}) does not fit {name} ({clr.Name}).", $"فیلد «{slug}» با نوعِ {name} جور نیست."));
         }
 
-        private static bool IsColumn(JsonNode? node) => IsPropertyName(Str(node));
+        private static bool IsColumn(JsonNode? node) => RecordSql.IsProperty(Str(node));
 
         /// <summary>Fixed values: an object of <paramref name="least"/> to <paramref name="most"/> properties, each with a text (of 1 to <paramref name="longest"/> characters, when that is given).</summary>
         private static bool AreFixed(JsonNode? node, int least, int most, int? longest = null)
             => node is JsonObject values && values.Count >= least && values.Count <= most
-                && values.All(v => IsPropertyName(v.Key) && Str(v.Value) is { } text && (longest is null || text.Length > 0 && text.Length <= longest));
+                && values.All(v => RecordSql.IsProperty(v.Key) && Str(v.Value) is { } text && (longest is null || text.Length > 0 && text.Length <= longest));
 
         // SCRUM-1250 (P3): a field stored in a side row: { child, key, where, column }; the entity and its properties are resolved from the EF model at start (Register)
         private void SideRow(string slug, string? type, JsonObject map, string at)

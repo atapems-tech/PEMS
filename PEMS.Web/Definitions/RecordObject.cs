@@ -49,7 +49,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-object");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
         if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);

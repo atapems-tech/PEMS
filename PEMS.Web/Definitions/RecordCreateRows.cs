@@ -37,13 +37,13 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return errors; }
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.create-rows");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
         void Expression(JsonNode? node, string at)
         {
-            errors.ExpectExpression(node, at, Roots, "An expression over row and values is expected.", 4000);
+            errors.ExpectExpression(node, Roots, at, "An expression over row and values is expected.", 4000);
         }
         if (parameters["where"] is { } where) Expression(where, "/where");
         if (parameters["values"] is not JsonObject { Count: > 0 } values)
@@ -56,7 +56,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
         if (parameters[Start] is JsonObject start)
         {
-            errors.ExpectKnown(start, StartProperties, "/start", "a part of start");
+            errors.ExpectOnly(start, StartProperties, "/start", "a part of start");
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
         else if (parameters[Start] is not null) errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
@@ -86,7 +86,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
                 var record = new Dictionary<string, object?>(StringComparer.Ordinal);
                 foreach (var (name, node) in (JsonObject)parameters["values"]!)
                 {
-                    if (type.Field(name) is not { Rollup: null } field) return (null, RecordRefusals.NotSetUpText);
+                    if (type.Field(name) is not { Rollup: null } field) return (null, RefusalTexts.NotSetUp);
                     var value = RecordValues.Convert(field, ExpressionCompiler.Compile(EntityJson.Str(node)!, Roots).Evaluate(context) is { } result ? EntityJson.Show(result) : null, userName);
                     if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
                     record[name] = value;
@@ -118,7 +118,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["values"] is not JsonObject || await TypeAsync(services, invocation, ct) is not { } type) return RecordRefusals.NotSetUp();
+        if (p?["values"] is not JsonObject || await TypeAsync(services, invocation, ct) is not { } type) return ActionOutcome.NotSetUp;
         if (ModelSystemTables.Refuse(type) is { } kept) return kept;
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.Refused(Denied);
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);

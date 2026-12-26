@@ -78,7 +78,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-similar");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-similar");
         errors.ExpectWhere(parameters["where"], "/where");
         if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
         if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized)))

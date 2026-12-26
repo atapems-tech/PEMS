@@ -26,7 +26,7 @@ public static class RecordLinkTexts
         {
             var column = (JsonObject)list[i]!;
             var at = $"/{Key}/{i}";
-            errors.ExpectKnown(column, Properties, at, "a property of a link text");
+            errors.ExpectOnly(column, Properties, at, "a property of a link text");
             if (EntityJson.Str(column["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name))
                 errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first).");
             if (EntityJson.Str(column["field"]) is not { } field || !fields.Contains(field))

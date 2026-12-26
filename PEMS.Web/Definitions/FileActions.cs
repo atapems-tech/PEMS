@@ -81,7 +81,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Allowed, "", "a setting of file.upload");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.upload");
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the file comes in.");
         if (EntityJson.Str(parameters?["profile"]) is not { } profile || !Profiles.ContainsKey(profile))
@@ -108,7 +108,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         var p = invocation.Parameters;
         var field = EntityJson.Str(p?["field"]);
         if (field is null || !Profiles.TryGetValue(EntityJson.Str(p?["profile"]) ?? "", out var profile) || EntityJson.Str(p?["folder"]) is not { } folder)
-            return RecordRefusals.NotSetUp();
+            return ActionOutcome.NotSetUp;
 
         var none = new Dictionary<string, string?> { ["key"] = "", ["fileName"] = "", ["size"] = "0", ["contentType"] = "", ["extension"] = "" };
         var (file, name, answer) = await TakeAsync(guard, invocation, field, profile, none, ct);
@@ -178,7 +178,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Allowed, "", "a setting of image.save");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of image.save");
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FileUploadAction.FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the image comes in.");
         if (parameters?["source"] is { } source && EntityJson.Str(source) is not ("file" or "drawn")) errors.WrongType("/source", "source is file or drawn.");
@@ -210,7 +210,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return RecordRefusals.NotSetUp();
+        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
         var field = EntityJson.Str(p!["field"])!;
         var folder = EntityJson.Str(p["folder"])!;
         var row = p["row"] as JsonObject;
@@ -326,7 +326,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Allowed, "", "a setting of file.export");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.export");
         if (string.IsNullOrWhiteSpace(EntityJson.Str(parameters?["dataSource"])))
             errors.Required("/dataSource", "dataSource is the key of a grid data source definition.");
         if (EntityJson.Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf"))
@@ -429,7 +429,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         var key = EntityJson.Str(p?["dataSource"]);
         var format = EntityJson.Str(p?["format"]);
         var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
-        if (key is null || format is null || columns.Count == 0) return RecordRefusals.NotSetUp();
+        if (key is null || format is null || columns.Count == 0) return ActionOutcome.NotSetUp;
         var maxRows = WholeNumber(p?["maxRows"]) ?? format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
 
         using var scope = ActionScope.Open(scopes);
@@ -551,7 +551,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Allowed, "", "a setting of file.download");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.download");
         if (parameters is not null && parameters.ContainsKey("inline") && !(parameters["inline"] is JsonValue iv && iv.TryGetValue<bool>(out _)))
             errors.WrongType("/inline", "inline is true or false.");
         if (parameters?["field"] is { } f && !(EntityJson.Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
@@ -566,7 +566,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
             if (by is not JsonObject auth) errors.WrongType("/authorizeBy", "authorizeBy is { dataSource, filter }.");
             else
             {
-                errors.ExpectKnown(auth, CatalogInputs.Of("action:file.download.authorizeBy"), "/authorizeBy", "a property of authorizeBy");
+                errors.ExpectOnly(auth, CatalogInputs.Of("action:file.download.authorizeBy"), "/authorizeBy", "a property of authorizeBy");
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(auth["dataSource"])))
                     errors.Required("/authorizeBy/dataSource", "dataSource is the key of the grid data source of the record that owns the file.");
                 if (EntityJson.Str(auth["filter"]) is not { } filter || !FileUploadAction.FieldName.IsMatch(filter))
@@ -579,7 +579,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (EntityJson.Str(p?["prefix"]) is not { } prefix) return RecordRefusals.NotSetUp();
+        if (EntityJson.Str(p?["prefix"]) is not { } prefix) return ActionOutcome.NotSetUp;
         var field = EntityJson.Str(p?["field"]) ?? "key";
         var key = invocation.Values.GetValueOrDefault(field);
         if (!KeyAllowed(prefix, key)) return ActionOutcome.Refused(field, Msg("This file cannot be downloaded here.", "این فایل از اینجا قابل دریافت نیست."));

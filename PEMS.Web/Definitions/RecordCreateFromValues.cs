@@ -36,7 +36,7 @@ public static class RecordCreateFromValues
             else foreach (var (name, expression) in values)
             {
                 if (!RecordSql.IsName(name)) errors.InvalidName($"/{Values}/{name}", "values names fields of the child record.");
-                errors.ExpectExpression(expression, $"/{Values}/{name}", Roots, "A value is an expression over source and values.");
+                errors.ExpectExpression(expression, Roots, $"/{Values}/{name}", "A value is an expression over source and values.");
             }
         }
         if (parameters[Empty] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/" + Empty, errors);

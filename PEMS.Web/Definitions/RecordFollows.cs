@@ -28,7 +28,7 @@ public static class RecordFollows
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/follows", "follows is { entity, field, values }."); return; }
-        errors.ExpectKnown(o, CatalogInputs.Of("model.follows"), "/follows", "an input of follows");
+        errors.ExpectOnly(o, CatalogInputs.Of("model.follows"), "/follows", "an input of follows");
         var entity = EntityJson.Str(o["entity"]);
         if (entity is null || catalog.Get(entity) is null) errors.UnknownField("/follows/entity", "entity is a platform table of the catalog.");
         if (type is null) return;

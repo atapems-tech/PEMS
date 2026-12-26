@@ -102,7 +102,7 @@ public static class RecordReadColumns
     {
         if (c["on"] is { } on && !(EntityJson.Str(on) is { } onName && own.Contains(onName)))   // SCRUM-1250 (wave 2c)
             errors.NotExposed(at + "/on", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value (not the row's id).");
-        errors.ExpectKnown(c, CountProperties, at, "a property of a count");
+        errors.ExpectOnly(c, CountProperties, at, "a property of a count");
         RecordAccess.CheckPermission(c[RecordAccess.Permission], at + "/permission", errors);   // SCRUM-1364
         if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Required(at + "/recordType", "A count names the child record type or model it totals (recordType).");
         var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);

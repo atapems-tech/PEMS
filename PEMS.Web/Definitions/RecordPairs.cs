@@ -37,7 +37,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-pairs");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-pairs");
         errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
             errors.WrongType("/sort", "sort is a list of 1 to 5 field names (a leading - for descending).");
@@ -121,7 +121,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        errors.ExpectKnown(parameters, Inputs, "", "a parameter of user-row");
+        errors.ExpectOnly(parameters, Inputs, "", "a parameter of user-row");
         if (parameters?["employee"] is { } own)
         {
             if (own is not JsonObject { Count: > 0 and <= 20 } texts || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || EntityJson.Str(t.Value) is not { Length: > 0 and <= 300 }))

@@ -67,7 +67,7 @@ public static class RecordPosting
         {
             var l = $"{at}/legs/{i}";
             if (legs[i] is not JsonObject leg) { errors.WrongType(l, "A leg is an object."); continue; }
-            errors.ExpectKnown(leg, LegProperties, l, "a property of a leg");
+            errors.ExpectOnly(leg, LegProperties, l, "a property of a leg");
             if (!RecordSql.IsTypeKey(EntityJson.Str(leg["balance"]))) errors.Required(l + "/balance", "A leg names the model of its balance rows (balance).");
             if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
             if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey)
@@ -104,7 +104,7 @@ public static class RecordPosting
 
     private static void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        errors.ExpectExpression(node, at, roots, "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + ".");
+        errors.ExpectExpression(node, roots, at, "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + ".");
     }
 
     private static void Expressions(JsonObject map, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
@@ -418,7 +418,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (invocation.Parameters is not { } spec) return RecordRefusals.NotSetUp();
+        if (invocation.Parameters is not { } spec) return ActionOutcome.NotSetUp;
         var db = services.GetRequiredService<PEMSDbContext>();
         RecordType? type = null;
         int? id = null;
@@ -426,8 +426,8 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
         if (EntityJson.Str(spec["recordType"]) is { } key)
         {
             type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
-            if (type is null) return RecordRefusals.NotSetUp();
-            if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return RecordRefusals.NotAllowed();
+            if (type is null) return ActionOutcome.NotSetUp;
+            if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
             var notFound = type.NotFound();
             if (RecordLookups.Id(invocation.Values.GetValueOrDefault("id")) is not { } posted || posted <= 0) return notFound;

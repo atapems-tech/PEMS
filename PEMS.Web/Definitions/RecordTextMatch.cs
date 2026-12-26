@@ -200,7 +200,7 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-text-match");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
         errors.ExpectWhere(parameters["where"], "/where");
         foreach (var k in new[] { "code", "name" })
             if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");

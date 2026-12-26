@@ -49,7 +49,7 @@ public static class RecordNotify
         errors.Expect(effect["exceptActor"], IsYesNo, at + "/exceptActor", "exceptActor is true or false.");
         if (effect["when"] is { } when)
         {
-            errors.ExpectExpression(when, at + "/when", Roots, "when is an expression over row and values.");
+            errors.ExpectExpression(when, Roots, at + "/when", "when is an expression over row and values.");
         }
         if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about)))   // SCRUM-1080
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
@@ -245,7 +245,7 @@ public static class RecordEffects
         {
             var at = $"/after/{i}";
             if (list[i] is not JsonObject effect || EntityJson.Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
-            errors.ExpectKnown(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
+            errors.ExpectOnly(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
             if (effect["to"] is null && effect["roles"] is null) errors.Required(at + "/to", "A notify effect names who it tells (to).");
             if (effect["title"] is null) errors.Required(at + "/title", "A notify effect after a record action has a title in fa and en.");
             if (effect["text"] is { } text) DataSourceDefinitionKind.CheckLabel(text, at + "/text", errors);

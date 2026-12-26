@@ -133,7 +133,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     private static bool IsMustExist(JsonNode node)
     {
         if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !KindChecks.IsText(rule["message"])) return false;
-        return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => IsPropertyName(v.Key) && v.Value is JsonValue);
+        return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => RecordSql.IsProperty(v.Key) && v.Value is JsonValue);
     }
 
     /// <summary>A property name of the platform entity or, SCRUM-1250 (wave 2, P6), on a lookup a template of property names (<c>{FirstName} {LastName}</c>).</summary>

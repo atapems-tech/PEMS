@@ -101,7 +101,7 @@ public static class RecordRanks
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType(at, "rank is { scope, active, gate, scopeTargets }."); return; }
-        errors.ExpectKnown(o, Properties, at, "a property of rank");
+        errors.ExpectOnly(o, Properties, at, "a property of rank");
 
         var scope = new List<string>();
         if (o["scope"] is { } scopeNode)
@@ -130,7 +130,7 @@ public static class RecordRanks
             var tat = $"{at}/scopeTargets/{field}";
             if (!scope.Contains(field)) errors.UnknownField(tat, "A scope target is one of the scope fields.");
             if (value is not JsonObject t) { errors.WrongType(tat, "A scope target is { where, same, message }."); continue; }
-            errors.ExpectKnown(t, TargetProperties, tat, "a property of a scope target");
+            errors.ExpectOnly(t, TargetProperties, tat, "a property of a scope target");
             if (t["same"] is { } same && (EntityJson.Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
                 errors.UnknownField($"{tat}/same", "same is another scope field, whose value the target row shares with the ranked row.");
             if (t["where"] is { } whereNode)

@@ -25,7 +25,7 @@ public static class RecordChanges
     {
         if (parameters[Parameter] is not { } node) return;
         if (node is not JsonObject changes) { errors.WrongType("/" + Parameter, "changes is { fields, empty, against }."); return; }
-        errors.ExpectKnown(changes, Properties, $"/{Parameter}", "a property of changes");
+        errors.ExpectOnly(changes, Properties, $"/{Parameter}", "a property of changes");
         if (changes[Fields] is not JsonObject { Count: > 0 and <= MaxFields } fields || fields.Any(f => string.IsNullOrWhiteSpace(EntityJson.Str(f.Value))))
             errors.Required($"/{Parameter}/{Fields}", $"fields is an object of 1 to {MaxFields} fields of the record, each with the label of its line.");
         else RecordFields.CheckNames(fields.Select(f => f.Key), $"/{Parameter}/{Fields}", errors);

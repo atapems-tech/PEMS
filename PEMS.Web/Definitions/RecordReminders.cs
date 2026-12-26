@@ -89,7 +89,7 @@ public static class RecordReminders
         {
             var at = $"/reminders/{i}";
             if (a[i] is not JsonObject o) { errors.WrongType(at, "A reminder is an object { name, when, to, title, message, url, where }."); continue; }
-            errors.ExpectKnown(o, Properties, at, "a property of a reminder");
+            errors.ExpectOnly(o, Properties, at, "a property of a reminder");
             if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name))
                 errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
             else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));

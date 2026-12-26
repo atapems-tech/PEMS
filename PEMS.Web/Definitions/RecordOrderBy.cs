@@ -29,7 +29,7 @@ public static class RecordOrderBy
         for (var i = 0; i < list.Count; i++)
         {
             var entry = (JsonObject)list[i]!; var at = $"/{Parameter}/{i}";
-            errors.ExpectKnown(entry, Properties, at, "a property of orderBy");
+            errors.ExpectOnly(entry, Properties, at, "a property of orderBy");
             errors.Expect(entry["desc"], IsYesNo, $"{at}/desc", "desc is true or false.");
             if (EntityJson.Str(entry["expression"]) is not { Length: > 0 and <= MaxExpression } expression) { errors.Required($"{at}/expression", "An entry of orderBy has an expression over row."); continue; }
             try { Translate(expression, _ => ("[c]", false)); }

@@ -93,11 +93,11 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
         foreach (var measure in Measures(invocation.Parameters))
         {
             var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(measure["recordType"]), ct);
-            if (type is null || EntityJson.Str(measure["name"]) is not { } name) return RecordRefusals.NotSetUp();
+            if (type is null || EntityJson.Str(measure["name"]) is not { } name) return ActionOutcome.NotSetUp;
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             await filter.WhereAsync(services, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
-            if (Select(type, measure) is not { } select) return RecordRefusals.NotSetUp();
+            if (Select(type, measure) is not { } select) return ActionOutcome.NotSetUp;
             var count = await RecordDb.ScalarAsync(db, $"SELECT {select} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ct);
             returned[name] = EntityJson.Str(measure["measure"]) == Sum
                 ? Convert.ToDecimal(count, CultureInfo.InvariantCulture).ToString("0.######", CultureInfo.InvariantCulture)

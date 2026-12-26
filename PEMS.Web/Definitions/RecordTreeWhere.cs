@@ -27,7 +27,7 @@ public static class RecordTreeWhere
 
     /// <summary>The form of <c>of</c> that names the field of a row: a model, one of its fields, the where that finds the row (never a tree again) and optional.</summary>
     private static bool IsRowField(JsonNode? of)
-        => of is JsonObject row && row.All(p => p.Key is "recordType" or "field" or "where" or "optional") && RecordSql.IsModel(EntityJson.Str(row["recordType"]))
+        => of is JsonObject row && row.All(p => p.Key is "recordType" or "field" or "where" or "optional") && IsModelName(row["recordType"])
            && RecordSql.IsName(EntityJson.Str(row["field"])) && row["where"] is JsonObject { Count: > 0 } where && !Has(where) && RecordWhere.IsWhere(where, requireEntry: true)
            && (row["optional"] is null || row["optional"] is JsonValue flag && flag.TryGetValue<bool>(out _));
 

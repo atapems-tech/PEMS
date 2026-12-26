@@ -30,7 +30,7 @@ public static class RecordRowFind
             if (CatalogInputs.Of("update-where.find").Fit(findNode) is not { } find || !Slug.IsValid(EntityJson.Str(find["source"]))
                 || find["params"] is not JsonObject { Count: > 0 and <= MaxParams } asked || asked.Any(p => !RecordSql.IsName(p.Key)))
                 errors.WrongType("/" + Find, $"find is {{ source: a grid data source key, params: 1 to {MaxParams} request parameters, each an expression over values and row }}.");
-            else foreach (var (name, node) in asked) errors.ExpectExpression(node, $"/{Find}/params/{name}", ParamRoots, "An expression is expected.");
+            else foreach (var (name, node) in asked) errors.ExpectExpression(node, ParamRoots, $"/{Find}/params/{name}", "An expression is expected.");
         }
         if (parameters[Refuse] is not { } refuseNode) return;
         if (refuseNode is not JsonArray { Count: > 0 and <= MaxRefusals } refuse || refuse.Any(r => r is not JsonObject))
@@ -41,7 +41,7 @@ public static class RecordRowFind
         for (var i = 0; i < refuse.Count; i++)
         {
             var rule = (JsonObject)refuse[i]!;
-            errors.ExpectExpression(rule["when"], $"/{Refuse}/{i}/when", Roots, "An expression is expected.");
+            errors.ExpectExpression(rule["when"], Roots, $"/{Refuse}/{i}/when", "An expression is expected.");
             if (rule["message"] is null) errors.Required($"/{Refuse}/{i}/message", "A refusal has a message.");
             else RefusalTexts.Check(rule["message"], $"/{Refuse}/{i}/message", Roots, errors);
         }

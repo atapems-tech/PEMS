@@ -141,7 +141,7 @@ public static class RecordRules
         {
             var at = $"/rules/{i}";
             if (rules[i] is not JsonObject r) { errors.WrongType(at, "A rule is { when, message, field, settings, counts }."); continue; }
-            errors.ExpectKnown(r, RuleProperties, at, "a property of a rule");
+            errors.ExpectOnly(r, RuleProperties, at, "a property of a rule");
             var when = EntityJson.Str(r["when"]);
             if (string.IsNullOrWhiteSpace(when)) errors.Required($"{at}/when", "A rule needs a condition (when) over values, settings and counts.");
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
@@ -201,7 +201,7 @@ public static class RecordRules
     private static void ValidateCount(JsonNode? value, RecordType type, string cat, List<DefinitionFieldError> errors)
     {
         if (value is not JsonObject c) { errors.WrongType(cat, "A count is { recordType, parent, match, where }."); return; }
-        errors.ExpectKnown(c, CountProperties, cat, "a property of a count");
+        errors.ExpectOnly(c, CountProperties, cat, "a property of a count");
         if (c["subordinate"] is { } below)   // SCRUM-1080
         {
             if (c.Count != 1) errors.WrongType(cat, "A count of subordinates has only subordinate, a field of this record that holds an employee.");
@@ -342,7 +342,7 @@ public static class RecordRules
         // SCRUM-1080: a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
         // SCRUM-1350: and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
         if (Asked(type.Rules, set, deleting) is not { } rules)
-            return [new RecordRule("true", JsonSerializer.SerializeToNode(RecordRefusals.NotSetUpText, PemsJson.Options), null, null, [])];
+            return [new RecordRule("true", JsonSerializer.SerializeToNode(RefusalTexts.NotSetUp, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);

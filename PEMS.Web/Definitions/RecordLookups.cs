@@ -99,7 +99,7 @@ public static class RecordLookups
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
             {
-                errors.ExpectKnown(l, LookupProperties, $"/lookups/{i}", "a property of a lookup");
+                errors.ExpectOnly(l, LookupProperties, $"/lookups/{i}", "a property of a lookup");
                 // SCRUM-1250 (ERP round 1): a chained lookup, and the right a label is read with
                 if (l["from"] is { } fromNode)
                 {

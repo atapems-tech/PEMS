@@ -152,7 +152,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.mail");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.mail");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where says which rows are sent (never every row). " + RecordFilter.WhereShape);
         RecordMailSpec.Check(parameters, errors);
@@ -163,10 +163,10 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
-            return (null, GateResult.Stop(RecordRefusals.NotSetUp()));
+            return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (RecordWrites.ReadOnly(type) is { } readOnly) return (null, GateResult.Stop(readOnly));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
-            : (null, GateResult.Deny(RecordRefusals.NotAllowed()));
+            : (null, GateResult.Deny(ActionOutcome.NotPermitted));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -180,13 +180,13 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["where"] is not JsonObject where || RecordMailSpec.Parse(p) is not { } spec) return RecordRefusals.NotSetUp();
+        if (p?["where"] is not JsonObject where || RecordMailSpec.Parse(p) is not { } spec) return ActionOutcome.NotSetUp;
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } refused) return refused;
         var type = gated!;
-        if (spec.Misfits(type).Count > 0) return RecordRefusals.NotSetUp();
+        if (spec.Misfits(type).Count > 0) return ActionOutcome.NotSetUp;
         if (services.GetService<IEmailSender>() is not { IsEnabled: true }) return ActionOutcome.Refused(MailCheckStep.Off);
-        if (services.GetService<IBackgroundJobClient>() is not { } jobs) return RecordRefusals.NotSetUp();
+        if (services.GetService<IBackgroundJobClient>() is not { } jobs) return ActionOutcome.NotSetUp;
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
 

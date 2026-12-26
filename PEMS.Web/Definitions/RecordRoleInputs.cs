@@ -87,7 +87,7 @@ public static class RecordRuleHolds
             var hat = $"{at}/{Root}/{name}";
             if (!HoldName.IsMatch(name)) errors.InvalidName(hat, "A holds name starts with a small letter and has letters and digits only.");
             if (value is not JsonObject h) { errors.WrongType(hat, "A holds entry is { role, permission }."); continue; }
-            errors.ExpectKnown(h, CatalogInputs.Of("rule.holds"), hat, "a property of a holds entry");
+            errors.ExpectOnly(h, CatalogInputs.Of("rule.holds"), hat, "a property of a holds entry");
             if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" })
                 errors.UnknownField($"{hat}/role", "role is a text field of the record: it holds a role name.");
             if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null)

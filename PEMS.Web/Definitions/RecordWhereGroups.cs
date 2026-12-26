@@ -64,11 +64,11 @@ public static class RecordWhereGroups
     /// <summary>The shape of <c>onBehalf</c> and <c>under</c> on an <c>exists</c>.</summary>
     public static bool ExistsShape(JsonObject exists)
     {
-        if (exists[OnBehalf] is { } behalf && !(behalf is JsonObject b && b.All(p => CatalogInputs.Of("where.onBehalf").Contains(p.Key)) && RecordSql.IsModel(EntityJson.Str(b["model"]))
+        if (exists[OnBehalf] is { } behalf && !(behalf is JsonObject b && b.All(p => CatalogInputs.Of("where.onBehalf").Contains(p.Key)) && IsModelName(b["model"])
             && Slug.IsValid(EntityJson.Str(b["giver"])) && Slug.IsValid(EntityJson.Str(b["taker"])) && (b["expr"] is null || RecordWhere.ExprNames(EntityJson.Str(b["expr"])) is not null)
             && new[] { "userId", "employee", Department }.Any(k => exists[k] is not null))) return false;
         return exists[Under] is not { } under || under is JsonObject u && u.All(p => CatalogInputs.Of("where.under").Contains(p.Key)) && EntityJson.Str(u["member"]) is { Length: > 0 } && (u["owner"] is null || Slug.IsValid(EntityJson.Str(u["owner"])))
-            && RecordSql.IsModel(EntityJson.Str(u["model"])) && Slug.IsValid(EntityJson.Str(u["parent"])) && u["id"] is JsonValue
+            && IsModelName(u["model"]) && Slug.IsValid(EntityJson.Str(u["parent"])) && u["id"] is JsonValue
             && (u["levels"] is null || u["levels"] is JsonValue l && l.TryGetValue<int>(out var n) && n is >= 1 and <= MaxLevels);
     }
 

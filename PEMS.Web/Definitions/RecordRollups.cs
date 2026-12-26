@@ -38,7 +38,7 @@ public static class RecordRollups
         if (field["rollup"] is not { } node) return;
         at += "/rollup";
         if (node is not JsonObject r) { errors.WrongType(at, "rollup is { recordType, parent, measure, field, where, order }."); return; }
-        errors.ExpectKnown(r, Properties, at, "a property of a rollup");
+        errors.ExpectOnly(r, Properties, at, "a property of a rollup");
         if (type is not ("number" or "decimal")) errors.WrongType(at, "A rollup field is a number or decimal field.");
         // SCRUM-1260: a model totals the rows of a child model (module.model) by slug as a record type totals a child record type
         if (!RecordSql.IsTypeKey(EntityJson.Str(r["recordType"]))) errors.Required($"{at}/recordType", "A rollup names the child record type (or model, module.model) it totals (recordType).");

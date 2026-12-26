@@ -96,7 +96,7 @@ public static class RecordSearch
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/search", "search is an object { fields, label, subLabel, where, url, title, project, weights }."); return; }
-        errors.ExpectKnown(o, CatalogInputs.Of("search"), "/search", "a property of search");
+        errors.ExpectOnly(o, CatalogInputs.Of("search"), "/search", "a property of search");
         RecordSearchTyped.Validate(o, type, errors);   // SCRUM-1087
         // SCRUM-1250 (E11): subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
         if (o["subLabel"] is JsonArray subLabels)

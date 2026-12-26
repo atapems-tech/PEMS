@@ -32,7 +32,7 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     public static void Check(JsonNode? node, string at, IEnumerable<string?> fields, List<DefinitionFieldError> errors)
     {
         if (node is JsonObject o)
-            errors.ExpectKnown(o, Properties, at, "a property of the settings of a computed field");
+            errors.ExpectOnly(o, Properties, at, "a property of the settings of a computed field");
         if (Parse(node) is not { } settings || !RecordSql.IsTypeKey(settings.RecordType))
             errors.WrongType(at, "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a table of steps.");
         else if (settings.Of is { } value && !fields.Contains(value))

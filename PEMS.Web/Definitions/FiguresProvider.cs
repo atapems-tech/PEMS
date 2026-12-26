@@ -37,7 +37,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Expression(JsonNode? node, string at) => errors.ExpectExpression(node, Roots, at, "An expression over figures, param and user is expected.");
+        void Expression(JsonNode? node, string at) => errors.ExpectExpression(node, Roots, at, "An expression over figures, param and user is expected.", int.MaxValue);
 
         var names = new HashSet<string>(StringComparer.Ordinal);
 
@@ -72,7 +72,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public static List<DefinitionFieldError> CheckRows(JsonNode node, string place, IReadOnlySet<string>? names)
     {
         var errors = new List<DefinitionFieldError>();
-        void Expression(JsonNode? given, string at) => errors.ExpectExpression(given, Roots, at, "An expression over figures, param and user is expected.");
+        void Expression(JsonNode? given, string at) => errors.ExpectExpression(given, Roots, at, "An expression over figures, param and user is expected.", int.MaxValue);
         void Words(JsonObject text, string at)
         {
             DataSourceDefinitionKind.CheckLabel(text, at, errors);

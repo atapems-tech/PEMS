@@ -25,7 +25,7 @@ public static class RecordImportLookups
             var at = "/lookups/" + field;
             if (!columns.Contains(field)) errors.UnknownField(at, $"'{field}' is not a column of the sheet.");
             if (spec is not JsonObject inputs) { errors.WrongType(at, "An object { code, name, aliases } is expected."); continue; }
-            errors.ExpectKnown(inputs, Inputs, at, "an input here");
+            errors.ExpectOnly(inputs, Inputs, at, "an input here");
         }
     }
 

@@ -49,7 +49,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
         void Expression(JsonNode? node, string at)
         {
-            errors.ExpectExpression(node, at, Roots, "An expression over record, facts, user and case is expected.", int.MaxValue);
+            errors.ExpectExpression(node, Roots, at, "An expression over record, facts, user and case is expected.", int.MaxValue);
         }
         void Text(JsonNode? node, string at)
         {
@@ -62,12 +62,12 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             var items = new List<(JsonObject, string)>();
             if (parameters![key] is not { } node) return items;
             if (node is not JsonArray { Count: > 0 and <= MaxParts } list || list.Any(i => i is not JsonObject)) { Wrong("/" + key, $"{key} is a list of 1 to {MaxParts} objects."); return items; }
-            for (var i = 0; i < list.Count; i++) { items.Add(((JsonObject)list[i]!, $"/{key}/{i}")); errors.ExpectKnown((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here"); }
+            for (var i = 0; i < list.Count; i++) { items.Add(((JsonObject)list[i]!, $"/{key}/{i}")); errors.ExpectOnly((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here"); }
             return items;
         }
 
         if (parameters is null) return [new("/checks", "required", "Def_Err_Required", "checks is required.")];
-        errors.ExpectKnown(parameters, Parameters, "", "an input here");
+        errors.ExpectOnly(parameters, Parameters, "", "an input here");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         if (parameters["list"] is { } listed) { if (!Slug.IsValid(EntityJson.Str(listed))) Wrong("/list", "list is the key of a record-checks data source."); }
         else
@@ -110,7 +110,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
                 }
         }
         errors.Expect(parameters["summary"], s => s is JsonObject, "/summary", "summary is { line, join, lines }.");
-        errors.ExpectKnown(parameters["summary"] as JsonObject, SummaryInputs, "/summary", "an input here");
+        errors.ExpectOnly(parameters["summary"] as JsonObject, SummaryInputs, "/summary", "an input here");
         return errors;
     }
 

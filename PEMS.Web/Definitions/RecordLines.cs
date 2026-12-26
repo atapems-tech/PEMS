@@ -47,11 +47,11 @@ public static class RecordLines
             errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
         foreach (var (field, expression) in values)
         {
-            errors.ExpectExpression(RecordSql.IsName(field) ? expression : null, $"{at}/values/{field}", Roots, "A value is a field of the child model to an expression over line and found.");
+            errors.ExpectExpression(RecordSql.IsName(field) ? expression : null, Roots, $"{at}/values/{field}", "A value is a field of the child model to an expression over line and found.");
         }
         if (lines["skip"] is { } skip)
         {
-            errors.ExpectExpression(skip, at + "/skip", Roots, "skip is an expression over line and found.");
+            errors.ExpectExpression(skip, Roots, at + "/skip", "skip is an expression over line and found.");
         }
     }
 
@@ -98,7 +98,7 @@ public static class RecordLines
         CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject lines) return null;
-        var notSetUp = RecordRefusals.NotSetUp();
+        var notSetUp = ActionOutcome.NotSetUp;
         var cells = (lines["cells"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         var rows = Parse(invocation.Values.GetValueOrDefault(EntityJson.Str(lines["from"]) ?? ""), cells, EntityJson.Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;

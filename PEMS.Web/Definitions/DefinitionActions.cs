@@ -52,10 +52,10 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     /// <summary>SCRUM-594: <paramref name="returned"/> are values the action produced (the id of a new row): later steps and the {name} placeholders of the redirect can use them.</summary>
     public static ActionOutcome Done(TranslatableText? message = null, string? redirect = null, IReadOnlyDictionary<string, string?>? returned = null) => new(true, message, null, null, redirect, returned);
     /// <summary>The refusal of an action whose definition misses something the run needs.</summary>
-    public static readonly ActionOutcome NotSetUp = Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+    public static readonly ActionOutcome NotSetUp = Refused(RefusalTexts.NotSetUp);
 
     /// <summary>The refusal of a caller without the right.</summary>
-    public static readonly ActionOutcome NotPermitted = Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+    public static readonly ActionOutcome NotPermitted = Refused(RecordGates.Forbidden);
 
     public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
     public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });

@@ -19,7 +19,7 @@ public sealed partial class RecordSets
             var s = $"{at}/{name}";
             if (!IsColumn(name)) errors.InvalidName(s, "A row set is named by letters, digits and dashes.");
             if (value is not JsonObject set) { errors.WrongType(s, "A row set is an object."); continue; }
-            errors.ExpectKnown(set, CatalogInputs.Of("sets.set"), s, "a property of a row set");
+            errors.ExpectOnly(set, CatalogInputs.Of("sets.set"), s, "a property of a row set");
             var others = names.Where(n => n != name).ToList();
             CheckSource(set, s, others, errors);
             CheckSteps(set, s, others, errors);
@@ -261,7 +261,7 @@ public sealed partial class RecordSets
 
     public static void CheckExpression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        errors.ExpectExpression(node, at, roots, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.", MaxExpression);
+        errors.ExpectExpression(node, roots, at, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.", MaxExpression);
     }
 
     private static bool IsEntityWhere(JsonNode node)

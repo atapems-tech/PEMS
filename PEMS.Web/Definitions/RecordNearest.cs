@@ -24,7 +24,7 @@ public static class RecordNearest
     /// <summary>The definition check of one entry; <paramref name="fields"/> are the columns the rows have (its name is checked with the other added columns).</summary>
     public static void Check(JsonObject nearest, string at, IReadOnlySet<string> fields, List<DefinitionFieldError> errors)
     {
-        errors.ExpectKnown(nearest, Properties, at, "a property of a nearest column");
+        errors.ExpectOnly(nearest, Properties, at, "a property of a nearest column");
         if (!fields.Contains(EntityJson.Str(nearest["field"]) ?? "")) errors.NotExposed(at + "/field", "field is one of the fields of the rows: the text that is compared.");
         if (!RecordSql.IsTypeKey(EntityJson.Str(nearest["recordType"])))
             errors.Required(at + "/recordType", "A nearest column names the record type or model it looks in (recordType).");
