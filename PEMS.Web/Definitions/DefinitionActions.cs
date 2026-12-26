@@ -118,12 +118,6 @@ public interface IAccessGate<in TRequest>
     Task<bool> MayAsync(TRequest request, CancellationToken ct);
 }
 
-/// <summary>SCRUM-1427: a provider that also knows whether these roles can see any row of the source: its gate, and a row access with a rule for them. It reads no row.</summary>
-public interface IRowsGate
-{
-    Task<bool> SeesRowsAsync(GridDataRequest request, CancellationToken ct);
-}
-
 /// <summary>SCRUM-1283: what a gate decided before a run: go on, refuse because the caller lacks the right (<see cref="Denied"/>), or refuse for another reason (the definition is not set up).</summary>
 public sealed record GateResult(ActionOutcome? Refusal, bool Denied)
 {
@@ -419,10 +413,9 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// <summary>
     /// SCRUM-1283: whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider), forbidden by the executor
     /// (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first, which the executor answers as forbidden), else ok.
-    /// SCRUM-1427: with <paramref name="rows"/> a source that can show these roles no row at all is forbidden too: its page would open empty, so the menu leaves it out.
     /// </summary>
     public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
-        CancellationToken ct = default, string? under = null, bool rows = false)
+        CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["kind"]) != "grid") return DataStatus.NotFound;
@@ -431,8 +424,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (provider is IAccessGate<GridDataRequest> gate)
         {
             var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.WithStagesAsync(root["parameters"], ct), provider, under);   // SCRUM-1427: the sources of shared stages count too
-            var request = new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), culture, roles, userName, parameters);
-            if (!await (rows && provider is IRowsGate seen ? seen.SeesRowsAsync(request, ct) : gate.MayAsync(request, ct))) return DataStatus.Forbidden;
+            if (!await gate.MayAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), culture, roles, userName, parameters), ct)) return DataStatus.Forbidden;
         }
         return DataStatus.Ok;
     }

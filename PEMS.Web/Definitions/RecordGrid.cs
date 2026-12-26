@@ -12,10 +12,8 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1034: <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent, siblings in the
 /// grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at the top level. At most <see cref="MaxTreeRows"/> rows.
 /// </summary>
-public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IRowsGate, IReadsUnderPermission
+public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
-    public Task<bool> SeesRowsAsync(GridDataRequest request, CancellationToken ct) => RecordFieldGrants.SeesRowsAsync(scopes, request.Parameters, request.Roles, ct);
-
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordFieldGrants.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283, SCRUM-1398
 
     public string Key => "record";

@@ -547,11 +547,7 @@ public static class RecordRowAccess
     /// nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.
     /// </summary>
     public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles)
-        => type.RowGrant is null || ShowsRows(type, roles);
-
-    /// <summary>SCRUM-1427: whether a bound type can show the user a row at all: it has no row access, opens every row, or has a rule or a granted row for the user.</summary>
-    public static bool ShowsRows(RecordType type, IReadOnlyCollection<string> roles)
-        => type is { RowAccess: null, RowGrant: null } || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
+        => type.RowGrant is null || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
             || (type.RowAccess ?? []).Any(r => IsFor(type, r, roles));
 
     /// <summary>
