@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
+      { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
       { "slug": "text", "type": "text", "title": { "fa": "متن", "en": "Text" }, "maxLength": 2000, "required": true, "multiline": true, "normalize": ["trim"] },
       {
         "slug": "author",

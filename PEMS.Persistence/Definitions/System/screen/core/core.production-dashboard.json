@@ -13,11 +13,6 @@
     "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
     "pages": {
       "production-dashboard": {
-        "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
-        "description": {
-          "en": "Active orders and runs, today's output and loss, the latest batches (page definition)",
-          "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {

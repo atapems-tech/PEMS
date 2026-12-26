@@ -25,8 +25,8 @@ public static class RecordChildPick
         foreach (var (alias, node) in picks)
         {
             if (!RecordSql.IsName(alias)) yield return $"The alias '{alias}' is not a name.";
-            if (node is not JsonObject pick || pick.Any(p => !Properties.Contains(p.Key))) { yield return $"The pick '{alias}' has the properties model, match, pick, order and field."; continue; }
-            if (!RecordSql.IsModelKey(EntityJson.Str(pick["model"]), out _, out _) || pick["match"] is not JsonObject { Count: 1 } match || match.Any(m => !Slug.IsValid(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))
+            if (Properties.Fit(node) is not { } pick) { yield return $"The pick '{alias}' has the properties model, match, pick, order and field."; continue; }
+            if (!IsModelName(pick["model"]) || pick["match"] is not JsonObject { Count: 1 } match || match.Any(m => !Slug.IsValid(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))
                 || EntityJson.Str(pick["pick"]) is not ("min" or "max") || !Slug.IsValid(EntityJson.Str(pick["order"])) || !Slug.IsValid(EntityJson.Str(pick["field"])))
                 yield return $"The pick '{alias}' names a model, one match (child field to own field), pick min or max, an order field and a value field.";
         }
@@ -39,7 +39,7 @@ public static class RecordChildPick
     /// <summary>The sub-select of one pick for rows of <paramref name="type"/> read from its own table; null when the child is not set up.</summary>
     public static string? Sql(RecordType type, JsonObject pick)
     {
-        if (EntityJson.Str(pick["model"]) is not { } modelKey || !RecordSql.IsModelKey(modelKey, out _, out _)) return null;
+        if (EntityJson.Str(pick["model"]) is not { } modelKey || !RecordSql.IsModel(modelKey)) return null;
         var adopted = ModelAdoptions.TableOf(modelKey);
         string? Column(string? n) => !Slug.IsValid(n) ? null : adopted is not null ? adopted.Columns.GetValueOrDefault(n!) : ModelSql.Name(n!);
         if (pick["match"] is not JsonObject { Count: 1 } match) return null;

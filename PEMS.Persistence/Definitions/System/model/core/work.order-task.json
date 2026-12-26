@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },
       { "slug": "title", "type": "text", "multiline": true, "required": true },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },

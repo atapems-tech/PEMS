@@ -10,8 +10,6 @@
     "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
     "pages": {
       "cmms-operations": {
-        "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-        "description": { "en": "Work requests, work orders, PM compliance and maintenance types (page definition)", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -69,7 +67,7 @@
               "inputs": {
                 "id": "pm",
                 "fields": [
-                  { "key": "dataStatus", "label": { "en": "Data status", "fa": "وضعیت داده" } },
+                  "dataStatus",
                   { "key": "compliancePercent", "label": { "en": "Compliance", "fa": "تطابق" } },
                   { "key": "compliantCount", "label": { "en": "Compliant", "fa": "منطبق" }, "type": "number" },
                   { "key": "completedLateCount", "label": { "en": "Completed late", "fa": "با تأخیر انجام‌شده" }, "type": "number" },
@@ -83,13 +81,7 @@
             {
               "id": "type-summary",
               "component": "record-view",
-              "inputs": {
-                "id": "type-summary",
-                "fields": [
-                  { "key": "dataStatus", "label": { "en": "Data status", "fa": "وضعیت داده" } },
-                  { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }
-                ]
-              },
+              "inputs": { "id": "type-summary", "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }] },
               "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } }
             },
             { "id": "types", "component": "def:cmms-ops-types" }

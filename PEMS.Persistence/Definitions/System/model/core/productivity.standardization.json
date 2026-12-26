@@ -20,8 +20,8 @@
     },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
-      { "slug": "action", "type": "text", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 300, "required": true },
-      { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مسئول" } },
+      { "slug": "action", "type": "text", "maxLength": 300, "required": true },
+      { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },
       {
         "slug": "step-status",

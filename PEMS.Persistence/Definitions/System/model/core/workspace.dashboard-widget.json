@@ -23,8 +23,8 @@
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
       { "slug": "widget-key", "type": "text", "title": { "en": "Widget", "fa": "ابزارک" }, "required": true, "maxLength": 50 },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
-      { "slug": "size", "type": "text", "title": { "en": "Size", "fa": "اندازه" }, "default": "Medium", "maxLength": 20 },
+      { "slug": "display-order", "type": "number", "default": 0 },
+      { "slug": "size", "type": "text", "default": "Medium", "maxLength": 20 },
       { "slug": "shown", "type": "bool", "title": { "en": "Shown", "fa": "نمایش" }, "default": true }
     ],
     "access": {

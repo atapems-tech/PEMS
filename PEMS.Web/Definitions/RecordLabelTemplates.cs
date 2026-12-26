@@ -24,7 +24,8 @@ public static class RecordLabelTemplates
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every label of it.</summary>
     public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name, IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
-        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup) return null;
+        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
+            return null;
         var names = RecordLookups.Names(column.Label);
         var own = RecordSql.Column(type, column.Field);
         if (RecordEntityLookups.EntityName(targetKey) is { } entity)
@@ -36,7 +37,7 @@ public static class RecordLabelTemplates
             var row = own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." + own : own;
             return $"(SELECT TOP (1) {Text(column.Label, n => "e_s." + table.Columns[n])} FROM {table.Table} e_s WHERE e_s.{table.Key} = {row})";
         }
-        if (!RecordSql.IsModelKey(targetKey, out _, out _) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
+        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
             || await RecordAccess.ReaderAsync(services, model, EntityJson.Str(column.Lookup[RecordAccess.Permission]), roles, ct) is not { RowAccess: null } target
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";

@@ -52,13 +52,13 @@ public sealed class MenuDefinitionKind : IDefinitionKind
 
     private static void CheckPlace(JsonObject item, string at, HashSet<string> keys, List<DefinitionFieldError> errors)
     {
-        var key = DataSourceDefinitionKind.Str(item["key"]);
+        var key = Str(item["key"]);
         if (key is null || key.Length > 80 || !KeyShape.IsMatch(key)) errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "key is lower-case letters, digits and . _ - (at most 80)."));
         else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The key '{key}' is used twice."));
-        if (item["parent"] is { } parent && (DataSourceDefinitionKind.Str(parent) is not { } pk || !KeyShape.IsMatch(pk) || pk == key)) errors.Add(new($"{at}/parent", "invalid-key", "Def_Err_Key", "The submenu is the key of another item."));
+        if (item["parent"] is { } parent && (Str(parent) is not { } pk || !KeyShape.IsMatch(pk) || pk == key)) errors.Add(new($"{at}/parent", "invalid-key", "Def_Err_Key", "The submenu is the key of another item."));
         if (!(item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) && order is >= 0 and <= 100000)) errors.Add(new($"{at}/order", "range", "Def_Err_Range", "order is a whole number from 0 to 100000."));
 
-        var kind = DataSourceDefinitionKind.Str(item["kind"]);
+        var kind = Str(item["kind"]);
         if (!Kinds.Contains(kind)) errors.Add(new($"{at}/kind", "unknown-kind", "Def_Err_Kind", "kind is link, section or subheading."));
         var targets = MenuSection.Targets.Where(t => item[t] is not null).ToList();
         if (kind != "link")
@@ -66,7 +66,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
             if (targets.Count > 0) errors.Add(new($"{at}/{targets[0]}", "target", "Def_Err_Overlap", "A section or subheading has no target."));
         }
         else if (targets.Count != 1) errors.Add(new($"{at}/page", "target", "Def_Err_Required", "A link points at exactly one of page, form, model, screen or url."));
-        else if (DataSourceDefinitionKind.Str(item[targets[0]]) is not { } target) errors.Add(new($"{at}/{targets[0]}", "wrong-type", "Def_Err_Type", $"{targets[0]} is text."));
+        else if (Str(item[targets[0]]) is not { } target) errors.Add(new($"{at}/{targets[0]}", "wrong-type", "Def_Err_Type", $"{targets[0]} is text."));
         else if (targets[0] == "url" ? !target.StartsWith('/') || target.StartsWith("//") || target.Contains('\\') || target.Length > 300 : !KeyShape.IsMatch(target))
             errors.Add(new($"{at}/{targets[0]}", "invalid-target", "Def_Err_Redirect", targets[0] == "url" ? "url is a path of this site (starts with one /)." : $"{targets[0]} is the key of a definition."));
     }
@@ -76,16 +76,16 @@ public sealed class MenuDefinitionKind : IDefinitionKind
         // SCRUM-1250: a link may leave its title out: it shows the title of what it opens (MenuDefinitions.WithTitlesAsync)
         if (item["title"] is not null) DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", errors);
         else if (item["titleKey"] is null && MenuSection.Targets.All(t => t == "url" || item[t] is null)) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "An item has a title in both languages."));
-        if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(DataSourceDefinitionKind.Str(icon))) errors.Add(new($"{at}/icon", "invalid-icon", "Def_Err_Type", "icon is a Bootstrap icon name such as bi-box."));
+        if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(Str(icon))) errors.Add(new($"{at}/icon", "invalid-icon", "Def_Err_Type", "icon is a Bootstrap icon name such as bi-box."));
         foreach (var flag in new[] { "newTab", "hidden" })
             if (item[flag] is { } f && !(f is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
     }
 
     private static void CheckCondition(JsonObject item, string at, List<DefinitionFieldError> errors)
     {
-        if (item["permission"] is { } permission && !(DataSourceDefinitionKind.Str(permission)?.Split('|').All(r => Right.IsMatch(r)) ?? false))
+        if (item["permission"] is { } permission && !(Str(permission)?.Split('|').All(r => Right.IsMatch(r)) ?? false))
             errors.Add(new($"{at}/permission", "invalid-rule", "Def_Err_Type", "permission is a right such as Stock.View, or several with | between them."));
-        if (item["roles"] is { } roles && !(roles is JsonArray { Count: > 0 } list && list.All(r => DataSourceDefinitionKind.Str(r) is { } role && !role.Contains('|'))))
+        if (item["roles"] is { } roles && !(roles is JsonArray { Count: > 0 } list && list.All(r => Str(r) is { } role && !role.Contains('|'))))
             errors.Add(new($"{at}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
         if (item["permission"] is not null && item["roles"] is not null) errors.Add(new($"{at}/roles", "overlap", "Def_Err_Overlap", "An entry has a permission or roles, not both."));
         if (MenuDefinitions.Condition(item).Length > 400) errors.Add(new($"{at}/roles", "too-long", "Def_Err_Range", "The condition of an entry is too long; use a permission."));
@@ -107,7 +107,7 @@ public static class MenuDefinitions
 {
     /// <summary>What a link points at: the kind of target (<see cref="MenuSection.Targets"/>) and its key or path; null for an item without one.</summary>
     internal static (string Kind, string Key)? TargetOf(JsonObject item)
-        => MenuSection.Targets.FirstOrDefault(t => item[t] is not null) is { } target && DataSourceDefinitionKind.Str(item[target]) is { } key ? (target, key) : null;
+        => MenuSection.Targets.FirstOrDefault(t => item[t] is not null) is { } target && Str(item[target]) is { } key ? (target, key) : null;
 
     /// <summary>The address a target opens.</summary>
     private static string Address((string Kind, string Key) target) => target.Kind switch
@@ -120,9 +120,9 @@ public static class MenuDefinitions
 
     /// <summary>The own condition of an item as the sidebar row keeps it: <c>Role:A|Role:B</c>, <c>Perm:A.View|Perm:B.View</c>, the rule of a menu written before SCRUM-1387, or <c>Always</c>.</summary>
     internal static string Condition(JsonObject item)
-        => item["roles"] is JsonArray roles ? string.Join('|', roles.Select(r => "Role:" + DataSourceDefinitionKind.Str(r)))
-            : DataSourceDefinitionKind.Str(item["permission"]) is { } permission ? string.Join('|', permission.Split('|').Select(p => "Perm:" + p))
-            : DataSourceDefinitionKind.Str(item["rule"]) ?? NavigationVisibilityRules.Always;
+        => item["roles"] is JsonArray roles ? string.Join('|', roles.Select(r => "Role:" + Str(r)))
+            : Str(item["permission"]) is { } permission ? string.Join('|', permission.Split('|').Select(p => "Perm:" + p))
+            : Str(item["rule"]) ?? NavigationVisibilityRules.Always;
 
     /// <summary>
     /// SCRUM-1250: the menu with every link that names no title given the title of what it opens (<paramref name="titleOf"/>: the published title JSON of a page, form, model or screen, null when it
@@ -157,19 +157,19 @@ public static class MenuDefinitions
 
     private static NavigationMenuItemDefinition Item(JsonObject item)
     {
-        var kind = DataSourceDefinitionKind.Str(item["kind"]) switch
+        var kind = Str(item["kind"]) switch
         {
             "section" => NavigationMenuItemKinds.Section, "subheading" => NavigationMenuItemKinds.Subheading, _ => NavigationMenuItemKinds.Link,
         };
         var title = item["title"]?.Deserialize<TranslatableText>(PemsJson.Options);
-        var (key, en) = (DataSourceDefinitionKind.Str(item["key"])!, title?.Texts.GetValueOrDefault("en"));
+        var (key, en) = (Str(item["key"])!, title?.Texts.GetValueOrDefault("en"));
         return new NavigationMenuItemDefinition(
-            Key: key, ParentKey: DataSourceDefinitionKind.Str(item["parent"]), Kind: kind,
+            Key: key, ParentKey: Str(item["parent"]), Kind: kind,
             SortOrder: item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) ? order : 0,
-            TitleKey: DataSourceDefinitionKind.Str(item["titleKey"]) ?? en ?? key,
-            Icon: DataSourceDefinitionKind.Str(item["icon"]), VisibilityRule: kind == NavigationMenuItemKinds.Link ? Condition(item) : NavigationVisibilityRules.Always,
+            TitleKey: Str(item["titleKey"]) ?? en ?? key,
+            Icon: Str(item["icon"]), VisibilityRule: kind == NavigationMenuItemKinds.Link ? Condition(item) : NavigationVisibilityRules.Always,
             ExternalPath: TargetOf(item) is { } target ? Address(target) : null,
-            OpenInNewTab: Is(item["newTab"]), BadgeKey: DataSourceDefinitionKind.Str(item["badge"]), HiddenByDefault: Is(item["hidden"]),
+            OpenInNewTab: Is(item["newTab"]), BadgeKey: Str(item["badge"]), HiddenByDefault: Is(item["hidden"]),
             TitleEn: en, TitleFa: title?.Texts.GetValueOrDefault("fa"));
     }
 

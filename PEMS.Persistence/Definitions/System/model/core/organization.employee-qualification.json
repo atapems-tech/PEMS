@@ -17,15 +17,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
       {
         "slug": "qualification",
         "type": "lookup",
@@ -35,7 +27,7 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "issuer", "type": "text", "title": { "fa": "صادرکننده", "en": "Issuer" } },
+      { "slug": "issuer", "type": "text" },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" }, "required": true },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "type": "text", "title": { "fa": "سند مدرک", "en": "Evidence document" } }

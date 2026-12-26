@@ -31,29 +31,29 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
+        if (parameters is null) { errors.Required("/source", "source is required."); return errors; }
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !IsName(n))))
-            errors.Add(new("/pass", "wrong-type", "Def_Err_Type", $"pass is a list of 1 to {MaxPass} request parameter names handed on to the first source."));
+            errors.WrongType("/pass", $"pass is a list of 1 to {MaxPass} request parameter names handed on to the first source.");
         CheckLevel(parameters, "", Properties, 1, errors);
         return errors;
     }
 
-    private static bool IsName(JsonNode? node) => EntityJson.Str(node) is { } text && Name.IsMatch(text);
+    private static bool IsName(JsonNode? node) => Str(node) is { } text && Name.IsMatch(text);
 
     private static void CheckLevel(JsonObject level, string at, CatalogInputs allowed, int depth, List<DefinitionFieldError> errors)
     {
-        foreach (var p in level) if (!allowed.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not an input of rows-tree here."));
-        if (!Slug.IsValid(EntityJson.Str(level["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+        errors.ExpectOnly(level, allowed, at, "an input of rows-tree here");
+        if (!IsSlug(level["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         foreach (var name in new[] { "id", "parent", "children", "on" })
-            if (level[name] is { } column && !IsName(column)) errors.Add(new($"{at}/{name}", "invalid-name", "Def_Err_Key", $"{name} is a column of the rows (children: the name of the new list)."));
-        if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null)) errors.Add(new(at + "/id", "required", "Def_Err_Required", "id is the column a parent or a list points to."));
+            if (level[name] is { } column && !IsName(column)) errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
+        if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null)) errors.Required(at + "/id", "id is the column a parent or a list points to.");
         if (level["lists"] is not { } lists) return;
-        if (lists is not JsonObject named || named.Count is 0 or > MaxLists || depth >= MaxDepth) { errors.Add(new(at + "/lists", "wrong-type", "Def_Err_Type", $"lists is an object of 1 to {MaxLists} lists, at most {MaxDepth} levels deep.")); return; }
+        if (lists is not JsonObject named || named.Count is 0 or > MaxLists || depth >= MaxDepth) { errors.WrongType(at + "/lists", $"lists is an object of 1 to {MaxLists} lists, at most {MaxDepth} levels deep."); return; }
         foreach (var (name, node) in named)
         {
             var there = $"{at}/lists/{name}";
-            if (!Name.IsMatch(name) || node is not JsonObject list) { errors.Add(new(there, "wrong-type", "Def_Err_Type", "A list is an object with source and on.")); continue; }
-            if (list["on"] is null) errors.Add(new(there + "/on", "required", "Def_Err_Required", "on is the column of the list's rows that holds the id of the row they belong to."));
+            if (!Name.IsMatch(name) || node is not JsonObject list) { errors.WrongType(there, "A list is an object with source and on."); continue; }
+            if (list["on"] is null) errors.Required(there + "/on", "on is the column of the list's rows that holds the id of the row they belong to.");
             CheckLevel(list, there, ListProperties, depth + 1, errors);
         }
     }
@@ -62,12 +62,12 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, IReadOnlyDictionary<string, string?> query, CancellationToken ct)
     {
         var executor = services.GetRequiredService<DataSourceExecutor>();
-        if (await executor.AccessAsync(EntityJson.Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return null;
+        if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return null;
         var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), query);
         var rows = new Dictionary<string, IReadOnlyList<JsonObject>>(StringComparer.Ordinal);
         async Task ReadLevelAsync(JsonObject level, string at, IReadOnlyList<KeyValuePair<string, string?>> values)
         {
-            var read = await RowsUnionList.AllAsync(executor, EntityJson.Str(level["source"])!, values, request.Culture, request.Roles, request.UserName, ct);
+            var read = await RowsUnionList.AllAsync(executor, Str(level["source"])!, values, request.Culture, request.Roles, request.UserName, ct);
             rows[at] = read.Select(r => JsonSerializer.SerializeToNode(r, Web)).OfType<JsonObject>().ToList();
             foreach (var (name, list) in level["lists"] as JsonObject ?? []) if (list is JsonObject inner) await ReadLevelAsync(inner, $"{at}/{name}", []);
         }
@@ -82,8 +82,8 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     /// <summary>The finished rows of a level by the value of its <c>on</c> column (<c>""</c> for the first level).</summary>
     private static ILookup<string, JsonNode?> Level(JsonObject level, string at, Func<string, IReadOnlyList<JsonObject>> rowsOf)
     {
-        string? id = EntityJson.Str(level["id"]), parent = EntityJson.Str(level["parent"]), on = at.Length == 0 ? null : EntityJson.Str(level["on"]);
-        var children = EntityJson.Str(level["children"]) ?? "children";
+        string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);
+        var children = Str(level["children"]) ?? "children";
         var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject).ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
         var rows = rowsOf(at);
         var ids = id is null ? [] : rows.Select(r => Text(r, id)).Where(k => k.Length > 0).ToHashSet(StringComparer.Ordinal);
@@ -100,5 +100,5 @@ public sealed class RowsTreeProvider : IDataSourceProvider
         return roots.ToLookup(r => on is null ? "" : Text(r, on), r => (JsonNode?)Finish(r), StringComparer.Ordinal);
     }
 
-    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(EntityJson.Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
+    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
 }

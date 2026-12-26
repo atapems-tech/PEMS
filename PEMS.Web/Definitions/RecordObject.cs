@@ -39,9 +39,9 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
 
     private static void CheckMap(JsonNode? node, string at, bool required, List<DefinitionFieldError> errors)
     {
-        if (node is null) { if (required) errors.Add(new(at, "required", "Def_Err_Required", "fields is an object: a JSON name to a field of the record.")); return; }
+        if (node is null) { if (required) errors.Required(at, "fields is an object: a JSON name to a field of the record."); return; }
         if (node is not JsonObject map || map.Count is 0 or > MaxNames || map.Any(m => !JsonName.IsMatch(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))))
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", $"fields is an object of 1 to {MaxNames} entries: a JSON name to a field of the record."));
+            errors.WrongType(at, $"fields is an object of 1 to {MaxNames} entries: a JSON name to a field of the record.");
     }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -49,36 +49,38 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-object."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
-        if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where)) errors.Add(new("/where", "required", "Def_Err_Required", "where picks the record. " + RecordFilter.WhereShape));
+        if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
+            errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);
         if (parameters["require"] is { } require && (require is not JsonArray names || names.Count is 0 or > 5 || names.Any(n => EntityJson.Str(n) is not { Length: > 0 } name || !JsonName.IsMatch(name))))
-            errors.Add(new("/require", "wrong-type", "Def_Err_Type", "require is a list of 1 to 5 request parameter names that must not be blank."));
+            errors.WrongType("/require", "require is a list of 1 to 5 request parameter names that must not be blank.");
         if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))
                 || e is JsonObject { Count: 1 } o && o["first"] is JsonObject { Count: 1 } first && RecordSql.IsName(first.First().Key) && first.First().Value is null or JsonValue))))
-            errors.Add(new("/sort", "wrong-type", "Def_Err_Type", "sort is a list of 1 to 5 entries: a field, \"-field\", or { \"first\": { field: value } }."));
+            errors.WrongType("/sort", "sort is a list of 1 to 5 entries: a field, \"-field\", or { \"first\": { field: value } }.");
         if (parameters["add"] is { } add && (add is not JsonObject added || added.Count is 0 or > MaxNames || added.Any(a => !JsonName.IsMatch(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 500 })))
-            errors.Add(new("/add", "wrong-type", "Def_Err_Type", "add is an object: a JSON name to a text with {field} slots ({field|url} escaped), or \"$language\"."));
-        if (parameters["found"] is { } found && (EntityJson.Str(found) is not { } foundName || !JsonName.IsMatch(foundName))) errors.Add(new("/found", "wrong-type", "Def_Err_Type", "found is the JSON name of the yes/no answer (found when left out)."));
+            errors.WrongType("/add", "add is an object: a JSON name to a text with {field} slots ({field|url} escaped), or \"$language\".");
+        if (parameters["found"] is { } found && (EntityJson.Str(found) is not { } foundName || !JsonName.IsMatch(foundName)))
+            errors.WrongType("/found", "found is the JSON name of the yes/no answer (found when left out).");
         if (parameters["lists"] is { } lists)
         {
-            if (lists is not JsonObject named || named.Count is 0 or > MaxLists) errors.Add(new("/lists", "wrong-type", "Def_Err_Type", $"lists is an object of 1 to {MaxLists} lists."));
+            if (lists is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/lists", $"lists is an object of 1 to {MaxLists} lists.");
             else foreach (var (name, node) in named)
             {
                 var at = "/lists/" + name;
-                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || list.Any(p => !CatalogInputs.Of("source:record-object.list").Contains(p.Key))
+                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
                     || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxListRows))
-                { errors.Add(new(at, "wrong-type", "Def_Err_Type", $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}.")); continue; }
+                { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
             }
         }
         if (parameters["flags"] is { } flags)
         {
-            if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.Add(new("/flags", "wrong-type", "Def_Err_Type", $"flags is an object of 1 to {MaxLists} flags."));
+            if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/flags", $"flags is an object of 1 to {MaxLists} flags.");
             else foreach (var (name, node) in named)
                 if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(EntityJson.Str(flag["recordType"])) || !RecordSql.IsName(EntityJson.Str(flag["parent"]))
-                    || flag.Any(p => !CatalogInputs.Of("source:record-object.flag").Contains(p.Key)) || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
-                    errors.Add(new("/flags/" + name, "wrong-type", "Def_Err_Type", "A flag is { recordType, parent, where }: a row of the child model points to the record."));
+                    || CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
+                    errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         }
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();
         if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Add(new("/fields", "duplicate", "Def_Err_Duplicate", "A JSON name is used once among fields, add, lists, flags and found."));
@@ -132,7 +134,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, parameter, ct), request.UserName);
+        await filter.WhereAsync(services, where, parameter, request.UserName, ct);
         var hidden = type.HiddenFrom(request.Roles);
         var columns = names.Where(n => n != "id").Select(n => hidden.Contains(n) || RecordFields.Of(type, n) is null ? "NULL" : RecordFields.Shown(type, n, request.Culture));
         var orderBy = order(filter);
@@ -144,7 +146,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     internal static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) return null;
+        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
+            return null;
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
         var foundName = EntityJson.Str(p["found"]) ?? "found";
         var none = new JsonObject { [foundName] = false };
@@ -174,7 +177,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             };
             var listMap = list["fields"] as JsonObject ?? [];
             var listNames = listMap.Select(m => EntityJson.Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null).Distinct(StringComparer.Ordinal).ToList();
-            var top = list["limit"] is JsonValue lv && lv.TryGetValue<int>(out var limit) ? limit : DefaultListRows;
+            var top = WholeNumber(list["limit"]) ?? DefaultListRows;
             foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture) : Query(n), _ => RecordSql.Sys(type, "id") + " ASC", top, listNames, request, ct))
                 items.Add(Mapped(listMap, linked));
             result[name] = items;

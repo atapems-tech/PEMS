@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "designer-form", "origin": { "kind": "page", "key": "designer-form" } },
     "pages": {
       "designer-form": {
-        "title": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
         "buttons": [
           { "key": "up", "method": "post", "url": "/a/designer-move-up" },
           { "key": "down", "method": "post", "url": "/a/designer-move-down" },

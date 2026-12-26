@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "navigation-visibility-user", "origin": { "kind": "page", "key": "navigation-visibility-user" } },
     "pages": {
       "navigation-visibility-user": {
-        "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
-        "description": { "en": "Type the user id in the filter (page definition)", "fa": "شناسه‌ی کاربر را در فیلتر بنویسید (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -46,7 +44,7 @@
               "inputs": {
                 "id": "navvis-user-filters",
                 "resetUrl": "/p/navigation-visibility-user",
-                "fields": [{ "name": "userId", "label": { "en": "User", "fa": "کاربر" }, "kind": "select", "value": "{{params.userId}}" }]
+                "fields": [{ "name": "userId", "kind": "select", "value": "{{params.userId}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "userId", "source": "/d/users-grid", "valueField": "id", "labelField": "userName" }] },
               "settings": { "variant": "minimal" }
@@ -59,12 +57,12 @@
                 "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.userId|url}}",
                 "idField": "node",
                 "columns": [
-                  { "key": "userId", "header": { "en": "User", "fa": "کاربر" }, "width": 200, "type": "number" },
+                  { "field": "userId", "width": 200, "type": "number" },
                   { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
                   { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "width": 110, "type": "bool", "filterable": false },
                   { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "width": 140, "filterable": false },
                   { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "width": 110, "type": "bool", "filterable": false },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 300, "filterable": false }
+                  { "field": "source", "width": 300, "filterable": false }
                 ],
                 "variant": "minimal",
                 "fit": "viewport",

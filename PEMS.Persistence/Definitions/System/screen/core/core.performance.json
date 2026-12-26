@@ -17,8 +17,6 @@
     },
     "pages": {
       "performance": {
-        "title": { "en": "Performance testing", "fa": "تست عملکرد" },
-        "description": { "en": "What the k6 performance suite is and how to run it (page definition)", "fa": "راهنمای مجموعه تست عملکرد k6 (تعریف صفحه)" },
         "parts": {
           "content": [
             {

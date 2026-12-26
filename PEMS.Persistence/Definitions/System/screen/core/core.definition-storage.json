@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "definition-storage", "origin": { "kind": "page", "key": "definition-storage" } },
     "pages": {
       "definition-storage": {
-        "title": { "en": "Definition storage", "fa": "حجم ذخیره تعریف‌ها" },
-        "description": { "en": "The definitions that take the most space; versions are kept forever", "fa": "تعریف‌های پرحجم؛ نسخه‌ها همیشه نگهداری می‌شوند" },
         "width": 110,
         "columns": [
           { "key": "kind", "header": { "en": "Kind", "fa": "نوع" } },

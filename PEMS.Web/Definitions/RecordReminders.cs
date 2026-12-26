@@ -66,62 +66,73 @@ public static class RecordReminders
                 || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
             list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)
             {
-                Show = MessageValues.Parse(o[MessageValues.Property]), Time = ReminderSchedule.Time(EntityJson.Str(o["time"])), At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]),
-                DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay),
+                Show = MessageValues.Parse(o[MessageValues.Property]),
+                Time = ReminderSchedule.Time(EntityJson.Str(o["time"])),
+                At = EntityJson.Str(o["at"]),
+                Stamp = EntityJson.Str(o["stamp"]),
+                DailySetting = EntityJson.Str(o["daily"]),
+                Daily = !IsYesNo(o["daily"]) || On(o["daily"]),
             });
         }
         return list.Count == 0 ? null : list;
     }
 
-    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && EntityJson.Str(t["en"]) is { } en ? TranslatableText.Of(("en", en), ("fa", EntityJson.Str(t["fa"]) ?? en)) : null;
+    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && EntityJson.Str(t["en"]) is { } en ? Msg(en, EntityJson.Str(t["fa"]) ?? en) : null;
 
     /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonArray a || a.Count is 0 || a.Count > MaxReminders) { errors.Add(new("/reminders", "wrong-type", "Def_Err_Type", $"reminders is a list of 1 to {MaxReminders} reminders.")); return; }
+        if (node is not JsonArray a || a.Count is 0 || a.Count > MaxReminders) { errors.WrongType("/reminders", $"reminders is a list of 1 to {MaxReminders} reminders."); return; }
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < a.Count; i++)
         {
             var at = $"/reminders/{i}";
-            if (a[i] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A reminder is an object { name, when, to, title, message, url, where }.")); continue; }
-            foreach (var p in o) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reminder."));
-            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A reminder name starts with a small letter and has letters and digits only (or is a slug)."));
+            if (a[i] is not JsonObject o) { errors.WrongType(at, "A reminder is an object { name, when, to, title, message, url, where }."); continue; }
+            errors.ExpectOnly(o, Properties, at, "a property of a reminder");
+            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name))
+                errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
             else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));
             // SCRUM-1080: at and stamp come together, two date-time fields of the record type
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })
-                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together."));
+                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" })
+                        errors.UnknownField($"{at}/{k}", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
             if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting
-                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.Add(new($"{at}/daily", "wrong-type", "Def_Err_Type", "daily is true, false or the name of an app setting."));
-            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null)) errors.Add(new($"{at}/time", "wrong-type", "Def_Err_Type", "time is the time of day of a daily reminder, for example \"07:30\"."));
+                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.WrongType($"{at}/daily", "daily is true, false or the name of an app setting.");
+            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null))
+                errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
             if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
             else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
-            if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients) errors.Add(new($"{at}/to", "required", "Def_Err_Required", $"to lists 1 to {MaxRecipients} user fields of the record type."));
+            if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients)
+                errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
             else
                 for (var j = 0; j < to.Count; j++)
-                    if (EntityJson.Str(to[j]) is not { } f || !IsPerson(type, f)) errors.Add(new($"{at}/to/{j}", "unknown-field", "Def_Err_UnknownField", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id."));
+                    if (EntityJson.Str(to[j]) is not { } f || !IsPerson(type, f))
+                        errors.UnknownField($"{at}/to/{j}", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
             foreach (var k in new[] { "title", "message" })
-                if (o[k] is null) errors.Add(new($"{at}/{k}", "required", "Def_Err_Required", $"A reminder has a {k} in fa and en."));
+                if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
-            if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))   // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
-                errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}."));
+            // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
+            if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))
+                errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             foreach (var k in new[] { "title", "message", "url" })
                 foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
-                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n))) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
+                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
+                        errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
             if (o["where"] is null) continue;
-            if (o["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
-            if (!RecordFilter.IsWhere(where)) errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
+            if (!RecordFilter.IsWhere(where)) errors.WrongType($"{at}/where", RecordFilter.WhereShape);
             foreach (var n in RecordWhere.FieldNames(where))
-                if (!type.Readable(n)) errors.Add(new($"{at}/where/{n}", "unknown-field", "Def_Err_UnknownField", $"'{n}' is not a field of the record type."));
+                if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the record type.");
         }
     }
 
     /// <summary>Whether <paramref name="name"/> names somebody a reminder can go to: a user or number field, a lookup to a user or an employee, or a field of the row a lookup to a model points to.</summary>
     private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]
-        ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) && RecordSql.IsName(there)
+        ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) && RecordSql.IsName(there)
         : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is EmployeeEntity or "ApplicationUser");
 
     private const string EmployeeEntity = "Employee";
@@ -169,8 +180,15 @@ public static class RecordReminders
     private static ExpressionContext Context(IReadOnlyDictionary<string, object?> row, DateTime now)
         => new(new Dictionary<string, object?>
         {
-            ["values"] = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value is DBNull ? null : r.Value, StringComparer.Ordinal),
+            ["values"] = row.ToDictionary(r => r.Key, r => Value(r.Value), StringComparer.Ordinal),
         }, now);
+
+    private static object? Value(object? stored) => stored switch
+    {
+        DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
+        DBNull => null,
+        _ => stored,
+    };
 
     /// <summary>SCRUM-1080: the row with the named values of the reminder's texts beside its fields. Pure.</summary>
     public static IReadOnlyDictionary<string, object?> WithShown(RecordReminder reminder, IReadOnlyDictionary<string, object?> row, DateTime now)
@@ -199,14 +217,16 @@ public static class RecordReminders
     public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        return [.. (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
+        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
+        return [.. types.SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
     }
 
     /// <summary>One run: the reminders with <c>at</c> (SCRUM-1080, <paramref name="timed"/>), or the daily ones <paramref name="wanted"/> keeps; the number of notifications sent.</summary>
     public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed, Func<RecordReminder, bool> wanted, CancellationToken ct)
     {
         var settings = services.GetService<IConfiguration>();
-        return RunAsync(services, now, culture, timed, (_, r) => wanted(r) && (timed || r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on)), ct);
+        bool RunsDaily(RecordReminder r) => r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on);
+        return RunAsync(services, now, culture, timed, (_, r) => wanted(r) && (timed || RunsDaily(r)), ct);
     }
 
     /// <summary>SCRUM-1080: the same run for the reminders <paramref name="wanted"/> keeps.</summary>
@@ -214,7 +234,8 @@ public static class RecordReminders
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var sent = 0;
-        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: the models [m].[x] that declare reminders too
+        // SCRUM-1260: the models [m].[x] that declare reminders too
+        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))
             foreach (var reminder in (type.Reminders ?? []).Where(r => r.At is not null == timed && wanted(type, r)))
             {
                 try { await foreach (var count in SendAsync(services, type, reminder, now, culture, ct)) sent += count; }
@@ -234,7 +255,7 @@ public static class RecordReminders
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, reminder.Where, null, ct), null);
+        await filter.WhereAsync(services, reminder.Where, null, null, ct);
         if (reminder.At is { } at)
         {
             filter.Add($"{RecordSql.Column(type, at)} <= {filter.Param(now)}");
@@ -249,13 +270,11 @@ public static class RecordReminders
         {
             rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, names, ct);
             if (rows.Count == 0) yield break;
-            parameters[^1] = IdOf(rows[^1]);
+            parameters[^1] = RecordDb.IdOf(rows[^1]);
             yield return await SendAsync(services, type, reminder, rows, now, culture, ct);
         }
         while (rows.Count == ScheduledRuns.Batch);
     }
-
-    private static int IdOf(Dictionary<string, object?> row) => System.Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
 
     /// <summary>The notifications of the due rows of one batch. A row is told to all its people and, with a time of its own, stamped in one transaction, so a run that stops sends none of them twice.</summary>
     private static async Task<int> SendAsync(IServiceProvider services, RecordType type, RecordReminder reminder, List<Dictionary<string, object?>> rows, DateTime now, CultureInfo culture, CancellationToken ct)
@@ -265,7 +284,7 @@ public static class RecordReminders
         var due = Due(reminder, rows, now, (e, id) => BrokenConditions.Log(services, e, $"the reminder {reminder.Name} of {type.Key}", id)).ToLookup(d => d.Id, d => d.User);
         if (due.Count == 0) return 0;
         var users = await UsersAsync(db, due.SelectMany(d => d), ct);
-        var byId = rows.Where(r => due.Contains(IdOf(r))).ToDictionary(IdOf);
+        var byId = rows.Where(r => due.Contains(RecordDb.IdOf(r))).ToDictionary(RecordDb.IdOf);
         await LookedUpAsync(services, db, type, reminder, byId.Values, ct);
         var related = RelatedType(type, reminder);
         var notifications = services.GetRequiredService<INotificationService>();
@@ -321,7 +340,7 @@ public static class RecordReminders
         filter.Among(RecordSql.Sys(type, "id"), ids);
         var names = RecordFields.All(type);
         var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
-        return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(IdOf);
+        return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(RecordDb.IdOf);
     }
 
     /// <summary>SCRUM-1080: adds the values of the <c>{lookup.field}</c> placeholders to the rows, under that name.</summary>

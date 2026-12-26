@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "designer-workflow-effects", "origin": { "kind": "page", "key": "designer-workflow-effects" } },
     "pages": {
       "designer-workflow-effects": {
-        "title": { "en": "Workflow designer: effects of a transition", "fa": "طراح گردش‌کار: اثرهای یک گذار" },
-        "description": {
-          "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
-          "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
-        },
         "parts": {
           "header": [
             {
@@ -111,13 +106,13 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "item", "label": { "en": "Transition", "fa": "گذار" }, "hidden": true, "maxLength": 60 },
           {
             "name": "kind",
-            "kind": "select",
             "label": { "en": "What it does", "fa": "چه می‌کند" },
+            "kind": "select",
             "required": true,
             "span": 2,
             "options": [
@@ -138,8 +133,8 @@
           { "name": "value", "label": { "en": "Value", "fa": "مقدار" }, "maxLength": 2000, "visible": "values.kind == 'set-field'", "dir": "ltr" },
           {
             "name": "target",
-            "kind": "select",
             "label": { "en": "Model of the new record", "fa": "مدل رکورد تازه" },
+            "kind": "select",
             "optionsFrom": "designer-model-options",
             "visible": "values.kind == 'create-record'",
             "requiredWhen": "values.kind == 'create-record'",
@@ -147,8 +142,8 @@
           },
           {
             "name": "roles",
-            "kind": "tags",
             "label": { "en": "Roles to notify", "fa": "نقش‌هایی که آگاه می‌شوند" },
+            "kind": "tags",
             "maxLength": 4000,
             "span": 2,
             "visible": "values.kind == 'notify'",

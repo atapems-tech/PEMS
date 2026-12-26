@@ -54,7 +54,6 @@
       {
         "slug": "result",
         "type": "choice",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "required": true,
         "choices": [
           { "slug": "approved", "title": { "fa": "تأیید", "en": "Approved" } },

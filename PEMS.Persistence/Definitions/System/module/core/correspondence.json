@@ -193,7 +193,7 @@
         "description": { "en": "Compose, reply to or refer a letter: save the draft or submit it (the composer form)", "fa": "نگارش، پاسخ یا ارجاع نامه: ذخیره‌ی پیش‌نویس یا ارسال" },
         "actionKey": "letter-compose-submit",
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "hidden": true },
+          { "name": "letterId", "kind": "number", "hidden": true },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           { "name": "parentLetterId", "kind": "number", "label": { "en": "Parent letter", "fa": "نامه‌ی اصلی" }, "hidden": true },
           { "name": "isReferral", "label": { "en": "Referral", "fa": "ارجاع" }, "hidden": true },
@@ -217,8 +217,8 @@
           },
           {
             "name": "category",
-            "kind": "select",
             "label": { "en": "Category", "fa": "دسته‌بندی" },
+            "kind": "select",
             "span": 2,
             "visible": "values.isReferral != 'true'",
             "optionsFrom": "correspondence.letter.category.options",
@@ -311,7 +311,6 @@
           },
           {
             "name": "subject",
-            "label": { "en": "Subject", "fa": "موضوع" },
             "required": true,
             "maxLength": 500,
             "span": 2,
@@ -320,8 +319,8 @@
           },
           {
             "name": "body",
-            "kind": "richText",
             "label": { "en": "Body", "fa": "متن نامه" },
+            "kind": "richText",
             "span": 2,
             "uploadUrl": "/a/letter-editor-image",
             "helpText": { "en": "For a referral, write the instruction to the recipients here.", "fa": "در ارجاع، دستور ارجاع را برای گیرندگان این‌جا بنویسید." }
@@ -362,8 +361,8 @@
           { "name": "disciplineId", "kind": "select", "optionsFrom": "letter-compose-disciplines-opts", "span": 2 },
           {
             "name": "relatedDocumentId",
-            "kind": "select",
             "label": { "en": "Related engineering document", "fa": "مدرک مهندسی مرتبط" },
+            "kind": "select",
             "optionsFrom": "letter-compose-documents-opts",
             "searched": true,
             "span": 2
@@ -378,8 +377,8 @@
           },
           {
             "name": "contractId",
-            "kind": "select",
             "label": { "en": "Related contract / PO", "fa": "قرارداد / PO مرتبط" },
+            "kind": "select",
             "optionsFrom": "letter-compose-contracts-opts",
             "searched": true,
             "span": 2
@@ -447,11 +446,11 @@
         "title": { "en": "Refer the letter", "fa": "ارجاع نامه" },
         "submitLabel": { "en": "Refer the letter", "fa": "ارجاع نامه" },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "referredToEmployeeId", "kind": "select", "label": { "en": "To (employee)", "fa": "به (کارمند)" }, "searchSource": "Employee" },
           { "name": "referredToDepartmentId", "kind": "select", "label": { "en": "Or to a department", "fa": "یا به واحد" }, "optionsFrom": "letter-departments-opts" },
           { "name": "instructions", "kind": "textArea", "label": { "en": "Instructions", "fa": "دستورالعمل" }, "span": 2 },
-          { "name": "dueDate", "kind": "date", "label": { "en": "Due date", "fa": "سررسید" } }
+          { "name": "dueDate", "kind": "date" }
         ]
       }
     },

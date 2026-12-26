@@ -231,7 +231,6 @@
         ]
       },
       "asset-head": {
-        "title": { "en": "Asset", "fa": "دارایی" },
         "fields": ["id", "asset-number", "equipment", "location-text", "functional-location", "maintenance-class", "commissioning-date", "status", "is-active", "description"],
         "where": { "id": "param:id" },
         "limit": 1,

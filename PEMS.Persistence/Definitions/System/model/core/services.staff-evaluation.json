@@ -27,7 +27,6 @@
       {
         "slug": "position",
         "type": "choice",
-        "title": { "fa": "سمت", "en": "Position" },
         "required": true,
         "choices": [{ "slug": "cleaner", "title": { "fa": "نظافت", "en": "Cleaner" } }, { "slug": "pantry", "title": { "fa": "آبدارخانه", "en": "Pantry" } }]
       },

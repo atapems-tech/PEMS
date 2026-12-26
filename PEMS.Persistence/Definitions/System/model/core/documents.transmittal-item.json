@@ -22,17 +22,9 @@
     },
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
-      {
-        "slug": "document",
-        "type": "lookup",
-        "title": { "fa": "مدرک", "en": "Document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model", "required": true },
       { "slug": "revision-no", "type": "text", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "multiline": true },
+      { "slug": "remarks", "type": "text", "multiline": true },
       { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد ویرایش", "en": "Revision record" } },
       { "slug": "attachment-id", "type": "number", "title": { "fa": "رکورد فایل رسمی", "en": "Official file record" } },
       { "slug": "snapshot-file-name", "type": "text", "title": { "fa": "نام فایل هنگام ارسال", "en": "File name at sending" }, "maxLength": 500 },

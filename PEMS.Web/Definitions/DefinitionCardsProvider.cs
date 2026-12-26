@@ -32,14 +32,14 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request,
         IReadOnlyList<PublishedDefinition> models)
     {
-        var slug = KindChecks.Str(item["slug"]) ?? KindChecks.Str(item["name"]) ?? "";
-        var type = KindChecks.Str(item["type"]) is { } named ? Json(request, "types")?[named] as JsonObject : null;
+        var slug = Str(item["slug"]) ?? Str(item["name"]) ?? "";
+        var type = Str(item["type"]) is { } named ? Json(request, "types")?[named] as JsonObject : null;
         (string, string)[] values = [("slug", slug), ("item", owner), ("pointer", pointer)];
         var card = new JsonObject
         {
             ["key"] = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}",
             ["title"] = list == "effects" ? words.Of(item) : view.TextOf(item["title"]) ?? view.TextOf(item["message"]) ?? slug,
-            ["subtitle"] = Subtitle(view, item, type, models), ["icon"] = KindChecks.Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
+            ["subtitle"] = Subtitle(view, item, type, models), ["icon"] = Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
             ["url"] = view.Address(request.Parameters.GetValueOrDefault("url"), values), ["marks"] = Marks(view, item, list, slug), ["muted"] = DefinitionChecks.On(item["retired"]),
             ["problem"] = view.ProblemAt(pointer), ["buttons"] = Buttons(view, Json(request, "buttons"), values),
         };
@@ -49,9 +49,9 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     /// <summary>The type in words with what belongs to it, or the condition of a rule.</summary>
     private static string? Subtitle(StudioView view, JsonObject item, JsonObject? type, IReadOnlyList<PublishedDefinition> models)
     {
-        var target = KindChecks.Str(item["target"]);
+        var target = Str(item["target"]);
         var pointsTo = target is null ? null : view.TextOf(ModelTargets.Title(target, models));
-        string?[] parts = [view.TextOf(type?["title"]) ?? KindChecks.Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), KindChecks.Str(item["when"])];
+        string?[] parts = [view.TextOf(type?["title"]) ?? Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), Str(item["when"])];
         return parts.Any(p => p is not null) ? string.Join(" · ", parts.OfType<string>()) : null;
     }
 
@@ -71,7 +71,7 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         var buttons = view.Older || written is not JsonArray named ? [] : (JsonArray)named.DeepClone();
         foreach (var filled in buttons.OfType<JsonObject>().Select(b => b["values"]).OfType<JsonObject>())
             foreach (var (name, value) in filled.ToList())
-                if (KindChecks.Str(value) is { } template) filled[name] = view.Fill(template, text => text, values);
+                if (Str(value) is { } template) filled[name] = view.Fill(template, text => text, values);
         return buttons;
     }
 }

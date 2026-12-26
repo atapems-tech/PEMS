@@ -221,6 +221,19 @@ def short_member(m: ms.Model, section: str, key: str, old: dict, actions: dict, 
     return rd.fold_form(m, key, old, save_of)
 
 
+def untitled(doc: dict) -> dict:
+    """The container without the title and the description a page, a source or an action has from it."""
+    def texts(section, key, e):
+        whole = ms.titled({**doc, "payload": {**doc["payload"], section: {key: e}}})["payload"][section][key]
+        return whole.get("title"), whole.get("description", whole.get("title"))
+
+    def short(section, key, e):
+        less = [{k: v for k, v in e.items() if k not in out} for out in (("title", "description"), ("title",))] if isinstance(e, dict) else []
+        return next((x for x in less if x != e and texts(section, key, x) == texts(section, key, e)), e)
+    payload = doc["payload"]
+    return {**doc, "payload": {**payload, **{s: {k: short(s, k, e) for k, e in payload[s].items()} for s in (*ms.PAGES, *ms.HELD) if isinstance(payload.get(s), dict)}}}
+
+
 def shorten(doc: dict, used: dict) -> dict:
     """The container written short."""
     payload = dict(doc["payload"])
@@ -262,7 +275,7 @@ def shorten(doc: dict, used: dict) -> dict:
         if len(same) > 1:
             at = {k: v for k, v in adopt.items() if k != "columns"}
             payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
-    new = {**doc, "payload": payload}
+    new = untitled({**doc, "payload": payload})
     assert same_documents(doc, new), doc["key"]
     return new
 

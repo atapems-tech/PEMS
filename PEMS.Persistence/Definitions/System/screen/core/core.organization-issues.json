@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "organization-issues", "origin": { "kind": "page", "key": "organization-issues" } },
     "pages": {
       "organization-issues": {
-        "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
-        "description": { "en": "Organization issues (page definition)", "fa": "مشکلات ساختار سازمانی (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -91,12 +89,7 @@
                 "id": "organization-issues",
                 "url": "/d/organization-issues-rows",
                 "idField": "code",
-                "columns": [
-                  { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 90 },
-                  { "key": "code", "width": 240 },
-                  { "key": "subject", "header": { "en": "Subject", "fa": "موضوع" }, "width": 240 },
-                  { "key": "message", "header": { "en": "Message", "fa": "پیام" }, "width": 480 }
-                ],
+                "columns": [{ "field": "severity", "width": 90 }, { "key": "code", "width": 240 }, { "field": "subject", "width": 240 }, { "field": "message", "width": 480 }],
                 "variant": "minimal",
                 "fit": "viewport",
                 "density": "compact"
@@ -112,7 +105,7 @@
                 "url": "/d/organization-department-consistency-rows",
                 "idField": "employeeId",
                 "columns": [
-                  { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 220 },
+                  { "field": "employeeName", "width": 220 },
                   { "key": "employeeDepartment", "header": { "en": "Employee department", "fa": "دپارتمان کارمند" }, "width": 200 },
                   { "key": "primaryPositionTitle", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 220 },
                   { "key": "positionDepartment", "header": { "en": "Position department", "fa": "دپارتمان سمت" }, "width": 200 },
@@ -130,7 +123,7 @@
                 "url": "/d/organization-legacy-positions-rows",
                 "idField": "employeeId",
                 "columns": [
-                  { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 240 },
+                  { "field": "employeeName", "width": 240 },
                   { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "width": 140, "type": "number" },
                   { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 140, "type": "number" },
                   { "key": "status", "width": 160 }

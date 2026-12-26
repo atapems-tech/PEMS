@@ -27,7 +27,7 @@ public static class StagedImportCommit
         public static Options From(JsonObject? p)
         {
             var c = p?["commit"] as JsonObject;
-            return new Options(EntityJson.Str(c?["mode"]) ?? Rows, EntityJson.Str(c?["groupBy"]), EntityJson.Str(c?["parentKey"]), On(c?["partial"]), On(c?["auto"]));
+            return new Options(Str(c?["mode"]) ?? Rows, Str(c?["groupBy"]), Str(c?["parentKey"]), On(c?["partial"]), On(c?["auto"]));
         }
     }
 
@@ -44,17 +44,17 @@ public static class StagedImportCommit
             var resolved = r.GetValueOrDefault("resolvedJson") is string json && JsonNode.Parse(json) is JsonObject o ? o : null;
             var classification = r.GetValueOrDefault("classification") as string;
             var outcome = On(resolved?[StagedImportUse.Mode]) ? StagedImportClassifier.Outcomes.New   // planned as a new row; the commit uses the record of its key when there is one
-                : EntityJson.Str(resolved?["outcome"])
+                : Str(resolved?["outcome"])
                 ?? (string.Equals(classification, "Valid", StringComparison.Ordinal) ? StagedImportClassifier.Outcomes.New : classification ?? StagedImportClassifier.Outcomes.Invalid);
             return new StagedRow(Int(r.GetValueOrDefault("id")) ?? 0, Int(r.GetValueOrDefault("rowNumber")) ?? 0, r.GetValueOrDefault("decision") as string, r.GetValueOrDefault("level") as string, outcome,
-                r.GetValueOrDefault("replaceExisting") is true, Int(r.GetValueOrDefault("targetRecordId")), r.GetValueOrDefault("groupKey") as string, EntityJson.Str(resolved?["parentKey"]),
-                On(resolved?["splitParent"]), EntityJson.Str(resolved?["splitKey"]), r.GetValueOrDefault("rowStatus") as string ?? classification);
+                r.GetValueOrDefault("replaceExisting") is true, Int(r.GetValueOrDefault("targetRecordId")), r.GetValueOrDefault("groupKey") as string, Str(resolved?["parentKey"]),
+                On(resolved?["splitParent"]), Str(resolved?["splitKey"]), r.GetValueOrDefault("rowStatus") as string ?? classification);
         }
 
         /// <summary>SCRUM-1250 (E1-b): the lookup texts the commit creates a row for (<c>creates</c> of the staged row's <c>resolvedJson</c>, field to text), or null when there are none.</summary>
         public static IReadOnlyDictionary<string, string>? CreatesOf(string? resolvedJson)
             => resolvedJson is not null && JsonNode.Parse(resolvedJson) is JsonObject o && o["creates"] is JsonObject c && c.Count > 0
-                ? c.ToDictionary(x => x.Key, x => EntityJson.Str(x.Value) ?? "", StringComparer.Ordinal) : null;
+                ? c.ToDictionary(x => x.Key, x => Str(x.Value) ?? "", StringComparer.Ordinal) : null;
 
         /// <summary>The changes an update writes, from the staged row's <c>resolvedJson</c> (field to new value, null clears).</summary>
         public static JsonObject ChangesOf(string? resolvedJson)

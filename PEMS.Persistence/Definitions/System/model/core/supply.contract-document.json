@@ -40,7 +40,7 @@
       "attachments": { "link": "DocumentId", "folder": "contracts/documents", "access": { "rules": [{ "everyone": true }] } }
     },
     "fields": [
-      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "document-no", "type": "text", "title": { "en": "Document no", "fa": "شماره سند" }, "multiline": true, "required": true },
       { "slug": "title", "type": "text", "multiline": true, "required": true },
       { "slug": "document-type", "type": "text", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true, "required": true },

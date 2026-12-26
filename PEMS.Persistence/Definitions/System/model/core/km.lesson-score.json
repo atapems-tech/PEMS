@@ -16,7 +16,7 @@
     "fields": [
       { "slug": "lesson", "type": "lookup", "title": { "fa": "درس‌آموخته", "en": "Lesson learned" }, "required": true, "target": "km.lesson" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "required": true, "min": 0, "max": 10 },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
+      { "slug": "comment", "type": "text", "maxLength": 500 }
     ],
     "access": {
       "permissions": { "read": "Knowledge.Review", "create": "Knowledge.Review", "edit": "Knowledge.Review", "delete": "Knowledge.Admin" },

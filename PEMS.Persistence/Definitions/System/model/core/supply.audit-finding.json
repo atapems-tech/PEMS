@@ -16,7 +16,7 @@
     "fields": [
       { "slug": "audit", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply.supplier-audit", "required": true },
       { "slug": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
-      { "slug": "severity", "type": "lookup", "title": { "fa": "شدت", "en": "Severity" }, "target": "supply.code", "required": true },
+      { "slug": "severity", "type": "lookup", "target": "supply.code", "required": true },
       { "slug": "action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
       { "slug": "action-owner", "type": "user", "title": { "fa": "مسئول اقدام", "en": "Action owner" } },
       { "slug": "due-date", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },

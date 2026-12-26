@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "organization-import", "origin": { "kind": "page", "key": "organization-import" } },
     "pages": {
       "organization-import": {
-        "title": { "en": "Organization Import", "fa": "ایمپورت ساختار سازمانی" },
-        "description": { "en": "Organization import start page (page definition)", "fa": "صفحه‌ی شروع ایمپورت ساختار سازمانی (تعریف صفحه)" },
         "version": 2,
         "parts": {
           "content": [

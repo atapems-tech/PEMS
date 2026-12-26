@@ -37,10 +37,10 @@ public static class PageBlocks
         for (var i = 0; i < blocks.Count; i++)
         {
             if (blocks[i] is not JsonObject block) continue;
-            if (block[Permission] is { } permission && Text(permission) is null) errors.Add(new($"{at}/{i}/{Permission}", "wrong-type", "Def_Err_Type", "The permission of a block is Module.Action."));
+            if (block[Permission] is { } permission && Text(permission) is null) errors.WrongType($"{at}/{i}/{Permission}", "The permission of a block is Module.Action.");
             if (block[ShowWhen] is not { } when) continue;
-            if (Text(when) is not { } expression) errors.Add(new($"{at}/{i}/{ShowWhen}", "wrong-type", "Def_Err_Type", "showWhen is an expression (text)."));
-            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, PageRenderer.RecordExpressionRoots)) errors.Add(new($"{at}/{i}/{ShowWhen}", error!.Code, "Def_Err_Expression", error.Message));
+            if (Text(when) is not { } expression) errors.WrongType($"{at}/{i}/{ShowWhen}", "showWhen is an expression (text).");
+            else errors.CheckExpression(expression, PageRenderer.RecordExpressionRoots, $"{at}/{i}/{ShowWhen}");
         }
     }
 }

@@ -85,7 +85,6 @@
       {
         "slug": "confidence",
         "type": "choice",
-        "title": { "en": "Confidence", "fa": "اطمینان" },
         "required": true,
         "choices": [
           { "slug": "confirmed", "title": { "en": "Confirmed by finance", "fa": "تأییدشده‌ی مالی" } },

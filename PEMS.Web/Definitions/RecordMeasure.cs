@@ -33,22 +33,26 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
         var errors = new List<DefinitionFieldError>();
         if (parameters?["measures"] is not JsonArray { Count: > 0 } list || list.Count > MaxMeasures || list.Any(m => m is not JsonObject))
         {
-            errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} objects with name, recordType and where."));
+            errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} objects with name, recordType and where.");
             return errors;
         }
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < list.Count; i++)
         {
             var m = (JsonObject)list[i]!;
-            if (EntityJson.Str(m["name"]) is not { } name || !RecordSql.IsName(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "invalid-name", "Def_Err_Key", "A measure has a name of letters and digits, each once."));
-            if (EntityJson.Str(m["recordType"]) is not { Length: > 0 }) errors.Add(new($"/measures/{i}/recordType", "required", "Def_Err_Required", "A measure names the record type it counts."));
-            if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.Add(new($"/measures/{i}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            if (EntityJson.Str(m["name"]) is not { } name || !RecordSql.IsName(name) || !names.Add(name))
+                errors.InvalidName($"/measures/{i}/name", "A measure has a name of letters and digits, each once.");
+            if (EntityJson.Str(m["recordType"]) is not { Length: > 0 })
+                errors.Required($"/measures/{i}/recordType", "A measure names the record type it counts.");
+            if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
+                errors.WrongType($"/measures/{i}/where", RecordFilter.WhereShape);
             // SCRUM-1250 (ERP round 1): "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when none)
-            if (m["measure"] is { } kind && EntityJson.Str(kind) is not ("count" or Sum)) errors.Add(new($"/measures/{i}/measure", "wrong-type", "Def_Err_Type", "measure is count (the default) or sum."));
+            if (m["measure"] is { } kind && EntityJson.Str(kind) is not ("count" or Sum))
+                errors.WrongType($"/measures/{i}/measure", "measure is count (the default) or sum.");
             if ((EntityJson.Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(EntityJson.Str(expr)) is null))
-                errors.Add(new($"/measures/{i}/expr", "wrong-type", "Def_Err_Type", "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none."));
+                errors.WrongType($"/measures/{i}/expr", "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none.");
             foreach (var extra in m.Select(x => x.Key).Where(k => k is not ("name" or "recordType" or "where" or "measure" or "expr")))
-                errors.Add(new($"/measures/{i}/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a measure."));
+                errors.Unknown($"/measures/{i}/{extra}", $"'{extra}' is not a property of a measure.");
         }
         return errors;
     }
@@ -58,7 +62,8 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
     /// <summary>The fields a sum expression reads, or null when it does not compile over row, has no database form or is a condition. Pure.</summary>
     public static IReadOnlyList<string>? SumNames(string? source)
     {
-        if (source is null || source.Length is 0 or > 600 || !PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"])) return null;
+        if (source is null || source.Length is 0 or > 600 || !PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"]))
+            return null;
         var names = new List<string>();
         try { var (_, condition) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, DateTime.Now); return condition ? null : names; }
         catch (PEMS.Application.Expressions.ExpressionException) { return null; }
@@ -88,11 +93,11 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
         foreach (var measure in Measures(invocation.Parameters))
         {
             var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(measure["recordType"]), ct);
-            if (type is null || EntityJson.Str(measure["name"]) is not { } name) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+            if (type is null || EntityJson.Str(measure["name"]) is not { } name) return ActionOutcome.NotSetUp;
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
-            filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
-            if (Select(type, measure) is not { } select) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+            await filter.WhereAsync(services, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
+            if (Select(type, measure) is not { } select) return ActionOutcome.NotSetUp;
             var count = await RecordDb.ScalarAsync(db, $"SELECT {select} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ct);
             returned[name] = EntityJson.Str(measure["measure"]) == Sum
                 ? Convert.ToDecimal(count, CultureInfo.InvariantCulture).ToString("0.######", CultureInfo.InvariantCulture)

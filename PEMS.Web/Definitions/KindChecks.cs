@@ -14,8 +14,6 @@ internal static class KindChecks
 
     public static void UnknownProperties(JsonObject node, string at, PEMS.Application.Definitions.CatalogInputs allowed, List<DefinitionFieldError> errors)
     {
-        foreach (var p in node) if (!allowed.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"\"{p.Key}\" is not a property here."));
+        foreach (var p in node) if (!allowed.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property here.");
     }
-
-    public static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 }

@@ -19,8 +19,8 @@
     },
     "fields": [
       { "slug": "gas-test", "type": "lookup", "title": { "fa": "تست گاز", "en": "Gas test" }, "target": "permits.gas-test", "required": true },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" } },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" }, "required": true },
+      { "slug": "from-status", "type": "text" },
+      { "slug": "to-status", "type": "text", "required": true },
       {
         "slug": "changed-by",
         "type": "lookup",

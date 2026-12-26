@@ -55,7 +55,7 @@
       { "slug": "unit", "type": "text", "maxLength": 32, "default": "KG" },
       { "slug": "scrap-allowance-percent", "type": "decimal", "title": { "en": "Scrap allowance (%)", "fa": "درصد پرت مجاز" }, "precision": 6, "scale": 2, "default": 0 },
       { "slug": "is-critical", "type": "bool", "title": { "en": "Critical component", "fa": "قلم بحرانی" }, "default": false },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
+      { "slug": "notes", "type": "text", "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read", "create"],

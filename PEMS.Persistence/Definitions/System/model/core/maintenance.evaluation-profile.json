@@ -21,12 +21,12 @@
     "fields": [
       { "slug": "code", "type": "text", "multiline": true, "required": true },
       { "slug": "name", "type": "text", "multiline": true, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "multiline": true },
+      { "slug": "name-fa", "type": "text", "multiline": true },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
-      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "variable-type", "type": "text", "title": { "en": "Variable type", "fa": "نوع متغیر" }, "multiline": true, "required": true },
       { "slug": "operating-condition", "type": "text", "title": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "multiline": true },
-      { "slug": "version", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1 },
+      { "slug": "version", "type": "number", "default": 1 },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "تاریخ اثر" }, "default": "$now" },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
     ],

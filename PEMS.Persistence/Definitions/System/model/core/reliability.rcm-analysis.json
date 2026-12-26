@@ -23,20 +23,12 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment-class",
-        "type": "lookup",
-        "title": { "en": "Equipment class", "fa": "کلاس تجهیز" },
-        "target": "entity:EquipmentClass",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "fmea-analysis", "type": "lookup", "title": { "en": "FMEA analysis", "fa": "تحلیل FMEA" }, "target": "reliability.fmea-analysis", "required": true },
-      { "slug": "revision", "type": "number", "title": { "en": "Revision", "fa": "ویرایش" }, "default": { "next": { "scope": ["equipment-class"] } } },
+      { "slug": "revision", "type": "number", "default": { "next": { "scope": ["equipment-class"] } } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
-      { "slug": "prepared-by", "type": "text", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "maxLength": 200 },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "prepared-by", "type": "text", "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
     ],

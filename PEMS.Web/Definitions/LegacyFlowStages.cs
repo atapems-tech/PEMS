@@ -36,15 +36,15 @@ public static class LegacyFlowStages
         if (!order.SequenceEqual(Items(was, "statuses").Select(Slug)))
             flow["statuses"] = new JsonArray(Items(flow, "statuses").OrderBy(s => order.IndexOf(Slug(s))).Select(s => s.DeepClone()).ToArray());
         return (JsonNode.DeepEquals(flow, delivered) ? null : flow,
-            waiting.Select(s => $"the changes of the stage '{EntityJson.Str(Find(mine, "statuses", s)!["title"]?["en"]) ?? s}': {Refusal(Put(flow, mine, s), s, problem)}").ToList());
+            waiting.Select(s => $"the changes of the stage '{Str(Find(mine, "statuses", s)!["title"]?["en"]) ?? s}': {Refusal(Put(flow, mine, s), s, problem)}").ToList());
     }
 
-    internal static IEnumerable<JsonObject> Items(JsonObject flow, string list) => (flow[list] as JsonArray ?? []).OfType<JsonObject>();
-    internal static string? Slug(JsonObject item) => EntityJson.Str(item["slug"]);
-    internal static bool Leaves(JsonObject step, string status) => (step["from"] as JsonArray ?? []).Any(f => EntityJson.Str(f) == status);
+    internal static IEnumerable<JsonObject> Items(JsonObject flow, string list) => Objects(flow[list]);
+    internal static string? Slug(JsonObject item) => Str(item["slug"]);
+    internal static bool Leaves(JsonObject step, string status) => (step["from"] as JsonArray ?? []).Any(f => Str(f) == status);
 
     /// <summary>False for a step a page takes on its own: it was none of the old workflow.</summary>
-    internal static bool OfPeople(JsonObject step) => EntityJson.Str(step["by"]) != "step";
+    internal static bool OfPeople(JsonObject step) => Str(step["by"]) != "step";
 
     private static JsonObject? Find(JsonObject flow, string list, string? slug) => Items(flow, list).FirstOrDefault(i => Slug(i) == slug);
     private static IEnumerable<JsonObject> Steps(JsonObject flow, string stage) => Items(flow, "transitions").Where(t => Leaves(t, stage));
@@ -64,7 +64,7 @@ public static class LegacyFlowStages
         foreach (var gone in Steps(result, stage).Where(t => own.All(o => Slug(o) != Slug(t))).ToList()) steps.Remove(gone);
         foreach (var step in own) Set(steps, step);
         Set(statuses, Find(mine, "statuses", stage)!);
-        foreach (var end in own.Select(t => Find(mine, "statuses", EntityJson.Str(t["to"]))).OfType<JsonObject>().Where(s => s["final"] is not null && Find(result, "statuses", Slug(s)) is null).ToList())
+        foreach (var end in own.Select(t => Find(mine, "statuses", Str(t["to"]))).OfType<JsonObject>().Where(s => s["final"] is not null && Find(result, "statuses", Slug(s)) is null).ToList())
             Set(statuses, end);
         TakePlaces(result["legacy"] as JsonObject, mine["legacy"] as JsonObject, result);
         TakePlaces(result["legacy"]?["stages"] as JsonObject, mine["legacy"]?["stages"] as JsonObject, result);
@@ -75,7 +75,7 @@ public static class LegacyFlowStages
     private static void TakePlaces(JsonObject? places, JsonObject? theirs, JsonObject flow)
     {
         foreach (var (name, status) in theirs ?? [])
-            if (places is not null && !places.ContainsKey(name) && EntityJson.Str(status) is { } slug && Find(flow, "statuses", slug) is not null) places[name] = slug;
+            if (places is not null && !places.ContainsKey(name) && Str(status) is { } slug && Find(flow, "statuses", slug) is not null) places[name] = slug;
     }
 
     /// <summary>Puts an item in place of the one with its slug, or behind the others.</summary>

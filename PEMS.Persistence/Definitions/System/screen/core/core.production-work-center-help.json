@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "production-work-center-help", "origin": { "kind": "page", "key": "production-work-center-help" } },
     "pages": {
       "production-work-center-help": {
-        "title": { "en": "Work Center Guide", "fa": "راهنمای کامل مرکز کار (Work Center)" },
-        "description": {
-          "en": "Complete guide to Production Work Centers, their role in PPC/OEE, and field definitions",
-          "fa": "راهنمای جامع مراکز کار تولید، کاربرد آن‌ها در برنامه‌ریزی تولید و OEE، و توضیح کامل فیلدها"
-        },
         "parts": {
           "content": [
             {

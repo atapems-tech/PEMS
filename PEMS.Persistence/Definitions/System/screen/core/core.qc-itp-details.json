@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "qc-itp-details", "origin": { "kind": "page", "key": "qc-itp-details" } },
     "pages": {
       "qc-itp-details": {
-        "title": { "en": "ITP details", "fa": "جزئیات ITP" },
         "parts": {
           "content": [
             {
@@ -21,11 +20,11 @@
                   { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
                   "title",
                   "status",
-                  { "key": "revision", "label": { "en": "Revision", "fa": "ویرایش" } },
+                  "revision",
                   "discipline",
                   "equipment",
                   { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
-                  { "key": "contract", "label": { "en": "Contract", "fa": "قرارداد" }, "hrefTemplate": "/p/contract-details?id={{contractId}}" },
+                  { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                   { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
                   { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
                   { "key": "description", "wide": true }

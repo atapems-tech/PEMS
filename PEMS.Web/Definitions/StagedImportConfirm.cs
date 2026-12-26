@@ -21,11 +21,11 @@ public static class StagedImportConfirm
         => !replace && Mode(parameters) == StagedImportClassifier.Modes.Confirm && !Fills(changes.Keys, live);
 
     private static string? Mode(JsonObject parameters)
-        => parameters["existing"] is JsonObject o ? EntityJson.Str(o["mode"]) : EntityJson.Str(parameters["existing"]);
+        => parameters["existing"] is JsonObject o ? Str(o["mode"]) : Str(parameters["existing"]);
 
     /// <summary>The fields of the looked-up rows a lookup's <c>agree</c> compares.</summary>
     public static IReadOnlyList<string> AgreeNames(JsonObject lookup)
-        => lookup["agree"] is JsonObject agree ? agree.Select(x => EntityJson.Str(x.Value)).OfType<string>().Distinct(StringComparer.Ordinal).ToList() : [];
+        => lookup["agree"] is JsonObject agree ? agree.Select(x => Str(x.Value)).OfType<string>().Distinct(StringComparer.Ordinal).ToList() : [];
 
     /// <summary>The texts of a looked-up row that <c>agree</c> compares, by field; null when the lookup has none.</summary>
     public static IReadOnlyDictionary<string, string>? AgreeValues(IReadOnlyList<string> names, IReadOnlyDictionary<string, object?> row)
@@ -48,6 +48,6 @@ public static class StagedImportConfirm
 
     /// <summary>The problem of a lookup's <c>agree</c>, or null.</summary>
     public static string? Problem(JsonNode? agree)
-        => agree is null || agree is JsonObject { Count: > 0 } o && o.All(x => EntityJson.Str(x.Value) is { Length: > 0 })
+        => agree is null || agree is JsonObject { Count: > 0 } o && o.All(x => Str(x.Value) is { Length: > 0 })
             ? null : "agree maps a cell of the row to the field of the looked-up row it must equal.";
 }

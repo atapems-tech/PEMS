@@ -71,11 +71,12 @@ public sealed class CodeImageProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
-        var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of code-image.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(p, Properties, "", "a parameter of code-image");
         errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
-        if (!RecordSql.IsName(EntityJson.Str(p["code"]))) errors.Add(new("/code", "required", "Def_Err_Required", "code is the column that holds the text to draw."));
-        if (p["symbology"] is { } symbology && !RecordSql.IsName(EntityJson.Str(symbology))) errors.Add(new("/symbology", "wrong-type", "Def_Err_Type", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}."));
-        if (p["format"] is { } format && EntityJson.Str(format) is not ("svg" or "png")) errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
+        if (!RecordSql.IsName(Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
+        if (p["symbology"] is { } symbology && !RecordSql.IsName(Str(symbology))) errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
+        if (p["format"] is { } format && Str(format) is not ("svg" or "png")) errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
         return errors;
     }
 
@@ -90,9 +91,9 @@ public sealed class CodeImageProvider : IDataSourceProvider
     /// <summary>The picture of a row; null when it has no text. Pure.</summary>
     public static (byte[] Bytes, string ContentType, string FileName)? Picture(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
     {
-        string? Value(string name) => EntityJson.Str(parameters[name]) is { } column ? row.GetValueOrDefault(column)?.ToString() : null;
+        string? Value(string name) => Str(parameters[name]) is { } column ? row.GetValueOrDefault(column)?.ToString() : null;
         if (Value("code") is not { Length: > 0 } code) return null;
-        return EntityJson.Str(parameters["format"]) == "png"
+        return Str(parameters["format"]) == "png"
             ? (CodeSymbols.Png(code, Value("symbology")), "image/png", code + ".png")
             : (System.Text.Encoding.UTF8.GetBytes(CodeSymbols.Svg(code, Value("symbology"))), "image/svg+xml", code + ".svg");
     }

@@ -27,8 +27,8 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         var root = JsonNode.Parse(payloadJson) as JsonObject;
         if (root is null) return [new("", "invalid-layout", "Def_Err_Layout", "A layout is an object.")];
-        foreach (var p in root) if (p.Key != "root") errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"\"{p.Key}\" is not a property of a layout."));
-        if (root["root"] is not JsonObject tree) { errors.Add(new("/root", "required", "Def_Err_Required", "A layout needs a root container.")); return errors; }
+        foreach (var p in root) if (p.Key != "root") errors.Unknown("/" + p.Key, $"\"{p.Key}\" is not a property of a layout.");
+        if (root["root"] is not JsonObject tree) { errors.Required("/root", "A layout needs a root container."); return errors; }
         var regions = new HashSet<string>(StringComparer.Ordinal);
         Walk(tree, "/root", 1, regions, errors);
         if (regions.Count == 0) errors.Add(new("/root", "no-region", "Def_Err_LayoutRegion", "A layout needs at least one region."));
@@ -41,32 +41,32 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
 
         if (node.ContainsKey("region"))
         {
-            foreach (var p in node) if (!RegionProperties.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"\"{p.Key}\" is not a property of a region."));
+            foreach (var p in node) if (!RegionProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a region.");
             var name = node["region"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
             if (name is null || !RegionName.IsMatch(name)) errors.Add(new(at + "/region", "invalid-name", "Def_Err_RegionName", "A region name is lower-case letters, digits and hyphens."));
-            else if (!regions.Add(name)) errors.Add(new(at + "/region", "duplicate", "Def_Err_Duplicate", $"The region \"{name}\" is used twice."));
-            if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/required", "wrong-type", "Def_Err_Type", "required is true or false."));
+            else if (!regions.Add(name)) errors.Duplicate(at + "/region", $"The region \"{name}\" is used twice.");
+            if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/required", "required is true or false.");
             return;
         }
 
-        foreach (var p in node) if (!NodeProperties.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"\"{p.Key}\" is not a property of a container."));
+        foreach (var p in node) if (!NodeProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a container.");
         var tag = node["tag"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : "div";
         if (!Tags.Contains(tag!)) errors.Add(new(at + "/tag", "invalid-tag", "Def_Err_LayoutTag", $"\"{tag}\" is not an allowed container (div, section, header, main, aside, footer, nav, article)."));
         if (node["css"] is { } css && !(css is JsonValue cv && cv.GetValueKind() == JsonValueKind.String && CssClasses.IsMatch((string)cv!))) errors.Add(new(at + "/css", "invalid-css", "Def_Err_LayoutCss", "css is a list of class names."));
         if (node["attrs"] is { } attrs)
         {
-            if (attrs is not JsonObject ao) errors.Add(new(at + "/attrs", "wrong-type", "Def_Err_Type", "attrs is an object."));
+            if (attrs is not JsonObject ao) errors.WrongType(at + "/attrs", "attrs is an object.");
             else foreach (var a in ao)
                 {
                     if (!AttributeName.IsMatch(a.Key)) errors.Add(new(at + "/attrs/" + a.Key, "invalid-attribute", "Def_Err_LayoutAttr", $"\"{a.Key}\" is not allowed (role, id, aria-*, data-*)."));
-                    else if (!(a.Value is JsonValue av && av.GetValueKind() == JsonValueKind.String)) errors.Add(new(at + "/attrs/" + a.Key, "wrong-type", "Def_Err_Type", "An attribute value is text."));
+                    else if (!(a.Value is JsonValue av && av.GetValueKind() == JsonValueKind.String)) errors.WrongType(at + "/attrs/" + a.Key, "An attribute value is text.");
                 }
         }
-        if (node["children"] is not JsonArray children) { errors.Add(new(at + "/children", "required", "Def_Err_Required", "A container needs children.")); return; }
+        if (node["children"] is not JsonArray children) { errors.Required(at + "/children", "A container needs children."); return; }
         for (var i = 0; i < children.Count; i++)
         {
             if (children[i] is JsonObject child) Walk(child, $"{at}/children/{i}", depth + 1, regions, errors);
-            else errors.Add(new($"{at}/children/{i}", "wrong-type", "Def_Err_Type", "A child is a container or a region."));
+            else errors.WrongType($"{at}/children/{i}", "A child is a container or a region.");
         }
     }
 

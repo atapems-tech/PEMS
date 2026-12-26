@@ -43,11 +43,11 @@ public static class ModelPermissions
         JsonObject? workflow = null;
         try { workflow = string.IsNullOrWhiteSpace(workflowPayloadJson) ? null : JsonNode.Parse(workflowPayloadJson) as JsonObject; }
         catch (JsonException) { }
-        foreach (var t in (workflow?["transitions"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var t in Objects(workflow?["transitions"]))
         {
-            var slug = EntityJson.Str(t["slug"]);
+            var slug = Str(t["slug"]);
             if (!Slug.IsValid(slug) || list.Any(e => e.Action == slug)) continue;
-            var label = t["title"] is JsonObject text ? EntityJson.Str(text["en"]) ?? EntityJson.Str(text["fa"]) ?? slug : slug;
+            var label = t["title"] is JsonObject text ? Str(text["en"]) ?? Str(text["fa"]) ?? slug : slug;
             list.Add(new(ModelRecords.Permission(module, model, slug!), modelKey, slug!, $"{label}: a transition of {name}"));
         }
         return list;
@@ -65,7 +65,7 @@ public static class ModelPermissions
     public static string? TitleEn(string? titleJson)
     {
         if (string.IsNullOrWhiteSpace(titleJson)) return null;
-        try { return JsonNode.Parse(titleJson) is JsonObject o ? EntityJson.Str(o["en"]) ?? EntityJson.Str(o["fa"]) : EntityJson.Str(JsonNode.Parse(titleJson)); }
+        try { return JsonNode.Parse(titleJson) is JsonObject o ? Str(o["en"]) ?? Str(o["fa"]) : Str(JsonNode.Parse(titleJson)); }
         catch (JsonException) { return titleJson; }
     }
 

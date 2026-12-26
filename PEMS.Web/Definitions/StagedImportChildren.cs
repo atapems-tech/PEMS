@@ -23,7 +23,7 @@ public static class StagedImportChildren
     private static IEnumerable<(string Name, JsonObject Spec)> Groups(JsonObject profile)
         => (profile["groups"] as JsonObject ?? []).Where(g => g.Value is JsonObject o && o["recordType"] is not null && o["existing"] is JsonObject).Select(g => (g.Key, (JsonObject)g.Value!));
 
-    private static IReadOnlyList<JsonObject> Rules(JsonObject group) => (group["uniqueRows"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+    private static IReadOnlyList<JsonObject> Rules(JsonObject group) => Objects(group["uniqueRows"]).ToList();
 
     /// <summary>The group whose effect the staged row keeps, or null.</summary>
     public static string? TallyOf(JsonObject profile) => Groups(profile).Where(g => On(g.Spec[Tally])).Select(g => g.Name).FirstOrDefault();
@@ -68,7 +68,7 @@ public static class StagedImportChildren
             foreach (var (row, at, values) in lines)
             {
                 void Refuse(JsonNode? message, string en, string fa)
-                    => errors.Add(new ImportStepError(at + 1, row.SourceRowNumber, name, EntityJson.Str((message as JsonObject)?["en"]) ?? en, EntityJson.Str((message as JsonObject)?["fa"]) ?? fa));
+                    => errors.Add(new ImportStepError(at + 1, row.SourceRowNumber, name, Str((message as JsonObject)?["en"]) ?? en, Str((message as JsonObject)?["fa"]) ?? fa));
                 var held = row.TargetRecordId is { } id ? known.ByRecord.GetValueOrDefault(id) ?? [] : [];
                 var changes = held.Count == 1 ? StagedImportRelations.ChildChanges(existing, held[0], values) : null;
                 if (held.Count > 0 && changes is null)
@@ -102,8 +102,8 @@ public static class StagedImportChildren
             : row with
             {
                 Outcome = StagedImportClassifier.Outcomes.Update,
-                Status = EntityJson.Str((profile["statuses"] as JsonObject)?["update"]) ?? StagedImportClassifier.Outcomes.Update,
-                Action = EntityJson.Str((profile["actions"] as JsonObject)?["update"]) ?? "Update",
+                Status = Str((profile["statuses"] as JsonObject)?["update"]) ?? StagedImportClassifier.Outcomes.Update,
+                Action = Str((profile["actions"] as JsonObject)?["update"]) ?? "Update",
                 Level = row.Messages.Any(m => m.Level == StagedImportClassifier.Levels.Warning) ? StagedImportClassifier.Levels.Warning : StagedImportClassifier.Levels.Valid,
                 Include = true,
             };
@@ -115,7 +115,7 @@ public static class StagedImportChildren
         var saved = new Dictionary<string, Saved>(StringComparer.Ordinal);
         foreach (var (name, spec) in Groups(profile))
         {
-            if (!types.TryGetValue(name, out var type) || EntityJson.Str(spec["link"]) is not { } link) continue;
+            if (!types.TryGetValue(name, out var type) || Str(spec["link"]) is not { } link) continue;
             var ids = rows.Where(r => r.Groups?.GetValueOrDefault(name) is { Count: > 0 }).Select(r => r.TargetRecordId).OfType<int>().Distinct().Cast<object?>().ToList();
             var held = await RowsAsync(services, db, type, ((JsonObject)spec["existing"]!)["where"] as JsonObject, link, ids, userName, ct);
             var byRule = new List<IReadOnlyList<IReadOnlyDictionary<string, object?>>>();
@@ -142,7 +142,7 @@ public static class StagedImportChildren
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             filter.Add($"{RecordSql.Column(type, field)} IN ({string.Join(", ", chunk.Select(v => filter.Param(v)))})");
-            filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, null, ct), userName);
+            await filter.WhereAsync(services, where, null, userName, ct);
             found.AddRange(await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};", parameters, names, ct));
         }
         return found;

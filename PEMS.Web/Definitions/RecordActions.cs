@@ -27,9 +27,6 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     /// <summary>SCRUM-1350: whether the verb works on one stored row, so its step may name the <c>permission</c> the row is found under (a change, a switch and a delete).</summary>
     protected virtual bool FindsRow => Changes;
 
-    protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    protected static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-
     public virtual IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
@@ -101,18 +98,18 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (p is null) return (null, GateResult.Stop(NotSetUp()));
+        if (p is null) return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct);
-        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any()) return (null, GateResult.Stop(NotSetUp()));
+        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any()) return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => EntityJson.Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
-        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
-        if (ModelAdoptions.LacksActive(type) && targets.Contains(RecordSql.SystemName(type, "isActive"), StringComparer.Ordinal)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-1250 (P2): the table has no active column
+        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return (null, GateResult.Stop(ActionOutcome.NotSetUp));   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
+        if (ModelAdoptions.LacksActive(type) && targets.Contains(RecordSql.SystemName(type, "isActive"), StringComparer.Ordinal)) return (null, GateResult.Stop(ActionOutcome.NotSetUp));   // SCRUM-1250 (P2): the table has no active column
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // SCRUM-1302 (SCRUM-1292): users only read a system model
-        if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.NotPermitted));
         // SCRUM-1310: the row grant of the user, for the row checks of the run; SCRUM-1364: or, for a change of a row, the permission the step names (the write right and the gate still decide)
         if (await RecordAccess.RowsForAsync(services, type, FindsRow ? EntityJson.Str(p[RecordAccess.Permission]) : null, invocation.Roles, ct) is not { } seen)
-            return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+            return (null, GateResult.Deny(ActionOutcome.NotPermitted));
         type = seen with { Admitted = true };   // SCRUM-1398
         return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }
@@ -147,7 +144,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
             if (value is EntityJson.NotConvertible && current is not null && field.Type == "choice" && Same(invocation.Values.GetValueOrDefault(formField), current.GetValueOrDefault(field.Name)))
                 value = RecordValues.ConvertHeld(field, invocation.Values.GetValueOrDefault(formField), invocation.UserName);
             value = RecordValues.OrDefault(field, value, invocation.UserName);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, Msg("The value is not valid.", "مقدار معتبر نیست."));
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, RefusalTexts.NotValid);
             row[field.Name] = value;
         }
         return null;
@@ -165,8 +162,6 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         return string.Equals(EntityJson.Show(a), EntityJson.Show(b), StringComparison.Ordinal);
     }
 
-    /// <summary>A row as the deny rules and the returned values see it: dates as ISO text, numbers as numbers.</summary>
-    protected static IReadOnlyDictionary<string, object?> Shown(Dictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
 }
 
 public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.create")
@@ -205,7 +200,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                 ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct) ?? await RecordLines.WriteAsync(services, db, type, p, row, invocation, ct)
                     ?? await RecordEffects.AfterAsync(services, db, type, p, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct), done => done is null, ct)
                 : Create()) is { } refused) return refused;
-        var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
+        var returned = RecordPosting.Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         if (await RecordChanges.AgainstAsync(db, type, p, row, invocation, ct) is { } compared) returned[RecordChanges.Parameter] = compared;   // SCRUM-1350
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
@@ -279,13 +274,13 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
     /// <summary>SCRUM-1283: the template list must be readable, and the copied fields readable in it and writable in the child (the checks the run made first, moved into the gate).</summary>
     protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return GateResult.Stop(NotSetUp());
+        if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return GateResult.Stop(ActionOutcome.NotSetUp);
         var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
-        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return GateResult.Stop(NotSetUp());
+        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return GateResult.Stop(ActionOutcome.NotSetUp);
         if (await RecordAccess.ReaderAsync(services, sourceType, EntityJson.Str(source[RecordAccess.Permission]), invocation.Roles, ct) is null) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید.")));
         // SCRUM-1263: the copied fields are read from the source and written into the child with the user's field roles
         if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(EntityJson.Str(m.Value)) is { } dst && !dst.CanWrite(invocation.Roles)))
-            return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
+            return GateResult.Deny(ActionOutcome.NotPermitted);
         return GateResult.Pass;
     }
 
@@ -296,13 +291,13 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var map = (JsonObject)p["map"]!;
         var sourceType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct))!;
         // SCRUM-1364: bound to the reader (a rule for a permission lets no row of an unbound type through), or under the permission the source names
-        if (await RecordAccess.RowsForAsync(services, sourceType, EntityJson.Str(source[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return NotSetUp();
+        if (await RecordAccess.RowsForAsync(services, sourceType, EntityJson.Str(source[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return ActionOutcome.NotSetUp;
         sourceType = readable;
 
         object? parentId = null;
         if (EntityJson.Str(p["parent"]) is { } parentName)
         {
-            if (type.Field(parentName) is not { Type: "lookup" } parentField) return NotSetUp();
+            if (type.Field(parentName) is not { Type: "lookup" } parentField) return ActionOutcome.NotSetUp;
             parentId = RecordValues.Convert(parentField, invocation.Values.GetValueOrDefault("parentId") ?? invocation.Values.GetValueOrDefault("id"), invocation.UserName);
             if (parentId is null or EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The parent record is missing.", "رکورد اصلی مشخص نیست."));
         }
@@ -313,7 +308,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         RecordRowAccess.Apply(filter, sourceType, invocation.Roles, invocation.UserName);   // SCRUM-1005
         filter.Add(RecordSql.Sys(sourceType, "isActive") + " = 1");
         // SCRUM-1350: the where is prepared, so it may hold a value of the step (param:name), exists / notExists and paths
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, sourceType, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
+        await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
         {
             var value = RecordValues.Convert(RecordFields.Of(sourceType, name)!, invocation.Values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), invocation.UserName);
@@ -381,7 +376,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         var saved = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (name, value) in changes) saved[name] = value;
         var hidden = type.HiddenFrom(invocation.Roles);
-        var returned = Shown(saved).Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
+        var returned = RecordPosting.Shown(saved).Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         returned["id"] = id.ToString(CultureInfo.InvariantCulture);
         if (RecordChanges.Has(p)) returned[RecordChanges.Parameter] = RecordChanges.Text(p, current, saved, hidden);   // SCRUM-1350
         if (await RecordEffects.AfterAsync(services, db, type, p, id, current, saved, invocation, ct) is { } afterRefused) return afterRefused;   // SCRUM-1250 (wave 2, P21)
@@ -540,7 +535,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         catch (DbException) { return inUse; }
     }
 
-    private static ActionOutcome InUse() => ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+    private static ActionOutcome InUse() => ActionOutcome.Refused(RefusalTexts.InUse);
 
     /// <summary>SCRUM-1350: removes one row without parts of its own, with its log of changes and the roll-ups; the refusal when another record still points to it, else null. The rights are the caller's.</summary>
     internal static async Task<ActionOutcome?> RemoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, string? userName, CancellationToken ct)
@@ -569,9 +564,9 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var name = EntityJson.Str(p["field"]) ?? RecordSql.SystemName(type, "isActive");
-        if (RecordFields.Of(type, name)?.Type != "bool") return NotSetUp();
+        if (RecordFields.Of(type, name)?.Type != "bool") return ActionOutcome.NotSetUp;
         if (ModelAdoptions.LacksActive(type) && name == RecordSql.SystemName(type, "isActive")) return ActionOutcome.Refused(ModelAdoptions.NoActive);   // SCRUM-1250 (P2)
-        if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));   // SCRUM-1263
+        if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.NotPermitted;   // SCRUM-1263
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();   // SCRUM-1005

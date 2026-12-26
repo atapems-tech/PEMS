@@ -41,19 +41,21 @@ public static class RecordNotify
     {
         if (effect["to"] is { } to)
         {
-            if (to is not JsonArray list || list.Count is 0 or > MaxTargets) errors.Add(new(at + "/to", "wrong-type", "Def_Err_Type", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}."));
+            if (to is not JsonArray list || list.Count is 0 or > MaxTargets)
+                errors.WrongType(at + "/to", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}.");
             else for (var i = 0; i < list.Count; i++)
-                if (!Target(list[i], true)) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }."));
+                if (!Target(list[i], true)) errors.WrongType($"{at}/to/{i}", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }.");
         }
-        if (effect["exceptActor"] is { } ea && !(ea is JsonValue eav && eav.TryGetValue<bool>(out _))) errors.Add(new(at + "/exceptActor", "wrong-type", "Def_Err_Type", "exceptActor is true or false."));
+        errors.Expect(effect["exceptActor"], IsYesNo, at + "/exceptActor", "exceptActor is true or false.");
         if (effect["when"] is { } when)
         {
-            if (EntityJson.Str(when) is not { Length: > 0 and <= 2000 } expression) errors.Add(new(at + "/when", "wrong-type", "Def_Err_Type", "when is an expression over row and values."));
-            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/when", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(when, Roots, at + "/when", "when is an expression over row and values.");
         }
-        if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about))) errors.Add(new(at + "/about", "invalid-name", "Def_Err_Key", "about is a lookup field of the record: the notification is about the record it points to."));   // SCRUM-1080
+        if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about)))   // SCRUM-1080
+            errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
-        if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
+        if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+            errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 
     private static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
@@ -75,14 +77,14 @@ public static class RecordNotify
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
         if (EntityJson.Str(effect["when"]) is not { } when) return true;
-        static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?>? row) => (row ?? new Dictionary<string, object?>()).ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
-        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = Shown(before), ["values"] = Shown(after) }, now));
+        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = RecordPosting.Shown(before), ["values"] = RecordPosting.Shown(after) }, now));
     }
 
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
     public static string Fill(string template, int id, IReadOnlyDictionary<string, object?> record, bool escape = false)
     {
-        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";   // SCRUM-1080: a day without its midnight
+        // SCRUM-1080: a day without its midnight
+        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";
             return escape ? Uri.EscapeDataString(text) : text; }
         template = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         foreach (var (name, value) in record) if (template.Contains('{')) template = template.Replace("{" + name + "}", Of(value), StringComparison.Ordinal);
@@ -114,7 +116,7 @@ public static class RecordNotify
         if (target["first"] is JsonObject first)   // SCRUM-1080
         {
             if (member.Field(EntityJson.Str(first["order"])) is not { } by) return null;
-            var down = first["desc"] is JsonValue d && d.TryGetValue<bool>(out var yes) && yes;
+            var down = On(first["desc"]);
             return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY {RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
         }
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
@@ -179,7 +181,8 @@ public static class RecordNotify
         }
         if (employees.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)), ct));
         if (userIds.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => userIds.Contains(u.Id)), ct));   // SCRUM-1080
-        if (departments.Count > 0 || disciplines.Count > 0)   // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+        // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+        if (departments.Count > 0 || disciplines.Count > 0)
             found.AddRange(await ReadAsync(db.Users.Where(u => db.Employees.Any(e => u.EmployeeId == e.EmployeeId && e.IsActive
                 && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))), ct));
         if (roleNames.Count > 0) found.AddRange(await InRolesAsync(db, roleNames, ct));
@@ -193,11 +196,13 @@ public static class RecordNotify
     {
         try { if (!Holds(effect, before, after, DateTime.Now)) return null; }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
-        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));   // roles: the old input, united with "to"
-        var exceptActor = effect["exceptActor"] is JsonValue ea && ea.TryGetValue<bool>(out var except) && except;
+        // roles: the old input, united with "to"
+        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));
+        var exceptActor = On(effect["exceptActor"]);
         var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return null;
-        if (EntityJson.Str(effect["about"]) is { } about)   // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
+        // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
+        if (EntityJson.Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
                 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
@@ -235,14 +240,14 @@ public static class RecordEffects
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["after"] is not { } node) return;
-        if (node is not JsonArray list || list.Count is 0 or > MaxAfter) { errors.Add(new("/after", "wrong-type", "Def_Err_Type", $"after is a list of 1 to {MaxAfter} effects.")); return; }
+        if (node is not JsonArray list || list.Count is 0 or > MaxAfter) { errors.WrongType("/after", $"after is a list of 1 to {MaxAfter} effects."); return; }
         for (var i = 0; i < list.Count; i++)
         {
             var at = $"/after/{i}";
             if (list[i] is not JsonObject effect || EntityJson.Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
-            foreach (var p in effect) if (!CatalogInputs.Of("effect.notify").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a notify effect."));
-            if (effect["to"] is null && effect["roles"] is null) errors.Add(new(at + "/to", "required", "Def_Err_Required", "A notify effect names who it tells (to)."));
-            if (effect["title"] is null) errors.Add(new(at + "/title", "required", "Def_Err_Required", "A notify effect after a record action has a title in fa and en."));
+            errors.ExpectOnly(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
+            if (effect["to"] is null && effect["roles"] is null) errors.Required(at + "/to", "A notify effect names who it tells (to).");
+            if (effect["title"] is null) errors.Required(at + "/title", "A notify effect after a record action has a title in fa and en.");
             if (effect["text"] is { } text) DataSourceDefinitionKind.CheckLabel(text, at + "/text", errors);
             RecordNotify.Check(effect, at, errors);
         }

@@ -26,7 +26,6 @@ public static class RecordLines
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create.lines");
     private static readonly CatalogInputs FindProperties = CatalogInputs.Of("action:record.create.lines.find");
     public static readonly IReadOnlyCollection<string> Roots = ["line", "found"];
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public static bool Has(JsonObject? parameters) => parameters?[Parameter] is JsonObject;
 
@@ -34,27 +33,25 @@ public static class RecordLines
     {
         if (parameters?[Parameter] is not { } node) return;
         const string at = "/" + Parameter;
-        if (node is not JsonObject lines || lines.Any(p => !Properties.Contains(p.Key)) || !RecordSql.IsName(EntityJson.Str(lines["from"])) || !RecordSql.IsTypeKey(EntityJson.Str(lines["recordType"]))
+        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(EntityJson.Str(lines["from"])) || !RecordSql.IsTypeKey(EntityJson.Str(lines["recordType"]))
             || !RecordSql.IsName(EntityJson.Str(lines["parent"])) || EntityJson.Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator || separator.Trim().Length == 0
             || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(EntityJson.Str(c))) || cells.Select(EntityJson.Str).Distinct().Count() != cells.Count
             || lines["values"] is not JsonObject values || values.Count is < 1 or > MaxValues)
         {
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: expression, values: { field: expression } }."));
+            errors.WrongType(at, "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: expression, values: { field: expression } }.");
             return;
         }
         var names = cells.Select(EntityJson.Str).ToList();
-        if (lines["find"] is { } find && (find is not JsonObject f || f.Any(p => !FindProperties.Contains(p.Key)) || !Slug.IsValid(EntityJson.Str(f["source"])) || !RecordSql.IsName(EntityJson.Str(f["param"]))
+        if (lines["find"] is { } find && (FindProperties.Fit(find) is not { } f || !Slug.IsValid(EntityJson.Str(f["source"])) || !RecordSql.IsName(EntityJson.Str(f["param"]))
             || !names.Contains(EntityJson.Str(f["cell"]))))
-            errors.Add(new(at + "/find", "wrong-type", "Def_Err_Type", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }."));
+            errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
         foreach (var (field, expression) in values)
         {
-            if (!RecordSql.IsName(field) || EntityJson.Str(expression) is not { Length: > 0 and <= 2000 } text) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A value is a field of the child model to an expression over line and found."));
-            else if (!ExpressionCompiler.TryCompile(text, out _, out var error, Roots)) errors.Add(new($"{at}/values/{field}", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(RecordSql.IsName(field) ? expression : null, Roots, $"{at}/values/{field}", "A value is a field of the child model to an expression over line and found.");
         }
         if (lines["skip"] is { } skip)
         {
-            if (EntityJson.Str(skip) is not { Length: > 0 and <= 2000 } text) errors.Add(new(at + "/skip", "wrong-type", "Def_Err_Type", "skip is an expression over line and found."));
-            else if (!ExpressionCompiler.TryCompile(text, out _, out var error, Roots)) errors.Add(new(at + "/skip", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(skip, Roots, at + "/skip", "skip is an expression over line and found.");
         }
     }
 
@@ -101,7 +98,7 @@ public static class RecordLines
         CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject lines) return null;
-        var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var notSetUp = ActionOutcome.NotSetUp;
         var cells = (lines["cells"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         var rows = Parse(invocation.Values.GetValueOrDefault(EntityJson.Str(lines["from"]) ?? ""), cells, EntityJson.Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;

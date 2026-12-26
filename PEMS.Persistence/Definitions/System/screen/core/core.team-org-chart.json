@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "team-org-chart", "origin": { "kind": "page", "key": "team-org-chart" } },
     "pages": {
       "team-org-chart": {
-        "title": { "en": "Maintenance organization chart", "fa": "نمودار سازمانی تعمیرونگهداری" },
         "parts": {
           "content": [
             {

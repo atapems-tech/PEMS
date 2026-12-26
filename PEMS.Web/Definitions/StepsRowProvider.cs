@@ -41,9 +41,9 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         for (var i = 0; i < (steps?.Count ?? 0); i++)
         {
             if (steps![i] is not JsonObject step) continue;
-            if (DataSourceDefinitionKind.Str(step["handler"]) is { } handler && !ReadHandlers.Contains(handler))
+            if (Str(step["handler"]) is { } handler && !ReadHandlers.Contains(handler))
                 errors.Add(new($"/steps/{i}/handler", "not-allowed", "Def_Err_Type", $"A step of steps-row only reads: {string.Join(", ", ReadHandlers.Order(StringComparer.Ordinal))}."));
-            if (DataSourceDefinitionKind.Str(step["as"]) is { } alias) names.Add(alias);
+            if (Str(step["as"]) is { } alias) names.Add(alias);
         }
         if (parameters?["row"] is not JsonObject row || row.Count is 0 or > MaxColumns)
         {
@@ -53,7 +53,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         foreach (var (name, source) in row)
         {
             if (!ColumnName.IsMatch(name)) errors.Add(new($"/row/{name}", "invalid-name", "Def_Err_Key", "A column name starts with a small letter and has letters and digits only."));
-            var text = DataSourceDefinitionKind.Str(source) ?? "";
+            var text = Str(source) ?? "";
             if (text.StartsWith("step:", StringComparison.Ordinal))
             {
                 var dot = text.IndexOf('.');
@@ -80,7 +80,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (name, source) in columns)
         {
-            var text = DataSourceDefinitionKind.Str(source) ?? "";
+            var text = Str(source) ?? "";
             row[name] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                 : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
                 : text.StartsWith("field:", StringComparison.Ordinal) ? posted.GetValueOrDefault(text[6..]) : null;

@@ -29,7 +29,8 @@ public static class RecordEntityLookups
         var key = entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType;
         if (key != typeof(int)) return $"the key of {entityName} is not a whole number, so a lookup cannot store it.";
         // SCRUM-1250 (wave 2, P6): a template label reads each property it names
-        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !Readable(catalog, entity, n)) is { } unreadable) return $"'{unreadable}' is not a readable property of {entityName}.";
+        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !Readable(catalog, entity, n)) is { } unreadable)
+            return $"'{unreadable}' is not a readable property of {entityName}.";
         return null;
     }
 
@@ -54,16 +55,7 @@ public static class RecordEntityLookups
     /// model's read right: the entity's own rights are not asked for this one property.</param>
     public static async Task<Dictionary<int, object?>?> LabelsAsync(IServiceProvider scope, string entityName, string label, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, CancellationToken ct,
         bool byModel = false)
-    {
-        var catalog = scope.GetRequiredService<EntityCatalog>();
-        if (Problem(catalog, entityName, label) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
-        var entity = catalog.Get(entityName)!;
-        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, [label]))) return null;   // SCRUM-1171: a read grant may cover the label
-        if (ids.Count == 0) return new Dictionary<int, object?>();
-        var db = scope.GetRequiredService<PEMSDbContext>();
-        var method = typeof(RecordEntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        return await (Task<Dictionary<int, object?>>)method.Invoke(null, [db, entity.KeyProperty, label, ids, ct])!;
-    }
+        => (await ValuesAsync(scope, entityName, [label], ids, roles, ct, byModel))?.ToDictionary(row => row.Key, row => row.Value[label]);
 
     /// <summary>
     /// SCRUM-1250 (wave 2, P6): several properties of the given ids (a template label, the <c>columns</c> of a lookup), read as <see cref="LabelsAsync"/> reads one: with the entity's own read
@@ -76,7 +68,8 @@ public static class RecordEntityLookups
         foreach (var property in properties)
             if (Problem(catalog, entityName, property) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
         var entity = catalog.Get(entityName) ?? throw new GridQueryException($"The lookup to {entityName} is not set up.");
-        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties))) return null;
+        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties)))
+            return null;
         if (ids.Count == 0) return [];
         if (properties.Where(RecordLookups.IsPath).ToList() is { Count: > 0 } paths)   // SCRUM-1080: the keys first, then the rows they point to
         {
@@ -106,17 +99,6 @@ public static class RecordEntityLookups
         var read = properties.Distinct(StringComparer.Ordinal).ToDictionary(n => n, n => typeof(T).GetProperty(n)!, StringComparer.Ordinal);
         return rows.ToDictionary(r => (int)kp.GetValue(r)!, r => read.ToDictionary(e => e.Key, e => (object?)System.Convert.ToString(e.Value.GetValue(r), CultureInfo.InvariantCulture), StringComparer.Ordinal));
     }
-
-    private static async Task<Dictionary<int, object?>> Read<T>(PEMSDbContext db, string key, string label, IReadOnlyCollection<int> ids, CancellationToken ct) where T : class
-    {
-        var p = Expression.Parameter(typeof(T), "x");
-        var keyOf = Expression.Property(p, key);
-        var list = ids.ToList();
-        var contains = Expression.Call(Expression.Constant(list), typeof(List<int>).GetMethod(nameof(List<int>.Contains))!, keyOf);
-        var rows = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(contains, p)).Take(500).ToListAsync(ct);
-        var kp = typeof(T).GetProperty(key)!; var lp = typeof(T).GetProperty(label)!;
-        return rows.ToDictionary(r => (int)kp.GetValue(r)!, r => (object?)System.Convert.ToString(lp.GetValue(r), CultureInfo.InvariantCulture));
-    }
 }
 
 /// <summary>
@@ -134,10 +116,14 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
-        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }])) errors.Add(new("/firstWithPermission", "wrong-type", "Def_Err_Type", "firstWithPermission is a permission name, as in Module.Action."));
-        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace))) errors.Add(new("/readers", "wrong-type", "Def_Err_Type", "readers is a list of role names: any other user gets no options."));
-        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.Add(new("/value", "wrong-type", "Def_Err_Type", "value is userName (the default, what a user field stores) or id (what a field with a user id stores)."));
+            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
+                errors.WrongType("/" + flag, flag + " is true or false.");
+        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
+            errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
+        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))
+            errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
+        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName"))
+            errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
         return errors;
     }
 
@@ -166,7 +152,8 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         var byId = request.Parameters.GetValueOrDefault("value") is "id";
         var ordered = holders is null ? users.OrderBy(u => u.FullName) : users.OrderBy(u => holders.Contains(u.Id) ? 0 : 1).ThenBy(u => u.FullName);
         var rows = await ordered.ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.Id, u.UserName, u.FullName, u.EmployeeId }).ToListAsync(ct);
-        if (request.Parameters.GetValueOrDefault("byRelation") is "true"   // SCRUM-1080: the reader's managers first, then the peers, the people below, the others; each by name
+        // SCRUM-1080: the reader's managers first, then the peers, the people below, the others; each by name
+        if (request.Parameters.GetValueOrDefault("byRelation") is "true"
             && await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct) is { } own)
         {
             var relations = await scope.ServiceProvider.GetRequiredService<PEMS.Application.Organization.IOrganizationSubordinateResolver>().GetRelationsAsync(own, null, ct);

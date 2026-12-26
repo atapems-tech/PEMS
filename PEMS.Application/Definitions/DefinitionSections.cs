@@ -5,7 +5,7 @@ namespace PEMS.Application.Definitions;
 /// <summary>One definition a sectioned container gives: an old definition it holds (a page, a form, ...) or its own head given back as the old document.</summary>
 /// <param name="Kind">The kind the engines ask for (page, form, data-source, ..., record-type, model, workflow, screen, module).</param>
 /// <param name="Key">The key the engines ask for: the old key (a held definition's, or the head's <c>origin.key</c>).</param>
-/// <param name="TitleJson">The held definition's own title; null for the head (it takes the container's title).</param>
+/// <param name="TitleJson">The definition's own title; null when it has none, as the head: then it has that of the container (<see cref="TextsIn"/>).</param>
 /// <param name="Version">The held definition's own version; null for the container's version.</param>
 /// <param name="Pointer">Where the payload is inside the container's payload (a JSON Pointer), for the problems of its check; empty for the head.</param>
 /// <param name="AppKey">The held definition's own appKey when it differs from the container's; null otherwise.</param>
@@ -17,10 +17,18 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// <summary>SCRUM-1328: true for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the whole entry, its document is made.</summary>
     public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
 
+    /// <summary>
+    /// SCRUM-1443: the title and the description with those of the container where the definition says none: the head and a page have both texts of the container, any other definition is described by
+    /// its title. A menu has no texts of its own to describe.
+    /// </summary>
+    public (string? Title, string? Description) TextsIn(string? title, string? description)
+        => TitleJson is not null || MenuSection.Holds(this) ? (TitleJson ?? title, DescriptionJson) : (title, DescriptionJson ?? (Own || Kind == "page" ? description : title));
+
     /// <summary>The definition as an entry of a member section.</summary>
     public JsonObject Entry()
     {
-        var entry = new JsonObject { ["version"] = Version ?? 1, ["title"] = JsonNode.Parse(TitleJson ?? "{}") };
+        var entry = new JsonObject { ["version"] = Version ?? 1 };
+        if (TitleJson is not null) entry["title"] = JsonNode.Parse(TitleJson);
         if (DescriptionJson is not null) entry["description"] = JsonNode.Parse(DescriptionJson);
         if (AppKey is not null) entry["appKey"] = AppKey;
         entry["payload"] = JsonNode.Parse(PayloadJson);
@@ -169,14 +177,14 @@ public static class DefinitionSections
                 if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An old key is not empty.")); continue; }
                 if (ModelSections.IsShort(section, value)) continue;   // SCRUM-1429: read by ModelSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
-                if (entry["title"] is not JsonObject title) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is required as a text in fa and en (the old definition's title).")); continue; }
+                if (entry["title"] is not (null or JsonObject)) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en; without it the definition has the title of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
                     problems.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a held definition."));
                 int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
                 var appKey = entry["appKey"] is null ? null : Str(entry["appKey"]);
                 if (entry["appKey"] is not null && appKey is null) { problems.Add(new(at + "/appKey", "wrong-type", "Def_Err_Type", "appKey is text.")); continue; }
-                found.Add(new(oldKind, oldKey, held.ToJsonString(), title.ToJsonString(), entry["description"]?.ToJsonString(), version, at + "/payload", appKey));
+                found.Add(new(oldKind, oldKey, held.ToJsonString(), entry["title"]?.ToJsonString(), entry["description"]?.ToJsonString(), version, at + "/payload", appKey));
             }
         }
         foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))

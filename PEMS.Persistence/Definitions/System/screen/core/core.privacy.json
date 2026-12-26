@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "privacy", "origin": { "kind": "page", "key": "privacy" } },
     "pages": {
       "privacy": {
-        "title": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
         "parts": {
           "content": [
             {

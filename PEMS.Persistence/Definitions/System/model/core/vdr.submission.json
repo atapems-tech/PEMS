@@ -156,7 +156,7 @@
         "fields": [
           { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
           { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+          { "name": "file", "kind": "file", "required": true }
         ]
       },
       "vdr-reply-sheet": {
@@ -197,7 +197,7 @@
         "fields": [
           { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
           { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+          { "name": "file", "kind": "file", "required": true }
         ]
       },
       "vdr-submission-file": {
@@ -329,8 +329,8 @@
           { "field": "revision-no", "name": "submissionId", "kind": "select", "optionsFrom": "vdr-submission-options-opts", "optionsArgs": { "id": "vdrItemId" } },
           {
             "name": "kind",
-            "kind": "select",
             "label": { "en": "File kind", "fa": "نوع فایل" },
+            "kind": "select",
             "required": true,
             "options": [
               { "value": "Main", "label": { "en": "Main file", "fa": "فایل اصلی" } },
@@ -338,7 +338,7 @@
               { "value": "ReplySheet", "label": { "en": "Reply sheet", "fa": "برگه پاسخ" } }
             ]
           },
-          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+          { "name": "file", "kind": "file", "required": true }
         ]
       },
       "vdr-upload-ftp": {
@@ -391,7 +391,6 @@
           {
             "name": "file",
             "kind": "file",
-            "label": { "en": "File", "fa": "فایل" },
             "required": true,
             "helpText": { "en": "The file is sent to the FTP server; PEMS keeps no copy.", "fa": "فایل روی سرور FTP فرستاده می‌شود و نسخه‌ای در PEMS نگه داشته نمی‌شود." }
           }

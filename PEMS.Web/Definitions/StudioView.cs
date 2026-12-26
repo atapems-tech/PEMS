@@ -32,7 +32,7 @@ public sealed partial class StudioView
     public bool Persian => DefinitionChanges.IsPersian(Culture);
 
     /// <summary>An older model names its fields with <c>name</c>: the designers do not change it, so it is shown and not edited here.</summary>
-    public bool Older => (Current["fields"] as JsonArray ?? []).OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null);
+    public bool Older => Objects(Current["fields"]).Any(f => f["slug"] is null && f["name"] is not null);
 
     public static async Task<StudioView?> OpenAsync(IServiceProvider services, string reference, string culture, CancellationToken ct)
     {

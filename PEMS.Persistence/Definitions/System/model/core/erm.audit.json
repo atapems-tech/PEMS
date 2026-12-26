@@ -38,7 +38,6 @@
         "slug": "result",
         "type": "choice",
         "list": "erm-audit-result",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "formula": "values.score >= settings['audit-very-good-from'] ? 'VERY_GOOD' : (values.score >= settings['audit-good-from'] ? 'GOOD' : (values.score >= settings['audit-acceptable-from'] ? 'ACCEPTABLE' : (values.score >= settings['audit-weak-from'] ? 'WEAK' : 'INEFFECTIVE')))",
         "settings": "erm.limits"
       },
@@ -62,7 +61,7 @@
         "title": { "fa": "میانگین چک‌لیست (۰ تا ۴)", "en": "Checklist average (0-4)" },
         "rollup": { "recordType": "erm.audit-check", "parent": "audit", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
-      { "slug": "summary", "type": "text", "multiline": true, "title": { "fa": "خلاصه", "en": "Summary" } },
+      { "slug": "summary", "type": "text", "multiline": true },
       { "slug": "strengths", "type": "text", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
       { "slug": "weaknesses", "type": "text", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
       { "slug": "recommendations", "type": "text", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
@@ -76,8 +75,6 @@
     },
     "list": {
       "erm-audit": {
-        "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
-        "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
         "columns": [
           { "key": "code", "header": null },
           "auditKind",

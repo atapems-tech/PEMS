@@ -49,7 +49,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     {
         var term = query?.Trim() ?? "";
         if (term.Length == 0 || !currentUser.UserId.HasValue) return ([], 0);
-        if ((await SearchedAsync(ct)).FirstOrDefault(t => string.Equals(t.Search?.Typed?.Type, type, StringComparison.OrdinalIgnoreCase)) is not { } model) return ([], 0);
+        if ((await SearchedAsync(ct)).FirstOrDefault(t => string.Equals(t.Search?.Typed?.Type, type, StringComparison.OrdinalIgnoreCase)) is not { } model)
+            return ([], 0);
         var hits = await FindAsync(model, model.Search!, term, projectId, pick, ct);
         return Paged(hits.OrderByDescending(h => h.Score), page, pageSize);   // a stable order: rows of one score keep the order of the definition
     }
@@ -57,7 +58,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private async Task<IReadOnlyList<RecordType>> SearchedAsync(CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();   // SCRUM-1260: the models [m].[x] that declare search too
+        // SCRUM-1260: the models [m].[x] that declare search too
+        return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();
     }
 
     private static (List<GlobalSearchResultItemDto> Items, int TotalCount) Paged(IEnumerable<GlobalSearchResultItemDto> ordered, int page, int pageSize)
@@ -81,14 +83,14 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             Task<List<Dictionary<string, object?>>> Read(Action<RecordFilter>? narrow) => ReadAsync(type, spec, columns, open, projectId, narrow, ct);
 
             var rows = await Read(filter => Matches(filter, spec, columns, term));
-            var matched = rows.Select(IdOf).ToHashSet();
+            var matched = rows.Select(RecordDb.IdOf).ToHashSet();
             var meant = spec.Typed?.Meaning is { } meaning ? await MeantAsync(meaning, term) : [];
             if (meant.Where(id => !matched.Contains(id)).ToList() is { Count: > 0 } missing)
                 rows.AddRange(await Read(filter => filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", missing.Select(id => filter.Param(id)))})")));
             if (spec.Typed is { Near: true } && matched.Count < FewRows && term.Length is >= 2 and <= 25)
             {
-                var known = rows.Select(IdOf).ToHashSet();
-                rows.AddRange((await Read(null)).Where(row => !known.Contains(IdOf(row))));
+                var known = rows.Select(RecordDb.IdOf).ToHashSet();
+                rows.AddRange((await Read(null)).Where(row => !known.Contains(RecordDb.IdOf(row))));
             }
 
             var titles = await TitlesAsync(type, spec, ct);
@@ -99,8 +101,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             return [];   // a record type whose table or fields are not set up yet answers nothing; the start-up log already names it
         }
     }
-
-    private static int IdOf(Dictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
 
     /// <summary>The SQL of the columns. SCRUM-1263: a field the reader may not read is not searched and shows nothing; SCRUM-1250: "lookup.property" is a property of the row a lookup points to.</summary>
     private async Task<Columns> ColumnsAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
@@ -190,7 +190,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private GlobalSearchResultItemDto? Hit(RecordSearchSpec spec, Columns columns, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? titles, string term, Dictionary<string, object?> row, HashSet<int> matched, HashSet<int> meant)
     {
         string Text(string name, int i) => EntityJson.Show(row[name + i.ToString(CultureInfo.InvariantCulture)]);
-        var id = IdOf(row);
+        var id = RecordDb.IdOf(row);
         var label = EntityJson.Show(row["label"]);
         var sub = titles is null ? Text("sub", 0) : RecordSearch.SubLabelText(columns.Subs.Select(s => s.Field).ToList(), columns.Subs.Select((s, i) => Short(spec, row["sub" + i.ToString(CultureInfo.InvariantCulture)])).ToList(), titles);
         var mark = columns.Mark is not null && Convert.ToInt32(row[Mark], CultureInfo.InvariantCulture) == 1 ? AccessSteps.Text(spec.Typed!.Mark!.Value.Text)?.Resolve(CultureInfo.CurrentUICulture) : null;
@@ -205,7 +205,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         if (score <= 0) return null;
 
         var values = columns.Address.Select((c, i) => (c.Field, Value: Text("url", i))).ToDictionary(v => v.Field, v => v.Value, StringComparer.Ordinal);
-        var group = spec.Typed is null ? spec.Title?.Resolve(CultureInfo.CurrentUICulture) : null;   // a typed search has a group of its own, which shows its title
+        // a typed search has a group of its own, which shows its title
+        var group = spec.Typed is null ? spec.Title?.Resolve(CultureInfo.CurrentUICulture) : null;
         return new GlobalSearchResultItemDto
         {
             EntityType = spec.Typed?.Type ?? EntityType,

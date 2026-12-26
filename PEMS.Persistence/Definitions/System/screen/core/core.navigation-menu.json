@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.access", "order": 35, "key": "admin.navmenu", "title": { "en": "Navigation Menu", "fa": "منوی ناوبری" }, "icon": "bi-menu-button-wide" },
     "pages": {
       "navigation-menu": {
-        "title": { "en": "Menu", "fa": "منو" },
-        "description": { "en": "The menu tree and its editor (page definition)", "fa": "درخت منو و ویرایشگر آن (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -40,7 +38,7 @@
                 "idField": "key",
                 "columns": [
                   { "key": "title", "width": 320, "sortable": false, "filterable": false },
-                  { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 120, "sortable": false, "filterable": false },
+                  { "field": "kind", "width": 120, "sortable": false, "filterable": false },
                   { "key": "route", "header": { "en": "Route", "fa": "مسیر" }, "width": 260, "sortable": false, "filterable": false },
                   { "key": "visibilityRule", "header": { "en": "Visibility rule", "fa": "قاعده‌ی نمایش" }, "width": 220, "sortable": false, "filterable": false },
                   { "key": "badge", "header": { "en": "Badge", "fa": "شمارنده" }, "width": 160, "sortable": false, "filterable": false },
@@ -150,7 +148,7 @@
           { "name": "parentKey", "kind": "select", "label": { "en": "Parent", "fa": "والد" }, "required": true, "optionsFrom": "navigation-menu-parents" },
           { "name": "titleEn", "required": true, "maxLength": 200, "kind": null },
           { "name": "titleFa", "required": true, "maxLength": 200, "kind": null },
-          { "name": "icon", "label": { "en": "Icon", "fa": "نماد" }, "maxLength": 100, "kind": null },
+          { "name": "icon", "maxLength": 100, "kind": null },
           { "name": "area", "label": { "en": "Area (blank = none)", "fa": "ناحیه (خالی = ندارد)" }, "maxLength": 100, "kind": null },
           { "name": "controller", "label": { "en": "Controller", "fa": "کنترلر" }, "required": true, "maxLength": 100, "kind": null },
           { "name": "action", "label": { "en": "Action", "fa": "کنش" }, "required": true, "maxLength": 100, "kind": null },
@@ -190,7 +188,7 @@
           { "name": "titleEn", "maxLength": 200, "kind": null },
           { "name": "titleFa", "maxLength": 200, "kind": null },
           { "name": "parentKey", "kind": "select", "label": { "en": "Parent", "fa": "والد" }, "optionsFrom": "navigation-menu-parents" },
-          { "name": "icon", "label": { "en": "Icon", "fa": "نماد" }, "maxLength": 100, "kind": null },
+          { "name": "icon", "maxLength": 100, "kind": null },
           { "name": "badgeKey", "kind": "select", "label": { "en": "Counter badge", "fa": "شمارنده" }, "optionsFrom": "navigation-menu-badges" },
           { "name": "isActive", "kind": "switch" },
           { "name": "rowVersion", "label": { "en": "Version (read only)", "fa": "نسخه (فقط خواندنی)" }, "readOnly": true, "kind": null }

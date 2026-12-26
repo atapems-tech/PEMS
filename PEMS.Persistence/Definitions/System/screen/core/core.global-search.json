@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "global-search", "origin": { "kind": "page", "key": "global-search" } },
     "pages": {
       "global-search": {
-        "title": { "en": "Global search", "fa": "جستجوی سراسری" },
-        "description": { "en": "Every record the user may open that matches the search (page definition)", "fa": "همه‌ی رکوردهای قابل‌دسترس مطابق جستجو (تعریف صفحه)" },
         "buttons": [{ "key": "open", "url": "{raw.url}" }],
         "buttonsWidth": 110,
         "columns": [

@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "mrs-import", "origin": { "kind": "page", "key": "mrs-import" }, "replaces": ["mrs-import-review"] },
     "pages": {
       "mrs-import": {
-        "title": { "en": "MRS Import", "fa": "ورود MRS" },
-        "description": {
-          "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
-          "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {

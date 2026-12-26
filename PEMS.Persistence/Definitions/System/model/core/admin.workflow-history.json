@@ -17,15 +17,15 @@
     },
     "storage": { "indexes": [{ "fields": ["module", "model", "record"] }] },
     "fields": [
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60, "required": true },
+      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "model", "type": "text", "maxLength": 60, "required": true },
       { "slug": "record", "type": "number", "title": { "fa": "رکورد", "en": "Record" }, "required": true },
       { "slug": "transition", "type": "text", "title": { "fa": "گذار", "en": "Transition" }, "maxLength": 60 },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" }, "maxLength": 60 },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" }, "maxLength": 60, "required": true },
+      { "slug": "from-status", "type": "text", "maxLength": 60 },
+      { "slug": "to-status", "type": "text", "maxLength": 60, "required": true },
       { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 4000 },
-      { "slug": "role", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 256 },
-      { "slug": "employee", "type": "number", "title": { "fa": "کارمند", "en": "Employee" } },
+      { "slug": "role", "type": "text", "maxLength": 256 },
+      { "slug": "employee", "type": "number" },
       { "slug": "legacy", "type": "bool", "title": { "fa": "منتقل‌شده از موتور قدیم", "en": "Carried over from the old engine" } },
       { "slug": "action", "type": "text", "title": { "fa": "اقدام قدیم", "en": "Old action" }, "maxLength": 60 }
     ]

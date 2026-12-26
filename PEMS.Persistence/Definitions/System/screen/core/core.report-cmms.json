@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "report-cmms", "origin": { "kind": "page", "key": "report-cmms" } },
     "pages": {
       "report-cmms": {
-        "title": { "en": "CMMS / work order report", "fa": "گزارش CMMS و دستورکار" },
-        "description": { "en": "Work orders by month, type, priority and equipment (page definition)", "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)" },
         "parts": {
           "content": [
             {

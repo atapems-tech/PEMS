@@ -21,10 +21,10 @@
     "fields": [
       { "slug": "code", "type": "text", "maxLength": 30, "required": true },
       { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
+      { "slug": "name-fa", "type": "text", "maxLength": 150 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 }
+      { "slug": "display-order", "type": "number", "default": 0 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

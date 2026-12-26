@@ -141,7 +141,8 @@ public static class RecordAudit
     internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
         var columns = Columns(type, changes);
-        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split) return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);   // SCRUM-1250 (P1)
+        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split)   // SCRUM-1250 (P1)
+            return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);
         return RunAsync(db, type, columns, $"UPDATE {RecordSql.Quoted(type.Key)} SET {set}{Output(type, columns)} WHERE {where};", parameters, userName, ct);
     }
 
@@ -177,7 +178,7 @@ public static class RecordAudit
         => TogetherAsync(db, async () =>
         {
             var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};", parameters, ["id"], ct);
-            var ids = met.Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+            var ids = met.Select(r => RecordDb.IdOf(r)).ToList();
             if (ids.Count == 0) return 0;
             var values = ids.ToDictionary(id => id, _ => new (object? Old, object? New)[columns.Count]);
             foreach (var update in SplitPlan(table, set, columns))
@@ -185,7 +186,7 @@ public static class RecordAudit
                 var names = new List<string> { "id" };
                 foreach (var i in update.Columns) { names.Add("old" + i.ToString(CultureInfo.InvariantCulture)); names.Add("new" + i.ToString(CultureInfo.InvariantCulture)); }
                 foreach (var row in await RecordDb.RowsAsync(db, update.Sql + string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture))) + ");", parameters, names, ct))
-                    if (values.TryGetValue(Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), out var held))
+                    if (values.TryGetValue(RecordDb.IdOf(row), out var held))
                         foreach (var i in update.Columns) held[i] = (row["old" + i.ToString(CultureInfo.InvariantCulture)], row["new" + i.ToString(CultureInfo.InvariantCulture)]);
             }
             var entries = new List<RecordAuditRow>();
@@ -287,15 +288,16 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
-            errors.Add(new("/also", "wrong-type", "Def_Err_Type", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table)."));
+            errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table).");
         if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
+            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
         if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
-            errors.Add(new("/fields", "wrong-type", "Def_Err_Type", "fields is a list of 1 to 20 column names as the audit log writes them."));
-        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 }) errors.Add(new("/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model."));
+            errors.WrongType("/fields", "fields is a list of 1 to 20 column names as the audit log writes them.");
+        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 })
+            errors.WrongType("/gate", "gate is the name of a row gate of the model.");
         if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
-            errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: who may read the history beside the read right of the record."));
+            errors.WrongType("/roles", "roles is a list of role names: who may read the history beside the read right of the record.");
         return errors;
     }
 
@@ -326,12 +328,12 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
     }
 
     /// <summary>The cap of a source (<c>limit</c>, else <see cref="DefaultLimit"/>).</summary>
-    public static int Limit(string? limit) => int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+    public static int Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
 
     /// <summary>The read of the history of the record <paramref name="id"/>; the values go into <paramref name="parameters"/>.</summary>
     public static string Sql(IReadOnlyList<string> entities, int id, int limit, List<object?> parameters)
     {
-        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(parameters, value);
         var top = Param(limit);
         var names = string.Join(", ", entities.Select(e => Param(e)));
         return $"SELECT TOP ({top}) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN ({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";
@@ -344,17 +346,17 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var asked = request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
-        if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ([], 0);
+        if (RecordLookups.Id(asked) is not { } id || id <= 0) return ([], 0);
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         // the gate, in order: the read right of the record type, the record (it exists and the reader may see it), then the named roles
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
+        if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct))
+            return ([], 0);
         if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();
-        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id)) return ([], 0);   // SCRUM-1082
+        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id))   // SCRUM-1082
+            return ([], 0);
         var parameters = new List<object?>();
         var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);

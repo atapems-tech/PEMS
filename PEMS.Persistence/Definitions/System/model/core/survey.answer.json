@@ -29,21 +29,20 @@
       "origin": { "kind": "model", "key": "survey.answer", "props": ["titleField", "fields", "rules", "rowAccess", "legacy"] }
     },
     "fields": [
-      { "slug": "response", "type": "lookup", "title": { "fa": "پاسخ", "en": "Response" }, "required": true, "target": "survey.response" },
+      { "slug": "response", "type": "lookup", "required": true, "target": "survey.response" },
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "target": "survey.campaign" },
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
-      { "slug": "question", "type": "lookup", "title": { "fa": "پرسش", "en": "Question" }, "target": "survey.campaign-question" },
+      { "slug": "question", "type": "lookup", "target": "survey.campaign-question" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
-      { "slug": "group-name", "type": "text", "title": { "fa": "گروه", "en": "Group" }, "maxLength": 100 },
+      { "slug": "group-name", "type": "text", "maxLength": 100 },
       { "slug": "group-name-fa", "type": "text", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       {
         "slug": "kind",
         "type": "choice",
-        "title": { "fa": "نوع", "en": "Kind" },
         "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }]
       },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },
-      { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" }, "precision": 6, "scale": 2 },
+      { "slug": "weight", "type": "decimal", "precision": 6, "scale": 2 },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
       { "slug": "rating", "type": "number", "title": { "fa": "امتیاز", "en": "Score" }, "min": 1, "max": 10 },
       { "slug": "comment", "type": "text", "title": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "maxLength": 2000, "multiline": true },

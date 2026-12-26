@@ -128,7 +128,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
                 if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
                     // the message may show a value of the step (what a step read is what the user may read): {name}, {root.name} or {= expression}, see RefusalTexts
-                    return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
+                    return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.NotPermitted,
                         roots, "values"));
 
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);

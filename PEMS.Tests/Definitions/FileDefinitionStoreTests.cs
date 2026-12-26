@@ -60,6 +60,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
     [InlineData("map")]
     [InlineData("match")]
     [InlineData("values")]
+    [InlineData("compute")]   // SCRUM-1444: the values of a step in its short form
     [InlineData("defaults")]
     [InlineData("where")]
     [InlineData("tones")]

@@ -26,8 +26,8 @@
     },
     "fields": [
       { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "numbering": "MA-{jyyyy}-{seq:2}" },
-      { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
-      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "process", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "period", "type": "text", "maxLength": 20, "required": true },
       { "slug": "assess-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" } },
       { "slug": "assessor", "type": "user", "title": { "en": "Assessor", "fa": "ارزیاب" }, "default": "$user" },
       { "slug": "approver", "type": "user", "title": { "en": "Approver", "fa": "تأییدکننده" } },

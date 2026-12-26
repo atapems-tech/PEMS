@@ -59,7 +59,7 @@
         "default": 1
       },
       { "slug": "base-output-unit", "type": "text", "title": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 32, "default": "EA" },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 1000 }
+      { "slug": "notes", "type": "text", "maxLength": 1000 }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -98,7 +98,7 @@
                 "resetUrl": "/p/production-recipes",
                 "fields": [
                   { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "kind": "select", "value": "{{params.mode}}" },
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
+                  { "name": "search", "kind": "text", "value": "{{params.search}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "mode", "source": "/d/production.recipe.manufacturing-mode.options", "valueField": "value" }] }

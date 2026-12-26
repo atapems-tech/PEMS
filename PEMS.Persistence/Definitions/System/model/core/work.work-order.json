@@ -131,8 +131,8 @@
         ]
       },
       { "slug": "status", "type": "text" },
-      { "slug": "stage", "type": "status", "title": { "en": "Stage", "fa": "مرحله" } },
-      { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due date" } },
+      { "slug": "stage", "type": "status" },
+      { "slug": "due-date", "type": "datetime" },
       { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع برنامه‌ریزی‌شده", "en": "Planned start" } },
       { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان برنامه‌ریزی‌شده", "en": "Planned finish" } },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
@@ -174,29 +174,15 @@
       },
       { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار مبدأ", "en": "Source work request" }, "target": "work.work-request" },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
-      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
+      { "slug": "failure-effect", "type": "text", "maxLength": 500 },
       { "slug": "downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف", "en": "Downtime hours" }, "precision": 9, "scale": 2, "min": 0 },
-      {
-        "slug": "failure-mode",
-        "type": "lookup",
-        "title": { "fa": "حالت خرابی", "en": "Failure mode" },
-        "target": "entity:FailureMode",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "failure-mode", "type": "lookup", "target": "entity:FailureMode", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "failure-mode-code", "type": "text", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 50 },
       { "slug": "start-date", "type": "datetime", "title": { "en": "Started on", "fa": "تاریخ شروع" } },
       { "slug": "completion-date", "type": "datetime", "title": { "en": "Completed on", "fa": "تاریخ تکمیل" } },
       { "slug": "contractor-name", "type": "text", "title": { "en": "Contractor", "fa": "پیمانکار" }, "maxLength": 200 },
       { "slug": "contractor-cost", "type": "decimal", "title": { "en": "Contractor cost", "fa": "هزینه پیمانکار" }, "precision": 18, "scale": 2 },
-      {
-        "slug": "failure-cause",
-        "type": "lookup",
-        "title": { "en": "Failure cause", "fa": "علت خرابی" },
-        "target": "entity:FailureCause",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "failure-cause", "type": "lookup", "target": "entity:FailureCause", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "failure-cause-code", "type": "text", "title": { "en": "Failure cause code", "fa": "کد علت خرابی" }, "maxLength": 50 },
       { "slug": "root-cause", "type": "text", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" }, "multiline": true },
       { "slug": "maintenance-plan", "type": "lookup", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" }, "target": "work.pm-plan" }
@@ -1713,7 +1699,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true }]
+        "fields": [{ "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true }]
       },
       "work-order-assign-executor": {
         "title": { "en": "Assign the executor", "fa": "تخصیص مجری" },
@@ -1825,8 +1811,8 @@
           { "field": "assigned-team", "name": "teamId", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" } },
           {
             "name": "employeeId",
-            "kind": "select",
             "label": { "en": "Executor", "fa": "مجری" },
+            "kind": "select",
             "optionsFrom": "work-order-employee-options-opts",
             "searched": true,
             "optionsArgs": { "id": "id" }
@@ -2473,12 +2459,7 @@
           { "field": "root-cause", "kind": "text", "maxLength": 1000, "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'", "span": null },
           { "field": "downtime-hours", "step": "0.1", "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'", "min": null },
           { "field": "failure-effect", "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
-          {
-            "name": "correctiveAction",
-            "label": { "en": "Corrective action", "fa": "اقدام اصلاحی" },
-            "maxLength": 1000,
-            "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
-          },
+          { "name": "correctiveAction", "maxLength": 1000, "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "field": "contractor-name" },
           { "field": "contractor-cost", "step": "0.01" }
         ]

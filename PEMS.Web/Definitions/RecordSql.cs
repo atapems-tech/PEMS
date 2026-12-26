@@ -18,6 +18,9 @@ public static class RecordSql
         ["id"] = "Id", ["recordKey"] = "RecordKey", ["isActive"] = "IsActive", ["createdAtUtc"] = "CreatedAtUtc", ["createdBy"] = "CreatedBy", ["updatedAtUtc"] = "UpdatedAtUtc", ["updatedBy"] = "UpdatedBy",
     };
 
+    /// <summary>The name of a property of an entity: a letter, then letters and digits.</summary>
+    public static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
+
     public static bool IsReserved(string name) => SystemColumns.Keys.Any(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)) || string.Equals(name, "rowVersion", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
@@ -52,8 +55,11 @@ public static class RecordSql
         return true;
     }
 
+    /// <summary>SCRUM-1258: whether <paramref name="key"/> is the slug address of a model.</summary>
+    public static bool IsModel(string? key) => IsModelKey(key, out _, out _);
+
     /// <summary>SCRUM-1258: a key a data source or action may name as its <c>recordType</c>: a record type key or the slug address of a model.</summary>
-    public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModelKey(key, out _, out _));
+    public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModel(key));
 
     /// <summary>SCRUM-1258: a name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
     public static bool IsName(string? name) => name is not null && (FieldName.IsMatch(name) || Slug.IsValid(name));
@@ -61,7 +67,8 @@ public static class RecordSql
     /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. SCRUM-1258: in a model every name is a slug and so is its column.</summary>
     public static string Column(RecordType type, string name)
     {
-        if (type.Adopt is not null)   // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+        // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+        if (type.Adopt is not null)
             return ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(name) ?? throw new ArgumentException($"'{name}' is not a mapped column of the adopted model {type.Key}.", nameof(name));
         if (type.IsModel)
         {

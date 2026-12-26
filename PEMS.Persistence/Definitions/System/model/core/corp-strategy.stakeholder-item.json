@@ -41,7 +41,6 @@
     },
     "list": {
       "corp-strategy-stakeholder-item": {
-        "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
         "description": { "fa": "فهرست مورد ذی‌نفع (تعریف صفحه)", "en": "Stakeholder item list (page definition)" },
         "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority", "header": null }, { "key": "isActive", "width": 90 }],
         "width": 160,

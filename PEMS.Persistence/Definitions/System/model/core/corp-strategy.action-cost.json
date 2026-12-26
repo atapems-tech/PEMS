@@ -15,7 +15,7 @@
     },
     "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
-      { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
+      { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },
       { "slug": "cost-type", "type": "lookup", "title": { "fa": "نوع هزینه", "en": "Cost type" }, "target": "corp-strategy.cost-type", "required": true },
       { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "precision": 18, "scale": 2, "min": 0, "required": true },
       { "slug": "note", "type": "text", "title": { "fa": "توضیح (انگلیسی)", "en": "Note (English)" }, "multiline": true, "maxLength": 2000, "twin": "note-fa" },
@@ -27,7 +27,6 @@
     },
     "list": {
       "corp-strategy-action-cost": {
-        "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
         "description": { "fa": "فهرست هزینه‌ی اقدام (تعریف صفحه)", "en": "Action cost line list (page definition)" },
         "columns": ["actionName", "costTypeName", "amount", { "key": "isActive", "width": 90 }],
         "width": 160,

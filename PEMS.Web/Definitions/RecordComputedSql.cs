@@ -43,7 +43,8 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
 
     private async Task<(string Sql, SqlKind Kind)?> ComputedAsync(JsonObject column, int at)
     {
-        if (!ExpressionCompiler.TryCompile(EntityJson.Str(column["expression"]) ?? "", out var expression, out _, RecordReadColumns.Roots)) return null;   // a gate, a parameter or a relation
+        // a gate, a parameter or a relation
+        if (!ExpressionCompiler.TryCompile(EntityJson.Str(column["expression"]) ?? "", out var expression, out _, RecordReadColumns.Roots)) return null;
         var values = new Dictionary<string, (string Sql, SqlKind Kind)?>(StringComparer.Ordinal);
         foreach (var name in expression!.Reads("row", out _)) values[name] = await ValueAsync(name, at);
         try

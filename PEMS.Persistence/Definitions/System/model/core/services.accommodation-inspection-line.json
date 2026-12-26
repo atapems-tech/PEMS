@@ -20,11 +20,10 @@
     },
     "fields": [
       { "slug": "inspection", "type": "lookup", "title": { "fa": "بازرسی", "en": "Inspection" }, "required": true, "target": "services.accommodation-inspection" },
-      { "slug": "item", "type": "lookup", "title": { "fa": "مورد", "en": "Item" }, "required": true, "target": "services.accommodation-item" },
+      { "slug": "item", "type": "lookup", "required": true, "target": "services.accommodation-item" },
       {
         "slug": "result",
         "type": "choice",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "choices": [
           { "slug": "conform", "title": { "fa": "منطبق", "en": "Conform" } },
           { "slug": "nonconform", "title": { "fa": "نامنطبق", "en": "Nonconform" } },

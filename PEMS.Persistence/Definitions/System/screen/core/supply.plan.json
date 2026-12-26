@@ -8,8 +8,6 @@
     "screen": { "module": "supply", "slug": "plan", "origin": { "kind": "page", "key": "supply-plan" } },
     "pages": {
       "supply-plan": {
-        "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
-        "description": null,
         "parts": {
           "content": [
             {

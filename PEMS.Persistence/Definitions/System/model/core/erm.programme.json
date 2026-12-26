@@ -46,11 +46,6 @@
     },
     "list": {
       "erm-programme": {
-        "title": { "fa": "اعلام ریسک برنامه‌ها", "en": "Programme risk declarations" },
-        "description": {
-          "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
-          "en": "Main programmes declared by the strategy office and the result of their risk assessment."
-        },
         "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
         "width": 140,
         "buttons": ["edit", "toggle"],

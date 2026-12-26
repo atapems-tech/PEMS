@@ -13,11 +13,6 @@
     "menu": { "in": "erm", "order": 25, "key": "erm-value-lists-link", "icon": "bi-card-list" },
     "pages": {
       "erm-value-lists": {
-        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
-        "description": {
-          "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
-          "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
-        },
         "parts": {
           "main": [
             {

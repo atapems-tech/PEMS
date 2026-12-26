@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check" },
     "pages": {
       "roles": {
-        "title": { "en": "Roles", "fa": "نقش‌ها" },
-        "description": { "en": "Roles list (page definition)", "fa": "فهرست نقش‌ها (تعریف صفحه)" },
         "buttons": [{ "key": "delete", "confirm": { "en": "Delete this record?", "fa": "این رکورد حذف شود؟" }, "showWhen": "row.isSystemRole == false" }],
         "buttonsWidth": 280,
         "width": 110,
@@ -37,9 +35,9 @@
             "idField": "id",
             "fields": [
               "name",
-              { "key": "displayName", "label": { "en": "Display name", "fa": "نام نمایشی" } },
+              "displayName",
               { "key": "description", "wide": true },
-              { "key": "category", "label": { "en": "Category", "fa": "دسته" } },
+              "category",
               { "key": "domain", "label": { "en": "Domain", "fa": "حوزه" } },
               { "key": "isSystemRole", "label": { "en": "System role", "fa": "نقش سیستمی" }, "type": "bool" },
               { "key": "users", "label": { "en": "Users", "fa": "کاربران" }, "type": "number" },

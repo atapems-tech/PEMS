@@ -30,7 +30,6 @@
       {
         "slug": "activity",
         "type": "choice",
-        "title": { "fa": "فعالیت", "en": "Activity" },
         "required": true,
         "choices": [
           { "slug": "morning", "title": { "fa": "ورزش صبحگاهی", "en": "Morning exercise" } },

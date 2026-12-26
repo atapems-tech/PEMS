@@ -30,58 +30,58 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A component definition is an object.")];
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a component definition."));
+        errors.ExpectOnly(root, Allowed, "", "a property of a component definition");
 
         var declared = new HashSet<string>(StringComparer.Ordinal);
         if (root["parameters"] is { } ps)
         {
-            if (ps is not JsonObject po) errors.Add(new("/parameters", "wrong-type", "Def_Err_Type", "parameters is an object of parameter descriptions."));
+            if (ps is not JsonObject po) errors.WrongType("/parameters", "parameters is an object of parameter descriptions.");
             else
                 foreach (var (name, node) in po)
                 {
                     var at = "/parameters/" + name;
                     if (!Regex.IsMatch(name, "^[A-Za-z_][A-Za-z0-9_]*$")) { errors.Add(new(at, "invalid-name", "Def_Err_Name", "A parameter name is letters, digits and underscore.")); continue; }
                     declared.Add(name);
-                    if (node is not JsonObject d) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A parameter is an object (type, required, default).")); continue; }
-                    foreach (var p in d) if (!AllowedParameter.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a parameter."));
+                    if (node is not JsonObject d) { errors.WrongType(at, "A parameter is an object (type, required, default)."); continue; }
+                    errors.ExpectOnly(d, AllowedParameter, at, "a property of a parameter");
                     var type = d["type"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : null;
                     if (type is null || !Types.Contains(type)) errors.Add(new(at + "/type", "invalid-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types) + "."));
-                    else if (d["default"] is { } def && !ComponentTemplate.Fits(type, def)) errors.Add(new(at + "/default", "wrong-type", "Def_Err_Type", $"The default is not a {type}."));
-                    if (d["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/required", "wrong-type", "Def_Err_Type", "required is true or false."));
+                    else if (d["default"] is { } def && !ComponentTemplate.Fits(type, def)) errors.WrongType(at + "/default", $"The default is not a {type}.");
+                    if (d["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/required", "required is true or false.");
                 }
         }
 
         var hasRegions = root["regions"] is not null;
         var hasInstances = root["instances"] is not null;
-        if (hasRegions == hasInstances) { errors.Add(new("", "required", "Def_Err_Required", "A component definition has either regions (a page template) or instances (an inline component).")); return errors; }
+        if (hasRegions == hasInstances) { errors.Required("", "A component definition has either regions (a page template) or instances (an inline component)."); return errors; }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var count = 0;
         if (root["regions"] is JsonObject regions)
             foreach (var (region, list) in regions) CheckList(list, "/regions/" + region, declared, ids, ref count, limits, errors);
-        else if (hasRegions) errors.Add(new("/regions", "wrong-type", "Def_Err_Type", "regions is an object of instance lists."));
+        else if (hasRegions) errors.WrongType("/regions", "regions is an object of instance lists.");
         if (hasInstances) CheckList(root["instances"], "/instances", declared, ids, ref count, limits, errors);
         return errors;
     }
 
     private void CheckList(JsonNode? list, string at, HashSet<string> declared, HashSet<string> ids, ref int count, DefinitionLimits limits, List<DefinitionFieldError> errors)
     {
-        if (list is not JsonArray items) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An instance list is an array.")); return; }
+        if (list is not JsonArray items) { errors.WrongType(at, "An instance list is an array."); return; }
         for (var i = 0; i < items.Count; i++)
         {
             var path = $"{at}/{i}";
             if (++count > limits.MaxInstancesPerPage) { errors.Add(new(at, "too-many-instances", "Def_Err_TooMany", $"At most {limits.MaxInstancesPerPage} component instances.")); return; }
-            if (items[i] is not JsonObject inst) { errors.Add(new(path, "wrong-type", "Def_Err_Type", "A component instance is an object.")); continue; }
-            foreach (var p in inst) if (!AllowedInstance.Contains(p.Key)) errors.Add(new(path + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a component instance."));
+            if (items[i] is not JsonObject inst) { errors.WrongType(path, "A component instance is an object."); continue; }
+            errors.ExpectOnly(inst, AllowedInstance, path, "a property of a component instance");
             var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
-            if (string.IsNullOrWhiteSpace(id)) errors.Add(new(path + "/id", "required", "Def_Err_Required", "An instance needs an id."));
-            else if (!ids.Add(id)) errors.Add(new(path + "/id", "duplicate", "Def_Err_Duplicate", $"The instance id '{id}' is used twice."));
+            if (string.IsNullOrWhiteSpace(id)) errors.Required(path + "/id", "An instance needs an id.");
+            else if (!ids.Add(id)) errors.Duplicate(path + "/id", $"The instance id '{id}' is used twice.");
             var component = inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? (string?)cv : null;
-            if (string.IsNullOrWhiteSpace(component)) errors.Add(new(path + "/component", "required", "Def_Err_Required", "An instance needs a component key."));
+            if (string.IsNullOrWhiteSpace(component)) errors.Required(path + "/component", "An instance needs a component key.");
             else if (!ComponentTemplate.IsDefinitionRef(component) && !registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))
                 errors.Add(new(path + "/component", "unknown-component", "Def_Err_UnknownComponent", $"'{component}' is not a registered component (use def:key for a component definition)."));
             foreach (var group in new[] { "settings", "inputs" })   // SCRUM-1217: a rendered component is name + settings + inputs
-                if (inst[group] is { } o && o is not JsonObject) errors.Add(new(path + "/" + group, "wrong-type", "Def_Err_Type", $"The {group} are an object."));
+                if (inst[group] is { } o && o is not JsonObject) errors.WrongType(path + "/" + group, $"The {group} are an object.");
 
             // `each`: "${list}" repeats the instance once per item of an array parameter, the item is ${as.property} (as defaults to item)
             var inScope = new HashSet<string>(declared, StringComparer.Ordinal);
@@ -92,7 +92,7 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
                     errors.Add(new(path + "/each", "invalid", "Def_Err_Each", "each is the placeholder of an array parameter, such as ${tiles}."));
                 inScope.Add(inst["as"] is JsonValue av && av.GetValueKind() == JsonValueKind.String ? (string)av! : "item");
             }
-            else if (inst["as"] is not null) errors.Add(new(path + "/as", "overlap", "Def_Err_Overlap", "as needs each."));
+            else if (inst["as"] is not null) errors.Overlap(path + "/as", "as needs each.");
             foreach (var (pointer, name) in Placeholders(inst, path))
                 if (!inScope.Contains(name.Split('.')[0]) && pointer != path + "/each") errors.Add(new(pointer, "unknown-parameter", "Def_Err_Parameter", $"'${{{name}}}' is not a declared parameter."));
         }

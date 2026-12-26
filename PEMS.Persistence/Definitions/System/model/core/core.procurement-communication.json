@@ -23,7 +23,7 @@
     },
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
-      { "slug": "tender", "type": "number", "title": { "fa": "مناقصه", "en": "Tender" } },
+      { "slug": "tender", "type": "number" },
       {
         "slug": "type",
         "type": "choice",
@@ -35,14 +35,14 @@
         ],
         "required": true
       },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300 },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
+      { "slug": "subject", "type": "text", "required": true, "maxLength": 300 },
+      { "slug": "body", "type": "text", "required": true, "multiline": true },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "raised-by-name", "type": "text", "title": { "fa": "ثبت‌کننده", "en": "Raised by" }, "default": "$user" },
+      { "slug": "raised-by-name", "type": "text", "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
       { "slug": "action-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
-      { "slug": "response-text", "type": "text", "title": { "fa": "پاسخ", "en": "Response" }, "multiline": true },
+      { "slug": "response-text", "type": "text", "multiline": true },
       { "slug": "responded-by-name", "type": "text", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" } },
       { "slug": "response-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" } }
     ],

@@ -38,7 +38,7 @@
       { "slug": "active", "type": "bool", "title": { "fa": "فعال", "en": "Active" }, "default": true },
       { "slug": "letter-type", "type": "text", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20 },
       { "slug": "priority", "type": "text", "maxLength": 20 },
-      { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 60 },
+      { "slug": "category", "type": "text", "maxLength": 60 },
       { "slug": "project", "type": "number" },
       { "slug": "discipline", "type": "number" },
       {

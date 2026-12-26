@@ -10,8 +10,6 @@
     "menu": { "in": "definition-studio", "order": 70, "key": "definition-studio.migrator", "title": { "en": "Migrator center", "fa": "مرکز مهاجرت" }, "icon": "bi-box-seam" },
     "pages": {
       "migrator-history": {
-        "title": { "en": "Migrator center history", "fa": "تاریخچه مرکز مهاجرت" },
-        "description": { "en": "Packages run on this installation, with the backup point and the result", "fa": "بسته‌های اجراشده با نقطه پشتیبان و نتیجه" },
         "width": 100,
         "columns": [
           { "key": "at", "width": 170, "header": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },

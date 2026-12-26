@@ -43,7 +43,6 @@
       {
         "slug": "warehouse",
         "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
         "target": "entity:Warehouse",
         "targetLabel": "Code",
         "labelWith": "model",
@@ -206,7 +205,7 @@
         "fields": [
           { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
-          { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
+          { "name": "quantity", "kind": "number", "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
       },
@@ -350,7 +349,7 @@
             "optionsFrom": "material-item-warehouses"
           },
           { "name": "toWarehouseId", "kind": "select", "label": { "en": "To warehouse", "fa": "به انبار" }, "required": true, "optionsFrom": "material-item-warehouses" },
-          { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
+          { "name": "quantity", "kind": "number", "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
       }

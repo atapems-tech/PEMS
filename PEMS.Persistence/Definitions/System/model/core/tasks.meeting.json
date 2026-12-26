@@ -45,14 +45,7 @@
           { "slug": "kick-off", "value": "KickOff", "title": { "fa": "آغاز به کار", "en": "Kick-off" } }
         ]
       },
-      {
-        "slug": "contract",
-        "type": "lookup",
-        "title": { "fa": "قرارداد", "en": "Contract" },
-        "target": "entity:Contract",
-        "targetLabel": "{ContractNo}",
-        "labelWith": "model"
-      },
+      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "{ContractNo}", "labelWith": "model" },
       {
         "slug": "package",
         "type": "lookup",
@@ -173,13 +166,13 @@
         "title": { "en": "Add an action item", "fa": "افزودن اقدام" },
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "actionKey": "task-add-meeting-item",
+        "columns": 1,
         "fields": [
-          { "name": "relatedId", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
+          { "name": "relatedId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
           "title",
-          { "name": "assignedToEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number" },
-          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" }
-        ],
-        "columns": 1
+          { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
+          { "name": "dueDate", "kind": "date" }
+        ]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },
@@ -216,7 +209,6 @@
     },
     "detail": {
       "meeting-details": {
-        "title": { "en": "Meeting", "fa": "جلسه" },
         "description": { "en": "One meeting: agenda, minutes, attendees and action items (page definition)", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)" },
         "parts": {
           "content": [

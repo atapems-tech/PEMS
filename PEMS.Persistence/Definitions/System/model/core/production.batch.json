@@ -47,12 +47,7 @@
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "quantity",
-        "type": "decimal",
-        "title": { "fa": "مقدار", "en": "Quantity" },
-        "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" }
-      },
+      { "slug": "quantity", "type": "decimal", "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },
@@ -66,7 +61,7 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true }
+      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -250,7 +245,6 @@
     },
     "detail": {
       "production-batch-details": {
-        "title": { "en": "Production batch", "fa": "بچ تولید" },
         "description": { "en": "One batch and its quality commands (page definition)", "fa": "یک بچ و دستورهای کیفیت (تعریف صفحه)" },
         "permission": "Production.View",
         "parts": {

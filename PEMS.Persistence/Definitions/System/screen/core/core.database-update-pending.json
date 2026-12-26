@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "database-update-pending", "origin": { "kind": "page", "key": "database-update-pending" } },
     "pages": {
       "database-update-pending": {
-        "title": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" },
-        "description": { "en": "Pending migrations (page definition)", "fa": "مهاجرت‌های در انتظار (تعریف صفحه)" },
         "columns": [{ "key": "value", "header": { "en": "Migration", "fa": "مهاجرت" }, "width": 600 }],
         "args": { "url": "/d/database-update-pending", "idField": "value", "viewsKey": null },
         "layout": "list-page"
@@ -18,7 +16,6 @@
     },
     "sources": {
       "database-update-pending": {
-        "title": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" },
         "description": { "en": "Migrations not applied yet", "fa": "مهاجرت‌هایی که هنوز اعمال نشده‌اند" },
         "provider": "operation",
         "model": "DatabaseUpdate",

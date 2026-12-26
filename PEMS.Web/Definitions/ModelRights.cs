@@ -20,7 +20,7 @@ public static class ModelRights
 
     /// <summary>SCRUM-1420: the permission the model names for each verb; empty = it has its own (<c>m.x.read</c>, ...).</summary>
     public static IReadOnlyDictionary<string, string> NamedOf(JsonObject? root)
-        => NamedVerbs.Select(v => (Verb: v, Name: EntityJson.Str((root?[Named] as JsonObject)?[v]))).Where(p => p.Name is not null).ToDictionary(p => p.Verb, p => p.Name!, StringComparer.Ordinal);
+        => NamedVerbs.Select(v => (Verb: v, Name: Str((root?[Named] as JsonObject)?[v]))).Where(p => p.Name is not null).ToDictionary(p => p.Verb, p => p.Name!, StringComparer.Ordinal);
 
     /// <summary>The permission of <paramref name="verb"/> (read, create, edit, delete) of the model: the one it names, else its own.</summary>
     public static string Permission(string module, string model, string verb, IReadOnlyList<string> rights, IReadOnlyDictionary<string, string> named)
@@ -45,11 +45,9 @@ public static class ModelRights
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root[Named] is { } own && (root[Property] is not null || own is not JsonObject names || names.Count != NamedVerbs.Count
-                                       || NamedVerbs.Any(v => EntityJson.Str(names[v]) is not { } name || !RecordSql.Permission.IsMatch(name))))
+                                       || NamedVerbs.Any(v => Str(names[v]) is not { } name || !RecordSql.Permission.IsMatch(name))))
             errors.Add(new("/" + Named,
                 "wrong-permission", "Def_Err_Type", "permissions names a permission Module.Action for each of read, create, edit and delete, and stands without rights. | permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."));
-        if (root[Property] is not { } node) return;
-        if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", "rights lists create and/or edit, once each. | rights فهرستی از create و/یا edit است، هر کدام یک بار."));
+        errors.ExpectWords(root[Property], Verbs, "/" + Property, Both("rights lists create and/or edit, once each.", "rights فهرستی از create و/یا edit است، هر کدام یک بار."));
     }
 }

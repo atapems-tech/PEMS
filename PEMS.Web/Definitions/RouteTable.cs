@@ -61,11 +61,11 @@ public sealed class RouteDefinitionKind : IDefinitionKind
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A route is an object.")];
         if (root.ContainsKey("routes"))
         {
-            foreach (var p in root) if (!ListAllowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a route list."));
-            if (root["routes"] is not JsonArray rows || rows.Count == 0) { errors.Add(new("/routes", "wrong-type", "Def_Err_Type", "routes is a list of at least one route.")); return errors; }
+            errors.ExpectOnly(root, ListAllowed, "", "a property of a route list");
+            if (root["routes"] is not JsonArray rows || rows.Count == 0) { errors.WrongType("/routes", "routes is a list of at least one route."); return errors; }
             for (var i = 0; i < rows.Count; i++)
             {
-                if (rows[i] is not JsonObject row) { errors.Add(new($"/routes/{i}", "wrong-type", "Def_Err_Type", "A route is an object.")); continue; }
+                if (rows[i] is not JsonObject row) { errors.WrongType($"/routes/{i}", "A route is an object."); continue; }
                 ValidateRow(row, $"/routes/{i}", errors);
             }
             return errors;
@@ -76,19 +76,19 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 
     private static void ValidateRow(JsonObject root, string at, List<DefinitionFieldError> errors)
     {
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a route."));
+        errors.ExpectOnly(root, Allowed, at, "a property of a route");
 
         var pattern = Str(root["pattern"]);
         var target = Str(root["target"]);
-        if (string.IsNullOrWhiteSpace(pattern)) errors.Add(new(at + "/pattern", "required", "Def_Err_Required", "A route needs a pattern."));
+        if (string.IsNullOrWhiteSpace(pattern)) errors.Required(at + "/pattern", "A route needs a pattern.");
         else
         {
             var bad = PatternProblem(pattern, hostAddress: true);
             if (bad is not null) errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
         }
         var oldAddress = root["oldAddress"] is JsonValue ov && ov.GetValueKind() == JsonValueKind.True;
-        if (root["oldAddress"] is { } oa && !(oa is JsonValue oav && oav.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/oldAddress", "wrong-type", "Def_Err_Type", "oldAddress is true or false."));
-        if (string.IsNullOrWhiteSpace(target)) errors.Add(new(at + "/target", "required", "Def_Err_Required", "A route needs a target."));
+        if (root["oldAddress"] is { } oa && !(oa is JsonValue oav && oav.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/oldAddress", "oldAddress is true or false.");
+        if (string.IsNullOrWhiteSpace(target)) errors.Required(at + "/target", "A route needs a target.");
         else if (oldAddress ? !IsOldAddress(target) : !HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal)) && !IsSlugAddress(target.Split('?', 2)[0]))
             errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", oldAddress
                 ? "With oldAddress the target is another old address of this site: /Name/... with letters, digits, hyphens and placeholders, no reserved prefix and no query."
@@ -100,10 +100,10 @@ public sealed class RouteDefinitionKind : IDefinitionKind
             foreach (Match m in Placeholder.Matches(target))
                 if (!names.Contains(m.Groups[1].Value)) errors.Add(new(at + "/target", "unknown-placeholder", "Def_Err_Placeholder", $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
         }
-        if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/permanent", "wrong-type", "Def_Err_Type", "permanent is true or false."));
-        if (root["filters"] is { } filters && !(filters is JsonValue fiv && fiv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/filters", "wrong-type", "Def_Err_Type", "filters is true or false."));
+        if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/permanent", "permanent is true or false.");
+        if (root["filters"] is { } filters && !(filters is JsonValue fiv && fiv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/filters", "filters is true or false.");
         if (root["fromQuery"] is { } fq && (fq is not JsonArray fql || fql.Count == 0 || fql.Any(n => Str(n) is not { } q || !QueryName.IsMatch(q))))
-            errors.Add(new(at + "/fromQuery", "wrong-type", "Def_Err_Type", "fromQuery is a list of query parameter names."));
+            errors.WrongType(at + "/fromQuery", "fromQuery is a list of query parameter names.");
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
@@ -146,8 +146,6 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 
     internal static HashSet<string> Parameters(string pattern)
         => TemplateParser.Parse(pattern).Parameters.Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
-
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 }
 
 public sealed record RouteMatch(string Location, bool Permanent);

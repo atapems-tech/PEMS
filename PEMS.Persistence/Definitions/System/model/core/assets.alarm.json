@@ -16,7 +16,7 @@
       }
     },
     "fields": [
-      { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument", "required": true },
+      { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "required": true },
       { "slug": "alarm-tag", "type": "text", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
       {
         "slug": "alarm-type",
@@ -34,7 +34,7 @@
       { "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" }, "precision": 18, "scale": 4 },
       { "slug": "unit", "type": "text", "maxLength": 50 },
       { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 2000, "multiline": true }
+      { "slug": "action", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {

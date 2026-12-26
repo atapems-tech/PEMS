@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "production-recipe-details", "origin": { "kind": "page", "key": "production-recipe-details" } },
     "pages": {
       "production-recipe-details": {
-        "title": { "en": "Production recipe", "fa": "جزئیات فرمول تولید" },
-        "description": { "en": "One production recipe with its BOM items (page definition)", "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -29,7 +27,7 @@
                   { "key": "productName", "label": { "en": "Product name", "fa": "نام محصول" } },
                   { "key": "baseOutputQuantity", "label": { "en": "Base output", "fa": "خروجی پایه" } },
                   { "key": "baseOutputUnit", "label": { "en": "Unit", "fa": "واحد" } },
-                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  "notes",
                   { "key": "createdDate", "label": { "en": "Created", "fa": "تاریخ ایجاد" }, "type": "date" }
                 ]
               },

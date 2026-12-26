@@ -9,8 +9,6 @@
     "menu": { "in": "sourcing", "order": 1, "title": { "en": "Dashboard", "fa": "داشبورد" } },
     "pages": {
       "supply-dashboard": {
-        "title": { "fa": "داشبورد تأمین", "en": "Procurement dashboard" },
-        "description": null,
         "parts": {
           "content": [
             {

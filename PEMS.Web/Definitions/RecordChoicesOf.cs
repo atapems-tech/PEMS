@@ -18,7 +18,7 @@ public static class RecordChoicesOf
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Model] is null && parameters?[Field] is null) return;
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters![Model]), out _, out _) || !RecordSql.IsName(EntityJson.Str(parameters[Field])))
+        if (!IsModelName(parameters![Model]) || !RecordSql.IsName(EntityJson.Str(parameters[Field])))
             errors.WrongType("/" + Model, "model (module.model) and field (its lookup field with labelWith model) come together.");
     }
 
@@ -37,7 +37,8 @@ public static class RecordChoicesOf
     /// <summary>Whether the field points to the table of <paramref name="type"/>, reads its label with its model, and the choices read no more than that label.</summary>
     private static bool Covers(IServiceProvider services, RecordField? field, RecordType type, IReadOnlyDictionary<string, string?> parameters)
     {
-        if (field is not { Type: "lookup", LabelByModel: true, TargetLabel: { } label } || RecordFieldGrants.SourceNames(type, parameters) is not { } names) return false;
+        if (field is not { Type: "lookup", LabelByModel: true, TargetLabel: { } label } || RecordFieldGrants.SourceNames(type, parameters) is not { } names)
+            return false;
         var read = names.Where(n => n is not ("id" or "is-active")).ToList();
         if (field.Target == type.Key) return read.All(RecordLookups.Names(label).Contains);
         if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || ModelAdoptions.TableOf(type.Key) is not { } table

@@ -581,6 +581,7 @@ def without_members(text: str, gone: set[tuple[str, str]]) -> str:
 def lengthened(doc: dict) -> dict:
     """The container with its short members (shorten.py) written out as members."""
     doc = source_likes.whole(doc)   # a source that is like a short member would not find it any more
+    doc = ms.titled(doc)
     payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member

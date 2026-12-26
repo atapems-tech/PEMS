@@ -55,8 +55,8 @@
       { "slug": "raised-by-user", "type": "text", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
       { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "entity:MaterialItem", "targetLabel": "MaterialCode" },
       { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Name" },
-      { "slug": "warehouse-id", "type": "lookup", "title": { "en": "Warehouse", "fa": "انبار" }, "target": "entity:Warehouse", "targetLabel": "Code" },
-      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber" },
+      { "slug": "warehouse-id", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code" },
+      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber" },
       { "slug": "decision-reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
       { "slug": "decided-at", "type": "datetime", "title": { "en": "Decided at", "fa": "زمان تصمیم" } },
       { "slug": "decided-by-employee", "type": "number", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" } },
@@ -110,7 +110,6 @@
                   { "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } },
                   {
                     "name": "source",
-                    "label": { "en": "Source", "fa": "منبع" },
                     "kind": "select",
                     "value": "{{params.source}}",
                     "options": [
@@ -589,7 +588,6 @@
     },
     "detail": {
       "pre-procurement-details": {
-        "title": { "en": "Procurement demand", "fa": "تقاضای خرید" },
         "description": {
           "en": "One demand: convert it to a requisition, accept it, or dismiss / return it (page definition)",
           "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت (تعریف صفحه)"

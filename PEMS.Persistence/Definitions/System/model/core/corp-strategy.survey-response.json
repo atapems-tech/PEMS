@@ -33,7 +33,6 @@
     },
     "list": {
       "corp-strategy-survey-response": {
-        "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
         "description": { "fa": "فهرست پاسخ نظرسنجی SWOT (تعریف صفحه)", "en": "SWOT survey answer list (page definition)" },
         "columns": ["factorName", "respondentGroupName", "respondent", "agree", "rating", { "key": "isActive", "width": 90 }],
         "width": 160,

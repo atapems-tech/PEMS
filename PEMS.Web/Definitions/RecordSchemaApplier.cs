@@ -23,7 +23,8 @@ public static class RecordSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var types = await registry.AllAsync(ct);
-        var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
+        // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
+        var models = await registry.ModelsAsync(ct);
         var catalog = services.GetService<EntityCatalog>();
         problems.AddRange(await ResolveAsync(db, models, catalog, ct));
         if (types.Count == 0 && models.Count == 0) return problems;
@@ -41,7 +42,8 @@ public static class RecordSchemaApplier
             try { if (await TableAsync(db, type, takenOver, added, problems, ct)) created++; }
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));   // SCRUM-1258: a data source or action may name a model m.x
+        // SCRUM-1258: a data source or action may name a model m.x
+        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));
         // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable; SCRUM-1080: the targets of the link lists
         if (catalog is not null) problems.AddRange(all.SelectMany(t => RecordEntityLookups.Problems(t, catalog).Concat(RecordLinkTargets.Problems(t, catalog))));
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
@@ -126,7 +128,7 @@ public static class RecordSchemaApplier
     private static async Task<bool> TableAsync(PEMSDbContext db, RecordType type, Dictionary<string, string> takenOver, List<(RecordType Type, RecordField Field)> added, List<string> problems, CancellationToken ct)
     {
         var table = $"{RecordSql.Schema}.{type.Table}";
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) != 1)
+        if (await RecordDb.CountAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct) != 1)
         {
             if (takenOver.TryGetValue(type.Key, out var model))
             {
@@ -174,7 +176,8 @@ public static class RecordSchemaApplier
             {
                 if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;   // SCRUM-1420: the key of a record type that is a model now
+                // SCRUM-1420: the key of a record type that is a model now
+                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
@@ -190,7 +193,8 @@ public static class RecordSchemaApplier
                         continue;
                     }
                     problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
-                    if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable) problems.Add($"action {d.Key}: {notApplicable}");   // SCRUM-1250 (P2)
+                    if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable)   // SCRUM-1250 (P2)
+                        problems.Add($"action {d.Key}: {notApplicable}");
                     problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));   // SCRUM-1004
                 }
         }
@@ -211,19 +215,24 @@ public static class RecordSchemaApplier
 
     public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
-        if (EntityJson.Str(parameters?["recordType"]) is not { } key) yield break;   // a step that reads several models or none (record.measure); the handler tells at publish when it needs one
+        // a step that reads several models or none (record.measure); the handler tells at publish when it needs one
+        if (EntityJson.Str(parameters?["recordType"]) is not { } key) yield break;
         if (!types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
         var names = new List<string>();
         names.AddRange(EntityJson.Names(parameters!["fields"]));
-        names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
-        names.AddRange(EntityJson.Names(parameters["required"]).Except(EntityJson.Names(parameters["transient"])));   // transient: a column of the file that is no field
+        // SCRUM-1250 (G5): lookup.property names the lookup
+        names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));
+        // transient: a column of the file that is no field
+        names.AddRange(EntityJson.Names(parameters["required"]).Except(EntityJson.Names(parameters["transient"])));
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
         if (EntityJson.Str(parameters[RecordChoicesOf.Model]) is { } asked)   // SCRUM-1398: the field is one of that model
         {
-            if (types.TryGetValue(asked, out var chooser) && chooser.Field(EntityJson.Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" }) yield return $"{where}: '{EntityJson.Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
+            if (types.TryGetValue(asked, out var chooser) && chooser.Field(EntityJson.Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" })
+                yield return $"{where}: '{EntityJson.Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
         }
         else if (EntityJson.Str(parameters["field"]) is { } single) names.Add(single);
-        if (EntityJson.Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));   // SCRUM-1250 (wave 2, P7): a template names its fields
+        // SCRUM-1250 (wave 2, P7): a template names its fields
+        if (EntityJson.Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));
         if (EntityJson.Str(parameters["label"]) is { } label && !RecordReadColumns.Added(parameters).Contains(label))   // not a column the source adds itself
         {
             names.AddRange(RecordOptionLabels.Own(label));
@@ -241,7 +250,8 @@ public static class RecordSchemaApplier
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
-        foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;   // SCRUM-1250 (wave 2, P5): the child of each count
+        // SCRUM-1250 (wave 2, P5): the child of each count
+        foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;
     }
 
     /// <summary>SCRUM-1004: the names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>

@@ -10,8 +10,6 @@
     "menu": { "in": "sec.admin", "order": 10, "key": "admin.settings", "icon": "bi-gear", "roles": ["SystemAdmin"] },
     "pages": {
       "settings": {
-        "title": { "en": "Settings", "fa": "تنظیمات" },
-        "description": { "en": "Personal settings and links to the system settings (page definition)", "fa": "تنظیمات شخصی و پیوند به تنظیمات سیستم (تعریف صفحه)" },
         "parts": {
           "content": [
             {

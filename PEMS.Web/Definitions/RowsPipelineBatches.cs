@@ -24,7 +24,7 @@ public static class RowsPipelineBatches
         var measures = new JsonObject();
         foreach (var (name, measure) in (JsonObject)group["measures"]!)
         {
-            if (!Merges.TryGetValue(EntityJson.Str(measure!["calc"]) ?? "", out var calc)) return null;
+            if (!Merges.TryGetValue(Str(measure!["calc"]) ?? "", out var calc)) return null;
             measures[name] = new JsonObject { ["calc"] = calc, ["of"] = name };
         }
         return new JsonObject { ["by"] = group["by"]?.DeepClone(), ["measures"] = measures };

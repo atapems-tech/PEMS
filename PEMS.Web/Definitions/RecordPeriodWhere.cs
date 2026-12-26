@@ -25,7 +25,8 @@ public static class RecordPeriodWhere
         static DateTime? Day(string? text) => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day.Date : null;
         var kind = PeriodType.Day;
         if (!string.IsNullOrWhiteSpace(type) && !(Enum.TryParse(type.Trim(), ignoreCase: true, out kind) && Enum.IsDefined(kind))) return null;
-        if (!string.IsNullOrWhiteSpace(from) && Day(from) is null || kind == PeriodType.Week) return null;   // a week needs a first day of the week, which no definition states yet
+        // a week needs a first day of the week, which no definition states yet
+        if (!string.IsNullOrWhiteSpace(from) && Day(from) is null || kind == PeriodType.Week) return null;
         var (first, last) = (Day(from), Day(to));
         if (kind == PeriodType.CustomRange && (first is null || last is null || last < first)) return null;
         var range = ReportingPeriod.Resolve(kind, first ?? now, last);

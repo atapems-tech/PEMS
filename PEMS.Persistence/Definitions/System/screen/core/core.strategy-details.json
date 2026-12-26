@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "strategy-details", "origin": { "kind": "page", "key": "strategy-details" } },
     "pages": {
       "strategy-details": {
-        "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
         "parts": {
           "header": [
             {
@@ -28,22 +27,22 @@
                 "fields": [
                   "title",
                   "status",
-                  { "key": "version", "label": { "en": "Version", "fa": "نسخه" }, "type": "number" },
-                  { "key": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
+                  { "key": "version", "type": "number" },
+                  "equipmentClass",
                   { "key": "strategyType", "label": { "en": "Strategy type", "fa": "نوع استراتژی" } },
-                  { "key": "failureMode", "label": { "en": "Failure mode", "fa": "حالت خرابی" } },
+                  "failureMode",
                   { "key": "consequence", "label": { "en": "Consequence", "fa": "پیامد" } },
                   { "key": "taskType", "label": { "en": "Task type", "fa": "نوع وظیفه" } },
                   { "key": "ownerDiscipline", "label": { "en": "Owner discipline", "fa": "رشته‌ی مسئول" } },
                   { "key": "frequency", "label": { "en": "Frequency", "fa": "تناوب" } },
-                  { "key": "source", "label": { "en": "Source", "fa": "منبع" } },
+                  "source",
                   { "key": "functionalFailure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
-                  { "key": "failureEffect", "label": { "en": "Failure effect", "fa": "اثر خرابی" } },
+                  "failureEffect",
                   { "key": "cbm", "label": { "en": "CBM parameter", "fa": "پارامتر CBM" } },
                   { "key": "thresholds", "label": { "en": "Alarm / trip", "fa": "هشدار / تریپ" } },
                   { "key": "pfIntervalDays", "label": { "en": "P-F interval", "fa": "فاصله‌ی P-F" }, "type": "number" },
                   { "key": "inspectionIntervalDays", "label": { "en": "Inspection interval", "fa": "فاصله‌ی بازرسی" }, "type": "number" },
-                  { "key": "justification", "label": { "en": "Justification", "fa": "توجیه" }, "wide": true },
+                  { "key": "justification", "wide": true },
                   { "key": "reviewDate", "label": { "en": "Review date", "fa": "تاریخ بازبینی" }, "type": "date" },
                   { "key": "approved", "label": { "en": "Approved by", "fa": "تاییدکننده" } },
                   { "key": "legacyTag", "label": { "en": "Legacy tag", "fa": "تگ قدیمی" } }

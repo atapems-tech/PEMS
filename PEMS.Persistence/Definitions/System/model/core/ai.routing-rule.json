@@ -28,7 +28,7 @@
       }
     },
     "fields": [
-      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "required": true, "maxLength": 200 },
+      { "slug": "category", "type": "text", "required": true, "maxLength": 200 },
       {
         "slug": "target-module",
         "type": "text",

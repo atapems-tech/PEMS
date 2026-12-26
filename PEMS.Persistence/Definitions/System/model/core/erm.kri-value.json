@@ -26,8 +26,6 @@
     },
     "list": {
       "erm-kri-value": {
-        "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
-        "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
         "columns": ["kriCode", "period", "value", "verified"],
         "width": 140,
         "buttons": ["edit", "toggle"],

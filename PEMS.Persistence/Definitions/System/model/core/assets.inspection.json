@@ -49,7 +49,6 @@
       {
         "slug": "result",
         "type": "text",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "maxLength": 100,
         "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
       },

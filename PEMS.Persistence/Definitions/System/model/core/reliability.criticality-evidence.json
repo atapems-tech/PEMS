@@ -36,7 +36,7 @@
         ]
       },
       { "slug": "source-identifier", "type": "text", "title": { "en": "Source identifier", "fa": "شناسه‌ی منبع" }, "maxLength": 200 },
-      { "slug": "reference", "type": "text", "title": { "en": "Reference", "fa": "مرجع" }, "maxLength": 500 },
+      { "slug": "reference", "type": "text", "maxLength": 500 },
       {
         "slug": "description",
         "type": "text",

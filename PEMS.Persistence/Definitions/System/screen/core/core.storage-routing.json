@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "storage-routing", "origin": { "kind": "page", "key": "storage-routing" } },
     "pages": {
       "storage-routing": {
-        "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
-        "description": { "en": "Storage routing list (page definition)", "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)" },
         "buttons": ["edit", { "key": "delete", "label": { "en": "Remove", "fa": "حذف" }, "confirm": { "en": "Remove this record?", "fa": "این رکورد حذف شود؟" } }],
         "buttonsWidth": 280,
         "width": 100,
@@ -81,12 +79,12 @@
             "url": "/d/storage-routing-grid",
             "idField": "storageRouteId",
             "fields": [
-              { "key": "module", "label": { "en": "Module", "fa": "ماژول" } },
+              "module",
               { "key": "documentType", "label": { "en": "Document type", "fa": "نوع سند" } },
               { "key": "provider", "label": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" } },
               { "key": "relativeRootPath", "label": { "en": "Relative root", "fa": "مسیر نسبی" } },
-              { "key": "isEnabled", "label": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
-              { "key": "isDefault", "label": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+              { "key": "isEnabled", "type": "bool" },
+              { "key": "isDefault", "type": "bool" },
               { "key": "priority", "type": "number" }
             ],
             "backUrl": "/p/storage-routing",

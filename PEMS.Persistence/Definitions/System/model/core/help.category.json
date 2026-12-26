@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "code", "type": "text", "maxLength": 50, "unique": true },
       { "slug": "name", "type": "text", "maxLength": 150, "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 150 },
+      { "slug": "name-fa", "type": "text", "maxLength": 150 },
       { "slug": "icon", "type": "text", "title": { "fa": "نشانه", "en": "Icon" }, "maxLength": 50 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],

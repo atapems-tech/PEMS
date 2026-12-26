@@ -95,9 +95,7 @@ public static partial class ModelFlows
                     new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
             }
             row[statusField.Name] = skip.To;
-            foreach (var effect in skip.Effects)
-                if (await RunEffectAsync(services, db, type, Id, row, statusField, skip, status.Slug, effect, invocation, ct) is { } refused) return refused;
-            return null;
+            return await RunEffectsAsync(new FlowRecord(services, db, type, Id, row, statusField, invocation), skip, status.Slug, skip.Effects, ct);
         }
     }
 }

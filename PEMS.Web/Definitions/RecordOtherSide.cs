@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 
@@ -26,7 +25,7 @@ public static class RecordOtherSide
         var of = node is JsonObject o ? EntityJson.Names(o["of"]) : [];
         if (node is not JsonObject other || other.Count != 3 || EntityJson.Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name) || name == Direction
             || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || EntityJson.Str(other["self"]) is not { } self || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
-            errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }."));
+            errors.WrongType("/" + Parameter, "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }.");
     }
 
     /// <summary>The side of a row that is not <paramref name="self"/> and its direction; (null, null) when neither side is self.</summary>
@@ -41,8 +40,9 @@ public static class RecordOtherSide
     {
         if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || EntityJson.Str(other["name"]) is not { } name) return type;
         var of = EntityJson.Names(other["of"]);
-        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target) return type;
-        var self = int.TryParse(parameter((EntityJson.Str(other["self"]) ?? "")[Math.Min(6, (EntityJson.Str(other["self"]) ?? "").Length)..]), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
+        if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target)
+            return type;
+        var self = RecordLookups.Id(parameter((EntityJson.Str(other["self"]) ?? "")[Math.Min(6, (EntityJson.Str(other["self"]) ?? "").Length)..]));
         foreach (var row in rows)
         {
             var (otherId, direction) = Of(RecordLookups.Id(row.GetValueOrDefault(of[0])), RecordLookups.Id(row.GetValueOrDefault(of[1])), self);

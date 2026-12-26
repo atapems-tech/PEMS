@@ -170,7 +170,8 @@ public static class ModelSections
             var saves = new List<(string Key, JsonObject Written)>();
             var document = section == Sources ? Source(entry) : section == Actions ? Action(entry) : !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts.GetValueOrDefault(section), entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"] ?? (document["modes"] as JsonObject)?.Select(m => (m.Value as JsonObject)?["title"]).FirstOrDefault(t => t is not null);
-            if (title is not JsonObject) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
+            // SCRUM-1443: a page, a source and an action without a title have that of the container
+            if (title is not JsonObject && (title is not null || !page || IsTable(entry))) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
             Add(KindOf(section, entry), key, entry, document, title);
             if (section is Sources or Actions) return _given;
             foreach (var (action, written) in saves) Add("action", action, written, Action(written, _filled), title);
@@ -181,12 +182,12 @@ public static class ModelSections
         }
 
         // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it out
-        private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode fallback)
+        private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode? fallback)
         {
             var title = (kind is "page" or "form" or TableKind ? null : written["title"]) ?? fallback;
             var description = written.ContainsKey("description") ? written["description"] : title;
             var version = written["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
-            _given.Add(new(kind, name, document.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at));
+            _given.Add(new(kind, name, document.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at));
         }
 
         private JsonObject Page(string? layout, JsonObject entry)

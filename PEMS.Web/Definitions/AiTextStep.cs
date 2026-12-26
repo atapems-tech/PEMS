@@ -21,7 +21,6 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : IActionHandler, IS
     public const int MaxPrompt = 8000;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:text.generate");
     private static readonly Regex Slot = new(@"\{([a-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -49,7 +48,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : IActionHandler, IS
         using var scope = ActionScope.Open(scopes);
         var p = invocation.Parameters;
         if (p is null || EntityJson.Str(p["prompt"]) is not { } wording || scope.ServiceProvider.GetServices<IAiPart>().FirstOrDefault(part => part.Key == EntityJson.Str(p["part"])) is not { } named)
-            return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            return ActionOutcome.NotSetUp;
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, invocation.Values), p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2,
             p["maxTokens"] is JsonValue mv && mv.TryGetValue<int>(out var tokens) ? tokens : null), ct);
         if (result.Answer is { } answer) return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = answer, ["answered"] = "true", ["model"] = result.Model });

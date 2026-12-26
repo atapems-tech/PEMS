@@ -10,8 +10,6 @@
     "menu": { "in": "corp-strategy", "order": 51, "key": "corp-strategy-dashboard-link", "title": { "en": "Monitoring dashboard", "fa": "داشبورد پایش" } },
     "pages": {
       "corp-strategy-dashboard": {
-        "title": { "fa": "داشبورد پایش استراتژی", "en": "Strategy monitoring dashboard" },
-        "description": { "fa": "شمارش‌ها، تحقق شاخص‌ها، سهم وزن اهداف و ماتریس اعلام ریسک", "en": "Counts, indicator achievement, objective weight shares and the risk notice matrix" },
         "parts": {
           "kpis": [
             {

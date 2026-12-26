@@ -141,7 +141,7 @@
         "targetLabel": "Code",
         "mustExist": { "where": { "IsActive": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
-      { "slug": "manufacturer", "type": "lookup", "title": { "fa": "سازنده", "en": "Manufacturer" }, "target": "part-catalogue.manufacturer", "requireActive": true },
+      { "slug": "manufacturer", "type": "lookup", "target": "part-catalogue.manufacturer", "requireActive": true },
       {
         "slug": "new-manufacturer-name",
         "type": "text",
@@ -172,15 +172,9 @@
       { "slug": "current-step-key", "type": "text", "title": { "fa": "گام جاری", "en": "Current step" }, "maxLength": 50 },
       { "slug": "routing-block-reason", "type": "text", "title": { "fa": "دلیل توقف مسیر", "en": "Routing block reason" }, "maxLength": 100 },
       { "slug": "urgent", "type": "bool", "title": { "fa": "فوری", "en": "Urgent" }, "default": false },
-      { "slug": "section", "type": "lookup", "title": { "fa": "بخش", "en": "Section" }, "target": "part-catalogue.section", "requireActive": true },
+      { "slug": "section", "type": "lookup", "target": "part-catalogue.section", "requireActive": true },
       { "slug": "is-new-equipment", "type": "bool", "title": { "fa": "تجهیز جدید است", "en": "The equipment is new" }, "default": false },
-      {
-        "slug": "technical-class",
-        "type": "lookup",
-        "title": { "fa": "کلاس فنی", "en": "Technical class" },
-        "target": "part-catalogue.technical-class",
-        "requireActive": true
-      },
+      { "slug": "technical-class", "type": "lookup", "target": "part-catalogue.technical-class", "requireActive": true },
       {
         "slug": "asset-type",
         "type": "choice",
@@ -216,7 +210,7 @@
       { "slug": "is-new-manufacturer", "type": "bool", "title": { "fa": "سازنده جدید است", "en": "The manufacturer is new" }, "default": false },
       { "slug": "supplier", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "part-catalogue.supplier", "requireActive": true },
       { "slug": "part-price", "type": "decimal", "title": { "fa": "قیمت قطعه", "en": "Part price" }, "precision": 18, "scale": 2 },
-      { "slug": "currency", "type": "lookup", "title": { "fa": "ارز", "en": "Currency" }, "target": "part-catalogue.currency", "requireActive": true },
+      { "slug": "currency", "type": "lookup", "target": "part-catalogue.currency", "requireActive": true },
       {
         "slug": "type-designation",
         "type": "lookup",
@@ -224,7 +218,7 @@
         "target": "part-catalogue.type-designation",
         "requireActive": true
       },
-      { "slug": "is-critical", "type": "bool", "title": { "fa": "بحرانی", "en": "Critical" }, "default": false },
+      { "slug": "is-critical", "type": "bool", "default": false },
       { "slug": "is-capital", "type": "bool", "title": { "fa": "سرمایه‌ای", "en": "Capital" }, "default": false },
       {
         "slug": "spare-part-serial-no",
@@ -491,8 +485,8 @@
                   },
                   { "name": "status", "kind": "select", "value": "{{params.status}}" },
                   { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
-                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "select", "value": "{{params.sectionId}}", "options": [] },
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
+                  { "name": "sectionId", "kind": "select", "value": "{{params.sectionId}}", "options": [] },
+                  { "name": "search", "kind": "text", "value": "{{params.search}}" },
                   { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text", "value": "{{params.urgent}}" }
                 ]
               },
@@ -1596,8 +1590,8 @@
           { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
           {
             "name": "action",
-            "kind": "select",
             "label": { "en": "Decision", "fa": "تصمیم" },
+            "kind": "select",
             "required": true,
             "options": [
               { "value": "Approve", "label": { "en": "Approve", "fa": "تأیید" } },

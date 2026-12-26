@@ -90,7 +90,6 @@
       {
         "slug": "work-center",
         "type": "lookup",
-        "title": { "fa": "مرکز کار", "en": "Work center" },
         "target": "entity:ProductionWorkCenter",
         "targetLabel": "Code",
         "labelWith": "model",
@@ -106,8 +105,8 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true },
-      { "slug": "cancellation-reason", "type": "text", "title": { "fa": "دلیل لغو", "en": "Cancellation reason" }, "maxLength": 1000 },
+      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true },
+      { "slug": "cancellation-reason", "type": "text", "maxLength": 1000 },
       { "slug": "hold-reason", "type": "text", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 }
     ],
     "rules": {
@@ -178,10 +177,7 @@
               "inputs": {
                 "id": "production-order-filters",
                 "resetUrl": "/p/production-orders",
-                "fields": [
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
-                ]
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }, { "name": "search", "kind": "text", "value": "{{params.search}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/production.order.status.options", "valueField": "value" }] }
             },

@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "storage-providers", "origin": { "kind": "page", "key": "storage-providers" } },
     "pages": {
       "storage-providers": {
-        "title": { "en": "Storage providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
-        "description": { "en": "Storage providers list (page definition)", "fa": "فهرست ارائه‌دهندگان ذخیره‌سازی (تعریف صفحه)" },
         "buttons": [
           "edit",
           { "key": "delete", "label": { "en": "Remove", "fa": "حذف" }, "confirm": { "en": "Remove this record?", "fa": "این رکورد حذف شود؟" } },
@@ -121,8 +119,8 @@
               "code",
               { "key": "providerType", "label": { "en": "Type", "fa": "نوع" } },
               { "key": "rootPath", "label": { "en": "Root path", "fa": "مسیر ریشه" } },
-              { "key": "isEnabled", "label": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
-              { "key": "isDefault", "label": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+              { "key": "isEnabled", "type": "bool" },
+              { "key": "isDefault", "type": "bool" },
               { "key": "lastHealthStatus", "label": { "en": "Health", "fa": "وضعیت سلامت" } },
               { "key": "lastHealthCheckAt", "label": { "en": "Checked", "fa": "آخرین بررسی" }, "type": "datetime" }
             ],

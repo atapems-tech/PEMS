@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "tender", "type": "lookup", "title": { "fa": "مناقصه", "en": "Tender" }, "target": "core.tender", "required": true },
+      { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
       { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "invited-date", "type": "datetime", "title": { "fa": "تاریخ دعوت", "en": "Invited" }, "default": "$now" },
       { "slug": "qualification-confirmed", "type": "bool", "title": { "fa": "صلاحیت تأییدشده", "en": "Qualification confirmed" }, "default": false }

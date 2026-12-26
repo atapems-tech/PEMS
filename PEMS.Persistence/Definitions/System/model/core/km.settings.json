@@ -82,7 +82,6 @@
     },
     "list": {
       "km-settings": {
-        "title": { "fa": "تنظیمات مدیریت دانش", "en": "Knowledge management settings" },
         "description": { "fa": "پله‌های امتیاز صرفه و افق صرفه‌ی پیشنهادها.", "en": "Saving score bands and the saving horizon of suggestions." },
         "columns": [
           { "key": "title", "width": 160 },

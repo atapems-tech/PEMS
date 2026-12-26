@@ -38,7 +38,7 @@ public static class PdfLayoutRenderer
     {
         var errors = new List<DefinitionFieldError>();
         if (layout is null) return [new("/layout", "required", "Def_Err_Required", "A PDF layout is an object with a body.")];
-        if (layout["body"] is not JsonArray) errors.Add(new("/layout/body", "required", "Def_Err_Required", "The layout needs a body (a list of blocks)."));
+        if (layout["body"] is not JsonArray) errors.Required("/layout/body", "The layout needs a body (a list of blocks).");
         foreach (var part in new[] { "header", "body", "footer" })
             if (layout[part] is JsonArray blocks) Check(blocks, "/layout/" + part, datasets, errors);
         return errors;
@@ -48,13 +48,13 @@ public static class PdfLayoutRenderer
     {
         for (var i = 0; i < blocks.Count; i++)
         {
-            if (blocks[i] is not JsonObject b) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "A block is an object.")); continue; }
+            if (blocks[i] is not JsonObject b) { errors.WrongType($"{at}/{i}", "A block is an object."); continue; }
             var type = Str(b["type"]);
             if (type is null || !Types.Contains(type)) { errors.Add(new($"{at}/{i}/type", "wrong-value", "Def_Err_Type", $"The block type must be one of: {string.Join(", ", Types)}.")); continue; }
             if (type == "table" && (Str(b["dataset"]) is not { } d || !datasets.Contains(d))) errors.Add(new($"{at}/{i}/dataset", "unknown-dataset", "Def_Err_UnknownField", "A table names one of the datasets of the layout."));
             if (type == "code" && (Str(b["field"]) is not { Length: > 0 } || Str(b["symbology"]) is { } symbology && !symbology.Contains("{{") && !CodeSymbols.IsKnown(symbology)))
                 errors.Add(new($"{at}/{i}", "wrong-value", "Def_Err_Type", $"A code names the field that holds its text, and its symbology: {string.Join(", ", CodeSymbols.Names)}, or a field that holds one as {{{{field}}}}."));
-            if (type == "table" && b["columns"] is not JsonArray) errors.Add(new($"{at}/{i}/columns", "required", "Def_Err_Required", "A table needs columns."));
+            if (type == "table" && b["columns"] is not JsonArray) errors.Required($"{at}/{i}/columns", "A table needs columns.");
             if (type == "row" && b["items"] is JsonArray items)
                 for (var j = 0; j < items.Count; j++)
                     if (items[j] is JsonObject item && item["blocks"] is JsonArray inner) Check(inner, $"{at}/{i}/items/{j}/blocks", datasets, errors);
@@ -116,7 +116,6 @@ public static class PdfLayoutRenderer
 
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n is JsonValue v2 ? v2.ToString() : null;
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
-    private static bool Flag(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     /// <summary>The datasets are the answers of the read operations as JSON (an object is one row); <paramref name="culture"/> picks the texts and the direction of a layout whose direction is <c>auto</c>.</summary>
     public static byte[] Render(JsonObject layout, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture)
@@ -175,6 +174,7 @@ public static class PdfLayoutRenderer
     {
         if (Str(b["type"]) is not ("row" or "keyValue")) container = Frame(container, b);
         switch (Str(b["type"]))
+        {
             case "text" or "heading": DrawText(container, b, ctx); break;
             case "html":
                 container.PaddingTop(Num(b["paddingTop"], 0f)).Text(ToPlain(ctx.Text(b["text"])));
@@ -208,20 +208,20 @@ public static class PdfLayoutRenderer
     {
         var heading = Str(b["type"]) == "heading";
         var text = ctx.Text(b["text"]);
-        if (text.Length == 0 && !Flag(b["keepEmpty"])) return;
+        if (text.Length == 0 && !On(b["keepEmpty"])) return;
         var aligned = Aligned(container, b["align"]);
         var padded = aligned.PaddingTop(Num(b["paddingTop"], 0f)).PaddingBottom(Num(b["paddingBottom"], 0f));
         var t = padded.Text(text);
         if (Num(b["size"], heading ? 16f : 0f) is var size && size > 0) t.FontSize(size);
-        if (heading || Flag(b["bold"])) t.Bold();
+        if (heading || On(b["bold"])) t.Bold();
         if (Str(b["color"]) is { } color) t.FontColor(color);
-        if (Flag(b["italic"])) t.Italic();
+        if (On(b["italic"])) t.Italic();
         if (Str(b["fontFamily"]) is { } fam) t.FontFamily(fam);
     }
 
     private static void DrawPairs(IContainer container, JsonObject b, Context ctx)
     {
-        var rows = (b["rows"] as JsonArray)?.OfType<JsonObject>().Where(r => ctx.Text(r["value"]).Length > 0 || Flag(r["keepEmpty"])).ToList() ?? [];
+        var rows = (b["rows"] as JsonArray)?.OfType<JsonObject>().Where(r => ctx.Text(r["value"]).Length > 0 || On(r["keepEmpty"])).ToList() ?? [];
         if (rows.Count == 0) return;
         var edge = Num(b["border"], 0f);
         var shade = Str(b["labelBackground"]);

@@ -31,8 +31,8 @@ internal static class AccessSteps
         foreach (var key in (parameters ?? []).Select(p => p.Key).Where(k => !known.Contains(k)))
             errors.Add(new("/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a setting of this step ({string.Join(", ", known)})."));
         foreach (var name in new[] { "resource", "action" })
-            if (EntityJson.Str(parameters?[name]) is not { Length: > 0 and <= 100 } text || !text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
-                errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the {name} name of the access decision (letters and digits, at most 100)."));
+            if (Str(parameters?[name]) is not { Length: > 0 and <= 100 } text || !text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
+                errors.Required("/" + name, $"{name} is the {name} name of the access decision (letters and digits, at most 100).");
     }
 
     public static TranslatableText? Text(JsonNode? node) => node is JsonObject ? node.Deserialize<TranslatableText>(PemsJson.Options) : null;
@@ -55,22 +55,20 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
     {
         var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
-        if (parameters?["mode"] is { } mode && EntityJson.Str(mode) is not ("sod" or "strict"))
-            errors.Add(new("/mode", "wrong-type", "Def_Err_Type", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it)."));
+        if (parameters?["mode"] is { } mode && Str(mode) is not ("sod" or "strict"))
+            errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
         foreach (var name in new[] { "sod", "denied" })
-            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", name + " is a text in fa and en."));
+            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
         return errors;
     }
 
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>
     public static TranslatableText? Refusal(AccessDecision? decision, bool strict, TranslatableText? sod, TranslatableText? denied)
     {
-        var refused = denied ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
+        var refused = denied ?? RefusalTexts.NotPermitted;
         if (decision is null) return strict ? refused : null;
         if (!decision.Allowed && decision.Reason == AccessDecisionReason.DeniedBySoD)
-            return sod ?? (string.IsNullOrWhiteSpace(decision.Detail)
-                ? TranslatableText.Of(("en", "Under the separation-of-duties policy you may not do this."), ("fa", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست."))
-                : TranslatableText.Literal(decision.Detail));
+            return sod ?? RefusalTexts.Sod(decision);
         return strict && !(decision.Allowed && decision.Reason == AccessDecisionReason.Allow) ? refused : null;
     }
 
@@ -79,9 +77,9 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var access = services.GetRequiredService<IAccessControlService>();
-        var resource = EntityJson.Str(invocation.Parameters?["resource"]) ?? "";
-        var action = EntityJson.Str(invocation.Parameters?["action"]) ?? "";
-        var strict = EntityJson.Str(invocation.Parameters?["mode"]) == "strict";
+        var resource = Str(invocation.Parameters?["resource"]) ?? "";
+        var action = Str(invocation.Parameters?["action"]) ?? "";
+        var strict = Str(invocation.Parameters?["mode"]) == "strict";
         var sod = AccessSteps.Text(invocation.Parameters?["sod"]);
         var denied = AccessSteps.Text(invocation.Parameters?["denied"]);
         var resourceId = AccessSteps.ResourceId(invocation);
@@ -120,8 +118,8 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHan
     {
         var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
-        if (parameters?["reason"] is { } reason && EntityJson.Str(reason) is not { Length: > 0 and <= 500 })
-            errors.Add(new("/reason", "wrong-type", "Def_Err_Type", "reason is the text kept with the event (at most 500 characters)."));
+        if (parameters?["reason"] is { } reason && Str(reason) is not { Length: > 0 and <= 500 })
+            errors.WrongType("/reason", "reason is the text kept with the event (at most 500 characters).");
         return errors;
     }
 
@@ -136,12 +134,12 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHan
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         if (AccessSteps.ResourceId(invocation) is not { } resourceId)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+            return ActionOutcome.NotSetUp;
         // without a known user the event cannot be attributed (a separation-of-duties policy reads the user id)
         if (await AccessSteps.UserIdAsync(db, invocation.UserName, ct) is { } userId)
         {
-            db.AuthorizationAuditLogs.Add(Event(userId, EntityJson.Str(invocation.Parameters?["resource"]) ?? "", EntityJson.Str(invocation.Parameters?["action"]) ?? "", resourceId,
-                EntityJson.Str(invocation.Parameters?["reason"]), invocation.IpAddress, DateTime.Now));
+            db.AuthorizationAuditLogs.Add(Event(userId, Str(invocation.Parameters?["resource"]) ?? "", Str(invocation.Parameters?["action"]) ?? "", resourceId,
+                Str(invocation.Parameters?["reason"]), invocation.IpAddress, DateTime.Now));
             await db.SaveChangesAsync(ct);
         }
         return ActionOutcome.Done(null, null, new Dictionary<string, string?>());

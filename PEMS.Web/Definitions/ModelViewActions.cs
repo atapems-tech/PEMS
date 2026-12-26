@@ -24,7 +24,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHan
     {
         var to = invocation.Values.GetValueOrDefault("to")?.Trim();
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
         if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
         var leading = flow.Transitions.Where(t => !t.Retired && string.Equals(t.To, to, StringComparison.Ordinal)).ToList();
         if (leading.Count == 0) return true;
@@ -35,7 +35,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHan
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the board moves.")];
         return [];
     }
@@ -43,8 +43,8 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHan
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
-        if (type is not { IsModel: true }) return ActionOutcome.Refused(ModelViews.NotSetUp);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true }) return ActionOutcome.NotSetUp;
         return await ModelViews.WorkflowMoveAsync(scope.ServiceProvider, type, invocation, ct);
     }
 }
@@ -70,13 +70,13 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        var mode = EntityJson.Str(parameters?["mode"]);
-        if (mode is null || !Modes.Contains(mode)) errors.Add(new("/mode", "required", "Def_Err_Required", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane)."));
+        var mode = Str(parameters?["mode"]);
+        if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane).");
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
-            if (parameters?[name] is { } node ? !Slug.IsValid(EntityJson.Str(node)) : needed)
-                errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the slug of the field the move writes."));
+            if (parameters?[name] is { } node ? !IsSlug(node) : needed)
+                errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
-            errors.Add(new("/guards", "wrong-type", "Def_Err_Type", "guards is a list of rules { when, message }: one that holds refuses the move with its message."));
+            errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
         errors.AddRange(PhaseGuard.Validate(parameters?[PhaseGuard.Setting], IsSource));
         return errors;
     }
@@ -109,13 +109,13 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var mode = EntityJson.Str(p["mode"]);
+        var mode = Str(p["mode"]);
         var steps = ModelViews.MoveSteps(mode);
-        var startField = EntityJson.Str(p["start"]);
-        var endField = EntityJson.Str(p["end"]) ?? startField;   // without an end the start alone moves
-        var laneField = EntityJson.Str(p["lane"]);
+        var startField = Str(p["start"]);
+        var endField = Str(p["end"]) ?? startField;   // without an end the start alone moves
+        var laneField = Str(p["lane"]);
         if (steps.Count == 0 || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
-            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return NotSetUp();
+            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return ActionOutcome.NotSetUp;
 
         var values = invocation.Values;
         int id = 0;
@@ -164,7 +164,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         if (mode == "lane" || mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
         {
             var lane = string.IsNullOrWhiteSpace(values.GetValueOrDefault("to")) ? null : RecordValues.Convert(RecordFields.Of(type, laneField!)!, values.GetValueOrDefault("to"), invocation.UserName);
-            if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", ModelViews.NotValid);
+            if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", RefusalTexts.NotValid);
             changes[laneField!] = lane;
         }
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
@@ -188,7 +188,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type : null;
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type : null;
 
     /// <summary>SCRUM-1283: owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -200,10 +200,10 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of the model whose records own the files."));
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
+            errors.Required("/recordType", "parameters.recordType is the address of the model whose records own the files.");
         var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
-        if (parameters?["pins"] is null) errors.Add(new("/pins", "required", "Def_Err_Required", "pins is the pin model of the preview."));
+        if (parameters?["pins"] is null) errors.Required("/pins", "pins is the pin model of the preview.");
         errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
             .Select(e => e with { Pointer = e.Pointer["/view".Length..] }));
         return errors;
@@ -215,7 +215,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         if (await OwnerAsync(services, invocation, ct) is not { } type || p?["file"] is not JsonObject file || p["pins"] is not JsonObject pins)
-            return ActionOutcome.Refused(ModelViews.NotSetUp);
+            return ActionOutcome.NotSetUp;
         var view = new JsonObject { ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() };
         var values = invocation.Values;
         if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(ScreenViews.PinNotAllowed);
@@ -224,25 +224,25 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         IReadOnlyDictionary<string, object?>? postedFile = null, previewed = null;
         int? ownerId = null;
-        if (await registry.GetAsync(EntityJson.Str(file["model"]), ct) is { IsModel: true } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
+        if (await registry.GetAsync(Str(file["model"]), ct) is { IsModel: true } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
             && await RecordFields.RowAsync(db, fileType, fileId, ct) is { } fileRow && await RecordRowAccess.CanSeeAsync(db, fileType, fileId, invocation.Roles, invocation.UserName, ct)
-            && RecordLookups.Id(fileRow.GetValueOrDefault(EntityJson.Str(file["owner"]) ?? "")) is { } owner && await RecordRowAccess.CanSeeAsync(db, type, owner, invocation.Roles, invocation.UserName, ct))
+            && RecordLookups.Id(fileRow.GetValueOrDefault(Str(file["owner"]) ?? "")) is { } owner && await RecordRowAccess.CanSeeAsync(db, type, owner, invocation.Roles, invocation.UserName, ct))
         {
             postedFile = fileRow;
             ownerId = owner;
-            var (_, files) = await ModelViews.OwnedRowsAsync(scopes, services, fileType.Key, EntityJson.Str(file["owner"])!, owner.ToString(CultureInfo.InvariantCulture),
+            var (_, files) = await ModelViews.OwnedRowsAsync(scopes, services, fileType.Key, Str(file["owner"])!, owner.ToString(CultureInfo.InvariantCulture),
                 invocation.Culture, invocation.Roles, invocation.UserName, ct);
             previewed = ScreenViews.PreviewedFile(file, files);
         }
         var (row, refusal) = ScreenViews.PinSave(view, postedFile, previewed, true, values);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (await registry.GetAsync(EntityJson.Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.Refused(ModelViews.NotSetUp);
+        if (await registry.GetAsync(Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.NotSetUp;
         foreach (var (name, value) in row!.ToList())   // the posted text as the field's value (page, x, y as numbers)
             if (value is string text && RecordFields.Of(pinType, name) is { } field) row[name] = RecordValues.Convert(field, text, invocation.UserName);
-        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(ModelViews.NotValid);
+        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(RefusalTexts.NotValid);
         if (RecordLookups.Id(values.GetValueOrDefault("id")) is { } pinId)   // a pin moved or its note changed: only a pin of the same record
         {
-            if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current || RecordLookups.Id(current.GetValueOrDefault(EntityJson.Str(pins["owner"]) ?? "")) != ownerId)
+            if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current || RecordLookups.Id(current.GetValueOrDefault(Str(pins["owner"]) ?? "")) != ownerId)
                 return pinType.NotFound();
             return await RecordWrites.UpdateAsync(services, db, pinType, pinId, current, row, invocation.UserName, ct) ?? ActionOutcome.Done();
         }

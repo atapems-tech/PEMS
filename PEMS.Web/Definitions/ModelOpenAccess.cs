@@ -31,11 +31,7 @@ public static class ModelOpenAccess
 
     /// <summary>The definition check: <c>everyone</c> lists read, create, edit and/or steps, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission."));
-    }
+        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
 
     /// <summary>
     /// The permission a step <paramref name="transition"/> of the model needs: <c>m.x.{transition}</c>, or none when everyone takes steps (the flow's roles and candidates still decide). A step
@@ -89,11 +85,7 @@ public static class ModelDerivedOff
 
     /// <summary>The definition check: <c>derivedOff</c> lists create, edit, delete, export and/or toggle, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer."));
-    }
+        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer.");
 
     /// <summary>The list button of each verb (<see cref="ScreenArrangement.ButtonNames"/>).</summary>
     private static string Button(string verb) => verb == Create ? "new" : verb;
@@ -134,14 +126,14 @@ public static class ModelLabelWith
     public const string Model = "model";
 
     /// <summary>True when the field object asks for it.</summary>
-    public static bool Of(JsonObject field) => EntityJson.Str(field[Property]) == Model;
+    public static bool Of(JsonObject field) => Str(field[Property]) == Model;
 
     /// <summary>The definition check of a field: <c>labelWith</c> is <c>model</c>, on a lookup to a platform entity (<c>entity:Name</c>) with its <c>targetLabel</c>.</summary>
     public static void Validate(JsonObject field, string at, List<DefinitionFieldError> errors)
     {
         if (field[Property] is not { } node) return;
-        if (EntityJson.Str(node) != Model || EntityJson.Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(EntityJson.Str(field["target"])) is null || EntityJson.Str(field["targetLabel"]) is null)
-            errors.Add(new(at + "/" + Property, "wrong-type", "Def_Err_Type", "labelWith is model, on a lookup to a platform entity (entity:Name) with its targetLabel: the label and the choices are read with the model's read right."));
+        if (Str(node) != Model || Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(Str(field["target"])) is null || Str(field["targetLabel"]) is null)
+            errors.WrongType(at + "/" + Property, "labelWith is model, on a lookup to a platform entity (entity:Name) with its targetLabel: the label and the choices are read with the model's read right.");
     }
 
     /// <summary>

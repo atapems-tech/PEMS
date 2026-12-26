@@ -21,20 +21,13 @@
     },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": { "fa": "دستور کار", "en": "Work order" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
-        "labelWith": "model"
-      },
+      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
       { "slug": "execution-date", "type": "datetime", "title": { "fa": "تاریخ انجام", "en": "Execution date" }, "required": true },
       { "slug": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true },
       { "slug": "action-taken", "type": "text", "title": { "fa": "اقدام انجام‌شده", "en": "Action taken" }, "multiline": true },
       { "slug": "technician", "type": "text", "title": { "fa": "تکنسین", "en": "Technician" } },
       { "slug": "duration-hours", "type": "decimal", "title": { "fa": "مدت (ساعت)", "en": "Duration (hours)" }, "precision": 18, "scale": 2 },
-      { "slug": "cost", "type": "decimal", "title": { "fa": "هزینه", "en": "Cost" }, "precision": 18, "scale": 2 },
+      { "slug": "cost", "type": "decimal", "precision": 18, "scale": 2 },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true }
     ],
     "access": {

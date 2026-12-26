@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "strategy-tag", "origin": { "kind": "page", "key": "strategy-tag" } },
     "pages": {
       "strategy-tag": {
-        "title": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
         "parts": {
           "content": [
             {
@@ -29,7 +28,7 @@
               "inputs": {
                 "id": "strategy-tag-identity",
                 "fields": [
-                  { "key": "tag", "label": { "en": "Tag", "fa": "تگ" } },
+                  "tag",
                   "name",
                   { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
                   { "key": "areaUnit", "label": { "en": "Area / unit", "fa": "ناحیه / واحد" } },

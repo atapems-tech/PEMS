@@ -46,7 +46,7 @@
         "maxLength": 50,
         "normalize": ["trim"]
       },
-      { "slug": "shift", "type": "text", "title": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
+      { "slug": "shift", "type": "text", "maxLength": 100 },
       {
         "slug": "supervisor",
         "type": "lookup",
@@ -200,7 +200,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "teamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "name": "teamId", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           {
             "name": "newParentTeamId",
             "kind": "select",
@@ -270,7 +270,6 @@
     },
     "sources": {
       "team-profile": {
-        "title": { "en": "Team", "fa": "تیم" },
         "permission": "Team.View",
         "fields": ["code", "name", "node-kind", "maintenance-group", "supervisor"],
         "where": { "id": "param:teamId" },

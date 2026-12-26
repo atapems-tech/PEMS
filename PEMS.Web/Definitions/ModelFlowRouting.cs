@@ -42,56 +42,56 @@ public static class ModelFlowRouting
     private static readonly Regex FactName = new("^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly CatalogInputs FactProperties = CatalogInputs.Of("flow.fact"), RouteProperties = CatalogInputs.Of("flow.route");
 
-    public static TranslatableText CommentNeeded { get; } = TranslatableText.Of(("en", "A comment is required for this step."), ("fa", "برای این گام توضیح الزامی است."));
+    public static TranslatableText CommentNeeded { get; } = Msg("A comment is required for this step.", "برای این گام توضیح الزامی است.");
 
     // ---- reading
 
     public static IReadOnlyList<FlowFact> FactsOf(JsonNode? node)
-        => (node as JsonObject ?? []).Where(f => f.Value is JsonObject o && EntityJson.Str(o["field"]) is not null)
-            .Select(f => new FlowFact(f.Key, EntityJson.Str(f.Value!["field"])!, EntityJson.Str(f.Value!["lookup"]), f.Value!["none"]?.DeepClone())).ToList();
+        => (node as JsonObject ?? []).Where(f => f.Value is JsonObject o && Str(o["field"]) is not null)
+            .Select(f => new FlowFact(f.Key, Str(f.Value!["field"])!, Str(f.Value!["lookup"]), f.Value!["none"]?.DeepClone())).ToList();
 
     public static FlowRoute? RouteOf(JsonNode? node)
-        => node is JsonObject o ? new FlowRoute(EntityJson.Str(o["otherwise"]), EntityJson.Names(o["states"]), EntityJson.Str(o["reason"]), EntityJson.Str(o["explain"])) : null;
+        => node is JsonObject o ? new FlowRoute(Str(o["otherwise"]), EntityJson.Names(o["states"]), Str(o["reason"]), Str(o["explain"])) : null;
 
     /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
-    public static bool ByGate(JsonObject transition) => EntityJson.Str(transition["by"]) == "gate";
+    public static bool ByGate(JsonObject transition) => Str(transition["by"]) == "gate";
 
     /// <summary>SCRUM-1399: whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
-    public static bool ByStep(JsonObject transition) => EntityJson.Str(transition["by"]) == "step";
+    public static bool ByStep(JsonObject transition) => Str(transition["by"]) == "step";
 
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root["facts"] is { } facts)
         {
-            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named) errors.Add(new("/facts", "wrong-type", "Def_Err_Type", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}."));
+            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named) errors.WrongType("/facts", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}.");
             else foreach (var (name, node) in named)
             {
                 var at = "/facts/" + name;
-                if (!FactName.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A fact name has letters, digits and -."));
-                if (node is not JsonObject fact) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A fact is { field, lookup, none }.")); continue; }
+                if (!FactName.IsMatch(name)) errors.InvalidName(at, "A fact name has letters, digits and -.");
+                if (node is not JsonObject fact) { errors.WrongType(at, "A fact is { field, lookup, none }."); continue; }
                 KindChecks.UnknownProperties(fact, at, FactProperties, errors);
-                if (!Slug.IsValid(EntityJson.Str(fact["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", "field is the field that holds the value."));
-                if (fact["lookup"] is { } lookup && !Slug.IsValid(EntityJson.Str(lookup))) errors.Add(new(at + "/lookup", "invalid-name", "Def_Err_Key", "lookup is a lookup field of the model."));
-                if (fact["none"] is { } none && none is not JsonValue) errors.Add(new(at + "/none", "wrong-type", "Def_Err_Type", "none is a text, a number, true or false."));
+                if (!IsSlug(fact["field"])) errors.Required(at + "/field", "field is the field that holds the value.");
+                if (fact["lookup"] is { } lookup && !IsSlug(lookup)) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
+                if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
             }
         }
-        var transitions = (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var transitions = Objects(root["transitions"]).ToList();
         for (var i = 0; i < transitions.Count; i++)
         {
             var at = $"/transitions/{i}";
-            if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.Add(new(at + "/comment", "wrong-type", "Def_Err_Type", "comment is \"required\"."));
-            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.Add(new(at + "/by", "wrong-type", "Def_Err_Type", "by is \"gate\", on a transition that names its gate, or \"step\"."));
+            if (transitions[i]["comment"] is { } comment && Str(comment) != CommentRequired) errors.WrongType(at + "/comment", "comment is \"required\".");
+            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
-            if (route is not JsonObject r) { errors.Add(new(at + "/route", "wrong-type", "Def_Err_Type", "route is { otherwise, states, reason, explain }.")); continue; }
+            if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
             var leaves = EntityJson.Names(transitions[i]["from"]);
-            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => EntityJson.Str(t["slug"]) == EntityJson.Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
+            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
                 errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
-            if (EntityJson.Names(r["states"]).Count == 0) errors.Add(new(at + "/route/states", "required", "Def_Err_Required", "states lists the resolver's states that lead to otherwise."));
+            if (EntityJson.Names(r["states"]).Count == 0) errors.Required(at + "/route/states", "states lists the resolver's states that lead to otherwise.");
             if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
-            if (r["reason"] is { } reason && !Slug.IsValid(EntityJson.Str(reason))) errors.Add(new(at + "/route/reason", "invalid-name", "Def_Err_Key", "reason is the field the reason is written into."));
-            if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.Add(new(at + "/route/explain", "wrong-type", "Def_Err_Type", "explain is the permission of who sees the resolver's state."));
+            if (r["reason"] is { } reason && !IsSlug(reason)) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
+            if (r["explain"] is { } explain && Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
         }
     }
 
@@ -143,7 +143,7 @@ public static class ModelFlowRouting
     public static string? Issue(string? details)
     {
         if (string.IsNullOrWhiteSpace(details)) return null;
-        try { return EntityJson.Str((JsonNode.Parse(details) as JsonObject)?[nameof(ActorResolutionResult.OrganizationIssue)]) is { Length: > 0 } issue ? issue : null; }
+        try { return Str((JsonNode.Parse(details) as JsonObject)?[nameof(ActorResolutionResult.OrganizationIssue)]) is { Length: > 0 } issue ? issue : null; }
         catch (JsonException) { return null; }
     }
 
@@ -151,7 +151,7 @@ public static class ModelFlowRouting
     public static TranslatableText Refusal(IReadOnlyList<(FlowStatus Status, string State)> failed, bool explain)
     {
         string Names(string culture) => string.Join(culture == "fa" ? "، " : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
-        return TranslatableText.Of(("en", $"No one can take these steps: {Names("en")}."), ("fa", $"برای این گام‌ها فرد واجد شرایطی نیست: {Names("fa")}."));
+        return Msg($"No one can take these steps: {Names("en")}.", $"برای این گام‌ها فرد واجد شرایطی نیست: {Names("fa")}.");
     }
 
     /// <summary>
@@ -175,9 +175,7 @@ public static class ModelFlowRouting
         if (route.Reason is { } name && type.Field(name) is { } field)
         {
             var text = field.MaxLength is { } most && reason.Length > most ? reason[..most] : reason;
-            var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = text };
-            if (await RecordWrites.UpdateAsync(services, db, type, id, new Dictionary<string, object?>(row, StringComparer.Ordinal), changes, invocation.UserName, ct) is { } refused) return (otherwise, refused);
-            foreach (var (changed, value) in changes) row[changed] = value;
+            if (await ModelFlows.WriteAsync(services, db, type, id, row, field.Name, text, invocation.UserName, ct) is { } refused) return (otherwise, refused);
         }
         return (otherwise, null);
     }
@@ -193,8 +191,6 @@ public static class ModelFlowRouting
             { [Candidate] = selected.Count == 1 ? selected[0].ToString(System.Globalization.CultureInfo.InvariantCulture) : null };
         var settled = invocation with { Values = values };
         var step = by ?? new FlowTransition("enter", null, null, [], status.Slug, [], null, [], false);
-        foreach (var effect in status.Enter)
-            if (await ModelFlows.RunEffectAsync(services, db, type, id, row, statusField, step, left, effect, settled, ct) is { } refused) return refused;
-        return null;
+        return await ModelFlows.RunEffectsAsync(new FlowRecord(services, db, type, id, row, statusField, settled), step, left, status.Enter, ct);
     }
 }

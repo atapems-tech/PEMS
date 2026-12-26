@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "procurement-package-details", "origin": { "kind": "page", "key": "procurement-package-details" } },
     "pages": {
       "procurement-package-details": {
-        "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکات" },
-        "description": {
-          "en": "The package: MRs, quotations, clarifications, approvals and the tender cycle (page definition)",
-          "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -29,7 +24,7 @@
                   { "key": "title", "wide": true },
                   "project",
                   "discipline",
-                  { "key": "stage", "label": { "en": "Stage", "fa": "مرحله" } },
+                  "stage",
                   { "key": "status", "type": "badge" },
                   { "key": "mrs", "label": { "en": "MRs", "fa": "MR" }, "type": "number" },
                   { "key": "mrqs", "label": { "en": "MRQs", "fa": "MRQ" }, "type": "number" },

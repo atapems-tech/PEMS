@@ -31,7 +31,7 @@ public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : IActio
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (Parse(invocation.Values.GetValueOrDefault("id")) is not { } target)
-            return ActionOutcome.Refused("id", TranslatableText.Of(("en", "Choose a version to export."), ("fa", "نسخه‌ای برای خروجی انتخاب کنید.")));
+            return ActionOutcome.Refused("id", Msg("Choose a version to export.", "نسخه‌ای برای خروجی انتخاب کنید."));
         using var scope = ActionScope.Open(scopes);
         var parts = target.Reference.Split(':');
         var stem = $"{parts[0]}.{parts[1]}.{parts[2]}" + (target.Version is { } n ? $".v{n}" : "");
@@ -55,8 +55,8 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActio
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var file = invocation.Files?.FirstOrDefault(f => f.Field == "package");
-        if (file is null) return ActionOutcome.Refused("package", TranslatableText.Of(("en", "Choose a package file."), ("fa", "یک فایل بسته انتخاب کنید.")));
-        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", TranslatableText.Of(("en", "The package is larger than 5 MB."), ("fa", "حجم بسته بیش از ۵ مگابایت است.")));
+        if (file is null) return ActionOutcome.Refused("package", Msg("Choose a package file.", "یک فایل بسته انتخاب کنید."));
+        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", Msg("The package is larger than 5 MB.", "حجم بسته بیش از ۵ مگابایت است."));
 
         byte[] bytes;
         await using (var stream = file.Open())
@@ -71,8 +71,7 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActio
         var read = packages.Read(bytes);
         if (!read.Ok) return ActionOutcome.Refused("package", DefinitionPackages.Text(read.Problem!));
         if (read.Manifest is { Kind: not PackageKind.Definitions } other)
-            return ActionOutcome.Refused("package", TranslatableText.Of(("en", $"This migrator package ({other.Kind.ToString().ToLowerInvariant()}) runs in the migrator center, not here."),
-                ("fa", "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است: آن را در مرکز مهاجرت اجرا کنید.")));
+            return ActionOutcome.Refused("package", Msg($"This migrator package ({other.Kind.ToString().ToLowerInvariant()}) runs in the migrator center, not here.", "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است: آن را در مرکز مهاجرت اجرا کنید."));
         var imported = await packages.ImportAsync(read, invocation.UserName ?? "unknown", ct);
         return imported.Ok
             ? ActionOutcome.Done(DefinitionPackages.Text(imported.Message), imported.ChangeSet is { } set ? $"/p/change-set?id={set}" : null)

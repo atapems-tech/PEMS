@@ -49,7 +49,7 @@
       { "slug": "kind", "type": "text", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "required": true },
       { "slug": "required-module", "type": "text", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
       { "slug": "required-action", "type": "text", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
-      { "slug": "role-name", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "role-name", "type": "text", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "scope-type", "type": "text", "title": { "fa": "نوع محدوده", "en": "Scope type" }, "maxLength": 30, "required": true },
       { "slug": "scope-value", "type": "text", "title": { "fa": "شناسه‌های محدوده", "en": "Scope ids" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "manager-level", "type": "number", "title": { "fa": "سطح مدیر", "en": "Manager level" } },

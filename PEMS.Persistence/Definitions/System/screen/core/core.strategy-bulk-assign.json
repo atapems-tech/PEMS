@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "strategy-bulk-assign", "origin": { "kind": "page", "key": "strategy-bulk-assign" } },
     "pages": {
       "strategy-bulk-assign": {
-        "title": { "en": "Bulk define a maintenance strategy", "fa": "تخصیص دسته‌جمعی استراتژی" },
         "parts": {
           "content": [
             {
@@ -37,7 +36,7 @@
                   { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "kind": "select", "value": "{{params.equipmentType}}" },
                   { "name": "plant", "label": { "en": "Plant", "fa": "کارخانه" }, "kind": "select", "value": "{{params.plant}}" },
-                  { "name": "area", "label": { "en": "Area", "fa": "ناحیه" }, "kind": "select", "value": "{{params.area}}" },
+                  { "name": "area", "kind": "select", "value": "{{params.area}}" },
                   { "name": "unit", "kind": "select", "value": "{{params.unit}}" },
                   { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "شامل تگ" }, "kind": "text", "value": "{{params.tagSearch}}" },
                   {
@@ -70,7 +69,7 @@
                 "idField": "id",
                 "selectable": true,
                 "columns": [
-                  { "key": "tag", "width": 160, "header": { "en": "Tag", "fa": "تگ" } },
+                  { "field": "tag", "width": 160 },
                   { "key": "name", "width": 240 },
                   { "key": "class", "width": 180, "header": { "en": "Class", "fa": "کلاس" } },
                   { "key": "criticality", "width": 110, "header": { "en": "Criticality", "fa": "بحرانی بودن" } },

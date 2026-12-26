@@ -28,12 +28,14 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
-        if (parameters["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more."));
-        if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources) errors.Add(new("/sources", "required", "Def_Err_Required", $"sources lists 1 to {MaxSources} sources {{ recordType, where, sort, limit, map }} or {{ lines, map }}."));
+        if (parameters["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1)
+            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more."));
+        if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
+            errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ recordType, where, sort, limit, map }} or {{ lines, map }}.");
         else
             for (var i = 0; i < sources.Count; i++)
                 if (sources[i] is JsonObject source) errors.AddRange(RecordCreateManySources.Check(source, $"/sources/{i}"));
-                else errors.Add(new($"/sources/{i}", "wrong-type", "Def_Err_Type", "A source is an object { recordType, where, sort, limit, map } or { lines, map }."));
+                else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, sort, limit, map } or { lines, map }.");
         return errors;
     }
 
@@ -42,8 +44,8 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
     {
         foreach (var source in Sources(p))
         {
-            if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(NotSetUp());
-            if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
+            if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(ActionOutcome.NotSetUp);
+            if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(ActionOutcome.NotPermitted);
             if (RecordCreateManySources.IsLines(source)) continue;
             var gate = await RecordCreateManySources.GateAsync(services, source, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct);
             if (gate.Refusal is not null) return gate;
@@ -68,7 +70,8 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         {
             var flow = await ModelFlows.ForAsync(services, type, ct);
             foreach (var row in rows)
-                if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused) return refused;
+                if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused)
+                    return refused;
             await RecordWrites.RollupsAsync(services, db, type, rows, invocation.UserName, ct);   // once for all the rows
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
         }, ct);
@@ -96,7 +99,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
             foreach (var (name, spec) in map)
             {
                 row[name] = RecordValues.Convert(type.Field(name)!, valueOf((JsonObject)spec!), invocation.UserName);
-                if (row[name] is EntityJson.NotConvertible) return ([], ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست.")));
+                if (row[name] is EntityJson.NotConvertible) return ([], ActionOutcome.Refused(RefusalTexts.NotValid));
             }
             rows.Add(row);
         }

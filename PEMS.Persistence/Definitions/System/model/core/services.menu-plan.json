@@ -48,7 +48,7 @@
         ]
       },
       { "slug": "note", "type": "text", "maxLength": 400 },
-      { "slug": "prepared-by", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Prepared by" }, "default": "$user" }
+      { "slug": "prepared-by", "type": "user", "default": "$user" }
     ],
     "list": {
       "services.menu-plan.list": {

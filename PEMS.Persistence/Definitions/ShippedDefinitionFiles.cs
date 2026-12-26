@@ -67,13 +67,13 @@ public static class ShippedDefinitionFiles
             var container = DefinitionSections.Expand(kind, key, (JsonObject)envelope["payload"]!);
             foreach (var held in container.Definitions)
             {
+                var (title, description) = held.TextsIn(envelope["title"]?.ToJsonString(), envelope["description"]?.ToJsonString());
                 var made = new JsonObject
                 {
                     ["kind"] = held.Kind, ["key"] = held.Key, ["appKey"] = held.AppKey ?? appKey,
                     ["version"] = held.Version ?? (envelope["version"] is JsonValue v && v.TryGetValue<int>(out var n) && n > 0 ? n : 1),
-                    ["title"] = held.TitleJson is { } title ? JsonNode.Parse(title) : envelope["title"]?.DeepClone(),
+                    ["title"] = title is null ? null : JsonNode.Parse(title),
                 };
-                var description = held.Own ? envelope["description"]?.ToJsonString() : held.DescriptionJson;
                 if (description is not null) made["description"] = JsonNode.Parse(description);
                 made["payload"] = JsonNode.Parse(held.PayloadJson);
                 items.Add(new(held.Kind, held.Key, held.AppKey ?? appKey, file, made, Held: true));

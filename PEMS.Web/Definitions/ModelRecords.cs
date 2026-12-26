@@ -36,7 +36,7 @@ public static class ModelRecords
     /// </summary>
     public static RecordRule FilterRule(RecordField field, IReadOnlyDictionary<string, JsonNode?> titles)
     {
-        string Title(string slug, string language) => (titles.GetValueOrDefault(slug) is JsonObject t ? EntityJson.Str(t[language]) : null) ?? slug;
+        string Title(string slug, string language) => (titles.GetValueOrDefault(slug) is JsonObject t ? Str(t[language]) : null) ?? slug;
         var when = string.Join(" or ", field.Filter!.Select(e => $"lookups.{FilterLookup}['{e.Key}'] != values['{e.Value}']"));
         var message = new JsonObject
         {
@@ -62,10 +62,10 @@ public static class ModelRecords
     {
         var fields = new List<RecordField>();
         var titles = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);   // SCRUM-1302: the field titles the message of a filter rule names
-        foreach (var f in (root["fields"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var f in Objects(root["fields"]))
         {
-            var slug = EntityJson.Str(f["slug"]);
-            var type = EntityJson.Str(f["type"]) ?? "text";
+            var slug = Str(f["slug"]);
+            var type = Str(f["type"]) ?? "text";
             if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"]) || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;   // SCRUM-1302 (A8): a model's reference too
             if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
         }
@@ -76,11 +76,11 @@ public static class ModelRecords
                 var kept = own.Where(e => titles.ContainsKey(e.Value)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
                 fields[i] = fields[i] with { Filter = kept.Count == 0 ? null : kept };
             }
-        var titleField = EntityJson.Str(root["titleField"]);
+        var titleField = Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
         // SCRUM-1250 (T3): or the page the model names as its detailPage
-        var detailPage = EntityJson.Str(root["detailPage"]);
+        var detailPage = Str(root["detailPage"]);
         var detail = detailPage ?? Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
         var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
@@ -95,7 +95,7 @@ public static class ModelRecords
             NamesPermissions = named.Count > 0,
             KeptKey = legacy?.RecordType ?? Slug.Address(module, model),
             OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value).ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
-            ListPage = EntityJson.Str(root["listPage"]),   // SCRUM-1420: where the conventional actions of its old key lead (ActionConventions)
+            ListPage = Str(root["listPage"]),   // SCRUM-1420: where the conventional actions of its old key lead (ActionConventions)
             Module = module,
             Adopt = FieldChange.Adoption(root),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
@@ -120,19 +120,19 @@ public static class ModelRecords
     private static RecordField Field(string slug, string type, JsonObject f)
     {
         var (text, lookup, number, file) = (type == "text", type == "lookup", type is "number" or "decimal", type == RecordFiles.FileType);
-        var toEntity = lookup && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null;
-        var html = text && RecordHtml.IsHtml(EntityJson.Str(f["format"]));
-        var numbering = text ? EntityJson.Str(f["numbering"]) : null;
+        var toEntity = lookup && RecordEntityLookups.EntityName(Str(f["target"])) is not null;
+        var html = text && RecordHtml.IsHtml(Str(f["format"]));
+        var numbering = text ? Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, type == "choice" ? EntityJson.Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
+            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
-            Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => Slug.IsValid(EntityJson.Str(c["slug"])))
-                .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"])) { Value = EntityJson.Str(c["value"]) ?? EntityJson.Str(c["slug"])! }).ToList(),
+            Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
+                .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]), Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList(),
             Searchable = text,
             // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
-            Compute = ModelDefinitionKind.CanCompute(type) ? EntityJson.Str(f["formula"]) : null,
-            ComputeSettings = EntityJson.Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
+            Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,
+            ComputeSettings = Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
@@ -144,27 +144,27 @@ public static class ModelRecords
             // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
             Format = html ? RecordHtml.Format : null,
             Images = html && On(f["images"]),
-            Profile = file ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
+            Profile = file ? Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
             MaxFileMb = file ? RecordFiles.LimitOf(f) : null,
             Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
-            TwinField = text && Slug.IsValid(EntityJson.Str(f["twin"])) ? EntityJson.Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
+            TwinField = text && IsSlug(f["twin"]) ? Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
             // SCRUM-1250 (wave 2, batch B): P16 normalize and sanitize, P15 codec, P13 clamp and the next order number
             Normalize = text ? FieldNormalize.Parse(f["normalize"]) : null,
-            Sanitize = text && EntityJson.Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
-            Codec = text && FieldCodecs.Keys.Contains(EntityJson.Str(f["codec"]) ?? "", StringComparer.Ordinal) ? EntityJson.Str(f["codec"]) : null,
+            Sanitize = text && Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
+            Codec = text && FieldCodecs.Keys.Contains(Str(f["codec"]) ?? "", StringComparer.Ordinal) ? Str(f["codec"]) : null,
             ClampToRange = number && On(f["clampInsteadOfRefuse"]),
             DefaultForInvalid = On(f["defaultInsteadOfRefuse"]),
             NextScope = number ? FieldNormalize.NextScope(f["default"]) : null,
             RequireActive = lookup && On(f["requireActive"]),   // SCRUM-1302 (E1-A1)
             MustExist = toEntity ? (f["mustExist"] as JsonObject)?.DeepClone() as JsonObject : null,
-            TargetLabel = toEntity || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
+            TargetLabel = toEntity || type == ModelReferences.Type ? Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
             LabelByModel = toEntity && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
             Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
             TreeDepth = lookup && On(f["tree"]) ? WholeNumber(f["maxDepth"]) ?? RecordTrees.DefaultDepth : null,   // SCRUM-1302 (A11)
             // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); that the own fields exist is checked by Parse
             Filter = lookup && f["filter"] is JsonObject filter
-                ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
-                    .ToDictionary(e => e.Key, e => EntityJson.Str(e.Value)!, StringComparer.Ordinal)
+                ? filter.Where(e => Slug.IsValid(e.Key) && IsSlug(e.Value) && Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
+                    .ToDictionary(e => e.Key, e => Str(e.Value)!, StringComparer.Ordinal)
                 : null,
         };
     }

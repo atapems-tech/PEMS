@@ -33,8 +33,6 @@
     },
     "list": {
       "erm-body": {
-        "title": { "fa": "ارکان حاکمیتی", "en": "Governance bodies" },
-        "description": { "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.", "en": "Risk committee and working groups; their meetings use the Meeting record." },
         "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
         "width": 140,
         "buttons": ["open", "edit", "toggle"],

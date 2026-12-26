@@ -45,37 +45,40 @@ public static class RecordIndex
     private static void ValidateParents(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonArray { Count: > 0 } parents) { errors.Add(new("/index/parents", "wrong-type", "Def_Err_Type", "parents is a list of { field, model, where }.")); return; }
+        if (node is not JsonArray { Count: > 0 } parents) { errors.WrongType("/index/parents", "parents is a list of { field, model, where }."); return; }
         for (var i = 0; i < parents.Count; i++)
         {
             var parent = parents[i] as JsonObject ?? [];
             var field = type.Field(EntityJson.Str(parent["field"]) ?? "");
-            foreach (var name in ParentInputs.Unknown(parent)) errors.Add(new($"/index/parents/{i}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a parent."));
-            if (field is not { Type: "lookup" or "number" }) errors.Add(new($"/index/parents/{i}/field", "unknown-field", "Def_Err_UnknownField", "field is a lookup or a number of the model with the id of the parent."));
-            if (!RecordSql.IsModelKey(EntityJson.Str(parent["model"]) ?? field?.Target, out _, out _)) errors.Add(new($"/index/parents/{i}/model", "required", "Def_Err_Required", "model is the model of the parent (module.model); a lookup to a model needs none."));
-            if (parent["where"] is { } where && !RecordWhere.IsWhere(where, requireEntry: true)) errors.Add(new($"/index/parents/{i}/where", "wrong-type", "Def_Err_Type", "where is a condition on the fields of the row."));
+            errors.ExpectOnly(parent, ParentInputs, $"/index/parents/{i}", "a property of a parent");
+            if (field is not { Type: "lookup" or "number" }) errors.UnknownField($"/index/parents/{i}/field", "field is a lookup or a number of the model with the id of the parent.");
+            if (!RecordSql.IsModel(EntityJson.Str(parent["model"]) ?? field?.Target))
+                errors.Required($"/index/parents/{i}/model", "model is the model of the parent (module.model); a lookup to a model needs none.");
+            if (parent["where"] is { } where && !RecordWhere.IsWhere(where, requireEntry: true))
+                errors.WrongType($"/index/parents/{i}/where", "where is a condition on the fields of the row.");
         }
     }
 
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/index", "wrong-type", "Def_Err_Type", "index is { target, type, text, plain, when, parents }.")); return; }
+        if (node is not JsonObject o) { errors.WrongType("/index", "index is { target, type, text, plain, when, parents }."); return; }
         foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when" or "parents")))
-            errors.Add(new($"/index/{p}", "unknown-property", "Def_Err_UnknownProperty", $"'{p}' is not a property of index."));
+            errors.Unknown($"/index/{p}", $"'{p}' is not a property of index.");
         if (EntityJson.Str(o["target"]) != KnowledgeBase) errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
-        if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= MaxType }) errors.Add(new("/index/type", "required", "Def_Err_Required", $"type is the name of the entry type (1 to {MaxType} characters)."));
+        if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= MaxType })
+            errors.Required("/index/type", $"type is the name of the entry type (1 to {MaxType} characters).");
         var text = EntityJson.Names(o["text"]);
         if (o["text"] is not JsonArray || text.Count is 0 or > MaxText || text.Distinct(StringComparer.Ordinal).Count() != text.Count)
-            errors.Add(new("/index/text", "required", "Def_Err_Required", $"text is the list of 1 to {MaxText} different text fields."));
+            errors.Required("/index/text", $"text is the list of 1 to {MaxText} different text fields.");
         foreach (var name in text.Where(n => type.Field(n) is not { Type: "text" }))
-            errors.Add(new("/index/text", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a text field of the model."));
+            errors.UnknownField("/index/text", $"'{name}' is not a text field of the model.");
         var plain = EntityJson.Names(o["plain"]);
-        if (o["plain"] is { } && o["plain"] is not JsonArray) errors.Add(new("/index/plain", "wrong-type", "Def_Err_Type", "plain is a list of fields of text."));
+        if (o["plain"] is { } && o["plain"] is not JsonArray) errors.WrongType("/index/plain", "plain is a list of fields of text.");
         if (o["when"] is { } when && EntityJson.Str(when) is var condition && (condition is not { Length: > 0 } || !ExpressionCompiler.TryCompile(condition, out _, out _, Roots)))
             errors.Add(new("/index/when", "wrong-type", "Def_Err_Expression", "when is an expression over row."));
         ValidateParents(o["parents"], type, errors);
-        foreach (var name in plain.Where(n => !text.Contains(n))) errors.Add(new("/index/plain", "unknown-field", "Def_Err_UnknownField", $"'{name}' of plain is not one of text."));
+        foreach (var name in plain.Where(n => !text.Contains(n))) errors.UnknownField("/index/plain", $"'{name}' of plain is not one of text.");
     }
 
     /// <summary>The entry text of <paramref name="row"/>: the values of the listed fields, tags of the plain ones reduced to spaces, joined by one space; empty ones left out.</summary>
@@ -174,7 +177,8 @@ public sealed class RecordIndexBackgroundService(IServiceScopeFactory scopes, Re
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    log.LogDebug(ex, "The knowledge-base entry of {Type} {Id} was not made.", entry.Type, entry.Id);   // the entry is a convenience for the search, never the record
+                    // the entry is a convenience for the search, never the record
+                    log.LogDebug(ex, "The knowledge-base entry of {Type} {Id} was not made.", entry.Type, entry.Id);
                 }
             }
         }

@@ -35,5 +35,5 @@ public sealed partial class ParameterSettings
         return filled;
     }
 
-    private static string? Shared(JsonNode? stage) => stage is JsonObject { Count: 1 } one ? EntityJson.Str(one["stages"]) : null;
+    private static string? Shared(JsonNode? stage) => stage is JsonObject { Count: 1 } one ? Str(one["stages"]) : null;
 }

@@ -27,8 +27,6 @@
     },
     "list": {
       "erm-objective": {
-        "title": { "fa": "ساختار شکست اهداف", "en": "Objective breakdown structure" },
-        "description": { "fa": "اهدافی که ریسک‌ها به آن‌ها پیوند می‌خورند.", "en": "Objectives that risks are linked to." },
         "columns": [
           { "key": "code", "header": null },
           { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false },

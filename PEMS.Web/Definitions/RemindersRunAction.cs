@@ -23,24 +23,24 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : IActionHan
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of reminders.run."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of reminders.run");
         var types = Types(parameters);
         if (types.Count is 0 or > MaxTypes || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
-            errors.Add(new("/recordTypes", "required", "Def_Err_Required", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message."));
+            errors.Required("/recordTypes", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
         return errors;
     }
 
     /// <summary>The models of the action, each with the name its number is returned by (none in a list).</summary>
     private static List<(string? Name, string? Model)> Types(JsonObject? parameters) => parameters?["recordTypes"] switch
     {
-        JsonObject named => named.Select(p => ((string?)p.Key, EntityJson.Str(p.Value))).ToList(),
-        JsonArray list => list.Select(t => ((string?)null, EntityJson.Str(t))).ToList(),
+        JsonObject named => named.Select(p => ((string?)p.Key, Str(p.Value))).ToList(),
+        JsonArray list => list.Select(t => ((string?)null, Str(t))).ToList(),
         _ => [],
     };
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = scopes.CreateScope();
         var culture = CultureInfo.GetCultureInfo(scope.ServiceProvider.GetService<Microsoft.Extensions.Options.IOptions<RecordReminderOptions>>()?.Value.Culture is { Length: > 0 } set ? set : "fa");
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);

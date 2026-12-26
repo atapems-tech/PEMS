@@ -43,14 +43,7 @@
         "min": 0,
         "write": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"]
       },
-      {
-        "slug": "amount",
-        "type": "decimal",
-        "title": { "fa": "مبلغ", "en": "Amount" },
-        "precision": 18,
-        "scale": 0,
-        "formula": "coalesce(values['days-worked'], 0) * coalesce(values.rate, 0)"
-      },
+      { "slug": "amount", "type": "decimal", "precision": 18, "scale": 0, "formula": "coalesce(values['days-worked'], 0) * coalesce(values.rate, 0)" },
       {
         "slug": "attendance-confirmed",
         "type": "bool",

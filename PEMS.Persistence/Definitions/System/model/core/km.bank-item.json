@@ -242,7 +242,6 @@
     },
     "detail": {
       "km-bank-view": {
-        "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
         "description": { "fa": "نمای یک قلم بانک دانش؛ نتیجه‌ی جستجو هم همین صفحه را باز می‌کند.", "en": "One knowledge bank item; a search hit opens this page." },
         "parts": {
           "content": [

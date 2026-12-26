@@ -153,7 +153,6 @@
     },
     "detail": {
       "km-key-employee-view": {
-        "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
         "description": { "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.", "en": "Details of a key employee with its rows." },
         "parts": {
           "content": [

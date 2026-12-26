@@ -36,7 +36,7 @@ public static class ValidationMessages
     public static TranslatableText Text(string code, IReadOnlyDictionary<string, object?>? parameters = null)
     {
         var (en, fa) = Texts[code];
-        return TranslatableText.Of(("en", Fill(en, parameters)), ("fa", Fill(fa, parameters)));
+        return Msg(Fill(en, parameters), Fill(fa, parameters));
     }
 
     private static string Fill(string template, IReadOnlyDictionary<string, object?>? parameters)

@@ -22,7 +22,7 @@
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
       { "slug": "title", "type": "text", "maxLength": 200, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "period", "type": "text", "title": { "fa": "دوره", "en": "Period" }, "maxLength": 30, "required": true },
+      { "slug": "period", "type": "text", "maxLength": 30, "required": true },
       {
         "slug": "audience",
         "type": "text",

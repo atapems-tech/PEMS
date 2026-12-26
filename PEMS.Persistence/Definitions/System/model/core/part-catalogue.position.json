@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "position-no", "type": "number", "title": { "fa": "شناسه", "en": "Id" } },
       { "slug": "title", "type": "text", "maxLength": 200 },
-      { "slug": "team", "type": "lookup", "title": { "fa": "تیم", "en": "Team" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" }
+      { "slug": "team", "type": "lookup", "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" }
     ],
     "access": {
       "everyone": ["read"],

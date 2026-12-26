@@ -23,8 +23,8 @@
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
-      { "slug": "confidence", "type": "text", "title": { "en": "Confidence", "fa": "اطمینان" }, "maxLength": 20, "required": true },
-      { "slug": "source", "type": "text", "title": { "en": "Source", "fa": "منبع" }, "maxLength": 20, "required": true },
+      { "slug": "confidence", "type": "text", "maxLength": 20, "required": true },
+      { "slug": "source", "type": "text", "maxLength": 20, "required": true },
       { "slug": "reason", "type": "text", "maxLength": 1000, "required": true },
       {
         "slug": "status",
@@ -37,7 +37,7 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed", "fa": "بازبینی" } },
       { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
     ],
