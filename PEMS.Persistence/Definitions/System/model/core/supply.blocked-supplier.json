@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-blocked-supplier" },
       "origin": { "kind": "record-type", "key": "supply-blocked-supplier", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 10 },
+    "menu": { "in": "sourcing", "order": 10 },
     "fields": [
       {
         "name": "code",

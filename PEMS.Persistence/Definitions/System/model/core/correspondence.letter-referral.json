@@ -231,7 +231,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter-referral",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "letter.is-active": true,
               "letter.project": "param:projectId?",

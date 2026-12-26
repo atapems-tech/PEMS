@@ -129,7 +129,7 @@ public static class ModelRecords
             Searchable = text,
             // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? EntityJson.Str(f["formula"]) : null,
-            ComputeSettings = EntityJson.Str(f["formula"]) is null ? null : EntityJson.Str(f["settings"]),
+            ComputeSettings = EntityJson.Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine

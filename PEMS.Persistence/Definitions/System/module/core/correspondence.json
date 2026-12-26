@@ -16,6 +16,42 @@
       "slug": "correspondence",
       "enabled": true
     },
+    "contents": {
+      "models": [
+        "correspondence.cartable-setting",
+        "correspondence.contact-group",
+        "correspondence.delegation",
+        "correspondence.letter",
+        "correspondence.letter-approval-step",
+        "correspondence.letter-attachment",
+        "correspondence.letter-recipient",
+        "correspondence.letter-referral",
+        "correspondence.letter-reminder",
+        "correspondence.letter-review",
+        "correspondence.letter-star",
+        "correspondence.letter-tag",
+        "correspondence.letter-template",
+        "correspondence.letter-user-state",
+        "correspondence.letter-version",
+        "correspondence.letter-view",
+        "correspondence.party",
+        "correspondence.routing-rule",
+        "correspondence.tag"
+      ],
+      "flows": [
+        "correspondence.letter"
+      ],
+      "screens": [
+        "core.dcc",
+        "core.letter-details",
+        "core.letter-history",
+        "core.letter-my-referrals",
+        "core.letter-settings",
+        "core.letter-tags",
+        "core.letters",
+        "core.report-correspondence"
+      ]
+    },
     "permissions": {
       "correspondence-defaults": {
         "version": 1,

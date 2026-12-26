@@ -288,7 +288,7 @@
                 "refuse": [
                   {
                     "when": "values.status != 'approved'",
-                    "message": { "en": "Only RCM decisions in the APPROVED status can be applied.", "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: DRAFT)." }
+                    "message": { "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).", "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})." }
                   },
                   {
                     "when": "text(values.own) != text(values.of)",

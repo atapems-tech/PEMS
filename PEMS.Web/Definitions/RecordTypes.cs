@@ -30,8 +30,8 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-35: an expression (ADR-0015, root <c>values</c>: the record's fields) the engine works out on every create and update; a posted value is replaced.</summary>
     public string? Compute { get; init; }
 
-    /// <summary>SCRUM-1027: the settings record type a computed field reads as <c>settings.x</c> (its newest active row); null = the expression reads values only.</summary>
-    public string? ComputeSettings { get; init; }
+    /// <summary>SCRUM-1027: the row a computed field reads as <c>settings.x</c> (<see cref="ComputedSettings"/>); null = the expression reads values only.</summary>
+    public ComputedSettings? ComputeSettings { get; init; }
 
     /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
@@ -345,7 +345,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             errors.OutOfRange($"{at}/precision", "precision (1 to 38) and scale (0 to precision) are for a decimal field.");
         errors.Expect(f["required"], IsYesNo, $"{at}/required", "required is true or false.");
         ValidateUniqueField(f, at, errors);   // SCRUM-1284: shared with the model kind
-        CheckSource(f, type, at, errors);
+        CheckSource(f, type, at, model, errors);
         ValidateNumbering(f, type, at, "compute", errors);   // SCRUM-1284: shared with the model kind
         RecordRollups.Validate(f, type, at, errors);   // SCRUM-35
         foreach (var bound in new[] { "min", "max" }) errors.Expect(f[bound], b => type is "number" or "decimal" && Number(b) is not null, $"{at}/{bound}", $"{bound} is a number, for a number or decimal field.");
@@ -357,7 +357,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     }
 
     /// <summary>What the value of a field comes from: the target of a lookup, the list of a choice, the workflow of a status, or an expression (SCRUM-35).</summary>
-    private static void CheckSource(JsonObject f, string type, string at, List<DefinitionFieldError> errors)
+    private static void CheckSource(JsonObject f, string type, string at, RecordType model, List<DefinitionFieldError> errors)
     {
         // SCRUM-1006: or a platform entity of the catalog, "entity:Department"; SCRUM-1302 (G-LK): or a model (m.x), read by the same engine through the registry
         if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !(RecordSql.IsTypeKey(target) || RecordEntityLookups.EntityTarget.IsMatch(target))))
@@ -374,7 +374,8 @@ public sealed class RecordTypeKind : IDefinitionKind
             else if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Required($"{at}/settings", "The computed field reads settings, so it names the settings record type (settings).");
         }
         // SCRUM-1027: the settings record type of a computed field
-        errors.Expect(f["settings"], s => f["compute"] is not null && EntityJson.Str(s) is { } key && RecordSql.TypeKey.IsMatch(key), $"{at}/settings", "settings is the key of the settings record type, for a computed field.");
+        errors.Expect(f["settings"], _ => f["compute"] is not null, $"{at}/settings", "settings is for a computed field.");
+        if (f["settings"] is { } settings) ComputedSettings.Check(settings, $"{at}/settings", model.Fields.Select(x => x.Name), errors);
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
@@ -398,7 +399,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => EntityJson.Str(f["name"]) is not null && EntityJson.Str(f["type"]) is not null).Select(f => new RecordField(
             EntityJson.Str(f["name"])!, EntityJson.Str(f["type"])!, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
             On(f["required"]), On(f["unique"]), EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(),
-            Number(f["min"]), Number(f["max"])) { Compute = EntityJson.Str(f["compute"]), ComputeSettings = EntityJson.Str(f["settings"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]),
+            Number(f["min"]), Number(f["max"])) { Compute = EntityJson.Str(f["compute"]), ComputeSettings = ComputedSettings.Parse(f["settings"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]),
             Searchable = On(f["searchable"]), Sortable = EntityJson.Str(f["sortable"]) }).ToList();
         var perms = root["permissions"] as JsonObject;
         var roles = root["roles"] as JsonObject;

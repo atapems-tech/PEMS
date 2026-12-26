@@ -115,8 +115,11 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Add(new(at + "/settings", "required", "Def_Err_Required", "The formula reads settings, so it names the settings record type or model (settings)."));
             }
             // SCRUM-1263: the settings a formula reads, the newest active row of a record type or a model (as a record type's computed field, SCRUM-1027)
-            if (f["settings"] is { } settings && (f["formula"] is null || !RecordSql.IsTypeKey(KindChecks.Str(settings))))
-                errors.Add(new(at + "/settings", "wrong-type", "Def_Err_Type", "settings is the key of a record type or the address of a model (module.model), for a field with a formula."));
+            if (f["settings"] is { } settings)
+            {
+                if (f["formula"] is null) errors.Add(new(at + "/settings", "wrong-type", "Def_Err_Type", "settings is for a field with a formula."));
+                ComputedSettings.Check(settings, at + "/settings", fields.OfType<JsonObject>().Select(x => KindChecks.Str(x["slug"])), errors);
+            }
             foreach (var access in new[] { "read", "write" })
                 if (f[access] is { } roles && (roles is not JsonArray roleList || roleList.Count == 0 || roleList.Any(r => KindChecks.Str(r) is not { Length: > 0 and <= 256 })))
                     errors.Add(new(at + "/" + access, "wrong-type", "Def_Err_Type", access + " is a list of role names."));

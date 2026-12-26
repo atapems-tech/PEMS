@@ -101,6 +101,28 @@ public sealed class ModelInboxTests
         Assert.Equal(200, Items(Enumerable.Range(1, 250).Select(i => Row(i, "draft", i)).ToArray()).Count);
     }
 
+    [Theory]   // SCRUM-1417: the first rows the user may not act on no longer hide the later ones they may
+    [InlineData(450, 1000, 4, 200, false)]    // the third page gives the first items, the fifth is not needed
+    [InlineData(450, 500, 3, 50, false)]      // the rows end
+    [InlineData(5000, 5000, 10, 0, true)]     // never more than the bound, and it is told
+    public async Task Pages_are_read_until_enough_items_are_found(int refused, int total, int read, int found, bool cut)
+    {
+        var pages = 0;
+        var (items, more) = await ModelInbox.CollectAsync(page =>
+        {
+            Assert.Equal(pages++, page);
+            return Task.FromResult<IReadOnlyList<InboxRow>>(Enumerable.Range(1, total).Skip(page * ModelInbox.MaxPerModel).Take(ModelInbox.MaxPerModel).Select(i => Row(i, "draft", i)).ToList());
+        }, rows => ModelInbox.Items(Type, Flow, rows, AllOpen, Me, (_, record) => (int)record["id"]! > refused, "Help desk", "میز خدمت", Now));
+
+        Assert.Equal((found, cut), (items.Count, more));
+        Assert.Equal(read, pages);
+        if (found > 0) Assert.Equal(refused + 1, items[0].BusinessObjectId);
+    }
+
+    [Fact]
+    public void A_condition_that_cannot_be_worked_out_leaves_the_task_listed()   // SCRUM-1417: the move refuses and says why
+        => Assert.True(ModelInbox.Holds(Flow.Transitions[0] with { Condition = "record.title > 1" }, Row(7, "draft", 70).Record, ["Desk.Requester"], "desk.agent"));
+
     [Fact]
     public void Model_row_ids_never_collide_with_platform_rows()
     {

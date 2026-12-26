@@ -51,6 +51,29 @@ public static class WhereWords
         _ => IsParamValue(node),
     };
 
+    private static readonly HashSet<string> Narrowing = ["eq", "in", RecordWhere.LinkedFrom, RecordWhere.LinkedTo, RecordTreeWhere.Key];
+
+    /// <summary>
+    /// SCRUM-1417: true when the where keeps no row without a value the request must give (<c>"param:id"</c>; the optional <c>"param:id?"</c> is dropped when it is missing) or a value of the signed-in
+    /// user: a field equal to it, an existence under it, or each branch of an OR group. A comparison (<c>ne</c>, <c>gte</c>) binds nothing: a request can make it hold for every row.
+    /// </summary>
+    public static bool IsBound(JsonNode? where) => where is JsonObject entries && entries.Any(e => e.Key.Split('.')[^1] switch
+    {
+        OrKey => e.Value is JsonArray { Count: > 0 } ways && ways.All(IsBound),
+        RecordWhereGroups.AllKey => e.Value is JsonArray groups && groups.Any(IsBound),
+        RecordWhere.Exists => IsBound((e.Value as JsonObject)?["where"]),
+        RecordWhere.NotExists => false,
+        var name when name.StartsWith('$') => false,
+        _ => e.Value is JsonObject operators ? operators.Any(o => Narrowing.Contains(o.Key) && Gives(o.Value)) : Gives(e.Value),
+    });
+
+    private static bool Gives(JsonNode? value) => value switch
+    {
+        JsonObject o => o.Any(e => Gives(e.Value)),
+        JsonArray a => a.Any(Gives),
+        _ => ParamOf(value) is { } param ? !param.Optional : EntityJson.Str(value)?.StartsWith(RecordRowAccess.User, StringComparison.Ordinal) == true,
+    };
+
     /// <summary>
     /// SCRUM-1191 (E1): <paramref name="where"/> with every parameter value replaced by the request's value (<paramref name="value"/> gives it by name). A plain value of an entry becomes
     /// <c>{ "eq": value }</c>, so it goes through this grammar and the text conversion of the grid filters; a value inside an operator or a list is replaced where it stands.

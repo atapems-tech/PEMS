@@ -75,13 +75,26 @@ public class LetterFileAccessTests
         Assert.All(await RecordFileRig.OpenAsync(db, new DocumentAttachment { DocumentId = 7 }, definitions, "sara", "SystemAdmin"), answer => Assert.IsType<ForbidResult>(answer));
     }
 
+    /// <summary>SCRUM-1417: closed by default; before, every signed-in user opened such a file by its number.</summary>
     [Fact]
-    public async Task A_file_without_an_owning_record_keeps_the_rules_of_the_controller()
+    public async Task A_file_no_served_model_opens_is_closed()
     {
         await using var db = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
-        var definitions = StubDefinitions.Without("correspondence", RecordFileRig.Shipped(Letter));
+        var definitions = StubDefinitions.Without(null, RecordFileRig.Shipped(Letter));
         foreach (var file in new[] { new DocumentAttachment(), new DocumentAttachment { UploadedById = 3 }, new DocumentAttachment { IntakeProjectId = 4, RoutedEntityId = 5 }, new DocumentAttachment { DocumentRevisionId = 6 } })
-            Assert.All(await RecordFileRig.OpenAsync(db, file, definitions, "sara", "Engineer"), answer => Assert.IsType<FileStreamResult>(answer));
+            Assert.All(await RecordFileRig.OpenAsync(db, file, definitions, "sara", "SystemAdmin"), answer => Assert.IsType<ForbidResult>(answer));
+    }
+
+    /// <summary>SCRUM-1417: every shipped model whose record holds the number of a file says so, else that file would open for nobody; the model of the file table has the files no record holds.</summary>
+    [Fact]
+    public void The_shipped_models_say_which_files_they_hold()
+    {
+        var holders = ShippedDefinitions.All("model").Select(d => ModelAttachments.HolderOf(d.Key, d.Payload.ToJsonString())).OfType<ModelFileHolder>().ToDictionary(h => h.Model);
+        Assert.Equal(["attachment", "reply-attachment"], holders["vdr.comment"].Fields);
+        Assert.Equal(["main-file", "comment-sheet-file", "reply-sheet-file"], holders["vdr.submission"].Fields);
+        Assert.Equal(["attachment"], holders["core.procurement-communication"].Fields);
+        Assert.Equal(["attachment-id"], holders["supply.contract-ntp"].Fields);
+        Assert.Equal(["IntakeProjectId"], Assert.Single(holders.Values, h => h.Own is not null).Own);
     }
 
     [Fact]

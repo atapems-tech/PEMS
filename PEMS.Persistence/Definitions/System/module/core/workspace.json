@@ -550,7 +550,12 @@
     "contents": {
       "models": [
         "workspace.dashboard-widget",
+        "workspace.discipline-task",
         "workspace.notification"
+      ],
+      "screens": [
+        "core.discipline-workspace",
+        "core.discipline-workspaces"
       ]
     },
     "settings": {

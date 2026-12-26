@@ -150,7 +150,7 @@ public class ShellAccessibilityTests
     {
         var program = Read("PEMS.Web/Program.cs");
 
-        Assert.Contains("UseStatusCodePagesWithReExecute(\"/p/status-page\", \"?code={0}\")", program);   // inside the non-API branch since SCRUM-435
+        Assert.Contains("UseStatusCodePagesWithReExecute(PEMS.Web.Diagnostics.StatusPage.Address, \"?code={0}\")", program);   // inside the non-API branch since SCRUM-435
         // it must come after the exception handler and before routing/auth so every 4xx/5xx without a body is covered
         Assert.True(program.IndexOf("UseExceptionHandler", StringComparison.Ordinal) < program.IndexOf("UseStatusCodePagesWithReExecute", StringComparison.Ordinal));
         Assert.True(program.IndexOf("UseStatusCodePagesWithReExecute", StringComparison.Ordinal) < program.IndexOf("app.UseRouting()", StringComparison.Ordinal));

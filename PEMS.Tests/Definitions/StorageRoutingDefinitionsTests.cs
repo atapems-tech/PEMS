@@ -32,6 +32,18 @@ public sealed class StorageRoutingDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), db);
     }
 
+    [Theory]   // SCRUM-1417: no upload goes through the providers and the routes, so their pages say it; this test tells when the text has to go
+    [InlineData("core.storage-providers")]
+    [InlineData("core.storage-routing")]
+    public void The_page_says_what_it_does_not_affect_while_no_upload_uses_it(string page)
+    {
+        var web = Path.GetFullPath(Path.Combine(ShippedDefinitions.Folder, "..", "..", "..", "PEMS.Web"));
+        var users = Directory.EnumerateFiles(Path.Combine(web, "Definitions"), "*.cs").Where(f => File.ReadAllText(f).Contains("IEnterpriseFileStorageService", StringComparison.Ordinal)).ToList();
+        var text = ShippedDefinitions.ContainerPayload("screen", page).ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        Assert.Equal(users.Count == 0, text.Contains("Uploads do not use", StringComparison.Ordinal));
+        Assert.Equal(users.Count == 0, text.Contains("فایل‌های بارگذاری‌شده هنوز از این", StringComparison.Ordinal));
+    }
+
     private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     private static ActionInvocation Run(string action, string[] roles, params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", Params(action));

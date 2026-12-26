@@ -15,6 +15,52 @@
     "module": {
       "slug": "warehouse"
     },
+    "contents": {
+      "models": [
+        "warehouse.import-batch",
+        "warehouse.import-row",
+        "warehouse.irn",
+        "warehouse.irn-disposition",
+        "warehouse.irn-history",
+        "warehouse.irn-line",
+        "warehouse.material-category",
+        "warehouse.material-item",
+        "warehouse.movement",
+        "warehouse.order-line",
+        "warehouse.reservation",
+        "warehouse.spare-part",
+        "warehouse.stock",
+        "warehouse.storage-location",
+        "warehouse.store-requisition",
+        "warehouse.store-requisition-history",
+        "warehouse.store-requisition-line",
+        "warehouse.unit",
+        "warehouse.warehouse"
+      ],
+      "flows": [
+        "warehouse.irn",
+        "warehouse.irn-hold-resolution",
+        "warehouse.store-requisition",
+        "warehouse.warehouse-intake"
+      ],
+      "screens": [
+        "core.inventory",
+        "core.inventory-ledger",
+        "core.inventory-master-data",
+        "core.irn-details",
+        "core.irn-osd",
+        "core.irn-receipts",
+        "core.material-categories",
+        "core.material-item-details",
+        "core.material-items",
+        "core.spare-parts",
+        "core.spare-parts-low-stock",
+        "core.store-requisition-details",
+        "core.store-requisitions",
+        "core.uoms",
+        "core.warehouses"
+      ]
+    },
     "seed": {
       "warehouse-warehouses": {
         "version": 1,

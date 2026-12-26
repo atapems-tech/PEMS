@@ -1,0 +1,40 @@
+using System.Text.Json.Nodes;
+using PEMS.Tests.TestSupport;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1417: the colour of a badge in a list comes from its definition: a column that shows a state says its tones in words the grid knows, and a translated text takes them from a property of the row.</summary>
+public sealed class BadgeTonesShippedTests
+{
+    private static readonly string[] Known = ["success", "danger", "warning", "info", "primary", "accent", "neutral"];
+    private static readonly string[] States = ["status", "statusText", "severityText", "decision", "reason"];
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(Objects),
+        _ => [],
+    };
+
+    private static List<(string Place, JsonObject Column)> Badges()
+        => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
+            .SelectMany(f => Objects(JsonNode.Parse(File.ReadAllText(f))).Where(o => o["columns"] is JsonArray).SelectMany(o => o["columns"]!.AsArray().OfType<JsonObject>())
+                .Where(c => c["type"] is JsonValue t && t.TryGetValue<string>(out var type) && type == "badge")
+                .Select(c => (Path.GetFileNameWithoutExtension(f) + ": " + (string?)c["key"], c))).ToList();
+
+    [Fact]
+    public void A_state_column_says_its_tones()
+        => Assert.Empty(Badges().Where(b => States.Contains((string?)b.Column["key"]) && b.Column["tones"] is not JsonObject { Count: > 0 }).Select(b => b.Place));
+
+    [Fact]
+    public void Every_tone_is_one_the_grid_draws()
+        => Assert.Empty(Badges().SelectMany(b => (b.Column["tones"] as JsonObject ?? []).Where(t => !Known.Contains((string?)t.Value)).Select(t => $"{b.Place} {t.Key}: {t.Value}")));
+
+    [Theory]
+    [InlineData("core.change-sets", "statusText", "status")]
+    [InlineData("core.change-set", "severityText", "severity")]
+    [InlineData("core.eng-docs", "statusText", "statusKey")]
+    [InlineData("correspondence.letter", "reason", "reasonKey")]
+    public void A_translated_state_takes_its_tone_from_the_row(string file, string key, string field)
+        => Assert.Contains(Badges(), b => b.Place == file + ": " + key && (string?)b.Column["toneField"] == field);
+}

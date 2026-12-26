@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-opening-minutes" },
       "origin": { "kind": "record-type", "key": "supply-opening-minutes", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 3 },
+    "menu": { "in": "sourcing", "order": 3 },
     "fields": [
       {
         "name": "code",

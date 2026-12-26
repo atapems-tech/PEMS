@@ -49,6 +49,14 @@ public sealed class AccountPagesTests
         public string? Link(string? routeName, object? values) => null;
     }
 
+    /// <summary>What runs after the answer is sent.</summary>
+    private sealed class Sent : Microsoft.AspNetCore.Http.Features.HttpResponseFeature
+    {
+        private readonly List<Func<Task>> _after = [];
+        public override void OnCompleted(Func<object, Task> callback, object state) => _after.Add(() => callback(state));
+        public async Task CompleteAsync() { foreach (var run in _after) await run(); }
+    }
+
     private sealed class Temp : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
@@ -142,11 +150,22 @@ public sealed class AccountPagesTests
     public async Task Forgot_password_gives_one_neutral_answer_whatever_is_sent()
     {
         var w = RecoveryTestWorld.Create("acc_forgot");
+        var admin = await w.AddUser("admin", true);
         await w.AddUser("worker", false);
         var answers = new List<string>();
         foreach (var email in new[] { "worker@t.local", "nobody@t.local", "" })
-            answers.Add(CodePagesRig.Html(await Account(w).Controller.ForgotPassword(CodePagesRig.Post(("Email", email)))));
+        {
+            var controller = Account(w).Controller;
+            var sent = new Sent();
+            controller.HttpContext.Features.Set<Microsoft.AspNetCore.Http.Features.IHttpResponseFeature>(sent);
+            answers.Add(CodePagesRig.Html(await controller.ForgotPassword(CodePagesRig.Post(("Email", email)), w.Events)));
+            await sent.CompleteAsync();
+        }
         Assert.Single(answers.Distinct());
+        // SCRUM-1417: what the page says is true: the administrator is told, for the account that exists
+        var told = Assert.Single(w.Notes.Sent);
+        Assert.Equal((admin.Id, "/p/users"), (told.UserId, told.Link));
+        Assert.Contains("worker", told.Message);
         Assert.DoesNotContain("<form", answers[0]);
         var asked = CodePagesRig.Html(await Account(w).Controller.ForgotPassword());
         Assert.Contains("<form", asked);

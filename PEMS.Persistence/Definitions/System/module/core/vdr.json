@@ -23,6 +23,22 @@
         ]
       }
     },
+    "contents": {
+      "models": [
+        "vdr.comment",
+        "vdr.file",
+        "vdr.hold-cycle",
+        "vdr.item",
+        "vdr.submission"
+      ],
+      "flows": [
+        "vdr.item"
+      ],
+      "screens": [
+        "core.report-vdr",
+        "core.vdr"
+      ]
+    },
     "menu": { "title": {"en": "Vendor documents (VDR)", "fa": "مدارک سازندگان (VDR)"}, "icon": "bi-journal-check", "order": 620, "hidden": true },
     "permissions": {
       "vdr-defaults": {

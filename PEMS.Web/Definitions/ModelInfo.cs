@@ -107,6 +107,9 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public string Key => PEMS.Application.Definitions.Slug.Address(Module, Slug);
     public string Address => "/" + Module + "/" + Slug;
 
+    /// <summary>SCRUM-1417: the module that holds the model's definition (<see cref="PublishedDefinition.Module"/>); the module of the address is the start of its key.</summary>
+    public string? HeldBy { get; init; }
+
     /// <summary>SCRUM-1274: a system column a list or a detail page may show (is-active, created-at, updated-at) as a field of the page; null for any other name.</summary>
     public static ModelFieldInfo? SystemField(string name)
         => PEMS.Application.Definitions.Slug.IsValid(name) && ModelFieldLines.SystemColumns.TryGetValue(name, out var c)
@@ -179,7 +182,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
         {
-            Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (G-CE, SCRUM-1292)
+            HeldBy = model.Module, Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (G-CE, SCRUM-1292)
             Everyone = ModelOpenAccess.Of(root), DerivedOff = ModelDerivedOff.Of(root),   // SCRUM-1250 (E6, E6c)
         };
     }

@@ -15,6 +15,46 @@
     "module": {
       "slug": "part-catalogue"
     },
+    "contents": {
+      "models": [
+        "part-catalogue.approver",
+        "part-catalogue.commodity-group",
+        "part-catalogue.commodity-responsible",
+        "part-catalogue.currency",
+        "part-catalogue.group-child",
+        "part-catalogue.manufacturer",
+        "part-catalogue.planning-method",
+        "part-catalogue.position",
+        "part-catalogue.product-family",
+        "part-catalogue.request",
+        "part-catalogue.request-approval",
+        "part-catalogue.request-attachment",
+        "part-catalogue.request-attribute",
+        "part-catalogue.request-equipment",
+        "part-catalogue.request-note",
+        "part-catalogue.request-step",
+        "part-catalogue.responsibility",
+        "part-catalogue.responsibility-position",
+        "part-catalogue.section",
+        "part-catalogue.section-group",
+        "part-catalogue.settings",
+        "part-catalogue.step",
+        "part-catalogue.stock-grade",
+        "part-catalogue.supplier",
+        "part-catalogue.technical-class",
+        "part-catalogue.type-designation"
+      ],
+      "flows": [
+        "part-catalogue.request"
+      ],
+      "screens": [
+        "core.pc-admin",
+        "core.pc-admin-diagnose",
+        "core.pc-report",
+        "core.pc-request-details",
+        "core.pc-requests"
+      ]
+    },
     "menu": { "title": {"en": "Part Catalogue", "fa": "کاتالوگ قطعه"}, "icon": "bi-journal-plus", "order": 505, "hidden": true },
     "permissions": {
       "part-catalogue-access": {

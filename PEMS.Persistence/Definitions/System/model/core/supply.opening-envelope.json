@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-opening-envelope" },
       "origin": { "kind": "record-type", "key": "supply-opening-envelope", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 4 },
+    "menu": { "in": "sourcing", "order": 4 },
     "fields": [
       { "name": "minutesId", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply-opening-minutes", "required": true },
       { "name": "vendorId", "type": "number", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "required": true },

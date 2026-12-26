@@ -269,7 +269,7 @@ public sealed class PmPlanCreateShippedTests
 
         // the failure mode is read only when the strategy names one; the criticality is the active one of the tag
         Assert.Equal("not isEmpty(steps.s['failure-mode'])", (string?)Step(FormSteps(), "f")["when"]);
-        Assert.True((bool)Step(FormSteps(), "c")["parameters"]!["where"]!["IsActive"]!);
+        Assert.True((bool)Step(FormSteps(), "c")["parameters"]!["where"]!["is-active"]!);
         Assert.Equal("literal:Fixed", (string?)ShippedDefinitions.Payload("data-source", "maintenance-plan-form")["parameters"]!["row"]!["scheduleMode"]);
     }
 
@@ -281,7 +281,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.Create", (string?)source["permission"]);
         Assert.Equal("maintenance.strategy-assignment", (string?)list["recordType"]);
-        Assert.True((bool)list["allRows"]!);   // under the right of the source: the model does not name it
+        Assert.Equal("MaintenancePlan.Create", (string?)list["permission"]);   // read under the right of the source: the model does not name it
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(list));
 
         var where = (JsonObject)list["where"]!;

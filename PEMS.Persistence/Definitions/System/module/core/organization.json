@@ -15,6 +15,35 @@
     "module": {
       "slug": "organization"
     },
+    "contents": {
+      "models": [
+        "organization.assignment",
+        "organization.blocked-request",
+        "organization.crew",
+        "organization.crew-member",
+        "organization.department",
+        "organization.discipline",
+        "organization.employee",
+        "organization.employee-certification",
+        "organization.employee-labor-rate",
+        "organization.employee-qualification",
+        "organization.employee-skill",
+        "organization.maintenance-group",
+        "organization.position",
+        "organization.team",
+        "organization.team-member"
+      ],
+      "screens": [
+        "core.departments",
+        "core.disciplines",
+        "core.employee-details",
+        "core.employees",
+        "core.organization-chart",
+        "core.organization-import",
+        "core.organization-issues",
+        "core.organization-positions"
+      ]
+    },
     "seed": {
       "organization-departments": {
         "version": 1,

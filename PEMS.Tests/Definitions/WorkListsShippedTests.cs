@@ -130,7 +130,7 @@ public sealed class WorkListsShippedTests
         Assert.Equal("MaintenanceStrategy.View", (string?)Payload(source)["permission"]);
         if ((string?)Payload(source)["provider"] == "record")
         {
-            Assert.True((bool)parameters["allRows"]!);
+            Assert.True((bool?)parameters["allRows"] ?? (string?)parameters["permission"] == "MaintenanceStrategy.View");
             Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
             return;
         }

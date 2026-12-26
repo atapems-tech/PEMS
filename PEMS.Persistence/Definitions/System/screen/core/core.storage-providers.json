@@ -284,6 +284,14 @@
                   "id": "storage-providers-intro",
                   "blocks": [
                     {
+                      "type": "alert",
+                      "tone": "warning",
+                      "text": {
+                        "en": "Uploads do not use these providers yet: every file is kept in the application's own file folder. What is saved here has no effect on files today; only the connection test works.",
+                        "fa": "فایل‌های بارگذاری‌شده هنوز از این محل‌ها استفاده نمی‌کنند: همه‌ی فایل‌ها در پوشه‌ی فایل خود برنامه نگه‌داری می‌شوند. آنچه این‌جا ذخیره شود امروز اثری روی فایل‌ها ندارد؛ فقط آزمایش اتصال کار می‌کند."
+                      }
+                    },
+                    {
                       "type": "text",
                       "css": "text-muted small",
                       "text": {

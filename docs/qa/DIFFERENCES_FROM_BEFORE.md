@@ -500,3 +500,24 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | OP1 | Improvement | A manager with only the role Services.Requester had to approve a request but could not open it: the role sees only its own requests | The person who must decide now also sees and opens the request, as long as that step is open. After the decision the request is closed for this person again | Vehicle request, taxi request, travel cost claim |
 | OP2 | Improvement | A Persian PDF was drawn with Arial of the server; a server without Arial took any other font | It is drawn with Vazirmatn, which is part of the program. English PDFs stay with Arial | Every PDF in Persian |
 | OP3 | Improvement | Old rows of the audit log held password hashes, sign-in tokens and the encrypted password of a storage provider (OD10) | They say that the value changed, by whom and when, without the value. The upgrade does it once and cannot be undone; a backup made before still holds the values | Administration, audit log |
+
+## Faults found by the audit (SCRUM-1417)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| AF1 | Improvement | Contracts, material requisitions and demands had moved into the module of supply, which ships switched off, so their data was not read | Supply is on. The part that was hidden before (supplier evaluation, awards, guarantees, annual plan) stays hidden, as the module Sourcing | Contracts, requisitions, demands |
+| AF2 | Limitation | An installation that had switched supply on had both parts | It switches the module Sourcing on once | Module page |
+| AF3 | Improvement | A module that was switched off kept the pages whose name did not start with the name of the module | All its pages, forms and menu entries are hidden | Module page, menu |
+| AF4 | Improvement | A person whose account was switched off went on working until signing out | The person is signed out at the next check (about a minute) | Users |
+| AF5 | Limitation | A file that belongs to no known record opened for every signed-in user | It is closed. Files of a VDR comment or submission need the right to see VDR or engineering, intake files the right to review them (or to have uploaded them) | /Files/Download, /Files/Preview |
+| AF6 | Limitation | 15 lists and totals (documents, work and failures of an equipment, actions of a meeting, totals of letters) could be read without a right | They ask the right of their module, or follow the access to the records | Equipment, meetings, correspondence reports |
+| AF7 | Improvement | "Forgot password" said that an administrator was told, and nobody was | The administrators get a notification and the request stands in the security events; at most one an hour for an account | Sign-in |
+| AF8 | Improvement | The error page needed the database | It is shown also when the database is away. It has no side menu | Errors |
+| AF9 | Improvement | The task inbox read the oldest 200 records and left out those the person may not decide, so newer tasks were missing | It reads on until 200 tasks of the person are found, own and newest first | My Work |
+| AF10 | Improvement | A condition that could not be worked out left out a step, an effect or a notification without a word | The action is refused with a message and nothing is saved; reminders and personal rules leave out only that one. It is in the log | Actions, flows, reminders |
+| AF11 | Improvement | The colour of a badge was guessed from words: "Inactive" was green | The colour comes from the definition; a value without one is grey | Lists |
+| AF12 | Improvement | The limits of the deal levels were fixed, and the page of the levels changed nothing | The level and the sealed opening follow the page. A stored route changes when it is saved again | Sourcing, purchase routes |
+| AF13 | Improvement | Only the system administrator could put a work order on hold | The head of a maintenance discipline can. In an existing database tick Hold once for this role | Work orders, role permissions |
+| AF14 | Improvement | Three rights of approval in knowledge and strategy could be given and taken and changed nothing | A step asks the right and the role: taking the right away stops the approval | Knowledge, strategy |
+| AF15 | Improvement | A refused RCM decision always named the status DRAFT | It names the real status | RCM |
+| AF16 | Limitation | The pages of the storage providers and routes looked as if uploads used them | They say that uploads do not use them yet (SCRUM-1421) | Storage |

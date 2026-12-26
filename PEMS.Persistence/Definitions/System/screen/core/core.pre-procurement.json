@@ -185,7 +185,10 @@
                     {
                       "key": "status",
                       "width": 130,
-                      "type": "badge"
+                      "type": "badge",
+                      "tones": {
+                        "Open": "info"
+                      }
                     },
                     {
                       "key": "raisedAt",

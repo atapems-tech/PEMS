@@ -553,7 +553,7 @@
                 }
               }
             ],
-            "allRows": true,
+            "permission": "Equipment.View|MaterialRequisition.View",
             "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date" }
           }
         }

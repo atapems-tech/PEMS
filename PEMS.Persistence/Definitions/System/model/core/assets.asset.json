@@ -98,7 +98,6 @@
             "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } }, "is-active": true },
             "sort": ["-failure-date"],
             "as": { "failureDate": "failure-date", "failureMode": "mode-text", "failureCause": "cause-text" },
-            "allRows": true,
             "computed": [
               {
                 "name": "downtimeHours",
@@ -268,8 +267,7 @@
             "fields": ["id", "work-order-number", "description", "status", "created-at"],
             "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } } },
             "sort": ["-created-at"],
-            "as": { "workOrderNo": "work-order-number", "createdDate": "created-at" },
-            "allRows": true
+            "as": { "workOrderNo": "work-order-number", "createdDate": "created-at" }
           }
         }
       },

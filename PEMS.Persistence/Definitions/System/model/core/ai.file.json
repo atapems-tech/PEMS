@@ -43,7 +43,8 @@
         },
         "system": { "is-active": "IsActive", "created-at": "UploadDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
-      }
+      },
+      "attachments": { "own": ["IntakeProjectId"] }
     },
     "fields": [
       { "slug": "document", "type": "lookup", "title": { "en": "Document", "fa": "مدرک" }, "target": "documents.item" },

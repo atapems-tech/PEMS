@@ -156,7 +156,8 @@ public sealed class RcmFmeaShippedTests
     public void Only_an_approved_decision_of_the_class_of_the_tag_is_applied()
     {
         Assert.True(Kind(decision: "PM").Ok);
-        Assert.Contains("APPROVED", Kind(state: "draft", decision: "PM").FormError!.Texts["en"]);
+        foreach (var (state, shown) in new[] { ("draft", "DRAFT"), ("retired", "RETIRED") })   // SCRUM-1417: the status the decision has, in both languages, not a fixed word
+            Assert.All(Kind(state: state, decision: "PM").FormError!.Texts, text => Assert.EndsWith(": " + shown + ").", text.Value));
         Assert.Contains("class", Kind(own: "5", decision: "PM").FormError!.Texts["en"]);
     }
 

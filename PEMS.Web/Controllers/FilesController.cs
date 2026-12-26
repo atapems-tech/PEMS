@@ -75,9 +75,8 @@ public class FilesController : Controller
         if (attachment == null)
             return NotFound();
 
-        // ۲/۳. Authorization + Scope/Parent Entity Access Check - بر اساس نوع والد واقعی
-        var (allowed, denyReason) = await CheckAccessAsync(attachment);
-        if (!allowed)
+        // ۲/۳. Authorization + Scope/Parent Entity Access Check. SCRUM-1417: the models decide alone (storage.attachments); a file no published model opens is closed
+        if (!await _modelFiles.MayOpenAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default))
         {
             // طبق بند صریح: کاربر احراز-هویت-شده‌ی بدون مجوز باید ۴۰۳ بگیرد، نه فقط یک NotFound
             // گمراه‌کننده که وجود فایل را هم پنهان می‌کند
@@ -110,26 +109,5 @@ public class FilesController : Controller
         var inline = preview && PEMS.Application.Uploads.UploadPolicy.IsInlineSafe(attachment.FileName);
         PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, mimeType, attachment.FileName, inline);
         return File(stream, mimeType, enableRangeProcessing: true);
-    }
-
-    private async Task<(bool Allowed, string? Reason)> CheckAccessAsync(PEMS.Domain.Entities.DocumentAttachment attachment)
-    {
-        // SCRUM-1250 (E7), SCRUM-1415: a file whose link column a model declares (storage.attachments) is the model's: it opens by the rule of its files, else for whoever may read the record
-        if (await _modelFiles.MayReadAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default) is { } byModel)
-            return byModel ? (true, null) : (false, "The record of the file is not visible to this user");
-
-        // SCRUM-1402: the file of another record that no published model has claimed above (a switched-off module, an unpublished model) is closed, not open to every signed-in user
-        if (PEMS.Web.Definitions.ModelAttachments.HasRecord(_context.Model, attachment, nameof(attachment.DocumentRevisionId), nameof(attachment.IntakeProjectId)))
-            return (false, "No published model owns the record of the file");
-
-        if (attachment.IntakeProjectId.HasValue)
-        {
-            // Intake: پیوست هنوز مسیریابی نشده - فقط کاربر واردشده (مطابق سطح فعلی ماژول Intake)
-            return (true, null);
-        }
-
-        // بدون هیچ FK والدی (مثلاً پیوست‌های Comment/Reply ماژول VDR که طبق طراحی موجود
-        // DocumentId ندارند) - سطح دسترسی امروز هم همین است: فقط ورود معتبر
-        return (true, null);
     }
 }

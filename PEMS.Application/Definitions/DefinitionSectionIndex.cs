@@ -41,6 +41,8 @@ public sealed class DefinitionSectionIndex
     {
         var held = new Dictionary<(string, string, string), HeldDefinition>();
         var containers = new HashSet<(string, string, string)>();
+        var read = new List<(StoredContainer Row, JsonObject Payload)>();
+        var modules = new ModuleContents();
         foreach (var row in rows.Where(r => DefinitionSections.IsContainerKind(r.Kind))
                      .OrderBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
         {
@@ -48,6 +50,11 @@ public sealed class DefinitionSectionIndex
             try { payload = JsonNode.Parse(row.PayloadJson) as JsonObject; }
             catch (JsonException) { continue; }
             if (payload is null || !DefinitionSections.IsSectioned(row.Kind, payload)) continue;
+            if (row.Kind == DefinitionSections.Module) modules.Add(row.Key, payload);
+            read.Add((row, payload));
+        }
+        foreach (var (row, payload) in read)
+        {
             containers.Add((row.AppKey, row.Kind, row.Key));
             var given = DefinitionSections.Expand(row.Kind, row.Key, payload).Definitions;
             // SCRUM-1328: a stored screen whose pages a model serves now gives no menu place either: the model has it, and the link would stand twice
@@ -58,7 +65,7 @@ public sealed class DefinitionSectionIndex
                 var appKey = d.AppKey ?? row.AppKey;
                 var id = (appKey, d.Kind, d.Key);
                 if (held.ContainsKey(id) || ownRows?.Contains(id) == true) continue;
-                var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), d.TitleJson ?? row.TitleJson);
+                var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), d.TitleJson ?? row.TitleJson) { Module = modules.ModuleOf(row.Kind, row.Key) };
                 held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, d.Own ? row.DescriptionJson : d.DescriptionJson);
             }
         }

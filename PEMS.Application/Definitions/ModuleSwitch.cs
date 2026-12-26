@@ -3,10 +3,10 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1023, SCRUM-1030: the modules that are switched off in this installation. A module is a set of definitions whose keys start with the module key (ADR-0017), and its
-/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/supply.json</c>, payload <c>{ "enabled": false }</c>), shipped by the
-/// system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A switched-off module is hidden by its
-/// key alone: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
+/// SCRUM-1023, SCRUM-1030: the modules that are switched off in this installation. A module is the set of definitions it holds or lists (<see cref="ModuleContents"/>), and its
+/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/{module}.json</c>, payload <c>{ "enabled": false }</c>), shipped by the
+/// system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A switched-off module is only
+/// hidden: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
 /// and then again at most every <see cref="Fresh"/>, so a published change shows without a restart. No setting in env.
 /// </summary>
 public sealed class ModuleSwitch
@@ -17,8 +17,11 @@ public sealed class ModuleSwitch
     /// <summary>How long a read list of switched-off modules is used before it is read again.</summary>
     public static readonly TimeSpan Fresh = TimeSpan.FromSeconds(30);
 
-    /// <summary>The link prefixes of the definition routes (page, form, action, data source).</summary>
-    private static readonly string[] RoutePrefixes = ["/p/", "/f/", "/a/", "/d/"];
+    /// <summary>The link prefixes of the definition routes and the kind each one opens.</summary>
+    private static readonly (string Prefix, string Kind)[] RoutePrefixes = [("/p/", "page"), ("/f/", "form"), ("/a/", "action"), ("/d/", "data-source")];
+
+    /// <summary>The kinds behind a slug address, and behind the pages, forms, sources and actions derived from them.</summary>
+    private static readonly string[] SlugKindsOfLinks = [DefinitionSections.Model, DefinitionSections.Screen];
 
     /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another setting.</summary>
     public const string SettingPrefix = "Features:";
@@ -26,6 +29,7 @@ public sealed class ModuleSwitch
     private readonly bool _fixed;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile string[] _disabled = [];
+    private volatile IReadOnlyDictionary<(string Kind, string Key), bool> _opened = new Dictionary<(string, string), bool>();   // SCRUM-1417: what a link opens, and whether its module is off
     private long _readAtTicks;   // UTC ticks of the last read; 0 = read at the next use
 
     /// <summary>The switch of the installation: read from the module definitions.</summary>
@@ -70,6 +74,12 @@ public sealed class ModuleSwitch
         {
             if (DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
             _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting));
+            var opened = new Dictionary<(string, string), bool>();
+            if (Any)
+                foreach (var kind in RoutePrefixes.Select(p => p.Kind).Concat(SlugKindsOfLinks))
+                    foreach (var d in await store.ListPublishedAsync(kind, "core", ct))
+                        if (d.Module is not null) opened[(kind, d.Key.ToLowerInvariant())] = IsDisabled(d);
+            _opened = opened;
             Interlocked.Exchange(ref _readAtTicks, DateTime.UtcNow.Ticks);
         }
         finally { _gate.Release(); }
@@ -90,6 +100,9 @@ public sealed class ModuleSwitch
             if (Owns(m, key)) return true;
         return false;
     }
+
+    /// <summary>SCRUM-1417: true when the module the definition belongs to is switched off, whatever its key starts with; a definition of no container is judged by its key.</summary>
+    public bool IsDisabled(PublishedDefinition definition) => definition.Module is { } module ? _disabled.Contains(module, StringComparer.OrdinalIgnoreCase) : IsDisabled(definition.Key);
 
     /// <summary>
     /// SCRUM-1283: the module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a dot, any case. <see cref="IsDisabled"/>
@@ -113,7 +126,7 @@ public sealed class ModuleSwitch
         var p = path.Trim();
         var cut = p.IndexOfAny(new[] { '?', '#' });
         if (cut >= 0) p = p[..cut];
-        foreach (var prefix in RoutePrefixes)
+        foreach (var (prefix, _) in RoutePrefixes)
         {
             var at = p.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
             if (at < 0) continue;
@@ -135,7 +148,20 @@ public sealed class ModuleSwitch
     public bool IsDisabledPath(string? path)
     {
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
-        return _disabled.Any(m => OwnsPath(m, path));
+        return Opened(path) ?? _disabled.Any(m => OwnsPath(m, path));
+    }
+
+    /// <summary>SCRUM-1417: whether the module of what a link opens is off: of the stored definition itself, else of the model or screen it is derived from; null when neither is known.</summary>
+    private bool? Opened(string path)
+    {
+        if (KeyOfPath(path, out var isSlug)?.ToLowerInvariant() is not { } key) return null;
+        var clean = path.Split('?', '#')[0];
+        if (isSlug) key = string.Join('.', clean.Split('/', StringSplitOptions.RemoveEmptyEntries).SkipWhile(s => s == "api")).ToLowerInvariant();
+        else if (_opened.TryGetValue((RoutePrefixes.First(p => clean.Contains(p.Prefix, StringComparison.OrdinalIgnoreCase)).Kind, key), out var off)) return off;
+        for (; key.Contains('.'); key = key[..key.LastIndexOf('.')])   // m.x.s, then m.x
+            foreach (var kind in SlugKindsOfLinks)
+                if (_opened.TryGetValue((kind, key), out var derived)) return derived;
+        return null;
     }
 
     /// <summary>SCRUM-1254: the module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case segment, no slug).</summary>
@@ -159,13 +185,14 @@ public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSw
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         await modules.RefreshAsync(inner, ct);
-        return kind != ModuleSwitch.Kind && modules.IsDisabled(key) ? null : await inner.GetPublishedAsync(kind, key, appKey, ct);
+        var found = await inner.GetPublishedAsync(kind, key, appKey, ct);
+        return kind != ModuleSwitch.Kind && found is not null && modules.IsDisabled(found) ? null : found;
     }
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
     {
         await modules.RefreshAsync(inner, ct);
         var all = await inner.ListPublishedAsync(kind, appKey, ct);
-        return modules.Any && kind != ModuleSwitch.Kind ? all.Where(d => !modules.IsDisabled(d.Key)).ToList() : all;
+        return modules.Any && kind != ModuleSwitch.Kind ? all.Where(d => !modules.IsDisabled(d)).ToList() : all;
     }
 }

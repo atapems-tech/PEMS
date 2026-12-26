@@ -216,7 +216,43 @@ public class RecoveryEventServiceTests
         Assert.Equal(RecoveryEventRules.MaxNameLength, RecoveryEventRules.Trim(new string('x', 999), RecoveryEventRules.MaxNameLength)!.Length);
         Assert.Equal(RecoveryFailureReasons.Other, RecoveryFailureReasons.Normalize(null));
         Assert.Equal(RecoveryFailureReasons.RateLimited, RecoveryFailureReasons.Normalize(RecoveryFailureReasons.RateLimited));
-        Assert.True(RecoveryMethods.All.All(m => RecoveryMethods.Label(m).Length > 0));
+        Assert.All(RecoveryMethods.All, m => Assert.Empty(RecoveryEventService.Label(m).MissingLanguages(["fa", "en"])));
+    }
+
+    /// <summary>SCRUM-1417: the request of the page of the forgotten password reaches every active administrator, once an hour for one account, and only for an active account.</summary>
+    [Fact]
+    public async Task A_forgotten_password_is_told_to_the_administrators_once_an_hour()
+    {
+        var e = NewEnv();
+        var admin = await AddUser(e, "admin1", true);
+        await AddUser(e, "admin2", true, active: false);
+        foreach (var (name, active) in new[] { ("worker", true), ("gone", false) })
+        {
+            var user = await AddUser(e, name, false, active);
+            user.NormalizedEmail = user.Email!.ToUpperInvariant();
+        }
+        await e.Ctx.SaveChangesAsync();
+
+        Assert.Equal(1, await e.Service.RequestPasswordHelpAsync(" worker@t.local ", "::ffff:1.2.3.4"));
+        Assert.Equal(0, await e.Service.RequestPasswordHelpAsync("worker@t.local", null));
+        Assert.Equal(0, await e.Service.RequestPasswordHelpAsync("gone@t.local", null));
+        Assert.Equal(0, await e.Service.RequestPasswordHelpAsync("nobody@t.local", null));
+        Assert.Equal(admin.Id, Assert.Single(e.Notes.Sent).UserId);
+        var ev = await e.Ctx.SecurityEvents.SingleAsync();
+        Assert.Equal((RecoveryEventTypes.PasswordHelp, RecoveryMethods.ForgotPassword, "worker", "1.2.3.4"), (ev.EventType, ev.Method, ev.TargetUserName, ev.IpAddress));
+    }
+
+    [Fact]
+    public async Task A_request_of_an_hour_ago_does_not_silence_a_new_one()
+    {
+        var e = NewEnv();
+        await AddUser(e, "admin1", true);
+        var user = await AddUser(e, "worker", false);
+        user.NormalizedEmail = user.Email!.ToUpperInvariant();
+        e.Ctx.SecurityEvents.Add(new SecurityEvent { EventType = RecoveryEventTypes.PasswordHelp, Method = RecoveryMethods.ForgotPassword, Result = RecoveryResults.Success, TargetUserId = user.Id, TargetUserName = user.UserName,
+            OccurredAtUtc = DateTime.UtcNow - RecoveryEventService.HelpAgainAfter - TimeSpan.FromMinutes(1) });
+        await e.Ctx.SaveChangesAsync();
+        Assert.Equal(1, await e.Service.RequestPasswordHelpAsync("worker@t.local", null));
     }
 
     // ------------------------------------------------------------------ UsersController.Edit (مسیر قدیمی ریست رمز)

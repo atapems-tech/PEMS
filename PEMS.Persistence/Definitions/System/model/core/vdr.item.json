@@ -817,7 +817,7 @@
                 "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
               }
             ],
-            "allRows": true,
+            "permission": "Equipment.View|VDR.View",
             "as": {
               "vdrItemId": "id",
               "sequenceNo": "sequence-no",

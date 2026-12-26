@@ -264,12 +264,18 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ForgotPassword(IFormCollection form)
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(PEMS.Web.Security.RecoveryRateLimiting.PolicyName)]
+    public async Task<IActionResult> ForgotPassword(IFormCollection form, [FromServices] IRecoveryEventService recovery)
     {
-        // در فاز فعلی (Framework)، ارسال ایمیل واقعی پیاده‌سازی نشده است.
-        // پیام عمومی نمایش داده می‌شود تا کاربر بداند باید با مدیر سیستم تماس بگیرد؛
-        // در فاز بعدی می‌توان سرویس ارسال ایمیل واقعی (SMTP/SendGrid و ...) اضافه کرد.
-
+        // SCRUM-1417: the administrators are told after the answer is sent: neither its text nor its time says whether the account exists
+        string? email = form["Email"], ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;   // not known any more when the answer is sent
+        Response.OnCompleted(async () =>
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
+            try { await recovery.RequestPasswordHelpAsync(email, ip); }
+            catch (Exception ex) { _logger.LogError(ex, "The administrators could not be told about a forgotten password."); }
+        });
         return await ForgotPasswordPage(sent: true);
     }
 }

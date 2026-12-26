@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-supplier-evaluation" },
       "origin": { "kind": "record-type", "key": "supply-supplier-evaluation", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 8 },
+    "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       {
         "name": "code",

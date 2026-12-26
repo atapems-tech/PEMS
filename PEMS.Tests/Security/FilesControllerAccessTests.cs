@@ -35,8 +35,13 @@ public class FilesControllerAccessTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(IsolatedDbName);
-        foreach (var key in DocumentModels)   // as at start: the models are bound to their tables
+        foreach (var key in DocumentModels)   // as at start: the models are bound to their tables, and the view over the two tables of a kind is made
+        {
             Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)), EntityCatalog.Default(), _ctx.Model));
+            if (ModelAdoptions.TableOf(key) is not { Parts: not null } split) continue;
+            await _ctx.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema(key.Split('.')[0]));
+            await _ctx.Database.ExecuteSqlRawAsync(ModelAdoptions.ViewSql(split));
+        }
         _storageRoot = Path.Combine(Path.GetTempPath(), "pems_filesecuritytest_" + Guid.NewGuid());
         _storage = new LocalFileStorageProviderTestable(_storageRoot);
 

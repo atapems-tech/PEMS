@@ -1,5 +1,6 @@
 using System.Globalization;
 using PEMS.Application.ActorResolution;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -50,7 +51,15 @@ public static partial class ModelFlows
             // SCRUM-1250 (E5): a when may read user.employee and user.discipline (read only when one names them)
             var whenUser = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, status.Actors.Select(a => a.When), ct);
             _facts ??= Flow is { Facts.Count: > 0 } ? await ModelFlowRouting.ValuesAsync(services, db, Flow, type, row, ct) : new Dictionary<string, object?>();   // SCRUM-1069
-            if (ModelFlowActors.Pick(status.Actors, ModelFlowRouting.With(row, _facts), invocation.UserName, invocation.Roles, whenUser) is not { } owner)
+            FlowResponsible? owner;
+            try { owner = ModelFlowActors.Pick(status.Actors, ModelFlowRouting.With(row, _facts), invocation.UserName, invocation.Roles, whenUser); }
+            catch (ExpressionException e)
+            {
+                // SCRUM-1417: never a skip: the status waits without an owner, as one that is not set up, so an approval is not passed over
+                BrokenConditions.Log(services, e, $"the owners of the status {status.Slug} of the flow {type.FlowKey}", Id);
+                return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
+            }
+            if (owner is null)
                 return new(FlowResolutionKind.Skipped, "EntryCondition", [], "EntryCondition", null, status.Actors[0].Skip);
             // no resolver configured: fail closed
             if (services.GetService<IEnterpriseActorResolver>() is not { } resolver)

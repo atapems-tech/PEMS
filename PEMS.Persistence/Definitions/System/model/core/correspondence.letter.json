@@ -1132,7 +1132,7 @@
                 "columns": [
                   { "key": "number", "width": 140, "href": "/p/letter-details?id={id}", "header": { "en": "Letter no.", "fa": "شماره نامه" } },
                   { "key": "subject", "width": 320, "href": "/p/letter-details?id={id}", "header": { "en": "Subject", "fa": "موضوع" } },
-                  { "key": "reason", "width": 160, "type": "badge", "header": { "en": "Reason", "fa": "علت" } },
+                  { "key": "reason", "width": 160, "type": "badge", "toneField": "reasonKey", "tones": { "OverdueReferral": "danger", "OverdueResponse": "danger" }, "header": { "en": "Reason", "fa": "علت" } },
                   { "key": "due", "width": 130, "type": "due-date", "header": { "en": "Due", "fa": "سررسید" } },
                   { "key": "daysOverdue", "width": 115, "type": "number", "header": { "en": "Days overdue", "fa": "روز عقب‌افتادگی" } }
                 ],
@@ -1299,7 +1299,7 @@
               },
               { "sort": ["-daysOverdue", "id"] },
               { "limit": 10 },
-              { "select": { "id": "id", "number": "number", "subject": "subject", "reason": "reason", "due": "due", "daysOverdue": "daysOverdue" } }
+              { "select": { "id": "id", "number": "number", "subject": "subject", "reasonKey": "reasonKey", "reason": "reason", "due": "due", "daysOverdue": "daysOverdue" } }
             ]
           },
           "letter-dashboard-letters": {
@@ -2676,7 +2676,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
             "measures": [
               { "name": "TotalLetters", "fn": "count" },
@@ -2738,7 +2738,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
             "groupBy": "letter-date",
             "bucket": "month",
@@ -2782,7 +2782,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
             "groupBy": "status",
             "measures": [{ "name": "count", "fn": "count" }]
@@ -2812,7 +2812,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "is-active": true,
               "project": "param:projectId?",
@@ -2849,7 +2849,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "is-active": true,
               "project": "param:projectId?",

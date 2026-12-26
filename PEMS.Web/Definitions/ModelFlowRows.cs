@@ -234,7 +234,7 @@ public static class ModelFlowRows
             if (rows["resolve"] is JsonArray && changes.Count > 0 && resolved.Flow.Status(transition.To) is { Final: true } && !(resolved.Flow.Status(current) is { Final: true }))
                 await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
             foreach (var told in (rows["notify"] as JsonArray ?? []).OfType<JsonObject>())
-                await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct);
+                if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct) is { } untold) return untold;
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = toId.Value.ToString(CultureInfo.InvariantCulture) });
         }, ct);
     }

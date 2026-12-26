@@ -275,7 +275,6 @@
                 "everyRow": true
               }
             ],
-            "allRows": true,
             "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
           }
         }

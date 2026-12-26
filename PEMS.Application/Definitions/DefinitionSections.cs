@@ -424,7 +424,7 @@ public static class DefinitionSections
                     for (var i = 0; i < items.Count; i++) Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
                 continue;
             }
-            if (kind == Module && name == "contents") { Unknown(value, name, [], ContentsLists, at); continue; }
+            if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {
                 // the head section: the converter's own properties, then what the head's old kind reads (a screen: everything; a screen headed by a page: nothing more)
@@ -441,9 +441,6 @@ public static class DefinitionSections
         }
         return found;
     }
-
-    // the lists the module's contents section holds (chapter 14)
-    private static readonly HashSet<string> ContentsLists = new(StringComparer.Ordinal) { "models", "flows", "screens" };
 
     private static bool Filled(JsonNode? value) => value switch
     {

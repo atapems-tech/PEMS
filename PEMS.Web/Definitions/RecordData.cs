@@ -68,18 +68,18 @@ public static class RecordAccess
 
     /// <summary>
     /// SCRUM-1250 (wave 2d): <c>"allRows": true</c> in a record grid: the source reads every row its <c>where</c> keeps, without the model's row access (its read permission and the source's own
-    /// permission stay). Only for a list or count whose where is bound by a request parameter or by the signed-in user (<see cref="CheckAllRows"/>): what is related to one record that every reader
-    /// may see, or what is the user's own.
+    /// permission stay). Only for a list or count whose where is bound by a request parameter or by the signed-in user, or that names a permission (<see cref="CheckAllRows"/>): what is related to
+    /// one record that every reader may see, or what is the user's own.
     /// </summary>
     public static bool AllRows(IReadOnlyDictionary<string, string?> parameters) => string.Equals(parameters.GetValueOrDefault("allRows"), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The definition check of <c>allRows</c>: true, with a where that holds a request parameter (<c>param:name</c>) or a value of the signed-in user (<c>$userEmployee</c>), so the source can never read the whole model.</summary>
+    /// <summary>The definition check of <c>allRows</c>: true, with a <see cref="Permission"/> or a where bound to the request or the signed-in user (<see cref="WhereWords.IsBound"/>), so nobody reads the whole model by leaving a parameter out (SCRUM-1417).</summary>
     public static void CheckAllRows(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["allRows"] is not { } node) return;
         if (!IsYesNo(node)) errors.WrongType("/allRows", "allRows is true or false.");
-        else if (On(node) && !(parameters["where"] is JsonObject where && (WhereWords.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
-            errors.Required("/allRows", "A source that reads every row names a where with a request parameter (param:name) or a user value ($userEmployee): it never reads the whole model.");
+        else if (On(node) && EntityJson.Str(parameters[Permission]) is null && !WhereWords.IsBound(parameters["where"]))
+            errors.Required("/allRows", "A source that reads every row names a permission, or a where with a parameter the request must give (param:name, not param:name?) or a user value ($userEmployee): it never reads the whole model.");
     }
 
     /// <summary>SCRUM-1283: <see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>

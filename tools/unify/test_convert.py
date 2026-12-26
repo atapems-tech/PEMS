@@ -304,6 +304,16 @@ class ConvertTests(unittest.TestCase):
         head["model/core/shop.order.json"]["payload"]["model"]["origin"]["props"].append("gone")
         self.assertTrue(any("does not give back" in p for p in cv.check_containers(self.files_of(head), menus)))
 
+    def test_the_check_wants_every_container_in_the_contents_of_one_module(self):   # SCRUM-1417
+        _, _, out = self.run_world()
+        menus = cv.read_menus(MENUS_CS)
+        for change, wanted in ((lambda c: c["models"].remove("shop.order"), "model shop.order: in the contents of no module"),
+                               (lambda c: c["models"].append("shop.order"), "model shop.order: in the contents of 2 modules"),
+                               (lambda c: c["screens"].append("shop.gone"), "lists the screen shop.gone, which is not there")):
+            bad = copy.deepcopy(out)
+            change(bad["module/core/shop.json"]["payload"]["contents"])
+            self.assertTrue(any(wanted in p for p in cv.check_containers(self.files_of(bad), menus)), wanted)
+
     def test_the_check_finds_a_menu_the_sidebar_cannot_read(self):
         # SCRUM-1250 (N1): the menu section is the source of its module's sidebar section now, so --check reads it as the engine does (no menu file)
         _, _, out = self.run_world()

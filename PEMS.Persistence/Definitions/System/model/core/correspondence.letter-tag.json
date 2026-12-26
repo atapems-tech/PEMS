@@ -58,7 +58,7 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "correspondence.letter-tag",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "letter.is-active": true,
               "letter.project": "param:projectId?",

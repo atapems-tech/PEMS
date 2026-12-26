@@ -78,7 +78,10 @@ public sealed class PasswordHistoryValidator(PEMSDbContext ctx, IOptions<Passwor
     }
 }
 
-/// <summary>Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later.</summary>
+/// <summary>
+/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account that is switched off gets a new security
+/// stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
+/// </summary>
 public sealed class PemsUserManager(
     IUserStore<ApplicationUser> store,
     IOptions<IdentityOptions> optionsAccessor,
@@ -93,6 +96,13 @@ public sealed class PemsUserManager(
     IOptions<PasswordHistoryOptions> history)
     : UserManager<ApplicationUser>(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
 {
+    public override async Task<IdentityResult> UpdateAsync(ApplicationUser user)
+    {
+        var row = ctx.Entry(user);
+        var switchedOff = row.State != EntityState.Detached && row.Property(u => u.IsActive).OriginalValue && !user.IsActive;
+        return switchedOff ? await UpdateSecurityStampAsync(user) : await base.UpdateAsync(user);   // both save the whole user after the same checks
+    }
+
     public override async Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string currentPassword, string newPassword)
     {
         var replacedHash = user.PasswordHash;

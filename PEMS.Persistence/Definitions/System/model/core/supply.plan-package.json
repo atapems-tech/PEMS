@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-plan-package" },
       "origin": { "kind": "record-type", "key": "supply-plan-package", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 14 },
+    "menu": { "in": "sourcing", "order": 14 },
     "fields": [
       { "name": "planId", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply-annual-plan", "required": true },
       { "name": "title", "type": "text", "title": { "fa": "بسته", "en": "Package" }, "maxLength": 200, "required": true, "searchable": true },

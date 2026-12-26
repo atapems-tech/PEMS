@@ -200,7 +200,7 @@ public sealed class WriteInputsWave2Tests
         Assert.False(StepsAction.Runs("values.publish == 'false'", posted, returned));
         Assert.True(StepsAction.Runs("steps.std.article == '40'", posted, returned));
         Assert.True(StepsAction.Runs("values.id == ''", posted, returned));
-        Assert.False(StepsAction.Runs("steps.missing.id == '1'", posted, returned));   // cannot be worked out: skipped, never a refusal
+        Assert.False(StepsAction.Runs("steps.missing.id == '1'", posted, returned));   // a step that did not run gives nothing: skipped, no fault
     }
 
     [Fact]

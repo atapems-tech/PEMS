@@ -177,7 +177,14 @@
                         "en": "Colour",
                         "fa": "رنگ"
                       },
-                      "type": "badge"
+                      "type": "badge",
+                      "tones": {
+                        "primary": "primary",
+                        "success": "success",
+                        "danger": "danger",
+                        "warning": "warning",
+                        "info": "info"
+                      }
                     },
                     {
                       "key": "isPersonal",

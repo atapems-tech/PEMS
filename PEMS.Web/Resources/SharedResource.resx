@@ -63,10 +63,6 @@
   <data name="MyWork_Module_IRN" xml:space="preserve"><value>Goods Receipt (IRN)</value></data>
   <data name="MyWork_Module_Contract" xml:space="preserve"><value>Contracts</value></data>
   <data name="MyWork_Module_StoreRequisition" xml:space="preserve"><value>Store Requisitions</value></data>
-  <data name="Error_Title" xml:space="preserve"><value>An error occurred</value></data>
-  <data name="Error_Message" xml:space="preserve"><value>The request could not be completed. Please try again; if the problem continues, contact the system administrator and quote the request ID below.</value></data>
-  <data name="Error_RequestId" xml:space="preserve"><value>Request ID</value></data>
-  <data name="Error_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Rcm_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Failure Mode Catalog" xml:space="preserve"><value>Failure Mode Catalog</value></data>
   <data name="New Maintenance Strategy (RCM)" xml:space="preserve"><value>New Maintenance Strategy (RCM)</value></data>

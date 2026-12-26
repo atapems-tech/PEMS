@@ -19,18 +19,31 @@
     },
     "contents": {
       "models": [
-        "tasks.work-space",
-        "tasks.member",
-        "tasks.status",
-        "tasks.type",
-        "tasks.transition",
-        "tasks.item",
-        "tasks.watcher",
-        "tasks.sprint",
+        "tasks.attendee",
         "tasks.comment",
+        "tasks.item",
         "tasks.link",
         "tasks.meeting",
-        "tasks.attendee"
+        "tasks.member",
+        "tasks.sprint",
+        "tasks.status",
+        "tasks.transition",
+        "tasks.type",
+        "tasks.watcher",
+        "tasks.work-space"
+      ],
+      "flows": [
+        "tasks.item",
+        "tasks.sprint"
+      ],
+      "screens": [
+        "core.meeting-details",
+        "core.meetings",
+        "core.task-actions",
+        "core.task-all-work",
+        "core.task-backlog",
+        "core.task-board",
+        "core.task-details"
       ]
     },
     "menu": { "title": {"en": "Tasks", "fa": "کارها"}, "icon": "bi-check2-square", "order": 610, "hidden": true },

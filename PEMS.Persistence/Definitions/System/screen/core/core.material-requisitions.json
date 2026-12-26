@@ -115,7 +115,9 @@
                         "Submitted": "info",
                         "Cancelled": "danger",
                         "Rejected": "danger",
-                        "Draft": "neutral"
+                        "Draft": "neutral",
+                        "Under Technical Review": "warning",
+                        "Issued to Procurement": "success"
                       }
                     },
                     {

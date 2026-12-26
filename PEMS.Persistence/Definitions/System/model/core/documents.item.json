@@ -575,7 +575,7 @@
             "fields": ["id", "document-no", "title", "document-type", "revision-no", "status"],
             "where": { "equipment": "param:id", "is-active": true },
             "sort": ["id"],
-            "allRows": true,
+            "permission": "Equipment.View|EngineeringDocuments.View",
             "as": { "documentId": "id", "documentNo": "document-no", "documentType": "document-type", "revisionNo": "revision-no" }
           }
         }
@@ -659,6 +659,7 @@
                 "name": "delayDays",
                 "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               },
+              { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
               { "name": "frozenText", "expression": "row.frozen ? 'Yes' : ''" }
             ],
             "searchParam": "search",

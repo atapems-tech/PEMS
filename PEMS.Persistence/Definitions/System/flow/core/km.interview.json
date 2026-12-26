@@ -84,7 +84,8 @@
         "action": "Approve",
         "roles": [
           "Knowledge.UnitManager"
-        ]
+        ],
+        "permission": "Knowledge.Approve"
       },
       {
         "slug": "return",
@@ -99,7 +100,8 @@
         "action": "Return",
         "roles": [
           "Knowledge.UnitManager"
-        ]
+        ],
+        "permission": "Knowledge.Approve"
       }
     ],
     "legacy": {

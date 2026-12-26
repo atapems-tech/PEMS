@@ -24,6 +24,8 @@ public sealed class ExpressionException(string code, string message, int positio
     /// <summary>A short stable code: syntax, unknown-variable, unknown-function, arity, type, divide-by-zero, limit-length, limit-nodes, limit-depth, limit-steps, limit-size.</summary>
     public string Code { get; } = code;
     public int Position { get; } = position;
+    /// <summary>SCRUM-1417: the text of the expression that failed when it ran, for the log.</summary>
+    public string? Expression { get; internal set; }
 }
 
 /// <summary>The values an expression can see (<c>values.status</c>, <c>user.roles</c>, <c>request.culture</c> ...) and the clock (<c>today()</c> comes from here, so a result is repeatable).</summary>
@@ -173,7 +175,10 @@ public sealed partial class CompiledExpression
 
     /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)
-        => ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits));
+    {
+        try { return ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits)); }
+        catch (ExpressionException e) { e.Expression = Source; throw; }
+    }
 
     /// <summary>
     /// SCRUM-1177: the expression as a LINQ expression a database can run, for a filter over a table. <paramref name="property"/> gives the field a name stands for (<c>"OnHandQuantity"</c>,
@@ -205,6 +210,6 @@ public sealed partial class CompiledExpression
         var v = Evaluate(context);
         if (v is null) return false;
         if (v is bool b) return b;
-        throw new ExpressionException("type", "A condition must give true or false.");
+        throw new ExpressionException("type", "A condition must give true or false.") { Expression = Source };
     }
 }

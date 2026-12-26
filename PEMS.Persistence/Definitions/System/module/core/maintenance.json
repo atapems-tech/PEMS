@@ -447,15 +447,46 @@
     },
     "contents": {
       "models": [
-        "maintenance.failure-mode",
+        "maintenance.activity",
+        "maintenance.certification",
+        "maintenance.condition-priority",
+        "maintenance.evaluation-limit",
+        "maintenance.evaluation-profile",
         "maintenance.failure-cause",
-        "maintenance.failure-effect",
         "maintenance.failure-consequence",
-        "maintenance.strategy-type",
+        "maintenance.failure-effect",
+        "maintenance.failure-mode",
+        "maintenance.pm-template",
+        "maintenance.qualification",
+        "maintenance.role",
+        "maintenance.skill",
+        "maintenance.standard-reference",
         "maintenance.strategy",
         "maintenance.strategy-assignment",
         "maintenance.strategy-history",
-        "maintenance.activity"
+        "maintenance.strategy-type",
+        "maintenance.type"
+      ],
+      "flows": [
+        "maintenance.strategy-approval"
+      ],
+      "screens": [
+        "core.crews",
+        "core.maintenance-backlog",
+        "core.maintenance-calendar",
+        "core.maintenance-groups",
+        "core.maintenance-master-data",
+        "core.maintenance-plans",
+        "core.qualifications",
+        "core.skills",
+        "core.strategy-bulk-assign",
+        "core.strategy-coverage",
+        "core.strategy-details",
+        "core.strategy-list",
+        "core.strategy-tag",
+        "core.team-details",
+        "core.team-org-chart",
+        "core.teams"
       ]
     },
     "seed": {
@@ -5767,7 +5798,7 @@
             ],
             "value": "id",
             "label": "codeName",
-            "allRows": true
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },

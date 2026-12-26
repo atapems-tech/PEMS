@@ -406,7 +406,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         ModelOpenAccess.Strip(payload);
         var json = payload.ToJsonString();
         var hash = ModelInfo.HashOf("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json);
-        return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson);
+        return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson) { Module = screen.Module };
     }
 
     /// <summary>A derived definition under <paramref name="title"/>, else the title of the model; null without a payload.</summary>
@@ -416,6 +416,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         ModelOpenAccess.Strip(payload);   // SCRUM-1250 (E6): a permission that everyone holds is left out, not written as null
         var json = payload.ToJsonString();
         var hash = ModelInfo.HashOf("derived-model:" + kind + ":" + key + ":" + model.Hash + ":" + screenHash + ":" + json);
-        return new PublishedDefinition(kind, key, "core", model.Version, json, hash, (title ?? model.Title).ToJsonString());
+        return new PublishedDefinition(kind, key, "core", model.Version, json, hash, (title ?? model.Title).ToJsonString()) { Module = model.HeldBy };
     }
 }

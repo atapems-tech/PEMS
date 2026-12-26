@@ -40,14 +40,14 @@ public sealed class ExecutiveDashboardShippedTests
         {
             Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Parameters(s).DeepClone().AsObject()));
             // read on its own, a source asks the right of its model; the letters are all counted, also those a reader may not open, so these two ask the right of their section
-            Assert.Equal(Parameters(s)["allRows"] is null ? null : "Correspondence.View", Source(s)["permission"]?.GetValue<string>());
+            Assert.Equal(Parameters(s)["permission"]?.GetValue<string>(), Source(s)["permission"]?.GetValue<string>());
         });
     }
 
     [Theory]
     [InlineData("executive-letters")]
     [InlineData("executive-referrals")]
-    public void The_letters_are_counted_whoever_may_open_them(string source) => Assert.True(Parameters(source)["allRows"]!.GetValue<bool>());
+    public void The_letters_are_counted_whoever_may_open_them(string source) => Assert.Equal("Correspondence.View", Parameters(source)["permission"]!.GetValue<string>());
 
     [Theory]
     [InlineData("projects", "EngineeringDocuments.View")]

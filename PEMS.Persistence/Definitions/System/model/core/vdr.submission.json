@@ -38,7 +38,8 @@
           "ftp-remote-path": "FtpRemotePath"
         },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
+      },
+      "attachments": { "fields": ["main-file", "comment-sheet-file", "reply-sheet-file"] }
     },
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "VDR item" }, "target": "vdr.item", "required": true },

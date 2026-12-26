@@ -75,13 +75,14 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
             var owners = new Dictionary<(string Kind, string Key), string>();   // SCRUM-1313: one file or container per (kind, key)
             var problems = new List<DefinitionFileProblem>();
+            var modules = new ModuleContents();
             if (Directory.Exists(_folder))
             {
                 foreach (var file in Directory.EnumerateFiles(_folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
                 {
                     var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
                     var before = problems.Count;
-                    var defs = Load(file, rel, problems);
+                    var defs = Load(file, rel, problems, modules);
                     foreach (var (def, _) in defs)
                         if (!DefinitionSections.Claim(owners, def.AppKey + "|" + def.Kind, def.Key, rel, out var other))
                             problems.Add(new DefinitionFileProblem(rel, "", $"The {def.Kind} '{def.Key}' is also in {other}; a definition has one file or container."));
@@ -107,6 +108,11 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
                         if (previous.FileKeys.TryGetValue(p.File, out var kept)) fileKeys[p.File] = kept;
                     }
             }
+            // SCRUM-1417: what a container gives belongs to the module of the container; known once every module is read
+            foreach (var (file, keys) in fileKeys)
+                if (DefinitionSections.IsContainerKind(KindOf(file)))
+                    foreach (var key in keys.Where(found.ContainsKey))
+                        found[key] = found[key] with { Module = modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
             _snapshot = new Snapshot(found, found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList(), problems, descriptions, fileKeys);
             Interlocked.Increment(ref _generation);
             foreach (var p in problems) _log?.LogWarning("Definition file {File}{Pointer}: {Message}", p.File, p.Pointer, p.Message);
@@ -114,7 +120,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         Reloaded?.Invoke();
     }
 
-    private IReadOnlyList<(PublishedDefinition Definition, string? Description)> Load(string path, string rel, List<DefinitionFileProblem> problems)
+    private IReadOnlyList<(PublishedDefinition Definition, string? Description)> Load(string path, string rel, List<DefinitionFileProblem> problems, ModuleContents modules)
     {
         void Bad(string pointer, string message) => problems.Add(new DefinitionFileProblem(rel, pointer, message));
         string text;
@@ -155,6 +161,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         // SCRUM-1313: a sectioned container gives the old definitions it holds and its own flat payload; each is checked as a file of its old kind would be
         if (sectioned)
         {
+            if (kind == DefinitionSections.Module) modules.Add(key, payload);
             var container = DefinitionSections.Expand(kind, key, payload);
             foreach (var e in container.Problems) Bad("/payload" + e.Pointer, e.Message);
             var given = new List<(PublishedDefinition, string?)>();

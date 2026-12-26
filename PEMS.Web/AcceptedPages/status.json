@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.status-page",
+  "key": "core.status",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -8,13 +8,13 @@
     "fa": "وضعیت"
   },
   "description": {
-    "en": "The friendly page of a 4xx or 5xx answer (public: it opens without signing in)",
-    "fa": "صفحه‌ی دوستانه‌ی پاسخ‌های 4xx و 5xx (عمومی: بدون ورود باز می‌شود)"
+    "en": "The friendly page of a 4xx or 5xx answer: it opens without signing in and without the database",
+    "fa": "صفحه‌ی دوستانه‌ی پاسخ‌های 4xx و 5xx: بدون ورود و بدون پایگاه داده باز می‌شود"
   },
   "payload": {
     "screen": {
       "module": "core",
-      "slug": "status-page",
+      "slug": "status",
       "origin": {
         "kind": "page",
         "key": "status-page"
@@ -28,18 +28,20 @@
           "fa": "وضعیت"
         },
         "description": {
-          "en": "The friendly page of a 4xx or 5xx answer (public: it opens without signing in)",
-          "fa": "صفحه‌ی دوستانه‌ی پاسخ‌های 4xx و 5xx (عمومی: بدون ورود باز می‌شود)"
+          "en": "The friendly page of a 4xx or 5xx answer: it opens without signing in and without the database",
+          "fa": "صفحه‌ی دوستانه‌ی پاسخ‌های 4xx و 5xx: بدون ورود و بدون پایگاه داده باز می‌شود"
         },
         "payload": {
-          "layout": "detail-page",
-          "route": "status-page",
-          "public": true,
+          "layout": "message-card",
+          "frame": "card",
           "regions": {
-            "content": [
+            "main": [
               {
                 "id": "status",
                 "component": "status-panel",
+                "settings": {
+                  "css": "border-0 shadow-none bg-transparent"
+                },
                 "inputs": {
                   "variants": [
                     {

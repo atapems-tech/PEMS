@@ -627,6 +627,16 @@ public static class RecordRowAccess
         if (Condition(type, roles, userName, filter.Param) is { } condition) filter.Add(condition);
     }
 
+    /// <summary>SCRUM-1417: whether a row the user may see meets <paramref name="where"/> (the words of a rule); its values are parameters.</summary>
+    internal static async Task<bool> AnyAsync(PEMSDbContext db, RecordType type, JsonObject where, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        var parameters = new List<object?>();
+        string Param(object? v) => RecordDb.Param(parameters, v);
+        var conditions = new[] { WhereCondition(type, where, userName, Param), Condition(type, roles, userName, Param) }.OfType<string>();
+        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {string.Join(" AND ", conditions)}) THEN 1 ELSE 0 END;";
+        return System.Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture) == 1;
+    }
+
     /// <summary>Whether the user may see the row <paramref name="id"/> (true without rowAccess, so no extra read is made then).</summary>
     internal static async Task<bool> CanSeeAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {

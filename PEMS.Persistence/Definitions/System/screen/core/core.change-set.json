@@ -319,7 +319,12 @@
                         "fa": "وضعیت"
                       },
                       "width": 120,
-                      "type": "badge"
+                      "type": "badge",
+                      "toneField": "status",
+                      "tones": {
+                        "open": "info",
+                        "draft": "info"
+                      }
                     },
                     {
                       "key": "summary",
@@ -439,7 +444,14 @@
                         "fa": "نتیجه"
                       },
                       "width": 130,
-                      "type": "badge"
+                      "type": "badge",
+                      "toneField": "severity",
+                      "tones": {
+                        "ok": "success",
+                        "info": "info",
+                        "warning": "warning",
+                        "blocked": "danger"
+                      }
                     },
                     {
                       "key": "message",

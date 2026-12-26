@@ -1205,7 +1205,8 @@
                         "Issued": "primary",
                         "Sent": "info",
                         "Closed": "neutral",
-                        "Rejected": "danger"
+                        "Rejected": "danger",
+                        "UnderReview": "warning"
                       },
                       "icons": {
                         "Draft": "bi-pencil",

@@ -97,7 +97,7 @@ public static class RecordComputed
         {
             object? result;
             IReadOnlyDictionary<string, object?>? settingsRow = null;
-            if (field.ComputeSettings is { } settingsKey && (settings is null || !settings.TryGetValue(settingsKey, out settingsRow))) { row[field.Name] = null; continue; }
+            if (field.ComputeSettings is { } read && (settings is null || !settings.TryGetValue(read.Key, out settingsRow))) { row[field.Name] = null; continue; }
             try
             {
                 var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value, StringComparer.Ordinal);

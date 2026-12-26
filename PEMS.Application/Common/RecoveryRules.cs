@@ -18,26 +18,21 @@ public static class RecoveryMethods
     /// <summary>تغییر رمز یک حساب مدیر از فرم ویرایش کاربر در پنل مدیریت (مسیر قدیمی؛ فقط برای ممیزی).</summary>
     public const string AdminConsole = "AdminConsole";
 
-    public static readonly IReadOnlyList<string> All = new[] { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken, AdminConsole };
+    /// <summary>SCRUM-1417: a request for help from the page of the forgotten password; the password is not changed by it.</summary>
+    public const string ForgotPassword = "ForgotPassword";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken, AdminConsole, ForgotPassword };
 
     public static bool IsKnown(string? method) => method != null && All.Contains(method);
-
-    /// <summary>برچسب فارسی برای اعلان/صفحه‌ی رویدادها.</summary>
-    public static string Label(string method) => method switch
-    {
-        SecondAdminReset => "ریست توسط مدیر دیگر",
-        RecoveryCode => "کد بازیابی",
-        BreakGlass => "break-glass روی سرور",
-        VendorToken => "توکن فروشنده",
-        AdminConsole => "ویرایش کاربر در پنل مدیریت",
-        _ => method
-    };
 }
 
 public static class RecoveryEventTypes
 {
     /// <summary>تلاش برای بازیابی حساب مدیر (نتیجه در Result: Success | Failure).</summary>
     public const string AdminRecovery = "AdminRecovery";
+
+    /// <summary>SCRUM-1417: a user of any role asked for help with a forgotten password.</summary>
+    public const string PasswordHelp = "PasswordHelp";
 }
 
 public static class RecoveryResults
