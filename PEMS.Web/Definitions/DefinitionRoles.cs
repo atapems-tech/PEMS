@@ -25,6 +25,12 @@ public static class DefinitionRoles
     }
 
     /// <summary>Whether a user with these roles may use the part: it names no role, or the user has one of them.</summary>
-    public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles)
-        => Of(root) is not { } wanted || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+    public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles) => HasOne(Of(root), roles);
+
+    /// <summary>Whether the user has one of the roles that are <paramref name="wanted"/>; null wants none.</summary>
+    private static bool HasOne(IEnumerable<string>? wanted, IReadOnlyCollection<string> roles) => wanted is null || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>SCRUM-1283: an executor's own decision before a run or a read: the permission of the definition (with its grants), its roles, and the roles its handler or provider asks for.</summary>
+    public static async Task<bool> MayAsync(IDefinitionAccess access, string kind, string key, JsonObject root, IReadOnlyCollection<string>? wanted, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => await access.CanOpenAsync(kind, key, Str(root["permission"]), roles, ct) && Allow(root, roles) && HasOne(wanted, roles);
 }
