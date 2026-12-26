@@ -3,98 +3,42 @@
   "key": "warehouse.warehouse-intake",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دریافت انبار مواد دستور کار",
-    "en": "Warehouse intake of work-order materials"
-  },
+  "title": { "fa": "دریافت انبار مواد دستور کار", "en": "Warehouse intake of work-order materials" },
   "payload": {
     "flow": {
       "slug": "warehouse-intake",
       "of": "work.work-order",
-      "origin": {
-        "kind": "workflow",
-        "key": "warehouse.warehouse-intake",
-        "props": [
-          "slug",
-          "of",
-          "legacy",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "warehouse.warehouse-intake", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
     },
     "statuses": [
-      {
-        "slug": "warehouseintake",
-        "title": {
-          "fa": "تأمین از انبار",
-          "en": "WarehouseIntake"
-        },
-        "initial": true
-      },
-      {
-        "slug": "completed",
-        "title": {
-          "fa": "تکمیل‌شده",
-          "en": "Completed"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "cancelled",
-        "title": {
-          "fa": "لغوشده",
-          "en": "Cancelled"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "warehouseintake", "title": { "fa": "تأمین از انبار", "en": "WarehouseIntake" }, "initial": true },
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
       {
         "slug": "complete",
-        "title": {
-          "fa": "تکمیل",
-          "en": "Complete"
-        },
-        "from": [
-          "warehouseintake"
-        ],
+        "title": { "fa": "تکمیل", "en": "Complete" },
+        "from": ["warehouseintake"],
         "to": "completed",
         "action": "Complete",
-        "roles": [
-          "WH.Manager",
-          "WH.Storekeeper"
-        ]
+        "roles": ["WH.Manager", "WH.Storekeeper"]
       },
       {
         "slug": "cancel",
-        "title": {
-          "fa": "لغو",
-          "en": "Cancel"
-        },
-        "from": [
-          "warehouseintake"
-        ],
+        "title": { "fa": "لغو", "en": "Cancel" },
+        "from": ["warehouseintake"],
         "to": "cancelled",
         "action": "Cancel",
-        "roles": [
-          "WH.Manager",
-          "WH.Storekeeper"
-        ]
+        "roles": ["WH.Manager", "WH.Storekeeper"]
       }
     ],
     "legacy": {
       "workflow": "warehouse-warehouse-intake",
       "module": "WarehouseIntake",
       "context": "WarehouseIntake",
-      "objectTypes": [
-        "WorkOrderMaterialIntake"
-      ],
-      "stages": {
-        "warehouseintake": "warehouseintake"
-      },
+      "objectTypes": ["WorkOrderMaterialIntake"],
+      "stages": { "warehouseintake": "warehouseintake" },
       "completed": "completed",
       "returned": "warehouseintake",
       "cancelled": "cancelled"

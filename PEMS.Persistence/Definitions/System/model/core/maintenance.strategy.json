@@ -3,10 +3,7 @@
   "key": "maintenance.strategy",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "استراتژی نگهداری",
-    "en": "Maintenance strategy"
-  },
+  "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" },
   "description": {
     "en": "The maintenance strategy on the MaintenanceStrategies table: the list, the details, the versions of a family, who may take which step, and the rules every save of the form, the submit and the import asks (rule set content).",
     "fa": "استراتژی نگهداری روی جدول MaintenanceStrategies: فهرست، جزئیات، نسخه‌های یک خانواده، اینکه چه کسی کدام گام را انجام می‌دهد، و قاعده‌هایی که ذخیره‌ی فرم، ارسال برای بازبینی و ورود فایل می‌پرسند (مجموعه قاعده content)."
@@ -18,50 +15,48 @@
       "adopt": {
         "entity": "MaintenanceStrategy",
         "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" },
-        "columns": {
-          "strategy-type": "StrategyType",
-          "version-number": "VersionNumber",
-          "status": "Status",
-          "failure-mode": "FailureModeId",
-          "recommended-trigger-type": "RecommendedTriggerType",
-          "default-interval-days": "DefaultIntervalDays",
-          "inspection-interval-days": "InspectionIntervalDays",
-          "title": "Title",
-          "equipment-class": "EquipmentClassId",
-          "equipment": "EquipmentId",
-          "failure-mode-code": "FailureModeCode",
-          "functional-failure": "FunctionalFailure",
-          "failure-effect": "FailureEffect",
-          "consequence-category": "ConsequenceCategory",
-          "is-hidden-failure": "IsHiddenFailure",
-          "justification": "Justification",
-          "frequency": "Frequency",
-          "task-type": "TaskType",
-          "owner-discipline": "OwnerDisciplineId",
-          "source": "Source",
-          "cbm-parameter": "CbmParameter",
-          "threshold-unit": "ThresholdUnit",
-          "alarm-threshold": "AlarmThreshold",
-          "trip-threshold": "TripThreshold",
-          "pf-interval-days": "PfIntervalDays",
-          "review-date": "ReviewDate",
-          "approved-by": "ApprovedBy",
-          "approved-at": "ApprovedAt",
-          "family-id": "FamilyId",
-          "retired-at": "RetiredAt",
-          "type-ref": "MaintenanceStrategyTypeId",
-          "condition-point": "ConditionMonitoringPointId",
-          "description": "Description",
-          "start-date": "StartDate",
-          "failure-cause": "FailureCauseId",
-          "required-skills": "RequiredSkills",
-          "estimated-duration-hours": "EstimatedDurationHours",
-          "author-employee": "AuthorEmployeeId",
-          "submitted-by-employee": "SubmittedByEmployeeId",
-          "submitted-at": "SubmittedAt",
-          "approved-by-employee": "ApprovedByEmployeeId",
-          "supersedes": "SupersedesStrategyId"
-        },
+        "same": [
+          "strategy-type",
+          "version-number",
+          "status",
+          "failure-mode",
+          "recommended-trigger-type",
+          "default-interval-days",
+          "inspection-interval-days",
+          "title",
+          "equipment-class",
+          "equipment",
+          "failure-mode-code",
+          "functional-failure",
+          "failure-effect",
+          "consequence-category",
+          "is-hidden-failure",
+          "justification",
+          "frequency",
+          "task-type",
+          "owner-discipline",
+          "source",
+          "cbm-parameter",
+          "threshold-unit",
+          "alarm-threshold",
+          "trip-threshold",
+          "pf-interval-days",
+          "review-date",
+          "approved-by",
+          "approved-at",
+          "family-id",
+          "retired-at",
+          "description",
+          "start-date",
+          "failure-cause",
+          "required-skills",
+          "estimated-duration-hours",
+          "author-employee",
+          "submitted-by-employee",
+          "submitted-at",
+          "approved-by-employee"
+        ],
+        "columns": { "type-ref": "MaintenanceStrategyTypeId", "condition-point": "ConditionMonitoringPointId", "supersedes": "SupersedesStrategyId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "row-version": "RowVersion" },
         "write": true
       }
@@ -522,19 +517,15 @@
           "content": [
             {
               "id": "intro",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "intro",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Each strategy is a template defined per equipment class and failure mode (SAE JA1011). It is assigned to tags only after review and approval.",
-                      "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تایید به تگ‌ها تخصیص داده می‌شود."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Each strategy is a template defined per equipment class and failure mode (SAE JA1011). It is assigned to tags only after review and approval.",
+                    "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تایید به تگ‌ها تخصیص داده می‌شود."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "links",
@@ -826,12 +817,7 @@
               {
                 "as": "s",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "maintenance.strategy",
-                  "permission": "MaintenanceStrategy.Edit",
-                  "match": { "id": "id" },
-                  "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
-                }
+                "parameters": { "permission": "MaintenanceStrategy.Edit", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
               },
               {
                 "as": "v",
@@ -851,7 +837,6 @@
                 "as": "u",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "maintenance.strategy",
                   "permission": "MaintenanceStrategy.Edit",
                   "gate": "submit",
                   "rules": "content",
@@ -930,12 +915,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
-              }
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
             },
             {
               "as": "v",
@@ -954,7 +934,7 @@
             {
               "as": "p",
               "handler": "record.read",
-              "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "match": { "id": "previous" }, "optional": true },
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "previous" }, "optional": true },
               "values": { "previous": "step:s.supersedes" }
             },
             {
@@ -989,7 +969,7 @@
             {
               "as": "u",
               "handler": "record.update",
-              "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "gate": "activate", "map": { "toStatus": "status" } },
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "activate", "map": { "toStatus": "status" } },
               "values": { "toStatus": "literal:Active" }
             },
             {
@@ -1010,7 +990,7 @@
               "as": "q",
               "handler": "record.update",
               "when": "steps.p.found == 'true'",
-              "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "map": { "toStatus": "status" } },
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "map": { "toStatus": "status" } },
               "values": { "id": "step:p.id", "toStatus": "literal:Superseded" }
             },
             {
@@ -1063,15 +1043,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          {
-            "name": "moveAssignments",
-            "label": { "en": "Move the tags of the older version to this one", "fa": "انتقال تگ‌های نسخه‌ی قبلی به این نسخه" },
-            "kind": "checkbox",
-            "default": "true"
-          }
-        ],
         "reads": {
           "strategy-active-tags": {
             "title": { "en": "Active tags of a strategy", "fa": "تگ‌های فعال یک استراتژی" },
@@ -1086,7 +1057,16 @@
             "allRows": true,
             "lookups": [{ "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }]
           }
-        }
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
+          {
+            "name": "moveAssignments",
+            "kind": "checkbox",
+            "label": { "en": "Move the tags of the older version to this one", "fa": "انتقال تگ‌های نسخه‌ی قبلی به این نسخه" },
+            "default": "true"
+          }
+        ]
       },
       "strategy-review-approve": {
         "title": { "en": "Approve the strategy", "fa": "تایید استراتژی" },
@@ -1100,12 +1080,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
-              }
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
             },
             {
               "as": "v",
@@ -1141,7 +1116,6 @@
               "as": "u",
               "handler": "record.update",
               "parameters": {
-                "recordType": "maintenance.strategy",
                 "permission": "MaintenanceStrategy.Approve",
                 "gate": "review",
                 "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" }
@@ -1166,7 +1140,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
         ]
       },
@@ -1182,12 +1156,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
-              }
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
             },
             {
               "as": "v",
@@ -1223,7 +1192,7 @@
             {
               "as": "u",
               "handler": "record.update",
-              "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "gate": "review", "map": { "toStatus": "status" } },
+              "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "review", "map": { "toStatus": "status" } },
               "values": { "toStatus": "literal:Draft" }
             },
             {
@@ -1244,7 +1213,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
         ]
       }

@@ -3,35 +3,17 @@
   "key": "quality",
   "appKey": "core",
   "version": 2,
-  "title": {
-    "en": "Quality control",
-    "fa": "کنترل کیفیت"
-  },
+  "title": { "en": "Quality control", "fa": "کنترل کیفیت" },
   "description": {
     "fa": "کنترل کیفیت: مدل‌های ITP، ردیف ITP، NCR و رکورد بازرسی با فرم‌ها، منبع‌ها و دستورهایشان، و گردش‌کارهای آن‌ها.",
     "en": "Quality control: the models ITP, ITP line item, NCR and inspection record with their forms, sources and commands, and their workflows."
   },
   "payload": {
-    "module": {
-      "slug": "quality"
-    },
+    "module": { "slug": "quality" },
     "contents": {
-      "models": [
-        "quality.discipline",
-        "quality.inspection-record",
-        "quality.itp",
-        "quality.itp-line",
-        "quality.ncr"
-      ],
-      "flows": [
-        "quality.itp",
-        "quality.itp-line",
-        "quality.ncr"
-      ],
-      "screens": [
-        "core.qc",
-        "core.qc-itp-details"
-      ]
+      "models": ["quality.discipline", "quality.inspection-record", "quality.itp", "quality.itp-line", "quality.ncr"],
+      "flows": ["quality.itp", "quality.itp-line", "quality.ncr"],
+      "screens": ["core.qc", "core.qc-itp-details"]
     }
   }
 }

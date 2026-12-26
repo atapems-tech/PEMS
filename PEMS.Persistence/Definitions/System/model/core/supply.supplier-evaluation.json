@@ -3,10 +3,7 @@
   "key": "supply.supplier-evaluation",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارزیابی عملکرد تأمین‌کننده",
-    "en": "Supplier performance evaluation"
-  },
+  "title": { "fa": "ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation" },
   "payload": {
     "model": {
       "module": "supply",
@@ -245,13 +242,10 @@
     },
     "sources": {
       "supply-stats-evaluations": {
-        "version": 1,
         "title": { "fa": "میانگین ارزیابی", "en": "Evaluation average" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "supply.supplier-evaluation", "measures": [{ "name": "count", "fn": "count" }, { "name": "average", "fn": "avg", "field": "total-score" }] }
-        }
+        "description": null,
+        "provider": "record-aggregate",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "average", "fn": "avg", "field": "total-score" }]
       }
     }
   }

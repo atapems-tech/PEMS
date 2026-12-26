@@ -3,10 +3,7 @@
   "key": "work.shift-handover-history",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Shift handover history",
-    "fa": "تاریخچه‌ی تحویل شیفت"
-  },
+  "title": { "en": "Shift handover history", "fa": "تاریخچه‌ی تحویل شیفت" },
   "description": {
     "en": "Each change of the status of a shift handover, on the ShiftHandoverStatusHistories table.",
     "fa": "هر تغییر وضعیت یک تحویل شیفت، روی جدول ShiftHandoverStatusHistories."
@@ -16,15 +13,9 @@
     "storage": {
       "adopt": {
         "table": { "name": "ShiftHandoverStatusHistories", "key": "ShiftHandoverStatusHistoryId" },
+        "same": ["shift-handover", "to-status", "changed-by", "changed-date", "reason"],
+        "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "write": true,
-        "columns": {
-          "shift-handover": "ShiftHandoverId",
-          "from-status": { "column": "FromStatus", "empty": "" },
-          "to-status": "ToStatus",
-          "changed-by": "ChangedById",
-          "changed-date": "ChangedDate",
-          "reason": "Reason"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

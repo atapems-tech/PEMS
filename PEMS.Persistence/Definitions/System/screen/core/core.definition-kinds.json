@@ -3,157 +3,52 @@
   "key": "core.definition-kinds",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Definition kinds and storage",
-    "fa": "انواع تعریف و حجم ذخیره"
-  },
-  "description": {
-    "en": "Every registered kind with its owner, counts and published size",
-    "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم"
-  },
+  "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
+  "description": { "en": "Every registered kind with its owner, counts and published size", "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "definition-kinds",
-      "origin": {
-        "kind": "page",
-        "key": "definition-kinds"
-      }
-    },
-    "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": {"en": "Definition kinds", "fa": "انواع تعریف"}, "icon": "bi-collection" },
+    "screen": { "module": "core", "slug": "definition-kinds", "origin": { "kind": "page", "key": "definition-kinds" } },
+    "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": { "en": "Definition kinds", "fa": "انواع تعریف" }, "icon": "bi-collection" },
     "pages": {
       "definition-kinds": {
-        "version": 1,
-        "title": {
-          "en": "Definition kinds and storage",
-          "fa": "انواع تعریف و حجم ذخیره"
-        },
-        "description": {
-          "en": "Every registered kind with its owner, counts and published size",
-          "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "definition-kinds",
-          "permission": "Definitions.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/definition-kinds-grid",
-            "idField": "kind",
-            "columns": [
-              {
-                "key": "kind",
-                "header": {
-                  "en": "Kind",
-                  "fa": "نوع"
-                },
-                "width": 160
-              },
-              {
-                "key": "owner",
-                "header": {
-                  "en": "Owner",
-                  "fa": "مالک"
-                },
-                "width": 120
-              },
-              {
-                "key": "definitions",
-                "header": {
-                  "en": "Definitions",
-                  "fa": "تعریف‌ها"
-                },
-                "width": 120,
-                "type": "number"
-              },
-              {
-                "key": "published",
-                "header": {
-                  "en": "Published",
-                  "fa": "منتشرشده"
-                },
-                "width": 120,
-                "type": "number"
-              },
-              {
-                "key": "drafts",
-                "header": {
-                  "en": "Drafts",
-                  "fa": "پیش‌نویس‌ها"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "versions",
-                "header": {
-                  "en": "Versions",
-                  "fa": "نسخه‌ها"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "payloadBytes",
-                "header": {
-                  "en": "Published bytes",
-                  "fa": "حجم منتشرشده"
-                },
-                "width": 150,
-                "type": "number"
+        "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
+        "description": { "en": "Every registered kind with its owner, counts and published size", "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم" },
+        "width": 120,
+        "columns": [
+          { "key": "kind", "width": 160, "header": { "en": "Kind", "fa": "نوع" } },
+          { "key": "owner", "header": { "en": "Owner", "fa": "مالک" } },
+          { "key": "definitions", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "type": "number" },
+          { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "type": "number" },
+          { "key": "drafts", "width": 110, "header": { "en": "Drafts", "fa": "پیش‌نویس‌ها" }, "type": "number" },
+          { "key": "versions", "width": 110, "header": { "en": "Versions", "fa": "نسخه‌ها" }, "type": "number" },
+          { "key": "payloadBytes", "width": 150, "header": { "en": "Published bytes", "fa": "حجم منتشرشده" }, "type": "number" }
+        ],
+        "args": { "idField": "kind", "viewsKey": null },
+        "parts": {
+          "kpis": [
+            {
+              "id": "size",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/definition-kinds-grid",
+                "labelField": "kind",
+                "series": [{ "field": "payloadBytes", "name": { "en": "Published bytes", "fa": "حجم منتشرشده" } }],
+                "kind": "hbar",
+                "sort": "-payloadBytes",
+                "ariaLabel": { "en": "Published definition size by kind", "fa": "حجم تعریف‌ها بر اساس نوع" }
               }
-            ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          },
-          "regions": {
-            "kpis": [
-              {
-                "id": "size",
-                "component": "def:entity-chart",
-                "inputs": {
-                  "url": "/d/definition-kinds-grid",
-                  "labelField": "kind",
-                  "series": [
-                    {
-                      "field": "payloadBytes",
-                      "name": {
-                        "en": "Published bytes",
-                        "fa": "حجم منتشرشده"
-                      }
-                    }
-                  ],
-                  "kind": "hbar",
-                  "sort": "-payloadBytes",
-                  "ariaLabel": {
-                    "en": "Published definition size by kind",
-                    "fa": "حجم تعریف‌ها بر اساس نوع"
-                  }
-                }
-              }
-            ]
-          }
-        }
+            }
+          ]
+        },
+        "layout": "list-page",
+        "permission": "Definitions.View"
       }
     },
     "sources": {
       "definition-kinds-grid": {
         "version": 1,
-        "title": {
-          "en": "Definition kinds",
-          "fa": "انواع تعریف"
-        },
-        "description": {
-          "en": "Definition kinds",
-          "fa": "انواع تعریف"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "definition-kinds",
-          "permission": "Definitions.View",
-          "parameters": {}
-        }
+        "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
+        "description": { "en": "Definition kinds", "fa": "انواع تعریف" },
+        "payload": { "kind": "grid", "provider": "definition-kinds", "permission": "Definitions.View", "parameters": {} }
       }
     }
   }

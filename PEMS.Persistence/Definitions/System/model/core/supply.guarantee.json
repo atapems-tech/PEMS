@@ -3,10 +3,7 @@
   "key": "supply.guarantee",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ضمانت‌نامه",
-    "en": "Guarantee"
-  },
+  "title": { "fa": "ضمانت‌نامه", "en": "Guarantee" },
   "payload": {
     "model": {
       "module": "supply",
@@ -117,13 +114,10 @@
     },
     "sources": {
       "supply-stats-guarantees": {
-        "version": 1,
         "title": { "fa": "ضمانت‌نامه‌های موجود", "en": "Guarantees held" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "supply.guarantee", "measures": [{ "name": "count", "fn": "count" }, { "name": "amount", "fn": "sum", "field": "amount" }] }
-        }
+        "description": null,
+        "provider": "record-aggregate",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "amount", "fn": "sum", "field": "amount" }]
       }
     }
   }

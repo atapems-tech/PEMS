@@ -23,6 +23,9 @@ public sealed class DefinitionCatalogTests
 
     private static HashSet<string> Names(IEnumerable<SchemaProperty> properties) => properties.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>The members of a section: whole ones, or (SCRUM-1429) a page, form, source or action that may stand in the short form.</summary>
+    private static bool IsMembers(string? reference) => reference is "#/definitions/members" or "#/definitions/pageMembers" or "#/definitions/formMembers" or "#/definitions/sourceMembers" or "#/definitions/actionMembers";
+
     [Fact]
     public void The_engines_read_their_sections_from_the_catalog()
     {
@@ -36,7 +39,7 @@ public sealed class DefinitionCatalogTests
                 Assert.False(string.IsNullOrWhiteSpace((string?)section!["description"]?["en"]), $"{kind}/{name}: en");
                 Assert.False(string.IsNullOrWhiteSpace((string?)section["description"]?["fa"]), $"{kind}/{name}: fa");
                 if (name != "permissions" || kind == DefinitionSections.Module)
-                    Assert.Equal(DefinitionSections.Contained.ContainsKey(name), (string?)section["$ref"] == "#/definitions/members");   // a member section is declared as one (a model's access has its own permissions)
+                    Assert.Equal(DefinitionSections.Contained.ContainsKey(name), IsMembers((string?)section["$ref"]));   // a member section is declared as one (a model's access has its own permissions)
             }
         }
         Assert.Superset(new HashSet<string> { "import", "link", "palette", "index" }, DefinitionCatalog.Sections[DefinitionSections.Model].ToHashSet());
@@ -122,7 +125,7 @@ public sealed class DefinitionCatalogTests
         }
         void Visit(JsonNode? schema, IReadOnlyList<JsonNode> values, string path, int depth)
         {
-            if (schema is JsonObject raw && raw["$ref"]?.ToString() == "#/definitions/members") return;   // held definitions are described by their own kind
+            if (schema is JsonObject raw && IsMembers(raw["$ref"]?.ToString())) return;   // held definitions are described by their own kind
             if (schema is JsonObject input && input["$ref"]?.ToString().StartsWith("#/inputs/", StringComparison.Ordinal) == true) return;   // SCRUM-1362: an engine's own inputs; DefinitionCatalogInputsTests asks that an engine reads each
             if (Deref(schema) is not JsonObject s) return;
             if (s["properties"] is JsonObject properties)

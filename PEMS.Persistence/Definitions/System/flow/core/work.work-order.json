@@ -3,10 +3,7 @@
   "key": "work.work-order",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Work order lifecycle",
-    "fa": "چرخه‌عمر دستور کار"
-  },
+  "title": { "en": "Work order lifecycle", "fa": "چرخه‌عمر دستور کار" },
   "description": {
     "en": "Planning, issue by operations, execution, verification by the originating discipline and final approval, with organization, discipline and segregation of duties; an order from before the workflow keeps its short path.",
     "fa": "برنامه‌ریزی، صدور توسط عملیات، اجرا، تأیید دیسیپلین مبدأ و تصویب نهایی، با قواعد سازمان، دیسیپلین و تفکیک وظایف؛ دستور کارهای پیش از گردش‌کار مسیر کوتاه خود را نگه می‌دارند."
@@ -15,180 +12,55 @@
     "flow": {
       "slug": "work-order",
       "model": "work-order",
-      "origin": {
-        "kind": "workflow",
-        "key": "work.work-order",
-        "props": [
-          "slug",
-          "model",
-          "statuses",
-          "transitions",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "work.work-order", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
     },
     "statuses": [
-      {
-        "slug": "created",
-        "title": {
-          "en": "Created",
-          "fa": "ایجاد‌شده"
-        },
-        "initial": true
-      },
-      {
-        "slug": "planning",
-        "title": {
-          "en": "Maintenance Planning",
-          "fa": "برنامه‌ریزی نگهداری"
-        }
-      },
-      {
-        "slug": "preparation",
-        "title": {
-          "en": "Preparation / Assignment",
-          "fa": "آماده‌سازی / تخصیص"
-        }
-      },
-      {
-        "slug": "operations-issue",
-        "title": {
-          "en": "Operations Issue / Release",
-          "fa": "صدور / آزادسازی توسط عملیات"
-        }
-      },
-      {
-        "slug": "released",
-        "title": {
-          "en": "Released / Execution Authorized",
-          "fa": "آزادسازی / مجاز به اجرا"
-        }
-      },
-      {
-        "slug": "execution",
-        "title": {
-          "en": "In Execution",
-          "fa": "در حال اجرا"
-        }
-      },
-      {
-        "slug": "on-hold",
-        "title": {
-          "en": "On Hold",
-          "fa": "متوقف"
-        }
-      },
-      {
-        "slug": "completion",
-        "title": {
-          "en": "Completion",
-          "fa": "تکمیل"
-        }
-      },
-      {
-        "slug": "verification",
-        "title": {
-          "en": "Originating-Discipline Verification",
-          "fa": "تأیید دیسیپلین مبدأ"
-        }
-      },
-      {
-        "slug": "final-approval",
-        "title": {
-          "en": "Final Approval",
-          "fa": "تصویب نهایی"
-        }
-      },
-      {
-        "slug": "closed",
-        "title": {
-          "en": "Closed",
-          "fa": "بسته‌شده"
-        },
-        "final": true
-      },
-      {
-        "slug": "cancelled",
-        "title": {
-          "en": "Cancelled",
-          "fa": "لغوشده"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "en": "Rejected",
-          "fa": "ردشده"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "created", "title": { "en": "Created", "fa": "ایجاد‌شده" }, "initial": true },
+      { "slug": "planning", "title": { "en": "Maintenance Planning", "fa": "برنامه‌ریزی نگهداری" } },
+      { "slug": "preparation", "title": { "en": "Preparation / Assignment", "fa": "آماده‌سازی / تخصیص" } },
+      { "slug": "operations-issue", "title": { "en": "Operations Issue / Release", "fa": "صدور / آزادسازی توسط عملیات" } },
+      { "slug": "released", "title": { "en": "Released / Execution Authorized", "fa": "آزادسازی / مجاز به اجرا" } },
+      { "slug": "execution", "title": { "en": "In Execution", "fa": "در حال اجرا" } },
+      { "slug": "on-hold", "title": { "en": "On Hold", "fa": "متوقف" } },
+      { "slug": "completion", "title": { "en": "Completion", "fa": "تکمیل" } },
+      { "slug": "verification", "title": { "en": "Originating-Discipline Verification", "fa": "تأیید دیسیپلین مبدأ" } },
+      { "slug": "final-approval", "title": { "en": "Final Approval", "fa": "تصویب نهایی" } },
+      { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
+      { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true, "aside": true }
     ],
     "transitions": [
       {
         "slug": "submit-planning",
-        "title": {
-          "en": "Submit to Planning",
-          "fa": "ارسال به برنامه‌ریزی"
-        },
-        "from": [
-          "created"
-        ],
+        "title": { "en": "Submit to Planning", "fa": "ارسال به برنامه‌ریزی" },
+        "from": ["created"],
         "to": "planning",
         "lifecycle": "flow",
         "gate": "create",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           }
         ]
       },
       {
         "slug": "complete-planning",
-        "title": {
-          "en": "Plan Complete",
-          "fa": "تکمیل برنامه‌ریزی"
-        },
-        "from": [
-          "planning"
-        ],
+        "title": { "en": "Plan Complete", "fa": "تکمیل برنامه‌ریزی" },
+        "from": ["planning"],
         "to": "preparation",
         "lifecycle": "flow",
         "gate": "plan",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "guards": [
@@ -205,96 +77,53 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "request-issue",
-        "title": {
-          "en": "Request Issue",
-          "fa": "درخواست صدور"
-        },
-        "from": [
-          "preparation"
-        ],
+        "title": { "en": "Request Issue", "fa": "درخواست صدور" },
+        "from": ["preparation"],
         "to": "operations-issue",
         "lifecycle": "flow",
         "gate": "prepare",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "guards": [
           {
             "when": "isEmpty(values['assigned-team']) and isEmpty(values['assigned-employee'])",
-            "message": {
-              "en": "A team or executor must be assigned before requesting issue.",
-              "fa": "قبل از درخواست صدور، تیم یا مجری باید تخصیص داده شود."
-            }
+            "message": { "en": "A team or executor must be assigned before requesting issue.", "fa": "قبل از درخواست صدور، تیم یا مجری باید تخصیص داده شود." }
           }
         ]
       },
       {
         "slug": "return-planning",
-        "title": {
-          "en": "Return to Planning",
-          "fa": "بازگشت به برنامه‌ریزی"
-        },
-        "from": [
-          "preparation"
-        ],
+        "title": { "en": "Return to Planning", "fa": "بازگشت به برنامه‌ریزی" },
+        "from": ["preparation"],
         "to": "planning",
         "lifecycle": "flow",
         "gate": "prepare",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "effects": [
@@ -302,100 +131,54 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "issue",
-        "title": {
-          "en": "Issue / Release",
-          "fa": "صدور / آزادسازی"
-        },
-        "from": [
-          "operations-issue"
-        ],
+        "title": { "en": "Issue / Release", "fa": "صدور / آزادسازی" },
+        "from": ["operations-issue"],
         "to": "released",
         "lifecycle": "flow",
         "gate": "issue",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Operations'",
-            "message": {
-              "en": "Issue / release is performed only by the Operations authority.",
-              "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود."
-            }
+            "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot issue the same Work Order.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد." }
           }
         ]
       },
       {
         "slug": "issue-start",
-        "title": {
-          "en": "Issue / Release and start",
-          "fa": "صدور و شروع کار"
-        },
-        "from": [
-          "operations-issue"
-        ],
+        "title": { "en": "Issue / Release and start", "fa": "صدور و شروع کار" },
+        "from": ["operations-issue"],
         "to": "execution",
         "lifecycle": "flow",
         "gate": "issue",
         "inbox": false,
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Operations'",
-            "message": {
-              "en": "Issue / release is performed only by the Operations authority.",
-              "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود."
-            }
+            "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot issue the same Work Order.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد." }
           }
         ],
         "retired": true,
@@ -404,58 +187,32 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "decline",
-        "title": {
-          "en": "Decline - Return to Planning",
-          "fa": "عدم پذیرش - بازگشت به برنامه‌ریزی"
-        },
-        "from": [
-          "operations-issue"
-        ],
+        "title": { "en": "Decline - Return to Planning", "fa": "عدم پذیرش - بازگشت به برنامه‌ریزی" },
+        "from": ["operations-issue"],
         "to": "planning",
         "lifecycle": "flow",
         "gate": "issue",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Operations'",
-            "message": {
-              "en": "Issue / release is performed only by the Operations authority.",
-              "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود."
-            }
+            "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot issue the same Work Order.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد." }
           }
         ],
         "effects": [
@@ -463,58 +220,32 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "decline-reject",
-        "title": {
-          "en": "Decline - Reject",
-          "fa": "عدم پذیرش - رد"
-        },
-        "from": [
-          "operations-issue"
-        ],
+        "title": { "en": "Decline - Reject", "fa": "عدم پذیرش - رد" },
+        "from": ["operations-issue"],
         "to": "rejected",
         "lifecycle": "flow",
         "gate": "issue",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Operations'",
-            "message": {
-              "en": "Issue / release is performed only by the Operations authority.",
-              "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود."
-            }
+            "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot issue the same Work Order.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد." }
           }
         ],
         "effects": [
@@ -522,52 +253,28 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "reject",
-        "title": {
-          "en": "Reject",
-          "fa": "رد"
-        },
-        "from": [
-          "planning",
-          "preparation"
-        ],
+        "title": { "en": "Reject", "fa": "رد" },
+        "from": ["planning", "preparation"],
         "to": "rejected",
         "lifecycle": "flow",
         "gate": "reject",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "effects": [
@@ -575,54 +282,28 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "cancel",
-        "title": {
-          "en": "Cancel",
-          "fa": "لغو"
-        },
-        "from": [
-          "created",
-          "planning",
-          "preparation",
-          "operations-issue"
-        ],
+        "title": { "en": "Cancel", "fa": "لغو" },
+        "from": ["created", "planning", "preparation", "operations-issue"],
         "to": "cancelled",
         "lifecycle": "flow",
         "gate": "cancel",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "effects": [
@@ -630,70 +311,38 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "start",
-        "title": {
-          "en": "Start Work",
-          "fa": "شروع کار"
-        },
-        "from": [
-          "released"
-        ],
+        "title": { "en": "Start Work", "fa": "شروع کار" },
+        "from": ["released"],
         "to": "execution",
         "lifecycle": "flow",
         "gate": "start",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           },
           {
             "when": "'complete-planning' in user.steps or 'request-issue' in user.steps or 'return-planning' in user.steps",
-            "message": {
-              "en": "Separation of duties: the planner cannot execute the same Work Order.",
-              "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد." }
           },
           {
             "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
@@ -708,70 +357,38 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "record-completion",
-        "title": {
-          "en": "Record Completion",
-          "fa": "ثبت تکمیل"
-        },
-        "from": [
-          "execution"
-        ],
+        "title": { "en": "Record Completion", "fa": "ثبت تکمیل" },
+        "from": ["execution"],
         "to": "completion",
         "lifecycle": "flow",
         "gate": "execute",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           },
           {
             "when": "'complete-planning' in user.steps or 'request-issue' in user.steps or 'return-planning' in user.steps",
-            "message": {
-              "en": "Separation of duties: the planner cannot execute the same Work Order.",
-              "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد." }
           },
           {
             "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
@@ -789,14 +406,8 @@
               "fa": "یک بازبینی چند-دیسیپلینه‌ی باز وجود دارد؛ قبل از تکمیل همه‌ی دیسیپلین‌ها باید پاسخ دهند."
             },
             "counts": {
-              "referred": {
-                "recordType": "work.discipline-referral",
-                "parent": "work-order"
-              },
-              "answered": {
-                "recordType": "work.discipline-finding",
-                "parent": "work-order"
-              }
+              "referred": { "recordType": "work.discipline-referral", "parent": "work-order" },
+              "answered": { "recordType": "work.discipline-finding", "parent": "work-order" }
             }
           }
         ],
@@ -805,65 +416,36 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "hold",
-        "title": {
-          "en": "Put on Hold",
-          "fa": "توقف"
-        },
-        "from": [
-          "execution"
-        ],
+        "title": { "en": "Put on Hold", "fa": "توقف" },
+        "from": ["execution"],
         "to": "on-hold",
         "lifecycle": "flow",
         "gate": "hold",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           }
         ],
         "effects": [
@@ -871,63 +453,34 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "resume",
-        "title": {
-          "en": "Resume",
-          "fa": "ازسرگیری"
-        },
-        "from": [
-          "on-hold"
-        ],
+        "title": { "en": "Resume", "fa": "ازسرگیری" },
+        "from": ["on-hold"],
         "to": "execution",
         "lifecycle": "flow",
         "gate": "hold",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           }
         ],
         "effects": [
@@ -935,53 +488,28 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "cancel-work",
-        "title": {
-          "en": "Cancel",
-          "fa": "لغو"
-        },
-        "from": [
-          "released",
-          "execution",
-          "on-hold"
-        ],
+        "title": { "en": "Cancel", "fa": "لغو" },
+        "from": ["released", "execution", "on-hold"],
         "to": "cancelled",
         "lifecycle": "flow",
         "gate": "cancel-work",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           }
         ],
         "effects": [
@@ -989,70 +517,38 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "send-verification",
-        "title": {
-          "en": "Send to Verification",
-          "fa": "ارسال برای تأیید"
-        },
-        "from": [
-          "completion"
-        ],
+        "title": { "en": "Send to Verification", "fa": "ارسال برای تأیید" },
+        "from": ["completion"],
         "to": "verification",
         "lifecycle": "flow",
         "gate": "execute",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           },
           {
             "when": "'complete-planning' in user.steps or 'request-issue' in user.steps or 'return-planning' in user.steps",
-            "message": {
-              "en": "Separation of duties: the planner cannot execute the same Work Order.",
-              "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد." }
           },
           {
             "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
@@ -1065,60 +561,34 @@
       },
       {
         "slug": "return-execution",
-        "title": {
-          "en": "Return to Execution",
-          "fa": "بازگشت به اجرا"
-        },
-        "from": [
-          "completion"
-        ],
+        "title": { "en": "Return to Execution", "fa": "بازگشت به اجرا" },
+        "from": ["completion"],
         "to": "execution",
         "lifecycle": "flow",
         "gate": "execute",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "user.domain != 'Maintenance'",
-            "message": {
-              "en": "This action is restricted to the Maintenance organization.",
-              "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است."
-            }
+            "message": { "en": "This action is restricted to the Maintenance organization.", "fa": "این اقدام فقط برای سازمان نگهداری و تعمیرات مجاز است." }
           },
           {
             "when": "row['responsible-discipline'] == null",
-            "message": {
-              "en": "The responsible maintenance discipline has not been set.",
-              "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است."
-            }
+            "message": { "en": "The responsible maintenance discipline has not been set.", "fa": "دیسیپلین مسئول نگهداری هنوز تعیین نشده است." }
           },
           {
             "when": "user.discipline != row['responsible-discipline']",
-            "message": {
-              "en": "You are not a member of this Work Order's responsible maintenance discipline.",
-              "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
           },
           {
             "when": "'complete-planning' in user.steps or 'request-issue' in user.steps or 'return-planning' in user.steps",
-            "message": {
-              "en": "Separation of duties: the planner cannot execute the same Work Order.",
-              "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد."
-            }
+            "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد." }
           },
           {
             "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
@@ -1133,49 +603,26 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "verify",
-        "title": {
-          "en": "Verify Completion",
-          "fa": "تأیید تکمیل"
-        },
-        "from": [
-          "verification"
-        ],
+        "title": { "en": "Verify Completion", "fa": "تأیید تکمیل" },
+        "from": ["verification"],
         "to": "final-approval",
         "lifecycle": "flow",
         "gate": "verify",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "isEmpty(row['originating-organization']) or row['originating-discipline'] == null",
-            "message": {
-              "en": "The originating discipline of this Work Order is not recorded.",
-              "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است."
-            }
+            "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است." }
           },
           {
             "when": "user.domain != row['originating-organization']",
@@ -1186,55 +633,32 @@
           },
           {
             "when": "user.discipline != row['originating-discipline'] and not (row['originating-organization'] == 'Maintenance' and 'MNT.Manager' in user.roles)",
-            "message": {
-              "en": "You are not a member of this Work Order's originating discipline.",
-              "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot verify their own completion.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند تکمیل کار خودش را تأیید کند."
-            }
+            "message": { "en": "Separation of duties: the executor cannot verify their own completion.", "fa": "تفکیک وظایف: مجری نمی‌تواند تکمیل کار خودش را تأیید کند." }
           }
         ]
       },
       {
         "slug": "rework",
-        "title": {
-          "en": "Return for Rework",
-          "fa": "بازگشت برای اصلاح"
-        },
-        "from": [
-          "verification"
-        ],
+        "title": { "en": "Return for Rework", "fa": "بازگشت برای اصلاح" },
+        "from": ["verification"],
         "to": "execution",
         "lifecycle": "flow",
         "gate": "verify",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "isEmpty(row['originating-organization']) or row['originating-discipline'] == null",
-            "message": {
-              "en": "The originating discipline of this Work Order is not recorded.",
-              "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است."
-            }
+            "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است." }
           },
           {
             "when": "user.domain != row['originating-organization']",
@@ -1245,17 +669,11 @@
           },
           {
             "when": "user.discipline != row['originating-discipline'] and not (row['originating-organization'] == 'Maintenance' and 'MNT.Manager' in user.roles)",
-            "message": {
-              "en": "You are not a member of this Work Order's originating discipline.",
-              "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot verify their own completion.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند تکمیل کار خودش را تأیید کند."
-            }
+            "message": { "en": "Separation of duties: the executor cannot verify their own completion.", "fa": "تفکیک وظایف: مجری نمی‌تواند تکمیل کار خودش را تأیید کند." }
           }
         ],
         "effects": [
@@ -1263,49 +681,26 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "close",
-        "title": {
-          "en": "Final Approval - Close",
-          "fa": "تصویب نهایی و بستن"
-        },
-        "from": [
-          "final-approval"
-        ],
+        "title": { "en": "Final Approval - Close", "fa": "تصویب نهایی و بستن" },
+        "from": ["final-approval"],
         "to": "closed",
         "lifecycle": "flow",
         "gate": "final-approve",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "isEmpty(row['originating-organization']) or row['originating-discipline'] == null",
-            "message": {
-              "en": "The originating discipline of this Work Order is not recorded.",
-              "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است."
-            }
+            "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است." }
           },
           {
             "when": "user.domain != row['originating-organization']",
@@ -1316,24 +711,15 @@
           },
           {
             "when": "user.discipline != row['originating-discipline'] and not (row['originating-organization'] == 'Maintenance' and 'MNT.Manager' in user.roles)",
-            "message": {
-              "en": "You are not a member of this Work Order's originating discipline.",
-              "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot give final approval.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند تصویب نهایی کند."
-            }
+            "message": { "en": "Separation of duties: the executor cannot give final approval.", "fa": "تفکیک وظایف: مجری نمی‌تواند تصویب نهایی کند." }
           },
           {
             "when": "'verify' in user.steps or 'rework' in user.steps",
-            "message": {
-              "en": "Separation of duties: the verifier cannot give final approval.",
-              "fa": "تفکیک وظایف: تأییدکننده نمی‌تواند تصویب نهایی کند."
-            }
+            "message": { "en": "Separation of duties: the verifier cannot give final approval.", "fa": "تفکیک وظایف: تأییدکننده نمی‌تواند تصویب نهایی کند." }
           }
         ],
         "forbidInitiator": true,
@@ -1342,51 +728,28 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "return-verification",
-        "title": {
-          "en": "Return to Verification",
-          "fa": "بازگشت به تأیید"
-        },
-        "from": [
-          "final-approval"
-        ],
+        "title": { "en": "Return to Verification", "fa": "بازگشت به تأیید" },
+        "from": ["final-approval"],
         "to": "verification",
         "lifecycle": "flow",
         "gate": "final-approve",
         "inbox": false,
         "comment": "required",
         "deny": [
-          {
-            "when": "user.employee == null",
-            "message": {
-              "en": "No employee is linked to the current user.",
-              "fa": "کارمند مرتبط با کاربر مشخص نیست."
-            }
-          },
+          { "when": "user.employee == null", "message": { "en": "No employee is linked to the current user.", "fa": "کارمند مرتبط با کاربر مشخص نیست." } },
           {
             "when": "user.domain == null",
-            "message": {
-              "en": "Your organization domain is not defined (department has no organization domain).",
-              "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)."
-            }
+            "message": { "en": "Your organization domain is not defined (department has no organization domain).", "fa": "دامنه‌ی سازمانی شما مشخص نیست (دپارتمان بدون دامنه)." }
           },
           {
             "when": "isEmpty(row['originating-organization']) or row['originating-discipline'] == null",
-            "message": {
-              "en": "The originating discipline of this Work Order is not recorded.",
-              "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است."
-            }
+            "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است." }
           },
           {
             "when": "user.domain != row['originating-organization']",
@@ -1397,37 +760,23 @@
           },
           {
             "when": "user.discipline != row['originating-discipline'] and not (row['originating-organization'] == 'Maintenance' and 'MNT.Manager' in user.roles)",
-            "message": {
-              "en": "You are not a member of this Work Order's originating discipline.",
-              "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید."
-            }
+            "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید." }
           },
           {
             "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-            "message": {
-              "en": "Separation of duties: the executor cannot give final approval.",
-              "fa": "تفکیک وظایف: مجری نمی‌تواند تصویب نهایی کند."
-            }
+            "message": { "en": "Separation of duties: the executor cannot give final approval.", "fa": "تفکیک وظایف: مجری نمی‌تواند تصویب نهایی کند." }
           },
           {
             "when": "'verify' in user.steps or 'rework' in user.steps",
-            "message": {
-              "en": "Separation of duties: the verifier cannot give final approval.",
-              "fa": "تفکیک وظایف: تأییدکننده نمی‌تواند تصویب نهایی کند."
-            }
+            "message": { "en": "Separation of duties: the verifier cannot give final approval.", "fa": "تفکیک وظایف: تأییدکننده نمی‌تواند تصویب نهایی کند." }
           }
         ],
         "forbidInitiator": true
       },
       {
         "slug": "reopen",
-        "title": {
-          "en": "Reopen",
-          "fa": "بازگشایی"
-        },
-        "from": [
-          "closed"
-        ],
+        "title": { "en": "Reopen", "fa": "بازگشایی" },
+        "from": ["closed"],
         "to": "verification",
         "lifecycle": "flow",
         "gate": "reopen",
@@ -1450,13 +799,8 @@
       },
       {
         "slug": "legacy-assign",
-        "title": {
-          "en": "Assign",
-          "fa": "تخصیص"
-        },
-        "from": [
-          "created"
-        ],
+        "title": { "en": "Assign", "fa": "تخصیص" },
+        "from": ["created"],
         "to": "preparation",
         "lifecycle": "legacy",
         "gate": "change",
@@ -1466,25 +810,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-start",
-        "title": {
-          "en": "Start Work",
-          "fa": "شروع کار"
-        },
-        "from": [
-          "preparation"
-        ],
+        "title": { "en": "Start Work", "fa": "شروع کار" },
+        "from": ["preparation"],
         "to": "execution",
         "lifecycle": "legacy",
         "gate": "change",
@@ -1494,26 +827,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-hold",
-        "title": {
-          "en": "Put on Hold",
-          "fa": "توقف"
-        },
-        "from": [
-          "preparation",
-          "execution"
-        ],
+        "title": { "en": "Put on Hold", "fa": "توقف" },
+        "from": ["preparation", "execution"],
         "to": "on-hold",
         "lifecycle": "legacy",
         "gate": "change",
@@ -1524,25 +845,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-resume",
-        "title": {
-          "en": "Resume",
-          "fa": "ازسرگیری"
-        },
-        "from": [
-          "on-hold"
-        ],
+        "title": { "en": "Resume", "fa": "ازسرگیری" },
+        "from": ["on-hold"],
         "to": "execution",
         "lifecycle": "legacy",
         "gate": "change",
@@ -1552,25 +862,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-complete",
-        "title": {
-          "en": "Record Completion",
-          "fa": "ثبت تکمیل"
-        },
-        "from": [
-          "execution"
-        ],
+        "title": { "en": "Record Completion", "fa": "ثبت تکمیل" },
+        "from": ["execution"],
         "to": "completion",
         "lifecycle": "legacy",
         "gate": "change",
@@ -1583,14 +882,8 @@
               "fa": "یک بازبینی چند-دیسیپلینه‌ی باز وجود دارد؛ قبل از تکمیل همه‌ی دیسیپلین‌ها باید پاسخ دهند."
             },
             "counts": {
-              "referred": {
-                "recordType": "work.discipline-referral",
-                "parent": "work-order"
-              },
-              "answered": {
-                "recordType": "work.discipline-finding",
-                "parent": "work-order"
-              }
+              "referred": { "recordType": "work.discipline-referral", "parent": "work-order" },
+              "answered": { "recordType": "work.discipline-finding", "parent": "work-order" }
             }
           }
         ],
@@ -1599,25 +892,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-close",
-        "title": {
-          "en": "Close",
-          "fa": "بستن"
-        },
-        "from": [
-          "completion"
-        ],
+        "title": { "en": "Close", "fa": "بستن" },
+        "from": ["completion"],
         "to": "closed",
         "lifecycle": "legacy",
         "gate": "approve",
@@ -1627,25 +909,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-reject",
-        "title": {
-          "en": "Reject",
-          "fa": "رد"
-        },
-        "from": [
-          "created"
-        ],
+        "title": { "en": "Reject", "fa": "رد" },
+        "from": ["created"],
         "to": "rejected",
         "lifecycle": "legacy",
         "gate": "approve",
@@ -1656,28 +927,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-cancel",
-        "title": {
-          "en": "Cancel",
-          "fa": "لغو"
-        },
-        "from": [
-          "created",
-          "preparation",
-          "execution",
-          "on-hold"
-        ],
+        "title": { "en": "Cancel", "fa": "لغو" },
+        "from": ["created", "preparation", "execution", "on-hold"],
         "to": "cancelled",
         "lifecycle": "legacy",
         "gate": "approve",
@@ -1688,25 +945,14 @@
             "kind": "create-record",
             "model": "work.work-order-status",
             "field": "work-order",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "reason": "step.comment",
-              "changed-by": "user.employee",
-              "changed-date": "now()"
-            }
+            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
           }
         ]
       },
       {
         "slug": "legacy-reopen",
-        "title": {
-          "en": "Reopen",
-          "fa": "بازگشایی"
-        },
-        "from": [
-          "closed"
-        ],
+        "title": { "en": "Reopen", "fa": "بازگشایی" },
+        "from": ["closed"],
         "to": "completion",
         "lifecycle": "legacy",
         "gate": "reopen",
@@ -1744,83 +990,24 @@
         "Final Approval": "final-approval"
       },
       "cases": [
-        {
-          "value": "Closed",
-          "status": "closed"
-        },
-        {
-          "value": "Cancelled",
-          "status": "cancelled"
-        },
-        {
-          "value": "Rejected",
-          "status": "rejected"
-        },
-        {
-          "stage": "Created",
-          "status": "created"
-        },
-        {
-          "stage": "Maintenance Planning",
-          "status": "planning"
-        },
-        {
-          "stage": "Preparation / Assignment",
-          "status": "preparation"
-        },
-        {
-          "stage": "Operations Issue / Release",
-          "status": "operations-issue"
-        },
-        {
-          "stage": "Released / Execution Authorized",
-          "status": "released"
-        },
-        {
-          "stage": "In Execution",
-          "status": "execution"
-        },
-        {
-          "stage": "On Hold",
-          "status": "on-hold"
-        },
-        {
-          "stage": "Completion",
-          "status": "completion"
-        },
-        {
-          "stage": "Originating-Discipline Verification",
-          "status": "verification"
-        },
-        {
-          "stage": "Final Approval",
-          "status": "final-approval"
-        },
-        {
-          "value": "Open",
-          "stage": null,
-          "status": "created"
-        },
-        {
-          "value": "Assigned",
-          "stage": null,
-          "status": "preparation"
-        },
-        {
-          "value": "InProgress",
-          "stage": null,
-          "status": "execution"
-        },
-        {
-          "value": "OnHold",
-          "stage": null,
-          "status": "on-hold"
-        },
-        {
-          "value": "Completed",
-          "stage": null,
-          "status": "completion"
-        }
+        { "value": "Closed", "status": "closed" },
+        { "value": "Cancelled", "status": "cancelled" },
+        { "value": "Rejected", "status": "rejected" },
+        { "stage": "Created", "status": "created" },
+        { "stage": "Maintenance Planning", "status": "planning" },
+        { "stage": "Preparation / Assignment", "status": "preparation" },
+        { "stage": "Operations Issue / Release", "status": "operations-issue" },
+        { "stage": "Released / Execution Authorized", "status": "released" },
+        { "stage": "In Execution", "status": "execution" },
+        { "stage": "On Hold", "status": "on-hold" },
+        { "stage": "Completion", "status": "completion" },
+        { "stage": "Originating-Discipline Verification", "status": "verification" },
+        { "stage": "Final Approval", "status": "final-approval" },
+        { "value": "Open", "stage": null, "status": "created" },
+        { "value": "Assigned", "stage": null, "status": "preparation" },
+        { "value": "InProgress", "stage": null, "status": "execution" },
+        { "value": "OnHold", "stage": null, "status": "on-hold" },
+        { "value": "Completed", "stage": null, "status": "completion" }
       ]
     }
   }

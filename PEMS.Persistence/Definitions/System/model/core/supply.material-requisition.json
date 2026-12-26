@@ -3,10 +3,7 @@
   "key": "supply.material-requisition",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Material requisition",
-    "fa": "درخواست خرید کالا (MR)"
-  },
+  "title": { "en": "Material requisition", "fa": "درخواست خرید کالا (MR)" },
   "description": {
     "en": "The material requisition on the MaterialRequisitions table: its number from the numbering scheme, the checks of a new requisition, the item lines typed in the form, its lists and actions; the status moves are the flow supply.material-requisition.",
     "fa": "درخواست خرید کالا روی جدول MaterialRequisitions: شماره از الگوی شماره‌گذاری، کنترل‌های درخواست جدید، ردیف‌های اقلام فرم، فهرست‌ها و کنش‌ها؛ تغییر وضعیت با گردش supply.material-requisition است."
@@ -18,14 +15,12 @@
       "adopt": {
         "entity": "MaterialRequisition",
         "table": { "name": "MaterialRequisitions", "key": "MRId" },
-        "write": true,
+        "same": ["description", "required-date"],
         "columns": {
           "mr-number": "MRNumber",
           "project-id": "ProjectId",
           "discipline-id": "DisciplineId",
           "equipment-tag": "EquipmentTagNumber",
-          "description": "Description",
-          "required-date": "RequiredDate",
           "engineer-id": "ResponsibleEngineerId",
           "state": {
             "column": "Status",
@@ -41,6 +36,7 @@
           },
           "package": "ProcurementPackageId"
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -158,14 +154,10 @@
           "content": [
             {
               "id": "go",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "go",
-                "blocks": [
-                  { "type": "link", "href": "/p/mr-quotations", "text": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" } },
-                  { "type": "link", "href": "/p/procurement-packages", "text": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/mr-quotations", "text": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" } },
+                { "type": "link", "href": "/p/procurement-packages", "text": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" } }
+              ]
             },
             { "id": "mrs", "list": "def:entity-list" }
           ]
@@ -351,47 +343,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" }, "required": true, "maxLength": 50 },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "mr-projects" },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "mr-disciplines" },
-          { "name": "equipmentTagNumber", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "maxLength": 100 },
-          { "name": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "kind": "date" },
-          {
-            "name": "responsibleEngineerId",
-            "label": { "en": "Responsible engineer", "fa": "مهندس مسئول" },
-            "kind": "select",
-            "optionsFrom": "mr-engineers",
-            "searched": true
-          },
-          { "name": "description", "kind": "textArea" },
-          {
-            "name": "items",
-            "label": {
-              "en": "Items, one per line: description | part number | quantity | unit (a registered part number alone is enough)",
-              "fa": "اقلام، هر خط یک قلم: شرح | شماره قطعه | تعداد | واحد (شماره قطعه‌ی ثبت‌شده به‌تنهایی کافی است)"
-            },
-            "kind": "textArea",
-            "maxLength": 4000,
-            "span": 2,
-            "itemRows": {
-              "columns": [
-                { "key": "description", "label": { "en": "Description", "fa": "شرح" } },
-                {
-                  "key": "part",
-                  "label": { "en": "Part number", "fa": "شماره قطعه" },
-                  "kind": "lookup",
-                  "source": "/d/mr-part-lookup?pageSize=20&code={q}",
-                  "valueField": "partNumber",
-                  "labelField": "text",
-                  "fill": { "description": "description", "unit": "unit" }
-                },
-                { "key": "qty", "label": { "en": "Quantity", "fa": "تعداد" }, "kind": "number" },
-                { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } }
-              ]
-            }
-          }
-        ],
         "reads": {
           "mr-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -560,7 +511,42 @@
             "recordType": "core.project",
             "label": "project-name"
           }
-        }
+        },
+        "fields": [
+          { "field": "mr-number" },
+          { "field": "project-id", "name": "projectId", "optionsFrom": "mr-projects" },
+          { "field": "discipline-id", "name": "disciplineId", "optionsFrom": "mr-disciplines" },
+          { "field": "equipment-tag", "name": "equipmentTagNumber" },
+          { "field": "required-date", "kind": "date" },
+          { "field": "engineer-id", "name": "responsibleEngineerId", "optionsFrom": "mr-engineers", "searched": true },
+          { "field": "description", "kind": "textArea" },
+          {
+            "name": "items",
+            "kind": "textArea",
+            "label": {
+              "en": "Items, one per line: description | part number | quantity | unit (a registered part number alone is enough)",
+              "fa": "اقلام، هر خط یک قلم: شرح | شماره قطعه | تعداد | واحد (شماره قطعه‌ی ثبت‌شده به‌تنهایی کافی است)"
+            },
+            "maxLength": 4000,
+            "span": 2,
+            "itemRows": {
+              "columns": [
+                { "key": "description", "label": { "en": "Description", "fa": "شرح" } },
+                {
+                  "key": "part",
+                  "label": { "en": "Part number", "fa": "شماره قطعه" },
+                  "kind": "lookup",
+                  "source": "/d/mr-part-lookup?pageSize=20&code={q}",
+                  "valueField": "partNumber",
+                  "labelField": "text",
+                  "fill": { "description": "description", "unit": "unit" }
+                },
+                { "key": "qty", "label": { "en": "Quantity", "fa": "تعداد" }, "kind": "number" },
+                { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } }
+              ]
+            }
+          }
+        ]
       }
     },
     "search": {
@@ -578,186 +564,143 @@
     },
     "sources": {
       "mr-detail": {
-        "version": 1,
         "title": { "en": "Material requisition", "fa": "درخواست مواد" },
-        "description": { "en": "Material requisition", "fa": "درخواست مواد" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "supply.material-requisition",
-            "fields": [
-              "id",
-              "mr-number",
-              "description",
-              "required-date",
-              "equipment-tag",
-              { "name": "state", "hidden": true },
-              { "name": "is-active", "hidden": true },
-              { "name": "project-id", "hidden": true },
-              { "name": "discipline-id", "hidden": true },
-              { "name": "engineer-id", "hidden": true }
-            ],
-            "where": { "id": "param:id" },
-            "counts": [
-              { "name": "itemCount", "recordType": "supply.mr-item", "parent": "requisition", "everyRow": true },
-              { "name": "itemsWithoutDemand", "recordType": "supply.mr-item", "parent": "requisition", "where": { "demand": { "null": true } }, "everyRow": true },
-              {
-                "name": "openDemands",
-                "recordType": "supply.demand",
-                "parent": "source-requisition",
-                "where": { "source-type": "MaterialRequisition", "status": "Open" },
-                "everyRow": true
-              }
-            ],
-            "lookups": [
-              { "name": "project", "field": "project-id", "label": "ProjectName" },
-              { "name": "discipline", "field": "discipline-id", "label": "Name" },
-              { "name": "responsible", "field": "engineer-id", "label": "{FirstName} {LastName}" }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "submitted": { "en": "Submitted", "fa": "Submitted" },
-                  "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
-                  "approved": { "en": "Approved", "fa": "Approved" },
-                  "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
-                }
-              },
-              {
-                "name": "canCreatePo",
-                "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0"
-              }
-            ],
-            "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "equipmentTag": "equipment-tag" }
+        "permission": "MaterialRequisition.View",
+        "fields": [
+          "id",
+          "mr-number",
+          "description",
+          "required-date",
+          "equipment-tag",
+          { "name": "state", "hidden": true },
+          { "name": "is-active", "hidden": true },
+          { "name": "project-id", "hidden": true },
+          { "name": "discipline-id", "hidden": true },
+          { "name": "engineer-id", "hidden": true }
+        ],
+        "where": { "id": "param:id" },
+        "counts": [
+          { "name": "itemCount", "recordType": "supply.mr-item", "parent": "requisition", "everyRow": true },
+          { "name": "itemsWithoutDemand", "recordType": "supply.mr-item", "parent": "requisition", "where": { "demand": { "null": true } }, "everyRow": true },
+          {
+            "name": "openDemands",
+            "recordType": "supply.demand",
+            "parent": "source-requisition",
+            "where": { "source-type": "MaterialRequisition", "status": "Open" },
+            "everyRow": true
           }
-        }
+        ],
+        "lookups": { "project": "project-id.ProjectName", "discipline": "discipline-id.Name", "responsible": "engineer-id.{FirstName} {LastName}" },
+        "computed": [
+          {
+            "name": "status",
+            "expression": "row.state",
+            "texts": {
+              "draft": { "en": "Draft", "fa": "Draft" },
+              "submitted": { "en": "Submitted", "fa": "Submitted" },
+              "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
+              "approved": { "en": "Approved", "fa": "Approved" },
+              "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
+              "closed": { "en": "Closed", "fa": "Closed" },
+              "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+            }
+          },
+          {
+            "name": "canCreatePo",
+            "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0"
+          }
+        ],
+        "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "equipmentTag": "equipment-tag" }
       },
       "mr-items": {
-        "version": 1,
         "title": { "en": "MR items", "fa": "اقلام MR" },
-        "description": { "en": "MR items", "fa": "اقلام MR" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "supply.mr-item",
-            "fields": ["id", "description", "part-number", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
-            "where": { "requisition": "param:id" },
-            "sort": ["id"],
-            "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
-            "as": { "mrItemId": "id", "partNumber": "part-number" }
-          }
-        }
+        "permission": "MaterialRequisition.View",
+        "recordType": "supply.mr-item",
+        "fields": ["id", "description", "part-number", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
+        "where": { "requisition": "param:id" },
+        "sort": ["id"],
+        "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
+        "as": { "mrItemId": "id", "partNumber": "part-number" }
       },
       "mr-letters": {
-        "version": 1,
         "title": { "en": "MR: related letters", "fa": "MR: نامه‌های مرتبط" },
-        "description": { "en": "MR: related letters", "fa": "MR: نامه‌های مرتبط" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "permission": "MaterialRequisition.View",
+        "parameters": {
+          "recordType": "correspondence.letter",
+          "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
           "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "correspondence.letter",
-            "permission": "MaterialRequisition.View",
-            "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
-            "where": { "related-mr": "param:id", "is-active": true },
-            "sort": ["-letter-date"],
-            "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
-          }
+          "where": { "related-mr": "param:id", "is-active": true },
+          "sort": ["-letter-date"],
+          "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
         }
       },
       "mr-quotations": {
-        "version": 1,
         "title": { "en": "MR quotations", "fa": "استعلام‌های MR" },
-        "description": { "en": "MR quotations", "fa": "استعلام‌های MR" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "supply.mr-quotation",
-            "fields": [
-              "id",
-              "mrq-number",
-              "requisition",
-              "vendor-name",
-              "inquiry-date",
-              "quoted-amount",
-              "currency",
-              "quotation-status",
-              "technical",
-              "commercial",
-              "approval",
-              "notes"
-            ],
-            "sort": ["id"],
-            "lookups": [{ "name": "mrNumber", "field": "requisition", "label": "mr-number" }],
-            "as": {
-              "mrqId": "id",
-              "mrqNumber": "mrq-number",
-              "mrId": "requisition",
-              "vendor": "vendor-name",
-              "inquiryDate": "inquiry-date",
-              "quotedAmount": "quoted-amount",
-              "status": "quotation-status"
-            },
-            "where": { "requisition": "param:id" }
-          }
-        }
+        "permission": "MaterialRequisition.View",
+        "recordType": "supply.mr-quotation",
+        "fields": [
+          "id",
+          "mrq-number",
+          "requisition",
+          "vendor-name",
+          "inquiry-date",
+          "quoted-amount",
+          "currency",
+          "quotation-status",
+          "technical",
+          "commercial",
+          "approval",
+          "notes"
+        ],
+        "sort": ["id"],
+        "lookups": { "mrNumber": "requisition.mr-number" },
+        "as": {
+          "mrqId": "id",
+          "mrqNumber": "mrq-number",
+          "mrId": "requisition",
+          "vendor": "vendor-name",
+          "inquiryDate": "inquiry-date",
+          "quotedAmount": "quoted-amount",
+          "status": "quotation-status"
+        },
+        "where": { "requisition": "param:id" }
       }
     },
     "actions": {
       "mr-change-status": {
-        "version": 1,
         "title": { "en": "Change the MR status", "fa": "تغییر وضعیت MR" },
-        "description": { "en": "Change the MR status", "fa": "تغییر وضعیت MR" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "MaterialRequisition.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "supply.material-requisition" },
-                "values": { "id": "field:mrId", "transition": "field:status" }
-              },
-              {
-                "as": "demand",
-                "when": "values.status == 'issue'",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "supply.demand",
-                  "match": { "source-requisition": "mrId" },
-                  "where": { "source-type": "MaterialRequisition", "status": "Open" },
-                  "order": "id",
-                  "desc": true,
-                  "permission": "MaterialRequisition.Edit"
-                },
-                "values": { "mrId": "field:mrId" }
-              },
-              {
-                "as": "queue",
-                "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
-                "handler": "workflow.start",
-                "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "permission": "MaterialRequisition.Edit" },
-                "values": { "recordId": "step:demand.id" }
-              }
-            ]
+        "permission": "MaterialRequisition.Edit",
+        "success": { "en": "The MR status was updated.", "fa": "وضعیت MR به‌روز شد." },
+        "redirect": "/p/mr-details?id={mrId}",
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": { "recordType": "supply.material-requisition" },
+            "values": { "id": "field:mrId", "transition": "field:status" }
           },
-          "success": { "en": "The MR status was updated.", "fa": "وضعیت MR به‌روز شد." },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
+          {
+            "as": "demand",
+            "when": "values.status == 'issue'",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "supply.demand",
+              "match": { "source-requisition": "mrId" },
+              "where": { "source-type": "MaterialRequisition", "status": "Open" },
+              "order": "id",
+              "desc": true,
+              "permission": "MaterialRequisition.Edit"
+            },
+            "values": { "mrId": "field:mrId" }
+          },
+          {
+            "as": "queue",
+            "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
+            "handler": "workflow.start",
+            "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "permission": "MaterialRequisition.Edit" },
+            "values": { "recordId": "step:demand.id" }
+          }
+        ]
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "production.run",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اجرای تولید",
-    "en": "Production run"
-  },
+  "title": { "fa": "اجرای تولید", "en": "Production run" },
   "description": {
     "fa": "اجراهای یک سفارش تولید روی جدول ProductionRuns، با سرصفحه و تطبیق ورودی، خروجی و افت، فرم ایجاد و دستورهای وضعیت.",
     "en": "The runs of a production order on the ProductionRuns table, with the head and the reconciliation of input, output and loss, the create form and the status commands."
@@ -17,24 +14,18 @@
       "adopt": {
         "entity": "ProductionRun",
         "table": { "name": "ProductionRuns", "key": "ProductionRunId" },
-        "write": true,
+        "same": ["run-number", "start-date", "end-date", "equipment", "notes", "hold-reason", "cancellation-reason"],
         "columns": {
           "order": "ProductionOrderId",
-          "run-number": "RunNumber",
-          "start-date": "StartDate",
-          "end-date": "EndDate",
           "status": {
             "column": "Status",
             "values": { "planned": "Planned", "in-progress": "InProgress", "paused": "Paused", "on-hold": "OnHold", "completed": "Completed", "cancelled": "Cancelled" }
           },
           "work-center": "ProductionWorkCenterId",
-          "equipment": "EquipmentId",
           "operator": "OperatorEmployeeId",
-          "shift": "ShiftDefinitionId",
-          "notes": "Notes",
-          "hold-reason": "HoldReason",
-          "cancellation-reason": "CancellationReason"
+          "shift": "ShiftDefinitionId"
         },
+        "write": true,
         "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": null }
       }
     },
@@ -309,7 +300,6 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "production.run",
                 "gate": "create",
                 "map": { "productionOrderId": "order", "equipmentId": "equipment", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift", "notes": "notes" }
               },
@@ -317,14 +307,14 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "productionOrderId", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "optionsFrom": "production-equipment", "searched": true },
-          { "name": "operatorEmployeeId", "label": { "en": "Operator", "fa": "اپراتور" }, "kind": "select", "optionsFrom": "production-employees", "searched": true },
-          { "name": "shiftDefinitionId", "label": { "en": "Shift", "fa": "شیفت" }, "kind": "select", "optionsFrom": "production-shifts" },
-          { "name": "notes", "kind": "text", "span": null }
-        ],
-        "columns": 1
+          { "name": "productionOrderId", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+          { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
+          { "field": "operator", "name": "operatorEmployeeId", "optionsFrom": "production-employees", "searched": true },
+          { "field": "shift", "name": "shiftDefinitionId", "optionsFrom": "production-shifts" },
+          { "field": "notes", "kind": "text", "span": null }
+        ]
       },
       "production-run-start": {
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
@@ -396,10 +386,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.run",
                 "gate": "hold",
-                "map": { "reason": "hold-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
+                "map": { "reason": "hold-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -411,11 +400,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
@@ -449,10 +438,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.run",
                 "gate": "delete",
-                "map": { "reason": "cancellation-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
+                "map": { "reason": "cancellation-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -464,11 +452,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {
@@ -495,23 +483,19 @@
             },
             {
               "id": "nav",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "nav",
-                "blocks": [
-                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
-                  { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                  {
-                    "type": "alert",
-                    "tone": "info",
-                    "text": {
-                      "en": "Performance and OEE are unavailable: they compare the actual rate with an approved theoretical rate (output per hour), and no such rate is recorded yet. Order attainment is the good output of the ordered product against the ordered quantity, counted from the runs of this work center in the chosen period; it is not Performance.",
-                      "fa": "عملکرد و OEE در دسترس نیست: این دو شاخص نرخ واقعی را با یک نرخ نظری مصوب (تولید در ساعت) می‌سنجند و هنوز چنین نرخی ثبت نشده است. تحقق سفارش یعنی تولید سالم محصول سفارش نسبت به مقدار سفارش، بر پایه‌ی اجراهای همین مرکز کار در بازه‌ی انتخاب‌شده؛ این شاخص با شاخص عملکرد یکی نیست."
-                    }
+              "blocks": [
+                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
+                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                {
+                  "type": "alert",
+                  "tone": "info",
+                  "text": {
+                    "en": "Performance and OEE are unavailable: they compare the actual rate with an approved theoretical rate (output per hour), and no such rate is recorded yet. Order attainment is the good output of the ordered product against the ordered quantity, counted from the runs of this work center in the chosen period; it is not Performance.",
+                    "fa": "عملکرد و OEE در دسترس نیست: این دو شاخص نرخ واقعی را با یک نرخ نظری مصوب (تولید در ساعت) می‌سنجند و هنوز چنین نرخی ثبت نشده است. تحقق سفارش یعنی تولید سالم محصول سفارش نسبت به مقدار سفارش، بر پایه‌ی اجراهای همین مرکز کار در بازه‌ی انتخاب‌شده؛ این شاخص با شاخص عملکرد یکی نیست."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "oee",
@@ -671,82 +655,76 @@
     },
     "sources": {
       "production-run-head": {
-        "version": 1,
         "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
         "description": {
           "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
           "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.run",
-            "fields": ["order", "run-number", "status", "start-date", "end-date", "work-center", "equipment", "operator", "shift", "notes", "hold-reason"],
-            "lookups": [
-              { "name": "orderNumber", "field": "order", "label": "order-number" },
-              { "name": "statusName", "field": "status" },
-              { "name": "workCenterCode", "field": "work-center", "label": "Code" },
-              { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-              { "name": "operatorName", "field": "operator", "label": "{FirstName} {LastName}" },
-              { "name": "shiftName", "field": "shift", "label": "Name" }
-            ],
-            "counts": [
-              { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "totalLoss", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "inRows", "recordType": "production.input", "parent": "run" },
-              { "name": "inNoUnit", "recordType": "production.input", "parent": "run", "where": { "uom": null } },
-              { "name": "inLow", "recordType": "production.input", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "inHigh", "recordType": "production.input", "parent": "run", "measure": "max", "field": "uom" },
-              { "name": "outRows", "recordType": "production.output", "parent": "run" },
-              { "name": "outNoUnit", "recordType": "production.output", "parent": "run", "where": { "uom": null } },
-              { "name": "outLow", "recordType": "production.output", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "outHigh", "recordType": "production.output", "parent": "run", "measure": "max", "field": "uom" },
-              { "name": "lossRows", "recordType": "production.loss", "parent": "run" },
-              { "name": "lossNoUnit", "recordType": "production.loss", "parent": "run", "where": { "uom": null } },
-              { "name": "lossLow", "recordType": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
-            ],
-            "computed": [
-              {
-                "name": "isComparable",
-                "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
-                "sortable": false
-              },
-              {
-                "name": "reconciliationNote",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
-                "sortable": false
-              },
-              {
-                "name": "difference",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
-                "sortable": false
-              }
-            ],
-            "as": {
-              "productionRunId": "id",
-              "productionOrderId": "order",
-              "runNumber": "run-number",
-              "status": "statusName",
-              "startDate": "start-date",
-              "endDate": "end-date",
-              "workCenter": "workCenterCode",
-              "equipment": "equipmentName",
-              "operator": "operatorName",
-              "shift": "shiftName",
-              "holdReason": "hold-reason"
-            }
+        "permission": "Production.View",
+        "fields": ["order", "run-number", "status", "start-date", "end-date", "work-center", "equipment", "operator", "shift", "notes", "hold-reason"],
+        "lookups": [
+          { "name": "orderNumber", "field": "order", "label": "order-number" },
+          { "name": "statusName", "field": "status" },
+          { "name": "workCenterCode", "field": "work-center", "label": "Code" },
+          { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+          { "name": "operatorName", "field": "operator", "label": "{FirstName} {LastName}" },
+          { "name": "shiftName", "field": "shift", "label": "Name" }
+        ],
+        "counts": [
+          { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
+          { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
+          { "name": "totalLoss", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
+          { "name": "inRows", "recordType": "production.input", "parent": "run" },
+          { "name": "inNoUnit", "recordType": "production.input", "parent": "run", "where": { "uom": null } },
+          { "name": "inLow", "recordType": "production.input", "parent": "run", "measure": "min", "field": "uom" },
+          { "name": "inHigh", "recordType": "production.input", "parent": "run", "measure": "max", "field": "uom" },
+          { "name": "outRows", "recordType": "production.output", "parent": "run" },
+          { "name": "outNoUnit", "recordType": "production.output", "parent": "run", "where": { "uom": null } },
+          { "name": "outLow", "recordType": "production.output", "parent": "run", "measure": "min", "field": "uom" },
+          { "name": "outHigh", "recordType": "production.output", "parent": "run", "measure": "max", "field": "uom" },
+          { "name": "lossRows", "recordType": "production.loss", "parent": "run" },
+          { "name": "lossNoUnit", "recordType": "production.loss", "parent": "run", "where": { "uom": null } },
+          { "name": "lossLow", "recordType": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
+          { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
+        ],
+        "computed": [
+          {
+            "name": "isComparable",
+            "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
+            "sortable": false
+          },
+          {
+            "name": "reconciliationNote",
+            "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
+            "sortable": false
+          },
+          {
+            "name": "difference",
+            "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
+            "sortable": false
           }
+        ],
+        "as": {
+          "productionRunId": "id",
+          "productionOrderId": "order",
+          "runNumber": "run-number",
+          "status": "statusName",
+          "startDate": "start-date",
+          "endDate": "end-date",
+          "workCenter": "workCenterCode",
+          "equipment": "equipmentName",
+          "operator": "operatorName",
+          "shift": "shiftName",
+          "holdReason": "hold-reason"
         }
       },
       "production-shifts": {
-        "version": 1,
         "title": { "en": "Shifts", "fa": "شیفت‌ها" },
-        "description": { "en": "Shifts", "fa": "شیفت‌ها" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "production.shift", "label": "{code} {name}", "order": "code" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "production.shift",
+        "label": "{code} {name}",
+        "order": "code"
       }
     }
   }

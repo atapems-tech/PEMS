@@ -3,10 +3,7 @@
   "key": "help.article",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مقاله‌ی راهنما",
-    "en": "Help article"
-  },
+  "title": { "fa": "مقاله‌ی راهنما", "en": "Help article" },
   "description": {
     "fa": "مقاله‌های مرکز راهنما روی جدول HelpArticles: دو نسخه‌ی زبانی، مقاله‌های مرتبط و رکورد مرجع استاندارد، همراه با مرکز راهنما، صفحه‌ی مقاله، مدیریت، ماتریس استانداردها و تاریخچه.",
     "en": "The articles of the Help Center on the HelpArticles table: the two language versions, the related articles and the record of a standard reference, with the Help Center, the article page, the administration, the standards matrix and the history."
@@ -24,14 +21,9 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpArticles", "key": "HelpArticleId" },
+        "same": ["code", "article-type", "help-key", "relevant-roles", "display-order", "is-published"],
         "columns": {
-          "code": "Code",
           "category": "HelpCategoryId",
-          "article-type": "ArticleType",
-          "help-key": "HelpKey",
-          "relevant-roles": "RelevantRoles",
-          "display-order": "DisplayOrder",
-          "is-published": "IsPublished",
           "title": {
             "child": "HelpArticleTranslation",
             "key": "HelpArticleId",
@@ -309,7 +301,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.article", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:true" }
               }
             ]
@@ -322,7 +314,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.article", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:false" }
               }
             ]
@@ -448,7 +440,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.article", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:true" }
               }
             ]
@@ -461,7 +453,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.article", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:false" }
               }
             ]
@@ -599,21 +591,20 @@
           }
         },
         "fields": [
-          { "name": "code", "required": true, "maxLength": 100, "kind": null },
+          { "field": "code", "maxLength": 100, "required": true, "kind": null },
           {
+            "field": "category",
             "name": "helpCategoryId",
-            "label": { "en": "Category", "fa": "دسته" },
-            "kind": "select",
             "required": true,
             "optionsSource": {
               "kind": "provider",
               "provider": "record-options",
               "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" }
-            }
+            },
+            "optionsFrom": null
           },
           {
-            "name": "articleType",
-            "label": { "en": "Article type", "fa": "نوع مقاله" },
+            "field": "article-type",
             "kind": "select",
             "required": true,
             "options": [
@@ -628,20 +619,21 @@
               { "value": "RoleGuide", "label": { "en": "RoleGuide", "fa": "RoleGuide" } },
               { "value": "Concept", "label": { "en": "Concept", "fa": "Concept" } },
               { "value": "DisciplineGuide", "label": { "en": "DisciplineGuide", "fa": "DisciplineGuide" } }
-            ]
+            ],
+            "maxLength": null
           },
-          { "name": "helpKey", "label": { "en": "Context help key (optional)", "fa": "کلید راهنمای زمینه" }, "maxLength": 200, "kind": null },
-          { "name": "relevantRoles", "label": { "en": "Relevant roles (comma separated, optional)", "fa": "نقش‌های مرتبط" }, "maxLength": 500, "kind": null },
-          { "name": "displayOrder", "label": { "en": "Display order", "fa": "ترتیب نمایش" }, "kind": "number", "min": 0 },
-          { "name": "isPublished", "label": { "en": "Published", "fa": "منتشرشده" }, "kind": "switch" },
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "summaryEn", "label": { "en": "Summary (English)", "fa": "خلاصه (انگلیسی)" }, "kind": "textArea", "required": true, "maxLength": 1000, "span": 2 },
-          { "name": "contentEn", "label": { "en": "Content (English)", "fa": "محتوا (انگلیسی)" }, "kind": "richText", "required": true, "span": 2 },
-          { "name": "searchKeywordsEn", "label": { "en": "Search keywords (English)", "fa": "کلیدواژه‌ها (انگلیسی)" }, "maxLength": 500, "span": 2, "kind": null },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "summaryFa", "label": { "en": "Summary (Persian)", "fa": "خلاصه (فارسی)" }, "kind": "textArea", "required": true, "maxLength": 1000, "span": 2 },
-          { "name": "contentFa", "label": { "en": "Content (Persian)", "fa": "محتوا (فارسی)" }, "kind": "richText", "required": true, "span": 2 },
-          { "name": "searchKeywordsFa", "label": { "en": "Search keywords (Persian)", "fa": "کلیدواژه‌ها (فارسی)" }, "maxLength": 500, "span": 2, "kind": null },
+          { "field": "help-key", "label": { "en": "Context help key (optional)", "fa": "کلید راهنمای زمینه" }, "kind": null },
+          { "field": "relevant-roles", "label": { "en": "Relevant roles (comma separated, optional)", "fa": "نقش‌های مرتبط" }, "kind": null },
+          { "field": "display-order", "min": 0 },
+          { "field": "is-published", "kind": "switch" },
+          { "field": "title", "name": "titleEn", "required": true, "kind": null },
+          { "field": "summary", "name": "summaryEn", "kind": "textArea", "required": true },
+          { "field": "content", "name": "contentEn", "kind": "richText", "required": true },
+          { "field": "keywords", "name": "searchKeywordsEn", "maxLength": 500, "span": 2, "kind": null },
+          { "field": "title-fa", "required": true, "kind": null },
+          { "field": "summary-fa", "kind": "textArea", "required": true },
+          { "field": "content-fa", "kind": "richText", "required": true },
+          { "field": "keywords-fa", "name": "searchKeywordsFa", "maxLength": 500, "span": 2, "kind": null },
           {
             "name": "relatedArticleIds",
             "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
@@ -851,14 +843,14 @@
         },
         "fields": [
           { "name": "identifier", "label": { "en": "Identifier (e.g. ISO 14224)", "fa": "شناسه" }, "required": true, "maxLength": 100, "kind": null },
-          { "name": "issuingOrganization", "label": { "en": "Issuing organization", "fa": "سازمان منتشرکننده" }, "required": true, "maxLength": 200, "kind": null },
-          { "name": "editionOrYear", "label": { "en": "Edition or year", "fa": "ویرایش یا سال" }, "maxLength": 50, "kind": null },
-          { "name": "officialReferenceUrl", "label": { "en": "Official reference URL", "fa": "نشانی مرجع رسمی" }, "maxLength": 500, "kind": null },
-          { "name": "relatedModule", "label": { "en": "Related module", "fa": "ماژول مرتبط" }, "maxLength": 100, "kind": null },
+          { "field": "std-issuer", "name": "issuingOrganization", "required": true, "kind": null },
+          { "field": "std-edition", "name": "editionOrYear", "maxLength": 50, "kind": null },
+          { "field": "std-url", "name": "officialReferenceUrl", "kind": null },
+          { "field": "std-module", "name": "relatedModule", "maxLength": 100, "kind": null },
           {
             "name": "applicabilityStatus",
-            "label": { "en": "Applicability", "fa": "کاربردپذیری" },
             "kind": "select",
+            "label": { "en": "Applicability", "fa": "کاربردپذیری" },
             "required": true,
             "options": [
               { "value": "Applicable", "label": { "en": "Applicable", "fa": "Applicable" } },
@@ -871,8 +863,8 @@
           },
           {
             "name": "verificationStatus",
-            "label": { "en": "Verification", "fa": "راستی‌آزمایی" },
             "kind": "select",
+            "label": { "en": "Verification", "fa": "راستی‌آزمایی" },
             "required": true,
             "options": [
               { "value": "OfficialSourceVerified", "label": { "en": "OfficialSourceVerified", "fa": "OfficialSourceVerified" } },
@@ -884,8 +876,8 @@
           },
           {
             "name": "pEMSImplementationStatus",
-            "label": { "en": "PEMS implementation", "fa": "پیاده‌سازی در PEMS" },
             "kind": "select",
+            "label": { "en": "PEMS implementation", "fa": "پیاده‌سازی در PEMS" },
             "required": true,
             "options": [
               { "value": "NotImplemented", "label": { "en": "NotImplemented", "fa": "NotImplemented" } },
@@ -897,28 +889,28 @@
               { "value": "NotVerified", "label": { "en": "NotVerified", "fa": "NotVerified" } }
             ]
           },
-          { "name": "evidencePath", "label": { "en": "Evidence path", "fa": "مسیر شواهد" }, "maxLength": 500, "kind": null },
-          { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت‌ها" }, "kind": "textArea", "maxLength": 2000, "span": 2 },
-          { "name": "code", "label": { "en": "Article code", "fa": "کد مقاله" }, "required": true, "maxLength": 100, "kind": null },
+          { "field": "std-evidence", "name": "evidencePath", "maxLength": 500, "kind": null },
+          { "field": "std-notes", "name": "notes", "kind": "textArea", "maxLength": 2000 },
+          { "field": "code", "label": { "en": "Article code", "fa": "کد مقاله" }, "maxLength": 100, "required": true, "kind": null },
           {
+            "field": "category",
             "name": "helpCategoryId",
-            "label": { "en": "Category", "fa": "دسته" },
-            "kind": "select",
             "required": true,
             "optionsSource": {
               "kind": "provider",
               "provider": "record-options",
               "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" }
-            }
+            },
+            "optionsFrom": null
           },
-          { "name": "displayOrder", "label": { "en": "Display order", "fa": "ترتیب" }, "kind": "number", "min": 0 },
-          { "name": "isPublished", "label": { "en": "Published", "fa": "منتشرشده" }, "kind": "switch" },
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "summaryEn", "label": { "en": "Summary (English)", "fa": "خلاصه (انگلیسی)" }, "kind": "textArea", "required": true, "maxLength": 1000, "span": 2 },
-          { "name": "contentEn", "label": { "en": "Content (English)", "fa": "محتوا (انگلیسی)" }, "kind": "richText", "required": true, "span": 2 },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "summaryFa", "label": { "en": "Summary (Persian)", "fa": "خلاصه (فارسی)" }, "kind": "textArea", "required": true, "maxLength": 1000, "span": 2 },
-          { "name": "contentFa", "label": { "en": "Content (Persian)", "fa": "محتوا (فارسی)" }, "kind": "richText", "required": true, "span": 2 },
+          { "field": "display-order", "label": { "en": "Display order", "fa": "ترتیب" }, "min": 0 },
+          { "field": "is-published", "kind": "switch" },
+          { "field": "title", "name": "titleEn", "required": true, "kind": null },
+          { "field": "summary", "name": "summaryEn", "kind": "textArea", "required": true },
+          { "field": "content", "name": "contentEn", "kind": "richText", "required": true },
+          { "field": "title-fa", "required": true, "kind": null },
+          { "field": "summary-fa", "kind": "textArea", "required": true },
+          { "field": "content-fa", "kind": "richText", "required": true },
           {
             "name": "relatedArticleIds",
             "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
@@ -1074,11 +1066,7 @@
               },
               "bindings": { "record": { "source": "/d/help-article-row?f.code={{params.code|url}}", "first": true } }
             },
-            {
-              "id": "h-related",
-              "component": "content-blocks",
-              "inputs": { "id": "h-related", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] }
-            },
+            { "id": "h-related", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
             {
               "id": "related",
               "component": "def:related-table",
@@ -1125,41 +1113,25 @@
     },
     "sources": {
       "help-article-row": {
-        "version": 1,
         "title": { "en": "Help article", "fa": "مقاله‌ی راهنما" },
-        "description": { "en": "Help article", "fa": "مقاله‌ی راهنما" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "help.article",
-            "fields": ["code", "title", "summary", "content", "article-type", "category", "created-at", "updated-at"],
-            "where": { "code": "param:code", "is-published": true },
-            "lookups": [{ "name": "categoryName", "field": "category", "label": "name" }],
-            "computed": [{ "name": "modified", "expression": "coalesce(row['updated-at'], row['created-at'])" }],
-            "as": { "type": "article-type", "categoryId": "category", "category": "categoryName" }
-          }
-        }
+        "fields": ["code", "title", "summary", "content", "article-type", "category", "created-at", "updated-at"],
+        "where": { "code": "param:code", "is-published": true },
+        "lookups": { "categoryName": "category.name" },
+        "computed": [{ "name": "modified", "expression": "coalesce(row['updated-at'], row['created-at'])" }],
+        "as": { "type": "article-type", "categoryId": "category", "category": "categoryName" }
       },
       "help-context": {
-        "version": 1,
         "title": { "en": "Contextual help", "fa": "راهنمای زمینه‌ای" },
-        "description": { "en": "Contextual help", "fa": "راهنمای زمینه‌ای" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-object",
-          "parameters": {
-            "recordType": "help.article",
-            "require": ["key"],
-            "where": { "help-key": "param:key", "is-published": true },
-            "sort": [{ "first": { "article-type": "Page" } }, "display-order"],
-            "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
-            "add": { "languageCode": "$language", "articleUrl": "/Help/Article?code={code|url}" },
-            "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
-            "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
-            "found": "found"
-          }
-        }
+        "kind": "provider",
+        "provider": "record-object",
+        "require": ["key"],
+        "where": { "help-key": "param:key", "is-published": true },
+        "sort": [{ "first": { "article-type": "Page" } }, "display-order"],
+        "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
+        "add": { "languageCode": "$language", "articleUrl": "/Help/Article?code={code|url}" },
+        "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
+        "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
+        "found": "found"
       }
     }
   }

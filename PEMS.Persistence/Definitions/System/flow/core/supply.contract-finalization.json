@@ -3,38 +3,20 @@
   "key": "supply.contract-finalization",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
-    "en": "Contract finalization"
-  },
+  "title": { "fa": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)", "en": "Contract finalization" },
   "payload": {
     "flow": {
       "slug": "contract-finalization",
       "of": "supply.contract",
-      "origin": {
-        "kind": "workflow",
-        "key": "supply.contract-finalization",
-        "props": [
-          "slug",
-          "of",
-          "legacy",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "supply.contract-finalization", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
     },
     "statuses": [
       {
         "slug": "discipline-review",
-        "title": {
-          "fa": "بازبینی دیسیپلین‌ها",
-          "en": "DisciplineReview"
-        },
+        "title": { "fa": "بازبینی دیسیپلین‌ها", "en": "DisciplineReview" },
         "initial": true,
         "vote": {
-          "participants": {
-            "given": true
-          },
+          "participants": { "given": true },
           "perRole": true,
           "strategy": "all",
           "empty": "approve",
@@ -42,132 +24,44 @@
           "reject": "reject-discipline-review"
         }
       },
-      {
-        "slug": "final-approval",
-        "title": {
-          "fa": "تأیید نهایی",
-          "en": "FinalApproval"
-        }
-      },
-      {
-        "slug": "completed",
-        "title": {
-          "fa": "تکمیل‌شده",
-          "en": "Completed"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "cancelled",
-        "title": {
-          "fa": "لغوشده",
-          "en": "Cancelled"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "final-approval", "title": { "fa": "تأیید نهایی", "en": "FinalApproval" } },
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
+      { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      {
-        "slug": "approve-discipline-review",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "discipline-review"
-        ],
-        "to": "final-approval",
-        "action": "Approve"
-      },
-      {
-        "slug": "reject-discipline-review",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "discipline-review"
-        ],
-        "to": "rejected",
-        "action": "Reject"
-      },
+      { "slug": "approve-discipline-review", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["discipline-review"], "to": "final-approval", "action": "Approve" },
+      { "slug": "reject-discipline-review", "title": { "fa": "رد", "en": "Reject" }, "from": ["discipline-review"], "to": "rejected", "action": "Reject" },
       {
         "slug": "approve-final-approval",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "final-approval"
-        ],
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["final-approval"],
         "to": "completed",
         "action": "Approve",
-        "roles": [
-          "ContractManager",
-          "EngineeringManager"
-        ]
+        "roles": ["ContractManager", "EngineeringManager"]
       },
       {
         "slug": "reject-final-approval",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "final-approval"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["final-approval"],
         "to": "rejected",
         "action": "Reject",
-        "roles": [
-          "ContractManager",
-          "EngineeringManager"
-        ]
+        "roles": ["ContractManager", "EngineeringManager"]
       },
-      {
-        "slug": "cancel",
-        "title": {
-          "fa": "لغو",
-          "en": "Cancel"
-        },
-        "from": [
-          "discipline-review",
-          "final-approval"
-        ],
-        "to": "cancelled",
-        "action": "Cancel",
-        "by": "step"
-      }
+      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["discipline-review", "final-approval"], "to": "cancelled", "action": "Cancel", "by": "step" }
     ],
     "legacy": {
       "workflow": "supply-contract-finalization",
       "module": "Contract",
       "context": "Finalization",
-      "objectTypes": [
-        "Contract"
-      ],
-      "stages": {
-        "discipline-review": "discipline-review",
-        "final-approval": "final-approval"
-      },
+      "objectTypes": ["Contract"],
+      "stages": { "discipline-review": "discipline-review", "final-approval": "final-approval" },
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",
       "cancelled": "cancelled",
       "follows": {
-        "where": {
-          "state": "under-review"
-        },
+        "where": { "state": "under-review" },
         "votes": {
           "recordType": "supply.contract-review",
           "match": "contract",

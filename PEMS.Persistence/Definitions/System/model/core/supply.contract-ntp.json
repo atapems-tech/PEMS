@@ -3,10 +3,7 @@
   "key": "supply.contract-ntp",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Notice to proceed",
-    "fa": "ابلاغ شروع کار (NTP)"
-  },
+  "title": { "en": "Notice to proceed", "fa": "ابلاغ شروع کار (NTP)" },
   "description": {
     "en": "The notice to proceed of a signed or effective contract; a contract has one live notice.",
     "fa": "ابلاغ شروع کار قراردادِ امضاشده یا اثربخش؛ هر قرارداد یک ابلاغ فعال دارد."
@@ -17,17 +14,9 @@
       "adopt": {
         "entity": "ContractNTP",
         "table": { "name": "ContractNTPs", "key": "ContractNTPId" },
+        "same": ["contract", "issued-by", "issued-date", "effective-start-date", "status", "reference", "attachment-id"],
+        "columns": { "ntp-number": "NTPNumber" },
         "write": true,
-        "columns": {
-          "contract": "ContractId",
-          "ntp-number": "NTPNumber",
-          "issued-by": "IssuedById",
-          "issued-date": "IssuedDate",
-          "effective-start-date": "EffectiveStartDate",
-          "status": "Status",
-          "reference": "Reference",
-          "attachment-id": "AttachmentId"
-        },
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       },
       "attachments": { "fields": ["attachment-id"] }

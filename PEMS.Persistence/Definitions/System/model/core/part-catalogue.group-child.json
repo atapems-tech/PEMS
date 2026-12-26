@@ -3,10 +3,7 @@
   "key": "part-catalogue.group-child",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گروه کالای ۲ مجاز",
-    "en": "Commodity group child"
-  },
+  "title": { "fa": "گروه کالای ۲ مجاز", "en": "Commodity group child" },
   "description": {
     "fa": "گروه‌های کالای ۲ مجاز برای هر گروه کالای ۱، روی جدول PartCatalogueCommodityGroupChildren.",
     "en": "The commodity groups 2 allowed for a commodity group 1, on the table PartCatalogueCommodityGroupChildren."
@@ -17,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueCommodityGroupChild",
         "table": { "name": "PartCatalogueCommodityGroupChildren", "key": "CommodityGroupChildId" },
-        "columns": { "parent-group": "ParentGroupId", "child-group": "ChildGroupId", "needs-confirmation": "NeedsConfirmation" },
+        "same": ["parent-group", "child-group", "needs-confirmation"],
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

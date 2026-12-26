@@ -3,10 +3,7 @@
   "key": "core.po-authority-rule",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "PO authority level",
-    "fa": "سطح اختیار سفارش خرید"
-  },
+  "title": { "en": "PO authority level", "fa": "سطح اختیار سفارش خرید" },
   "description": {
     "en": "The purchase-order authority table on the PurchaseOrderAuthorityRules table: which role approves an order of a currency by its amount. Its list, form, rules and actions; only the system administrator reads and writes it.",
     "fa": "جدول اختیار سفارش خرید روی جدول PurchaseOrderAuthorityRules: کدام نقش سفارش یک ارز را بر پایه‌ی مبلغ تأیید می‌کند. فهرست، فرم، قاعده‌ها و کنش‌ها؛ فقط مدیر سامانه آن را می‌خواند و می‌نویسد."
@@ -17,7 +14,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "PurchaseOrderAuthorityRules", "key": "PurchaseOrderAuthorityRuleId" },
-        "columns": { "level": "Level", "min-amount": "MinAmount", "max-amount": "MaxAmount", "currency": "Currency", "approver-role": "ApproverRole", "description": "Description" },
+        "same": ["level", "min-amount", "max-amount", "currency", "approver-role", "description"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -159,29 +156,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "level", "min": 1, "messages": { "required": { "en": "Level is required.", "fa": "سطح الزامی است." } } },
-          { "name": "currency", "required": true, "messages": { "required": { "en": "Currency is required.", "fa": "ارز الزامی است." } } },
-          {
-            "name": "minAmount",
-            "label": { "en": "From", "fa": "از مبلغ" },
-            "kind": "number",
-            "min": 0,
-            "required": true,
-            "messages": { "required": { "en": "From is required.", "fa": "از مبلغ الزامی است." } }
-          },
-          { "name": "maxAmount", "label": { "en": "To (blank = no limit)", "fa": "تا مبلغ (خالی = بدون سقف)" }, "kind": "number", "min": 0 },
-          {
-            "name": "approverRole",
-            "label": { "en": "Approver role", "fa": "نقش تأییدکننده" },
-            "kind": "select",
-            "required": true,
-            "messages": { "required": { "en": "Approver role is required.", "fa": "نقش تأییدکننده الزامی است." } },
-            "optionsFrom": "po-authority-approver-role-options"
-          },
-          "description",
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "switch" }
-        ],
         "reads": {
           "po-authority-approver-role-options": {
             "title": { "en": "Approver role options", "fa": "گزینه‌های نقش تأییدکننده" },
@@ -191,7 +165,17 @@
             "provider": "role-options",
             "parameters": { "permission": "PurchaseOrder.Approve" }
           }
-        }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "level", "min": 1 },
+          { "field": "currency", "required": true },
+          { "field": "min-amount", "min": 0 },
+          { "field": "max-amount", "label": { "en": "To (blank = no limit)", "fa": "تا مبلغ (خالی = بدون سقف)" }, "min": 0 },
+          { "field": "approver-role", "kind": "select", "required": true, "optionsFrom": "po-authority-approver-role-options", "maxLength": null },
+          "description",
+          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } }
+        ]
       }
     },
     "detail": {

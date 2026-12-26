@@ -3,10 +3,7 @@
   "key": "warehouse.movement",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "حرکت موجودی",
-    "en": "Stock movement"
-  },
+  "title": { "fa": "حرکت موجودی", "en": "Stock movement" },
   "description": {
     "fa": "یک ردیف دفتر موجودی روی جدول InventoryTransactions: چه چیزی یک ردیف موجودی را تغییر داد، چه مقدار، برای کدام مرجع و توسط چه کسی. ثبت مقدار آن را می‌نویسد؛ هرگز ویرایش نمی‌شود.",
     "en": "One row of the inventory ledger, on the table InventoryTransactions: what changed a stock row, by how much, for which reference and by whom. Written by quantity postings; never edited."
@@ -17,24 +14,26 @@
     "storage": {
       "adopt": {
         "entity": "InventoryTransaction",
-        "write": true,
+        "same": [
+          "material-item",
+          "warehouse",
+          "storage-location",
+          "transaction-type",
+          "quantity",
+          "uom",
+          "reference-type",
+          "reference-id",
+          "employee",
+          "transaction-date",
+          "reason"
+        ],
         "columns": {
-          "material-item": "MaterialItemId",
-          "warehouse": "WarehouseId",
-          "storage-location": "StorageLocationId",
-          "transaction-type": "TransactionType",
-          "quantity": "Quantity",
-          "uom": "UomId",
-          "reference-type": "ReferenceType",
-          "reference-id": "ReferenceId",
           "work-order": "WorkOrderId",
           "store-requisition-line": "StoreRequisitionLineId",
           "material-reservation": "MaterialReservationId",
-          "employee": "EmployeeId",
-          "transaction-date": "TransactionDate",
-          "reason": "Reason",
           "production-batch": "ProductionBatchId"
         },
+        "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

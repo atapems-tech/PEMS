@@ -3,10 +3,7 @@
   "key": "production.batch",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بچ تولید",
-    "en": "Production batch"
-  },
+  "title": { "fa": "بچ تولید", "en": "Production batch" },
   "description": {
     "fa": "بچ‌های تولید روی جدول ProductionBatches؛ مقدار هر بچ جمع خروجی‌های ثبت‌شده روی آن است و وضعیت کیفیت آن با دستورها تغییر می‌کند.",
     "en": "The production batches on the ProductionBatches table; the quantity of a batch is the sum of the outputs recorded on it, and commands move its quality status."
@@ -17,24 +14,17 @@
       "adopt": {
         "entity": "ProductionBatch",
         "table": { "name": "ProductionBatches", "key": "ProductionBatchId" },
-        "write": true,
+        "same": ["batch-number", "quantity", "uom", "produced-date", "quality-status-reason", "quality-status-changed-date", "quality-status-changed-by", "notes"],
         "columns": {
-          "batch-number": "BatchNumber",
           "order": "ProductionOrderId",
           "run": "ProductionRunId",
           "material": "MaterialItemId",
-          "quantity": "Quantity",
-          "uom": "UomId",
-          "produced-date": "ProducedDate",
           "quality-status": {
             "column": "QualityStatus",
             "values": { "produced": "Produced", "awaiting-qc": "AwaitingQC", "released": "Released", "blocked": "Blocked", "rejected": "Rejected" }
-          },
-          "quality-status-reason": "QualityStatusReason",
-          "quality-status-changed-date": "QualityStatusChangedDate",
-          "quality-status-changed-by": "QualityStatusChangedById",
-          "notes": "Notes"
+          }
         },
+        "write": true,
         "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": null }
       }
     },
@@ -218,10 +208,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.batch",
                 "gate": "hold",
-                "map": { "reason": "quality-status-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل توقف باید مشخص شود.", "en": "A block reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل توقف باید مشخص شود.", "en": "A block reason is required." } }],
+                "map": { "reason": "quality-status-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -233,11 +222,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       },
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
@@ -277,10 +266,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.batch",
                 "gate": "approve",
-                "map": { "reason": "quality-status-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل رد باید مشخص شود.", "en": "A rejection reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل رد باید مشخص شود.", "en": "A rejection reason is required." } }],
+                "map": { "reason": "quality-status-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -292,11 +280,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {
@@ -330,17 +318,13 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
-                  { "type": "link", "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
-                  { "type": "link", "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
-                  { "type": "link", "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
-                  { "type": "link", "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
+                { "type": "link", "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "type": "link", "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
+                { "type": "link", "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
+                { "type": "link", "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }
+              ]
             }
           ]
         },

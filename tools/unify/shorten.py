@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""SCRUM-1429: writes the containers short, and proves that nothing changed (readable.py --compare).
+
+    python tools/unify/shorten.py assets production core     # the containers of these modules: `contents` of the module, or the first part of the key
+    python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another layout
+
+A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the model it fills, a step the fields it
+writes. Each is kept only when it gives back the same document. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import convert as cv
+import model_sections as ms
+import readable as rd
+
+TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
+DONE = Path(__file__).with_name("shortened.json")   # the modules whose containers are written short
+
+
+def size(node) -> int:
+    return len(rd.written(node))
+
+
+def lines(node) -> int:
+    """The lines a part of an entry takes in its file."""
+    return rd.written(node, indent=" " * 10).count("\n") + 1
+
+
+def shorter(now, others):
+    return min([now, *others], key=size)
+
+
+# ---------------------------------------------------------------------------------------------------------------- the lines of a form and of a step
+def short_line(m: ms.Model, full: dict, required) -> object:
+    """The shortest way to write a line of a form; None when `required` would give it a text it does not have."""
+    found, base = [], {k: v for k, v in full.items() if k != "messages"}
+    for slug in [None, *m.fields]:
+        default = m.form_field(full.get("name")) if slug is None else {**m.form_field(slug), "name": m.filled(slug)}
+        if slug is not None and not (default["name"] == full.get("name") or ms.same(default.get("label"), full.get("label"))):
+            continue
+        for shown in (base, full):
+            rest = rd.without(default, shown)
+            line = {"name": full.get("name"), **{k: v for k, v in rest.items() if k != "name"}} if slug is None else {"field": slug, **rest}
+            line = full["name"] if slug is None and len(line) == 1 and "name" in full else line
+            if ms.same(m.form_line(line, required), full):
+                found.append(line)
+                break
+    return min(found, key=lambda x: (lines(x), isinstance(x, dict) and "field" not in x, size(x))) if found else None
+
+
+def short_step(m: ms.Model, written, filled: dict):
+    """The shortest way to write a step: no model when it works on the rows of its own, and `writes` for the fields it takes from form fields."""
+    full = ms.step(m, written, filled)
+    if not isinstance(full, dict):
+        return written
+    p, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
+    out = {k: v for k, v in full.items() if k not in ("parameters", "values")}
+    if m.record and full.get("handler") in ms.ON_ROWS and p.get("recordType") == m.record:
+        p.pop("recordType")
+    names, fields = p.get("map") if isinstance(p.get("map"), dict) else {}, []
+    for name, slug in names.items():
+        if isinstance(slug, str) and values.get(name) == "field:" + name and name == (filled.get(slug) or m.filled(slug)):
+            fields.append(slug)
+    found = []
+    for writes in ([fields] if fields else []) + [[]]:
+        gone = {n for n, slug in names.items() if slug in writes}
+        rest, left = {k: v for k, v in names.items() if k not in gone}, {k: v for k, v in values.items() if k not in gone}
+        q = {k: v for k, v in p.items() if k != "map"} | ({"map": rest} if rest or ("map" in p and not writes) else {})
+        s = {**out, **({"writes": writes} if writes else {}), **({"parameters": q} if q or "parameters" in full and not writes and not m.record else {}), **({"values": left} if left or ("values" in full and not writes) else {})}
+        if ms.same(ms.step(m, s, filled), full):
+            found.append(s)
+    return shorter(written, found)
+
+
+def short_steps(m: ms.Model, entry: dict, filled: dict) -> dict:
+    at = entry["parameters"] if isinstance(entry.get("parameters"), dict) else entry
+    if not isinstance(at.get("steps"), list):
+        return entry
+    at = {**at, "steps": [short_step(m, s, filled) for s in at["steps"]]}
+    return {**entry, "parameters": at} if isinstance(entry.get("parameters"), dict) else at
+
+
+def short_form(m: ms.Model, e: dict) -> dict:
+    """An entry of a form with short lines, and short steps in what it saves with."""
+    full = [m.form_line(f, e.get("requiredText")) for f in e["fields"]]
+
+    def with_text(required):
+        fields = [short_line(m, f, required) for f in full]
+        return None if None in fields else {k: v for k, v in e.items() if k not in ("requiredText", "fields")} | ({"requiredText": required} if required else {}) | {"fields": fields}
+
+    def saves(entry):
+        filled = {f["field"]: m.form_line(f)["name"] for f in entry["fields"] if isinstance(f, dict) and "field" in f}
+        def save(block):
+            return {**block, "save": short_steps(m, block["save"], filled)} if isinstance(block, dict) and isinstance(block.get("save"), dict) else block
+        return save({k: save(v) if k in ms.MODES else v for k, v in entry.items()})
+    return shorter(e, [saves(x) for x in (with_text(None), with_text(TEXT)) if x])
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the parts of a page
+def short_parts(regions):
+    """The regions with parts of texts and links, and neighbouring tiles of one source, written short."""
+    def of_tile(p):
+        record = (p.get("bindings") or {}).get("record") or {}
+        shown = (record.get("map") or {}).get("value")
+        ok = p.get("component") == "kpi-tile" and set(p["bindings"]) == {"record"} and isinstance(shown, str) and ms.same(record, {"source": record.get("source"), "first": True, "map": {"value": shown}})
+        return record["source"] if ok and not set(p.get("inputs") or {}) & {*ms.PART, "value"} else None
+
+    def group(tiles):
+        plain = [{k: v for k, v in p.items() if k not in ("component", "inputs", "bindings")} for p in tiles]
+        common = {k: v for k, v in plain[0].items() if k != "id" and all(k in p and ms.same(p[k], v) for p in plain)}
+        return {"source": of_tile(tiles[0]), **common, ms.TILES: [{"id": q["id"], "value": p["bindings"]["record"]["map"]["value"], **(p.get("inputs") or {}), **{k: v for k, v in q.items() if k not in common and k != "id"}}
+                                                                  for p, q in zip(tiles, plain)]}
+
+    def short(parts):
+        out, tiles = [], []
+        for p in [*parts, None]:
+            if tiles and (not isinstance(p, dict) or of_tile(p) != of_tile(tiles[0])):
+                out += [group(tiles)] if len(tiles) > 1 else tiles
+                tiles = []
+            if isinstance(p, dict) and of_tile(p):
+                tiles.append(p)
+            elif isinstance(p, dict) and p.get("component") == "content-blocks" and set(p.get("inputs") or {}) == {"id", ms.BLOCKS} and p["inputs"]["id"] == p.get("id"):
+                out.append({**{k: v for k, v in p.items() if k not in ("component", "inputs")}, ms.BLOCKS: p["inputs"][ms.BLOCKS]})
+            elif p is not None:
+                out.append(p)
+        return out
+    whole = ms.whole_parts(regions)
+    return {name: short(parts) if isinstance(parts, list) else parts for name, parts in whole.items()} if isinstance(whole, dict) else whole
+
+
+def short_page(m: ms.Model, key: str, e: dict) -> dict:
+    """An entry of a page with short parts, and its details page written as an entry."""
+    out = {**e, "parts": short_parts(e["parts"])} if "parts" in e else e
+    block = e.get("details")
+    if isinstance(block, dict) and "payload" in block:
+        inner = short_page(m, key + ms.DETAILS, rd.fold_page(m, "pages", key + ms.DETAILS, block, None))
+        out = {**out, "details": inner}
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the containers
+def short_member(m: ms.Model, section: str, key: str, old: dict, actions: dict, taken: set) -> dict | None:
+    """The short entry of a member; a form takes the action it saves with (`taken`) when it stands in the same container and nothing else names it."""
+    if section in ("sources", "actions"):
+        return rd.fold_member(old, None) | ((rd.fold_source if section == "sources" else rd.fold_action)(m, old["payload"]) or {"payload": None})
+    if section == "pages":
+        return rd.fold_page(m, section, key, old, None)
+
+    def save_of(action):
+        if action not in actions or action in taken:
+            return None
+        entry = rd.fold_action(m, actions[action]["payload"], {})
+        if entry is None:
+            return None
+        taken.add(action)
+        return rd.fold_member(actions[action], ms.form_title(old["payload"]) if ms.same(old["title"], ms.form_title(old["payload"])) else old["title"]) | entry
+    return rd.fold_form(m, key, old, save_of)
+
+
+def shorten(doc: dict, used: dict) -> dict:
+    """The container written short."""
+    payload = dict(doc["payload"])
+    m = ms.Model(doc["key"], doc)
+    held = {s: {k: e for k, e in (payload.get(s) or {}).items() if "payload" in e and "appKey" not in e} for s in ms.HELD}
+    own = {k: e for k, e in held["actions"].items() if len(used.get(("actions", k), ())) == 1}
+    made, gone = {s: {} for s in ms.HELD}, set()
+    for section in ("forms", "pages", "sources", "actions"):
+        for key, old in held[section].items():
+            if section == "actions" and key in gone:
+                continue
+            taken: set = set()
+            entry = short_member(m, section, key, old, {k: e for k, e in own.items() if k not in gone and ("forms", key) in used[("actions", k)]}, taken)
+            for e in ([entry, *([short_form(m, entry)] if section == "forms" else [short_steps(m, entry, {})] if section == "actions" else [short_page(m, key, entry)] if section == "pages" else [])][::-1] if entry and entry.get("payload", 1) else []):
+                want = {(section, key): old, **{("actions", a): own[a] for a in taken}}
+                got = {(s, k): d for s, k, d, _ in ms.held(m, {"payload": {section: {key: e}}})}
+                if got.keys() == want.keys() and all(ms.same(rd_member(got[w]), rd_member(want[w])) for w in want) and size(e) < size(old) + sum(size(own[a]) for a in taken):
+                    made[section][key] = e
+                    gone |= taken
+                    break
+    for s in ms.HELD:
+        if s in payload:
+            payload[s] = {k: made[s].get(k, e) for k, e in payload[s].items() if not (s == "actions" and k in gone)}
+            if not payload[s]:
+                payload.pop(s)
+    if doc["kind"] == "model":
+        for section in ms.SECTIONS:
+            for key, e in (payload.get(section) or {}).items():
+                if isinstance(e, dict):
+                    new = short_form(m, e) if section == ms.FORM else short_page(m, key, e)
+                    if e.get("actions"):
+                        new = {**new, "actions": {k: short_steps(m, a, {}) for k, a in e["actions"].items()}}
+                    payload[section] = {**payload[section], key: new}
+    if isinstance(adopt := (payload.get("storage") or {}).get("adopt"), dict) and isinstance(adopt.get("columns"), dict):
+        same = [k for k, v in adopt["columns"].items() if v == ms.column_of(m.fields.get(k), k)]
+        rest = {k: v for k, v in adopt["columns"].items() if k not in same}
+        if len(same) > 1:
+            at = {k: v for k, v in adopt.items() if k != "columns"}
+            payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
+    new = {**doc, "payload": payload}
+    before, after = ({(d["kind"], d["key"]): rd_member(d) for d in cv.unpack(x)} for x in (doc, new))
+    assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))), doc["key"]
+    return new
+
+
+def rd_member(d: dict) -> dict:
+    """A definition with the version it has when it names none."""
+    return {"version": 1, **d}
+
+
+def modules(docs: dict) -> dict[str, str]:
+    """The module of every container: the one that lists it in its `contents`, else the first part of its key."""
+    out = {path: doc["key"].split(".")[0] for path, doc in docs.items()}
+    for doc in docs.values():
+        if doc["kind"] == "module" and doc["key"] != "core":
+            for name, kind in (("screens", "screen"), ("models", "model"), ("flows", "flow")):
+                out.update({f"{kind}/core/{key}.json": doc["key"] for key in (doc["payload"].get("contents") or {}).get(name) or []})
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modules", nargs="*")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    base, docs = cv.ROOT / cv.DEFS, rd.load()
+    of, used = modules(docs), rd.users(docs)
+    done = set(json.loads(DONE.read_text(encoding="utf-8"))) if DONE.exists() else set()
+    chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
+    for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
+        text = (base / path).read_text(encoding="utf-8-sig")
+        new = rd.written(shorten(docs[path], used)) + "\n"
+        before, after = before + text.count("\n"), after + new.count("\n")
+        if new != text and a.check:
+            wrong.append(path)
+        elif new != text:
+            (base / path).write_text(new, encoding="utf-8", newline="\n")
+    if not a.check:
+        DONE.write_text(json.dumps(sorted(done | chosen), indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len([p for p, m in of.items() if m in chosen])} containers of {len(chosen)} modules: {before} -> {after} lines", *(f"NOT SHORT {p}" for p in wrong), sep="\n")
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

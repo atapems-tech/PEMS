@@ -3,29 +3,16 @@
   "key": "assets.equipment-tag",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Equipment tag",
-    "fa": "تگ تجهیز"
-  },
-  "description": {
-    "en": "A tag number of an equipment as the drawings and documents name it.",
-    "fa": "شماره‌تگ یک تجهیز، همان‌گونه که نقشه‌ها و مدارک نامش را می‌برند."
-  },
+  "title": { "en": "Equipment tag", "fa": "تگ تجهیز" },
+  "description": { "en": "A tag number of an equipment as the drawings and documents name it.", "fa": "شماره‌تگ یک تجهیز، همان‌گونه که نقشه‌ها و مدارک نامش را می‌برند." },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-tag", "titleField": "tag-number" },
     "storage": {
       "adopt": {
         "table": { "name": "EquipmentTags", "key": "TagId" },
+        "same": ["equipment", "tag-number", "area", "service", "loop-number", "description"],
+        "columns": { "tag-type": { "column": "TagType", "empty": "" } },
         "write": true,
-        "columns": {
-          "equipment": "EquipmentId",
-          "tag-number": "TagNumber",
-          "tag-type": { "column": "TagType", "empty": "" },
-          "area": "Area",
-          "service": "Service",
-          "loop-number": "LoopNumber",
-          "description": "Description"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -106,22 +93,20 @@
         "fields": [
           {
             "name": "extractedTagId",
-            "label": { "en": "Extracted tag id", "fa": "شناسه تگ استخراج‌شده" },
             "kind": "number",
+            "label": { "en": "Extracted tag id", "fa": "شناسه تگ استخراج‌شده" },
             "required": true,
             "messages": { "required": { "en": "The tag is required.", "fa": "تگ الزامی است." } }
           },
           {
             "name": "attachmentId",
-            "label": { "en": "File id", "fa": "شناسه فایل" },
             "kind": "number",
+            "label": { "en": "File id", "fa": "شناسه فایل" },
             "required": true,
             "messages": { "required": { "en": "The file is required.", "fa": "فایل الزامی است." } }
           },
           {
-            "name": "equipmentId",
-            "label": { "en": "Equipment", "fa": "تجهیز" },
-            "kind": "select",
+            "field": "equipment",
             "required": true,
             "span": 2,
             "optionsFrom": "equipment-options",

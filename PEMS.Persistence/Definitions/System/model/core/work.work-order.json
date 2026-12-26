@@ -3,10 +3,7 @@
   "key": "work.work-order",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دستور کار",
-    "en": "Work order"
-  },
+  "title": { "fa": "دستور کار", "en": "Work order" },
   "description": {
     "fa": "دستور کار روی جدول WorkOrders، فعلاً فقط برای خواندن: اینکه در هر مرحله با هر بخش آن چه می‌توان کرد (پنهان، خواندن، ویرایش، اصلاح)، با مجوزها، پیام‌ها و گزارش تغییرات، در تعریف است.",
     "en": "The work order on the WorkOrders table, read only for now: what each phase lets a user do with each part of it (hidden, read, edit, correct), with the permissions, the messages and the change log, is data."
@@ -45,31 +42,40 @@
     "storage": {
       "adopt": {
         "entity": "WorkOrder",
-        "write": true,
+        "same": [
+          "work-order-number",
+          "equipment",
+          "work-order-type",
+          "priority",
+          "status",
+          "due-date",
+          "planned-start",
+          "planned-finish",
+          "description",
+          "assigned-to",
+          "assigned-team",
+          "assigned-employee",
+          "responsible-discipline",
+          "responsible-organization",
+          "originating-organization",
+          "originating-discipline",
+          "originating-requested-by",
+          "source-work-request",
+          "is-hse-related",
+          "failure-effect",
+          "downtime-hours",
+          "failure-mode",
+          "failure-mode-code",
+          "start-date",
+          "completion-date",
+          "contractor-cost",
+          "contractor-name",
+          "failure-cause",
+          "failure-cause-code",
+          "root-cause",
+          "maintenance-plan"
+        ],
         "columns": {
-          "work-order-number": "WorkOrderNumber",
-          "equipment": "EquipmentId",
-          "work-order-type": "WorkOrderType",
-          "priority": "Priority",
-          "status": "Status",
-          "due-date": "DueDate",
-          "planned-start": "PlannedStart",
-          "planned-finish": "PlannedFinish",
-          "description": "Description",
-          "assigned-to": "AssignedTo",
-          "assigned-team": "AssignedTeamId",
-          "assigned-employee": "AssignedEmployeeId",
-          "responsible-discipline": "ResponsibleDisciplineId",
-          "responsible-organization": "ResponsibleOrganization",
-          "originating-organization": "OriginatingOrganization",
-          "originating-discipline": "OriginatingDisciplineId",
-          "originating-requested-by": "OriginatingRequestedById",
-          "source-work-request": "SourceWorkRequestId",
-          "is-hse-related": "IsHseRelated",
-          "failure-effect": "FailureEffect",
-          "downtime-hours": "DowntimeHours",
-          "failure-mode": "FailureModeId",
-          "failure-mode-code": "FailureModeCode",
           "stage": {
             "column": "Status",
             "values": {
@@ -87,16 +93,9 @@
               "cancelled": "Cancelled",
               "rejected": "Rejected"
             }
-          },
-          "start-date": "StartDate",
-          "completion-date": "CompletionDate",
-          "contractor-cost": "ContractorCost",
-          "contractor-name": "ContractorName",
-          "failure-cause": "FailureCauseId",
-          "failure-cause-code": "FailureCauseCode",
-          "root-cause": "RootCause",
-          "maintenance-plan": "MaintenancePlanId"
+          }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -420,11 +419,7 @@
                 "fields": [{ "name": "date", "label": { "en": "Day (empty = today)", "fa": "روز (خالی = امروز)" }, "kind": "date", "value": "{{params.date}}" }]
               }
             },
-            {
-              "id": "calendar",
-              "component": "content-blocks",
-              "inputs": { "id": "calendar", "blocks": [{ "type": "link", "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }] }
-            },
+            { "id": "calendar", "blocks": [{ "type": "link", "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }] },
             { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -676,11 +671,7 @@
                 ]
               }
             },
-            {
-              "id": "h-unscheduled",
-              "component": "content-blocks",
-              "inputs": { "id": "h-unscheduled", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] }
-            },
+            { "id": "h-unscheduled", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
             { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -1422,7 +1413,7 @@
             {
               "as": "order",
               "handler": "record.read",
-              "parameters": { "recordType": "work.work-order", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
+              "parameters": { "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
               "values": { "id": "field:id" }
             },
             {
@@ -1471,14 +1462,14 @@
               "as": "team",
               "when": "values.actionType == 'legacy-assign' and not isEmpty(values.assignedTeamId)",
               "handler": "record.update",
-              "parameters": { "recordType": "work.work-order", "map": { "team": "assigned-team" } },
+              "parameters": { "map": { "team": "assigned-team" } },
               "values": { "id": "field:id", "team": "field:assignedTeamId" }
             },
             {
               "as": "started",
               "when": "(values.actionType == 'start') and isEmpty(steps.order['start-date'])",
               "handler": "record.update",
-              "parameters": { "recordType": "work.work-order", "map": { "started": "start-date" } },
+              "parameters": { "map": { "started": "start-date" } },
               "values": { "id": "field:id", "started": "literal:$now" }
             },
             {
@@ -1547,7 +1538,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
         ]
@@ -1563,7 +1554,7 @@
             {
               "as": "order",
               "handler": "record.read",
-              "parameters": { "recordType": "work.work-order", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
+              "parameters": { "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
               "values": { "id": "field:id" }
             },
             {
@@ -1691,13 +1682,13 @@
               "as": "started",
               "when": "(values.actionType == 'legacy-start' or values.actionType == 'legacy-resume') and isEmpty(steps.order['start-date'])",
               "handler": "record.update",
-              "parameters": { "recordType": "work.work-order", "map": { "started": "start-date" } },
+              "parameters": { "map": { "started": "start-date" } },
               "values": { "id": "field:id", "started": "literal:$now" }
             }
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
         ]
@@ -1733,16 +1724,6 @@
               "handler": "record.create",
               "as": "order",
               "parameters": {
-                "recordType": "work.work-order",
-                "map": {
-                  "equipment": "equipment",
-                  "type": "work-order-type",
-                  "priority": "priority",
-                  "description": "description",
-                  "organization": "originating-organization",
-                  "discipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                },
                 "deny": [
                   {
                     "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
@@ -1751,7 +1732,16 @@
                       "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
                     }
                   }
-                ]
+                ],
+                "map": {
+                  "equipment": "equipment",
+                  "type": "work-order-type",
+                  "priority": "priority",
+                  "description": "description",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
               },
               "values": {
                 "equipment": "step:instrument.equipment",
@@ -1765,8 +1755,8 @@
             }
           ]
         },
-        "fields": [{ "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true }]
       },
       "work-order-assign-executor": {
         "title": { "en": "Assign the executor", "fa": "تخصیص مجری" },
@@ -1783,7 +1773,7 @@
               "parameters": { "recordType": "work.work-order", "part": "ExecutorAssignment", "action": "Edit" },
               "values": { "recordId": "field:id" }
             },
-            { "handler": "record.read", "as": "order", "parameters": { "recordType": "work.work-order" }, "values": { "id": "field:id" } },
+            { "handler": "record.read", "as": "order", "values": { "id": "field:id" } },
             { "handler": "person.read", "as": "executor", "when": "coalesce(values.employeeId, '') != ''", "values": { "employee": "field:employeeId" } },
             {
               "handler": "record.read",
@@ -1819,9 +1809,7 @@
             {
               "handler": "record.update",
               "parameters": {
-                "recordType": "work.work-order",
                 "gate": "assign",
-                "map": { "employee": "assigned-employee", "team": "assigned-team" },
                 "deny": [
                   {
                     "when": "coalesce(values.stage, '') == ''",
@@ -1853,7 +1841,8 @@
                     "when": "coalesce(values.teamId, '') != '' and number(values.teamDiscipline) != row['responsible-discipline']",
                     "message": { "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری باشد.", "en": "The team must belong to the responsible maintenance discipline." }
                   }
-                ]
+                ],
+                "map": { "employee": "assigned-employee", "team": "assigned-team" }
               },
               "values": {
                 "id": "field:id",
@@ -1875,19 +1864,12 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
-          {
-            "name": "teamId",
-            "label": { "en": "Team", "fa": "تیم" },
-            "kind": "select",
-            "optionsFrom": "work-order-team-options-opts",
-            "searched": true,
-            "optionsArgs": { "id": "id" }
-          },
+          { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
+          { "field": "assigned-team", "name": "teamId", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" } },
           {
             "name": "employeeId",
-            "label": { "en": "Executor", "fa": "مجری" },
             "kind": "select",
+            "label": { "en": "Executor", "fa": "مجری" },
             "optionsFrom": "work-order-employee-options-opts",
             "searched": true,
             "optionsArgs": { "id": "id" }
@@ -1924,9 +1906,7 @@
             {
               "handler": "record.update",
               "parameters": {
-                "recordType": "work.work-order",
                 "gate": "plan",
-                "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" },
                 "deny": [
                   {
                     "when": "coalesce(values.stage, '') == ''",
@@ -1943,7 +1923,8 @@
                     "when": "user.domain != 'Maintenance'",
                     "message": { "fa": "برنامه‌ریزی فقط برای سازمان نگهداری و تعمیرات مجاز است.", "en": "Planning is restricted to the Maintenance organization." }
                   }
-                ]
+                ],
+                "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" }
               },
               "values": { "id": "field:id", "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.stage" }
             },
@@ -1955,11 +1936,10 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
           {
-            "name": "responsibleDisciplineId",
+            "field": "responsible-discipline",
             "label": { "en": "Responsible maintenance discipline", "fa": "دیسیپلین مسئول نگهداری" },
-            "kind": "select",
             "optionsFrom": "letter-compose-disciplines-opts",
             "optionsArgs": { "id": "id" },
             "required": true
@@ -1991,18 +1971,9 @@
             {
               "handler": "record.create",
               "as": "order",
+              "writes": ["priority", "description"],
               "parameters": {
-                "recordType": "work.work-order",
                 "gate": "create",
-                "map": {
-                  "equipment": "equipment",
-                  "type": "work-order-type",
-                  "priority": "priority",
-                  "description": "description",
-                  "organization": "originating-organization",
-                  "discipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                },
                 "deny": [
                   {
                     "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
@@ -2019,13 +1990,18 @@
                       "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
                     }
                   }
-                ]
+                ],
+                "map": {
+                  "equipment": "equipment",
+                  "type": "work-order-type",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
               },
               "values": {
                 "equipment": "field:equipmentId",
                 "type": "field:workOrderType",
-                "priority": "field:priority",
-                "description": "field:description",
                 "organization": "step:creator.domain",
                 "discipline": "step:creator.discipline",
                 "requestedBy": "step:creator.employee"
@@ -2039,17 +2015,10 @@
           ]
         },
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "span": 2, "required": true, "searchSource": "Equipment" },
-          {
-            "name": "workOrderType",
-            "label": { "en": "Type", "fa": "نوع" },
-            "kind": "select",
-            "default": "Corrective",
-            "optionsFrom": "work.work-order.work-order-type.options",
-            "required": true
-          },
-          { "name": "priority", "default": "Medium", "required": true },
-          { "name": "description", "maxLength": 4000, "required": true }
+          { "field": "equipment", "span": 2, "required": true, "searchSource": "Equipment" },
+          { "field": "work-order-type", "default": "Corrective", "required": true },
+          { "field": "priority", "default": "Medium", "required": true },
+          { "field": "description", "maxLength": 4000, "required": true }
         ]
       },
       "work-order-create-crew": {
@@ -2211,9 +2180,9 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
-          { "name": "plannedStart", "label": { "en": "Planned start", "fa": "شروع برنامه‌ریزی‌شده" }, "kind": "dateTime", "required": true },
-          { "name": "plannedFinish", "label": { "en": "Planned finish", "fa": "پایان برنامه‌ریزی‌شده" }, "kind": "dateTime", "required": true }
+          { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
+          { "field": "planned-start", "required": true },
+          { "field": "planned-finish", "required": true }
         ]
       }
     },
@@ -2230,22 +2199,15 @@
     },
     "sources": {
       "work-order-open-count": {
-        "version": 1,
         "title": { "en": "Open work orders", "fa": "دستور کارهای باز" },
         "description": {
           "en": "The number of work orders that are not closed, cancelled or rejected (the badge of the side menu).",
           "fa": "تعداد دستور کارهایی که بسته، لغو یا رد نشده‌اند (شمارنده‌ی منوی کناری)."
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.work-order",
-            "where": { "is-active": true, "status": { "notIn": ["Closed", "Cancelled", "Rejected"] } },
-            "measures": [{ "name": "count", "fn": "count" }]
-          }
-        }
+        "permission": "WorkOrder.View",
+        "provider": "record-aggregate",
+        "where": { "is-active": true, "status": { "notIn": ["Closed", "Cancelled", "Rejected"] } },
+        "measures": [{ "name": "count", "fn": "count" }]
       }
     }
   }

@@ -3,21 +3,15 @@
   "key": "warehouse.storage-location",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Storage location",
-    "fa": "محل نگهداری"
-  },
-  "description": {
-    "en": "The places inside a warehouse, on the StorageLocations table.",
-    "fa": "جاهای درون یک انبار، روی جدول StorageLocations."
-  },
+  "title": { "en": "Storage location", "fa": "محل نگهداری" },
+  "description": { "en": "The places inside a warehouse, on the StorageLocations table.", "fa": "جاهای درون یک انبار، روی جدول StorageLocations." },
   "payload": {
     "model": { "module": "warehouse", "slug": "storage-location", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "StorageLocations", "key": "StorageLocationId" },
+        "same": ["code", "name", "warehouse", "parent-location"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "warehouse": "WarehouseId", "parent-location": "ParentLocationId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -110,24 +104,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          {
-            "name": "warehouseId",
-            "label": { "en": "Warehouse", "fa": "انبار" },
-            "kind": "select",
-            "required": true,
-            "messages": { "required": { "en": "Warehouse is required.", "fa": "انبار الزامی است." } },
-            "optionsFrom": "storage-locations-warehouse-id-options"
-          },
-          {
-            "name": "parentLocationId",
-            "label": { "en": "Parent location", "fa": "محل والد" },
-            "kind": "select",
-            "optionsFrom": "storage-locations-parent-location-id-options"
-          }
-        ],
         "reads": {
           "storage-locations-parent-location-id-options": {
             "title": { "en": "Parent location options", "fa": "گزینه‌های محل والد" },
@@ -144,7 +120,14 @@
             "recordType": "warehouse.warehouse",
             "label": "name"
           }
-        }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          "code",
+          { "field": "name", "maxLength": 100 },
+          { "field": "warehouse", "optionsFrom": "storage-locations-warehouse-id-options" },
+          { "field": "parent-location", "optionsFrom": "storage-locations-parent-location-id-options" }
+        ]
       }
     },
     "detail": {

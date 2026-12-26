@@ -3,10 +3,7 @@
   "key": "quality.itp-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف ITP",
-    "en": "ITP line item"
-  },
+  "title": { "fa": "ردیف ITP", "en": "ITP line item" },
   "description": {
     "fa": "ردیف‌های یک ITP روی جدول ITPLineItems: فعالیت، نقطه‌ی توقف، اعلان و ثبت بازرسی.",
     "en": "The line items of an ITP on the ITPLineItems table: the activity, the hold point, its notice and the recorded inspection."
@@ -17,20 +14,15 @@
       "adopt": {
         "entity": "ITPLineItem",
         "table": { "name": "ITPLineItems", "key": "ITPLineItemId" },
-        "write": true,
+        "same": ["sequence-no", "activity", "acceptance-criteria", "responsible-party", "notified-date", "notified-by"],
         "columns": {
           "itp": "InspectionTestPlanId",
-          "sequence-no": "SequenceNo",
-          "activity": "Activity",
           "discipline": "QCDisciplineId",
           "inspection-category": { "column": "InspectionCategory", "values": { "h": "H", "w": "W", "r": "R", "s": "S" } },
-          "acceptance-criteria": "AcceptanceCriteria",
           "reference-standard": "ReferenceCodeStandard",
-          "responsible-party": "ResponsibleParty",
-          "status": { "column": "Status", "values": { "pending": "Pending", "notified": "Notified", "passed": "Passed", "failed": "Failed" } },
-          "notified-date": "NotifiedDate",
-          "notified-by": "NotifiedById"
+          "status": { "column": "Status", "values": { "pending": "Pending", "notified": "Notified", "passed": "Passed", "failed": "Failed" } }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -148,11 +140,11 @@
             "redirect": "/p/qc-itps",
             "redirectBack": true,
             "steps": [
-              { "as": "line", "handler": "record.read", "parameters": { "recordType": "quality.itp-line" }, "values": { "id": "field:lineItemId" } },
+              { "as": "line", "handler": "record.read", "values": { "id": "field:lineItemId" } },
               {
                 "as": "notice",
                 "handler": "record.update",
-                "parameters": { "recordType": "quality.itp-line", "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" } },
+                "parameters": { "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" } },
                 "values": { "id": "field:lineItemId", "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
               },
               {
@@ -182,7 +174,6 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "quality.itp-line",
                 "map": {
                   "itpId": "itp",
                   "activity": "activity",
@@ -198,25 +189,19 @@
           ]
         },
         "fields": [
-          { "name": "itpId", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "required": true },
+          { "field": "itp", "kind": "number", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "optionsFrom": null },
           "activity",
           {
             "name": "qcDisciplineId",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
             "kind": "select",
+            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
             "required": true,
             "optionsFrom": "qc-discipline-options"
           },
-          {
-            "name": "inspectionCategory",
-            "label": { "en": "Inspection category", "fa": "دسته بازرسی" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "quality.itp-line.inspection-category.options"
-          },
-          { "name": "acceptanceCriteria", "label": { "en": "Acceptance criteria", "fa": "معیار پذیرش" }, "maxLength": 500 },
-          { "name": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" }, "maxLength": 200 },
-          { "name": "responsibleParty", "label": { "en": "Responsible party", "fa": "مسئول" }, "maxLength": 200 }
+          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "دسته بازرسی" } },
+          { "field": "acceptance-criteria" },
+          { "field": "reference-standard", "name": "referenceCodeStandard" },
+          { "field": "responsible-party" }
         ]
       },
       "qc-itp-perform-inspection": {
@@ -233,7 +218,7 @@
           },
           "redirect": "/p/qc-itps",
           "steps": [
-            { "as": "line", "handler": "record.read", "parameters": { "recordType": "quality.itp-line" }, "values": { "id": "field:lineItemId" } },
+            { "as": "line", "handler": "record.read", "values": { "id": "field:lineItemId" } },
             { "as": "plan", "handler": "record.read", "parameters": { "recordType": "quality.itp" }, "values": { "id": "step:line.itp" } },
             {
               "as": "inspection",
@@ -284,13 +269,13 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "lineItemId", "label": { "en": "Line item id", "fa": "شناسه ردیف" }, "kind": "number", "required": true },
-          { "name": "result", "label": { "en": "Result", "fa": "نتیجه" }, "kind": "select", "required": true, "optionsFrom": "quality.inspection-record.result.options" },
+          { "name": "lineItemId", "kind": "number", "label": { "en": "Line item id", "fa": "شناسه ردیف" }, "required": true },
+          { "name": "result", "kind": "select", "label": { "en": "Result", "fa": "نتیجه" }, "required": true, "optionsFrom": "quality.inspection-record.result.options" },
           { "name": "inspector", "label": { "en": "Inspector", "fa": "بازرس" }, "maxLength": 200 },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 2000 }
-        ],
-        "columns": 1
+          { "name": "description", "kind": "textArea", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000 }
+        ]
       }
     }
   }

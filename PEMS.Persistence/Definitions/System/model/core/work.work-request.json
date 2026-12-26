@@ -3,10 +3,7 @@
   "key": "work.work-request",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "درخواست کار",
-    "en": "Work request"
-  },
+  "title": { "fa": "درخواست کار", "en": "Work request" },
   "description": {
     "fa": "درخواست کار روی جدول WorkRequests: قواعد ثبت (محل، ریسک، اولویت و مهلت SLA، حالت خرابی)، شماره‌ی WR-سال-ترتیب و اعلان HSE در تعریف است؛ ثبت از دستورهای record.create انجام می‌شود.",
     "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
@@ -17,20 +14,41 @@
     "storage": {
       "adopt": {
         "entity": "WorkRequest",
+        "same": [
+          "request-number",
+          "title",
+          "description",
+          "requested-by",
+          "requested-date",
+          "equipment",
+          "asset",
+          "functional-location",
+          "reported-condition",
+          "requested-priority",
+          "priority",
+          "priority-rationale",
+          "suggested-discipline",
+          "source-type",
+          "source-identifier",
+          "is-hse-related",
+          "is-emergency",
+          "risk-likelihood",
+          "risk-severity",
+          "risk-score",
+          "risk-level",
+          "response-due-date",
+          "resolution-due-date",
+          "failure-mode",
+          "failure-effect",
+          "reported-downtime-hours",
+          "reviewed-by",
+          "reviewed-date",
+          "approved-by",
+          "approved-date",
+          "rejection-reason",
+          "linked-work-order"
+        ],
         "columns": {
-          "request-number": "RequestNumber",
-          "title": "Title",
-          "description": "Description",
-          "requested-by": "RequestedById",
-          "requested-date": "RequestedDate",
-          "equipment": "EquipmentId",
-          "asset": "AssetId",
-          "functional-location": "FunctionalLocationId",
-          "reported-condition": "ReportedCondition",
-          "requested-priority": "RequestedPriority",
-          "priority": "Priority",
-          "priority-rationale": "PriorityRationale",
-          "suggested-discipline": "SuggestedDisciplineId",
           "status": {
             "column": "Status",
             "values": {
@@ -43,26 +61,7 @@
               "rejected": "Rejected",
               "cancelled": "Cancelled"
             }
-          },
-          "source-type": "SourceType",
-          "source-identifier": "SourceIdentifier",
-          "is-hse-related": "IsHseRelated",
-          "is-emergency": "IsEmergency",
-          "risk-likelihood": "RiskLikelihood",
-          "risk-severity": "RiskSeverity",
-          "risk-score": "RiskScore",
-          "risk-level": "RiskLevel",
-          "response-due-date": "ResponseDueDate",
-          "resolution-due-date": "ResolutionDueDate",
-          "failure-mode": "FailureModeId",
-          "failure-effect": "FailureEffect",
-          "reported-downtime-hours": "ReportedDowntimeHours",
-          "reviewed-by": "ReviewedById",
-          "reviewed-date": "ReviewedDate",
-          "approved-by": "ApprovedById",
-          "approved-date": "ApprovedDate",
-          "rejection-reason": "RejectionReason",
-          "linked-work-order": "LinkedWorkOrderId"
+          }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
@@ -295,11 +294,7 @@
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.work-request.status.options", "valueField": "value" }] }
             },
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
             { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -427,40 +422,6 @@
             }
           ]
         },
-        "fields": [
-          "title",
-          { "name": "priority", "kind": "select", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
-          { "name": "description", "kind": "text", "span": null },
-          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
-          { "name": "assetId", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" }, "kind": "number" },
-          {
-            "name": "functionalLocationId",
-            "label": { "en": "Functional location", "fa": "مکان عملکردی" },
-            "kind": "select",
-            "optionsFrom": "work-request-locations",
-            "searched": true
-          },
-          { "name": "reportedCondition", "label": { "en": "Reported condition", "fa": "وضعیت گزارش‌شده" }, "maxLength": 2000 },
-          {
-            "name": "suggestedDisciplineId",
-            "label": { "en": "Suggested discipline", "fa": "دیسیپلین پیشنهادی" },
-            "kind": "select",
-            "optionsFrom": "work-request-disciplines"
-          },
-          { "name": "isHseRelated", "label": { "en": "HSE related", "fa": "مرتبط با HSE" }, "kind": "checkbox" },
-          { "name": "isEmergency", "label": { "en": "Emergency", "fa": "اضطراری" }, "kind": "checkbox" },
-          { "name": "riskLikelihood", "label": { "en": "Risk likelihood", "fa": "احتمال ریسک" }, "kind": "number" },
-          { "name": "riskSeverity", "label": { "en": "Risk severity", "fa": "شدت ریسک" }, "kind": "number" },
-          {
-            "name": "failureModeId",
-            "label": { "en": "Failure mode", "fa": "حالت خرابی" },
-            "kind": "select",
-            "optionsFrom": "work-request-failure-modes",
-            "searched": true
-          },
-          { "name": "failureEffect", "label": { "en": "Failure effect", "fa": "اثر خرابی" }, "maxLength": 2000 },
-          { "name": "reportedDowntimeHours", "label": { "en": "Reported downtime hours", "fa": "ساعت توقف" }, "kind": "number" }
-        ],
         "reads": {
           "work-request-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -493,7 +454,24 @@
             "provider": "record-options",
             "parameters": { "recordType": "assets.functional-location", "value": "id", "label": "code", "path": { "own": true }, "permission": "WorkRequest.Create" }
           }
-        }
+        },
+        "fields": [
+          "title",
+          { "field": "priority", "kind": "select", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
+          { "field": "description", "kind": "text", "span": null },
+          { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" } },
+          { "field": "asset", "kind": "number", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" } },
+          { "field": "functional-location", "optionsFrom": "work-request-locations", "searched": true },
+          { "field": "reported-condition", "kind": "text", "span": null },
+          { "field": "suggested-discipline", "optionsFrom": "work-request-disciplines" },
+          { "field": "is-hse-related" },
+          { "field": "is-emergency" },
+          { "field": "risk-likelihood", "min": null, "max": null },
+          { "field": "risk-severity", "min": null, "max": null },
+          { "field": "failure-mode", "optionsFrom": "work-request-failure-modes", "searched": true },
+          { "field": "failure-effect", "maxLength": 2000 },
+          { "field": "reported-downtime-hours", "label": { "en": "Reported downtime hours", "fa": "ساعت توقف" }, "min": null }
+        ]
       }
     }
   }

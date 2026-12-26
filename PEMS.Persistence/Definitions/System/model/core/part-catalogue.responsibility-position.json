@@ -3,92 +3,31 @@
   "key": "part-catalogue.responsibility-position",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "سمت مسئولیت",
-    "en": "Responsibility position"
-  },
+  "title": { "fa": "سمت مسئولیت", "en": "Responsibility position" },
   "description": {
     "fa": "سمت‌های هر مسئولیت به ترتیب اولویت؛ فقط خواندنی، روی جدول WorkflowActorResponsibilityPositions.",
     "en": "The positions of each responsibility by priority; read only, on the table WorkflowActorResponsibilityPositions."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "responsibility-position",
-      "titleField": "priority"
-    },
+    "model": { "module": "part-catalogue", "slug": "responsibility-position", "titleField": "priority" },
     "storage": {
       "adopt": {
         "entity": "WorkflowActorResponsibilityPosition",
-        "table": {
-          "name": "WorkflowActorResponsibilityPositions",
-          "key": "WorkflowActorResponsibilityPositionId"
-        },
-        "columns": {
-          "responsibility": "WorkflowActorResponsibilityId",
-          "position": "PositionId",
-          "priority": "Priority"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "table": { "name": "WorkflowActorResponsibilityPositions", "key": "WorkflowActorResponsibilityPositionId" },
+        "same": ["position", "priority"],
+        "columns": { "responsibility": "WorkflowActorResponsibilityId" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "responsibility",
-        "type": "lookup",
-        "title": {
-          "fa": "مسئولیت",
-          "en": "Responsibility"
-        },
-        "target": "part-catalogue.responsibility",
-        "required": true
-      },
-      {
-        "slug": "position",
-        "type": "lookup",
-        "title": {
-          "fa": "سمت",
-          "en": "Position"
-        },
-        "target": "part-catalogue.position",
-        "required": true
-      },
-      {
-        "slug": "priority",
-        "type": "number",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        }
-      }
+      { "slug": "responsibility", "type": "lookup", "title": { "fa": "مسئولیت", "en": "Responsibility" }, "target": "part-catalogue.responsibility", "required": true },
+      { "slug": "position", "type": "lookup", "title": { "fa": "سمت", "en": "Position" }, "target": "part-catalogue.position", "required": true },
+      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" } }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "PartCatalogue.Admin"
-          }
-        ]
-      },
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+      "everyone": ["read"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
     }
   }
 }

@@ -3,10 +3,7 @@
   "key": "supply.audit-finding",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "یافته‌ی ممیزی تأمین‌کننده",
-    "en": "Supplier audit finding"
-  },
+  "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده", "en": "Supplier audit finding" },
   "payload": {
     "model": {
       "module": "supply",

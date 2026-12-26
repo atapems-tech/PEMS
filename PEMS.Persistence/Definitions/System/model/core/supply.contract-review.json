@@ -3,10 +3,7 @@
   "key": "supply.contract-review",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract discipline review",
-    "fa": "بازبینی رشته‌ای قرارداد"
-  },
+  "title": { "en": "Contract discipline review", "fa": "بازبینی رشته‌ای قرارداد" },
   "description": {
     "en": "The review of one discipline of a contract under review; each discipline answers once, with the role of that discipline.",
     "fa": "بازبینی یک رشته از قراردادِ در حال بازبینی؛ هر رشته یک بار و با نقش همان رشته پاسخ می‌دهد."
@@ -17,16 +14,9 @@
       "adopt": {
         "entity": "ContractDisciplineReview",
         "table": { "name": "ContractDisciplineReviews", "key": "ContractDisciplineReviewId" },
+        "same": ["contract", "is-required", "reviewer", "decision", "comment", "review-date"],
+        "columns": { "discipline": "DisciplineRole" },
         "write": true,
-        "columns": {
-          "contract": "ContractId",
-          "discipline": "DisciplineRole",
-          "is-required": "IsRequired",
-          "reviewer": "ReviewerId",
-          "decision": "Decision",
-          "comment": "Comment",
-          "review-date": "ReviewDate"
-        },
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
     },

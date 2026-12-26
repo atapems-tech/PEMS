@@ -13,6 +13,8 @@ namespace PEMS.Application.Definitions;
 /// <item>a form: <c>fields</c>, and what it saves with: <c>save</c>, for both modes in <c>create</c> and <c>edit</c>; any other property is the form's own;</item>
 /// <item>both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
 /// </list>
+/// SCRUM-1429: an entry of <c>pages</c>, <c>forms</c>, <c>sources</c> or <c>actions</c> of any container without a <c>payload</c> is written the same short way (<see cref="IsShort"/>); a page then names
+/// its layout itself. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the same name.
 /// <see cref="Read"/> gives the page, form, sources and actions the engines ask for, so every address stays. An edit by an old key first writes what the entry gives as members
 /// (<see cref="Unfold"/>), so a definition always stands in one place. Pure; tools/unify/model_sections.py is the same rule and the converter.
 /// </summary>
@@ -31,6 +33,18 @@ public static class ModelSections
 
     private static readonly string[] Modes = ["create", "edit"];
 
+    // the member sections whose entries may be short
+    private const string PageSection = "pages", Forms = "forms", Sources = "sources", Actions = "actions";
+    private static readonly string[] Held = [PageSection, Forms, Sources, Actions];
+
+    // a part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows)
+    private const string Blocks = "blocks", Tiles = "tiles";
+    private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
+
+    // the handlers a step names no model for when they work on the rows of its own, and the fields such a step writes
+    private static readonly HashSet<string?> OnRows = ["record.create", "record.read", "record.update", "record.delete"];
+    private const string Writes = "writes";
+
     // what an entry says itself (the inputs of the catalog); every other property is of the page or form it gives, or a parameter of the source or action
     private static readonly CatalogInputs RowsOwn = CatalogInputs.Of("model.rows"), ActionOwn = CatalogInputs.Of("model.action");
     private static readonly HashSet<string> FormOwn = CatalogInputs.Of("model.form").Except(CatalogInputs.Of("form")).ToHashSet(StringComparer.Ordinal);
@@ -40,7 +54,10 @@ public static class ModelSections
     public static bool Is(string kind, string section) => kind == DefinitionSections.Model && (section == Form || Layouts.ContainsKey(section));
 
     /// <summary>The kind of what an entry of a section is.</summary>
-    public static string KindOf(string section, JsonNode? entry) => section == Form ? "form" : IsTable(entry) ? TableKind : "page";
+    public static string KindOf(string section, JsonNode? entry) => DefinitionSections.Contained.GetValueOrDefault(section) ?? (section == Form ? "form" : IsTable(entry) ? TableKind : "page");
+
+    /// <summary>SCRUM-1429: true for an entry of a member section that is written short: it holds no document (<c>payload</c>) but what differs from the defaults. One for another app stays a member.</summary>
+    public static bool IsShort(string section, JsonNode? entry) => Held.Contains(section) && entry is JsonObject o && !o.ContainsKey("payload") && !o.ContainsKey("appKey");
 
     /// <summary>True for a list that is no page of its own.</summary>
     public static bool IsTable(JsonNode? entry) => (entry as JsonObject)?.ContainsKey(Table) == true;
@@ -53,10 +70,11 @@ public static class ModelSections
     public static IEnumerable<SectionedDefinition> Read(JsonObject payload, ICollection<DefinitionFieldError> problems)
     {
         var fields = new Lines(payload);
-        foreach (var section in Layouts.Keys.Append(Form))
+        foreach (var section in Layouts.Keys.Append(Form).Concat(Held))
         {
-            if (payload[section] is not (null or JsonObject)) problems.Add(new("/" + section, "wrong-type", "Def_Err_Type", $"{section} holds its pages or forms by key."));
-            foreach (var (key, entry) in Entries(payload[section]))
+            var held = Held.Contains(section);
+            if (!held && payload[section] is not (null or JsonObject)) problems.Add(new("/" + section, "wrong-type", "Def_Err_Type", $"{section} holds its pages or forms by key."));
+            foreach (var (key, entry) in Entries(payload[section]).Where(e => !held || IsShort(section, e.Value) && !string.IsNullOrWhiteSpace(e.Key)))
             {
                 var at = DefinitionSections.PlaceOf(section, key);
                 List<SectionedDefinition> given;
@@ -100,7 +118,7 @@ public static class ModelSections
             members[d.Key] = d.Entry();
         }
         var entries = (JsonObject)payload[place[0]]!;
-        entries.Remove(place[1]);
+        if (IsShort(place[0], entries[place[1]]) || !Held.Contains(place[0])) entries.Remove(place[1]);   // a short member was replaced by the long one above
         if (entries.Count == 0) payload.Remove(place[0]);
     }
 
@@ -109,18 +127,20 @@ public static class ModelSections
     {
         private readonly List<SectionedDefinition> _given = [];
         private readonly string _own = key.Length > Lines.DetailsSuffix.Length && key.EndsWith(Lines.DetailsSuffix, StringComparison.Ordinal) ? key[..^Lines.DetailsSuffix.Length] : key;
+        private readonly Dictionary<string, string> _filled = new(StringComparer.Ordinal);   // the fields of the model a form fills, each with the name of its form field
         private IReadOnlyDictionary<string, string> _names = new Dictionary<string, string>();
 
         public List<SectionedDefinition> Give(string section, JsonObject entry)
         {
             _names = Names(entry);
-            var page = section != Form;
+            var page = section is not (Form or Forms);
             var saves = new List<(string Key, JsonObject Written)>();
-            var document = !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts[section], entry);
+            var document = section == Sources ? Source(entry) : section == Actions ? Action(entry) : !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts.GetValueOrDefault(section), entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"] ?? (document["modes"] as JsonObject)?.Select(m => (m.Value as JsonObject)?["title"]).FirstOrDefault(t => t is not null);
             if (title is not JsonObject) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
             Add(KindOf(section, entry), key, entry, document, title);
-            foreach (var (action, written) in saves) Add("action", action, written, Action(written), title);
+            if (section is Sources or Actions) return _given;
+            foreach (var (action, written) in saves) Add("action", action, written, Action(written, _filled), title);
             if (entry["rows"] is JsonObject rows) Add("data-source", Lines.Str(rows["key"]) ?? (IsTable(entry) ? key : _own + "-grid"), rows, Source(rows), title);
             foreach (var (name, read) in Entries(entry["reads"])) Add("data-source", name, read, Source(read), title);
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
@@ -136,10 +156,11 @@ public static class ModelSections
             _given.Add(new(kind, name, document.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at));
         }
 
-        private JsonObject Page(string layout, JsonObject entry)
+        private JsonObject Page(string? layout, JsonObject entry)
         {
             var page = Lines.Over(new() { ["layout"] = layout, ["route"] = key }, entry.Where(p => !PageOwn.Contains(p.Key)));
-            var parts = entry["parts"]?.DeepClone();
+            if (entry["details"] is JsonObject block && !block.ContainsKey("payload")) page["details"] = Details(layout, block);
+            var parts = Whole(entry["parts"]);
             if (entry["columns"] is not { } columns) page["args"] = entry["args"]?.DeepClone();
             else if (PartsOf(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
             else (page["template"], page["args"]) = ("entity-list", ListArgs(entry, columns, null));
@@ -147,6 +168,35 @@ public static class ModelSections
             if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
             else if (parts is not null) page["regions"] = Shown(parts);
             return page;
+        }
+
+        // the details page of a page, written as an entry too
+        private JsonObject Details(string? layout, JsonObject block)
+        {
+            var inner = new Entry(fields, payload, key + Lines.DetailsSuffix, at);
+            inner._names = inner.Names(block);
+            return Lines.Over(new() { ["description"] = block["title"]?.DeepClone() }, block.Where(p => p.Key is "title" or "description").Append(KeyValuePair.Create("payload", (JsonNode?)inner.Page(layout, block))));
+        }
+
+        // the regions with their short parts written out
+        private static JsonNode? Whole(JsonNode? regions)
+            => regions is not JsonObject named ? regions?.DeepClone()
+                : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray()) : r.Value?.DeepClone())));
+
+        private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
+        {
+            if (written is not JsonObject part || part.ContainsKey("component") || !(part[Blocks] is JsonArray || part[Tiles] is JsonArray)) return [written?.DeepClone()];
+            if (part[Blocks] is { } blocks)
+                return [Lines.Over(new() { ["component"] = "content-blocks", ["inputs"] = new JsonObject { ["id"] = part["id"]?.DeepClone(), [Blocks] = blocks.DeepClone() } }, part.Where(p => p.Key != Blocks))];
+            return ((JsonArray)part[Tiles]!).OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
+            {
+                ["component"] = "kpi-tile",
+                ["inputs"] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != "value").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
+                ["bindings"] = new JsonObject
+                {
+                    ["record"] = new JsonObject { ["source"] = part["source"]?.DeepClone(), ["first"] = true, ["map"] = new JsonObject { ["value"] = tile["value"]?.DeepClone() } },
+                },
+            }, part.Where(p => p.Key is not (Tiles or "source")).Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
         }
 
         // a list that is no page: a component the pages name, with what they ask of its rows
@@ -232,7 +282,11 @@ public static class ModelSections
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
-            form["fields"] = Lines.Lines(entry["fields"], fields.FormField, "name");
+            if (entry["fields"] is not JsonArray lines) throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
+            var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
+            foreach (var (line, given) in lines.Zip(shown))
+                if (Lines.Str((line as JsonObject)?[Lines.Fills]) is { } slug && Lines.Str(given["name"]) is { } name) _filled[slug] = name;
+            form["fields"] = new JsonArray(shown.ToArray<JsonNode?>());
             return form;
         }
 
@@ -264,7 +318,7 @@ public static class ModelSections
             => path?.IndexOf('.', StringComparison.Ordinal) is { } dot and > 0 ? new() { ["name"] = name, ["field"] = path[..dot], ["label"] = path[(dot + 1)..] }
                 : throw new FormatException($"The lookup '{name}' is \"field.label\".");
 
-        private JsonObject Action(JsonObject written)
+        private JsonObject Action(JsonObject written, IReadOnlyDictionary<string, string>? filled = null)
         {
             var parameters = Parameters(written, ActionOwn);
             var handler = Lines.Str(written["handler"]) ?? (parameters.ContainsKey("steps") ? "action.steps" : null);
@@ -273,8 +327,34 @@ public static class ModelSections
             if (handler == "file.export" && parameters["columns"] is JsonArray columns) parameters["columns"] = Lines.Lines(columns, n => fields.ExportColumn(n, _names), "field");
             if (parameters["map"] is JsonArray same)
                 parameters["map"] = new JsonObject(same.Select(n => Lines.Str(n) ?? throw new FormatException("map is a list of names, or an object.")).Distinct().Select(n => KeyValuePair.Create(n, (JsonNode?)n)));
+            if (parameters["steps"] is JsonArray steps) parameters["steps"] = new JsonArray(steps.Select(s => Step(s, filled)).ToArray());
             if (parameters.Count > 0) action["parameters"] = parameters;
             return action;
+        }
+
+        // a step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say what differs
+        private JsonNode? Step(JsonNode? written, IReadOnlyDictionary<string, string>? filled)
+        {
+            if (written is not JsonObject step) return written?.DeepClone();
+            var onRows = OnRows.Contains(Lines.Str(step["handler"])) && fields.Named().Count > 0;
+            if (!onRows && step[Writes] is null) return step.DeepClone();
+            var whole = Lines.Over([], step.Where(p => p.Key != Writes));
+            var parameters = Lines.Over(onRows ? fields.Named() : [], step["parameters"] as JsonObject ?? []);
+            if (step[Writes] is { } writes)
+            {
+                var names = (writes as JsonArray)?.Select(Lines.Str).OfType<string>().ToDictionary(slug => filled?.GetValueOrDefault(slug) ?? fields.Filled(slug)) ?? throw new FormatException("writes is a list of fields of the model.");
+                parameters["map"] = Laid(names.Select(n => KeyValuePair.Create(n.Key, (JsonNode?)n.Value)), parameters["map"]);
+                whole["values"] = Laid(names.Select(n => KeyValuePair.Create(n.Key, (JsonNode?)("field:" + n.Key))), step["values"]);
+            }
+            whole["parameters"] = parameters;
+            return whole;
+        }
+
+        private static JsonObject Laid(IEnumerable<KeyValuePair<string, JsonNode?>> defaults, JsonNode? written)
+        {
+            var all = new JsonObject(defaults);
+            foreach (var (name, value) in written as JsonObject ?? new JsonObject()) all[name] = value?.DeepClone();
+            return all;
         }
 
         // the properties of the document itself

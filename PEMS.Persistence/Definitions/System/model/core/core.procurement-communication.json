@@ -3,10 +3,7 @@
   "key": "core.procurement-communication",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات",
-    "en": "Procurement clarification"
-  },
+  "title": { "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات", "en": "Procurement clarification" },
   "description": {
     "fa": "استعلام‌ها، شفاف‌سازی‌ها و پاسخ‌های یک بسته‌ی تدارکات (و مناقصه‌ی آن) روی جدول ProcurementCommunications؛ آخرین پاسخ روی خود ردیف می‌ماند.",
     "en": "The inquiries, clarifications and responses of a procurement package (and of its tender), on the table ProcurementCommunications; the latest response stays on the row."
@@ -17,22 +14,9 @@
       "adopt": {
         "entity": "ProcurementCommunication",
         "table": { "name": "ProcurementCommunications", "key": "ProcurementCommunicationId" },
+        "same": ["type", "subject", "body", "vendor", "raised-by-name", "raised-date", "action-status", "response-text", "responded-by-name", "response-date"],
+        "columns": { "package": "ProcurementPackageId", "tender": "TenderId", "attachment": "AttachmentId" },
         "write": true,
-        "columns": {
-          "package": "ProcurementPackageId",
-          "tender": "TenderId",
-          "type": "Type",
-          "subject": "Subject",
-          "body": "Body",
-          "vendor": "VendorId",
-          "raised-by-name": "RaisedByName",
-          "raised-date": "RaisedDate",
-          "attachment": "AttachmentId",
-          "action-status": "ActionStatus",
-          "response-text": "ResponseText",
-          "responded-by-name": "RespondedByName",
-          "response-date": "ResponseDate"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       },
       "attachments": { "fields": ["attachment"] }
@@ -187,23 +171,23 @@
       "procurement-package-respond": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
+        "columns": 1,
         "fields": [
-          { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
-          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "kind": "textArea", "required": true, "maxLength": 2000 }
-        ],
-        "columns": 1
+          { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "optionsFrom": null },
+          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
+        ]
       },
       "tender-respond-clarification": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "warnOnLeave": true,
+        "columns": 1,
         "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
-          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "kind": "textArea", "maxLength": 4000, "required": true }
-        ],
-        "columns": 1
+          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
+          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }
+        ]
       }
     }
   }

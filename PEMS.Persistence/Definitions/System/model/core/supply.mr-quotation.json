@@ -3,10 +3,7 @@
   "key": "supply.mr-quotation",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "MR quotation (MRQ)",
-    "fa": "استعلام MR (MRQ)"
-  },
+  "title": { "en": "MR quotation (MRQ)", "fa": "استعلام MR (MRQ)" },
   "description": {
     "en": "A quotation of a material requisition on the MaterialRequisitionQuotations table: adding it (sent) and recording its evaluation (evaluated).",
     "fa": "استعلام یک درخواست خرید روی جدول MaterialRequisitionQuotations: افزودن (ارسال‌شده) و ثبت ارزیابی (ارزیابی‌شده)."
@@ -17,21 +14,16 @@
       "adopt": {
         "entity": "MaterialRequisitionQuotation",
         "table": { "name": "MaterialRequisitionQuotations", "key": "MRQId" },
-        "write": true,
+        "same": ["vendor-name", "inquiry-date", "quoted-amount", "currency", "quotation-status", "notes"],
         "columns": {
           "mrq-number": "MRQNumber",
           "requisition": "MRId",
           "package": "ProcurementPackageId",
-          "vendor-name": "VendorName",
-          "inquiry-date": "InquiryDate",
-          "quoted-amount": "QuotedAmount",
-          "currency": "Currency",
-          "quotation-status": "QuotationStatus",
           "technical": "TechnicalEvaluation",
           "commercial": "CommercialEvaluation",
-          "approval": "ApprovalStatus",
-          "notes": "Notes"
+          "approval": "ApprovalStatus"
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -204,54 +196,38 @@
             {
               "as": "evaluation",
               "handler": "record.update",
-              "parameters": {
-                "recordType": "supply.mr-quotation",
-                "map": { "technical": "technical", "commercial": "commercial", "approval": "approval", "quotationStatus": "quotation-status" }
-              },
-              "values": {
-                "id": "field:mrqId",
-                "technical": "field:technical",
-                "commercial": "field:commercial",
-                "approval": "field:approval",
-                "quotationStatus": "literal:Evaluated"
-              }
+              "writes": ["technical", "commercial", "approval"],
+              "parameters": { "map": { "quotationStatus": "quotation-status" } },
+              "values": { "id": "field:mrqId", "quotationStatus": "literal:Evaluated" }
             }
           ]
         },
         "fields": [
-          { "name": "mrId", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "kind": "number", "required": true },
-          { "name": "mrqId", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "kind": "number", "required": true },
-          { "name": "technical", "required": true, "maxLength": null },
-          { "name": "commercial", "required": true, "maxLength": null },
-          { "name": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
+          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "name": "mrqId", "kind": "number", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "required": true },
+          { "field": "technical", "required": true, "maxLength": null },
+          { "field": "commercial", "required": true, "maxLength": null },
+          { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
         ]
       }
     },
     "actions": {
       "mr-add-quotation": {
-        "version": 1,
         "title": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
-        "description": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "MaterialRequisition.Edit",
-          "parameters": {
-            "recordType": "supply.mr-quotation",
-            "map": {
-              "mrId": "requisition",
-              "mrqNumber": "mrq-number",
-              "vendorName": "vendor-name",
-              "inquiryDate": "inquiry-date",
-              "quotedAmount": "quoted-amount",
-              "currency": "currency",
-              "notes": "notes"
-            },
-            "defaults": { "quotation-status": "Sent" }
-          },
-          "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
+        "permission": "MaterialRequisition.Edit",
+        "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
+        "redirect": "/p/mr-details?id={mrId}",
+        "handler": "record.create",
+        "map": {
+          "mrId": "requisition",
+          "mrqNumber": "mrq-number",
+          "vendorName": "vendor-name",
+          "inquiryDate": "inquiry-date",
+          "quotedAmount": "quoted-amount",
+          "currency": "currency",
+          "notes": "notes"
+        },
+        "defaults": { "quotation-status": "Sent" }
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "supply.contract-document",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract document",
-    "fa": "سند قرارداد"
-  },
-  "description": {
-    "en": "The documents listed under a contract, on the ContractDocuments table.",
-    "fa": "سندهای فهرست‌شده زیر یک قرارداد، روی جدول ContractDocuments."
-  },
+  "title": { "en": "Contract document", "fa": "سند قرارداد" },
+  "description": { "en": "The documents listed under a contract, on the ContractDocuments table.", "fa": "سندهای فهرست‌شده زیر یک قرارداد، روی جدول ContractDocuments." },
   "payload": {
     "model": { "module": "supply", "slug": "contract-document", "titleField": "title" },
     "storage": {
@@ -38,20 +32,9 @@
             ]
           }
         },
+        "same": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "project", "document-kind"],
+        "columns": { "ai-stage": "AIWorkflowStage", "frozen": "IsFrozen", "on-hold": "IsOnHold" },
         "write": true,
-        "columns": {
-          "contract": "ContractId",
-          "document-no": "DocumentNo",
-          "title": "Title",
-          "document-type": "DocumentType",
-          "clause-reference": "ClauseReference",
-          "status": "Status",
-          "project": "ProjectId",
-          "document-kind": "DocumentKind",
-          "ai-stage": "AIWorkflowStage",
-          "frozen": "IsFrozen",
-          "on-hold": "IsOnHold"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       },
       "attachments": { "link": "DocumentId", "folder": "contracts/documents", "access": { "rules": [{ "everyone": true }] } }
@@ -124,28 +107,14 @@
             {
               "as": "doc",
               "handler": "record.create",
+              "writes": ["contract", "document-no", "title", "document-type", "clause-reference"],
               "parameters": {
-                "recordType": "supply.contract-document",
                 "gate": "create",
-                "map": {
-                  "contractId": "contract",
-                  "projectId": "project",
-                  "documentNo": "document-no",
-                  "title": "title",
-                  "documentType": "document-type",
-                  "clauseReference": "clause-reference"
-                },
                 "required": ["contract", "project", "document-no", "title", "document-type"],
-                "defaults": { "document-kind": "Contract" }
+                "defaults": { "document-kind": "Contract" },
+                "map": { "projectId": "project" }
               },
-              "values": {
-                "contractId": "field:contractId",
-                "documentNo": "field:documentNo",
-                "title": "field:title",
-                "documentType": "field:documentType",
-                "clauseReference": "field:clauseReference",
-                "projectId": "step:c.project"
-              }
+              "values": { "projectId": "step:c.project" }
             },
             {
               "as": "event",
@@ -155,14 +124,14 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-          { "name": "documentNo", "label": { "en": "Document no", "fa": "شماره سند" }, "required": true, "maxLength": 100 },
-          { "name": "title", "kind": "text", "maxLength": 300, "span": null },
-          { "name": "documentType", "label": { "en": "Document type", "fa": "نوع سند" }, "required": true, "maxLength": 100 },
-          { "name": "clauseReference", "label": { "en": "Clause reference", "fa": "ارجاع بند" }, "maxLength": 100 }
-        ],
-        "columns": 1
+          { "field": "contract", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "optionsFrom": null },
+          { "field": "document-no", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "title", "kind": "text", "maxLength": 300, "span": null },
+          { "field": "document-type", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "clause-reference", "kind": "text", "maxLength": 100, "span": null }
+        ]
       }
     }
   }

@@ -3,20 +3,15 @@
   "key": "work.job-plan-material",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Required material of a job plan",
-    "fa": "متریال موردنیاز طرح کار"
-  },
-  "description": {
-    "en": "The materials of a job plan, copied to a work order made from it.",
-    "fa": "مواد یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند."
-  },
+  "title": { "en": "Required material of a job plan", "fa": "متریال موردنیاز طرح کار" },
+  "description": { "en": "The materials of a job plan, copied to a work order made from it.", "fa": "مواد یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند." },
   "payload": {
     "model": { "module": "work", "slug": "job-plan-material", "titleField": "material-item" },
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" },
-        "columns": { "job-plan": "JobPlanId", "material-item": "MaterialItemId", "required-quantity": "RequiredQuantity", "uom": "UomId" },
+        "same": ["job-plan", "material-item", "required-quantity"],
+        "columns": { "uom": "UomId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -100,31 +95,23 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
-          {
-            "name": "materialItemId",
-            "label": { "en": "Material", "fa": "ماده" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "job-plan-materials",
-            "searched": true
-          },
-          { "name": "requiredQuantity", "label": { "en": "Quantity", "fa": "مقدار" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "job-plan-materials", "searched": true },
+          { "field": "required-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
+        ]
       }
     },
     "sources": {
       "job-plan-materials": {
-        "version": 1,
         "title": { "en": "Stock materials", "fa": "مواد انباری" },
-        "description": { "en": "Stock materials", "fa": "مواد انباری" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} {description}", "order": "material-code", "where": { "is-stock-item": true } }
-        }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} {description}",
+        "order": "material-code",
+        "where": { "is-stock-item": true }
       }
     }
   }

@@ -3,342 +3,132 @@
   "key": "core.notifications",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Notifications",
-    "fa": "اعلان‌ها"
-  },
-  "description": {
-    "en": "Your notification inbox (page definition)",
-    "fa": "صندوق اعلان‌های شما (تعریف صفحه)"
-  },
+  "title": { "en": "Notifications", "fa": "اعلان‌ها" },
+  "description": { "en": "Your notification inbox (page definition)", "fa": "صندوق اعلان‌های شما (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "notifications",
-      "origin": {
-        "kind": "page",
-        "key": "notifications"
-      }
-    },
+    "screen": { "module": "core", "slug": "notifications", "origin": { "kind": "page", "key": "notifications" } },
     "pages": {
       "notifications": {
-        "version": 1,
-        "title": {
-          "en": "Notifications",
-          "fa": "اعلان‌ها"
-        },
-        "description": {
-          "en": "Your notification inbox (page definition)",
-          "fa": "صندوق اعلان‌های شما (تعریف صفحه)"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "notifications",
-          "regions": {
-            "toolbar": [
-              {
-                "id": "mark-all",
-                "component": "action-button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "action": "notification-mark-all-read",
-                  "label": {
-                    "en": "Mark all read",
-                    "fa": "همه خوانده شد"
-                  },
-                  "icon": "bi-check2-all"
-                }
-              },
-              {
-                "id": "dismiss-all",
-                "component": "action-button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "action": "notification-dismiss-all",
-                  "label": {
-                    "en": "Dismiss all",
-                    "fa": "رد کردن همه"
-                  },
-                  "icon": "bi-x-lg"
-                }
+        "title": { "en": "Notifications", "fa": "اعلان‌ها" },
+        "description": { "en": "Your notification inbox (page definition)", "fa": "صندوق اعلان‌های شما (تعریف صفحه)" },
+        "parts": {
+          "toolbar": [
+            {
+              "id": "mark-all",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "notification-mark-all-read", "label": { "en": "Mark all read", "fa": "همه خوانده شد" }, "icon": "bi-check2-all" }
+            },
+            {
+              "id": "dismiss-all",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "notification-dismiss-all", "label": { "en": "Dismiss all", "fa": "رد کردن همه" }, "icon": "bi-x-lg" }
+            }
+          ],
+          "content": [
+            {
+              "id": "filter-pills",
+              "component": "side-panel-nav",
+              "settings": { "variant": "toolbar-strip" },
+              "inputs": {
+                "label": { "en": "Filter notifications", "fa": "فیلتر اعلان‌ها" },
+                "current": "{{params.filter}}",
+                "defaultKey": "all",
+                "items": [
+                  { "key": "all", "href": "/p/notifications?filter=all", "label": { "en": "All", "fa": "همه" } },
+                  { "key": "unread", "href": "/p/notifications?filter=unread", "label": { "en": "Unread", "fa": "خوانده‌نشده" } },
+                  { "key": "read", "href": "/p/notifications?filter=read", "label": { "en": "Read", "fa": "خوانده‌شده" } },
+                  { "key": "dismissed", "href": "/p/notifications?filter=dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } }
+                ]
               }
-            ],
-            "content": [
-              {
-                "id": "filter-pills",
-                "component": "side-panel-nav",
-                "settings": {
-                  "variant": "toolbar-strip"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Filter notifications",
-                    "fa": "فیلتر اعلان‌ها"
-                  },
-                  "current": "{{params.filter}}",
-                  "defaultKey": "all",
-                  "items": [
-                    {
-                      "key": "all",
-                      "href": "/p/notifications?filter=all",
-                      "label": {
-                        "en": "All",
-                        "fa": "همه"
-                      }
-                    },
-                    {
-                      "key": "unread",
-                      "href": "/p/notifications?filter=unread",
-                      "label": {
-                        "en": "Unread",
-                        "fa": "خوانده‌نشده"
-                      }
-                    },
-                    {
-                      "key": "read",
-                      "href": "/p/notifications?filter=read",
-                      "label": {
-                        "en": "Read",
-                        "fa": "خوانده‌شده"
-                      }
-                    },
-                    {
-                      "key": "dismissed",
-                      "href": "/p/notifications?filter=dismissed",
-                      "label": {
-                        "en": "Dismissed",
-                        "fa": "ردشده"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "inbox",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "variant": "minimal",
-                  "fit": "viewport",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "notifications",
-                  "idField": "notificationId",
-                  "emphasisField": "isUnread",
-                  "columns": [
-                    {
-                      "key": "title",
-                      "width": 260,
-                      "href": "/x/notification-open?id={id}"
-                    },
-                    {
-                      "key": "message",
-                      "header": {
-                        "en": "Message",
-                        "fa": "پیام"
+            },
+            {
+              "id": "inbox",
+              "component": "data-grid",
+              "settings": { "pageSize": 25, "variant": "minimal", "fit": "viewport", "density": "compact" },
+              "inputs": {
+                "id": "notifications",
+                "idField": "notificationId",
+                "emphasisField": "isUnread",
+                "columns": [
+                  { "key": "title", "width": 260, "href": "/x/notification-open?id={id}" },
+                  { "key": "message", "header": { "en": "Message", "fa": "پیام" }, "width": 420 },
+                  { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
+                  { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 140,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "open", "url": "/x/notification-open?id={id}", "method": "get" },
+                      {
+                        "key": "read",
+                        "label": { "en": "Mark read", "fa": "خوانده شد" },
+                        "url": "/a/notification-mark-read",
+                        "method": "post",
+                        "showWhen": "row.status == 'Unread'"
                       },
-                      "width": 420
-                    },
-                    {
-                      "key": "createdDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "type": "date",
-                      "width": 150
-                    },
-                    {
-                      "key": "status",
-                      "type": "badge",
-                      "tones": {
-                        "Unread": "primary",
-                        "Read": "neutral",
-                        "Dismissed": "neutral"
-                      },
-                      "width": 135
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/x/notification-open?id={id}",
-                          "method": "get"
-                        },
-                        {
-                          "key": "read",
-                          "label": {
-                            "en": "Mark read",
-                            "fa": "خوانده شد"
-                          },
-                          "url": "/a/notification-mark-read",
-                          "method": "post",
-                          "showWhen": "row.status == 'Unread'"
-                        },
-                        {
-                          "key": "dismiss",
-                          "label": {
-                            "en": "Dismiss",
-                            "fa": "رد کردن"
-                          },
-                          "url": "/a/notification-dismiss",
-                          "method": "post",
-                          "showWhen": "row.status != 'Dismissed'",
-                          "confirm": {
-                            "en": "Dismiss this notification?",
-                            "fa": "این اعلان رد شود؟"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "url": "/d/notifications-grid?f.filter={{params.filter|url}}"
-                }
+                      {
+                        "key": "dismiss",
+                        "label": { "en": "Dismiss", "fa": "رد کردن" },
+                        "url": "/a/notification-dismiss",
+                        "method": "post",
+                        "showWhen": "row.status != 'Dismissed'",
+                        "confirm": { "en": "Dismiss this notification?", "fa": "این اعلان رد شود؟" }
+                      }
+                    ]
+                  }
+                ],
+                "url": "/d/notifications-grid?f.filter={{params.filter|url}}"
               }
-            ]
-          }
-        }
+            }
+          ]
+        },
+        "layout": "list-page"
       }
     },
     "sources": {
-      "notifications-grid": {
-        "version": 1,
-        "title": {
-          "en": "Notification inbox rows",
-          "fa": "ردیف‌های صندوق اعلان‌ها"
-        },
-        "description": {
-          "en": "Notification inbox rows",
-          "fa": "ردیف‌های صندوق اعلان‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "notifications"
-        }
-      },
+      "notifications-grid": { "title": { "en": "Notification inbox rows", "fa": "ردیف‌های صندوق اعلان‌ها" }, "provider": "notifications" },
       "notification-count": {
-        "version": 1,
-        "title": {
-          "en": "Number of unread notifications",
-          "fa": "شمار اعلان‌های خوانده‌نشده"
-        },
-        "description": {
-          "en": "How many notifications of the signed-in user are not read",
-          "fa": "شمار اعلان‌های خوانده‌نشده کاربر"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "notifications",
-          "parameters": {
-            "count": true
-          }
-        }
+        "title": { "en": "Number of unread notifications", "fa": "شمار اعلان‌های خوانده‌نشده" },
+        "description": { "en": "How many notifications of the signed-in user are not read", "fa": "شمار اعلان‌های خوانده‌نشده کاربر" },
+        "provider": "notifications",
+        "count": true
       }
     },
     "actions": {
       "notification-dismiss": {
-        "version": 1,
-        "title": {
-          "en": "Dismiss notification",
-          "fa": "رد کردن اعلان"
-        },
-        "description": {
-          "en": "Dismiss notification",
-          "fa": "رد کردن اعلان"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "notification.mark",
-          "parameters": {
-            "mark": "dismissed"
-          },
-          "success": {
-            "en": "Notification dismissed.",
-            "fa": "اعلان رد شد."
-          },
-          "redirect": "/p/notifications"
-        }
+        "title": { "en": "Dismiss notification", "fa": "رد کردن اعلان" },
+        "success": { "en": "Notification dismissed.", "fa": "اعلان رد شد." },
+        "redirect": "/p/notifications",
+        "handler": "notification.mark",
+        "mark": "dismissed"
       },
       "notification-dismiss-all": {
-        "version": 1,
-        "title": {
-          "en": "Dismiss all notifications",
-          "fa": "رد کردن همه اعلان‌ها"
-        },
-        "description": {
-          "en": "Dismiss all notifications",
-          "fa": "رد کردن همه اعلان‌ها"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "notification.mark",
-          "parameters": {
-            "mark": "dismissed",
-            "all": true
-          },
-          "success": {
-            "en": "All notifications dismissed.",
-            "fa": "همه اعلان‌ها رد شدند."
-          },
-          "redirect": "/p/notifications"
-        }
+        "title": { "en": "Dismiss all notifications", "fa": "رد کردن همه اعلان‌ها" },
+        "success": { "en": "All notifications dismissed.", "fa": "همه اعلان‌ها رد شدند." },
+        "redirect": "/p/notifications",
+        "handler": "notification.mark",
+        "mark": "dismissed",
+        "all": true
       },
       "notification-mark-all-read": {
-        "version": 1,
-        "title": {
-          "en": "Mark all notifications read",
-          "fa": "خوانده شدن همه اعلان‌ها"
-        },
-        "description": {
-          "en": "Mark all notifications read",
-          "fa": "خوانده شدن همه اعلان‌ها"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "notification.mark",
-          "parameters": {
-            "mark": "read",
-            "all": true
-          },
-          "success": {
-            "en": "All marked as read.",
-            "fa": "همه خوانده‌شده شدند."
-          },
-          "redirect": "/p/notifications"
-        }
+        "title": { "en": "Mark all notifications read", "fa": "خوانده شدن همه اعلان‌ها" },
+        "success": { "en": "All marked as read.", "fa": "همه خوانده‌شده شدند." },
+        "redirect": "/p/notifications",
+        "handler": "notification.mark",
+        "mark": "read",
+        "all": true
       },
       "notification-mark-read": {
-        "version": 1,
-        "title": {
-          "en": "Mark notification read",
-          "fa": "خوانده شدن اعلان"
-        },
-        "description": {
-          "en": "Mark notification read",
-          "fa": "خوانده شدن اعلان"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "notification.mark",
-          "parameters": {
-            "mark": "read"
-          },
-          "success": {
-            "en": "Marked as read.",
-            "fa": "به‌عنوان خوانده‌شده علامت خورد."
-          },
-          "redirect": "/p/notifications"
-        }
+        "title": { "en": "Mark notification read", "fa": "خوانده شدن اعلان" },
+        "success": { "en": "Marked as read.", "fa": "به‌عنوان خوانده‌شده علامت خورد." },
+        "redirect": "/p/notifications",
+        "handler": "notification.mark",
+        "mark": "read"
       }
     }
   }

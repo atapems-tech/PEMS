@@ -3,225 +3,78 @@
   "key": "core.component-catalog",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Component catalog",
-    "fa": "فهرست مؤلفه‌ها"
-  },
-  "description": {
-    "en": "Every component of the library with its options and a sample (page definition)",
-    "fa": "همه مؤلفه‌های کتابخانه"
-  },
+  "title": { "en": "Component catalog", "fa": "فهرست مؤلفه‌ها" },
+  "description": { "en": "Every component of the library with its options and a sample (page definition)", "fa": "همه مؤلفه‌های کتابخانه" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "component-catalog",
-      "origin": {
-        "kind": "page",
-        "key": "component-catalog"
-      }
-    },
+    "screen": { "module": "core", "slug": "component-catalog", "origin": { "kind": "page", "key": "component-catalog" } },
     "menu": { "in": "definition-studio", "order": 50, "key": "definition-studio.components", "icon": "bi-grid-3x3-gap", "permission": "Definitions.View" },
     "pages": {
       "component-catalog": {
-        "version": 1,
-        "title": {
-          "en": "Component catalog",
-          "fa": "فهرست مؤلفه‌ها"
-        },
-        "description": {
-          "en": "Every component of the library with its options and a sample (page definition)",
-          "fa": "همه مؤلفه‌های کتابخانه"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "component-catalog",
-          "template": "entity-list",
+        "title": { "en": "Component catalog", "fa": "فهرست مؤلفه‌ها" },
+        "description": { "en": "Every component of the library with its options and a sample (page definition)", "fa": "همه مؤلفه‌های کتابخانه" },
+        "buttons": [{ "key": "details", "url": "/p/component-catalog-details?id={id}" }],
+        "buttonsWidth": 160,
+        "columns": [
+          { "key": "key", "width": 200 },
+          { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 140 },
+          { "key": "icon", "header": { "en": "Icon", "fa": "نماد" }, "width": 160 },
+          { "key": "parameters", "header": { "en": "Parameters (* required)", "fa": "پارامترها (* الزامی)" }, "width": 320 }
+        ],
+        "args": { "idField": "key" },
+        "layout": "list-page",
+        "details": {
+          "title": { "en": "Component details", "fa": "جزئیات مؤلفه" },
+          "description": { "en": "One component: parameters, sample and options schema", "fa": "یک مؤلفه" },
           "args": {
+            "id": "component-record",
             "url": "/d/component-catalog-grid",
             "idField": "key",
-            "viewsKey": "component-catalog",
-            "columns": [
-              {
-                "key": "key",
-                "width": 200
-              },
-              {
-                "key": "category",
-                "header": {
-                  "en": "Category",
-                  "fa": "دسته"
-                },
-                "width": 140
-              },
-              {
-                "key": "icon",
-                "header": {
-                  "en": "Icon",
-                  "fa": "نماد"
-                },
-                "width": 160
-              },
-              {
-                "key": "parameters",
-                "header": {
-                  "en": "Parameters (* required)",
-                  "fa": "پارامترها (* الزامی)"
-                },
-                "width": 320
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 160,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "details",
-                    "url": "/p/component-catalog-details?id={id}",
-                    "method": "get"
-                  }
-                ]
-              }
+            "fields": [
+              { "key": "key", "label": { "en": "Key", "fa": "کلید" }, "mono": true },
+              { "key": "component", "label": { "en": "Component", "fa": "مؤلفه" }, "mono": true },
+              { "key": "category", "label": { "en": "Category", "fa": "دسته" } },
+              { "key": "icon", "label": { "en": "Icon", "fa": "نماد" }, "mono": true },
+              { "key": "parameters", "label": { "en": "Parameters (* required)", "fa": "پارامترها" }, "wide": true },
+              { "key": "sample", "label": { "en": "Sample options (JSON)", "fa": "نمونه گزینه‌ها" }, "wide": true, "mono": true },
+              { "key": "options", "label": { "en": "Options schema (JSON)", "fa": "طرح گزینه‌ها" }, "wide": true, "mono": true }
             ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
+            "backUrl": "/p/component-catalog",
+            "backLabel": { "en": "Back to the catalog", "fa": "بازگشت به فهرست" }
           },
-          "details": {
-            "title": {
-              "en": "Component details",
-              "fa": "جزئیات مؤلفه"
-            },
-            "description": {
-              "en": "One component: parameters, sample and options schema",
-              "fa": "یک مؤلفه"
-            },
-            "payload": {
-              "layout": "detail-page",
-              "template": "entity-details",
-              "args": {
-                "id": "component-record",
-                "url": "/d/component-catalog-grid",
-                "idField": "key",
-                "fields": [
-                  {
-                    "key": "key",
-                    "label": {
-                      "en": "Key",
-                      "fa": "کلید"
-                    },
-                    "mono": true
-                  },
-                  {
-                    "key": "component",
-                    "label": {
-                      "en": "Component",
-                      "fa": "مؤلفه"
-                    },
-                    "mono": true
-                  },
-                  {
-                    "key": "category",
-                    "label": {
-                      "en": "Category",
-                      "fa": "دسته"
-                    }
-                  },
-                  {
-                    "key": "icon",
-                    "label": {
-                      "en": "Icon",
-                      "fa": "نماد"
-                    },
-                    "mono": true
-                  },
-                  {
-                    "key": "parameters",
-                    "label": {
-                      "en": "Parameters (* required)",
-                      "fa": "پارامترها"
-                    },
-                    "wide": true
-                  },
-                  {
-                    "key": "sample",
-                    "label": {
-                      "en": "Sample options (JSON)",
-                      "fa": "نمونه گزینه‌ها"
-                    },
-                    "wide": true,
-                    "mono": true
-                  },
-                  {
-                    "key": "options",
-                    "label": {
-                      "en": "Options schema (JSON)",
-                      "fa": "طرح گزینه‌ها"
-                    },
-                    "wide": true,
-                    "mono": true
-                  }
-                ],
-                "backUrl": "/p/component-catalog",
-                "backLabel": {
-                  "en": "Back to the catalog",
-                  "fa": "بازگشت به فهرست"
+          "parts": {
+            "header": [
+              {
+                "id": "preview-fa",
+                "component": "button",
+                "settings": { "tone": "primary" },
+                "inputs": {
+                  "label": { "en": "Live preview (fa, RTL)", "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)" },
+                  "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
                 }
               },
-              "regions": {
-                "header": [
-                  {
-                    "id": "preview-fa",
-                    "component": "button",
-                    "settings": {
-                      "tone": "primary"
-                    },
-                    "inputs": {
-                      "label": {
-                        "en": "Live preview (fa, RTL)",
-                        "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)"
-                      },
-                      "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
-                    }
-                  },
-                  {
-                    "id": "preview-en",
-                    "component": "button",
-                    "settings": {
-                      "tone": "primary"
-                    },
-                    "inputs": {
-                      "label": {
-                        "en": "Live preview (en, LTR)",
-                        "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)"
-                      },
-                      "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"
-                    }
-                  }
-                ]
+              {
+                "id": "preview-en",
+                "component": "button",
+                "settings": { "tone": "primary" },
+                "inputs": {
+                  "label": { "en": "Live preview (en, LTR)", "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)" },
+                  "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"
+                }
               }
-            }
-          }
+            ]
+          },
+          "layout": "detail-page",
+          "template": "entity-details",
+          "route": null
         }
       }
     },
     "sources": {
       "component-catalog-grid": {
         "version": 1,
-        "title": {
-          "en": "Component catalog rows",
-          "fa": "ردیف‌های فهرست مؤلفه‌ها"
-        },
-        "description": {
-          "en": "Every registered component with its category, parameters and sample",
-          "fa": "همه مؤلفه‌های ثبت‌شده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "components",
-          "parameters": {}
-        }
+        "title": { "en": "Component catalog rows", "fa": "ردیف‌های فهرست مؤلفه‌ها" },
+        "description": { "en": "Every registered component with its category, parameters and sample", "fa": "همه مؤلفه‌های ثبت‌شده" },
+        "payload": { "kind": "grid", "provider": "components", "parameters": {} }
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "maintenance.evaluation-limit",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Evaluation limit",
-    "fa": "حد ارزیابی"
-  },
+  "title": { "en": "Evaluation limit", "fa": "حد ارزیابی" },
   "description": {
     "en": "The range of values that gives a status in an evaluation profile, on the EvaluationLimits table.",
     "fa": "بازه‌ی مقداری که در یک پروفایل ارزیابی یک وضعیت را می‌دهد، روی جدول EvaluationLimits."
@@ -16,15 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" },
+        "same": ["evaluation-profile", "status", "low-value", "high-value", "low-inclusive", "high-inclusive"],
         "write": true,
-        "columns": {
-          "evaluation-profile": "EvaluationProfileId",
-          "status": "Status",
-          "low-value": "LowValue",
-          "high-value": "HighValue",
-          "low-inclusive": "LowInclusive",
-          "high-inclusive": "HighInclusive"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -121,21 +111,15 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          {
-            "name": "evaluationProfileId",
-            "label": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "mmd-profiles-choices"
-          },
-          { "name": "status", "kind": "text", "maxLength": 500, "span": null },
-          { "name": "lowValue", "label": { "en": "Low value", "fa": "مقدار پایین" }, "kind": "number" },
-          { "name": "highValue", "label": { "en": "High value", "fa": "مقدار بالا" }, "kind": "number" },
-          { "name": "lowInclusive", "label": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "kind": "checkbox" },
-          { "name": "highInclusive", "label": { "en": "High value included", "fa": "شامل مقدار بالا" }, "kind": "checkbox" }
-        ],
-        "columns": 1
+          { "field": "evaluation-profile", "optionsFrom": "mmd-profiles-choices" },
+          { "field": "status", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "low-value" },
+          { "field": "high-value" },
+          { "field": "low-inclusive" },
+          { "field": "high-inclusive" }
+        ]
       },
       "mmd-toggle-evaluation-limit-active": {
         "title": { "en": "Activate or deactivate evaluation limit", "fa": "فعال یا غیرفعال کردن آستانه‌ی ارزیابی" },
@@ -152,10 +136,12 @@
     },
     "sources": {
       "mmd-profiles-choices": {
-        "version": 1,
         "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
-        "description": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.evaluation-profile", "label": "code", "activeOnly": false } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.evaluation-profile",
+        "label": "code",
+        "activeOnly": false
       }
     }
   }

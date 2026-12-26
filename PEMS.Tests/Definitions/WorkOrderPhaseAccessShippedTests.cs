@@ -1070,7 +1070,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
                     if (((string)spec!).Split(':') is ["controls" or "access", var part]) { uses++; Assert.Contains(part, parts); }
             foreach (var (_, value) in o) Walk(value);
         }
-        foreach (var file in Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)) Walk(JsonNode.Parse(File.ReadAllText(file)));
+        foreach (var sections in ShippedDefinitions.Containers("model", "flow", "screen", "module")) Walk(sections);
         Assert.Equal(0 + 40 + 14, uses);   // the settings, the steps and the page tables
     }
 }

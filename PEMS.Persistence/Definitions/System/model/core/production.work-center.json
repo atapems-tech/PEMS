@@ -3,21 +3,15 @@
   "key": "production.work-center",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Work center",
-    "fa": "مرکز کاری"
-  },
-  "description": {
-    "en": "The places where production runs, on the ProductionWorkCenters table.",
-    "fa": "جاهایی که تولید در آن‌ها انجام می‌شود، روی جدول ProductionWorkCenters."
-  },
+  "title": { "en": "Work center", "fa": "مرکز کاری" },
+  "description": { "en": "The places where production runs, on the ProductionWorkCenters table.", "fa": "جاهایی که تولید در آن‌ها انجام می‌شود، روی جدول ProductionWorkCenters." },
   "payload": {
     "model": { "module": "production", "slug": "work-center", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" },
+        "same": ["code", "name", "functional-location", "equipment", "description"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "functional-location": "FunctionalLocationId", "equipment": "EquipmentId", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -69,16 +63,12 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
-                  { "type": "link", "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
-                  { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
+                { "type": "link", "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
+                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+              ]
             },
             { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
           ]
@@ -124,26 +114,6 @@
           "required": ["code", "name", "functional-location"],
           "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }]
         },
-        "fields": [
-          "code",
-          "name",
-          {
-            "name": "functionalLocationId",
-            "label": { "en": "Functional location (plant / unit)", "fa": "موقعیت عملیاتی (واحد / سالن)" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "production-functional-locations",
-            "searched": true
-          },
-          {
-            "name": "equipmentId",
-            "label": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" },
-            "kind": "select",
-            "optionsFrom": "production-equipment",
-            "searched": true
-          },
-          { "name": "description", "kind": "text", "maxLength": 1000, "span": null }
-        ],
         "reads": {
           "production-functional-locations": {
             "title": { "en": "Functional locations", "fa": "موقعیت‌های عملیاتی (FL)" },
@@ -156,7 +126,14 @@
             "activeOnly": false,
             "order": "code"
           }
-        }
+        },
+        "fields": [
+          "code",
+          "name",
+          { "field": "functional-location", "optionsFrom": "production-functional-locations", "searched": true },
+          { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
+          { "field": "description", "kind": "text", "maxLength": 1000, "span": null }
+        ]
       }
     }
   }

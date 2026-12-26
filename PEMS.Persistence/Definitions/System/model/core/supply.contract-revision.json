@@ -3,10 +3,7 @@
   "key": "supply.contract-revision",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract revision",
-    "fa": "بازنگری قرارداد"
-  },
+  "title": { "en": "Contract revision", "fa": "بازنگری قرارداد" },
   "description": {
     "en": "A requested change of the value of a signed or effective contract; the value in force changes only when the change is approved.",
     "fa": "درخواست تغییر ارزش قراردادِ امضاشده یا اثربخش؛ ارزش جاری فقط با تأیید تغییر عوض می‌شود."
@@ -17,21 +14,21 @@
       "adopt": {
         "entity": "ContractRevision",
         "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
+        "same": [
+          "contract",
+          "revision-no",
+          "change-type",
+          "previous-value",
+          "new-value",
+          "reason",
+          "change-description",
+          "requested-by",
+          "requested-date",
+          "approved-by",
+          "approved-date",
+          "status"
+        ],
         "write": true,
-        "columns": {
-          "contract": "ContractId",
-          "revision-no": "RevisionNo",
-          "change-type": "ChangeType",
-          "previous-value": "PreviousValue",
-          "new-value": "NewValue",
-          "reason": "Reason",
-          "change-description": "ChangeDescription",
-          "requested-by": "RequestedById",
-          "requested-date": "RequestedDate",
-          "approved-by": "ApprovedById",
-          "approved-date": "ApprovedDate",
-          "status": "Status"
-        },
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
     },

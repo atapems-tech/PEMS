@@ -3,10 +3,7 @@
   "key": "core.bid",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیشنهاد",
-    "en": "Bid"
-  },
+  "title": { "fa": "پیشنهاد", "en": "Bid" },
   "description": {
     "fa": "پیشنهادهای یک مناقصه روی جدول Bids: مبلغ اولیه (که هرگز بازنویسی نمی‌شود)، مبلغ پس از مذاکره، مبلغ نهایی و وضعیت.",
     "en": "The bids of a tender on the table Bids: the original value (never rewritten), the negotiated value, the final value and the status."
@@ -17,20 +14,20 @@
       "adopt": {
         "entity": "Bid",
         "table": { "name": "Bids", "key": "BidId" },
+        "same": [
+          "bid-number",
+          "tender",
+          "vendor",
+          "submitted-date",
+          "original-value",
+          "currency",
+          "negotiated-value",
+          "final-value",
+          "technical-submission-reference",
+          "commercial-submission-reference"
+        ],
+        "columns": { "bid-status": "Status" },
         "write": true,
-        "columns": {
-          "bid-number": "BidNumber",
-          "tender": "TenderId",
-          "vendor": "VendorId",
-          "submitted-date": "SubmittedDate",
-          "original-value": "OriginalValue",
-          "currency": "Currency",
-          "negotiated-value": "NegotiatedValue",
-          "final-value": "FinalValue",
-          "technical-submission-reference": "TechnicalSubmissionReference",
-          "commercial-submission-reference": "CommercialSubmissionReference",
-          "bid-status": "Status"
-        },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -183,13 +180,13 @@
         "title": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
         "submitLabel": { "en": "Propose", "fa": "پیشنهاد" },
         "warnOnLeave": true,
+        "columns": 1,
         "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
-          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
-          { "name": "negotiatedValue", "label": { "en": "New value", "fa": "مبلغ جدید" }, "kind": "number", "required": true },
+          { "field": "tender", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "optionsFrom": null },
+          { "name": "bidId", "kind": "number", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "required": true },
+          { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "label": { "en": "Justification", "fa": "توجیه" }, "maxLength": 1000 }
-        ],
-        "columns": 1
+        ]
       },
       "tender-select-winner": {
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },

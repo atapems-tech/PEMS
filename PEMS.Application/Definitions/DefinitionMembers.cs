@@ -111,8 +111,8 @@ public static class DefinitionMembers
                 continue;
             }
             var held = DefinitionSections.Contained.GetValueOrDefault(unit.Section);
-            if (held is not null) ModelSections.Unfold(result, held, unit.Key);   // SCRUM-1328: the customer's member stands beside the product's other ones, not beside an entry that gives it too
-            if (held == "page" && value?["payload"]?["details"] is not null) TakeOut(result, held, unit.Key + PageDetails.Suffix);   // the customer's page holds its details page itself
+            if (held is not null && !ModelSections.IsShort(unit.Section, value ?? result[unit.Section]?[unit.Key])) ModelSections.Unfold(result, held, unit.Key);   // SCRUM-1328: the customer's member stands beside the product's other ones, not beside an entry that gives it too
+            if (held == "page" && (value?["payload"] ?? value)?["details"] is not null) TakeOut(result, held, unit.Key + PageDetails.Suffix);   // the customer's page holds its details page itself
             if (result[unit.Section] is not JsonObject target)
             {
                 if (value is null) continue;
@@ -261,7 +261,7 @@ public static class DefinitionMembers
         }
         var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
         if (!held.Made) ModelSections.Unfold(current, kind, key);
-        else if (current[parts[0]]?[parts[1]] is null)   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
+        else if (current[parts[0]]?[parts[1]] is not JsonObject there || there.ContainsKey("payload"))   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
             foreach (var given in DefinitionSections.Expand(containerKind, containerKey, source).Definitions.Where(d => d.Pointer == held.Pointer))
                 TakeOut(current, given.Kind, given.Key);
         if (current[parts[0]] is not JsonObject target) current[parts[0]] = target = new JsonObject();

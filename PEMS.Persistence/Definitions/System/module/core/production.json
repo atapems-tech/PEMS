@@ -3,75 +3,36 @@
   "key": "production",
   "appKey": "core",
   "version": 2,
-  "title": {
-    "en": "Production",
-    "fa": "تولید"
-  },
+  "title": { "en": "Production", "fa": "تولید" },
   "description": {
     "en": "The definitions of production, moved from the shared definitions of the platform by their old keys.",
     "fa": "تعریف‌های تولید، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "production"
-    },
+    "module": { "slug": "production" },
     "permissions": {
       "production-defaults": {
         "version": 1,
-        "title": {
-          "en": "Default access of production",
-          "fa": "دسترسی پیش‌فرض تولید"
-        },
+        "title": { "en": "Default access of production", "fa": "دسترسی پیش‌فرض تولید" },
         "payload": {
           "module": "Production",
           "matrix": [
-            {
-              "role": "MaintenanceEngineer",
-              "module": "Production",
-              "create": true,
-              "edit": true,
-              "hold": true,
-              "releaseHold": true
-            },
-            {
-              "role": "QAManager",
-              "module": "Production",
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "Production",
-              "create": true,
-              "edit": true,
-              "delete": true,
-              "approve": true,
-              "hold": true,
-              "releaseHold": true
-            },
-            {
-              "role": "Viewer",
-              "module": "Production"
-            }
+            { "role": "MaintenanceEngineer", "module": "Production", "create": true, "edit": true, "hold": true, "releaseHold": true },
+            { "role": "QAManager", "module": "Production", "approve": true },
+            { "role": "EngineeringManager", "module": "Production", "create": true, "edit": true, "delete": true, "approve": true, "hold": true, "releaseHold": true },
+            { "role": "Viewer", "module": "Production" }
           ]
         }
       },
       "production-entities": {
         "version": 1,
-        "title": {
-          "en": "Entities of the module: who reads and writes which fields",
-          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
-        },
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Production",
           "entities": {
             "ProductionProduct": {
               "key": "ProductionProductId",
-              "permissions": {
-                "read": "Production.View",
-                "create": "Production.Create",
-                "edit": "Production.Edit",
-                "delete": "Production.Delete"
-              },
+              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
               "fields": {
                 "Code": "read-write",
                 "Name": "read-write",
@@ -85,12 +46,7 @@
             },
             "ProductionWorkCenter": {
               "key": "ProductionWorkCenterId",
-              "permissions": {
-                "read": "Production.View",
-                "create": "Production.Create",
-                "edit": "Production.Edit",
-                "delete": "Production.Delete"
-              },
+              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
               "fields": {
                 "Code": "read-write",
                 "Name": "read-write",
@@ -103,9 +59,7 @@
             },
             "ProductionTarget": {
               "key": "ProductionTargetId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "TargetDate": "read",
                 "ProductionOrderId": "read",
@@ -120,9 +74,7 @@
             },
             "ProductionOutput": {
               "key": "ProductionOutputId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "ProductionRunId": "read",
                 "MaterialItemId": "read",
@@ -138,25 +90,12 @@
             },
             "ProductionLoss": {
               "key": "ProductionLossId",
-              "permissions": {
-                "read": "Production.View"
-              },
-              "fields": {
-                "ProductionRunId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "LossCategory": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Notes": "read"
-              }
+              "permissions": { "read": "Production.View" },
+              "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "LossCategory": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
             },
             "ProductionRecipeItem": {
               "key": "ProductionRecipeItemId",
-              "permissions": {
-                "read": "Production.View",
-                "create": "Production.Edit"
-              },
+              "permissions": { "read": "Production.View", "create": "Production.Edit" },
               "fields": {
                 "ProductionRecipeId": "read-write",
                 "SequenceNo": "read-write",
@@ -172,9 +111,7 @@
             },
             "ProductionOrder": {
               "key": "ProductionOrderId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "OrderNumber": "read",
                 "MaterialItemId": "read",
@@ -199,9 +136,7 @@
             },
             "ProductionRun": {
               "key": "ProductionRunId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "ProductionOrderId": "read",
                 "RunNumber": "read",
@@ -221,9 +156,7 @@
             },
             "ProductionBatch": {
               "key": "ProductionBatchId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "BatchNumber": "read",
                 "ProductionOrderId": "read",
@@ -240,36 +173,15 @@
                 "CreatedDate": "read"
               }
             },
-            "ShiftDefinition": {
-              "key": "ShiftDefinitionId",
-              "permissions": {
-                "read": "Production.View"
-              },
-              "fields": {
-                "Code": "read",
-                "Name": "read",
-                "IsActive": "read"
-              }
-            },
+            "ShiftDefinition": { "key": "ShiftDefinitionId", "permissions": { "read": "Production.View" }, "fields": { "Code": "read", "Name": "read", "IsActive": "read" } },
             "ProductionEvent": {
               "key": "ProductionEventId",
-              "permissions": {
-                "read": "Production.View"
-              },
-              "fields": {
-                "ProductionOrderId": "read",
-                "ProductionRunId": "read",
-                "EventType": "read",
-                "EventDate": "read",
-                "EmployeeId": "read",
-                "Details": "read"
-              }
+              "permissions": { "read": "Production.View" },
+              "fields": { "ProductionOrderId": "read", "ProductionRunId": "read", "EventType": "read", "EventDate": "read", "EmployeeId": "read", "Details": "read" }
             },
             "ProductionInput": {
               "key": "ProductionInputId",
-              "permissions": {
-                "read": "Production.View"
-              },
+              "permissions": { "read": "Production.View" },
               "fields": {
                 "ProductionRunId": "read",
                 "MaterialItemId": "read",
@@ -284,10 +196,7 @@
             },
             "ProductionRecipe": {
               "key": "ProductionRecipeId",
-              "permissions": {
-                "read": "Production.View",
-                "create": "Production.Create"
-              },
+              "permissions": { "read": "Production.View", "create": "Production.Create" },
               "fields": {
                 "Code": "read-write",
                 "Name": "read-write",
@@ -308,36 +217,20 @@
     },
     "sources": {
       "production-employees": {
-        "version": 1,
-        "title": {
-          "en": "People",
-          "fa": "افراد"
-        },
-        "description": {
-          "en": "People",
-          "fa": "افراد"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}", "order": "first-name" }
-        }
+        "title": { "en": "People", "fa": "افراد" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.employee",
+        "label": "{first-name} {last-name}",
+        "order": "first-name"
       },
       "production-work-centers": {
-        "version": 1,
-        "title": {
-          "en": "Work centers",
-          "fa": "مراکز کاری"
-        },
-        "description": {
-          "en": "Work centers",
-          "fa": "مراکز کاری"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "production.work-center", "label": "{code} {name}", "order": "code" }
-        }
+        "title": { "en": "Work centers", "fa": "مراکز کاری" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "production.work-center",
+        "label": "{code} {name}",
+        "order": "code"
       }
     },
     "contents": {
@@ -358,11 +251,7 @@
         "production.target",
         "production.work-center"
       ],
-      "flows": [
-        "production.batch",
-        "production.order",
-        "production.run"
-      ],
+      "flows": ["production.batch", "production.order", "production.run"],
       "screens": [
         "core.production-dashboard",
         "core.production-order-details",

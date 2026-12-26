@@ -3,10 +3,7 @@
   "key": "work.discipline-referral",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline referral",
-    "fa": "ارجاع به دیسیپلین"
-  },
+  "title": { "en": "Discipline referral", "fa": "ارجاع به دیسیپلین" },
   "description": {
     "en": "A discipline asked for its opinion on a work order; the rows are the review that runs or ran last.",
     "fa": "دیسیپلینی که نظرش درباره‌ی یک دستور کار خواسته شده؛ ردیف‌ها بازبینی جاری یا آخرین بازبینی‌اند."
@@ -16,7 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderDisciplineReferrals", "key": "WorkOrderDisciplineReferralId" },
-        "columns": { "work-order": "WorkOrderId", "discipline": "DisciplineId", "cycle": "CycleNumber", "requested-by": "CreatedById", "requested-date": "CreatedDate" },
+        "same": ["work-order", "discipline"],
+        "columns": { "cycle": "CycleNumber", "requested-by": "CreatedById", "requested-date": "CreatedDate" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

@@ -3,506 +3,119 @@
   "key": "core.storage-routing",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Storage routing",
-    "fa": "مسیریابی ذخیره‌سازی"
-  },
-  "description": {
-    "en": "Storage routing list (page definition)",
-    "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)"
-  },
+  "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
+  "description": { "en": "Storage routing list (page definition)", "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "storage-routing",
-      "origin": {
-        "kind": "page",
-        "key": "storage-routing"
-      }
-    },
+    "screen": { "module": "core", "slug": "storage-routing", "origin": { "kind": "page", "key": "storage-routing" } },
     "pages": {
       "storage-routing": {
-        "version": 1,
-        "title": {
-          "en": "Storage routing",
-          "fa": "مسیریابی ذخیره‌سازی"
+        "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
+        "description": { "en": "Storage routing list (page definition)", "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)" },
+        "buttons": ["edit", { "key": "delete", "label": { "en": "Remove", "fa": "حذف" }, "confirm": { "en": "Remove this record?", "fa": "این رکورد حذف شود؟" } }],
+        "buttonsWidth": 280,
+        "width": 100,
+        "columns": [
+          { "key": "module", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
+          { "key": "documentType", "width": 160, "header": { "en": "Document type", "fa": "نوع سند" } },
+          { "key": "provider", "width": 200, "header": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" } },
+          { "key": "relativeRootPath", "width": 200, "header": { "en": "Relative root", "fa": "مسیر نسبی" } },
+          { "key": "isEnabled", "header": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
+          { "key": "isDefault", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+          { "key": "priority", "type": "number" }
+        ],
+        "new": { "en": "New storage route", "fa": "قانون مسیریابی ذخیره‌سازی جدید" },
+        "args": {
+          "idField": "storageRouteId",
+          "texts": {
+            "search": { "en": "Search", "fa": "جستجو" },
+            "columns": { "en": "Columns", "fa": "ستون‌ها" },
+            "density": { "en": "Density", "fa": "تراکم" },
+            "compact": { "en": "Compact", "fa": "فشرده" },
+            "comfortable": { "en": "Comfortable", "fa": "راحت" },
+            "export": { "en": "Export", "fa": "خروجی" },
+            "views": { "en": "Views", "fa": "نماها" },
+            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
+            "viewName": { "en": "View name", "fa": "نام نما" },
+            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+            "empty": { "en": "No storage routes configured.", "fa": "مسیری تعریف نشده است." },
+            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
+            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
+            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
+            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
+            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
+            "filter": { "en": "Filter", "fa": "فیلتر" },
+            "delete": { "en": "Delete", "fa": "حذف" }
+          }
         },
-        "description": {
-          "en": "Storage routing list (page definition)",
-          "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)"
+        "parts": {
+          "header": [
+            {
+              "id": "storage-routing-intro",
+              "blocks": [
+                {
+                  "type": "alert",
+                  "tone": "warning",
+                  "text": {
+                    "en": "Uploads do not use these routes yet: every file is kept in the application's own file folder. What is saved here has no effect on files today.",
+                    "fa": "فایل‌های بارگذاری‌شده هنوز از این مسیرها استفاده نمی‌کنند: همه‌ی فایل‌ها در پوشه‌ی فایل خود برنامه نگه‌داری می‌شوند. آنچه این‌جا ذخیره شود امروز اثری روی فایل‌ها ندارد."
+                  }
+                },
+                {
+                  "type": "text",
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Which module / document type is meant for which storage provider.",
+                    "fa": "هر ماژول یا نوع سند برای کدام محل ذخیره‌سازی در نظر گرفته شده است."
+                  }
+                }
+              ]
+            }
+          ]
         },
-        "payload": {
-          "layout": "list-page",
-          "route": "storage-routing",
-          "template": "entity-list",
+        "layout": "list-page",
+        "details": {
+          "title": { "en": "Storage routing details", "fa": "جزئیات مسیریابی ذخیره‌سازی" },
+          "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
           "args": {
+            "id": "storage-routing-record",
             "url": "/d/storage-routing-grid",
             "idField": "storageRouteId",
-            "viewsKey": "storage-routing",
-            "columns": [
-              {
-                "key": "module",
-                "header": {
-                  "en": "Module",
-                  "fa": "ماژول"
-                },
-                "width": 180
-              },
-              {
-                "key": "documentType",
-                "header": {
-                  "en": "Document type",
-                  "fa": "نوع سند"
-                },
-                "width": 160
-              },
-              {
-                "key": "provider",
-                "header": {
-                  "en": "Storage provider",
-                  "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-                },
-                "width": 200
-              },
-              {
-                "key": "relativeRootPath",
-                "header": {
-                  "en": "Relative root",
-                  "fa": "مسیر نسبی"
-                },
-                "width": 200
-              },
-              {
-                "key": "isEnabled",
-                "header": {
-                  "en": "Enabled",
-                  "fa": "فعال"
-                },
-                "width": 100,
-                "type": "bool"
-              },
-              {
-                "key": "isDefault",
-                "header": {
-                  "en": "Default",
-                  "fa": "پیش‌فرض"
-                },
-                "width": 100,
-                "type": "bool"
-              },
-              {
-                "key": "priority",
-                "width": 100,
-                "type": "number"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 280,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/storage-routing/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "delete",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
-                    "url": "/a/storage-routing-delete",
-                    "method": "post",
-                    "tone": "danger",
-                    "confirm": {
-                      "en": "Remove this record?",
-                      "fa": "این رکورد حذف شود؟"
-                    }
-                  }
-                ]
-              }
+            "fields": [
+              { "key": "module", "label": { "en": "Module", "fa": "ماژول" } },
+              { "key": "documentType", "label": { "en": "Document type", "fa": "نوع سند" } },
+              { "key": "provider", "label": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" } },
+              { "key": "relativeRootPath", "label": { "en": "Relative root", "fa": "مسیر نسبی" } },
+              { "key": "isEnabled", "label": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
+              { "key": "isDefault", "label": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+              { "key": "priority", "label": { "en": "Priority", "fa": "اولویت" }, "type": "number" }
             ],
-            "newUrl": "/f/storage-routing",
-            "newLabel": {
-              "en": "New storage route",
-              "fa": "قانون مسیریابی ذخیره‌سازی جدید"
-            },
-            "texts": {
-              "search": {
-                "en": "Search",
-                "fa": "جستجو"
-              },
-              "columns": {
-                "en": "Columns",
-                "fa": "ستون‌ها"
-              },
-              "density": {
-                "en": "Density",
-                "fa": "تراکم"
-              },
-              "compact": {
-                "en": "Compact",
-                "fa": "فشرده"
-              },
-              "comfortable": {
-                "en": "Comfortable",
-                "fa": "راحت"
-              },
-              "export": {
-                "en": "Export",
-                "fa": "خروجی"
-              },
-              "views": {
-                "en": "Views",
-                "fa": "نماها"
-              },
-              "saveView": {
-                "en": "Save view",
-                "fa": "ذخیره نما"
-              },
-              "viewName": {
-                "en": "View name",
-                "fa": "نام نما"
-              },
-              "loading": {
-                "en": "Loading",
-                "fa": "در حال بارگذاری"
-              },
-              "empty": {
-                "en": "No storage routes configured.",
-                "fa": "مسیری تعریف نشده است."
-              },
-              "error": {
-                "en": "Could not load",
-                "fa": "بارگذاری نشد"
-              },
-              "rows": {
-                "en": "{0} rows",
-                "fa": "{0} ردیف"
-              },
-              "selected": {
-                "en": "{0} selected",
-                "fa": "{0} انتخاب شد"
-              },
-              "selectAllMatching": {
-                "en": "Select all {0}",
-                "fa": "انتخاب همه {0}"
-              },
-              "clearSelection": {
-                "en": "Clear",
-                "fa": "پاک کردن"
-              },
-              "filter": {
-                "en": "Filter",
-                "fa": "فیلتر"
-              },
-              "delete": {
-                "en": "Delete",
-                "fa": "حذف"
-              }
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
+            "backUrl": "/p/storage-routing",
+            "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+            "editUrl": "/f/storage-routing",
+            "editLabel": { "en": "Edit", "fa": "ویرایش" }
           },
-          "regions": {
-            "header": [
-              {
-                "id": "storage-routing-intro",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "storage-routing-intro",
-                  "blocks": [
-                    {
-                      "type": "alert",
-                      "tone": "warning",
-                      "text": {
-                        "en": "Uploads do not use these routes yet: every file is kept in the application's own file folder. What is saved here has no effect on files today.",
-                        "fa": "فایل‌های بارگذاری‌شده هنوز از این مسیرها استفاده نمی‌کنند: همه‌ی فایل‌ها در پوشه‌ی فایل خود برنامه نگه‌داری می‌شوند. آنچه این‌جا ذخیره شود امروز اثری روی فایل‌ها ندارد."
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "css": "text-muted small",
-                      "text": {
-                        "en": "Which module / document type is meant for which storage provider.",
-                        "fa": "هر ماژول یا نوع سند برای کدام محل ذخیره‌سازی در نظر گرفته شده است."
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "details": {
-            "title": {
-              "en": "Storage routing details",
-              "fa": "جزئیات مسیریابی ذخیره‌سازی"
-            },
-            "description": {
-              "en": "Details of one record (page definition)",
-              "fa": "جزئیات یک رکورد (تعریف صفحه)"
-            },
-            "payload": {
-              "layout": "detail-page",
-              "template": "entity-details",
-              "args": {
-                "id": "storage-routing-record",
-                "url": "/d/storage-routing-grid",
-                "idField": "storageRouteId",
-                "fields": [
-                  {
-                    "key": "module",
-                    "label": {
-                      "en": "Module",
-                      "fa": "ماژول"
-                    }
-                  },
-                  {
-                    "key": "documentType",
-                    "label": {
-                      "en": "Document type",
-                      "fa": "نوع سند"
-                    }
-                  },
-                  {
-                    "key": "provider",
-                    "label": {
-                      "en": "Storage provider",
-                      "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-                    }
-                  },
-                  {
-                    "key": "relativeRootPath",
-                    "label": {
-                      "en": "Relative root",
-                      "fa": "مسیر نسبی"
-                    }
-                  },
-                  {
-                    "key": "isEnabled",
-                    "label": {
-                      "en": "Enabled",
-                      "fa": "فعال"
-                    },
-                    "type": "bool"
-                  },
-                  {
-                    "key": "isDefault",
-                    "label": {
-                      "en": "Default",
-                      "fa": "پیش‌فرض"
-                    },
-                    "type": "bool"
-                  },
-                  {
-                    "key": "priority",
-                    "label": {
-                      "en": "Priority",
-                      "fa": "اولویت"
-                    },
-                    "type": "number"
-                  }
-                ],
-                "backUrl": "/p/storage-routing",
-                "backLabel": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                },
-                "editUrl": "/f/storage-routing",
-                "editLabel": {
-                  "en": "Edit",
-                  "fa": "ویرایش"
-                }
-              }
-            }
-          }
+          "layout": "detail-page",
+          "template": "entity-details",
+          "route": null
         }
       }
     },
     "forms": {
       "storage-routing": {
-        "version": 1,
-        "title": {
-          "en": "Create storage route",
-          "fa": "ایجاد قانون مسیریابی ذخیره‌سازی"
-        },
+        "warnOnLeave": true,
+        "name": { "en": "Create storage route", "fa": "ایجاد قانون مسیریابی ذخیره‌سازی" },
         "description": {
           "en": "Create storage route / Edit storage route (one form, create and edit modes)",
           "fa": "ایجاد قانون مسیریابی ذخیره‌سازی / ویرایش قانون مسیریابی ذخیره‌سازی (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "storage-routing",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "module",
-              "label": {
-                "en": "Module (for example EngineeringDocuments, VDR, Contracts)",
-                "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts)"
-              },
-              "kind": "text",
-              "maxLength": 100,
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Module (for example EngineeringDocuments, VDR, Contracts) is required.",
-                  "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts) الزامی است."
-                }
-              }
-            },
-            {
-              "name": "documentType",
-              "label": {
-                "en": "Document type (optional, blank = module-wide default)",
-                "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "storageProviderId",
-              "label": {
-                "en": "Storage provider",
-                "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-              },
-              "kind": "select",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Storage provider is required.",
-                  "fa": "ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
-                }
-              },
-              "optionsFrom": "storage-routing-storage-provider-id-options"
-            },
-            {
-              "name": "relativeRootPath",
-              "label": {
-                "en": "Relative root path (optional subfolder)",
-                "fa": "مسیر نسبی (زیرپوشه‌ی اختیاری)"
-              },
-              "kind": "text",
-              "maxLength": 300
-            },
-            {
-              "name": "isEnabled",
-              "label": {
-                "en": "Enabled",
-                "fa": "فعال"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "isDefault",
-              "label": {
-                "en": "Default route of the module",
-                "fa": "پیش‌فرض ماژول"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "priority",
-              "label": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "kind": "number"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "en": "New storage route",
-                "fa": "قانون مسیریابی ذخیره‌سازی جدید"
-              },
-              "submitLabel": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "actionKey": "storage-routing-create",
-              "pageTitle": {
-                "en": "Create storage route",
-                "fa": "ایجاد قانون مسیریابی ذخیره‌سازی"
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit storage route",
-                "fa": "ویرایش قانون مسیریابی ذخیره‌سازی"
-              },
-              "actionKey": "storage-routing-edit"
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "storage-routing-grid": {
-        "version": 1,
-        "title": {
-          "en": "Storage routing rows",
-          "fa": "ردیف‌های مسیریابی ذخیره‌سازی"
-        },
-        "description": {
-          "en": "The rows of the storage routing grid",
-          "fa": "ردیف‌های جدول مسیریابی ذخیره‌سازی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.storage-route",
-            "fields": ["module", "document-type", "relative-root-path", "is-enabled", "is-default", "priority", "storage-provider"],
-            "as": {
-              "documentType": "document-type",
-              "relativeRootPath": "relative-root-path",
-              "isEnabled": "is-enabled",
-              "isDefault": "is-default",
-              "storageProviderId": "storage-provider",
-              "storageRouteId": "id"
-            },
-            "search": ["module", "document-type"],
-            "sort": ["module", "priority"],
-            "lookups": [{ "name": "provider", "field": "storage-provider", "label": "name" }]
-          }
-        }
-      },
-      "storage-routing-storage-provider-id-options": {
-        "version": 1,
-        "title": {
-          "en": "Storage provider options",
-          "fa": "گزینه‌های ارائه‌دهنده‌ی ذخیره‌سازی"
-        },
-        "description": {
-          "en": "Choices for storage provider",
-          "fa": "گزینه‌ها برای ارائه‌دهنده‌ی ذخیره‌سازی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "core.storage-provider", "label": "name", "activeOnly": false }
-        }
-      }
-    },
-    "actions": {
-      "storage-routing-create": {
-        "version": 1,
-        "title": {
-          "en": "Create storage route",
-          "fa": "ایجاد قانون مسیریابی ذخیره‌سازی"
-        },
-        "description": {
-          "en": "Create storage route",
-          "fa": "ایجاد قانون مسیریابی ذخیره‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
+        "create": {
+          "title": { "en": "New storage route", "fa": "قانون مسیریابی ذخیره‌سازی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create storage route", "fa": "ایجاد قانون مسیریابی ذخیره‌سازی" },
+          "save": {
+            "success": { "en": "Storage route created.", "fa": "قانون مسیریابی ذخیره‌سازی ایجاد شد." },
+            "redirect": "/p/storage-routing",
+            "handler": "operation.invoke",
             "model": "StorageRoute",
             "action": "Create",
             "args": {
@@ -517,55 +130,15 @@
               },
               "createdBy": "context:userName"
             }
-          },
-          "success": {
-            "en": "Storage route created.",
-            "fa": "قانون مسیریابی ذخیره‌سازی ایجاد شد."
-          },
-          "redirect": "/p/storage-routing"
-        }
-      },
-      "storage-routing-delete": {
-        "version": 1,
-        "title": {
-          "en": "Remove",
-          "fa": "حذف"
+          }
         },
-        "description": {
-          "en": "Remove",
-          "fa": "حذف"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "StorageRoute",
-            "action": "Delete",
-            "args": {
-              "id": "field:id"
-            }
-          },
-          "success": {
-            "en": "Storage route deleted.",
-            "fa": "قانون مسیریابی ذخیره‌سازی حذف شد."
-          },
-          "redirect": "/p/storage-routing"
-        }
-      },
-      "storage-routing-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit storage route",
-          "fa": "ویرایش قانون مسیریابی ذخیره‌سازی"
-        },
-        "description": {
-          "en": "Edit storage route",
-          "fa": "ویرایش قانون مسیریابی ذخیره‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
+        "edit": {
+          "title": { "en": "Edit storage route", "fa": "ویرایش قانون مسیریابی ذخیره‌سازی" },
+          "save": {
+            "title": { "en": "Edit storage route", "fa": "ویرایش قانون مسیریابی ذخیره‌سازی" },
+            "success": { "en": "Storage route saved.", "fa": "قانون مسیریابی ذخیره‌سازی ذخیره شد." },
+            "redirect": "/p/storage-routing",
+            "handler": "operation.invoke",
             "model": "StorageRoute",
             "action": "Update",
             "args": {
@@ -593,13 +166,72 @@
                 "priority": "priority"
               }
             }
+          }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          {
+            "name": "module",
+            "label": { "en": "Module (for example EngineeringDocuments, VDR, Contracts)", "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts)" },
+            "maxLength": 100,
+            "required": true
           },
-          "success": {
-            "en": "Storage route saved.",
-            "fa": "قانون مسیریابی ذخیره‌سازی ذخیره شد."
+          {
+            "name": "documentType",
+            "label": { "en": "Document type (optional, blank = module-wide default)", "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)" },
+            "maxLength": 100
           },
-          "redirect": "/p/storage-routing"
-        }
+          {
+            "name": "storageProviderId",
+            "kind": "select",
+            "label": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" },
+            "required": true,
+            "optionsFrom": "storage-routing-storage-provider-id-options"
+          },
+          { "name": "relativeRootPath", "label": { "en": "Relative root path (optional subfolder)", "fa": "مسیر نسبی (زیرپوشه‌ی اختیاری)" }, "maxLength": 300 },
+          { "name": "isEnabled", "kind": "switch", "label": { "en": "Enabled", "fa": "فعال" } },
+          { "name": "isDefault", "kind": "switch", "label": { "en": "Default route of the module", "fa": "پیش‌فرض ماژول" } },
+          { "name": "priority", "kind": "number", "label": { "en": "Priority", "fa": "اولویت" } }
+        ]
+      }
+    },
+    "sources": {
+      "storage-routing-grid": {
+        "title": { "en": "Storage routing rows", "fa": "ردیف‌های مسیریابی ذخیره‌سازی" },
+        "description": { "en": "The rows of the storage routing grid", "fa": "ردیف‌های جدول مسیریابی ذخیره‌سازی" },
+        "recordType": "core.storage-route",
+        "fields": ["module", "document-type", "relative-root-path", "is-enabled", "is-default", "priority", "storage-provider"],
+        "as": {
+          "documentType": "document-type",
+          "relativeRootPath": "relative-root-path",
+          "isEnabled": "is-enabled",
+          "isDefault": "is-default",
+          "storageProviderId": "storage-provider",
+          "storageRouteId": "id"
+        },
+        "search": ["module", "document-type"],
+        "sort": ["module", "priority"],
+        "lookups": { "provider": "storage-provider.name" }
+      },
+      "storage-routing-storage-provider-id-options": {
+        "title": { "en": "Storage provider options", "fa": "گزینه‌های ارائه‌دهنده‌ی ذخیره‌سازی" },
+        "description": { "en": "Choices for storage provider", "fa": "گزینه‌ها برای ارائه‌دهنده‌ی ذخیره‌سازی" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.storage-provider",
+        "label": "name",
+        "activeOnly": false
+      }
+    },
+    "actions": {
+      "storage-routing-delete": {
+        "title": { "en": "Remove", "fa": "حذف" },
+        "success": { "en": "Storage route deleted.", "fa": "قانون مسیریابی ذخیره‌سازی حذف شد." },
+        "redirect": "/p/storage-routing",
+        "handler": "operation.invoke",
+        "model": "StorageRoute",
+        "action": "Delete",
+        "args": { "id": "field:id" }
       }
     }
   }

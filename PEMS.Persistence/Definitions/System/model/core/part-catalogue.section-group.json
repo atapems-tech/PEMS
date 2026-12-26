@@ -3,10 +3,7 @@
   "key": "part-catalogue.section-group",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گروه کالای مجاز بخش",
-    "en": "Section commodity group"
-  },
+  "title": { "fa": "گروه کالای مجاز بخش", "en": "Section commodity group" },
   "description": {
     "fa": "گروه‌های کالای ۱ مجاز برای هر بخش، روی جدول PartCatalogueSectionCommodityGroups.",
     "en": "The commodity groups 1 allowed for a section, on the table PartCatalogueSectionCommodityGroups."
@@ -17,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueSectionCommodityGroup",
         "table": { "name": "PartCatalogueSectionCommodityGroups", "key": "SectionCommodityGroupId" },
-        "columns": { "section": "SectionId", "commodity-group": "CommodityGroupId", "needs-confirmation": "NeedsConfirmation" },
+        "same": ["section", "commodity-group", "needs-confirmation"],
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -65,11 +62,11 @@
           "map": { "sectionId": "section", "commodityGroupId": "commodity-group" },
           "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
         },
+        "columns": 1,
         "fields": [
-          { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "number", "required": true },
-          { "name": "commodityGroupId", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
+          { "field": "section", "kind": "number", "optionsFrom": null },
+          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null }
+        ]
       },
       "pc-admin-remove-section-group": {
         "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },

@@ -3,10 +3,7 @@
   "key": "core.vendor-qualification",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تاریخچه‌ی صلاحیت فروشنده",
-    "en": "Vendor qualification history"
-  },
+  "title": { "fa": "تاریخچه‌ی صلاحیت فروشنده", "en": "Vendor qualification history" },
   "description": {
     "fa": "هر تغییر صلاحیت یک فروشنده روی جدول VendorQualificationHistories؛ ردیف‌ها فقط افزوده می‌شوند.",
     "en": "Each qualification change of a vendor, on the table VendorQualificationHistories; rows are only added."
@@ -17,19 +14,8 @@
       "adopt": {
         "entity": "VendorQualificationHistory",
         "table": { "name": "VendorQualificationHistories", "key": "VendorQualificationHistoryId" },
+        "same": ["vendor", "previous-status", "new-status", "category", "effective-date", "expiry-date", "evidence-reference", "changed-by", "change-date", "reason"],
         "write": true,
-        "columns": {
-          "vendor": "VendorId",
-          "previous-status": "PreviousStatus",
-          "new-status": "NewStatus",
-          "category": "Category",
-          "effective-date": "EffectiveDate",
-          "expiry-date": "ExpiryDate",
-          "evidence-reference": "EvidenceReference",
-          "changed-by": "ChangedById",
-          "change-date": "ChangeDate",
-          "reason": "Reason"
-        },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },

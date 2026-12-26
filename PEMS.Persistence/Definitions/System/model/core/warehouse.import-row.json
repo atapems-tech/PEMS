@@ -3,10 +3,7 @@
   "key": "warehouse.import-row",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف ورود MRS",
-    "en": "MRS import row"
-  },
+  "title": { "fa": "ردیف ورود MRS", "en": "MRS import row" },
   "description": {
     "fa": "یک ردیف ورود MRS روی جدول MrsImportRows، فقط برای خواندن: دسته‌های ورودی که یک متریال را ساخته‌اند، در صفحه‌ی جزئیات متریال.",
     "en": "One staged MRS import row on the table MrsImportRows, read only: the import batches that made a material, on the material details page."
@@ -16,16 +13,9 @@
     "storage": {
       "adopt": {
         "entity": "MrsImportRow",
+        "same": ["raw-mrs-no", "raw-supplier", "raw-po-no", "result-material-item", "match-status", "review-status"],
+        "columns": { "batch": "MrsImportBatchId" },
         "write": false,
-        "columns": {
-          "batch": "MrsImportBatchId",
-          "raw-mrs-no": "RawMrsNo",
-          "raw-supplier": "RawSupplier",
-          "raw-po-no": "RawPoNo",
-          "result-material-item": "ResultMaterialItemId",
-          "match-status": "MatchStatus",
-          "review-status": "ReviewStatus"
-        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

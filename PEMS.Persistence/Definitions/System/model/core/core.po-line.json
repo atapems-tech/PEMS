@@ -3,10 +3,7 @@
   "key": "core.po-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Purchase order line",
-    "fa": "ردیف سفارش خرید"
-  },
+  "title": { "en": "Purchase order line", "fa": "ردیف سفارش خرید" },
   "description": {
     "en": "A line of a purchase order on the PurchaseOrderLines table: the item of the MR it came from, quantity, price, stock or direct use, the delivery warehouse.",
     "fa": "ردیف سفارش خرید روی جدول PurchaseOrderLines: قلم MR مبدأ، مقدار، قیمت، انباری یا مصرف مستقیم، انبار تحویل."
@@ -17,29 +14,20 @@
       "adopt": {
         "entity": "PurchaseOrderLine",
         "table": { "name": "PurchaseOrderLines", "key": "PurchaseOrderLineId" },
-        "write": true,
+        "same": ["line-no", "description", "part-number", "quantity", "unit", "unit-price", "required-date", "is-stock-line", "free-text-reason", "inspection-released-at"],
         "columns": {
           "order": "PoId",
-          "line-no": "LineNo",
           "requisition-item": "MaterialRequisitionItemId",
           "material-item": "MaterialItemId",
           "catalogue-request": "PartCatalogueRequestId",
-          "description": "Description",
-          "part-number": "PartNumber",
-          "quantity": "Quantity",
-          "unit": "Unit",
-          "unit-price": "UnitPrice",
-          "required-date": "RequiredDate",
-          "is-stock-line": "IsStockLine",
           "commodity-group-id": "CommodityGroupId",
-          "free-text-reason": "FreeTextReason",
           "tender": "TenderId",
           "bid": "BidId",
           "warehouse-id": "WarehouseId",
           "inspection-plan": "InspectionTestPlanId",
-          "inspection-released-at": "InspectionReleasedAt",
           "inspection-released-by": "InspectionReleasedByUserName"
         },
+        "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -121,81 +109,73 @@
       "po-update-line": {
         "title": { "en": "Edit a line", "fa": "ویرایش قلم" },
         "fields": [
-          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
-          { "name": "quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true },
-          { "name": "unitPrice", "label": { "en": "Unit price", "fa": "قیمت واحد" }, "kind": "number", "required": true },
-          { "name": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "kind": "date" },
-          { "name": "isStockLine", "label": { "en": "Stock line", "fa": "قلم انباری" }, "kind": "switch" },
-          { "name": "commodityGroupId", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number" },
-          { "name": "freeTextReason", "label": { "en": "Reason for a free-text line", "fa": "دلیل قلم آزاد" }, "maxLength": 500 },
-          { "name": "warehouseId", "label": { "en": "Delivery warehouse id", "fa": "شناسه‌ی انبار تحویل" }, "kind": "number" }
+          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "field": "quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true },
+          { "field": "unit-price", "required": true },
+          { "field": "required-date", "kind": "date" },
+          { "field": "is-stock-line", "kind": "switch", "label": { "en": "Stock line", "fa": "قلم انباری" } },
+          { "name": "commodityGroupId", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" } },
+          { "field": "free-text-reason", "label": { "en": "Reason for a free-text line", "fa": "دلیل قلم آزاد" } },
+          { "name": "warehouseId", "kind": "number", "label": { "en": "Delivery warehouse id", "fa": "شناسه‌ی انبار تحویل" } }
         ]
       }
     },
     "actions": {
       "po-release-inspection": {
-        "version": 1,
         "title": { "en": "Release the inspection", "fa": "آزادسازی بازرسی" },
-        "description": { "en": "Release the inspection", "fa": "آزادسازی بازرسی" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "PurchaseOrder.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "line",
-                "handler": "record.read",
-                "parameters": { "recordType": "core.po-line", "match": { "id": "lineKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
-                "values": { "lineKey": "field:lineId" }
-              },
-              {
-                "as": "po",
-                "handler": "record.read",
-                "parameters": { "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve", "recordType": "core.purchase-order" },
-                "values": { "orderId": "step:line.order" }
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'Issued'",
-                      "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
-                    },
-                    {
-                      "when": "!isEmpty(values.released)",
-                      "message": { "en": "This line is already released for shipment (at {released}).", "fa": "این ردیف قبلاً برای ارسال آزاد شده است (در {released})." }
-                    }
-                  ],
-                  "values": { "by": "user.name" }
-                },
-                "values": { "status": "step:po.state.stored", "released": "step:line.inspection-released-at" }
-              },
-              {
-                "as": "plan",
-                "when": "!isEmpty(values.inspectionTestPlanId)",
-                "handler": "record.read",
-                "parameters": { "recordType": "quality.itp", "match": { "id": "planKey" }, "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." } },
-                "values": { "planKey": "field:inspectionTestPlanId" }
-              },
-              {
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "core.po-line",
-                  "where": { "id": "param:lineKey" },
-                  "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
-                  "permission": "IRN.Approve"
-                },
-                "values": { "lineKey": "step:line.id", "plan": "field:inspectionTestPlanId", "by": "step:c.by" }
-              }
-            ]
+        "permission": "PurchaseOrder.View",
+        "success": { "en": "The inspection was released.", "fa": "بازرسی آزاد شد." },
+        "redirect": "/p/purchase-order-details?id={id}",
+        "steps": [
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": { "match": { "id": "lineKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
+            "values": { "lineKey": "field:lineId" }
           },
-          "success": { "en": "The inspection was released.", "fa": "بازرسی آزاد شد." },
-          "redirect": "/p/purchase-order-details?id={id}"
-        }
+          {
+            "as": "po",
+            "handler": "record.read",
+            "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
+            "values": { "orderId": "step:line.order" }
+          },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "when": "values.status != 'Issued'",
+                  "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                },
+                {
+                  "when": "!isEmpty(values.released)",
+                  "message": { "en": "This line is already released for shipment (at {released}).", "fa": "این ردیف قبلاً برای ارسال آزاد شده است (در {released})." }
+                }
+              ],
+              "values": { "by": "user.name" }
+            },
+            "values": { "status": "step:po.state.stored", "released": "step:line.inspection-released-at" }
+          },
+          {
+            "as": "plan",
+            "when": "!isEmpty(values.inspectionTestPlanId)",
+            "handler": "record.read",
+            "parameters": { "recordType": "quality.itp", "match": { "id": "planKey" }, "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." } },
+            "values": { "planKey": "field:inspectionTestPlanId" }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "core.po-line",
+              "where": { "id": "param:lineKey" },
+              "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
+              "permission": "IRN.Approve"
+            },
+            "values": { "lineKey": "step:line.id", "plan": "field:inspectionTestPlanId", "by": "step:c.by" }
+          }
+        ]
       }
     }
   }
