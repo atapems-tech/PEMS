@@ -102,7 +102,7 @@ public sealed class MenuVisibilityTests
         foreach (var role in new[] { "Clerk", "Keeper", "Auditor" }) db.Roles.Add(new ApplicationRole(role) { NormalizedName = role.ToUpperInvariant() });
         await db.SaveChangesAsync();
         var access = new PermissionDefinitionAccess(new PermissionService(db, new AccessControlService(db)), new EfDefinitionGrantStore(db));
-        var services = new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton(new RecordTypeRegistry(store)).AddSingleton(db).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton(new RecordTypeRegistry(store)).AddSingleton(db).AddSingleton<IDefinitionAccess>(access).BuildServiceProvider();
         var menu = new NavigationMenuService(db, new MemoryCache(new MemoryCacheOptions()));
         await menu.SyncDefaultsAsync(await SidebarMenuSync.ItemsAsync(store, null), whole: true);
         var visibility = new MenuVisibility(new DefinitionPipeline(store, access, []), new DataSourceExecutor(store, access, [new Rows()]), store, access, new NavigationVisibilityOverrideService(db), db, services);
@@ -120,6 +120,41 @@ public sealed class MenuVisibilityTests
         await shop.GrantAsync("Keeper", "Order.View");
         Assert.Equal("shop shop-home shop-items shop-orders shop-stock", await shop.SeesAsync("Keeper"));
         Assert.Equal("shop shop-help shop-home shop-items shop-orders shop-stock", await shop.SeesAsync(SystemRoles.SystemAdmin, "Auditor"));
+    }
+
+    [Fact]   // SCRUM-1428: the tables of a page stand in the models of their rows; one may show another
+    public async Task A_page_whose_only_guarded_rows_stand_in_the_table_of_a_model_shows_for_who_may_read_them()
+    {
+        const string table = """
+            { "model": { "slug": "note" },
+              "components": {
+                "note-rows": { "version": 1, "title": { "en": "Notes", "fa": "یادداشت‌ها" }, "payload": { "instances": [ { "id": "table", "component": "data-grid", "inputs": { "id": "notes", "url": "/d/note-rows${asked}" } } ] } },
+                "note-panel": { "version": 1, "title": { "en": "Panel", "fa": "پنل" }, "payload": { "instances": [ { "id": "inner", "component": "def:note-rows", "inputs": {} } ] } } },
+              "sources": { "note-rows": { "version": 1, "title": { "en": "Rows", "fa": "ردیف‌ها" }, "payload": { "kind": "grid", "provider": "rows", "permission": "Note.View" } } } }
+            """;
+        var page = """{ "layout": "list-page", "regions": { "content": [ { "id": "notes", "component": "def:note-panel", "inputs": {} } ] } }""";
+        var shop = await ShopAsync(("model", "shop.note", table), ("screen", "shop.board", Screen("shop-board", page, """{ "order": 2 }""")));
+        Assert.Equal("shop-home", await shop.SeesAsync("Keeper"));
+        await shop.GrantAsync("Keeper", "Note.View");
+        Assert.Equal("shop-board shop-home", await shop.SeesAsync("Keeper"));
+    }
+
+    [Fact]   // SCRUM-1428: the right may stand at the rows of the model instead of at the list
+    public async Task A_list_that_is_always_empty_for_the_reader_shows_no_link_unless_the_page_has_something_open()
+    {
+        const string shelf = """
+            { "model": { "slug": "shelf", "titleField": "name" }, "menu": { "order": 3 },
+              "fields": [ { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" } } ],
+              "access": { "everyone": [ "read" ], "rowAccess": { "default": "none", "rules": [ { "roles": [ "Keeper" ] } ] } },
+              "pages": { "shelf": { "version": 1, "title": { "en": "Shelves", "fa": "قفسه‌ها" }, "payload": { "layout": "list-page", "args": { "url": "/d/shelf-rows" } } } },
+              "sources": {
+                "shelf-rows": { "version": 1, "title": { "en": "Rows", "fa": "ردیف‌ها" }, "payload": { "kind": "grid", "provider": "rows", "parameters": { "recordType": "shop.shelf" } } },
+                "shelf-news": { "version": 1, "title": { "en": "News", "fa": "خبرها" }, "payload": { "kind": "grid", "provider": "rows" } } } }
+            """;
+        var desk = Screen("shop-desk", """{ "layout": "list-page", "args": { "url": "/d/shelf-rows", "news": "/d/shelf-news" } }""", """{ "order": 4 }""");
+        var shop = await ShopAsync(("model", "shop.shelf", shelf), ("screen", "shop.desk", desk));
+        Assert.Equal("shop-desk shop-home", await shop.SeesAsync());
+        Assert.Equal("shelf shop-desk shop-home", await shop.SeesAsync("Keeper"));
     }
 
     [Fact]
