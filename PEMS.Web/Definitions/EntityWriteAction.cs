@@ -26,7 +26,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        if (catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity) return ActionOutcome.NotSetUp;
+        if (catalog.Get(Str(invocation.Parameters?["entity"])) is not { } entity) return ActionOutcome.NotSetUp;
         if (!await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         return await RunAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, invocation.Parameters!, invocation, ct);
     }
@@ -35,11 +35,11 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity || await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct);
+        return catalog.Get(Str(invocation.Parameters?["entity"])) is not { } entity || await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct);
     }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => catalog.Get(EntityJson.Str(parameters?["entity"])) is { } entity ? Check(entity, parameters!) : [NoEntity(catalog)];
+        => catalog.Get(Str(parameters?["entity"])) is { } entity ? Check(entity, parameters!) : [NoEntity(catalog)];
 }
 
 /// <summary>A new row: <c>map</c> (form field to property), <c>required</c>, <c>unique</c> (<c>{ fields, message }</c>, text compared without case) and <c>redirect</c> (a path with <c>{Property}</c> of the new row).</summary>
@@ -57,7 +57,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         await db.SaveChangesAsync(ct);
         // SCRUM-594: what the row has now (the new key included), for a following step or the redirect
         var saved = EntityJson.Row(row, entity).ToDictionary(v => v.Key, v => (string?)EntityJson.Show(v.Value), StringComparer.Ordinal);
-        var redirect = saved.Aggregate(EntityJson.Str(p["redirect"]), (path, v) => path?.Replace("{" + v.Key + "}", Uri.EscapeDataString(v.Value ?? ""), StringComparison.Ordinal));
+        var redirect = saved.Aggregate(Str(p["redirect"]), (path, v) => path?.Replace("{" + v.Key + "}", Uri.EscapeDataString(v.Value ?? ""), StringComparison.Ordinal));
         return ActionOutcome.Done(null, redirect, saved);
     }
 
@@ -67,7 +67,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         var required = EntityJson.Names(p["required"]);
         foreach (var (field, name) in (JsonObject)p["map"]!)
         {
-            var property = entity.ClrType.GetProperty(EntityJson.Str(name)!)!;
+            var property = entity.ClrType.GetProperty(Str(name)!)!;
             var posted = invocation.Values.GetValueOrDefault(field);
             if (string.IsNullOrWhiteSpace(posted) && required.Contains(property.Name)) return ActionOutcome.Refused(field, RefusalTexts.Required);
             var value = EntityJson.Convert(property.PropertyType, posted);
@@ -81,12 +81,12 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     /// <summary>The refusal of the first <c>unique</c> rule that another row already meets; null when none does.</summary>
     private static async Task<ActionOutcome?> TakenAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, object row, CancellationToken ct)
     {
-        foreach (var rule in (p["unique"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var rule in Objects(p["unique"]))
         {
             var fields = EntityJson.Names(rule["fields"]);
             if (!await Call<Task<bool>>(typeof(EntityCreateAction), nameof(ExistsAsync), [entity.ClrType], db, row, fields, ct)) continue;
             var message = rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
-            return ActionOutcome.Refused(((JsonObject)p["map"]!).First(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key, message);
+            return ActionOutcome.Refused(((JsonObject)p["map"]!).First(m => fields.Contains(Str(m.Value) ?? "")).Key, message);
         }
         return null;
     }
@@ -111,8 +111,8 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         var map = p["map"] as JsonObject ?? [];
         if (map.Count == 0) errors.Add(Required("/map", "map is required: form field to property."));
         foreach (var (field, node) in map)
-            if (EntityJson.Str(node) is var name && (!entity.Writable.Contains(name ?? "") || !Settable(entity, name!))) errors.Add(NotWritable("/map/" + field, $"'{name}' is not a writable property of {entity.Name}."));
-        var mapped = map.Select(m => EntityJson.Str(m.Value) ?? "").ToHashSet(StringComparer.Ordinal);
+            if (Str(node) is var name && (!entity.Writable.Contains(name ?? "") || !Settable(entity, name!))) errors.Add(NotWritable("/map/" + field, $"'{name}' is not a writable property of {entity.Name}."));
+        var mapped = map.Select(m => Str(m.Value) ?? "").ToHashSet(StringComparer.Ordinal);
         foreach (var name in EntityJson.Names(p["required"]).Where(r => !mapped.Contains(r))) errors.Add(NotWritable("/required", $"'{name}' is not a property of the map."));
         foreach (var (rule, at) in Objects(p["unique"], "/unique", "A unique rule is an object.", errors))
         {
@@ -120,7 +120,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
             if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false)) errors.Add(UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map."));
             DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/message", errors);
         }
-        if (p["redirect"] is { } redirect && (EntityJson.Str(redirect) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
+        if (p["redirect"] is { } redirect && (Str(redirect) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
         return errors;
     }
 }

@@ -70,7 +70,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        if (catalog.Get(EntityJson.Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
+        if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();
         var (fields, search) = (EntityJson.Names(parameters!["fields"]), EntityJson.Names(parameters["search"]));
         if (fields.Count == 0) errors.Add(Required("/fields", "A grid needs the list of fields it exposes."));

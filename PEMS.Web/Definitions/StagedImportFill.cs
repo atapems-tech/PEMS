@@ -47,10 +47,10 @@ public static class StagedImportFill
     {
         if (band is null) return rows.Count > 0 ? rows[0] : null;
         if (Number(value) is not { } v) return null;
-        var low = EntityJson.Str(band["low"]);
-        var high = EntityJson.Str(band["high"]);
-        var lowInclusive = EntityJson.Str(band["lowInclusive"]);
-        var highInclusive = EntityJson.Str(band["highInclusive"]);
+        var low = Str(band["low"]);
+        var high = Str(band["high"]);
+        var lowInclusive = Str(band["lowInclusive"]);
+        var highInclusive = Str(band["highInclusive"]);
         static bool Inside(IReadOnlyDictionary<string, object?> row, string? flag) => flag is null || row.GetValueOrDefault(flag) is not false;
         bool Holds(IReadOnlyDictionary<string, object?> row)
         {
@@ -59,7 +59,7 @@ public static class StagedImportFill
             return true;
         }
         var held = rows.Where(Holds).ToList();
-        if (EntityJson.Str(band["by"]) is not { } by || band["order"] is not JsonArray order) return held.Count > 0 ? held[0] : null;
+        if (Str(band["by"]) is not { } by || band["order"] is not JsonArray order) return held.Count > 0 ? held[0] : null;
         foreach (var rank in EntityJson.Names(order))
             if (held.FirstOrDefault(r => string.Equals(EntityJson.Show(r.GetValueOrDefault(by)), rank, StringComparison.Ordinal)) is { } best) return best;
         return null;
@@ -87,7 +87,7 @@ public static class StagedImportFill
     {
         foreach (var (name, node) in spec["set"] as JsonObject ?? [])
         {
-            if (RecordFields.Of(target, name) is not { } field || EntityJson.Str(node) is not { } source) continue;
+            if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
             catch (ExpressionException ex) { return Msg($"The value of '{name}' could not be worked out: {ex.Message}", $"مقدار «{name}» به دست نیامد: {ex.Message}"); }
@@ -119,9 +119,9 @@ public static class StagedImportFill
         {
             var now = DateTime.Now;
             var read = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
-            foreach (var step in (spec["read"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var step in Objects(spec["read"]))
             {
-                if (EntityJson.Str(step["as"]) is not { } name || EntityJson.Str(step["entity"]) is not { } entity) continue;
+                if (Str(step["as"]) is not { } name || Str(step["entity"]) is not { } entity) continue;
                 read[name] = None;
                 try
                 {
@@ -129,14 +129,14 @@ public static class StagedImportFill
                     object? id = null;
                     var where = new Dictionary<string, object?>(StringComparer.Ordinal);
                     var empty = false;   // a key or a where value that is empty: there is no row to read
-                    if (EntityJson.Str(step["id"]) is { } idSource)
+                    if (Str(step["id"]) is { } idSource)
                     {
                         id = Evaluate(idSource, roots, now);
                         empty = id is null or "";
                     }
                     foreach (var (property, node) in step["where"] as JsonObject ?? [])
                     {
-                        var value = EntityJson.Str(node) is { } source ? Evaluate(source, roots, now) : ExpressionValues.FromJson(node);
+                        var value = Str(node) is { } source ? Evaluate(source, roots, now) : ExpressionValues.FromJson(node);
                         if (value is null or "") empty = true;
                         where[property] = value;
                     }
@@ -149,7 +149,7 @@ public static class StagedImportFill
                         cache[key] = rows = found;
                     }
                     var band = step["band"] as JsonObject;
-                    var bandValue = band is not null && EntityJson.Str(band["value"]) is { } valueSource ? Evaluate(valueSource, roots, now) : null;
+                    var bandValue = band is not null && Str(band["value"]) is { } valueSource ? Evaluate(valueSource, roots, now) : null;
                     if (Pick(band, rows, bandValue) is { } picked) read[name] = picked;
                 }
                 catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
@@ -164,10 +164,10 @@ public static class StagedImportFill
     /// <summary>The check of the words of a band (the value itself is checked by the caller: an expression here, a step value in a read step). True when it is right.</summary>
     internal static bool CheckBand(JsonObject? band, string at, List<DefinitionFieldError> errors)
     {
-        if (band is not null && !CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any() && EntityJson.Str(band["value"]) is { Length: > 0 }
-            && BandProperties.All(k => band[k] is null || EntityJson.Str(band[k]) is { } property && PropertyName.IsMatch(property))
+        if (band is not null && !CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any() && Str(band["value"]) is { Length: > 0 }
+            && BandProperties.All(k => band[k] is null || Str(band[k]) is { } property && PropertyName.IsMatch(property))
             && (band["low"] is not null || band["high"] is not null) && (band["by"] is null) == (band["order"] is null)
-            && (band["order"] is null || band["order"] is JsonArray { Count: > 0 } ranks && ranks.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x))))) return true;
+            && (band["order"] is null || band["order"] is JsonArray { Count: > 0 } ranks && ranks.All(x => !string.IsNullOrWhiteSpace(Str(x))))) return true;
         errors.WrongType(at, "band is { value, low, high, lowInclusive, highInclusive, by, order }: low or high (or both), and by with order.");
         return false;
     }
@@ -194,7 +194,7 @@ public static class StagedImportFill
             return;
         }
         RecordFields.CheckNames(set.Select(x => x.Key), "/fill/set", errors);
-        foreach (var (field, source) in set) CheckExpression(EntityJson.Str(source), "/fill/set/" + field, names, errors);
+        foreach (var (field, source) in set) CheckExpression(Str(source), "/fill/set/" + field, names, errors);
     }
 
     private static void CheckExpression(string? source, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
@@ -205,14 +205,14 @@ public static class StagedImportFill
 
     private static void CheckParentCode(JsonObject lookup, string at, List<DefinitionFieldError> errors)
     {
-        if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any() || string.IsNullOrWhiteSpace(EntityJson.Str(parent["entity"]))
-            || EntityJson.Str(parent["code"]) is not { } code || !PropertyName.IsMatch(code) || EntityJson.Str(parent["source"]) is not { } source)
+        if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any() || string.IsNullOrWhiteSpace(Str(parent["entity"]))
+            || Str(parent["code"]) is not { } code || !PropertyName.IsMatch(code) || Str(parent["source"]) is not { } source)
         {
             errors.WrongType(at + "/parentCode", "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's text.");
             return;
         }
         RecordFields.CheckNames([source], at + "/parentCode/source", errors);
-        if (string.IsNullOrWhiteSpace(EntityJson.Str(lookup["parent"]))) errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
+        if (string.IsNullOrWhiteSpace(Str(lookup["parent"]))) errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
     }
 
     /// <summary>One read; its name joins <paramref name="names"/>, the ones the expressions after it may use.</summary>
@@ -223,22 +223,22 @@ public static class StagedImportFill
             errors.WrongType(at, "A read is { as, entity, id } or { as, entity, where, band }.");
             return;
         }
-        var name = EntityJson.Str(step["as"]);
+        var name = Str(step["as"]);
         if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.InvalidName(at + "/as", "as is a new name that starts with a small letter and has letters and digits only.");
-        if (string.IsNullOrWhiteSpace(EntityJson.Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
+        if (string.IsNullOrWhiteSpace(Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
         if ((step["id"] is null) == (step["where"] is null)) errors.WrongType(at, "A read names the row by id or by where, one of the two.");
-        if (step["id"] is { } id) CheckExpression(EntityJson.Str(id), at + "/id", names, errors);
+        if (step["id"] is { } id) CheckExpression(Str(id), at + "/id", names, errors);
         errors.Expect(step["where"], w => w is JsonObject { Count: > 0 }, at + "/where", "where maps a property of the entity to an expression or a literal.");
         foreach (var (property, value) in step["where"] as JsonObject ?? [])
         {
             if (!PropertyName.IsMatch(property)) errors.WrongType($"{at}/where/{property}", "A where key is a property of the entity.");
-            if (EntityJson.Str(value) is { } source) CheckExpression(source, $"{at}/where/{property}", names, errors);
+            if (Str(value) is { } source) CheckExpression(source, $"{at}/where/{property}", names, errors);
             else if (value is not JsonValue) errors.WrongType($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");
         }
         if (step["band"] is { } band)
         {
             if (step["where"] is null) errors.WrongType(at + "/band", "band is on a read by where.");
-            else if (CheckBand(band as JsonObject, at + "/band", errors)) CheckExpression(EntityJson.Str(band["value"]), at + "/band/value", names, errors);
+            else if (CheckBand(band as JsonObject, at + "/band", errors)) CheckExpression(Str(band["value"]), at + "/band/value", names, errors);
         }
         if (name is not null && !names.Contains(name)) names.Add(name);
     }

@@ -28,7 +28,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
     /// <summary>The gate the surface asks: the read right of the model the context names (the run checks the same, then the row access).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str((invocation.Parameters?["context"] as JsonObject)?["recordType"]) is not { } key) return true;
+        if (Str((invocation.Parameters?["context"] as JsonObject)?["recordType"]) is not { } key) return true;
         using var scope = ActionScope.Open(scopes);
         return await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } type || await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
@@ -48,10 +48,10 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", "answer.ask needs part, question, context and prompt.")];
         errors.ExpectOnly(parameters, Properties, "", "a parameter of answer.ask");
-        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
-        if (EntityJson.Str(parameters["question"]) is not { Length: > 0 and <= 64 }) errors.Required("/question", "question is the name of the posted value with the question.");
+        if (Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
+        if (Str(parameters["question"]) is not { Length: > 0 and <= 64 }) errors.Required("/question", "question is the name of the posted value with the question.");
         if (parameters["maxQuestion"] is { } mq && WholeNumber(mq) is not (>= 1 and <= 4000)) errors.Add(new("/maxQuestion", "out-of-range", "Def_Err_Range", "maxQuestion is a whole number from 1 to 4000."));
-        if (EntityJson.Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt } prompt || !prompt.Contains("{context}", StringComparison.Ordinal) || !prompt.Contains("{question}", StringComparison.Ordinal))
+        if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt } prompt || !prompt.Contains("{context}", StringComparison.Ordinal) || !prompt.Contains("{question}", StringComparison.Ordinal))
             errors.Required("/prompt", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and {{question}} (and {{language}}).");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1)) errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
         if (parameters["maxTokens"] is { } mt && WholeNumber(mt) is not (>= 16 and <= 4000)) errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
@@ -60,12 +60,12 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
         else
         {
             errors.ExpectOnly(context, ContextProperties, "/context", "a property of context");
-            if (!RecordSql.IsTypeKey(EntityJson.Str(context["recordType"]))) errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
-            if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key) || EntityJson.Str(match.First().Value) is not { Length: > 0 })
+            if (!RecordSql.IsTypeKey(Str(context["recordType"]))) errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
+            if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key) || Str(match.First().Value) is not { Length: > 0 })
                 errors.Required("/context/match", "context.match is one entry: a field of the record to the name of the posted value that finds it.");
             if (context["where"] is { } w && !RecordFilter.IsWhere(w)) errors.WrongType("/context/where", RecordFilter.WhereShape);
-            if (EntityJson.Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text)) errors.Required("/context/text", "context.text is the content given to the AI engine, with {field} slots of the record.");
-            foreach (var name in new[] { "missing", "none" }) if (context[name] is { } fallback && EntityJson.Str(fallback) is not { Length: > 0 and <= 1000 }) errors.WrongType("/context/" + name, name + " is a text of at most 1000 characters.");
+            if (Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text)) errors.Required("/context/text", "context.text is the content given to the AI engine, with {field} slots of the record.");
+            foreach (var name in new[] { "missing", "none" }) if (context[name] is { } fallback && Str(fallback) is not { Length: > 0 and <= 1000 }) errors.WrongType("/context/" + name, name + " is a text of at most 1000 characters.");
         }
         if (parameters["answer"] is not JsonObject answer) errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown.");
         else
@@ -76,7 +76,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
                 else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);
             if (answer["note"] is { } note) DataSourceDefinitionKind.CheckLabel(note, "/answer/note", errors);
             foreach (var name in new[] { "back", "backNone" })
-                if (answer[name] is { } back && (EntityJson.Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
+                if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
         }
         return errors;
     }
@@ -95,12 +95,12 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
 
     /// <summary>The way back: <c>back</c> with the posted values filled in when the context value was posted, else <c>backNone</c>.</summary>
     public static string? Back(JsonObject answer, bool hasContext, IReadOnlyDictionary<string, string?> values)
-        => hasContext && EntityJson.Str(answer["back"]) is { } back ? Slot.Replace(back, m => Uri.EscapeDataString(values.GetValueOrDefault(m.Groups[1].Value) ?? "")) : EntityJson.Str(answer["backNone"]) ?? EntityJson.Str(answer["back"]);
+        => hasContext && Str(answer["back"]) is { } back ? Slot.Replace(back, m => Uri.EscapeDataString(values.GetValueOrDefault(m.Groups[1].Value) ?? "")) : Str(answer["backNone"]) ?? Str(answer["back"]);
 
     private static string? Text(JsonNode? node, string culture)
     {
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        return node is JsonObject o ? EntityJson.Str(o[fa ? "fa" : "en"]) ?? EntityJson.Str(o[fa ? "en" : "fa"]) : null;
+        return node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
     }
 
     /// <summary>The answer shown to the user: the part's answer, else the definition's text for "no answer" or for an engine that cannot be reached (with <c>{detail}</c>).</summary>
@@ -116,8 +116,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (p is null || p["context"] is not JsonObject context || p["answer"] is not JsonObject answer || EntityJson.Str(p["prompt"]) is not { } wording) return ActionOutcome.NotSetUp;
-        var questionField = EntityJson.Str(p["question"]) ?? "question";
+        if (p is null || p["context"] is not JsonObject context || p["answer"] is not JsonObject answer || Str(p["prompt"]) is not { } wording) return ActionOutcome.NotSetUp;
+        var questionField = Str(p["question"]) ?? "question";
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
             return ActionOutcome.Refused(questionField, p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("Write a question.", "سؤال خود را بنویسید."));
@@ -126,24 +126,24 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (services.GetServices<IAiPart>().FirstOrDefault(part => part.Key == EntityJson.Str(p["part"])) is not { } named) return ActionOutcome.NotSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(context["recordType"]), ct) is not { } type || context["match"] is not JsonObject { Count: 1 } match) return ActionOutcome.NotSetUp;
+        if (services.GetServices<IAiPart>().FirstOrDefault(part => part.Key == Str(p["part"])) is not { } named) return ActionOutcome.NotSetUp;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(context["recordType"]), ct) is not { } type || context["match"] is not JsonObject { Count: 1 } match) return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
 
         // the content: the one row the posted value finds, under the reader's row access and the where; no posted value = no record is open
-        var posted = invocation.Values.GetValueOrDefault(EntityJson.Str(match.First().Value) ?? "");
+        var posted = invocation.Values.GetValueOrDefault(Str(match.First().Value) ?? "");
         var hasContext = !string.IsNullOrWhiteSpace(posted);
-        var content = EntityJson.Str(context["none"]) ?? "";
+        var content = Str(context["none"]) ?? "";
         if (hasContext)
         {
-            content = EntityJson.Str(context["missing"]) ?? "";
+            content = Str(context["missing"]) ?? "";
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
             var pick = RecordReadAction.PickSql(type, new JsonObject { ["match"] = match.DeepClone(), ["where"] = context["where"]?.DeepClone() }, invocation.Values, invocation.Roles, invocation.UserName);
             var db = services.GetRequiredService<PEMSDbContext>();
             if (pick is { } read && RecordLookups.Id(await RecordDb.ScalarAsync(db, read.Sql, read.Parameters, ct)) is { } id && await RecordFields.RowAsync(db, type, id, ct) is { } row)
             {
                 var hidden = type.HiddenFrom(invocation.Roles);
-                content = ContextText(EntityJson.Str(context["text"]) ?? "", row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal));
+                content = ContextText(Str(context["text"]) ?? "", row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal));
             }
         }
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, content, question, invocation.Culture),

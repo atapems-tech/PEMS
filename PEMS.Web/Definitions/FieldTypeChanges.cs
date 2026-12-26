@@ -22,7 +22,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
         var key = served.Summary.Key;
         if (!RecordSql.IsModelKey(key, out var module, out var model) || await store.GetPublishedAsync(SlugKinds.Model, key) is not { } published) return [];
         if (JsonNode.Parse(published.PayloadJson) is not JsonObject now || Field(now, field) is not { } was) return [];
-        var from = KindChecks.Str(was["type"]) ?? "text";
+        var from = Str(was["type"]) ?? "text";
 
         var next = (JsonObject)now.DeepClone();
         var changed = Field(next, field)!;
@@ -71,14 +71,14 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
         void Named(JsonNode? node, string at, string where, string? itself)
         {
             if (at == itself) return;
-            if (KindChecks.Str(node) is { } text && word.IsMatch(text)) places.Add(where + at);
+            if (Str(node) is { } text && word.IsMatch(text)) places.Add(where + at);
             for (var i = 0; node is JsonArray list && i < list.Count; i++) Named(list[i], $"{at}/{i}", where, itself);
             foreach (var (name, value) in (node as JsonObject ?? []).ExceptBy(Languages, p => p.Key))
                 if (name == field) places.Add($"{where}{at}/{name}"); else Named(value, $"{at}/{name}", where, itself);
         }
     }
 
-    private static JsonObject? Field(JsonObject model, string slug) => (model["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => KindChecks.Str(f["slug"]) == slug);
+    private static JsonObject? Field(JsonObject model, string slug) => Objects(model["fields"]).FirstOrDefault(f => Str(f["slug"]) == slug);
 
     private static JsonNode? Number(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
 }

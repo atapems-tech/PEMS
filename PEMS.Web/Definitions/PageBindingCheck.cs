@@ -33,7 +33,7 @@ internal static class PageBindingCheck
     /// <summary>The rows of a binding come from a grid data source of this host.</summary>
     private static void Source(JsonNode? source, string at, List<DefinitionFieldError> errors)
     {
-        if (!Regex.IsMatch(KindChecks.Str(source) ?? "", "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+        if (!Regex.IsMatch(Str(source) ?? "", "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
     }
 
     /// <summary>The rows, columns and values of a matrix.</summary>
@@ -94,7 +94,7 @@ internal static class PageBindingCheck
             var fltSrc = fltItem["source"] is JsonValue fltSv && fltSv.GetValueKind() == JsonValueKind.String ? (string?)fltSv : null;
             if (fltSrc is null || !Regex.IsMatch(fltSrc, "^/d/[a-z0-9][a-z0-9._-]*$")) errors.Add(new(fltAt + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
             errors.Expect(fltItem["searched"], IsYesNo, fltAt + "/searched", "searched is true or false.");
-            foreach (var fltNeed in new[] { "field", "valueField" }.Where(n => string.IsNullOrWhiteSpace(KindChecks.Str(fltItem[n])))) errors.Required(fltAt + "/" + fltNeed, fltNeed + " is required.");
+            foreach (var fltNeed in new[] { "field", "valueField" }.Where(n => string.IsNullOrWhiteSpace(Str(fltItem[n])))) errors.Required(fltAt + "/" + fltNeed, fltNeed + " is required.");
         }
     }
 
@@ -160,7 +160,7 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject fill) { errors.WrongType(at, "fill is an object (source, into, top)."); return; }
         Source(fill["source"], at, errors);
-        if (fill["into"] is { } into && string.IsNullOrWhiteSpace(KindChecks.Str(into))) errors.WrongType(at + "/into", "into names a list option of the component.");
+        if (fill["into"] is { } into && string.IsNullOrWhiteSpace(Str(into))) errors.WrongType(at + "/into", "into names a list option of the component.");
         foreach (var extra in fill.Select(x => x.Key).Where(k => k is not ("source" or "into" or "top"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a fill binding.");
     }
 }

@@ -78,7 +78,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         if (key is null || !first && idField is null) { part.Problem("the record binding needs a /d/ source and an idField."); return (false, null); }
         if (!first)
         {
-            if (KindChecks.Str(RuntimeValues.Substitute(record["id"]?.DeepClone(), part.Request)) is not { } id || string.IsNullOrWhiteSpace(id)) return (true, null);
+            if (Str(RuntimeValues.Substitute(record["id"]?.DeepClone(), part.Request)) is not { } id || string.IsNullOrWhiteSpace(id)) return (true, null);
             query.Insert(0, new("f." + idField, "eq:" + id));
         }
         if (await PageAsync(part, key, query, 1, 1, "record", "record is") is not { } result) return (false, null);
@@ -96,7 +96,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         if (data is null) { part.Problem($"the {what} cannot be read here."); return null; }
         var (key, query) = SourceOf(part, binding);
         if (key is null) { part.Problem($"the {what} binding needs a /d/ source."); return null; }
-        if (KindChecks.Str(binding["sort"]) is { } sort) query.Insert(0, new("sort", sort));
+        if (Str(binding["sort"]) is { } sort) query.Insert(0, new("sort", sort));
         var rows = new List<object>();
         for (var page = 1; ; page++)
         {
@@ -129,7 +129,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// <summary>The key of the grid data source a binding reads and the page's filters its address carries (<c>/d/key?f.fromDate={{params.fromDate|url}}</c>).</summary>
     private static (string? Key, List<KeyValuePair<string, string?>> Query) SourceOf(PageRender part, JsonObject binding)
     {
-        var address = (KindChecks.Str(RuntimeValues.Substitute(binding["source"]?.DeepClone(), part.Request)) ?? "").Split('?', 2);
+        var address = (Str(RuntimeValues.Substitute(binding["source"]?.DeepClone(), part.Request)) ?? "").Split('?', 2);
         var asked = System.Web.HttpUtility.ParseQueryString(address.Length == 2 ? address[1] : "");
         return (PageFilterChoices.KeyOf(address[0]), asked.AllKeys.OfType<string>().Where(n => n.StartsWith("f.", StringComparison.Ordinal) && !string.IsNullOrEmpty(asked[n]))
             .Select(n => new KeyValuePair<string, string?>(n, asked[n])).ToList());
@@ -146,9 +146,9 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private static IEnumerable<JsonObject> Objects(IReadOnlyList<object>? items) => (items ?? []).Select(i => JsonSerializer.SerializeToNode(i)).OfType<JsonObject>();
 
     /// <summary>A text of the binding; null when it is missing, blank or no text.</summary>
-    private static string? Text(JsonObject binding, string name) => KindChecks.Str(binding[name]) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+    private static string? Text(JsonObject binding, string name) => Str(binding[name]) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
 
-    private static string Shown(JsonNode? node) => node is null ? "" : KindChecks.Str(node) ?? node.ToJsonString().Trim('"');
+    private static string Shown(JsonNode? node) => node is null ? "" : Str(node) ?? node.ToJsonString().Trim('"');
 
     /// <summary>The value of a row as text; "" for no field and for an object or a list.</summary>
     private static string Cell(JsonObject row, string? field) => field is not null && row[field] is JsonValue v ? Shown(v) : "";
@@ -175,7 +175,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     {
         foreach (var (option, property) in map)
         {
-            if (KindChecks.Str(property) is not { } text) continue;
+            if (Str(property) is not { } text) continue;
             if (text.Contains('{')) PageRenderer.SetOption(options, option, JsonValue.Create(Filled(text, row, text.StartsWith('/')))!);
             else if (row[text] is { } cell) PageRenderer.SetOption(options, option, cell.DeepClone());
         }
@@ -188,7 +188,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// </summary>
     private async Task<bool> ChartAsync(PageRender part, JsonObject chart, JsonObject options)
     {
-        var kind = KindChecks.Str(chart["kind"]) ?? "bar";
+        var kind = Str(chart["kind"]) ?? "bar";
         string? Say(string name) => PageRenderer.TextOf(chart[name], part.Culture);
         var spec = new JsonObject { ["kind"] = kind, ["ariaLabel"] = Say("ariaLabel") ?? "", ["emptyText"] = Say("emptyText") ?? "-", ["stacked"] = kind != "gauge" && On(chart["stacked"]) };
         options["spec"] = spec;
@@ -199,7 +199,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             spec["labels"] = new JsonArray();
             spec["series"] = new JsonArray();
             spec["centerLabel"] = Say("centerLabel") ?? "";
-            spec["unit"] = KindChecks.Str(chart["unit"]) ?? "%";
+            spec["unit"] = Str(chart["unit"]) ?? "%";
             if (WholeNumber(chart["decimals"]) is { } decimals) spec["decimals"] = Math.Clamp(decimals, 0, 4);
             if (gauge.Count > 0 && double.TryParse(Cell(gauge[0], valueField), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) spec["value"] = value;
             return true;
@@ -208,7 +208,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         var others = Say("othersLabel");
         if (await RowsAsync(part, chart, "chart", others is null ? Top(chart) : null) is not { } rows) return false;
         // SCRUM-944: othersLabel folds the rows past `top` into one "Other"
-        if (others is not null && Top(chart) is { } top && rows.Count > top && series is [var only] && KindChecks.Str(only?["field"]) is { Length: > 0 } folded)
+        if (others is not null && Top(chart) is { } top && rows.Count > top && series is [var only] && Str(only?["field"]) is { Length: > 0 } folded)
         {
             var ordered = rows.OrderByDescending(r => Number(r, folded)).ToList();
             var rest = ordered.Skip(top).Sum(r => Number(r, folded));
@@ -221,7 +221,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         if (kind == "donut" && spec["series"]![0] is { } ring) spec["centerLabel"] = Say("centerLabel") ?? (string?)ring["name"];
         // SCRUM-944: labels "yyyy-MM" shown as month names (Jalali in Persian); a colour per label from the chart palette (Low neutral, Critical negative)
         if (On(chart["monthly"])) spec["monthly"] = true;
-        if (chart["colors"] is JsonObject colors) spec["colors"] = List(labels.Select(l => (JsonNode?)(KindChecks.Str(colors[l]) is { } token ? PageRenderer.ChartColor(token) : null)));
+        if (chart["colors"] is JsonObject colors) spec["colors"] = List(labels.Select(l => (JsonNode?)(Str(colors[l]) is { } token ? PageRenderer.ChartColor(token) : null)));
         return true;
     }
 
@@ -231,7 +231,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     {
         var field = Text(series, "field")!;
         var entry = new JsonObject { ["name"] = PageRenderer.TextOf(series["name"], culture) ?? field, ["values"] = List(rows.Select(r => (JsonNode?)Number(r, field))) };
-        if (KindChecks.Str(series["color"]) is { } color) entry["color"] = color;
+        if (Str(series["color"]) is { } color) entry["color"] = color;
         return entry;
     }
 

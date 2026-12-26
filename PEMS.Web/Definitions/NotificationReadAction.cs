@@ -32,7 +32,7 @@ public sealed class NotificationReadAction(IServiceScopeFactory scopes) : IActio
 
     /// <summary>The kinds of <c>relatedType</c>: one text, or a list.</summary>
     public static List<string> Kinds(JsonObject? parameters)
-        => EntityJson.Str(parameters?["relatedType"]) is { } one ? [one] : parameters?["relatedType"] is JsonArray list ? EntityJson.Names(list).ToList() : [];
+        => Str(parameters?["relatedType"]) is { } one ? [one] : parameters?["relatedType"] is JsonArray list ? EntityJson.Names(list).ToList() : [];
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

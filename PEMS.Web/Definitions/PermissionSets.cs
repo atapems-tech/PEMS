@@ -38,7 +38,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
         errors.ExpectOnly(root, CatalogInputs.Of("permission-set"), "", "a property of a permission set");
-        var module = EntityJson.Str(root["module"]);
+        var module = Str(root["module"]);
         if (module is null || !ModuleName.IsMatch(module)) { errors.Required("/module", "module is the module name in PascalCase (the first part of every permission and role name)."); return errors; }
 
         var set = new Parts(root, module, new(StringComparer.OrdinalIgnoreCase), errors);
@@ -77,7 +77,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 Named(role, at, roles, n => RoleName.IsMatch(n) && (system || IsOwn(n)), "role", $"A role of the module is named {Module}.Role.");
                 Label(role, at);
                 foreach (var word in new[] { "domain", "category" })
-                    if (system && EntityJson.Str(role[word]) is null) Add($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}.");
+                    if (system && Str(role[word]) is null) Add($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}.");
                 Errors.Expect(role["sortOrder"], n => n is JsonValue number && number.TryGetValue<int>(out _), $"{at}/sortOrder", "sortOrder is a whole number.");
             }
         }
@@ -87,7 +87,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             foreach (var (grant, at) in Each("grants", "grant", "permission, roles", CatalogInputs.Of("permission-set.grant")))
             {
                 Errors.Expect(grant["keepActive"], IsYesNo, $"{at}/keepActive", "keepActive is true or false.");
-                if (!Gives(EntityJson.Str(grant["permission"])))
+                if (!Gives(Str(grant["permission"])))
                     Add($"{at}/permission", "not-declared", "Def_Err_Unknown", "A set grants only the permissions it declares, or those its module's models derive (module.model.action).");
                 if (EntityJson.Names(grant["roles"]) is not { Count: > 0 } names || names.Any(n => !RoleName.IsMatch(n)))
                     Add($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones).");
@@ -100,7 +100,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             var olds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (item, at) in Each("replaces", "replacement", "permission, by", CatalogInputs.Of("permission-set.replacement")))
             {
-                var old = EntityJson.Str(item["permission"]);
+                var old = Str(item["permission"]);
                 if (old is null || !Name.IsMatch(old) || !IsOwn(old)) Add($"{at}/permission", "invalid-name", "Def_Err_Key", $"permission is an old permission of the module, named {Module}.Action.");
                 else if (Declared.Contains(old)) Add($"{at}/permission", "invalid-name", "Def_Err_Key", "A permission the set still declares is not replaced.");
                 else if (!olds.Add(old)) Add($"{at}/permission", "duplicate", "Def_Err_Duplicate", $"'{old}' is replaced twice.");
@@ -116,7 +116,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         {
             foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description", CatalogInputs.Of("permission-set.separation")))
             {
-                var (first, second) = (EntityJson.Str(pair["first"]), EntityJson.Str(pair["second"]));
+                var (first, second) = (Str(pair["first"]), Str(pair["second"]));
                 foreach (var (side, named) in new[] { ("first", first), ("second", second) })
                     if (!Gives(named)) Add($"{at}/{side}", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares.");
                 if (Gives(second) && string.Equals(first, second, StringComparison.OrdinalIgnoreCase)) Add($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions.");
@@ -146,7 +146,7 @@ public sealed class PermissionSetKind : IDefinitionKind
 
         private void Named(JsonObject item, string at, HashSet<string> taken, Func<string, bool> right, string what, string rule)
         {
-            if (EntityJson.Str(item["name"]) is not { } name || !right(name)) Add($"{at}/name", "invalid-name", "Def_Err_Key", rule);
+            if (Str(item["name"]) is not { } name || !right(name)) Add($"{at}/name", "invalid-name", "Def_Err_Key", rule);
             else if (!taken.Add(name)) Add($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The {what} '{name}' is declared twice.");
         }
 

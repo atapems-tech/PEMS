@@ -23,8 +23,8 @@ public sealed class CalendarProvider : IGridDataProvider
     {
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Properties, "", "a parameter of calendar");
-        if (EntityJson.Str(parameters?["unit"]) is not ("period" or "month")) errors.Required("/unit", "unit is period or month.");
-        if (parameters?["preset"] is { } preset && !(EntityJson.Str(preset) is { } named && named != Custom && Presets.Contains(named))) errors.WrongType("/preset", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + ".");
+        if (Str(parameters?["unit"]) is not ("period" or "month")) errors.Required("/unit", "unit is period or month.");
+        if (parameters?["preset"] is { } preset && !(Str(preset) is { } named && named != Custom && Presets.Contains(named))) errors.WrongType("/preset", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + ".");
         if (parameters?["openMonths"] is { } open && WholeNumber(open) is not (>= 1 and <= MaxMonths)) errors.WrongType("/openMonths", $"openMonths is a whole number from 1 to {MaxMonths}.");
         return errors;
     }

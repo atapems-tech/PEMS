@@ -38,7 +38,7 @@ public sealed class RowsTreeProvider : IDataSourceProvider
         return errors;
     }
 
-    private static bool IsName(JsonNode? node) => EntityJson.Str(node) is { } text && Name.IsMatch(text);
+    private static bool IsName(JsonNode? node) => Str(node) is { } text && Name.IsMatch(text);
 
     private static void CheckLevel(JsonObject level, string at, CatalogInputs allowed, int depth, List<DefinitionFieldError> errors)
     {
@@ -62,12 +62,12 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, IReadOnlyDictionary<string, string?> query, CancellationToken ct)
     {
         var executor = services.GetRequiredService<DataSourceExecutor>();
-        if (await executor.AccessAsync(EntityJson.Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return null;
+        if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return null;
         var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), query);
         var rows = new Dictionary<string, IReadOnlyList<JsonObject>>(StringComparer.Ordinal);
         async Task ReadLevelAsync(JsonObject level, string at, IReadOnlyList<KeyValuePair<string, string?>> values)
         {
-            var read = await RowsUnionList.AllAsync(executor, EntityJson.Str(level["source"])!, values, request.Culture, request.Roles, request.UserName, ct);
+            var read = await RowsUnionList.AllAsync(executor, Str(level["source"])!, values, request.Culture, request.Roles, request.UserName, ct);
             rows[at] = read.Select(r => JsonSerializer.SerializeToNode(r, Web)).OfType<JsonObject>().ToList();
             foreach (var (name, list) in level["lists"] as JsonObject ?? []) if (list is JsonObject inner) await ReadLevelAsync(inner, $"{at}/{name}", []);
         }
@@ -82,8 +82,8 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     /// <summary>The finished rows of a level by the value of its <c>on</c> column (<c>""</c> for the first level).</summary>
     private static ILookup<string, JsonNode?> Level(JsonObject level, string at, Func<string, IReadOnlyList<JsonObject>> rowsOf)
     {
-        string? id = EntityJson.Str(level["id"]), parent = EntityJson.Str(level["parent"]), on = at.Length == 0 ? null : EntityJson.Str(level["on"]);
-        var children = EntityJson.Str(level["children"]) ?? "children";
+        string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);
+        var children = Str(level["children"]) ?? "children";
         var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject).ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
         var rows = rowsOf(at);
         var ids = id is null ? [] : rows.Select(r => Text(r, id)).Where(k => k.Length > 0).ToHashSet(StringComparer.Ordinal);
@@ -100,5 +100,5 @@ public sealed class RowsTreeProvider : IDataSourceProvider
         return roots.ToLookup(r => on is null ? "" : Text(r, on), r => (JsonNode?)Finish(r), StringComparer.Ordinal);
     }
 
-    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(EntityJson.Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
+    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
 }

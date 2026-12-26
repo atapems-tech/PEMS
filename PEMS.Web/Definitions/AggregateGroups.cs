@@ -13,7 +13,7 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 
     /// <summary>SCRUM-1384: the measure over the one row per group the database answers with; its value is in <paramref name="index"/>. A sum, an average or a bound of one value is that value.</summary>
     public static AggregateMeasure Grouped(JsonObject node, int index)
-        => new(EntityJson.Str(node["name"])!, EntityJson.Str(node["fn"]) is "count" or "countDistinct" ? Counted : EntityJson.Str(node["fn"])!, index);
+        => new(Str(node["name"])!, Str(node["fn"]) is "count" or "countDistinct" ? Counted : Str(node["fn"])!, index);
 }
 
 /// <summary>The groups of a total: rows whose first column is the group key and the rest the values, made into one row per group with its measures, then sorted and paged like any grid.</summary>

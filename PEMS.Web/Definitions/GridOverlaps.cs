@@ -24,13 +24,13 @@ public static class GridOverlaps
     private static IEnumerable<DefinitionFieldError> Validate(JsonObject overlap, string at)
     {
         foreach (var name in Known.Unknown(overlap)) yield return new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of an overlap column.");
-        if (overlap[Over] is { } over && EntityJson.Str(over) is not (All or Page)) yield return new($"{at}/{Over}", "wrong-type", "Def_Err_Type", "over is all (every row the list holds) or page (the default).");
+        if (overlap[Over] is { } over && Str(over) is not (All or Page)) yield return new($"{at}/{Over}", "wrong-type", "Def_Err_Type", "over is all (every row the list holds) or page (the default).");
     }
 
     /// <summary>The request that reads the rows a column is compared with: the same list without paging, only the rows whose span touches the span of the page; null when no row of the page has a span.</summary>
     public static GridRequest? Asked(JsonObject overlap, IReadOnlyList<Dictionary<string, object?>> items, GridRequest grid)
     {
-        if (EntityJson.Str(overlap["start"]) is not { Length: > 0 } start || EntityJson.Str(overlap["end"]) is not { Length: > 0 } end) return null;
+        if (Str(overlap["start"]) is not { Length: > 0 } start || Str(overlap["end"]) is not { Length: > 0 } end) return null;
         var (from, to) = (EntityCatalog.Camel(start), EntityCatalog.Camel(end));
         var spans = items.Select(r => (Start: ModelViews.Time(r.GetValueOrDefault(from)), End: ModelViews.Time(r.GetValueOrDefault(to)))).Where(s => s.Start is not null && s.End is not null).ToList();
         if (spans.Count == 0) return null;
@@ -49,8 +49,8 @@ public static class GridOverlaps
         var others = new Dictionary<string, List<Dictionary<string, object?>>>(StringComparer.Ordinal);
         if (items.Count == 0 || items.Count >= total || JsonNode.Parse(overlapsJson ?? "[]") is not JsonArray overlaps) return others;
         var shown = items.Select(r => EntityJson.Show(r.GetValueOrDefault(key))).ToHashSet(StringComparer.Ordinal);
-        foreach (var overlap in overlaps.OfType<JsonObject>().Where(o => EntityJson.Str(o[Over]) == All))
-            if (EntityJson.Str(overlap["name"]) is { Length: > 0 } name && Asked(overlap, items, grid) is { } asked)
+        foreach (var overlap in overlaps.OfType<JsonObject>().Where(o => Str(o[Over]) == All))
+            if (Str(overlap["name"]) is { Length: > 0 } name && Asked(overlap, items, grid) is { } asked)
                 others[name] = (await read(asked)).Where(r => !shown.Contains(EntityJson.Show(r.GetValueOrDefault(key)))).ToList();
         return others;
     }
@@ -65,12 +65,12 @@ public static class GridOverlaps
             var at = $"/overlaps/{i}";
             if (overlaps[i] is not JsonObject o) { yield return new(at, "wrong-type", "Def_Err_Type", "An overlap column is an object { name, by, start, end, except }."); continue; }
             foreach (var error in Validate(o, at)) yield return error;
-            var name = EntityJson.Str(o["name"]);
+            var name = Str(o["name"]);
             if (string.IsNullOrWhiteSpace(name)) yield return new($"{at}/name", "required", "Def_Err_Required", "An overlap column needs a name (the column key).");
             else if (fields.Append(keyProperty).Any(f => string.Equals(EntityCatalog.Camel(f), name, StringComparison.OrdinalIgnoreCase)))
                 yield return new($"{at}/name", "duplicate", "Def_Err_Type", $"'{name}' is the key of a field; an overlap column has a name of its own.");
             if (Rule(o) is not { } rule) { yield return new(at, "wrong-type", "Def_Err_Type", "An overlap column needs by, start and end (field names); except is an object of value lists."); continue; }
-            foreach (var (part, field) in new[] { ("by", EntityJson.Str(o["by"])!), ("start", EntityJson.Str(o["start"])!), ("end", EntityJson.Str(o["end"])!) })
+            foreach (var (part, field) in new[] { ("by", Str(o["by"])!), ("start", Str(o["start"])!), ("end", Str(o["end"])!) })
                 if (!fields.Contains(field, StringComparer.Ordinal)) yield return new($"{at}/{part}", "not-exposed", "Def_Err_NotReadable", $"'{field}' is not one of the fields of this data source.");
             foreach (var field in (o["except"] as JsonObject)?.Select(e => e.Key) ?? [])
                 if (!fields.Contains(field, StringComparer.Ordinal)) yield return new($"{at}/except/{field}", "not-exposed", "Def_Err_NotReadable", $"'{field}' is not one of the fields of this data source.");
@@ -87,7 +87,7 @@ public static class GridOverlaps
         var window = new ViewWindow(DateTime.MinValue, DateTime.MaxValue);   // every row of the page counts
         foreach (var o in overlaps.OfType<JsonObject>())
         {
-            if (EntityJson.Str(o["name"]) is not { Length: > 0 } name || Rule(o) is not { } rule) continue;
+            if (Str(o["name"]) is not { Length: > 0 } name || Rule(o) is not { } rule) continue;
             var flags = ModelViews.Conflicts(others?.GetValueOrDefault(name) is { Count: > 0 } outside ? [.. items, .. outside] : items, rule, window);
             for (var i = 0; i < items.Count; i++) items[i][name] = flags[i];
         }
@@ -96,7 +96,7 @@ public static class GridOverlaps
     // the rule of a column, over the row keys of the grid: a slug as it is, a property in camel case
     private static ConflictRule? Rule(JsonObject o)
     {
-        if (EntityJson.Str(o["by"]) is not { Length: > 0 } by || EntityJson.Str(o["start"]) is not { Length: > 0 } start || EntityJson.Str(o["end"]) is not { Length: > 0 } end) return null;
+        if (Str(o["by"]) is not { Length: > 0 } by || Str(o["start"]) is not { Length: > 0 } start || Str(o["end"]) is not { Length: > 0 } end) return null;
         var rule = new JsonObject { ["overlap"] = EntityCatalog.Camel(by), ["start"] = EntityCatalog.Camel(start), ["end"] = EntityCatalog.Camel(end) };
         switch (o["except"])
         {

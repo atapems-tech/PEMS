@@ -41,13 +41,13 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         if (shared && !IsSlug(parameters["setup"])) errors.WrongType("/setup", "setup is the key of another file-analysis data source.");
         if (!shared || parameters["source"] is not null) RowsReadStep.CheckSource(parameters, 1, errors);
         foreach (var name in new[] { "file", "name", "read", "part" })
-            if (EntityJson.Str(parameters[name]) is not { Length: > 0 } && !(shared && name != "part" && parameters[name] is null)) errors.Required("/" + name, $"{name} is required.");
-        if (EntityJson.Str(parameters["read"]) is { } read) CheckWay(read, "/read", parameters, shared, errors);
+            if (Str(parameters[name]) is not { Length: > 0 } && !(shared && name != "part" && parameters[name] is null)) errors.Required("/" + name, $"{name} is required.");
+        if (Str(parameters["read"]) is { } read) CheckWay(read, "/read", parameters, shared, errors);
         if (!shared && parameters["answer"] is null) errors.Required("/answer", "answer says what is read in the file.");
-        if (parameters["answer"] is { } answer && EntityJson.Str(parameters["part"]) is { } part && part is not ("head" or "warnings") && FileAnswer.Of(answer as JsonObject).List(part) is null)
+        if (parameters["answer"] is { } answer && Str(parameters["part"]) is { } part && part is not ("head" or "warnings") && FileAnswer.Of(answer as JsonObject).List(part) is null)
             errors.Add(new("/part", "invalid", "Def_Err_Type", "part is head, warnings or a list of the input answer."));
         new FileReadingSetup(errors).Check(parameters);
-        if (parameters["hint"] is { } hint && EntityJson.Str(hint) is not { Length: > 0 }) errors.WrongType("/hint", "hint is the name of a request parameter.");
+        if (parameters["hint"] is { } hint && Str(hint) is not { Length: > 0 }) errors.WrongType("/hint", "hint is the name of a request parameter.");
         if (parameters["readWhen"] is { } choices)
         {
             if (choices is not JsonObject { Count: > 0 } map) errors.WrongType("/readWhen", "readWhen maps a way to read to a condition over param.");
@@ -55,7 +55,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
                 foreach (var (name, condition) in map)
                 {
                     CheckWay(name, "/readWhen/" + name, parameters, shared, errors);
-                    if (EntityJson.Str(condition) is not { Length: > 0 } text) errors.WrongType("/readWhen/" + name, "An expression over param is expected.");
+                    if (Str(condition) is not { Length: > 0 } text) errors.WrongType("/readWhen/" + name, "An expression over param is expected.");
                     else errors.CheckExpression(text, Roots, "/readWhen/" + name);
                 }
         }
@@ -73,7 +73,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     {
         using var scope = ActionScope.Open(scopes);
         return await ShapeAsync(scope.ServiceProvider, request.Parameters, ct) is not { } p || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>()
-            .AccessAsync(EntityJson.Str(p["source"])!, request.Culture, request.Roles, request.UserName, "core", ct, EntityJson.Str(p[RecordAccess.Permission])) != DataStatus.Forbidden;
+            .AccessAsync(Str(p["source"])!, request.Culture, request.Roles, request.UserName, "core", ct, Str(p[RecordAccess.Permission])) != DataStatus.Forbidden;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -84,17 +84,17 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         if (await ShapeAsync(services, request.Parameters, ct) is not { } p || RowsPipelineProvider.Filters(p["args"] as JsonObject, given) is not { } filters) return ([], 0);
-        var files = await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, 1, request.Culture, request.Roles, request.UserName, ct, EntityJson.Str(p[RecordAccess.Permission]));
+        var files = await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), Str(p["source"])!, filters, 1, request.Culture, request.Roles, request.UserName, ct, Str(p[RecordAccess.Permission]));
         if (files.Count == 0) return ([], 0);
 
-        var hinted = EntityJson.Str(p["hint"]);
+        var hinted = Str(p["hint"]);
         var answer = FileAnswer.Of(p["answer"] as JsonObject);
-        var way = ReadOf(EntityJson.Str(p["read"]), p["readWhen"] as JsonObject, given);
-        var found = await ReadAsync(services, FileReading.Text(files[0], EntityJson.Str(p["file"])), FileReading.Text(files[0], EntityJson.Str(p["name"])) ?? "", way, p, answer,
+        var way = ReadOf(Str(p["read"]), p["readWhen"] as JsonObject, given);
+        var found = await ReadAsync(services, FileReading.Text(files[0], Str(p["file"])), FileReading.Text(files[0], Str(p["name"])) ?? "", way, p, answer,
             hinted is not null && !string.IsNullOrWhiteSpace(given.GetValueOrDefault(hinted)) ? given[hinted] : null, request.UserName, ct);
         // the filters that chose the file and how it is read are not asked of the rows found in it
         var taken = Regex.Matches(p["args"]?.ToJsonString() + p["readWhen"]?.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)").Select(m => m.Groups[1].Value).Append(hinted ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return GridRows.Page(Part(EntityJson.Str(p["part"]), found, answer, p["head"] as JsonObject, way), request.Grid, taken);
+        return GridRows.Page(Part(Str(p["part"]), found, answer, p["head"] as JsonObject, way), request.Grid, taken);
     }
 
     /// <summary>The parameters with those of the source <c>setup</c> names below them, but not its permission; null when that source is not one of this kind.</summary>
@@ -102,9 +102,9 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     {
         var own = new JsonObject();
         foreach (var (name, value) in parameters) own[name] = value is null ? null : value.StartsWith('{') ? JsonNode.Parse(value) : JsonValue.Create(value);
-        if (EntityJson.Str(own["setup"]) is not { } setup) return own;
+        if (Str(own["setup"]) is not { } setup) return own;
         if (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", setup, "core", ct) is not { } published
-            || JsonNode.Parse(published.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
+            || JsonNode.Parse(published.PayloadJson) is not JsonObject root || Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
         foreach (var (name, value) in shared) if (name != RecordAccess.Permission && !own.ContainsKey(name)) own[name] = value?.DeepClone();
         return await new ParameterSettings(services).FilledAsync(own, ct) as JsonObject;   // SCRUM-1427: the settings the shared setup names, as those of a source of its own
     }
@@ -129,7 +129,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
             var roots = new Dictionary<string, object?> { ["param"] = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.OrdinalIgnoreCase) };
             foreach (var (name, condition) in readWhen)
             {
-                try { if (ExpressionCompiler.Compile(EntityJson.Str(condition) ?? "", Roots).EvaluateCondition(new ExpressionContext(roots, DateTime.Now))) return name; }
+                try { if (ExpressionCompiler.Compile(Str(condition) ?? "", Roots).EvaluateCondition(new ExpressionContext(roots, DateTime.Now))) return name; }
                 catch (ExpressionException) { /* a condition that cannot be worked out does not hold */ }
             }
         }

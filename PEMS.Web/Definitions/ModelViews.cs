@@ -61,8 +61,8 @@ public sealed record ConflictRule(string Overlap, string Start, string End, IRea
     /// <summary>The rule from its JSON; null when <c>overlap</c>, <c>start</c> or <c>end</c> is missing, or <c>except</c> is not an object of value lists.</summary>
     public static ConflictRule? Parse(JsonObject? json)
     {
-        if (json is null || KindChecks.Str(json["overlap"]) is not { Length: > 0 } overlap || KindChecks.Str(json["start"]) is not { Length: > 0 } start
-            || KindChecks.Str(json["end"]) is not { Length: > 0 } end) return null;
+        if (json is null || Str(json["overlap"]) is not { Length: > 0 } overlap || Str(json["start"]) is not { Length: > 0 } start
+            || Str(json["end"]) is not { Length: > 0 } end) return null;
         var except = new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal);
         switch (json["except"])
         {
@@ -248,7 +248,7 @@ public static class ModelViews
     public static async Task<Dictionary<string, string?>> GridOfAsync(IServiceProvider services, RecordType type, string? paths, CancellationToken ct)
     {
         var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", type.Key, "core", ct);
-        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject parameters)
+        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || Str(root["provider"]) != "record" || root["parameters"] is not JsonObject parameters)
             throw new GridQueryException($"The grid of {type.Key} is not set up.");
         return GridParameters(parameters, paths);
     }
@@ -373,7 +373,7 @@ public static class ModelViews
     {
         var copy = (JsonObject)grid.DeepClone();
         if (copy["lookups"] is not JsonArray lookups) copy["lookups"] = lookups = new JsonArray();
-        var named = lookups.OfType<JsonObject>().Select(l => KindChecks.Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var named = lookups.OfType<JsonObject>().Select(l => Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var paths = (pathsJson is null ? null : JsonNode.Parse(pathsJson)) as JsonArray ?? [];
         foreach (var path in paths.Select(KindChecks.Str).OfType<string>())
         {
@@ -381,7 +381,7 @@ public static class ModelViews
             if (steps.Length != 2 || !Slug.IsValid(steps[0]) || !Slug.IsValid(steps[1]) || !named.Add(path)) continue;
             lookups.Add(new JsonObject { ["name"] = path, ["field"] = steps[0], ["label"] = steps[1] });
         }
-        return copy.ToDictionary(p => p.Key, p => KindChecks.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
+        return copy.ToDictionary(p => p.Key, p => Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -392,10 +392,10 @@ public static class ModelViews
     {
         if (flags is null) return null;
         var marks = rows.Select(_ => new List<string>()).ToList();
-        if (KindChecks.Str(flags["overdue"]) is { } overdue)
+        if (Str(flags["overdue"]) is { } overdue)
             for (var i = 0; i < rows.Count; i++)
                 if (rows[i].GetValueOrDefault(overdue) is true) marks[i].Add("overdue");
-        if (ConflictRule.Parse(flags["conflict"] as JsonObject) is { } rule && ViewWindow.Parse(KindChecks.Str(window?["from"]), KindChecks.Str(window?["to"]), today) is { } span)
+        if (ConflictRule.Parse(flags["conflict"] as JsonObject) is { } rule && ViewWindow.Parse(Str(window?["from"]), Str(window?["to"]), today) is { } span)
         {
             var conflicts = Conflicts(rows, rule, span);
             for (var i = 0; i < rows.Count; i++)

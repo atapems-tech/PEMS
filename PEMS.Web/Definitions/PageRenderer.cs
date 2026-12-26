@@ -61,7 +61,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
 
     /// <summary>Whether the user has the permission <paramref name="node"/> names for what <paramref name="options"/> lead to; true when it names none.</summary>
     private async Task<bool> MayAsync(JsonNode? node, JsonObject options, PageRender render)
-        => KindChecks.Str(node) is not { } permission || string.IsNullOrWhiteSpace(permission) || await GrantedAsync(permission, AddressOf(options), render);
+        => Str(node) is not { } permission || string.IsNullOrWhiteSpace(permission) || await GrantedAsync(permission, AddressOf(options), render);
 
     private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{\{[^}]*\}\}|\{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -100,13 +100,13 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
 
     /// <summary>SCRUM-1270: the address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
-    private static string? AddressOf(JsonObject options) => KindChecks.Str(options["href"]) ?? KindChecks.Str(options["url"]);
+    private static string? AddressOf(JsonObject options) => Str(options["href"]) ?? Str(options["url"]);
 
     /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>), and (SCRUM-1385) the actions in the head of a record (<c>hero.actions[]</c>), whose <c>permission</c> the user lacks are left out.</summary>
     private async Task KeepPermittedActionsAsync(JsonObject options, PageRender render)
     {
         foreach (var holder in (options["columns"] as JsonArray ?? []).Append(options["hero"]).OfType<JsonObject>())
-            foreach (var action in (holder["actions"] as JsonArray ?? []).OfType<JsonObject>().ToList())
+            foreach (var action in Objects(holder["actions"]).ToList())
                 if (!await MayAsync(action["permission"], action, render)) ((JsonArray)holder["actions"]!).Remove(action);
     }
 
@@ -116,7 +116,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// <summary>SCRUM-1294: the action key of a stored-action address (<c>/a/{key}</c>, a query or fragment cut off); null for any other value or an address with a placeholder.</summary>
     private static string? ActionKeyOf(JsonNode? value)
     {
-        if (KindChecks.Str(value) is not { } address || !address.StartsWith("/a/", StringComparison.Ordinal)) return null;
+        if (Str(value) is not { } address || !address.StartsWith("/a/", StringComparison.Ordinal)) return null;
         var key = address[3..].Split('?', '#')[0];
         return key.Length == 0 || key.IndexOfAny(['/', '{', '}']) >= 0 ? null : key;
     }
@@ -209,7 +209,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (node["css"] is JsonValue css && !string.IsNullOrWhiteSpace((string)css!)) html.Append(" class=\"").Append(WebUtility.HtmlEncode((string)css!)).Append('"');
         foreach (var a in node["attrs"] as JsonObject ?? []) html.Append(' ').Append(a.Key).Append("=\"").Append(WebUtility.HtmlEncode((string?)a.Value ?? "")).Append('"');
         html.Append('>');
-        foreach (var child in (node["children"] as JsonArray ?? []).OfType<JsonObject>()) await WriteNodeAsync(child, regions, render, html);
+        foreach (var child in Objects(node["children"])) await WriteNodeAsync(child, regions, render, html);
         html.Append("</").Append(tag).Append('>');
     }
 
@@ -235,7 +235,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         string? look = null;
         foreach (var instance in instances.OfType<JsonObject>())
         {
-            if (instance["tab"] is not JsonObject settings || KindChecks.Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key)) { plain.Add(instance); continue; }
+            if (instance["tab"] is not JsonObject settings || Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key)) { plain.Add(instance); continue; }
             if (tabs.Find(t => t.Key == key) is not { } tab) tabs.Add(tab = new Tab(key, settings));
             tab.Instances.Add(instance);
             if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant) ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;
@@ -268,7 +268,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (On(tab.Settings["hideWhenEmpty"])) html.Append(" data-hide-empty=\"1\"");
         if (On(tab.Settings["showCount"])) html.Append(" data-show-count=\"1\"");
         html.Append('>');
-        if (KindChecks.Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon)) html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
+        if (Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon)) html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
         html.Append(WebUtility.HtmlEncode(TextOf(tab.Settings["label"], culture) ?? tab.Key)).Append("</button>");
     }
 
@@ -330,10 +330,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         foreach (var instance in instances)
         {
             if (instance["col"] is not JsonObject col) { await FlushRowAsync(); await WriteInstanceAsync(instance, render, html, 0); continue; }
-            if (KindChecks.Str(instance["row"]) == "new") await FlushRowAsync();
+            if (Str(instance["row"]) == "new") await FlushRowAsync();
             var widths = new JsonObject();
             foreach (var name in ColWidths)
-                if (col[name] is JsonValue width) widths[name == "xs" ? "span" : name] = KindChecks.Str(width) ?? width.ToJsonString();
+                if (col[name] is JsonValue width) widths[name == "xs" ? "span" : name] = Str(width) ?? width.ToJsonString();
             if ((instance["bindings"] as JsonObject)?["each"] is JsonObject)
             {
                 // R6 (D-944-09): a part repeated per row with a col is a grid of tiles: every row in its own column
@@ -377,7 +377,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     private void Observe(string id, JsonObject instance, JsonObject? options, string? hiddenBy)
     {
         if (CurrentObserver.Value is not { } observer) return;
-        observer.Part(id, EntityJson.Str(instance["component"]) ?? "", (JsonObject)instance.DeepClone(),
+        observer.Part(id, Str(instance["component"]) ?? "", (JsonObject)instance.DeepClone(),
             (JsonObject)(options ?? ComponentSettings.Options(instance)).DeepClone(), hiddenBy);
     }
 
@@ -395,7 +395,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var render = page with { Id = (string?)instance["id"] ?? "?" };
         try
         {
-            if (KindChecks.Str(instance["visible"]) is { } visible && !ExpressionCompiler.Compile(visible, PageDefinitionKind.PageExpressionRoots).EvaluateCondition(render.Expressions))
+            if (Str(instance["visible"]) is { } visible && !ExpressionCompiler.Compile(visible, PageDefinitionKind.PageExpressionRoots).EvaluateCondition(render.Expressions))
             {
                 Observe(render.Id, instance, null, "visible");
                 return;
@@ -448,7 +448,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (!allowed) yield break;
             if (row is not null) seen = WithRecord(render.Expressions, row);
             // SCRUM-944: "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
-            if (row is not null && KindChecks.Str(record["showWhen"]) is { } showWhen && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
+            if (row is not null && Str(record["showWhen"]) is { } showWhen && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
             ApplyRecord(options, record, row, manifest, render.Culture);
         }
         if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render))) yield break;   // SCRUM-1385
@@ -523,8 +523,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// <summary>A text of a definition for the request's language: a plain string, or an object with fa and en (else Persian, then English); null when there is none.</summary>
     internal static string? TextOf(JsonNode? node, CultureInfo culture)
     {
-        if (node is not JsonObject texts) return KindChecks.Str(node);
-        return new[] { culture.TwoLetterISOLanguageName, "fa", "en" }.Select(k => KindChecks.Str(texts[k])).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
+        if (node is not JsonObject texts) return Str(node);
+        return new[] { culture.TwoLetterISOLanguageName, "fa", "en" }.Select(k => Str(texts[k])).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
     }
 
     /// <summary>

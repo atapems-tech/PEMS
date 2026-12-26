@@ -33,8 +33,8 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : IActionHan
     /// <summary>The models of the action, each with the name its number is returned by (none in a list).</summary>
     private static List<(string? Name, string? Model)> Types(JsonObject? parameters) => parameters?["recordTypes"] switch
     {
-        JsonObject named => named.Select(p => ((string?)p.Key, EntityJson.Str(p.Value))).ToList(),
-        JsonArray list => list.Select(t => ((string?)null, EntityJson.Str(t))).ToList(),
+        JsonObject named => named.Select(p => ((string?)p.Key, Str(p.Value))).ToList(),
+        JsonArray list => list.Select(t => ((string?)null, Str(t))).ToList(),
         _ => [],
     };
 

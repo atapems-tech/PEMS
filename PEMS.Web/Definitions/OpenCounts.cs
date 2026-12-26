@@ -43,7 +43,7 @@ public static class OpenCounts
     }
 
     private static bool Allowed(JsonNode? measures, JsonNode? where)
-        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && EntityJson.Str(measure["fn"]) is "count" or "expr" && !WhereWords.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
+        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && Str(measure["fn"]) is "count" or "expr" && !WhereWords.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
            && !WhereWords.HasParam(where) && !ReadsRequest(where);
 
     // the inputs of a where that read the request by a name of their own

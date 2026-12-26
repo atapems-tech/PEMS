@@ -67,7 +67,7 @@ public static class FileAsk
 
     private static string Shape(FileAnswer answer)
     {
-        static string Fields(JsonObject fields, string indent) => string.Join(",\n", fields.Select(f => $"{indent}\"{f.Key}\": {EntityJson.Str(f.Value)}"));
+        static string Fields(JsonObject fields, string indent) => string.Join(",\n", fields.Select(f => $"{indent}\"{f.Key}\": {Str(f.Value)}"));
         var parts = answer.Lists.Select(l => $"  \"{l.Name}\": [\n    {{\n{Fields(l.Fields, "      ")}\n    }}\n  ]").Append("  \"warnings\": [string]");
         if (answer.About is { } about) parts = parts.Prepend($"  \"{about}\": {{\n{Fields(answer.AboutFields, "    ")}\n  }}");
         return $"{{\n{string.Join(",\n", parts)}\n}}";

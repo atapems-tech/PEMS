@@ -88,7 +88,7 @@ public static partial class ModelFlows
         // SCRUM-1250 (wave 2, P17): a record with a scope starts in the status row its create picked; it gets no task
         if (ModelFlowRows.Of(flow, row) is { } rows)
         {
-            if (RecordLookups.Id(row.GetValueOrDefault(EntityJson.Str(rows["field"]) ?? "")) is { } first)
+            if (RecordLookups.Id(row.GetValueOrDefault(Str(rows["field"]) ?? "")) is { } first)
                 await WriteHistoryAsync(db, type, id, null, null, ModelFlowRows.StatusSlug(first), null, null, invocation.UserName, initiator, ct);
             return null;
         }

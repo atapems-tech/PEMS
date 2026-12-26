@@ -18,7 +18,7 @@ public static class RowsPipelineSeries
 
     public static List<Dictionary<string, object?>> Ancestors(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
-        string id = EntityJson.Str(stage["id"])!, parent = EntityJson.Str(stage["parent"])!, into = EntityJson.Str(stage["as"])!; var level = EntityJson.Str(stage["level"]);
+        string id = Str(stage["id"])!, parent = Str(stage["parent"])!, into = Str(stage["as"])!; var level = Str(stage["level"]);
         var parents = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase); var ids = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows)
             if (RowsPipelineStages.Text(row.GetValueOrDefault(id)) is { Length: > 0 } key && ids.TryAdd(key, row[id])) parents[key] = row.GetValueOrDefault(parent);
@@ -38,11 +38,11 @@ public static class RowsPipelineSeries
 
     public static List<Dictionary<string, object?>> Simulate(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
-        var columns = ((JsonObject)stage["columns"]!).Select(c => (Name: c.Key, Measure: EntityJson.Str(c.Value)!)).ToList();
+        var columns = ((JsonObject)stage["columns"]!).Select(c => (Name: c.Key, Measure: Str(c.Value)!)).ToList();
         foreach (var row in rows)
         {
-            double Value(string name) => RowsPipelineStages.Number(row.GetValueOrDefault(EntityJson.Str(stage[name]) ?? "")) ?? 0;
-            var seed = EntityJson.Str(stage["seed"]) is null ? 0 : (int)Math.Clamp(Value("seed"), int.MinValue, int.MaxValue);
+            double Value(string name) => RowsPipelineStages.Number(row.GetValueOrDefault(Str(stage[name]) ?? "")) ?? 0;
+            var seed = Str(stage["seed"]) is null ? 0 : (int)Math.Clamp(Value("seed"), int.MinValue, int.MaxValue);
             var found = Runs(Value("shape"), Value("scale"), Value("repairMean"), Value("horizon"), Value("runs") <= MaxRuns ? (int)Math.Max(Value("runs"), 0) : throw TooLong(), seed);
             foreach (var (name, measure) in columns) row[name] = found?.GetValueOrDefault(measure);
         }
@@ -89,7 +89,7 @@ public static class RowsPipelineSeries
         foreach (var (name, measure) in columns)
         {
             column(JsonValue.Create(name), $"{at}/columns/{name}");
-            if (EntityJson.Str(measure) is not { } of || !Measures.Contains(of)) errors.WrongType($"{at}/columns/{name}", "A measure of simulate is one of: " + string.Join(", ", Measures) + ".");
+            if (Str(measure) is not { } of || !Measures.Contains(of)) errors.WrongType($"{at}/columns/{name}", "A measure of simulate is one of: " + string.Join(", ", Measures) + ".");
         }
     }
 }

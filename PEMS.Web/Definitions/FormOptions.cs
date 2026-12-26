@@ -25,8 +25,8 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         var oneField = request.Parameters?.ContainsKey(OptionSearch.OneField) == true;   // SCRUM-1384: a searched field starts empty (SearchAsync, ChosenAsync), and so does every field while one is asked
         foreach (var field in fields.OfType<JsonObject>())
         {
-            var name = DataSourceDefinitionKind.Str(field["name"]);
-            var from = DataSourceDefinitionKind.Str(field["optionsFrom"]);
+            var name = Str(field["name"]);
+            var from = Str(field["optionsFrom"]);
             // SCRUM-1250 (model basis, E3): optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
@@ -81,17 +81,17 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             : new PublishedDefinition("data-source", key, request.AppKey, 1, inline.ToJsonString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inline.ToJsonString()))));
         if (published is null) return (OptionsAccess.Missing, null, null, null);
         var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
-        if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles)) return (OptionsAccess.Forbidden, published, root, null);
-        if (DataSourceDefinitionKind.Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, published, root, null);
-        if (DataSourceDefinitionKind.Str(root["kind"]) == "static") return (OptionsAccess.Allowed, published, root, null);
-        var providerKey = DataSourceDefinitionKind.Str(root["provider"]);
+        if (!await access.CanOpenAsync("data-source", key, Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles)) return (OptionsAccess.Forbidden, published, root, null);
+        if (Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, published, root, null);
+        if (Str(root["kind"]) == "static") return (OptionsAccess.Allowed, published, root, null);
+        var providerKey = Str(root["provider"]);
         if (providerKey is null || !_providers.TryGetValue(providerKey, out var provider)) return (OptionsAccess.NoProvider, published, root, null);
         if (provider.AllowedRoles is not null && !provider.AllowedRoles.Any(r => request.Roles.Contains(r, StringComparer.OrdinalIgnoreCase))) return (OptionsAccess.ProviderForbidden, published, root, provider);
         return (OptionsAccess.Allowed, published, root, provider);
     }
 
     private static Dictionary<string, string?> ParametersOf(JsonObject root)
-        => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+        => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
 
     /// <summary>
     /// SCRUM-1283: whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/> decides it: the hydrator's own
@@ -121,12 +121,12 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             case OptionsAccess.Forbidden: problems.Add($"The user may not read the data source \"{key}\"."); return [];
             case OptionsAccess.NotOptions: problems.Add($"The data source \"{key}\" gives grid rows, not options."); return [];
             case OptionsAccess.NoProvider: problems.Add($"The provider of \"{key}\" is not registered."); return [];
-            case OptionsAccess.ProviderForbidden: problems.Add($"The user may not read the provider \"{DataSourceDefinitionKind.Str(root!["provider"])}\"."); return [];
+            case OptionsAccess.ProviderForbidden: problems.Add($"The user may not read the provider \"{Str(root!["provider"])}\"."); return [];
         }
         IReadOnlyList<FieldOption> Found(IReadOnlyList<FieldOption> all) => search?.Of(all) ?? all;
         if (provider is null)
-            return Found((root!["items"] as JsonArray ?? []).OfType<JsonObject>()
-                .Select(o => new FieldOption { Value = DataSourceDefinitionKind.Str(o["value"])!, Label = o["label"]!.Deserialize<TranslatableText>(PemsJson.Options)! }).ToList());
+            return Found(Objects(root!["items"])
+                .Select(o => new FieldOption { Value = Str(o["value"])!, Label = o["label"]!.Deserialize<TranslatableText>(PemsJson.Options)! }).ToList());
 
         var parameters = ParametersOf(root!);
         var dataRequest = new DataSourceRequest(request.Culture, request.Roles, request.UserName, parameters, query);

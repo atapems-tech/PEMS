@@ -69,7 +69,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         if (value is not JsonObject text) { errors.WrongType(at, "A text column is { of, texts }."); return; }
         Known(text, CatalogInputs.Of("pipeline.texts"), at);
         ColumnAt(text["of"], at + "/of");
-        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null || EntityJson.Str(o["en"]) is null))
+        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || Str(o["fa"]) is null || Str(o["en"]) is null))
             errors.WrongType(at + "/texts", "texts maps 1 to 40 values to a text in fa and en.");
     }
 
@@ -86,7 +86,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         Known(body, CatalogInputs.Of("pipeline.split"), at);
         ColumnAt(body["column"], at + "/column");
         ColumnAt(body["as"], at + "/as");
-        errors.Expect(body["separator"], s => EntityJson.Str(s) is { Length: > 0 and <= 5 }, at + "/separator", "separator is a short text.");
+        errors.Expect(body["separator"], s => Str(s) is { Length: > 0 and <= 5 }, at + "/separator", "separator is a short text.");
     }
 
     private void Join(JsonObject body, string at)
@@ -115,7 +115,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             return;
         }
         Known(measure, CatalogInputs.Of("pipeline.measure"), at);
-        errors.Expect(measure["separator"], s => fn == "join" && EntityJson.Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
+        errors.Expect(measure["separator"], s => fn == "join" && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
         if (fn != "count") ColumnAt(measure["of"], at + "/of");
         if (fn is "slope" or "intercept") ColumnAt(measure["over"], at + "/over");
         if (measure["when"] is { } when) Expression(when, at + "/when");
@@ -159,18 +159,18 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Expression(JsonNode? node, string at)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and param is expected.");
+        if (Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and param is expected.");
         else errors.CheckExpression(source, RowsPipelineStages.Roots, at);
     }
 
     private void ColumnAt(JsonNode? node, string at)
     {
-        if (EntityJson.Str(node) is not { } name || !Column.IsMatch(name)) errors.WrongType(at, "The name of a column is expected.");
+        if (Str(node) is not { } name || !Column.IsMatch(name)) errors.WrongType(at, "The name of a column is expected.");
     }
 
     private void Columns(JsonNode? node, string at, bool descending = false)
     {
-        if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => EntityJson.Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
+        if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
             errors.WrongType(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
     }
 
@@ -188,9 +188,9 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     }
 
     /// <summary>The calc of a column when it is one of <paramref name="functions"/>, else null.</summary>
-    private static string? Calc(JsonObject node, IReadOnlySet<string> functions) => EntityJson.Str(node["calc"]) is { } fn && functions.Contains(fn) ? fn : null;
+    private static string? Calc(JsonObject node, IReadOnlySet<string> functions) => Str(node["calc"]) is { } fn && functions.Contains(fn) ? fn : null;
 
-    private static bool IsNames(JsonNode node) => node is JsonArray names && names.All(n => RecordSql.IsName(EntityJson.Str(n)));
+    private static bool IsNames(JsonNode node) => node is JsonArray names && names.All(n => RecordSql.IsName(Str(n)));
 
     private static bool IsRowCount(JsonNode? node) => WholeNumber(node) is >= 1 and <= MaxRows;
 }

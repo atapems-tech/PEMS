@@ -21,13 +21,13 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
 
     /// <summary>The input <c>beside</c> of a transition; null for none.</summary>
     public static FlowBeside? Parse(JsonNode? node)
-        => node is JsonObject beside ? new(EntityJson.Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList()) : null;
+        => node is JsonObject beside ? new(Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList()) : null;
 
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject beside) { errors.WrongType(at, "beside is an object: { flow, status }."); return; }
         KindChecks.UnknownProperties(beside, at, Inputs, errors);
-        if (!RecordSql.IsModelKey(EntityJson.Str(beside["flow"]), out _, out _)) errors.Required(at + "/flow", "flow is the address (module.flow) of the flow beside the record.");
+        if (!RecordSql.IsModelKey(Str(beside["flow"]), out _, out _)) errors.Required(at + "/flow", "flow is the address (module.flow) of the flow beside the record.");
         if (beside["status"] is { } status && !(status is JsonArray { Count: > 0 } list && list.All(s => IsSlug(s))))
             errors.WrongType(at + "/status", "status is a list of statuses of the flow beside the record.");
     }
@@ -95,7 +95,7 @@ public static class FlowPlace
     }
 
     /// <summary>The key of the record type or model a flow stands beside; null for the flow of a status.</summary>
-    public static string? Parent(string? payloadJson) => payloadJson is null ? null : EntityJson.Str((JsonNode.Parse(payloadJson) as JsonObject)?["of"]);
+    public static string? Parent(string? payloadJson) => payloadJson is null ? null : Str((JsonNode.Parse(payloadJson) as JsonObject)?["of"]);
 
     /// <summary>The record type <paramref name="flowKey"/> moves: the type it stands beside, the model of its address, or the record type whose status field names it; null when none is published.</summary>
     public static async Task<RecordType?> TypeAsync(RecordTypeRegistry registry, string flowKey, string? payloadJson, CancellationToken ct)

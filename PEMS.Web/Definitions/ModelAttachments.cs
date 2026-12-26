@@ -72,8 +72,8 @@ public static class ModelAttachments
     /// <summary>The spec of a valid <c>attachments</c> node; null when the model has none (or it is not valid: the start check refuses that).</summary>
     public static ModelAttachmentSpec? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || LinkProperty(EntityJson.Str(o["link"])) is not { } link || EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder)) return null;
-        var profile = EntityJson.Str(o["profile"]) ?? DefaultProfile;
+        if (node is not JsonObject o || LinkProperty(Str(o["link"])) is not { } link || Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder)) return null;
+        var profile = Str(o["profile"]) ?? DefaultProfile;
         if (!FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal)) return null;
         int? limit = o["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
         return new ModelAttachmentSpec(link.Name, folder, profile, limit, o[AccessProperty] as JsonObject);
@@ -110,9 +110,9 @@ public static class ModelAttachments
             ValidateHolder(o, o[FieldsProperty] is not null, type, errors, at);
             return;
         }
-        if (LinkProperty(EntityJson.Str(o["link"])) is null)
+        if (LinkProperty(Str(o["link"])) is null)
             errors.UnknownField(at + "/link", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId).");
-        if (EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
+        if (Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
             errors.Add(new(at + "/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example docs/files)."));
         if (o["profile"] is { } profile && !IsOneOf(profile, FileUploadAction.ProfileNames))
             errors.Add(new(at + "/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
@@ -271,7 +271,7 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : IGr
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
             if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
         return errors;
     }
@@ -317,27 +317,27 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
             errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
-        if (parameters?["role"] is { } role && EntityJson.Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");   // SCRUM-1130
+        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");   // SCRUM-1130
         errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
         foreach (var name in new[] { "id", "file", "nameField" })
-            if (parameters?[name] is { } node && (EntityJson.Str(node) is not { } text || !FieldName.IsMatch(text)))
+            if (parameters?[name] is { } node && (Str(node) is not { } text || !FieldName.IsMatch(text)))
                 errors.Add(new("/" + name, "invalid-field", "Def_Err_Type", $"{name} is the name of a posted form field."));
         return errors;
     }
 
     /// <summary>The run's first check, asked by the executor too: the model's read right (its row access is asked for the record itself).</summary>
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = EntityJson.Str(invocation.Parameters?["recordType"]) }, invocation.Roles, ct);
+        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = Str(invocation.Parameters?["recordType"]) }, invocation.Roles, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
         if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(ModelAttachments.NotSetUp);
         if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(ModelAttachments.NotAllowed);
-        var modelKey = EntityJson.Str(p!["recordType"])!;
-        var fileField = EntityJson.Str(p["file"]) ?? "file";
+        var modelKey = Str(p!["recordType"])!;
+        var fileField = Str(p["file"]) ?? "file";
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
@@ -359,7 +359,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             names.Add(check.FileName ?? file.FileName);
         }
 
-        var posted = invocation.Values.GetValueOrDefault(EntityJson.Str(p["id"]) ?? "id");
+        var posted = invocation.Values.GetValueOrDefault(Str(p["id"]) ?? "id");
         if (RecordLookups.Id(posted is null ? null : FormEngine.NormalizeDigits(posted.Trim())) is not { } id
             || !await ModelAttachments.MayReadRecordAsync(services, modelKey, id, invocation.Roles, invocation.UserName, ct))
             return ActionOutcome.Refused(ModelAttachments.RecordGone);
@@ -369,7 +369,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var stored = 0;
         foreach (var (file, checkedName) in files.Zip(names))
         {
-            var name = ModelAttachments.NameOf(files.Count == 1 && EntityJson.Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
+            var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
             string key;
             string? hash = null;
             if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
@@ -378,7 +378,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             var row = ModelAttachments.NewFile();
             (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
             (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, DateTime.Now, true, "NotApplicable");
-            (row.FileRole, row.IsOfficial, row.FileHash) = (EntityJson.Str(p["role"]), On(p["official"]), hash);
+            (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
             db.Add(row);
             await db.SaveChangesAsync(ct);

@@ -29,8 +29,8 @@ public static class ModelLinks
         return items;
     }
 
-    private static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
-    private static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(KindChecks.Str(o["fa"])) && !string.IsNullOrWhiteSpace(KindChecks.Str(o["en"])) && o.Count == 2;
+    private static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
+    private static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(Str(o["fa"])) && !string.IsNullOrWhiteSpace(Str(o["en"])) && o.Count == 2;
 
     /// <summary>Checks a list of palette actions at <paramref name="at"/> (a model's palette and a module's paletteActions are the same shape).</summary>
     public static void ValidatePalette(JsonNode? actions, string at, List<DefinitionFieldError> errors)
@@ -45,7 +45,7 @@ public static class ModelLinks
             if (!Address(action["url"])) errors.Required($"{here}/url", "url is a local address starting with a slash.");
             if (!Icon(action["icon"])) errors.Required($"{here}/icon", "icon is a bootstrap icon name, bi-....");
             if (!Label(action["title"])) errors.Required($"{here}/title", "title is { fa, en }, both filled.");
-            if (action["permission"] is { } permission && !System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(permission) ?? "", "^[A-Za-z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$")) errors.WrongType($"{here}/permission", "permission is Module.Action, the right the page needs; without it every user sees the action.");
+            if (action["permission"] is { } permission && !System.Text.RegularExpressions.Regex.IsMatch(Str(permission) ?? "", "^[A-Za-z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$")) errors.WrongType($"{here}/permission", "permission is Module.Action, the right the page needs; without it every user sees the action.");
         }
     }
 
@@ -66,7 +66,7 @@ public static class ModelLinks
     }
 
     private static bool PlainName(string? name) => System.Text.RegularExpressions.Regex.IsMatch(name ?? "", "^[A-Za-z][A-Za-z0-9]{0,63}$");
-    private static bool Address(JsonNode? n) => KindChecks.Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
+    private static bool Address(JsonNode? n) => Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 
     /// <summary>Checks a map of document types to entries at <paramref name="at"/> (the module settings' documentTargets and a model's link are the same shape).</summary>
     public static void Validate(JsonNode? targets, string at, List<DefinitionFieldError> errors)
@@ -85,9 +85,9 @@ public static class ModelLinks
                 KindChecks.UnknownProperties(e, here, CatalogInputs.Of("module.documentTarget"), errors);
                 var hasAddress = e["address"] is not null;
                 if (hasAddress == (e["model"] is not null)) errors.Required(here, "An entry names an address or a model, not both.");
-                else if (hasAddress && (!Address(e["address"]) || (KindChecks.Str(e["address"]) ?? "").Split("{id}").Length != 2)) errors.WrongType($"{here}/address", "An address is local, starts with a slash and holds {id} once.");
-                else if (!hasAddress && !System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(e["model"]) ?? "", "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$")) errors.WrongType($"{here}/model", "model is module.slug.");
-                foreach (var property in new[] { "id", "when" }) if (e[property] is { } named && !PlainName(KindChecks.Str(named))) errors.WrongType($"{here}/{property}", $"{property} is a property name of the document.");
+                else if (hasAddress && (!Address(e["address"]) || (Str(e["address"]) ?? "").Split("{id}").Length != 2)) errors.WrongType($"{here}/address", "An address is local, starts with a slash and holds {id} once.");
+                else if (!hasAddress && !System.Text.RegularExpressions.Regex.IsMatch(Str(e["model"]) ?? "", "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$")) errors.WrongType($"{here}/model", "model is module.slug.");
+                foreach (var property in new[] { "id", "when" }) if (e[property] is { } named && !PlainName(Str(named))) errors.WrongType($"{here}/{property}", $"{property} is a property name of the document.");
             }
         }
     }

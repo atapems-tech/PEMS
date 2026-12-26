@@ -38,18 +38,18 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
 
     public static ModelTable Parse(string module, string slug, JsonObject payload, int version = 0)
     {
-        var fields = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(f => new ModelField(KindChecks.Str(f["slug"]) ?? "", KindChecks.Str(f["type"]) ?? "text", WholeNumber(f["maxLength"]), On(f["multiline"]),
+        var fields = Objects(payload["fields"])
+            .Select(f => new ModelField(Str(f["slug"]) ?? "", Str(f["type"]) ?? "text", WholeNumber(f["maxLength"]), On(f["multiline"]),
                 WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2)
             {
-                Choices = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => KindChecks.Str(c["slug"])).OfType<string>().ToList(),
-                Titles = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Where(c => KindChecks.Str(c["slug"]) is not null)
-                    .Select(c => (KindChecks.Str(c["slug"])!, KindChecks.Str((c["title"] as JsonObject)?["en"]) ?? "", KindChecks.Str((c["title"] as JsonObject)?["fa"]) ?? "")).ToList(),
-                Target = KindChecks.Str(f["target"]),
+                Choices = Objects(f["choices"]).Select(c => Str(c["slug"])).OfType<string>().ToList(),
+                Titles = Objects(f["choices"]).Where(c => Str(c["slug"]) is not null)
+                    .Select(c => (Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]) ?? "", Str((c["title"] as JsonObject)?["fa"]) ?? "")).ToList(),
+                Target = Str(f["target"]),
             })
             .Where(f => PEMS.Application.Definitions.Slug.IsValid(f.Slug)).ToList();
         if (ModelAdoption.Parse(payload["adopt"]) is { } adopt) fields = fields.Where(f => adopt.IsOwn(f.Slug)).ToList();   // SCRUM-1418: the schema makes only the columns that are the model's own
-        var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
+        var indexes = Objects(payload["indexes"])
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), On(i["unique"])))
             .Where(i => i.Fields.Count > 0).ToList();
         return new ModelTable(module, slug, fields, indexes, version)

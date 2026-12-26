@@ -15,8 +15,8 @@ public static class PermissionSetApplier
 {
     private sealed record PermissionSet(string Key, JsonObject Root)
     {
-        public string? Module { get; } = EntityJson.Str(Root["module"]);
-        public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => EntityJson.Str(p["name"])).OfType<string>().Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        public string? Module { get; } = Str(Root["module"]);
+        public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => Str(p["name"])).OfType<string>().Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         public bool Gives(string? permission) => permission is not null && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission));   // SCRUM-1270: or a model of the module derives it
         public IEnumerable<JsonObject> Of(string section) => Rows(Root, section);
     }
@@ -50,7 +50,7 @@ public static class PermissionSetApplier
         var before = known.Count;
         foreach (var p in sets.SelectMany(s => s.Of("permissions")))
         {
-            if (EntityJson.Str(p["name"]) is not { } name || !PermissionSetKind.Name.IsMatch(name) || !known.Add(name)) continue;
+            if (Str(p["name"]) is not { } name || !PermissionSetKind.Name.IsMatch(name) || !known.Add(name)) continue;
             var dot = name.IndexOf('.');
             db.Permissions.Add(new Permission
             {
@@ -71,7 +71,7 @@ public static class PermissionSetApplier
         foreach (var set in sets)
             foreach (var g in set.Of("grants"))
             {
-                var name = EntityJson.Str(g["permission"]);
+                var name = Str(g["permission"]);
                 if (name is null || !set.Gives(name)) { problems.Add($"permission-set {set.Key}: '{name}' is not declared by the set; not granted."); continue; }
                 if (!permissions.TryGetValue(name, out var permission))
                 {
@@ -103,8 +103,8 @@ public static class PermissionSetApplier
         foreach (var set in sets)
             foreach (var pair in set.Of("separationOfDuties"))
             {
-                var first = EntityJson.Str(pair["first"]);
-                var second = EntityJson.Str(pair["second"]);
+                var first = Str(pair["first"]);
+                var second = Str(pair["second"]);
                 if (!set.Gives(first) || !set.Gives(second)) { problems.Add($"permission-set {set.Key}: the separation of duties '{first}' / '{second}' names a permission the set does not declare; not added."); continue; }
                 if (!permissions.TryGetValue(first!, out var a) || !permissions.TryGetValue(second!, out var b) || !known.Add(Pair(a, b))) continue;
                 db.SoDPolicies.Add(new SoDPolicy { PermissionAId = a, PermissionBId = b, Description = Text(pair["description"], "fa"), IsActive = true, CreatedDate = DateTime.Now });
@@ -125,7 +125,7 @@ public static class PermissionSetApplier
         var wanted = new Dictionary<(int Role, int Permission), bool>();
         foreach (var item in replaces.OfType<JsonObject>())
         {
-            var old = EntityJson.Str(item["permission"]);
+            var old = Str(item["permission"]);
             if (old is null || module is null || !PermissionSetKind.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
             var oldId = await db.Permissions.Where(x => x.Name == old).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
             if (oldId is null) continue;   // a new install: nothing to carry
@@ -156,7 +156,7 @@ public static class PermissionSetApplier
         => (await rows.ToListAsync(ct)).OrderBy(r => r.Value).GroupBy(r => r.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);
 
     internal static string? Text(JsonNode? text, string language)
-        => text is JsonObject o ? EntityJson.Str(o[language]) ?? o.Select(x => EntityJson.Str(x.Value)).FirstOrDefault(x => x is not null) : null;
+        => text is JsonObject o ? Str(o[language]) ?? o.Select(x => Str(x.Value)).FirstOrDefault(x => x is not null) : null;
 
-    private static IEnumerable<JsonObject> Rows(JsonObject root, string section) => (root[section] as JsonArray ?? []).OfType<JsonObject>();
+    private static IEnumerable<JsonObject> Rows(JsonObject root, string section) => Objects(root[section]);
 }

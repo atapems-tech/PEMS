@@ -24,7 +24,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         if (root["enabled"] is not JsonValue v || !v.TryGetValue<bool>(out _)) errors.Required("/enabled", "enabled is true (the module is on) or false (its definitions are hidden).");
         if (root["enabledFrom"] is { } from && !ModuleSwitch.IsSettingName(from)) errors.WrongType("/enabledFrom", $"enabledFrom is the name of a feature switch of the installation ({ModuleSwitch.SettingPrefix}...).");
         if (root["order"] is { } order && (order is not JsonValue o || !o.TryGetValue<int>(out var n) || n < 0)) errors.WrongType("/order", "order is a whole number, 0 or more.");
-        if (root["license"] is { } license && (KindChecks.Str(license) is not { Length: > 0 and <= 100 })) errors.WrongType("/license", "license is the licence key of the module (at most 100 characters).");
+        if (root["license"] is { } license && (Str(license) is not { Length: > 0 and <= 100 })) errors.WrongType("/license", "license is the licence key of the module (at most 100 characters).");
         if (root["settings"] is { } settings) CheckSettings(settings, errors);
         return errors;
     }
@@ -37,9 +37,9 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     {
         if (settings is not JsonObject groups) { errors.WrongType("/settings", "settings is an object of groups (context, topbarLinks)."); return; }
         KindChecks.UnknownProperties(groups, "/settings", CatalogInputs.Of("module.settings"), errors);
-        static bool Address(JsonNode? n) => KindChecks.Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
-        static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(KindChecks.Str(o["fa"])) && !string.IsNullOrWhiteSpace(KindChecks.Str(o["en"])) && o.Count == 2;
-        static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
+        static bool Address(JsonNode? n) => Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
+        static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(Str(o["fa"])) && !string.IsNullOrWhiteSpace(Str(o["en"])) && o.Count == 2;
+        static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
         if (groups[ModuleSettings.Context] is { } context)
         {
             const string at = "/settings/context";
@@ -49,7 +49,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 KindChecks.UnknownProperties(c, at, ContextProperties, errors);
                 foreach (var name in new[] { "contextUrl", "articleUrl", "indexUrl" })
                     if (!Address(c[name])) errors.Required($"{at}/{name}", $"{name} is a local address starting with a slash.");
-                if (c["articleUrl"] is { } article && !(KindChecks.Str(article) ?? "").Contains("{code}", StringComparison.Ordinal)) errors.WrongType($"{at}/articleUrl", "articleUrl holds {code}, replaced by the code of the article.");
+                if (c["articleUrl"] is { } article && !(Str(article) ?? "").Contains("{code}", StringComparison.Ordinal)) errors.WrongType($"{at}/articleUrl", "articleUrl holds {code}, replaced by the code of the article.");
                 foreach (var iconName in new[] { "icon", "buttonIcon" })
                     if (c[iconName] is { } icon && !Icon(icon)) errors.WrongType($"{at}/{iconName}", "icon is a bootstrap icon name, bi-....");
                 if (c["texts"] is { } texts)
@@ -69,7 +69,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             else foreach (var (name, value) in map)
             {
                 if (!RecordSql.IsModelKey(name, out _, out _)) errors.InvalidName($"/settings/linkTargets/{name}", "linkTargets names the address of a flow beside a record.");
-                if (!Address(value) || (KindChecks.Str(value) ?? "").Split("{id}").Length != 2) errors.WrongType($"/settings/linkTargets/{name}", "An address is local, starts with a slash and holds {id} once.");
+                if (!Address(value) || (Str(value) ?? "").Split("{id}").Length != 2) errors.WrongType($"/settings/linkTargets/{name}", "An address is local, starts with a slash and holds {id} once.");
             }
         }
         // SCRUM-1250 (wave 2g): codeMatchers (a code list a raw text is matched against), documentTargets (the page of each document type) and paletteActions (actions of the command palette)
@@ -83,17 +83,17 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9-]{0,39}$")) errors.InvalidName(at, "A matcher key is lower-case letters, digits and dashes.");
                 if (value is not JsonObject m) { errors.WrongType(at, "A matcher is { entity, code, name, aliases, active, steps }."); continue; }
                 KindChecks.UnknownProperties(m, at, CatalogInputs.Of("module.codeMatcher"), errors);
-                foreach (var property in new[] { "entity", "code", "name" }) if (!PlainName(KindChecks.Str(m[property]))) errors.Required($"{at}/{property}", $"{property} is a plain name.");
-                foreach (var property in new[] { "aliases", "active" }) if (m[property] is { } optional && !PlainName(KindChecks.Str(optional))) errors.WrongType($"{at}/{property}", $"{property} is a plain name.");
+                foreach (var property in new[] { "entity", "code", "name" }) if (!PlainName(Str(m[property]))) errors.Required($"{at}/{property}", $"{property} is a plain name.");
+                foreach (var property in new[] { "aliases", "active" }) if (m[property] is { } optional && !PlainName(Str(optional))) errors.WrongType($"{at}/{property}", $"{property} is a plain name.");
                 var steps = m["steps"] is JsonArray list ? list.Select(KindChecks.Str).ToList() : null;
                 if (steps is not { Count: > 0 } || steps.Any(x => x is null || !PEMS.Application.Numbering.CodeListSteps.All.Contains(x)))
                     errors.WrongType($"{at}/steps", $"steps is a list of {string.Join(", ", PEMS.Application.Numbering.CodeListSteps.All)}, tried in that order.");
                 else if (steps.Contains("alias") && m["aliases"] is null) errors.Required($"{at}/aliases", "The alias step reads the aliases property.");
             }
         }
-        if (groups[ModuleSettings.NumberingTypes] is { } types && (types is not JsonObject numbered || numbered.Any(p => !PlainName(p.Key) || KindChecks.Str(p.Value) is not { Length: > 0 and <= 100 })))
+        if (groups[ModuleSettings.NumberingTypes] is { } types && (types is not JsonObject numbered || numbered.Any(p => !PlainName(p.Key) || Str(p.Value) is not { Length: > 0 and <= 100 })))
             errors.WrongType("/settings/numberingTypes", "numberingTypes maps a document type to its first number pattern.");
-        if (groups[ModuleSettings.PermissionMatrix] is { } rows && (rows is not JsonArray names || names.Any(n => !PlainName(KindChecks.Str(n)))))
+        if (groups[ModuleSettings.PermissionMatrix] is { } rows && (rows is not JsonArray names || names.Any(n => !PlainName(Str(n)))))
             errors.WrongType("/settings/permissionMatrix", "permissionMatrix is a list of resource names.");
         ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's link section
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's palette

@@ -37,7 +37,7 @@ public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : IGrid
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:actor-resolution");
 
-    private static bool IsParameter(JsonNode? node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
+    private static bool IsParameter(JsonNode? node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -68,7 +68,7 @@ public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : IGrid
         var context = (request.Parameters.GetValueOrDefault("context") is { Length: > 0 } text ? JsonNode.Parse(text) as JsonObject : null) ?? [];
         using var scope = ActionScope.Open(scopes);
         var result = await scope.ServiceProvider.GetRequiredService<IEnterpriseActorResolver>().ResolveAsync(
-            new ActorResolutionRequest(key, requester, context.ToDictionary(c => c.Key, c => Asked(EntityJson.Str(c.Value)), StringComparer.Ordinal)), ct);
+            new ActorResolutionRequest(key, requester, context.ToDictionary(c => c.Key, c => Asked(Str(c.Value)), StringComparer.Ordinal)), ct);
         var rows = Lines(result).Select(l => (object)new Dictionary<string, object?>(StringComparer.Ordinal) { ["kind"] = l.Kind, ["name"] = l.Name, ["detail"] = l.Detail }).ToList();
         return (rows, rows.Count);
     }

@@ -60,9 +60,9 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                     continue;
                 }
                 if (!IsSlug(figure["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
-                if (EntityJson.Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Required(at + "/column", "column is the column of the source the figure reads.");
+                if (Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Required(at + "/column", "column is the column of the source the figure reads.");
                 errors.Expect(figure["args"], IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-                if (figure["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 and <= 10 }) errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");
+                if (figure["join"] is { } join && Str(join) is not { Length: > 0 and <= 10 }) errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");
             }
         if (parameters["rows"] is { } rows) errors.AddRange(CheckRows(rows, "/rows", names));
         return errors;
@@ -77,7 +77,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         {
             DataSourceDefinitionKind.CheckLabel(text, at, errors);
             if (names is null) return;
-            foreach (var asked in text.SelectMany(t => Placeholder.Matches(EntityJson.Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
+            foreach (var asked in text.SelectMany(t => Placeholder.Matches(Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
                 errors.UnknownField(at, $"'{asked}' is not one of the figures.");
         }
 
@@ -119,7 +119,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var under = IReadsUnderPermission.Of(request.Parameters);
-            var held = await HeldPermissions.OfAsync(scope.ServiceProvider, HeldPermissions.AskedBy(figures.Select(f => EntityJson.Str(f.Value?["expr"])).Concat(Expressions(rows))), request.Roles, ct);
+            var held = await HeldPermissions.OfAsync(scope.ServiceProvider, HeldPermissions.AskedBy(figures.Select(f => Str(f.Value?["expr"])).Concat(Expressions(rows))), request.Roles, ct);
             var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
             var user = new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName };
 
@@ -129,7 +129,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             var values = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var (name, node) in figures)
                 if (node is JsonObject figure)
-                    values[name] = (EntityJson.Str(figure["expr"]) is { } expr ? Value(expr, roots(values)) : await ReadAsync(executor, read, name, figure, given, request, under, ct)) ?? Else(figure["else"]);
+                    values[name] = (Str(figure["expr"]) is { } expr ? Value(expr, roots(values)) : await ReadAsync(executor, read, name, figure, given, request, under, ct)) ?? Else(figure["else"]);
 
             var finished = rows is null ? [values] : Rows(rows, values, roots(values), request.Culture);
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -146,11 +146,11 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             {
                 JsonObject text => Text(text, figures, culture),
                 JsonArray texts => string.Join("; ", texts.OfType<JsonObject>().Where(t => Stands(t, context)).Select(t => Text(Plain(t), figures, culture))),
-                _ => Value(EntityJson.Str(c.Value) ?? "null", context),
+                _ => Value(Str(c.Value) ?? "null", context),
             }, StringComparer.Ordinal))
             .ToList();
 
-    private static bool Stands(JsonObject node, ExpressionContext context) => EntityJson.Str(node["when"]) is not { } when || Holds(when, context);
+    private static bool Stands(JsonObject node, ExpressionContext context) => Str(node["when"]) is not { } when || Holds(when, context);
 
     // a text of a list without its condition
     private static JsonObject Plain(JsonObject part) => new(part.Where(p => p.Key != "when").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
@@ -162,9 +162,9 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     private async Task<object?> ReadAsync(DataSourceExecutor executor, Dictionary<string, IReadOnlyList<Dictionary<string, object?>>> done, string name, JsonObject figure, IReadOnlyDictionary<string, string?> given, GridDataRequest request, string? under, CancellationToken ct)
     {
         if (RowsPipelineProvider.Filters(figure["args"] as JsonObject, given) is not { } filters) return null;
-        var join = EntityJson.Str(figure["join"]);
+        var join = Str(figure["join"]);
         filters.Add(new("pageSize", (join is null ? 1 : JoinedRows).ToString(CultureInfo.InvariantCulture)));
-        var source = EntityJson.Str(figure["source"])!;
+        var source = Str(figure["source"])!;
         var once = source + "|" + string.Join("|", filters.Select(f => f.Key + "=" + f.Value));
         try
         {
@@ -175,7 +175,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 done[once] = items = result.Status == DataStatus.Ok ? (result.Items ?? []).Select(GridRows.Of).ToList() : [];
             }
             if (items.Count == 0) return null;
-            var column = EntityJson.Str(figure["column"])!;
+            var column = Str(figure["column"])!;
             var read = items.Select(i => i.GetValueOrDefault(column));
             if (join is null) return read.First();
             var texts = read.Select(v => Convert.ToString(v, CultureInfo.InvariantCulture)).Where(t => !string.IsNullOrEmpty(t)).ToList();
@@ -215,5 +215,5 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     // the texts of the rows that may ask hasPermission
     private static IEnumerable<string?> Expressions(JsonArray? rows)
         => (rows ?? []).OfType<JsonObject>().SelectMany(r => (r["columns"] as JsonObject ?? [])
-            .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => EntityJson.Str(t["when"])) : [c.Value is JsonObject ? null : EntityJson.Str(c.Value)]).Append(EntityJson.Str(r["when"])));
+            .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => Str(t["when"])) : [c.Value is JsonObject ? null : Str(c.Value)]).Append(Str(r["when"])));
 }

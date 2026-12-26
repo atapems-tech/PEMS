@@ -39,7 +39,7 @@ public static class AggregateMeasureRows
                     yield return new($"/measures/{i}/label", "wrong-type", "Def_Err_Type", "The label of a measure is a text, or a text per language ({ \"en\": ..., \"fa\": ... }).");
         if (parameters[Key] is not { } node) yield break;
         if (node is not JsonObject shape || CatalogInputs.Of("aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
-            || EntityJson.Str(shape["label"]) == EntityJson.Str(shape["value"]) || !IsFlag(shape["skipZero"]) || !IsFlag(shape["largestFirst"]))
+            || Str(shape["label"]) == Str(shape["value"]) || !IsFlag(shape["skipZero"]) || !IsFlag(shape["largestFirst"]))
             yield return new("/" + Key, "wrong-type", "Def_Err_Type", ShapeText);
         if (parameters["groupBy"] is not null)
             yield return new("/" + Key, "wrong-type", "Def_Err_Type", "measureRows turns the one row of totals into a row per measure: it is not used with groupBy.");
@@ -47,18 +47,18 @@ public static class AggregateMeasureRows
 
     /// <summary>True when a filter or sort field of the grid names one of the two columns of the rows (any case).</summary>
     public static bool IsColumn(JsonObject shape, string field)
-        => string.Equals(field, EntityJson.Str(shape["label"]), StringComparison.OrdinalIgnoreCase) || string.Equals(field, EntityJson.Str(shape["value"]), StringComparison.OrdinalIgnoreCase);
+        => string.Equals(field, Str(shape["label"]), StringComparison.OrdinalIgnoreCase) || string.Equals(field, Str(shape["value"]), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>One row per measure from the row of totals: the label in the language of <paramref name="culture"/> and the value. Pure, so it is tested without a database.</summary>
     public static List<Dictionary<string, object?>> Rows(IReadOnlyDictionary<string, object?> totals, IEnumerable<JsonObject> measures, JsonObject shape, string? culture)
     {
-        var labelColumn = EntityJson.Str(shape["label"]) ?? "name";
-        var valueColumn = EntityJson.Str(shape["value"]) ?? "value";
+        var labelColumn = Str(shape["label"]) ?? "name";
+        var valueColumn = Str(shape["value"]) ?? "value";
         var skipZero = On(shape["skipZero"]);
         var rows = new List<Dictionary<string, object?>>();
         foreach (var measure in measures)
         {
-            if (EntityJson.Str(measure["name"]) is not { Length: > 0 } name) continue;
+            if (Str(measure["name"]) is not { Length: > 0 } name) continue;
             var value = totals.TryGetValue(name, out var found) ? found : null;
             if (skipZero && (value is null || Number(value) == 0m)) continue;
             rows.Add(new Dictionary<string, object?>(StringComparer.Ordinal) { [labelColumn] = Text(measure["label"], culture) ?? name, [valueColumn] = value });
@@ -77,23 +77,23 @@ public static class AggregateMeasureRows
     }
 
     private static string ColumnOf(JsonObject shape, string field)
-        => string.Equals(field, EntityJson.Str(shape["label"]), StringComparison.OrdinalIgnoreCase) ? EntityJson.Str(shape["label"])! : EntityJson.Str(shape["value"])!;
+        => string.Equals(field, Str(shape["label"]), StringComparison.OrdinalIgnoreCase) ? Str(shape["label"])! : Str(shape["value"])!;
 
-    private static bool IsColumnName(JsonNode? node) => EntityJson.Str(node) is { } name && ColumnName.IsMatch(name);
+    private static bool IsColumnName(JsonNode? node) => Str(node) is { } name && ColumnName.IsMatch(name);
 
     private static bool IsFlag(JsonNode? node) => node is null || (node is JsonValue v && (v.GetValueKind() == JsonValueKind.True || v.GetValueKind() == JsonValueKind.False));
 
     private static bool IsText(JsonNode node)
-        => EntityJson.Str(node) is { Length: > 0 } || (node is JsonObject { Count: > 0 } texts && texts.All(t => EntityJson.Str(t.Value) is { Length: > 0 }));
+        => Str(node) is { Length: > 0 } || (node is JsonObject { Count: > 0 } texts && texts.All(t => Str(t.Value) is { Length: > 0 }));
 
     private static string? Text(JsonNode? node, string? culture)
     {
         if (node is JsonObject texts)
         {
             var language = (culture ?? "").Split('-')[0].Trim().ToLowerInvariant();
-            return (language.Length > 0 ? EntityJson.Str(texts[language]) : null) ?? EntityJson.Str(texts["en"]) ?? texts.Select(t => EntityJson.Str(t.Value)).FirstOrDefault(t => t is not null);
+            return (language.Length > 0 ? Str(texts[language]) : null) ?? Str(texts["en"]) ?? texts.Select(t => Str(t.Value)).FirstOrDefault(t => t is not null);
         }
-        return EntityJson.Str(node) is { Length: > 0 } text ? text : null;
+        return Str(node) is { Length: > 0 } text ? text : null;
     }
 
     private static decimal? Number(object? value) => value switch

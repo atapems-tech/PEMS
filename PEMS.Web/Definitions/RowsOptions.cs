@@ -29,8 +29,8 @@ public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : I
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
         errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-options");
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
-        if (parameters["value"] is { } value && !(EntityJson.Str(value) is { } column && Column.IsMatch(column))) errors.WrongType("/value", "value is the name of a column of the source.");
-        if (!RecordLookups.IsLabel(EntityJson.Str(parameters["label"]))) errors.Required("/label", "label is a column of the rows, or a text with {column} places such as \"{unitName} - {title}\".");
+        if (parameters["value"] is { } value && !(Str(value) is { } column && Column.IsMatch(column))) errors.WrongType("/value", "value is the name of a column of the source.");
+        if (!RecordLookups.IsLabel(Str(parameters["label"]))) errors.Required("/label", "label is a column of the rows, or a text with {column} places such as \"{unitName} - {title}\".");
         return errors;
     }
 

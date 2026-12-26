@@ -18,7 +18,7 @@ public static partial class StagedImportClassifier
         public IReadOnlyList<LookupSpec> LookupSpecs { get; } = Lookups(p["lookups"]);
         public IReadOnlyList<KeyPart> Key { get; } = KeyParts(p["identityKey"]);
         public (string Mode, IReadOnlyCollection<string> KeepWhenBlank) Update { get; } = Existing(p["existing"]);
-        public string InFile { get; } = EntityJson.Str(p["inFileDuplicate"]) ?? "";
+        public string InFile { get; } = Str(p["inFileDuplicate"]) ?? "";
         public StagedImportUse.Pool Matches { get; } = new(p["existing"], data.Existing?.Values);   // existing.match: the existing record by a field's text, before the identity key
         public IReadOnlyList<string> ConflictOn { get; } = [.. EntityJson.Names(p["conflictOn"])];
         public bool ExistingFirst { get; } = On(p["existingFirst"]);
@@ -33,7 +33,7 @@ public static partial class StagedImportClassifier
         public string? IdField { get; } = StagedImportStageAction.IdentityField(target);
         public Dictionary<string, (int Row, ChildRow Line, Dictionary<string, IReadOnlyList<ChildRow>>? Groups)> Seen { get; } = new(StringComparer.Ordinal);
 
-        public string Normalized(string name, string? text) => StagedImportParser.Normalize(text ?? "", EntityJson.Str(Normalizers?[name]));
+        public string Normalized(string name, string? text) => StagedImportParser.Normalize(text ?? "", Str(Normalizers?[name]));
     }
 
     /// <summary>
@@ -215,12 +215,12 @@ public static partial class StagedImportClassifier
         /// <summary>A row the profile warns about: a text of the row and, perhaps, the count of a group's blocks (MDR: issued, but no revision found).</summary>
         private void Warn(JsonObject rule)
         {
-            var text = StagedImportParser.Normalize(_source.Values.GetValueOrDefault(EntityJson.Str(rule["field"]) ?? "") ?? "", null);
+            var text = StagedImportParser.Normalize(_source.Values.GetValueOrDefault(Str(rule["field"]) ?? "") ?? "", null);
             if (On(rule["ignoreSpaces"])) text = text.Replace(" ", "", StringComparison.Ordinal);
-            if (EntityJson.Str(rule["equals"]) is not { } equals || !string.Equals(text, equals, StringComparison.OrdinalIgnoreCase)) return;
-            if (EntityJson.Str(rule["group"]) is { } group && WholeNumber(rule["count"]) is { } count && (_children?.GetValueOrDefault(group)?.Count ?? 0) != count) return;
+            if (Str(rule["equals"]) is not { } equals || !string.Equals(text, equals, StringComparison.OrdinalIgnoreCase)) return;
+            if (Str(rule["group"]) is { } group && WholeNumber(rule["count"]) is { } count && (_children?.GetValueOrDefault(group)?.Count ?? 0) != count) return;
             var message = rule["message"] as JsonObject;
-            _messages.Say(null, "warn-when", Levels.Warning, EntityJson.Str(message?["en"]) ?? "Check this row.", EntityJson.Str(message?["fa"]) ?? "این ردیف را بررسی کنید.");
+            _messages.Say(null, "warn-when", Levels.Warning, Str(message?["en"]) ?? "Check this row.", Str(message?["fa"]) ?? "این ردیف را بررسی کنید.");
         }
 
         /// <summary>The defaults, the identity key, the required fields and the profile's own refusals.</summary>
@@ -236,7 +236,7 @@ public static partial class StagedImportClassifier
             if (held is null)
                 foreach (var (name, value) in _run.Profile["onCreate"] as JsonObject ?? [])
                     Default(name, RecordFields.Of(_run.Target, name),
-                        EntityJson.Str(value) is { } template && StagedImportTemplates.Expand(template, n => _values.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : value);
+                        Str(value) is { } template && StagedImportTemplates.Expand(template, n => _values.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : value);
             foreach (var name in _run.Required)
                 if (_cells.Empty(name) && !_cells.Creates.ContainsKey(name) && !Kept(name, held) && !_messages.Any(m => m.Field == name && m.Level == Levels.Error)) _cells.Missing(name);
 

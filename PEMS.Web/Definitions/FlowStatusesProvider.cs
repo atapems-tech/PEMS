@@ -19,7 +19,7 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : IGridDat
     {
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Properties, "", "a parameter of flow-statuses");
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]) ?? "", out _, out _)) errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]) ?? "", out _, out _)) errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
         errors.Expect(parameters?["responsible"], IsYesNo, "/responsible", "responsible is true or false.");
         return errors;
     }

@@ -51,9 +51,9 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
     {
         if (node is not JsonObject o) return null;
         var store = AdoptedStore.Parse(o["table"]);   // SCRUM-1250 (wave 2f): a table named by the definition
-        if ((EntityJson.Str(o["entity"]) ?? store?.Name) is not { } entity) return null;
-        static Dictionary<string, string> Map(JsonNode? n) => (n as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null)
-            .ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
+        if ((Str(o["entity"]) ?? store?.Name) is not { } entity) return null;
+        static Dictionary<string, string> Map(JsonNode? n) => (n as JsonObject ?? []).Where(p => Str(p.Value) is not null)
+            .ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         var references = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Reference: AdoptedReference.Parse(p.Value))).Where(p => p.Reference is not null)
             .ToDictionary(p => p.Key, p => p.Reference!, StringComparer.Ordinal);   // SCRUM-1302 (A8)
         var values = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Values: AdoptedValues.Parse(p.Value))).Where(p => p.Values is not null)
@@ -66,7 +66,7 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
         {
             Named = (o["columns"] as JsonObject ?? []).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),
             References = references, Values = values, Children = children, Links = links, Store = store,
-            Base = EntityJson.Str(o["base"]),   // SCRUM-1250 (P1)
+            Base = Str(o["base"]),   // SCRUM-1250 (P1)
             Absent = (o["system"] as JsonObject ?? []).Where(p => p.Value is null).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),   // SCRUM-1250 (P2)
         };
     }

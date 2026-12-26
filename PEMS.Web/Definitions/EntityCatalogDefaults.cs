@@ -69,7 +69,7 @@ internal static class EntityCatalogDefaults
         }
         foreach (var (field, use) in row["fields"] as JsonObject ?? [])
         {
-            var word = EntityJson.Str(use);
+            var word = Str(use);
             if (word is not ("read" or "write" or "read-write")) throw new InvalidOperationException($"{typeof(T).Name}: the field '{field}' is read, write or read-write.");
             if (word != "write") e.Readable(field);
             if (word != "read") e.Writable(field);
@@ -88,7 +88,7 @@ internal static class EntityCatalogDefaults
 
     private static Type TypeOf(string name) => Types.GetValueOrDefault(name) ?? throw new InvalidOperationException($"'{name}' is not a table of the application.");
 
-    private static string Need(JsonObject node, string name) => EntityJson.Str(node[name]) is { Length: > 0 } word ? word : throw new InvalidOperationException($"'{name}' is required.");
+    private static string Need(JsonObject node, string name) => Str(node[name]) is { Length: > 0 } word ? word : throw new InvalidOperationException($"'{name}' is required.");
 
     /// <summary>A name, null when it is not given; anything else than a name is refused, so a slip never leaves a permission out.</summary>
     private static string? Word(JsonObject node, string name) => node[name] is null ? null : Need(node, name);
@@ -97,7 +97,7 @@ internal static class EntityCatalogDefaults
     private static string[]? Names(JsonObject node, string name) => node[name] switch
     {
         null => null,
-        JsonArray { Count: > 0 } list when list.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x))) => list.Select(x => EntityJson.Str(x)!).ToArray(),
+        JsonArray { Count: > 0 } list when list.All(x => !string.IsNullOrWhiteSpace(Str(x))) => list.Select(x => Str(x)!).ToArray(),
         _ => throw new InvalidOperationException($"'{name}' is a list of names."),
     };
 

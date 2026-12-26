@@ -63,7 +63,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
             Known(part, PartInputs, at);
             if (new[] { "object", "rows", "list" }.Count(k => part[k] is not null) != 1) { errors.WrongType(at, "A part is an expression, or has one of object, rows and list."); return; }
             if (part["when"] is { } when) Expression(when, at + "/when", FiguresProvider.Roots);
-            if (part["name"] is { } called && EntityJson.Str(called) is not { Length: > 0 and <= 60 }) errors.WrongType(at + "/name", "name is a short text.");
+            if (part["name"] is { } called && Str(called) is not { Length: > 0 and <= 60 }) errors.WrongType(at + "/name", "name is a short text.");
             if (part["permission"] is { } asked && (Permissions(asked) is not { Count: > 0 and <= 5 } several || several.Any(p => !Permission.IsMatch(p)))) errors.InvalidName(at + "/permission", "permission is Module.Action, or a list of up to five.");
             if (part["from"] is { } from)
             {
@@ -77,7 +77,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
             if (part["list"] is { } list)
             {
                 foreach (var error in FiguresProvider.CheckRows(list, at + "/list", null)) errors.Add(error);
-                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order || order.Any(o => EntityJson.Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) errors.WrongType(at + "/sort", "sort lists columns, with - for descending.");
+                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order || order.Any(o => Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) errors.WrongType(at + "/sort", "sort lists columns, with - for descending.");
             }
             else if (part["sort"] is not null) errors.WrongType(at + "/sort", "sort belongs to list; the rows of a source come in its own order.");
             if (part["rows"] is not { } key)
@@ -94,7 +94,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
 
         var p = parameters ?? [];
         Known(p, Properties, "");
-        if (p["failed"] is { } failed && (EntityJson.Str(failed) is not { } property || !Name.IsMatch(property))) errors.WrongType("/failed", "failed is the name of a property.");
+        if (p["failed"] is { } failed && (Str(failed) is not { } property || !Name.IsMatch(property))) errors.WrongType("/failed", "failed is the name of a property.");
         Object(p["object"], "/object", 1);
         return errors;
     }
@@ -102,7 +102,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
     private static List<string>? Permissions(JsonNode? node) => node switch
     {
         JsonArray list => list.Select(EntityJson.Str).OfType<string>().ToList() is { } named && named.Count == list.Count ? named : null,
-        not null => EntityJson.Str(node) is { } one ? [one] : null,
+        not null => Str(node) is { } one ? [one] : null,
         _ => [],
     };
 
@@ -129,7 +129,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         try
         {
             var answer = await ObjectAsync(reading, parts, null, null);
-            if (EntityJson.Str(parameters["failed"]) is { } property) answer[property] = failed;
+            if (Str(parameters["failed"]) is { } property) answer[property] = failed;
             return (answer, false);
         }
         catch (PartFailedException ex) { return (null, ex.Status == DataStatus.Forbidden); }
@@ -140,23 +140,23 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
     {
         JsonObject o => o.SelectMany(p => Expressions(p.Value)),
         JsonArray a => a.SelectMany(Expressions),
-        _ => [EntityJson.Str(node)],
+        _ => [Str(node)],
     };
 
     private static async Task<Dictionary<string, object?>> ObjectAsync(Reading reading, JsonObject parts, JsonArray? from, string? under)
     {
         var made = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var start in (from ?? []).OfType<JsonObject>())
-            foreach (var (name, value) in (await RowsAsync(reading, EntityJson.Str(start["source"])!, start["args"] as JsonObject, 1, under)).FirstOrDefault() ?? []) made[name] = value;
+            foreach (var (name, value) in (await RowsAsync(reading, Str(start["source"])!, start["args"] as JsonObject, 1, under)).FirstOrDefault() ?? []) made[name] = value;
         foreach (var (name, node) in parts)
-            made[name] = node is JsonObject part ? await PartAsync(reading, part, made, under) : Value(reading, EntityJson.Str(node) ?? "null", made, null);
+            made[name] = node is JsonObject part ? await PartAsync(reading, part, made, under) : Value(reading, Str(node) ?? "null", made, null);
         return made;
     }
 
     private static async Task<object?> PartAsync(Reading reading, JsonObject part, IReadOnlyDictionary<string, object?> figures, string? under)
     {
         object? Empty() => part["object"] is null ? new List<Dictionary<string, object?>>() : null;
-        if (EntityJson.Str(part["when"]) is { } when && Value(reading, when, figures, null) is not true) return Empty();
+        if (Str(part["when"]) is { } when && Value(reading, when, figures, null) is not true) return Empty();
         if (part["permission"] is { } asked)
         {
             var any = Permissions(asked) ?? [];
@@ -173,13 +173,13 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
                 return part["sort"] is JsonArray sort ? RowsPipelineStages.Sorted(rows, sort) : rows;
             }
             var max = WholeNumber(part["maxRows"]) ?? DefaultRows;
-            var read = await RowsAsync(reading, EntityJson.Str(part["rows"])!, part["args"] as JsonObject, max, under);
+            var read = await RowsAsync(reading, Str(part["rows"])!, part["args"] as JsonObject, max, under);
             return part["columns"] is not JsonObject columns ? read
-                : read.Select(row => columns.ToDictionary(c => c.Key, c => Value(reading, EntityJson.Str(c.Value) ?? "null", figures, row), StringComparer.Ordinal)).ToList();
+                : read.Select(row => columns.ToDictionary(c => c.Key, c => Value(reading, Str(c.Value) ?? "null", figures, row), StringComparer.Ordinal)).ToList();
         }
-        catch (Exception ex) when (ex is not OperationCanceledException && EntityJson.Str(part["name"]) is not null)
+        catch (Exception ex) when (ex is not OperationCanceledException && Str(part["name"]) is not null)
         {
-            var name = EntityJson.Str(part["name"])!;
+            var name = Str(part["name"])!;
             reading.Logger?.LogWarning(ex, "The part {Part} of the answer could not be read.", name);
             if (!reading.Failed.Contains(name)) reading.Failed.Add(name);
             return Empty();

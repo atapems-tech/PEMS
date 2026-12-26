@@ -40,8 +40,8 @@ public static class SampleData
         => Enumerable.Range(1, Rows).Select(row =>
         {
             var values = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = row };
-            foreach (var field in (model?["fields"] as JsonArray ?? []).OfType<JsonObject>())
-                if (EntityJson.Str(field["slug"]) is { } slug) values[slug] = Value(EntityJson.Str(field["type"]), row, culture);
+            foreach (var field in Objects(model?["fields"]))
+                if (Str(field["slug"]) is { } slug) values[slug] = Value(Str(field["type"]), row, culture);
             return (object)values;
         }).ToList();
 

@@ -80,7 +80,7 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
     {
         if (node is JsonArray list) for (var i = 0; i < list.Count; i++) Walk(list[i], $"{at}/{i}", errors);
         if (node is not JsonObject part) return;
-        if (part.Select(p => EntityJson.Str(p.Value)).OfType<string>().FirstOrDefault(v => package.PayloadOf(v) is not null) is { } model)
+        if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.PayloadOf(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
                 errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type", $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
         foreach (var (name, child) in part) Walk(child, $"{at}/{DefinitionSections.Escape(name)}", errors);

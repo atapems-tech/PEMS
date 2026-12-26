@@ -16,11 +16,11 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
     /// <summary>The store of a <c>table</c> node; null when the node is not an object with a name and a key.</summary>
     public static AdoptedStore? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || EntityJson.Str(o["name"]) is not { } name || EntityJson.Str(o["key"]) is not { } key) return null;
+        if (node is not JsonObject o || Str(o["name"]) is not { } name || Str(o["key"]) is not { } key) return null;
         AdoptedBaseStore? baseStore = null;
-        if (o["base"] is JsonObject b && EntityJson.Str(b["name"]) is { } baseName && EntityJson.Str(b["key"]) is { } baseKey)
-            baseStore = new AdoptedBaseStore(EntityJson.Str(b["schema"]) ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
-        return new AdoptedStore(EntityJson.Str(o["schema"]) ?? "dbo", name, key, baseStore);
+        if (o["base"] is JsonObject b && Str(b["name"]) is { } baseName && Str(b["key"]) is { } baseKey)
+            baseStore = new AdoptedBaseStore(Str(b["schema"]) ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
+        return new AdoptedStore(Str(o["schema"]) ?? "dbo", name, key, baseStore);
     }
 }
 
@@ -36,8 +36,8 @@ public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictiona
 {
     /// <summary>The map of a reference column entry <c>{ id, type, types }</c>; null when it is not one (a plain column name).</summary>
     public static AdoptedReference? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["id"]) is { } id
-            ? new AdoptedReference(id, EntityJson.Str(o["type"]), (o["types"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+        => node is JsonObject o && Str(o["id"]) is { } id
+            ? new AdoptedReference(id, Str(o["type"]), (o["types"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
             : null;
 }
 
@@ -52,8 +52,8 @@ public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, st
 
     /// <summary>The map of a column entry <c>{ column, values, empty }</c>; null when it is not one.</summary>
     public static AdoptedValues? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["column"]) is { } column && o["child"] is null   // SCRUM-1250 (P3): { child, ... column } is a side row, not a value map
-            ? new AdoptedValues(column, (o["values"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+        => node is JsonObject o && Str(o["column"]) is { } column && o["child"] is null   // SCRUM-1250 (P3): { child, ... column } is a side row, not a value map
+            ? new AdoptedValues(column, (o["values"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
                 { Empty = o["empty"] is JsonValue none && none.TryGetValue<string>(out var text) ? text : null }
             : null;
 
@@ -85,11 +85,11 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
 
     /// <summary>The map of a column entry <c>{ child, key, where, column }</c>; null when it is not one.</summary>
     public static AdoptedChild? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["child"]) is { } child && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["column"]) is { } column
-            ? new AdoptedChild(child, key, (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal), column)
+        => node is JsonObject o && Str(o["child"]) is { } child && Str(o["key"]) is { } key && Str(o["column"]) is { } column
+            ? new AdoptedChild(child, key, (o["where"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal), column)
             {
-                Table = EntityJson.Str(o["table"]), RowKeyColumn = EntityJson.Str(o["rowKey"]),
-                New = (o["new"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
+                Table = Str(o["table"]), RowKeyColumn = Str(o["rowKey"]),
+                New = (o["new"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal),
             }
             : null;
 
@@ -160,13 +160,13 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
 
     /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set, where, table, order, text, separator, always, target, targetLabel, max }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
+        => node is JsonObject o && Str(o["links"]) is { } links && Str(o["key"]) is { } key && Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, On(o["exceptSelf"]),
-                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]), Order = EntityJson.Str(o["order"]),
-                    Where = (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
-                    Text = EntityJson.Str(o["text"]), Separator = EntityJson.Str(o["separator"]) ?? " = ",
-                    Always = o["always"] is JsonObject a && EntityJson.Str(a["name"]) is { } name ? (name, EntityJson.Str(a["text"]) ?? "") : null,
-                    Target = EntityJson.Str(o["target"]), TargetLabel = EntityJson.Str(o["targetLabel"]), Max = WholeNumber(o["max"]) }
+                (o["set"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal)) { Table = Str(o["table"]), Order = Str(o["order"]),
+                    Where = (o["where"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal),
+                    Text = Str(o["text"]), Separator = Str(o["separator"]) ?? " = ",
+                    Always = o["always"] is JsonObject a && Str(a["name"]) is { } name ? (name, Str(a["text"]) ?? "") : null,
+                    Target = Str(o["target"]), TargetLabel = Str(o["targetLabel"]), Max = WholeNumber(o["max"]) }
             : null;
 
     /// <summary>

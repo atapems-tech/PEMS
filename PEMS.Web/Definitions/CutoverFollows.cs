@@ -18,9 +18,9 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
     {
         if (node is not JsonObject follows || follows["votes"] is not JsonObject votes) return null;
         static IReadOnlyDictionary<string, string> Texts(JsonNode? map)
-            => (map as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
-        string Name(string input) => EntityJson.Str(votes[input]) ?? "";
-        return new(Texts(follows["where"]), Name("recordType"), Name("match"), Name("voter"), Texts(votes["voters"]), Name("decision"), Name("approve"), Name("reject"), EntityJson.Str(votes["at"]));
+            => (map as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
+        string Name(string input) => Str(votes[input]) ?? "";
+        return new(Texts(follows["where"]), Name("recordType"), Name("match"), Name("voter"), Texts(votes["voters"]), Name("decision"), Name("approve"), Name("reject"), Str(votes["at"]));
     }
 
     /// <summary>What is wrong with the block for <paramref name="flow"/>.</summary>

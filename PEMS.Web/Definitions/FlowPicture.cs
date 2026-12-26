@@ -16,8 +16,8 @@ public static class FlowPicture
 
     public static LayeredDiagramOptions Of(JsonObject flow, CultureInfo culture)
     {
-        var statuses = (flow["statuses"] as JsonArray ?? []).OfType<JsonObject>().Where(s => EntityJson.Str(s["slug"]) is not null).DistinctBy(s => EntityJson.Str(s["slug"])).ToDictionary(s => EntityJson.Str(s["slug"])!, StringComparer.Ordinal);
-        var steps = (flow["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To)).ToList();
+        var statuses = Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null).DistinctBy(s => Str(s["slug"])).ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
+        var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To)).ToList();
         var first = statuses.FirstOrDefault(s => DefinitionChecks.On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
         var depth = Depths(first, steps);
         var last = depth.Count == 0 ? 0 : depth.Values.Max();
@@ -36,7 +36,7 @@ public static class FlowPicture
 
     /// <summary>SCRUM-1419: the colour a status names; without one the first is primary and an end is success.</summary>
     public static string? ToneOf(JsonObject status, bool first)
-        => EntityJson.Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
+        => Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
 
     private static string Layer(int n) => n.ToString(CultureInfo.InvariantCulture);
 
@@ -44,9 +44,9 @@ public static class FlowPicture
 
     private static IEnumerable<DiagramLink> Arrows(JsonObject step, CultureInfo culture)
     {
-        if (EntityJson.Str(step["to"]) is not { } to) return [];
-        var from = step["from"] is JsonArray many ? many.Select(EntityJson.Str) : [EntityJson.Str(step["from"])];
-        var label = PageRenderer.TextOf(step["title"], culture) ?? EntityJson.Str(step["slug"]);
+        if (Str(step["to"]) is not { } to) return [];
+        var from = step["from"] is JsonArray many ? many.Select(EntityJson.Str) : [Str(step["from"])];
+        var label = PageRenderer.TextOf(step["title"], culture) ?? Str(step["slug"]);
         return from.OfType<string>().Where(f => f != to).Select(f => new DiagramLink { From = f, To = to, Label = label });
     }
 

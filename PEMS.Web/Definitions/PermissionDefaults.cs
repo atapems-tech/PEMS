@@ -40,7 +40,7 @@ public static class PermissionDefaults
             errors.ExpectOnly(row, CatalogInputs.Of("permission-set.action"), at, "a property of a default access row");
             if (EntityJson.Names(row["actions"]).Count == 0) errors.Required($"{at}/actions", "An actions row lists its actions.");
             var byRoles = EntityJson.Names(row["roles"]).Count > 0;
-            var byFlag = Flags.ContainsKey(EntityJson.Str(row["flag"]) ?? "");
+            var byFlag = Flags.ContainsKey(Str(row["flag"]) ?? "");
             if (byRoles == byFlag) errors.Required($"{at}/roles", "An actions row names its roles or a flag of the matrix, not both.");
         }
         // SCRUM-1417: a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
@@ -65,7 +65,7 @@ public static class PermissionDefaults
         {
             var at = $"/{section}/{i}";
             if (rows[i] is not JsonObject row) { errors.WrongType(at, "A row is an object."); continue; }
-            if (EntityJson.Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Required($"{at}/module", "A row names its module in PascalCase.");
+            if (Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Required($"{at}/module", "A row names its module in PascalCase.");
             yield return (row, at);
         }
     }
@@ -88,8 +88,8 @@ public static class PermissionDefaults
         var known = matrix.Select(r => Key(r.RoleName, r.ModuleName)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var row in Section(sets, "matrix"))
         {
-            if (EntityJson.Str(row["role"]) is not { } role || EntityJson.Str(row["module"]) is not { } module) continue;
-            var late = EntityJson.Str(row["only"]) switch { NewModule => oldModules.Contains(module), NewRole => oldRoles.Contains(role), _ => false };
+            if (Str(row["role"]) is not { } role || Str(row["module"]) is not { } module) continue;
+            var late = Str(row["only"]) switch { NewModule => oldModules.Contains(module), NewRole => oldRoles.Contains(role), _ => false };
             if (late || !known.Add(Key(role, module))) continue;
             var added = new RolePermission { RoleName = role, ModuleName = module, CanView = true, CreatedDate = DateTime.Now };
             foreach (var (word, flag) in Flags) if (row[word] is not null) flag.SetValue(added, On(row[word]));
@@ -106,8 +106,8 @@ public static class PermissionDefaults
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in Section(sets, "actions"))
         {
-            if (EntityJson.Str(row["module"]) is not { } module || oldModules.Contains(module)) continue;
-            var roles = EntityJson.Str(row["flag"]) is { } flag ? matrix.Where(r => Same(r.ModuleName, module) && Flags[flag].GetValue(r) is true).Select(r => r.RoleName) : EntityJson.Names(row["roles"]);
+            if (Str(row["module"]) is not { } module || oldModules.Contains(module)) continue;
+            var roles = Str(row["flag"]) is { } flag ? matrix.Where(r => Same(r.ModuleName, module) && Flags[flag].GetValue(r) is true).Select(r => r.RoleName) : EntityJson.Names(row["roles"]);
             foreach (var role in roles.ToList())
                 foreach (var action in EntityJson.Names(row["actions"]))
                     if (known.Add(Key(role, module, action))) Add(db, actions, role, module, action);

@@ -21,12 +21,12 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
     private static readonly string[] Inputs = ["initiator", "otherwise", "set", "assigned"], AssignedInputs = ["model", "match", "employee", "where"];
 
     public static EntityUnstarted? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["otherwise"]) is { } otherwise
-            ? new EntityUnstarted(EntityJson.Str(o["initiator"]), otherwise, (o["set"] as JsonObject ?? []).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value), StringComparer.Ordinal), AssignedOf(o["assigned"]))
+        => node is JsonObject o && Str(o["otherwise"]) is { } otherwise
+            ? new EntityUnstarted(Str(o["initiator"]), otherwise, (o["set"] as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value), StringComparer.Ordinal), AssignedOf(o["assigned"]))
             : null;
 
     private static EntityAssigned? AssignedOf(JsonNode? node)
-        => node is JsonObject a && EntityJson.Str(a["model"]) is { } model && EntityJson.Str(a["match"]) is { } match && EntityJson.Str(a["employee"]) is { } employee
+        => node is JsonObject a && Str(a["model"]) is { } model && Str(a["match"]) is { } match && Str(a["employee"]) is { } employee
             ? new EntityAssigned(model, match, employee, a["where"] as JsonObject) : null;
 
     /// <summary>The definition check: a status of the flow in <c>otherwise</c>, optionally the field of the initiator, the texts or nulls to set, and where the assigned person stands.</summary>
@@ -36,15 +36,15 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         void Wrong(string at, string code, string key, string text) => errors.Add(new(Root + at, code, key, text));
         if (node is not JsonObject o) { Wrong("", "wrong-type", "Def_Err_Type", "legacy.unstarted is { initiator, otherwise, set, assigned }."); return; }
         foreach (var name in o.Select(p => p.Key).Except(Inputs)) Wrong("/" + JsonPointer.Escape(name), "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of legacy.unstarted.");
-        if (EntityJson.Str(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise)) Wrong("/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take.");
-        if (o["initiator"] is { } initiator && !RecordSql.IsName(EntityJson.Str(initiator))) Wrong("/initiator", "invalid-name", "Def_Err_Key", "initiator is the field that holds the employee who started the record.");
-        if (o["set"] is { } set && !(set is JsonObject map && map.All(p => RecordSql.IsName(p.Key) && (p.Value is null || EntityJson.Str(p.Value) is not null)))) Wrong("/set", "wrong-type", "Def_Err_Type", "set maps fields of the record to a text or null.");
+        if (Str(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise)) Wrong("/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take.");
+        if (o["initiator"] is { } initiator && !RecordSql.IsName(Str(initiator))) Wrong("/initiator", "invalid-name", "Def_Err_Key", "initiator is the field that holds the employee who started the record.");
+        if (o["set"] is { } set && !(set is JsonObject map && map.All(p => RecordSql.IsName(p.Key) && (p.Value is null || Str(p.Value) is not null)))) Wrong("/set", "wrong-type", "Def_Err_Type", "set maps fields of the record to a text or null.");
         if (o["assigned"] is { } assigned && !IsAssigned(assigned)) Wrong("/assigned", "wrong-type", "Def_Err_Type", "assigned is { model, match, employee, where }: the model of the steps, its field with the record, its field with the employee, and which row is the open step.");
     }
 
     private static bool IsAssigned(JsonNode node)
-        => node is JsonObject a && a.All(p => AssignedInputs.Contains(p.Key)) && RecordSql.IsModelKey(EntityJson.Str(a["model"]), out _, out _) && RecordSql.IsName(EntityJson.Str(a["match"]))
-           && RecordSql.IsName(EntityJson.Str(a["employee"])) && (a["where"] is null || RecordWhere.IsWhere(a["where"], requireEntry: true));
+        => node is JsonObject a && a.All(p => AssignedInputs.Contains(p.Key)) && RecordSql.IsModelKey(Str(a["model"]), out _, out _) && RecordSql.IsName(Str(a["match"]))
+           && RecordSql.IsName(Str(a["employee"])) && (a["where"] is null || RecordWhere.IsWhere(a["where"], requireEntry: true));
 
     /// <summary>The row <paramref name="id"/> enters its status <paramref name="status"/> as a move does; a refusal (nobody can take the step) undoes only this row and gives it the status of <c>otherwise</c>.</summary>
     public async Task TakeUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, int id, string status, CancellationToken ct)

@@ -28,14 +28,14 @@ public static class RowsUnionList
             if (parameters[WhereProperty] is not null) errors.Overlap("/" + WhereProperty, "A where of a union needs a sort: it narrows the whole list.");
             return;
         }
-        if (sort is not JsonArray list || list.Count is < 1 or > MaxSort || list.Any(s => !RecordSql.IsName(EntityJson.Str(s)?.TrimStart('-'))))
+        if (sort is not JsonArray list || list.Count is < 1 or > MaxSort || list.Any(s => !RecordSql.IsName(Str(s)?.TrimStart('-'))))
             errors.WrongType("/" + SortProperty, $"sort is a list of 1 to {MaxSort} columns of the rows, with - for descending: the union is then the whole list, sorted, filtered and paged as a grid.");
         if (parameters[WhereProperty] is { } where && !IsWhere(where)) errors.Add(new("/" + WhereProperty, "expression", "Def_Err_Type", "where is an expression over row, a row of the list."));
         if (parameters["limit"] is not null) errors.Overlap("/limit", "A union with a sort is the whole list; it has no limit.");
     }
 
     /// <summary>Whether <paramref name="node"/> is an expression over <c>row</c>, a row of a list.</summary>
-    public static bool IsWhere(JsonNode? node) => EntityJson.Str(node) is { Length: > 0 and <= MaxWhere } text && ExpressionCompiler.TryCompile(text, out _, out _, Roots);
+    public static bool IsWhere(JsonNode? node) => Str(node) is { Length: > 0 and <= MaxWhere } text && ExpressionCompiler.TryCompile(text, out _, out _, Roots);
 
     /// <summary>The rows <paramref name="where"/> holds for (all when it is null); a row it cannot be worked out for is left out.</summary>
     public static IEnumerable<IReadOnlyDictionary<string, object?>> Where(IEnumerable<object> rows, string? where, DateTime now)

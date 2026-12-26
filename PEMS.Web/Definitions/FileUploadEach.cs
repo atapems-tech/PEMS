@@ -44,7 +44,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     {
         var p = invocation.Parameters;
         if (Runner is not { } runner) return ActionOutcome.NotSetUp;
-        var field = EntityJson.Str(p?["field"]) ?? "";
+        var field = Str(p?["field"]) ?? "";
         var files = invocation.Files?.Where(f => f.Field == field).ToList() ?? [];
         var most = WholeNumber(p?["maxFiles"]) ?? DefaultFiles;
         if (files.Count > most) return ActionOutcome.Refused(field, Msg($"Choose at most {most} files at a time.", $"در هر بار حداکثر {most} فایل انتخاب کنید."));

@@ -47,17 +47,17 @@ public static class ModelFlowRouting
     // ---- reading
 
     public static IReadOnlyList<FlowFact> FactsOf(JsonNode? node)
-        => (node as JsonObject ?? []).Where(f => f.Value is JsonObject o && EntityJson.Str(o["field"]) is not null)
-            .Select(f => new FlowFact(f.Key, EntityJson.Str(f.Value!["field"])!, EntityJson.Str(f.Value!["lookup"]), f.Value!["none"]?.DeepClone())).ToList();
+        => (node as JsonObject ?? []).Where(f => f.Value is JsonObject o && Str(o["field"]) is not null)
+            .Select(f => new FlowFact(f.Key, Str(f.Value!["field"])!, Str(f.Value!["lookup"]), f.Value!["none"]?.DeepClone())).ToList();
 
     public static FlowRoute? RouteOf(JsonNode? node)
-        => node is JsonObject o ? new FlowRoute(EntityJson.Str(o["otherwise"]), EntityJson.Names(o["states"]), EntityJson.Str(o["reason"]), EntityJson.Str(o["explain"])) : null;
+        => node is JsonObject o ? new FlowRoute(Str(o["otherwise"]), EntityJson.Names(o["states"]), Str(o["reason"]), Str(o["explain"])) : null;
 
     /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
-    public static bool ByGate(JsonObject transition) => EntityJson.Str(transition["by"]) == "gate";
+    public static bool ByGate(JsonObject transition) => Str(transition["by"]) == "gate";
 
     /// <summary>SCRUM-1399: whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
-    public static bool ByStep(JsonObject transition) => EntityJson.Str(transition["by"]) == "step";
+    public static bool ByStep(JsonObject transition) => Str(transition["by"]) == "step";
 
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
@@ -76,22 +76,22 @@ public static class ModelFlowRouting
                 if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
             }
         }
-        var transitions = (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var transitions = Objects(root["transitions"]).ToList();
         for (var i = 0; i < transitions.Count; i++)
         {
             var at = $"/transitions/{i}";
-            if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.WrongType(at + "/comment", "comment is \"required\".");
+            if (transitions[i]["comment"] is { } comment && Str(comment) != CommentRequired) errors.WrongType(at + "/comment", "comment is \"required\".");
             if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
             var leaves = EntityJson.Names(transitions[i]["from"]);
-            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => EntityJson.Str(t["slug"]) == EntityJson.Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
+            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
                 errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
             if (EntityJson.Names(r["states"]).Count == 0) errors.Required(at + "/route/states", "states lists the resolver's states that lead to otherwise.");
             if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
             if (r["reason"] is { } reason && !IsSlug(reason)) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
-            if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
+            if (r["explain"] is { } explain && Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
         }
     }
 
@@ -143,7 +143,7 @@ public static class ModelFlowRouting
     public static string? Issue(string? details)
     {
         if (string.IsNullOrWhiteSpace(details)) return null;
-        try { return EntityJson.Str((JsonNode.Parse(details) as JsonObject)?[nameof(ActorResolutionResult.OrganizationIssue)]) is { Length: > 0 } issue ? issue : null; }
+        try { return Str((JsonNode.Parse(details) as JsonObject)?[nameof(ActorResolutionResult.OrganizationIssue)]) is { Length: > 0 } issue ? issue : null; }
         catch (JsonException) { return null; }
     }
 

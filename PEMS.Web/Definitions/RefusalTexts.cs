@@ -26,7 +26,7 @@ public static class RefusalTexts
     public static void Check(JsonNode? message, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
         DataSourceDefinitionKind.CheckLabel(message, at, errors);
-        foreach (var slot in (message as JsonObject ?? []).Select(t => EntityJson.Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
+        foreach (var slot in (message as JsonObject ?? []).Select(t => Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
             if (slot.Groups["expression"] is { Success: true } expression)
             {
                 errors.CheckExpression(expression.Value, roots, at);

@@ -71,7 +71,7 @@ public static class WhereWords
     {
         JsonObject o => o.Any(e => Gives(e.Value)),
         JsonArray a => a.Any(Gives),
-        _ => ParamOf(value) is { } param ? !param.Optional : EntityJson.Str(value)?.StartsWith(RecordRowAccess.User, StringComparison.Ordinal) == true,
+        _ => ParamOf(value) is { } param ? !param.Optional : Str(value)?.StartsWith(RecordRowAccess.User, StringComparison.Ordinal) == true,
     };
 
     /// <summary>

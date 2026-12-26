@@ -28,10 +28,10 @@ public static class StagedImportProfile
     private static readonly IReadOnlyCollection<string> MatchWays = ["code", "name", "aliases", "import-aliases", "loose"];
 
     /// <summary>The <c>profileKey</c> a stage writes on its batch: its <c>profile</c> (its own action key) when given, else the target type's key, as before.</summary>
-    public static string BatchKey(JsonObject stage, string targetKey) => EntityJson.Str(stage["profile"]) ?? targetKey;
+    public static string BatchKey(JsonObject stage, string targetKey) => Str(stage["profile"]) ?? targetKey;
 
     /// <summary>The permission the profile names for <paramref name="verb"/> (<c>permissions.{verb}</c>), or null.</summary>
-    public static string? Permission(JsonObject? profile, string verb) => EntityJson.Str((profile?["permissions"] as JsonObject)?[verb]) is { Length: > 0 } p ? p : null;
+    public static string? Permission(JsonObject? profile, string verb) => Str((profile?["permissions"] as JsonObject)?[verb]) is { Length: > 0 } p ? p : null;
 
     /// <summary>
     /// The profile an action runs with: its own parameters when it names no <c>profile</c>; else the parameters of the published stage action of that key, which must be a
@@ -39,11 +39,11 @@ public static class StagedImportProfile
     /// </summary>
     public static async Task<(JsonObject? Profile, TranslatableText? Refusal)> OfAsync(IDefinitionStore store, JsonObject own, CancellationToken ct)
     {
-        if (EntityJson.Str(own["profile"]) is not { } key) return (own, null);
+        if (Str(own["profile"]) is not { } key) return (own, null);
         var published = await store.GetPublishedAsync("action", key, "core", ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root
-            || EntityJson.Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage
-            || !string.Equals(EntityJson.Str(stage["recordType"]), EntityJson.Str(own["recordType"]), StringComparison.Ordinal))
+            || Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage
+            || !string.Equals(Str(stage["recordType"]), Str(own["recordType"]), StringComparison.Ordinal))
             return (null, NotAvailable);
         return (stage, null);
     }
@@ -55,7 +55,7 @@ public static class StagedImportProfile
     public static (JsonObject? Parameters, TranslatableText? Refusal) ForBatch(JsonObject own, JsonObject? profile, string? batchProfileKey, string targetKey)
     {
         if (string.Equals(batchProfileKey, targetKey, StringComparison.Ordinal)) return (own, null);
-        if (EntityJson.Str(own["profile"]) is not { } key || !string.Equals(batchProfileKey, key, StringComparison.Ordinal) || profile is null) return (null, DifferentImport);
+        if (Str(own["profile"]) is not { } key || !string.Equals(batchProfileKey, key, StringComparison.Ordinal) || profile is null) return (null, DifferentImport);
         var merged = (JsonObject)profile.DeepClone();
         foreach (var name in OwnProperties)
             if (own[name] is { } value) merged[name] = value.DeepClone();
@@ -65,7 +65,7 @@ public static class StagedImportProfile
     /// <summary><c>profile</c> of the commit, discard, reject, template and errors actions: the key of a stage action.</summary>
     public static void CheckProfileKey(JsonObject parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters["profile"] is { } node && (EntityJson.Str(node) is not { } key || !KeyRule.IsMatch(key)))
+        if (parameters["profile"] is { } node && (Str(node) is not { } key || !KeyRule.IsMatch(key)))
             errors.InvalidName("/profile", "profile is the key of the record.import.stage action that holds the import profile.");
     }
 
@@ -82,7 +82,7 @@ public static class StagedImportProfile
             var at = "/columns/" + key;
             switch (value)
             {
-                case JsonValue v when EntityJson.Str(v) is { } field:
+                case JsonValue v when Str(v) is { } field:
                     RecordFields.CheckNames([field], at, errors);
                     break;
                 case JsonValue v when v.TryGetValue<int>(out var index):
@@ -91,7 +91,7 @@ public static class StagedImportProfile
                     break;
                 case JsonArray aliases:
                     RecordFields.CheckNames([key], at, errors);
-                    if (aliases.Count == 0 || aliases.Any(a => string.IsNullOrWhiteSpace(EntityJson.Str(a)))) errors.WrongType(at, "A field's aliases are a list of header texts.");
+                    if (aliases.Count == 0 || aliases.Any(a => string.IsNullOrWhiteSpace(Str(a)))) errors.WrongType(at, "A field's aliases are a list of header texts.");
                     break;
                 default:
                     errors.WrongType(at, "A column is a field name, a list of header aliases or a 1-based column number.");
@@ -114,13 +114,13 @@ public static class StagedImportProfile
             var at = $"/identityKey/{i}";
             switch (parts[i])
             {
-                case JsonObject o when o.Count == 1 && EntityJson.Str(o["date"]) is { } date:
+                case JsonObject o when o.Count == 1 && Str(o["date"]) is { } date:
                     RecordFields.CheckNames([date], at, errors);
                     break;
                 case JsonObject o when o.Count == 1 && o["coalesce"] is JsonArray { Count: > 0 } coalesce:
                     RecordFields.CheckNames(EntityJson.Names(coalesce), at, errors);
                     break;
-                case JsonValue v when EntityJson.Str(v) is { } name:
+                case JsonValue v when Str(v) is { } name:
                     RecordFields.CheckNames([name], at, errors);
                     break;
                 default:
@@ -148,7 +148,7 @@ public static class StagedImportProfile
         CheckSplit(p["split"], errors);
         CheckExisting(p["existing"], errors);
         errors.Expect(p["existingFirst"], IsYesNo, "/existingFirst", "existingFirst is true or false.");
-        errors.Expect(p["inFileDuplicate"], v => EntityJson.Str(v) is "warn" or "error" or StagedImportUse.Mode, "/inFileDuplicate", "inFileDuplicate is warn, error or use.");
+        errors.Expect(p["inFileDuplicate"], v => Str(v) is "warn" or "error" or StagedImportUse.Mode, "/inFileDuplicate", "inFileDuplicate is warn, error or use.");
         errors.ExpectOptionalFields(p["conflictOn"], "/conflictOn");
         CheckCommit(p["commit"], errors);
         CheckPermissions(p["permissions"], errors);
@@ -166,12 +166,12 @@ public static class StagedImportProfile
     private static void CheckSheets(JsonNode? node, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject sheets || !SheetModes.Contains(EntityJson.Str(sheets["mode"]) ?? "first"))
+        if (node is not JsonObject sheets || !SheetModes.Contains(Str(sheets["mode"]) ?? "first"))
         {
             errors.WrongType("/sheets/mode", "sheets.mode is all, first, named or most-rows.");
             return;
         }
-        if (EntityJson.Str(sheets["mode"]) == "named" && string.IsNullOrWhiteSpace(EntityJson.Str(sheets["name"]))) errors.Required("/sheets/name", "A named sheet needs its name.");
+        if (Str(sheets["mode"]) == "named" && string.IsNullOrWhiteSpace(Str(sheets["name"]))) errors.Required("/sheets/name", "A named sheet needs its name.");
         errors.Expect(sheets["skip"], IsTextList, "/sheets/skip", "sheets.skip is a list of words.");
         errors.Expect(sheets["prefer"], IsTextList, "/sheets/prefer", "sheets.prefer is a list of words.");
         errors.ExpectOnly(sheets, CatalogInputs.Of("import.profile.sheets"), "/sheets", "a property of sheets");
@@ -190,10 +190,10 @@ public static class StagedImportProfile
         {
             errors.ExpectRange(detect["scan"], 1, 50, "/header/detect/scan", "header.detect.scan is between 1 and 50.");
             if (detect["keys"] is not JsonArray { Count: > 0 } keys || !IsTextList(keys)) errors.Required("/header/detect/keys", "header.detect.keys lists the key words of the header row.");
-            errors.Expect(detect["match"], v => EntityJson.Str(v) is "contains" or "equals", "/header/detect/match", "header.detect.match is contains or equals.");
+            errors.Expect(detect["match"], v => Str(v) is "contains" or "equals", "/header/detect/match", "header.detect.match is contains or equals.");
         }
         else if (header["detect"] is not null) errors.WrongType("/header/detect", "header.detect is { scan, keys, match }.");
-        errors.Expect(header["missing"], v => EntityJson.Str(v) is "skip-sheet" or "refuse", "/header/missing", "header.missing is skip-sheet or refuse.");
+        errors.Expect(header["missing"], v => Str(v) is "skip-sheet" or "refuse", "/header/missing", "header.missing is skip-sheet or refuse.");
         errors.ExpectOptionalFields(header["required"], "/header/required");
     }
 
@@ -221,18 +221,18 @@ public static class StagedImportProfile
     private static void CheckLookup(JsonObject lookup, string at, List<DefinitionFieldError> errors)
     {
         errors.Expect(lookup["match"], v => v is JsonArray && EntityJson.Names(v).All(MatchWays.Contains), at + "/match", "match lists code, name and aliases.");
-        errors.Expect(lookup["missing"], v => EntityJson.Str(v) is "error" or "warn" or "create" or "ignore" or StagedImportRelations.File, at + "/missing", "missing is error, warn, ignore, create or file.");
+        errors.Expect(lookup["missing"], v => Str(v) is "error" or "warn" or "create" or "ignore" or StagedImportRelations.File, at + "/missing", "missing is error, warn, ignore, create or file.");
         errors.ExpectOptionalField(lookup["source"], at + "/source");
-        if (EntityJson.Str(lookup["missing"]) == "create" && lookup["create"] is not JsonObject { Count: > 0 })
+        if (Str(lookup["missing"]) == "create" && lookup["create"] is not JsonObject { Count: > 0 })
             errors.Required(at + "/create", "A lookup that creates a missing row names the properties to set (create.values).");
-        errors.Expect(lookup["whenBlank"], v => !string.IsNullOrWhiteSpace(EntityJson.Str(v)), at + "/whenBlank", "whenBlank is the text used when the cell is empty.");
-        errors.Expect(lookup["else"], v => EntityJson.Str(v) == "first", at + "/else", "else is first.");
+        errors.Expect(lookup["whenBlank"], v => !string.IsNullOrWhiteSpace(Str(v)), at + "/whenBlank", "whenBlank is the text used when the cell is empty.");
+        errors.Expect(lookup["else"], v => Str(v) == "first", at + "/else", "else is first.");
         errors.Expect(lookup["scope"], IsTextMap, at + "/scope", "scope maps an entity property to a field of the row.");
         errors.ExpectOptionalField(lookup["within"], at + "/within");
         if (StagedImportConfirm.Problem(lookup["agree"]) is { } notAgree) errors.WrongType(at + "/agree", notAgree);
         // SCRUM-1250 (E1-b): code, name, aliases and parent of a lookup name a field of the list or, for a platform entity, a property of it (letters, digits, dash)
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
-            errors.Expect(lookup[key], v => EntityJson.Str(v) is { } name && PropertyName.IsMatch(name), at + "/" + key, key + " is a field of the list or a property of the entity.");
+            errors.Expect(lookup[key], v => Str(v) is { } name && PropertyName.IsMatch(name), at + "/" + key, key + " is a field of the list or a property of the entity.");
     }
 
     private static void CheckGroup(JsonObject group, string at, List<DefinitionFieldError> errors)
@@ -243,15 +243,15 @@ public static class StagedImportProfile
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(EntityJson.Str(group["recordType"]))) errors.Required(at + "/recordType", "A group names the record type its blocks become (recordType), or none and only links.");
-            if (string.IsNullOrWhiteSpace(EntityJson.Str(group["link"]))) errors.Required(at + "/link", "A group names the field of the child that points to its row (link).");
+            if (string.IsNullOrWhiteSpace(Str(group["recordType"]))) errors.Required(at + "/recordType", "A group names the record type its blocks become (recordType), or none and only links.");
+            if (string.IsNullOrWhiteSpace(Str(group["link"]))) errors.Required(at + "/link", "A group names the field of the child that points to its row (link).");
         }
-        errors.Expect(group["derive"], v => v is JsonArray rules && rules.All(x => x is JsonObject rule && !string.IsNullOrWhiteSpace(EntityJson.Str(rule["field"]))), at + "/derive",
+        errors.Expect(group["derive"], v => v is JsonArray rules && rules.All(x => x is JsonObject rule && !string.IsNullOrWhiteSpace(Str(rule["field"]))), at + "/derive",
             "derive is a list of { field, cases | join | copy | set }.");
         errors.Expect(group["replace"], IsYesNo, at + "/replace", "replace is true or false.");
         errors.Expect(group["fromRepeat"], IsYesNo, at + "/fromRepeat", "fromRepeat is true or false.");
         errors.Expect(group["lookups"], v => v is JsonObject, at + "/lookups", "lookups maps a field of the child to its lookup rules.");
-        errors.Expect(group["links"], v => v is JsonArray links && links.All(x => x is JsonObject link && !string.IsNullOrWhiteSpace(EntityJson.Str(link["entity"])) && link["values"] is JsonObject), at + "/links",
+        errors.Expect(group["links"], v => v is JsonArray links && links.All(x => x is JsonObject link && !string.IsNullOrWhiteSpace(Str(link["entity"])) && link["values"] is JsonObject), at + "/links",
             "links is a list of { entity, name, only, ifMade, when, unique, values, chain }.");
         errors.ExpectOptionalFields(group["lenient"], at + "/lenient");
     }
@@ -263,7 +263,7 @@ public static class StagedImportProfile
         for (var i = 0; i < rules.Count; i++)
         {
             var at = $"/derive/{i}";
-            if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } field)
+            if (rules[i] is not JsonObject rule || Str(rule["field"]) is not { } field)
             {
                 errors.WrongType(at, "A derive rule is { field, group, from, pick, order, keep } or { field, from, cases, blank, else } or { field, copy }.");
                 continue;
@@ -271,7 +271,7 @@ public static class StagedImportProfile
             RecordFields.CheckNames([field], at + "/field", errors);
             if (new[] { "group", "cases", "copy", "set", "fromSheet" }.Count(k => rule[k] is not null) != 1) errors.WrongType(at, "A derive rule names exactly one of group, cases, copy, set and fromSheet.");
             errors.ExpectOptionalField(rule["whenField"], at + "/whenField");
-            errors.Expect(rule["pick"], v => EntityJson.Str(v) is "latest" or "last-filled", at + "/pick", "pick is latest or last-filled.");
+            errors.Expect(rule["pick"], v => Str(v) is "latest" or "last-filled", at + "/pick", "pick is latest or last-filled.");
             errors.Expect(rule["cases"], IsTextMap, at + "/cases", "cases maps a text to its result.");
         }
     }
@@ -289,7 +289,7 @@ public static class StagedImportProfile
     private static void CheckExisting(JsonNode? node, List<DefinitionFieldError> errors)
     {
         var existing = node as JsonObject;
-        errors.Expect(node, v => EntityJson.Str(existing is null ? v : existing["mode"]) is { } mode && StagedImportClassifier.Modes.All.Contains(mode), "/existing",
+        errors.Expect(node, v => Str(existing is null ? v : existing["mode"]) is { } mode && StagedImportClassifier.Modes.All.Contains(mode), "/existing",
             "existing is skip, update, fill-blanks, confirm, use or never, or { mode, keepWhenBlank, match }.");
         errors.ExpectOptionalFields(existing?["keepWhenBlank"], "/existing/keepWhenBlank");
         errors.Expect(existing?["skipWhen"], v => v is JsonObject o && o.All(x => x.Value is not null), "/existing/skipWhen", "skipWhen maps a field of the existing row to the value that leaves it as it is.");
@@ -299,8 +299,8 @@ public static class StagedImportProfile
     {
         errors.Expect(node, v => v is JsonObject, "/commit", "commit is { mode, groupBy, parentKey, partial, auto, flush }.");
         if (node is not JsonObject commit) return;
-        errors.Expect(commit["mode"], v => StagedImportCommit.Modes.Contains(EntityJson.Str(v) ?? ""), "/commit/mode", "commit.mode is rows, all-or-nothing or group.");
-        if (EntityJson.Str(commit["mode"]) == StagedImportCommit.Group && commit["groupBy"] is null) errors.Required("/commit/groupBy", "A group commit names the field it groups by.");
+        errors.Expect(commit["mode"], v => StagedImportCommit.Modes.Contains(Str(v) ?? ""), "/commit/mode", "commit.mode is rows, all-or-nothing or group.");
+        if (Str(commit["mode"]) == StagedImportCommit.Group && commit["groupBy"] is null) errors.Required("/commit/groupBy", "A group commit names the field it groups by.");
         errors.ExpectOptionalField(commit["groupBy"], "/commit/groupBy");
         errors.ExpectOptionalField(commit["parentKey"], "/commit/parentKey");
         errors.Expect(commit["partial"], IsYesNo, "/commit/partial", "partial is true or false.");
@@ -314,6 +314,6 @@ public static class StagedImportProfile
         foreach (var (verb, permission) in node as JsonObject ?? [])
             if (verb == "roles") continue;   // SCRUM-1111: checked by StagedImportRelations.Validate
             else if (!StagedImportGate.Verbs.Contains(verb)) errors.Unknown("/permissions/" + verb, $"'{verb}' is not a verb: stage, commit, discard, reject or read.");
-            else if (EntityJson.Str(permission) is not { Length: > 0 } name || name.Any(char.IsWhiteSpace)) errors.WrongType("/permissions/" + verb, "A permission is a permission name.");
+            else if (Str(permission) is not { Length: > 0 } name || name.Any(char.IsWhiteSpace)) errors.WrongType("/permissions/" + verb, "A permission is a permission name.");
     }
 }

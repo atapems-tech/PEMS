@@ -18,17 +18,17 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
 {
     public IReadOnlyList<DefinitionFieldError> Validate(JsonObject? parameters)
     {
-        var model = EntityJson.Str(parameters?["model"]);
-        if (catalog.Get(model, EntityJson.Str(parameters?["action"])) is not { } op)
+        var model = Str(parameters?["model"]);
+        if (catalog.Get(model, Str(parameters?["action"])) is not { } op)
             return [new("/model", "unknown-operation", "Def_Err_UnknownOperation", $"parameters.model and parameters.action must name a registered operation (models: {string.Join(", ", catalog.Models)}).")];
         var errors = new List<DefinitionFieldError>();
         var args = parameters!["args"] as JsonObject ?? [];
         var names = op.Method.GetParameters().Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
         foreach (var (name, source) in args)
             if (!names.Contains(name)) errors.Add(new("/args/" + name, "unknown-parameter", "Def_Err_UnknownField", $"'{name}' is not a parameter of {op.Name}."));
-            else if (!IsSource(EntityJson.Str(source) ?? "")) errors.Add(new("/args/" + name, "wrong-source", "Def_Err_Type", "A source of a read operation is literal:text, param:name (a value typed in a column filter of the grid) or context:employeeId|userId|roles|userName|culture."));
+            else if (!IsSource(Str(source) ?? "")) errors.Add(new("/args/" + name, "wrong-source", "Def_Err_Type", "A source of a read operation is literal:text, param:name (a value typed in a column filter of the grid) or context:employeeId|userId|roles|userName|culture."));
         foreach (var p in op.Method.GetParameters())
-            if (p.ParameterType != typeof(CancellationToken) && !IsSimple(p.ParameterType) && !(IsRoles(p) && EntityJson.Str(args[p.Name!]) == "context:roles"))
+            if (p.ParameterType != typeof(CancellationToken) && !IsSimple(p.ParameterType) && !(IsRoles(p) && Str(args[p.Name!]) == "context:roles"))
                 errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type", $"The parameter '{p.Name}' of {op.Name} must be a simple value (give it a literal or a context source) or the roles of the user (context:roles)."));
         return errors;
     }
@@ -82,7 +82,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         foreach (var p in op.Method.GetParameters())
         {
             if (p.ParameterType == typeof(CancellationToken)) { values.Add(ct); continue; }
-            var source = EntityJson.Str(args[p.Name!]);
+            var source = Str(args[p.Name!]);
             if (IsRoles(p)) { values.Add(roles.ToList()); continue; }
             if (source is null) { values.Add(p.HasDefaultValue ? p.DefaultValue : p.ParameterType.IsValueType && Nullable.GetUnderlyingType(p.ParameterType) is null ? Activator.CreateInstance(p.ParameterType) : null); continue; }
             if (source.StartsWith("param:") && !p.IsOptional && string.IsNullOrWhiteSpace(query?.GetValueOrDefault(source[6..]))) return new(true, true, null);      // nothing typed yet: no rows, the service is not called
@@ -156,7 +156,7 @@ public sealed class OperationGridProvider(OperationReader reader) : IGridDataPro
         // batch 5: fixed equality filters of the definition (<c>"where": { "key": "ByDiscipline" }</c>): one operation answers several charts, each source keeps the rows of one stable key
         var where = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject ?? [];
         // the filters the service already took as arguments (a page passes them in the url of the grid) and a search it already made are not asked of the rows again
-        return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation, where.Select(w => KeyValuePair.Create(w.Key, EntityJson.Str(w.Value))));
+        return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation, where.Select(w => KeyValuePair.Create(w.Key, Str(w.Value))));
     }
 
     /// <summary>The names after <c>param:</c> in the arguments of the operation (the filters and the search the service handles itself).</summary>
@@ -164,7 +164,7 @@ public sealed class OperationGridProvider(OperationReader reader) : IGridDataPro
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (argsJson is null || JsonNode.Parse(argsJson) is not JsonObject args) return names;
-        foreach (var (_, source) in args) if (EntityJson.Str(source) is { } text && text.StartsWith("param:", StringComparison.Ordinal)) names.Add(text[6..]);
+        foreach (var (_, source) in args) if (Str(source) is { } text && text.StartsWith("param:", StringComparison.Ordinal)) names.Add(text[6..]);
         return names;
     }
 }
@@ -200,7 +200,7 @@ public sealed class OperationFileProvider(OperationReader reader) : IDataSourceP
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => reader.Validate(parameters).Concat(EntityJson.Str(parameters?["disposition"]) is null or "inline" or "attachment" ? [] : [new DefinitionFieldError("/disposition", "wrong-value", "Def_Err_Type", "disposition is inline or attachment.")]).ToList();
+        => reader.Validate(parameters).Concat(Str(parameters?["disposition"]) is null or "inline" or "attachment" ? [] : [new DefinitionFieldError("/disposition", "wrong-value", "Def_Err_Type", "disposition is inline or attachment.")]).ToList();
 
     /// <summary>A file source has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);

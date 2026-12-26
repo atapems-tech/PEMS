@@ -34,14 +34,14 @@ public static partial class ModelUsersPage
 
     /// <summary>The page the list of the model names, or its main list; null for a model without a list of its own.</summary>
     public static string? OwnList(JsonObject model)
-        => model["list"] is not JsonObject lists ? null : KindChecks.Str(lists["page"]) ?? (Main(model, lists.Where(l => l.Value is JsonObject && !ModelSections.IsTable(l.Value)).Select(l => l.Key)) is { } main ? "/p/" + main : null);
+        => model["list"] is not JsonObject lists ? null : Str(lists["page"]) ?? (Main(model, lists.Where(l => l.Value is JsonObject && !ModelSections.IsTable(l.Value)).Select(l => l.Key)) is { } main ? "/p/" + main : null);
 
     /// <summary>Of several lists of a model the one its place in the menu opens, else the first; null when there is none.</summary>
     public static string? Main(JsonObject model, IEnumerable<string> lists)
     {
         var known = lists.ToList();
         var places = model["menu"]?["links"] is JsonArray links ? links.OfType<JsonObject>() : model["menu"] is JsonObject place ? [place] : [];
-        return places.Select(p => KindChecks.Str(p["page"])).FirstOrDefault(p => p is not null && known.Contains(p)) ?? known.FirstOrDefault();
+        return places.Select(p => Str(p["page"])).FirstOrDefault(p => p is not null && known.Contains(p)) ?? known.FirstOrDefault();
     }
 
     /// <summary>The pages with the name of the model in their key first, then the shorter key. Pure.</summary>
@@ -51,7 +51,7 @@ public static partial class ModelUsersPage
     private static bool Reads(string payload, string key)
     {
         if (!payload.Contains(key, StringComparison.Ordinal)) return false;
-        try { return JsonNode.Parse(payload)?["parameters"] is JsonObject parameters && KindChecks.Str(parameters["recordType"]) == key; }
+        try { return JsonNode.Parse(payload)?["parameters"] is JsonObject parameters && Str(parameters["recordType"]) == key; }
         catch (JsonException) { return false; }
     }
 }

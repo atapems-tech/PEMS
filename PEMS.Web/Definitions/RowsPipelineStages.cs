@@ -38,7 +38,7 @@ public static class RowsPipelineStages
             rows = name switch
             {
                 "split" => Split(rows, (JsonObject)node!),
-                "where" => Where(rows, EntityJson.Str(node)!, param, now),
+                "where" => Where(rows, Str(node)!, param, now),
                 "compute" => Compute(rows, (JsonObject)node!, param, now),
                 "join" => Join(rows, joined.GetValueOrDefault(i) ?? [], (JsonObject)node!),
                 "union" => Union(rows, joined.GetValueOrDefault(i) ?? [], (JsonObject)node!),
@@ -50,8 +50,8 @@ public static class RowsPipelineStages
                 "texts" => Texts(rows, (JsonObject)node!, culture),
                 "sort" => Sorted(rows, (JsonArray)node!),
                 "limit" => rows.Take(node!.GetValue<int>()).ToList(),
-                "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal)).ToList(),
-                "stages" => throw new PEMS.Application.Grids.GridQueryException($"The stages of the data source '{EntityJson.Str(node)}' could not be read."),   // SCRUM-1427: they are put in before the run
+                "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(Str(c.Value)!), StringComparer.Ordinal)).ToList(),
+                "stages" => throw new PEMS.Application.Grids.GridQueryException($"The stages of the data source '{Str(node)}' could not be read."),   // SCRUM-1427: they are put in before the run
                 _ => rows,
             };
         }
@@ -60,7 +60,7 @@ public static class RowsPipelineStages
 
     private static List<Dictionary<string, object?>> Split(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
-        var column = EntityJson.Str(stage["column"])!; var into = EntityJson.Str(stage["as"])!; var separator = EntityJson.Str(stage["separator"]) ?? ",";
+        var column = Str(stage["column"])!; var into = Str(stage["as"])!; var separator = Str(stage["separator"]) ?? ",";
         return rows.SelectMany(r => (Text(r.GetValueOrDefault(column)) ?? "").Split(separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(part => new Dictionary<string, object?>(r, StringComparer.Ordinal) { [into] = part })).ToList();
     }
@@ -76,7 +76,7 @@ public static class RowsPipelineStages
         foreach (var (name, node) in columns)
         {
             if (node is JsonObject call) { foreach (var row in rows) row[name] = Call(call, row); continue; }
-            var compiled = ExpressionCompiler.Compile(EntityJson.Str(node)!, Roots);
+            var compiled = ExpressionCompiler.Compile(Str(node)!, Roots);
             foreach (var row in rows)
                 try { row[name] = compiled.Evaluate(Context(row, param, now)) switch { double n => double.IsFinite(n) ? n : null, bool b => b, string s => s, _ => null }; }
                 catch (ExpressionException) { row[name] = null; }
@@ -86,9 +86,9 @@ public static class RowsPipelineStages
 
     private static object? Call(JsonObject call, Dictionary<string, object?> row)
     {
-        double? Read(string key) => Number(row.GetValueOrDefault(EntityJson.Str(call[key]) ?? ""));
-        double? Span(Func<TimeSpan, double> unit) => Date(row.GetValueOrDefault(EntityJson.Str(call["from"]) ?? "")) is { } from && Date(row.GetValueOrDefault(EntityJson.Str(call["to"]) ?? "")) is { } to ? unit(to - from) : null;
-        var value = EntityJson.Str(call["calc"]) switch
+        double? Read(string key) => Number(row.GetValueOrDefault(Str(call[key]) ?? ""));
+        double? Span(Func<TimeSpan, double> unit) => Date(row.GetValueOrDefault(Str(call["from"]) ?? "")) is { } from && Date(row.GetValueOrDefault(Str(call["to"]) ?? "")) is { } to ? unit(to - from) : null;
+        var value = Str(call["calc"]) switch
         {
             "days" => Span(t => t.TotalDays),
             "hours" => Span(t => t.TotalHours),
@@ -102,8 +102,8 @@ public static class RowsPipelineStages
 
     private static List<Dictionary<string, object?>> Join(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
     {
-        var on = (stage["match"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
-        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
+        var on = (stage["match"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: Str(p.Value)!)).ToList();
+        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Other: Str(p.Value)!)).ToList();
         var missing = Plain(stage["default"]);
         if (stage["many"]?.GetValue<bool>() == true)   // one row per matching row; a row without a match is left out
         {
@@ -127,13 +127,13 @@ public static class RowsPipelineStages
 
     // SCRUM-1067: the rows of a second source below the first ones
     private static List<Dictionary<string, object?>> Union(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
-        => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal) : new(o, StringComparer.Ordinal))).ToList();
+        => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(Str(c.Value)!), StringComparer.Ordinal) : new(o, StringComparer.Ordinal))).ToList();
 
     // SCRUM-1067: a row of totals as the rows of a list
     private static List<Dictionary<string, object?>> Unpivot(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
         var columns = EntityJson.Names(stage["columns"]);
-        string name = EntityJson.Str(stage["name"]) ?? "key", value = EntityJson.Str(stage["value"]) ?? "value";
+        string name = Str(stage["name"]) ?? "key", value = Str(stage["value"]) ?? "value";
         var skip = On(stage["skipEmpty"]);
         return rows.SelectMany(row => columns.Where(c => !skip || !string.IsNullOrEmpty(Text(row.GetValueOrDefault(c)))).Select(c =>
         {
@@ -150,7 +150,7 @@ public static class RowsPipelineStages
         foreach (var (name, node) in stage)
             foreach (var row in rows)
             {
-                var given = row.GetValueOrDefault(EntityJson.Str(node!["of"])!);
+                var given = row.GetValueOrDefault(Str(node!["of"])!);
                 var shown = RecordReadColumns.Text((JsonObject)node, given, culture);
                 row[name] = shown is string text && !ReferenceEquals(shown, given) ? Slot.Replace(text, m => row.TryGetValue(m.Groups[1].Value, out var value) ? Text(value) ?? "" : m.Value) : shown;
             }
@@ -170,7 +170,7 @@ public static class RowsPipelineStages
         var by = EntityJson.Names(stage["by"]);
         var groups = by.Count == 0 ? [rows] : rows.GroupBy(r => GroupKey(r, by), StringComparer.OrdinalIgnoreCase).Select(g => g.ToList()).ToList();
         var measures = ((JsonObject)stage["measures"]!).Select(p => (Name: p.Key, Measure: (JsonObject)p.Value!)).Select(m => (m.Name, m.Measure,
-            When: EntityJson.Str(m.Measure["when"]) is { } when ? ExpressionCompiler.Compile(when, Roots) : null)).ToList();
+            When: Str(m.Measure["when"]) is { } when ? ExpressionCompiler.Compile(when, Roots) : null)).ToList();
         return groups.Select(group =>
         {
             var row = by.ToDictionary(b => b, b => group[0].GetValueOrDefault(b), StringComparer.Ordinal);
@@ -182,12 +182,12 @@ public static class RowsPipelineStages
 
     private static object? Measure(JsonObject measure, List<Dictionary<string, object?>> rows)
     {
-        var fn = EntityJson.Str(measure["calc"]);
+        var fn = Str(measure["calc"]);
         if (fn == "count") return rows.Count;
-        var of = EntityJson.Str(measure["of"])!;
+        var of = Str(measure["of"])!;
         if (fn is "slope" or "intercept")   // least squares of the column "of" over the column "over"
         {
-            var over = EntityJson.Str(measure["over"])!;
+            var over = Str(measure["over"])!;
             var points = rows.Select(r => (X: Number(r.GetValueOrDefault(over)), Y: Number(r.GetValueOrDefault(of)))).Where(p => p.X is not null && p.Y is not null).Select(p => (X: p.X!.Value, Y: p.Y!.Value)).ToList();
             if (points.Count < 2) return null;
             double mx = points.Average(p => p.X), my = points.Average(p => p.Y), spread = points.Sum(p => (p.X - mx) * (p.X - mx));
@@ -207,7 +207,7 @@ public static class RowsPipelineStages
             "max" => values.Order(ByValue).Last(),
             "first" => values[0],
             "last" => values[^1],
-            "join" => string.Join(EntityJson.Str(measure["separator"]) ?? ", ", values.Select(Text)),   // SCRUM-1080: the texts of the rows as one text, in their order
+            "join" => string.Join(Str(measure["separator"]) ?? ", ", values.Select(Text)),   // SCRUM-1080: the texts of the rows as one text, in their order
             _ => null,
         };
     }
@@ -215,7 +215,7 @@ public static class RowsPipelineStages
     private static List<Dictionary<string, object?>> Window(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
         var by = EntityJson.Names(stage["by"]);
-        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Fn: EntityJson.Str(p.Value!["calc"]), Of: EntityJson.Str(p.Value!["of"]) ?? "")).ToList();
+        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Fn: Str(p.Value!["calc"]), Of: Str(p.Value!["of"]) ?? "")).ToList();
         foreach (var group in rows.GroupBy(r => GroupKey(r, by), StringComparer.OrdinalIgnoreCase).ToList())
         {
             var ordered = stage["order"] is JsonArray order ? Sorted(group.ToList(), order) : group.ToList();

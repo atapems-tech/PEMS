@@ -20,7 +20,7 @@ public static class OptionInputs
     /// The fields an <c>order</c> names: one field, or (SCRUM-1385) a list of them, the next one deciding between equal values. SCRUM-1069: <c>"-field"</c> puts the largest first.
     /// </summary>
     public static IReadOnlyList<(string Field, bool Descending)> Order(JsonNode? order)
-        => (EntityJson.Str(order) is { } one ? [one] : EntityJson.Names(order)).Select(n => n.StartsWith('-') ? (n[1..], true) : (n, false)).ToList();
+        => (Str(order) is { } one ? [one] : EntityJson.Names(order)).Select(n => n.StartsWith('-') ? (n[1..], true) : (n, false)).ToList();
 
     /// <summary><see cref="Order(JsonNode?)"/> of a parameter as a request carries it: a list as its JSON text.</summary>
     public static IReadOnlyList<(string Field, bool Descending)> Order(string? order)
@@ -43,7 +43,7 @@ public static class OptionInputs
         if (node is not JsonArray list || list.Count is 0 or > MaxFirst
             || list.Any(o => o is not JsonObject option || option.Count != 2 || option["value"] is not JsonValue value || !value.TryGetValue<string>(out var text) || text.Length > 200 || !KindChecks.IsText(option["label"])))
             errors.WrongType("/first", $"first is a list of 1 to {MaxFirst} options {{ value (a text, may be empty), label (a text in fa and en) }}, put before the rows.");
-        else if (list.Select(o => EntityJson.Str(o!["value"])).Distinct(StringComparer.Ordinal).Count() != list.Count)
+        else if (list.Select(o => Str(o!["value"])).Distinct(StringComparer.Ordinal).Count() != list.Count)
             errors.Duplicate("/first", "Two first options have the same value.", "Def_Err_Type");
     }
 
@@ -53,8 +53,8 @@ public static class OptionInputs
         JsonNode? node;
         try { node = firstJson is null ? null : JsonNode.Parse(firstJson); }
         catch (JsonException) { return []; }
-        return (node as JsonArray ?? []).OfType<JsonObject>().Take(MaxFirst)
-            .Select(o => new FieldOption { Value = EntityJson.Str(o["value"]) ?? "", Label = o["label"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Literal("") }).ToList();
+        return Objects(node).Take(MaxFirst)
+            .Select(o => new FieldOption { Value = Str(o["value"]) ?? "", Label = o["label"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Literal("") }).ToList();
     }
 
     /// <summary><paramref name="rows"/> with the fixed options before them; a row whose value a fixed option has is left out (the fixed one stands for it).</summary>

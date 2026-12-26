@@ -32,11 +32,11 @@ public static class ModelFlowAuthority
 
     public static FlowAuthority? Parse(JsonNode? node)
     {
-        if (node is not JsonObject a || KindChecks.Str(a["model"]) is not { Length: > 0 } model || KindChecks.Str(a["role"]) is not { Length: > 0 } role) return null;
+        if (node is not JsonObject a || Str(a["model"]) is not { Length: > 0 } model || Str(a["role"]) is not { Length: > 0 } role) return null;
         var range = a["range"] as JsonObject;
-        return new FlowAuthority(model, a["where"] as JsonObject, KindChecks.Str(a["order"]), KindChecks.Str(range?["value"]), KindChecks.Str(range?["min"]), KindChecks.Str(range?["max"]),
-            (a["equal"] as JsonObject ?? []).Where(e => KindChecks.Str(e.Value) is not null).ToDictionary(e => e.Key, e => KindChecks.Str(e.Value)!, StringComparer.Ordinal), role,
-            KindChecks.Str(a["none"]) == "allow", a["noMatch"] as JsonObject, a["notHolder"] as JsonObject);
+        return new FlowAuthority(model, a["where"] as JsonObject, Str(a["order"]), Str(range?["value"]), Str(range?["min"]), Str(range?["max"]),
+            (a["equal"] as JsonObject ?? []).Where(e => Str(e.Value) is not null).ToDictionary(e => e.Key, e => Str(e.Value)!, StringComparer.Ordinal), role,
+            Str(a["none"]) == "allow", a["noMatch"] as JsonObject, a["notHolder"] as JsonObject);
     }
 
     /// <summary>The shape check of the definition (the fields are checked against the models when the step is asked: an authority that names a missing field is not set up, fail closed).</summary>
@@ -48,7 +48,7 @@ public static class ModelFlowAuthority
         if (!IsSlug(a["role"])) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
         if (a["order"] is { } order && !IsSlug(order)) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
         if (a["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.WrongType(at + "/where", RecordFilter.WhereShape);
-        if (a["none"] is { } none && KindChecks.Str(none) is not ("allow" or "refuse")) errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
+        if (a["none"] is { } none && Str(none) is not ("allow" or "refuse")) errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
         foreach (var name in new[] { "noMatch", "notHolder" })
             if (a[name] is { } text && !KindChecks.IsText(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
         if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !IsSlug(p.Value))))
@@ -56,7 +56,7 @@ public static class ModelFlowAuthority
         if (a["range"] is not { } rangeNode) return;
         if (rangeNode is not JsonObject range) { errors.WrongType(at + "/range", "range is { value, min, max }."); return; }
         KindChecks.UnknownProperties(range, at + "/range", RangeProperties, errors);
-        if (KindChecks.Str(range["value"]) is not { Length: > 0 and <= 2000 } value) errors.Required(at + "/range/value", "value is an expression over record: the number the ranges are asked for.");
+        if (Str(range["value"]) is not { Length: > 0 and <= 2000 } value) errors.Required(at + "/range/value", "value is an expression over record: the number the ranges are asked for.");
         else
             try { ExpressionCompiler.Compile(value, ValueRoots); }
             catch (ExpressionException e) { errors.Add(new(at + "/range/value", "expression", "Def_Err_Expression", "The value is not a valid expression over record: " + e.Message)); }
@@ -118,7 +118,7 @@ public static class ModelFlowAuthority
     {
         if (text is null) return Msg(en.Replace("{role}", role ?? ""), fa.Replace("{role}", role ?? ""));
         var filled = new JsonObject();
-        foreach (var (language, value) in text) filled[language] = (KindChecks.Str(value) ?? "").Replace("{role}", role ?? "", StringComparison.Ordinal);
+        foreach (var (language, value) in text) filled[language] = (Str(value) ?? "").Replace("{role}", role ?? "", StringComparison.Ordinal);
         return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg(en, fa);
     }
 

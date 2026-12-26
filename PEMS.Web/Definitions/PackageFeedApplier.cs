@@ -31,7 +31,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         JsonObject root;
         try { root = JsonNode.Parse(bytes) as JsonObject ?? throw new PackageRefusedException("A data file is a JSON object with keyFields and rows."); }
         catch (System.Text.Json.JsonException) { throw new PackageRefusedException("A data file is not valid JSON."); }
-        var keys = (root["keyFields"] as JsonArray)?.Select(n => EntityJson.Str(n) ?? "").Where(k => k.Length > 0).ToList() ?? [];
+        var keys = (root["keyFields"] as JsonArray)?.Select(n => Str(n) ?? "").Where(k => k.Length > 0).ToList() ?? [];
         if (keys.Count == 0) throw new PackageRefusedException("A data file names its keyFields.");
         if (root["rows"] is not JsonArray rows) throw new PackageRefusedException("A data file has a list of rows.");
         if (rows.Count > MaxRowsPerDataSet) throw new PackageRefusedException($"A data file has at most {MaxRowsPerDataSet} rows.");

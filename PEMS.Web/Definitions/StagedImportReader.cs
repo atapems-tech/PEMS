@@ -76,8 +76,8 @@ public static class StagedImportReader
             var detect = header?["detect"] as JsonObject;
             return new Options
             {
-                SheetMode = EntityJson.Str(sheets?["mode"]) ?? "first",
-                SheetName = EntityJson.Str(sheets?["name"]),
+                SheetMode = Str(sheets?["mode"]) ?? "first",
+                SheetName = Str(sheets?["name"]),
                 SheetPrefer = EntityJson.Names(sheets?["prefer"]),
                 Groups = StagedImportGroups.From(p),
                 SkipSheetWords = EntityJson.Names(sheets?["skip"]),
@@ -85,15 +85,15 @@ public static class StagedImportReader
                 Detect = detect is null ? null : new HeaderDetect(
                     WholeNumber(detect["scan"]) ?? 6,
                     EntityJson.Names(detect["keys"]).Select(NormaliseHeader).Where(k => k.Length > 0).ToList(),
-                    EntityJson.Str(detect["match"]) == "contains"),
-                Missing = EntityJson.Str(header?["missing"]),
+                    Str(detect["match"]) == "contains"),
+                Missing = Str(header?["missing"]),
                 FillBlankHeaders = On(header?["fillBlank"]),
-                RepeatedLast = EntityJson.Str(header?["repeated"]) == "last",
+                RepeatedLast = Str(header?["repeated"]) == "last",
                 RequiredHeaders = EntityJson.Names(header?["required"]),
                 Columns = ColumnsOf(p["columns"] as JsonObject),
-                SkipRowWhenBlank = EntityJson.Str((p["skipRowWhen"] as JsonObject)?["blank"]),
+                SkipRowWhenBlank = Str((p["skipRowWhen"] as JsonObject)?["blank"]),
                 SkipRowWhenAllBlank = EntityJson.Names((p["skipRowWhen"] as JsonObject)?["allBlank"]),
-                SheetField = EntityJson.Str(p["sheetField"]),
+                SheetField = Str(p["sheetField"]),
                 DateFields = (dateFields ?? []).ToHashSet(StringComparer.Ordinal),
                 MaxRows = WholeNumber(p["maxRows"]) ?? StagedImportStageAction.DefaultMaxRows,
             };
@@ -124,7 +124,7 @@ public static class StagedImportReader
                         Add(key, [index.ToString(CultureInfo.InvariantCulture)]);
                         break;
                     // the old form (AVL): source header or column number to field
-                    case JsonValue v when EntityJson.Str(v) is { } field:
+                    case JsonValue v when Str(v) is { } field:
                         Add(field, [key]);
                         break;
                 }

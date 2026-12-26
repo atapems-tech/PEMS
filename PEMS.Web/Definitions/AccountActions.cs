@@ -44,16 +44,16 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
         if (parameters?["secret"] is not JsonObject secret) { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return errors; }
         errors.ExpectOnly(secret, SecretProperties, "/secret", "a part of secret");
         foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
-        if (secret["backUrl"] is { } back && EntityJson.Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
+        if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
         return errors;
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)
-        => secret[name] is JsonObject text && EntityJson.Str(text["en"]) is { Length: > 0 } en && EntityJson.Str(text["fa"]) is { Length: > 0 } fa ? Msg(en, fa) : null;
+        => secret[name] is JsonObject text && Str(text["en"]) is { Length: > 0 } en && Str(text["fa"]) is { Length: > 0 } fa ? Msg(en, fa) : null;
 
     /// <summary>The page that shows <paramref name="password"/> once. Pure.</summary>
     public static ActionSecret Secret(JsonObject secret, string password)
-        => new(Text(secret, "title")!, Text(secret, "note"), [new SecretItem(Text(secret, "label")!, password)], EntityJson.Str(secret["backUrl"]), Text(secret, "backLabel")!);
+        => new(Text(secret, "title")!, Text(secret, "note"), [new SecretItem(Text(secret, "label")!, password)], Str(secret["backUrl"]), Text(secret, "backLabel")!);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -99,7 +99,7 @@ public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : IGri
     {
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Properties, "", "a parameter of accounts");
-        if (EntityJson.Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
+        if (Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
             errors.Required("/employeeId", "employeeId is param:name, the request parameter that names the person: the accounts are never listed.");
         return errors;
     }

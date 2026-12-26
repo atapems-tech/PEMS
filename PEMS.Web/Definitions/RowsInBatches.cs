@@ -33,7 +33,7 @@ public static class RowsInBatches
         var p = invocation.Parameters!;
         if (!Asked(p)) { yield return await RowsReadStep.RowsAsync(services, invocation, defaultRows, ct); yield break; }
         if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) yield break;
-        var (executor, source) = (services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!);
+        var (executor, source) = (services.GetRequiredService<DataSourceExecutor>(), Str(p["source"])!);
         var (ids, refused) = await RowsReadStep.GuardedAsync(async () =>
         {
             var found = new List<int>();

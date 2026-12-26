@@ -30,7 +30,7 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDat
         errors.ExpectOnly(parameters, Parameters, "", $"a parameter of {ProviderKey}");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         FlowStep.CheckFlow(parameters, errors);
-        if (EntityJson.Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.WrongType("/rows", $"rows is {Instance}, {History} or {Tasks}.");
+        if (Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.WrongType("/rows", $"rows is {Instance}, {History} or {Tasks}.");
         return errors;
     }
 

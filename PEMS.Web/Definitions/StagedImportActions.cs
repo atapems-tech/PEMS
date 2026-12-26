@@ -56,7 +56,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected async Task<(RecordType? Target, JsonObject? Profile, TranslatableText? Refusal, bool May)> OpenAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return (null, null, NotSetUp, true);
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } target) return (null, null, NoTypes, true);
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target) return (null, null, NoTypes, true);
         var (profile, notAvailable) = await StagedImportProfile.OfAsync(services.GetRequiredService<IDefinitionStore>(), p, ct);
         if (notAvailable is not null) return (target, null, notAvailable, true);
         return (target, profile, null, await StagedImportGate.MayAsync(services, target, profile, verb, invocation.Roles, ct));
@@ -71,7 +71,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 
     /// <summary>The id of the batch as posted under <c>batchField</c> (default <c>id</c>), or null.</summary>
     protected static int? BatchId(ActionInvocation invocation, JsonObject p)
-        => int.TryParse(invocation.Values.GetValueOrDefault(EntityJson.Str(p["batchField"]) ?? "id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
+        => int.TryParse(invocation.Values.GetValueOrDefault(Str(p["batchField"]) ?? "id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
     /// <summary>A stored batch, with the parameters a run uses for it (<see cref="StagedImportProfile.ForBatch"/>).</summary>
     protected sealed record Batch(int Id, RecordType Target, JsonObject Parameters, string? Status, int Committed)
@@ -113,7 +113,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
 
     protected static ActionOutcome Done(TranslatableText message, JsonObject p, Dictionary<string, string?> returned)
-        => ActionOutcome.Done(message, EntityJson.Str(p["redirect"])?.Replace("{id}", returned["id"], StringComparison.Ordinal), returned);
+        => ActionOutcome.Done(message, Str(p["redirect"])?.Replace("{id}", returned["id"], StringComparison.Ordinal), returned);
 }
 
 /// <summary>
@@ -168,7 +168,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
     /// name made its row (<paramref name="made"/>: link name to whether it made a new row; a name no earlier link gave counts as not made).
     /// </summary>
     public static bool LinkApplies(JsonObject link, bool isLast, IReadOnlyDictionary<string, bool> made)
-        => !(EntityJson.Str(link["only"]) == "last" && !isLast) && (EntityJson.Str(link["ifMade"]) is not { } needs || made.GetValueOrDefault(needs));
+        => !(Str(link["only"]) == "last" && !isLast) && (Str(link["ifMade"]) is not { } needs || made.GetValueOrDefault(needs));
 }
 
 /// <summary>
@@ -291,8 +291,8 @@ public sealed class StagedImportReadGrant : IRowGrantSource
         foreach (var action in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("action", "core", ct))
         {
             if (!action.PayloadJson.Contains(StagedImportStageAction.HandlerKey, StringComparison.Ordinal) || JsonNode.Parse(action.PayloadJson) is not JsonObject root
-                || EntityJson.Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
-            if (await registry.GetAsync(EntityJson.Str(stage["recordType"]), ct) is not { } target) continue;
+                || Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
+            if (await registry.GetAsync(Str(stage["recordType"]), ct) is not { } target) continue;
             var key = StagedImportProfile.BatchKey(stage, target.KeptKey);
             if (!granted.Contains(key) && await StagedImportGate.MayReadAsync(services, target, stage, roles, ct)) granted.Add(key);
         }

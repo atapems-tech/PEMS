@@ -41,9 +41,9 @@ public sealed record FileAnswer(string? About, JsonObject AboutFields, IReadOnly
     public static FileAnswer Of(JsonObject? answer)
     {
         var about = answer?["about"] as JsonObject;
-        return new FileAnswer(EntityJson.Str(about?["name"]), about?["fields"] as JsonObject ?? [],
+        return new FileAnswer(Str(about?["name"]), about?["fields"] as JsonObject ?? [],
             (answer?["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject)
-                .Select(l => new FileList(l.Key, l.Value!["fields"] as JsonObject ?? [], EntityJson.Names(l.Value["needs"]), EntityJson.Str(l.Value["key"]), EntityJson.Str(l.Value["rest"]))).ToList());
+                .Select(l => new FileList(l.Key, l.Value!["fields"] as JsonObject ?? [], EntityJson.Names(l.Value["needs"]), Str(l.Value["key"]), Str(l.Value["rest"]))).ToList());
     }
 
     public FileList? List(string? name) => Lists.FirstOrDefault(l => l.Name == name);
@@ -88,7 +88,7 @@ public sealed record FileReading(bool Success, string? Error = null)
     }
 
     /// <summary>The expression of a column of the head: one, or one for each language.</summary>
-    private static string? Expression(JsonNode? value) => value is JsonObject texts ? texts.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.CurrentUICulture) : EntityJson.Str(value);
+    private static string? Expression(JsonNode? value) => value is JsonObject texts ? texts.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.CurrentUICulture) : Str(value);
 
     private static object? Worked(string? expression, Dictionary<string, object?> head)
     {

@@ -75,7 +75,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
     {
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.mark");
-        if (EntityJson.Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
+        if (Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
         errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
         return errors;
     }
@@ -84,7 +84,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
     {
         using var scope = ActionScope.Open(scopes);
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
-        var dismiss = EntityJson.Str(invocation.Parameters?["mark"]) == "dismissed";
+        var dismiss = Str(invocation.Parameters?["mark"]) == "dismissed";
         var all = On(invocation.Parameters?["all"]);
         var missing = ActionOutcome.Refused(Msg("Notification not found.", "اعلان پیدا نشد."));
         if (SignedInUser.From(scope.ServiceProvider, invocation.UserName).Id is not { } user) return missing;

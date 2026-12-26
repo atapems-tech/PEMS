@@ -20,8 +20,8 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
 
     private static FieldChange Parse(JsonObject entry)
     {
-        var type = KindChecks.Str(entry["from"]) is { } word && ModelDefinitionKind.Types.Contains(word) ? word : null;
-        return new(type ?? KindChecks.Str(entry["type"]), type is null ? entry["from"] : null, KindChecks.Str(entry["values"]) == ConvertValues);
+        var type = Str(entry["from"]) is { } word && ModelDefinitionKind.Types.Contains(word) ? word : null;
+        return new(type ?? Str(entry["type"]), type is null ? entry["from"] : null, Str(entry["values"]) == ConvertValues);
     }
 
     /// <summary>The <c>adopt</c> of a model with the old columns of its changed fields mapped again; as it stands when no field left its column.</summary>
@@ -56,10 +56,10 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             if (!fields.Contains(field)) { errors.Add(new(here, "unknown-field", "Def_Err_UnknownField", $"'{field}' is not a field of the model.", $"«{field}» فیلدِ مدل نیست.")); continue; }
             if (value is not JsonObject entry) { errors.Add(new(here, "wrong-type", "Def_Err_Type", "A changed field is { from, values }.", "فیلدِ تغییرکرده به شکل ‎{ from, values }‎ است.")); continue; }
             KindChecks.UnknownProperties(entry, here, Allowed, errors);
-            if (KindChecks.Str(entry["values"]) is not (ConvertValues or EmptyValues))
+            if (Str(entry["values"]) is not (ConvertValues or EmptyValues))
                 errors.Add(new(here + "/values", "required", "Def_Err_Required", "values is convert (what fits the new type is taken over) or empty (the field starts empty).", "values یا convert است (آنچه در نوع تازه جا می‌شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)."));
             var change = Parse(entry);
-            if (entry["type"] is { } type && !(KindChecks.Str(type) is { } named && ModelDefinitionKind.Types.Contains(named)))
+            if (entry["type"] is { } type && !(Str(type) is { } named && ModelDefinitionKind.Types.Contains(named)))
                 errors.Add(new(here + "/type", "wrong-type", "Def_Err_Type", "type is the old type of the field, one of the field types.", "type نوعِ پیشینِ فیلد است، یکی از نوع‌های فیلد."));
             if ((entry["from"] is null || change.Column is not null) && !(root["adopt"] is JsonObject && IsColumn(change.Column)))
                 errors.Add(new(here + "/from", "wrong-type", "Def_Err_Type", "from is the old type of the field, or its old entry of adopt.columns when the model adopts a table.", "from نوعِ پیشینِ فیلد است، یا نگاشتِ پیشینِ آن در adopt.columns اگر مدل جدولی را می‌پذیرد."));
@@ -84,7 +84,7 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
         }
         static JsonObject? Columns(JsonObject storage) => (storage["adopt"] as JsonObject)?["columns"] as JsonObject;
         static Dictionary<string, JsonObject> Fields(JsonObject model)
-            => (model["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => KindChecks.Str(f["slug"]) is not null).DistinctBy(f => KindChecks.Str(f["slug"])).ToDictionary(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal);
+            => Objects(model["fields"]).Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"])).ToDictionary(f => Str(f["slug"])!, StringComparer.Ordinal);
 
         var (to, from) = (Storage(before), Storage(mine));
         var (had, has) = (Fields(before), Fields(mine));
@@ -104,14 +104,14 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             if (to[Property] is not JsonObject changed) to[Property] = changed = [];
             var earlier = Of(to).GetValueOrDefault(slug);
             changed[slug] = (mapped ?? earlier?.Column) is { } column
-                ? new JsonObject { ["from"] = column.DeepClone(), ["type"] = mapped is null ? earlier?.Type : KindChecks.Str(old["type"]), ["values"] = ConvertValues }
-                : new JsonObject { ["from"] = KindChecks.Str(field["type"]), ["values"] = ConvertValues };
+                ? new JsonObject { ["from"] = column.DeepClone(), ["type"] = mapped is null ? earlier?.Type : Str(old["type"]), ["values"] = ConvertValues }
+                : new JsonObject { ["from"] = Str(field["type"]), ["values"] = ConvertValues };
             undone = true;
         }
         return undone;
     }
 
     // a plain name, or a map one of the shapes of adopt.columns reads; the names inside are checked when the table is resolved (ModelAdoptions.Resolve)
-    private static bool IsColumn(JsonNode? column) => KindChecks.Str(column) is { Length: > 0 }
+    private static bool IsColumn(JsonNode? column) => Str(column) is { Length: > 0 }
         || AdoptedValues.Parse(column) is not null || AdoptedReference.Parse(column) is not null || AdoptedChild.Parse(column) is not null || AdoptedLinks.Parse(column) is not null;
 }

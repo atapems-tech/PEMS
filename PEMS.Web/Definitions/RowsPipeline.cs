@@ -45,7 +45,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
 
     /// <summary>The sources a request reads: its own, the ones of its join and union stages, and a shared list of stages that could not be put in (SCRUM-1427), so that one is refused.</summary>
     public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters)
-        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str(Reads(s)?["source"] ?? s["stages"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        => Stages(parameters).OfType<JsonObject>().Select(s => Str(Reads(s)?["source"] ?? s["stages"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -68,7 +68,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         var filters = new List<KeyValuePair<string, string?>>();
         foreach (var (name, node) in args ?? [])
         {
-            var text = EntityJson.Str(node) ?? "";
+            var text = Str(node) ?? "";
             if (text.StartsWith("literal:", StringComparison.Ordinal)) { filters.Add(new("f." + name, text[8..])); continue; }
             var optional = text.EndsWith('?');
             var value = given.GetValueOrDefault(optional ? text[6..^1] : text[6..]);
