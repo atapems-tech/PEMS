@@ -112,6 +112,27 @@ public static class ChangeSetTables
         return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
     }
 
+    /// <summary>
+    /// The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is ready and not open, so a draft saved meanwhile never joins it.
+    /// </summary>
+    public const string TakeOutSql = """
+        BEGIN TRY BEGIN TRANSACTION;
+        DECLARE @id int;
+        INSERT INTO [admin].[change-set] ([name], [owner], [status], [created-by]) VALUES (@p1, @p2, N'ready', @p2); SET @id = CAST(SCOPE_IDENTITY() AS int);
+        UPDATE [admin].[definition-version] SET [change-set] = @id, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p2 WHERE [id] = @p0 AND [status] = @p3;
+        COMMIT TRANSACTION;
+        SELECT @id;
+        END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;
+        """;
+
+    /// <summary>SCRUM-1420: one draft leaves its set for a set of its own, to be published without the others.</summary>
+    public static async Task<int> TakeOutAsync(PEMSDbContext db, ChangeSetItem draft, string actor, CancellationToken ct)
+        => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, DateTime.UtcNow), actor, ChangeSetItemStatus.Draft], ct))[0][0], CultureInfo.InvariantCulture);
+
+    /// <summary>The draft goes back to the set it was taken from (it could not be published alone); its own set, empty again, goes.</summary>
+    public static Task PutBackAsync(PEMSDbContext db, int own, int back, CancellationToken ct)
+        => AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [change-set] = @p1 WHERE [change-set] = @p0; DELETE FROM {SetTable} WHERE [id] = @p0;", [own, back], ct);
+
     private const string SetColumns = "s.[id], s.[name], s.[description], s.[owner], s.[status], s.[published-by], s.[published-at], s.[created-at], " +
         "(SELECT COUNT(*) FROM [admin].[definition-version] v WHERE v.[change-set] = s.[id] AND v.[is-active] = 1)";
 

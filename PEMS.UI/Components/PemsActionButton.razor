@@ -5,7 +5,7 @@
     @if (Options.Antiforgery is not null) { <input type="hidden" name="@Options.Antiforgery.Name" value="@Options.Antiforgery.Token" /> }
     @if (!string.IsNullOrEmpty(Options.ReturnUrl)) { <input type="hidden" name="returnUrl" value="@Options.ReturnUrl" /> }
     @foreach (var v in Options.Values) { <input type="hidden" name="@v.Key" value="@v.Value" /> }
-    <button type="submit" class="@("btn btn-" + (Options.Tone == "secondary" ? "outline-secondary" : Options.Tone))" data-pems-confirm="@(Options.Confirm is null ? null : Locale.Text(Options.Confirm))">@if (!string.IsNullOrEmpty(Options.Icon)) { <i class="@("bi " + Options.Icon)" aria-hidden="true"></i><text> </text> }@Locale.Text(Options.Label)</button>
+    <button type="submit" class="@("btn btn-" + (Options.Tone is "secondary" or "neutral" ? "outline-secondary" : Options.Tone) + " d-inline-flex align-items-center gap-1")" data-pems-confirm="@(Options.Confirm is null ? null : Locale.Text(Options.Confirm))">@if (!string.IsNullOrEmpty(Options.Icon)) { <i class="@("bi " + Options.Icon)" aria-hidden="true"></i> }@Locale.Text(Options.Label)</button>
 </form>
 @code {
     [Parameter, EditorRequired] public ActionButtonOptions Options { get; set; } = default!;

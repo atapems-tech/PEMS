@@ -544,6 +544,9 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | GE5 | Improvement | A condition of a step was written as an expression | It is rows of field, comparison and value; a condition that rows cannot say stays text under Advanced | Form of a step |
 | GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
 | GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
+| GE8 | Improvement | With drafts of two models open, neither could be published alone | One is published alone and the others stay drafts. When it needs another draft, the message says so | Every designer page |
+| GE9 | Limitation | - | The list of about 30 pages (contracts, work orders, equipment, store requisitions) stands on a page of its own, and the tab List does not change it yet | Model designer, List |
+| GE10 | Limitation | - | A new field cannot be shown in a form that writes a record of another model (11 forms, for example the notice to proceed of a contract) or saves with an action of its own; the designer says so | Model designer, Form |
 
 ## Lists and limits edited in the model (SCRUM-1420)
 
@@ -560,3 +563,4 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EM9 | Limitation | The skill level "Basic" was «پایه» on one form, and its empty choice was "-" | It is «مقدماتی» everywhere, and the empty choice is that of every other list | Required skills |
 | EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
 | EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |
+| EM12 | Improvement | The section filter of the part requests found nothing for any section | It finds the requests of the section | Part catalogue |

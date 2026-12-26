@@ -59,15 +59,15 @@ public sealed partial class KindDesigner
                 ?? SetInt(field, "scale", kind == "decimal" ? scale : null, 0, 38);
             if (problem is not null) return problem;
             if (was is not null && ChangeType(root, published!, was, field, Clean(values), draftType) is { } unconfirmed) return unconfirmed;
-            if (kind != "choice") field.Remove("choices");
+            if (kind != "choice" && kind != draftType) field.Remove("choices");   // SCRUM-1420: a text field may have choices too
             if (kind == "lookup")
             {
                 var to = Clean(target);
-                if (!Slug.TryParseKey(SlugKinds.Model, to, out _, out _, out _)) return NoTarget;
+                if (!ModelTargets.IsTarget(to)) return NoTarget;
                 field["target"] = to;
             }
             else field.Remove("target");
-            if (kind == "choice" && choices is not null)
+            if (choices is not null && (kind == "choice" || field["choices"] is not null && Clean(choices) is not null))
             {
                 var publishedChoices = Slug.SlugsIn(publishedFields.FirstOrDefault(f => Str(f["slug"]) == Str(field["slug"]))?["choices"]).ToHashSet(StringComparer.Ordinal);
                 if (SetChoices(field, choices, publishedChoices) is { } wrong) return wrong;
@@ -98,7 +98,7 @@ public sealed partial class KindDesigner
         }
         if (type == "lookup")
         {
-            if (!Slug.TryParseKey(SlugKinds.Model, target ?? Str(field["target"]), out _, out _, out _)) return NoTarget;
+            if (!ModelTargets.IsTarget(target ?? Str(field["target"]))) return NoTarget;
             if (target is not null) field["target"] = target;
         }
         return ChangeType(root, published, was, field, values, draftType);

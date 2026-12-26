@@ -79,6 +79,33 @@ public sealed class ChangeSetPublishSqlTests
         return (await r.Store.GetPublishedAsync(kind, key))!.PayloadJson;
     }
 
+    [Fact]
+    public async Task One_of_several_drafts_is_published_alone_and_the_others_stay_drafts()
+    {
+        var (sql, cache, follows) = await ShippedAsync();
+        await using var _ = sql;
+        const string Task = "core:model:desk.task", Board = "core:form:board.new";
+        await using var r = New(sql, cache, follows);
+        Assert.True((await r.Designer.SetTextAsync(Task, "/fields/0/title", "Edited", "ویرایش‌شده", User)).Success);
+        Assert.True((await r.Designer.SetTextAsync(Board, "/fields/0/label", "Waiting", "منتظر", User)).Success);
+        var set = await ChangeSetTables.OpenSetOfAsync(r.Db, User, default);
+        Assert.Equal(2, (await ChangeSetTables.ItemsAsync(r.Db, set, default)).Count);
+
+        var published = await r.Workbench.PublishAsync(Task, User);
+
+        Assert.True(published.Success, published.Error);
+        Assert.Contains("Edited", await ServedAsync(sql, cache, follows, "model", "desk.task"));
+        Assert.DoesNotContain("Waiting", await ServedAsync(sql, cache, follows, "form", "board.new"));
+        Assert.Equal("screen", Assert.Single(await ChangeSetTables.ItemsAsync(r.Db, set, default)).Kind);
+        Assert.Equal(set, await ChangeSetTables.OpenSetOfAsync(r.Db, User, default));   // the next edit joins the set of before
+
+        Assert.True((await r.Designer.SetValueAsync(Board, "/fields/0/type", "\"no-such-type\"", User)).Success);
+        Assert.True((await r.Designer.SetTextAsync(Task, "/fields/0/title", "Again", "دوباره", User)).Success);
+        var refused = await r.Workbench.PublishAsync(Board, User);
+        Assert.False(refused.Success);
+        Assert.Equal(2, (await ChangeSetTables.ItemsAsync(r.Db, set, default)).Count);   // it could not go alone: back with the others
+    }
+
     [Theory]
     [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
     [InlineData("model", "desk.item", "record-type", "desk-item", "/fields/0/title")]

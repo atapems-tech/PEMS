@@ -138,7 +138,7 @@ public sealed record SlugItemRow(string RowId, int Index, string Slug, string En
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa, string Taken,
     string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa,
     string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "",
-    string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "");
+    string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "", string Chosen = "");
 
 /// <summary>SCRUM-1259: a choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

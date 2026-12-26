@@ -86,8 +86,12 @@
       "fa": "بسته منتشر شد: {0} تعریف، همراه با شِمای {1} ماژول."
     },
     "changeSet.inAnotherSet": {
-      "en": "The draft of {0} {1} is in change set {2} with {3} other draft(s), and a change set is published as a whole: check and publish it at /p/change-set?id={2}.",
-      "fa": "پیش‌نویس {0} {1} با {3} پیش‌نویس دیگر در بستهٔ تغییر {2} است و بسته یک‌جا منتشر می‌شود: آن را در ‎/p/change-set?id={2}‎ بررسی و منتشر کنید."
+      "en": "This draft was sent to be published together with {1} other draft(s). An administrator publishes them on the page Change set {0}.",
+      "fa": "این پیش‌نویس همراه با {1} پیش‌نویس دیگر برای انتشار فرستاده شده است. مدیر سامانه آن‌ها را در صفحهٔ بستهٔ تغییر {0} منتشر می‌کند."
+    },
+    "changeSet.notAlone": {
+      "en": "{0} You have {1} more draft(s). If this one needs them, publish them together on the page Change set {2}.",
+      "fa": "{0} {1} پیش‌نویس دیگر هم دارید. اگر این یکی به آن‌ها نیاز دارد، همه را با هم در صفحهٔ بستهٔ تغییر {2} منتشر کنید."
     },
     "changeSet.versionMoved": {
       "en": "{0}: version {1} is published now, not version {2} of this set; undo or change that first.",

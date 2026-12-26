@@ -1,0 +1,177 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.Caching.Memory;
+using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Persistence.Services;
+using PEMS.Tests.TestSupport;
+using PEMS.UI.Manifest;
+using PEMS.UI.Rendering;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1420: every shipped model and flow is changed as an administrator changes it in the designers (a new field, a column, an option, another type, a next status), checked, published and read back.</summary>
+public sealed class EveryModelEditedTests
+{
+    private const string User = "tester";
+    private static readonly string[] Rules = ["access", "conditions", "reminders", "rules"];
+    private static readonly string[] Plain = ["number", "decimal", "date", "datetime"];
+    private static readonly IDefinitionKind[] Kinds = BuildKinds();
+
+    private static IDefinitionKind[] BuildKinds()
+    {
+        var registry = new PemsComponentRegistry();
+        return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
+    }
+
+    /// <summary>The counts are of the engine (FieldChangeSqlTests); here every published field has one row that fits.</summary>
+    private sealed class OneRow : IFieldTypeChanges
+    {
+        public Task<List<FieldTypeChange>> TypeChangeAsync(string reference, string field, string type, string? maxLength, string? precision, string? scale, string? target)
+            => Task.FromResult<List<FieldTypeChange>>([new("number", type, 1, 1, 0, [], false, [], null)]);
+    }
+
+    private sealed class Editor(DefinitionService definitions, string kind, string key, string reference)
+    {
+        private readonly KindDesigner _designer = new(definitions);
+        private readonly DefinitionStudio _studio = new(definitions, new OneRow());
+        private readonly string _stored = $"core:{kind}:{key}{ServedDefinitions.StoredMark}";
+        public List<string> Refused { get; } = [];
+        public List<string> Done { get; } = [];
+        private string Reference => reference;
+
+        private async Task TryAsync(string what, Func<Task<(bool Success, string? Error)>> change)
+        {
+            var (success, error) = await change();
+            if (success) Done.Add(what); else Refused.Add($"{kind} {key}, {what}: {error}");
+        }
+
+        public async Task<JsonObject> StoredAsync()
+        {
+            var row = (await ServedDefinitions.FindAsync(definitions, _stored))!.Row;
+            return (JsonObject)JsonNode.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(row, null)))!.RowPayload)!;
+        }
+
+        /// <summary>Checked and published as the workbench does it; the other definitions it points to are not in this small world, so that check is left to the shipped package tests.</summary>
+        public Task PublishAsync(string what) => TryAsync(what, async () =>
+        {
+            var id = (await ServedDefinitions.FindAsync(definitions, _stored))!.Row.Id;
+            var draft = await definitions.GetDraftAsync(id);
+            var valid = await definitions.ValidateAsync(id, draft.Value!.Info.Revision, User);
+            var answer = valid.Success ? await definitions.PublishAsync(id, valid.Value!.Info.Revision, User) : null;
+            return (answer?.Success == true, string.Join("; ", (valid.Errors ?? answer?.Errors)?.Select(e => $"{e.Pointer} {e.Message}") ?? [answer?.Code ?? ""]));
+        });
+
+        public async Task ModelAsync()
+        {
+            var before = await StoredAsync();
+            var fields = before["fields"]!.AsArray().OfType<JsonObject>().ToList();
+            await SavedAsTheyAreAsync(fields);
+            await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, null, "trial-word", "Trial word", "واژه آزمایشی", "text", "50", null, null, null, null, null, null, null, null, null, null, User));
+            if ((before["list"] as JsonObject)?.FirstOrDefault(l => (l.Value as JsonObject)?["columns"] is JsonArray) is { Key: { } list })
+            {
+                var (added, error) = await _studio.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
+                if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("column", () => Task.FromResult((added, error)));   // a report over several models
+            }
+            foreach (var (form, _) in (before["form"] as JsonObject ?? []).Where(f => (f.Value as JsonObject)?["fields"] is JsonArray))
+            {
+                var (added, error) = await _studio.AddLineAsync(_stored, $"/form/{form}/fields", "trial-word", User);
+                if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
+            }
+            if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
+                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User));
+            if (fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
+                await TryAsync("type", () => _studio.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
+        }
+
+        /// <summary>Opening a field and saving it as it is refuses nothing and changes nothing.</summary>
+        private async Task SavedAsTheyAreAsync(IReadOnlyList<JsonObject> fields)
+        {
+            foreach (var slug in fields.Select(f => (string)f["slug"]!))
+            {
+                var v = (await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
+                await TryAsync("field as it is", async () =>
+                {
+                    var (saved, error) = await _designer.SaveModelFieldAsync(Reference, v.Self, v.Slug, v.TitleEn, v.TitleFa, v.Type, v.MaxLength, v.Precision, v.Scale, v.Required, v.DefaultValue, v.Target, v.Formula,
+                        v.ReadRoles, v.WriteRoles, v.HelpEn, v.HelpFa, User, v.Choices);
+                    return (saved, $"{slug}: {error}");
+                });
+            }
+            var after = (await StoredAsync())["fields"]!.AsArray().OfType<JsonObject>().ToDictionary(f => (string)f["slug"]!);
+            foreach (var f in fields.Where(f => !JsonNode.DeepEquals(f, after[(string)f["slug"]!])))
+                Refused.Add($"{kind} {key}, changed by a save: {f["slug"]}: {f.ToJsonString()} -> {after[(string)f["slug"]!].ToJsonString()}");
+        }
+
+        /// <summary>What a form asks is saved: the action of each of its modes writes the new field, or is worked out of the fields the form shows.</summary>
+        public async Task SavedByTheFormsAsync()
+        {
+            var made = DefinitionSections.Expand(kind, key, await StoredAsync()).Definitions.Where(d => d.Kind is "form" or "action")
+                .Select(d => (d.Kind, d.Key, Payload: (JsonObject)JsonNode.Parse(d.PayloadJson)!)).ToList();
+            foreach (var form in made.Where(d => d.Kind == "form" && d.Payload["fields"] is JsonArray asked && asked.Any(f => (string?)f!["name"] == "trial-word")))
+                foreach (var action in (form.Payload["modes"] as JsonObject ?? new JsonObject { ["own"] = form.Payload.DeepClone() }).Select(m => (string?)(m.Value as JsonObject)?["actionKey"]).OfType<string>())
+                {
+                    var written = made.FirstOrDefault(d => d.Kind == "action" && d.Key == action).Payload;
+                    var parameters = written?["parameters"]?.ToJsonString() ?? "";
+                    var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? parameters.Contains("\"trial-word\":\"trial-word\"", StringComparison.Ordinal)
+                        : (written is null || (string?)written["kind"] == ActionConventions.Kind) && ActionConventions.TryParse(action, out var _, out var _);
+                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
+                    if (saved) Done.Add("form saves"); else Refused.Add($"{kind} {key}, form {form.Key}: {action} does not save the new field: {parameters}");
+                }
+        }
+
+        /// <summary>A plain field that nothing else in the model needs in its type.</summary>
+        private static bool IsFree(JsonObject model, JsonObject field)
+        {
+            var rules = string.Concat(Rules.Select(part => model[part]?.ToJsonString()));
+            return field.All(p => p.Key is "slug" or "type" or "title" or "help" or "required" or "precision" or "scale") && !rules.Contains((string)field["slug"]!, StringComparison.Ordinal);
+        }
+
+        public async Task FlowAsync()
+        {
+            var last = Slug.SlugsIn((await StoredAsync())["statuses"]).Last();
+            await TryAsync("status", () => _studio.SaveNextStatusAsync(Reference, last, "Trial status", "وضعیت آزمایشی", "true", null, "Trial step", "گام آزمایشی", null, User));
+        }
+    }
+
+    private static async Task<List<string>> EditAsync(string kind, Func<Editor, Task> change, string added, Dictionary<string, int> done)
+    {
+        var refused = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json").Order(StringComparer.Ordinal))
+        {
+            var key = Path.GetFileNameWithoutExtension(file);
+            var db = new DefinitionTestWorld().NewContext();
+            var service = new DefinitionService(db, Kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())));
+            var payload = ShippedDefinitions.ContainerPayload(kind, key);
+            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (kind == "flow" ? "workflow" : kind)) is not { } shown) continue;   // it holds lists and actions only
+            var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
+            if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
+            var editor = new Editor(service, kind, key, $"core:{shown.Kind}:{shown.Key}");
+            await editor.PublishAsync("published as shipped");
+            await change(editor);
+            await editor.PublishAsync("published");
+            if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) refused.Add($"{kind} {key}: '{added}' is not there after the publish.");
+            if (kind == "model") await editor.SavedByTheFormsAsync();
+            refused.AddRange(editor.Refused);
+            foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;
+        }
+        return refused;
+    }
+
+    [Fact]
+    public async Task Every_model_takes_a_field_a_column_an_option_and_another_type()
+    {
+        var done = new Dictionary<string, int>();
+        var refused = await EditAsync("model", e => e.ModelAsync(), "trial-word", done);
+        Assert.True(refused.Count == 0, $"{string.Join(", ", done)}\n{refused.Count} refused\n{string.Join('\n', refused)}");
+        Assert.True(done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 20 && done["form saves"] > 100, string.Join(", ", done));   // it tried what it says
+    }
+
+    [Fact]
+    public async Task Every_flow_takes_a_next_status()
+    {
+        var done = new Dictionary<string, int>();
+        var refused = await EditAsync("flow", e => e.FlowAsync(), "trial-status", done);
+        Assert.True(refused.Count == 0, $"{string.Join(", ", done)}\n{refused.Count} refused\n{string.Join('\n', refused)}");
+    }
+}

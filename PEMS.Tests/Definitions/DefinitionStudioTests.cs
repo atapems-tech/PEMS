@@ -116,7 +116,10 @@ public sealed class DefinitionStudioTests
         { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
                       { "slug": "supplier", "type": "lookup", "target": "shop.supplier", "title": { "en": "Supplier", "fa": "تأمین‌کننده" } } ],
           "list": { "orders": { "rows": { "fields": [ "code" ] }, "columns": [ "code", { "key": "supplierIdName", "width": 200 }, { "key": "_actions", "type": "actions" } ] } },
-          "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": { "code": "code" } } } } }
+          "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": { "code": "code" } } },
+                      "order-both": { "fields": [ "code" ], "create": { "save": { "handler": "record.create", "map": { "code": "code" } } }, "edit": { "save": { "handler": "record.update", "map": { "code": "code" } } } },
+                      "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
+                      "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } } } }
         """;
 
     private const string Stored = Model + "@stored";
@@ -131,6 +134,11 @@ public sealed class DefinitionStudioTests
         Assert.Equal("amount", (string?)model["list"]!["orders"]!["columns"]![2]);                       // before the buttons
         Assert.Equal(["code", "amount"], ((JsonArray)model["list"]!["orders"]!["rows"]!["fields"]!).Select(f => (string)f!));
         Assert.Equal("amount", (string?)model["form"]!["order"]!["save"]!["map"]!["amount"]);
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-both/fields", "amount", User));
+        var both = (await world.DraftAsync("model"))["form"]!["order-both"]!;
+        Assert.All(["create", "edit"], mode => Assert.Equal("amount", (string?)both[mode]!["save"]!["map"]!["amount"]));   // a new record and one that is there
+        Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
+        Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "nothing", User)).Success);
 
@@ -285,9 +293,10 @@ public sealed class DefinitionStudioTests
         Assert.Equal("Not published yet", (string?)Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)))["marks"]![0]!["label"]);
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
         var published = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model), ("done", "published")));
-        Assert.Equal(("Order", "Published", "/p/shop.order"), ((string?)published["title"], (string?)published["marks"]![0]!["label"], (string?)published["notice"]!["url"]));
+        Assert.Equal(("Order", "Published", null), ((string?)published["title"], (string?)published["marks"]![0]!["label"], (string?)published["notice"]!["url"]));   // no page shows this model: no wrong address
         Done(await world.Studio.MoveToAsync(Model + "|/fields|0", 1, User));
         Assert.Contains("Draft: 1 change", ((JsonArray)Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)))["marks"]!).Select(m => (string)m!["label"]!));
-        Assert.Equal("/p/its-list", DefinitionStateProvider.PageOf((JsonObject)JsonNode.Parse("""{ "list": { "its-list": { "columns": [] } } }""")!, "a.b"));
+        Assert.Equal("/p/its-list", ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-list": { "columns": [] } } }""")!));
+        Assert.Equal(["work-orders", "backlog"], ModelUsersPage.InOrder(["backlog", "work-orders"], "work.work-order"));
     }
 }

@@ -106,7 +106,7 @@ public sealed class ModelFieldLines
         var listed = f["choices"] is JsonArray { Count: > 0 };   // SCRUM-1420: a field with its own choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && IsTrue(f["multiline"]);
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Str(f["target"]), "choice" => Str(f["list"]), _ => null };
-        if (choices?.StartsWith("entity:", StringComparison.Ordinal) == true) choices = null;
+        if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
             ["name"] = name, ["label"] = f["title"]?.DeepClone(), ["kind"] = listed ? "select" : wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,

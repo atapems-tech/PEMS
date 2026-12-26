@@ -140,7 +140,7 @@
                     {
                       "field": "sectionId",
                       "source": "/d/pc-report-sections-filter",
-                      "valueField": "sectionId",
+                      "valueField": "id",
                       "labelField": "code"
                     },
                     { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" },
