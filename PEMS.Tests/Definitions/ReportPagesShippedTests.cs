@@ -56,7 +56,11 @@ public sealed class ReportPagesShippedTests
     [InlineData("operations")]
     [InlineData("correspondence")]
     public void No_source_of_the_reports_runs_an_operation(string report)
-        => Assert.DoesNotContain("\"operation\"", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", $"core.report-{report}.json")));
+    {
+        var sources = ShippedDefinitions.All("data-source").Where(d => d.Key.StartsWith($"report-{report}-", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(sources);
+        Assert.All(sources, s => Assert.DoesNotContain("\"operation\"", ShippedDefinitions.Text("data-source", s.Key)));
+    }
 
     [Theory]
     [InlineData("report-engineering-totals")]

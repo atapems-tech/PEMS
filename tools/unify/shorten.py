@@ -236,6 +236,8 @@ def main() -> int:
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
         new = rd.written(shorten(docs[path], used)) + "\n"
+        if len(new) >= len(text):   # another order of the same members is not shorter
+            new = text
         before, after = before + text.count("\n"), after + new.count("\n")
         if new != text and a.check:
             wrong.append(path)
