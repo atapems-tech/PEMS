@@ -8,8 +8,8 @@
     "en": "Saving estimate"
   },
   "description": {
-    "en": "Saving estimate and finance approval, one model for improvement projects and staff suggestions (form F15). Converted from the record type productivity-saving (SCRUM-1307): its table [mod].[productivity_saving] moves to [productivity].[saving] once, with every row.",
-    "fa": "برآورد صرفه و تأیید مالی، یک مدل برای پروژه‌های بهبود و پیشنهادهای کارکنان (فرم F15). برگردانده از نوع رکورد productivity-saving (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[saving] می‌رود."
+    "en": "Saving estimate and finance approval, one model for improvement projects and staff suggestions (form F15).",
+    "fa": "برآورد صرفه و تأیید مالی، یک مدل برای پروژه‌های بهبود و پیشنهادهای کارکنان (فرم F15)."
   },
   "payload": {
     "model": {
@@ -194,6 +194,119 @@
       },
       { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
     ],
+    "list": {
+      "productivity.saving.list": {
+        "title": { "fa": "برآوردهای صرفه", "en": "Saving estimates" },
+        "new": { "fa": "برآورد صرفه جدید", "en": "New saving estimate" },
+        "columns": ["code", "source-kind", "project", "adjusted", "payback-months", "finance-result", "confirmed-amount", "status"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.saving.finance": {
+        "title": { "fa": "نتیجه‌ی مالی", "en": "Finance result" },
+        "purpose": "custom",
+        "modes": ["edit"],
+        "id": "productivity.saving.finance",
+        "cancelUrl": "/productivity/saving",
+        "actionKey": "productivity.saving.save",
+        "fields": ["finance-result", "confirmed-amount", "finance-reason", "finance-date"]
+      },
+      "productivity.saving.form": {
+        "afterSave": "list",
+        "id": "productivity.saving.form",
+        "cancelUrl": "/productivity/saving",
+        "create": { "title": { "en": "New saving estimate", "fa": "برآورد صرفه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit saving estimate", "fa": "ویرایش برآورد صرفه" }, "warnOnLeave": true, "fields": { "evidence": null } },
+        "fields": [
+          "source-kind",
+          "project",
+          "source-ref",
+          "baseline-source",
+          "baseline-period",
+          "unit-cost-before",
+          "unit-cost-after",
+          "yearly-volume",
+          "added-benefit",
+          "added-cost",
+          "one-off-cost",
+          "confidence",
+          "horizon-years",
+          "saving-type",
+          "non-financial",
+          { "name": "evidence", "kind": "file" }
+        ]
+      }
+    },
+    "detail": {
+      "productivity.saving.detail": {
+        "title": { "fa": "صرفه", "en": "Saving" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-saving-record",
+                "fields": [
+                  "code",
+                  "source-kind_label",
+                  "project_label",
+                  "source-ref",
+                  "baseline-source",
+                  "baseline-period",
+                  "unit-cost-before",
+                  "unit-cost-after",
+                  "yearly-volume",
+                  "added-benefit",
+                  "added-cost",
+                  "one-off-cost",
+                  "confidence_label",
+                  "confidence-factor",
+                  "gross",
+                  "net",
+                  "adjusted",
+                  "payback-months",
+                  "horizon-years",
+                  "horizon-saving",
+                  "saving-type_label",
+                  "non-financial",
+                  "finance-result_label",
+                  "confirmed-amount",
+                  "finance-reason",
+                  "finance-date",
+                  "status_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/productivity.saving", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/saving/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/f/productivity.saving.finance/{{params.id}}", "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" } },
+                  { "type": "link", "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "productivity-saving-workflow",
+                "url": "/d/productivity.saving.workflow?f.id={{params.id|url}}",
+                "action": "/a/productivity.saving.transition",
+                "history": true
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "productivity.saving.by-status": {
         "version": 1,

@@ -8,8 +8,8 @@
     "en": "Program indicator"
   },
   "description": {
-    "en": "Target indicators of a program. Converted from the record type productivity-program-indicator (SCRUM-1307): its table [mod].[productivity_program_indicator] moves to [productivity].[program-indicator] once, with every row.",
-    "fa": "شاخص‌های هدف برنامه. برگردانده از نوع رکورد productivity-program-indicator (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[program-indicator] می‌رود."
+    "en": "Target indicators of a program.",
+    "fa": "شاخص‌های هدف برنامه."
   },
   "payload": {
     "model": {
@@ -18,90 +18,37 @@
       "titleField": "indicator-name",
       "legacy": {
         "recordType": "productivity-program-indicator",
-        "columns": {
-          "programId": "program",
-          "indicatorName": "indicator-name",
-          "strategicLink": "strategic-link"
-        },
-        "views": [
-          {
-            "key": "productivity-program-indicators",
-            "columns": {
-              "programIdName": "program"
-            }
-          }
-        ]
+        "columns": { "programId": "program", "indicatorName": "indicator-name", "strategicLink": "strategic-link" },
+        "views": [{ "key": "productivity-program-indicators", "columns": { "programIdName": "program" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.program-indicator",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.program-indicator", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "program",
-        "type": "lookup",
-        "title": {
-          "en": "Program",
-          "fa": "برنامه"
-        },
-        "required": true,
-        "target": "productivity.program"
-      },
-      {
-        "slug": "indicator-name",
-        "type": "text",
-        "title": {
-          "en": "Indicator",
-          "fa": "شاخص"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "baseline",
-        "type": "decimal",
-        "title": {
-          "en": "Baseline",
-          "fa": "مبنا"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "target",
-        "type": "decimal",
-        "title": {
-          "en": "Target",
-          "fa": "هدف"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "current",
-        "type": "decimal",
-        "title": {
-          "en": "Current value",
-          "fa": "مقدار فعلی"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "strategic-link",
-        "type": "text",
-        "title": {
-          "en": "Strategic action or goal",
-          "fa": "اقدام یا هدف استراتژیک"
-        },
-        "maxLength": 100
+      { "slug": "program", "type": "lookup", "title": { "en": "Program", "fa": "برنامه" }, "required": true, "target": "productivity.program" },
+      { "slug": "indicator-name", "type": "text", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 200, "required": true },
+      { "slug": "baseline", "type": "decimal", "title": { "en": "Baseline", "fa": "مبنا" }, "precision": 18, "scale": 2 },
+      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "هدف" }, "precision": 18, "scale": 2 },
+      { "slug": "current", "type": "decimal", "title": { "en": "Current value", "fa": "مقدار فعلی" }, "precision": 18, "scale": 2 },
+      { "slug": "strategic-link", "type": "text", "title": { "en": "Strategic action or goal", "fa": "اقدام یا هدف استراتژیک" }, "maxLength": 100 }
+    ],
+    "list": {
+      "productivity.program-indicator.list": {
+        "title": { "fa": "شاخص‌های برنامه", "en": "Program indicators" },
+        "new": { "fa": "شاخص برنامه جدید", "en": "New program indicator" },
+        "columns": ["program", "indicator-name", "baseline", "target", "current"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-program"
       }
-    ]
+    },
+    "form": {
+      "productivity.program-indicator.form": {
+        "afterSave": "list",
+        "id": "productivity.program-indicator.form",
+        "cancelUrl": "/productivity/program-indicator",
+        "create": { "title": { "en": "New program indicator", "fa": "شاخص برنامه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit program indicator", "fa": "ویرایش شاخص برنامه" }, "warnOnLeave": true },
+        "fields": ["program", "indicator-name", "baseline", "target", "current", "strategic-link"]
+      }
+    }
   }
 }

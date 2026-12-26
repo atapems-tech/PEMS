@@ -8,8 +8,8 @@
     "en": "Behaviour code"
   },
   "description": {
-    "en": "Behaviour codes of a value. Converted from the record type productivity-behaviour-code (SCRUM-1307): its table [mod].[productivity_behaviour_code] moves to [productivity].[behaviour-code] once, with every row.",
-    "fa": "کدهای رفتاری یک ارزش. برگردانده از نوع رکورد productivity-behaviour-code (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[behaviour-code] می‌رود."
+    "en": "Behaviour codes of a value.",
+    "fa": "کدهای رفتاری یک ارزش."
   },
   "payload": {
     "model": {
@@ -18,93 +18,37 @@
       "titleField": "statement",
       "legacy": {
         "recordType": "productivity-behaviour-code",
-        "columns": {
-          "valueId": "value",
-          "statementFa": "statement-fa",
-          "displayOrder": "display-order"
-        },
-        "views": [
-          {
-            "key": "productivity-behaviour-codes",
-            "columns": {
-              "valueIdName": "value"
-            }
-          }
-        ]
+        "columns": { "valueId": "value", "statementFa": "statement-fa", "displayOrder": "display-order" },
+        "views": [{ "key": "productivity-behaviour-codes", "columns": { "valueIdName": "value" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.behaviour-code",
-        "props": [
-          "titleField",
-          "fields",
-          "unique",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.behaviour-code", "props": ["titleField", "fields", "unique", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "value",
-        "type": "lookup",
-        "title": {
-          "en": "Value",
-          "fa": "ارزش"
-        },
-        "required": true,
-        "target": "productivity.value"
-      },
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 10,
-        "required": true,
-        "unique": true
-      },
-      {
-        "slug": "statement",
-        "type": "text",
-        "title": {
-          "en": "Behaviour",
-          "fa": "رفتار"
-        },
-        "maxLength": 500,
-        "required": true
-      },
-      {
-        "slug": "statement-fa",
-        "type": "text",
-        "title": {
-          "en": "Behaviour (Persian)",
-          "fa": "رفتار (فارسی)"
-        },
-        "maxLength": 500
-      },
-      {
-        "slug": "display-order",
-        "type": "number",
-        "title": {
-          "en": "Order",
-          "fa": "ترتیب"
-        }
-      }
+      { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "statement", "type": "text", "title": { "en": "Behaviour", "fa": "رفتار" }, "maxLength": 500, "required": true },
+      { "slug": "statement-fa", "type": "text", "title": { "en": "Behaviour (Persian)", "fa": "رفتار (فارسی)" }, "maxLength": 500 },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "en": "This code already exists.",
-            "fa": "این کد قبلاً ثبت شده است."
-          }
-        }
-      ]
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "list": {
+      "productivity.behaviour-code.list": {
+        "title": { "fa": "کدهای رفتاری", "en": "Behaviour codes" },
+        "new": { "fa": "کد رفتاری جدید", "en": "New behaviour code" },
+        "columns": ["value", "code", "statement", "display-order"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-value"
+      }
+    },
+    "form": {
+      "productivity.behaviour-code.form": {
+        "afterSave": "list",
+        "id": "productivity.behaviour-code.form",
+        "cancelUrl": "/productivity/behaviour-code",
+        "create": { "title": { "en": "New behaviour code", "fa": "کد رفتاری جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit behaviour code", "fa": "ویرایش کد رفتاری" }, "warnOnLeave": true },
+        "fields": ["value", "code", "statement", "statement-fa", "display-order"]
+      }
     }
   }
 }

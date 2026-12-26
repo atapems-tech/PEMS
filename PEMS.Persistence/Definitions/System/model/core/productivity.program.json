@@ -8,8 +8,8 @@
     "en": "Transformation program"
   },
   "description": {
-    "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19). Converted from the record type productivity-program (SCRUM-1307): its table [mod].[productivity_program] moves to [productivity].[program] once, with every row.",
-    "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19). برگردانده از نوع رکورد productivity-program (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[program] می‌رود."
+    "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).",
+    "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)."
   },
   "payload": {
     "model": {
@@ -51,6 +51,134 @@
       { "slug": "progress", "type": "decimal", "title": { "en": "Progress (%)", "fa": "پیشرفت (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
       { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
     ],
+    "list": {
+      "productivity.program.list": {
+        "title": { "fa": "برنامه‌های تحول", "en": "Transformation programs" },
+        "new": { "fa": "برنامه‌ی تحول جدید", "en": "New transformation program" },
+        "columns": ["code", "program-title", "owner", "program-type", "from-date", "to-date", "progress", "status"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.program.form": {
+        "afterSave": "list",
+        "id": "productivity.program.form",
+        "cancelUrl": "/productivity/program",
+        "create": { "title": { "en": "New transformation program", "fa": "برنامه‌ی تحول جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit transformation program", "fa": "ویرایش برنامه‌ی تحول" }, "warnOnLeave": true },
+        "fields": ["program-title", "owner", "members", "program-type", "from-date", "to-date", "need-goal", "risks", "progress"]
+      }
+    },
+    "detail": {
+      "productivity.program.detail": {
+        "title": { "fa": "برنامه‌ی تحول", "en": "Transformation program" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-program-record",
+                "fields": ["code", "program-title", "owner", "members", "program-type_label", "from-date", "to-date", "need-goal", "risks", "progress", "status_label"]
+              },
+              "bindings": { "record": { "source": "/d/productivity.program", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/program/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "productivity-program-workflow",
+                "url": "/d/productivity.program.workflow?f.id={{params.id|url}}",
+                "action": "/a/productivity.program.transition",
+                "history": true
+              }
+            },
+            {
+              "id": "productivity-program-step",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-program-step",
+                "title": { "en": "Kotter steps", "fa": "گام‌های کاتر" },
+                "url": "/d/productivity.program-step?f.program={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "kotter-step_label", "header": { "en": "Kotter step", "fa": "گام کاتر" }, "width": 160 },
+                  { "key": "activity", "header": { "en": "Activity", "fa": "فعالیت" }, "width": 160 },
+                  { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                  { "key": "due-date", "header": { "en": "Time", "fa": "زمان" }, "width": 160 },
+                  { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "productivity-program-indicator",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-program-indicator",
+                "title": { "en": "Indicators", "fa": "شاخص‌ها" },
+                "url": "/d/productivity.program-indicator?f.program={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "indicator-name", "header": { "en": "Indicator", "fa": "شاخص" }, "width": 160 },
+                  { "key": "baseline", "header": { "en": "Baseline", "fa": "مبنا" }, "width": 160 },
+                  { "key": "target", "header": { "en": "Target", "fa": "هدف" }, "width": 160 },
+                  { "key": "current", "header": { "en": "Current value", "fa": "مقدار فعلی" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "adkar",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/productivity.readiness?f.program={{params.id|url}}",
+                "labelField": "code",
+                "series": [
+                  { "field": "awareness", "name": { "en": "Awareness", "fa": "آگاهی" } },
+                  { "field": "desire", "name": { "en": "Desire", "fa": "تمایل" } },
+                  { "field": "knowledge", "name": { "en": "Knowledge", "fa": "دانش" } },
+                  { "field": "ability", "name": { "en": "Ability", "fa": "توانایی" } },
+                  { "field": "reinforcement", "name": { "en": "Reinforcement", "fa": "تقویت" } }
+                ],
+                "kind": "bar",
+                "ariaLabel": { "en": "ADKAR scores of this program's readiness assessments", "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه" },
+                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+                "sort": "code"
+              }
+            },
+            {
+              "id": "productivity-readiness",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-readiness",
+                "title": { "en": "Readiness", "fa": "آمادگی" },
+                "url": "/d/productivity.readiness?f.program={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                  { "key": "assess-date", "header": { "en": "Date", "fa": "تاریخ" }, "width": 160 },
+                  { "key": "main-gap_label", "header": { "en": "Main gap", "fa": "شکاف اصلی" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "productivity.program.by-status": {
         "version": 1,

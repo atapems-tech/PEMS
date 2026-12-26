@@ -8,8 +8,8 @@
     "en": "Improvement project"
   },
   "description": {
-    "en": "Charter, run and close of an improvement project (forms F20 and F18). Converted from the record type productivity-project (SCRUM-1307): its table [mod].[productivity_project] moves to [productivity].[project] once, with every row.",
-    "fa": "منشور، اجرا و پایان پروژه‌ی بهبود (فرم‌های F20 و F18). برگردانده از نوع رکورد productivity-project (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[project] می‌رود."
+    "en": "Charter, run and close of an improvement project (forms F20 and F18).",
+    "fa": "منشور، اجرا و پایان پروژه‌ی بهبود (فرم‌های F20 و F18)."
   },
   "payload": {
     "model": {
@@ -96,6 +96,194 @@
       { "slug": "lessons", "type": "text", "title": { "en": "Lessons learned", "fa": "درس‌آموخته‌ها" }, "multiline": true },
       { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
     ],
+    "list": {
+      "productivity.project.list": {
+        "title": { "fa": "پروژه‌های بهبود", "en": "Improvement projects" },
+        "new": { "fa": "پروژه‌ی بهبود جدید", "en": "New improvement project" },
+        "columns": ["code", "project-title", "unit", "leader", "approach", "stage", "attainment", "delay-days", "status"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.project.form": {
+        "afterSave": "list",
+        "id": "productivity.project.form",
+        "cancelUrl": "/productivity/project",
+        "create": { "title": { "en": "New improvement project", "fa": "پروژه‌ی بهبود جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit improvement project", "fa": "ویرایش پروژه‌ی بهبود" }, "warnOnLeave": true },
+        "fields": [
+          "project-title",
+          "unit",
+          "leader",
+          "input",
+          "approach",
+          { "name": "stage", "dependsOn": "approach", "dependsSource": "productivity.stage.options-grid", "dependsArg": "approach" },
+          "problem",
+          "scope",
+          "indicator-name",
+          "uom",
+          "baseline",
+          "target",
+          "target-date",
+          "actual",
+          "risks",
+          "actual-end",
+          { "name": "change-needed", "kind": "switch" },
+          "lessons"
+        ]
+      }
+    },
+    "detail": {
+      "productivity.project.detail": {
+        "title": { "fa": "پروژه‌ی بهبود", "en": "Improvement project" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-project-record",
+                "fields": [
+                  "code",
+                  "project-title",
+                  "unit",
+                  "leader",
+                  "input_label",
+                  "approach_label",
+                  "stage_label",
+                  "problem",
+                  "scope",
+                  "indicator-name",
+                  "uom",
+                  "baseline",
+                  "target",
+                  "target-date",
+                  "actual",
+                  "attainment",
+                  "success",
+                  "risks",
+                  "actual-end",
+                  "delay-days",
+                  "change-needed",
+                  "lessons",
+                  "status_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/productivity.project", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/project/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "productivity-project-workflow",
+                "url": "/d/productivity.project.workflow?f.id={{params.id|url}}",
+                "action": "/a/productivity.project.transition",
+                "history": true
+              }
+            },
+            {
+              "id": "productivity-project-member",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-project-member",
+                "title": { "en": "Team", "fa": "تیم" },
+                "url": "/d/productivity.project-member?f.project={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "member", "header": { "en": "Member", "fa": "عضو" }, "width": 160 },
+                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 160 },
+                  { "key": "unit", "width": 160 },
+                  { "key": "tool-choice_label", "header": { "en": "Tool or stage responsible", "fa": "ابزار یا مرحله‌ی مسئول" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "productivity-project-step",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-project-step",
+                "title": { "en": "Stages and schedule", "fa": "مراحل و زمان‌بندی" },
+                "url": "/d/productivity.project-step?f.project={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "activity", "header": { "en": "Stage or activity", "fa": "مرحله یا فعالیت" }, "width": 160 },
+                  { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                  { "key": "start-date", "header": { "en": "Start", "fa": "شروع" }, "width": 160 },
+                  { "key": "end-date", "header": { "en": "End", "fa": "پایان" }, "width": 160 },
+                  { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "productivity-standardization",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-standardization",
+                "title": { "en": "Standardization", "fa": "استانداردسازی" },
+                "url": "/d/productivity.standardization?f.project={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
+                  { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                  { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
+                  { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "productivity-saving",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-saving",
+                "title": { "en": "Saving estimates", "fa": "برآوردهای صرفه" },
+                "url": "/d/productivity.saving?f.project={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                  { "key": "adjusted", "header": { "en": "Adjusted net saving", "fa": "صرفه‌ی خالص تعدیل‌شده" }, "width": 160 },
+                  { "key": "finance-result_label", "header": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }, "width": 160 },
+                  { "key": "confirmed-amount", "header": { "en": "Confirmed amount", "fa": "مبلغ تأییدشده" }, "width": 160 },
+                  { "key": "status_label", "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "productivity-change-need",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-change-need",
+                "title": { "en": "Change needs", "fa": "نیازهای تغییر" },
+                "url": "/d/productivity.change-need?f.project={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                  { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 160 },
+                  { "key": "result-choice_label", "header": { "en": "Result", "fa": "نتیجه" }, "width": 160 },
+                  { "key": "status_label", "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "productivity.project.by-approach": {
         "version": 1,

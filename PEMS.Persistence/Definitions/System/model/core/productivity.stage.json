@@ -8,115 +8,53 @@
     "en": "Project stage"
   },
   "description": {
-    "en": "Stages of PDCA and DMAIC. Converted from the record type productivity-stage (SCRUM-1307): its table [mod].[productivity_stage] moves to [productivity].[stage] once, with every row.",
-    "fa": "مراحل PDCA و DMAIC. برگردانده از نوع رکورد productivity-stage (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[stage] می‌رود."
+    "en": "Stages of PDCA and DMAIC.",
+    "fa": "مراحل PDCA و DMAIC."
   },
   "payload": {
     "model": {
       "module": "productivity",
       "slug": "stage",
       "titleField": "name",
-      "legacy": {
-        "recordType": "productivity-stage",
-        "columns": {
-          "nameFa": "name-fa",
-          "displayOrder": "display-order"
-        },
-        "views": [
-          {
-            "key": "productivity-stages"
-          }
-        ]
-      },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.stage",
-        "props": [
-          "titleField",
-          "fields",
-          "unique",
-          "legacy"
-        ]
-      }
+      "legacy": { "recordType": "productivity-stage", "columns": { "nameFa": "name-fa", "displayOrder": "display-order" }, "views": [{ "key": "productivity-stages" }] },
+      "origin": { "kind": "model", "key": "productivity.stage", "props": ["titleField", "fields", "unique", "legacy"] }
     },
-    "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": {"en": "Project stages", "fa": "مراحل پروژه"} },
+    "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 20,
-        "required": true,
-        "unique": true
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20, "required": true, "unique": true },
       {
         "slug": "approach",
         "type": "choice",
-        "title": {
-          "en": "Approach",
-          "fa": "رویکرد"
-        },
+        "title": { "en": "Approach", "fa": "رویکرد" },
         "required": true,
         "choices": [
-          {
-            "slug": "pdca",
-            "title": {
-              "en": "PDCA",
-              "fa": "PDCA (طرح، اجرا، بررسی، اقدام)"
-            }
-          },
-          {
-            "slug": "dmaic",
-            "title": {
-              "en": "DMAIC",
-              "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)"
-            }
-          }
+          { "slug": "pdca", "title": { "en": "PDCA", "fa": "PDCA (طرح، اجرا، بررسی، اقدام)" } },
+          { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
         ]
       },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "en": "Name (Persian)",
-          "fa": "نام (فارسی)"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "display-order",
-        "type": "number",
-        "title": {
-          "en": "Order",
-          "fa": "ترتیب"
-        }
-      }
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 100, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "en": "This code already exists.",
-            "fa": "این کد قبلاً ثبت شده است."
-          }
-        }
-      ]
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "list": {
+      "productivity.stage.list": {
+        "title": { "fa": "مراحل پروژه", "en": "Project stages" },
+        "new": { "fa": "مرحله‌ی پروژه جدید", "en": "New project stage" },
+        "columns": ["code", "approach", "name", "display-order"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.stage.form": {
+        "afterSave": "list",
+        "id": "productivity.stage.form",
+        "cancelUrl": "/productivity/stage",
+        "create": { "title": { "en": "New project stage", "fa": "مرحله‌ی پروژه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit project stage", "fa": "ویرایش مرحله‌ی پروژه" }, "warnOnLeave": true },
+        "fields": ["code", "approach", "name", "name-fa", "display-order"]
+      }
     }
   }
 }

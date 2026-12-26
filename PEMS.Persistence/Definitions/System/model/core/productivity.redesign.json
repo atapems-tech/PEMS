@@ -8,8 +8,8 @@
     "en": "Redesign candidate"
   },
   "description": {
-    "en": "Candidate processes scored on five criteria; the highest totals become projects or redesign work. Converted from the record type productivity-redesign (SCRUM-1307): its table [mod].[productivity_redesign] moves to [productivity].[redesign] once, with every row.",
-    "fa": "فرآیندهای نامزد با پنج معیار نمره می‌گیرند؛ بیشترین جمع‌ها پروژه یا بازطراحی می‌شوند. برگردانده از نوع رکورد productivity-redesign (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[redesign] می‌رود."
+    "en": "Candidate processes scored on five criteria; the highest totals become projects or redesign work.",
+    "fa": "فرآیندهای نامزد با پنج معیار نمره می‌گیرند؛ بیشترین جمع‌ها پروژه یا بازطراحی می‌شوند."
   },
   "payload": {
     "model": {
@@ -18,100 +18,30 @@
       "titleField": "process-name",
       "legacy": {
         "recordType": "productivity-redesign",
-        "columns": {
-          "processName": "process-name"
-        },
-        "choices": [
-          {
-            "column": "decision",
-            "field": "decision-choice",
-            "recordType": "productivity-option",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "productivity-redesigns",
-            "columns": {
-              "decisionName": "decision-choice",
-              "decision": "decision-choice"
-            }
-          }
-        ]
+        "columns": { "processName": "process-name" },
+        "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
+        "views": [{ "key": "productivity-redesigns", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.redesign",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.redesign", "props": ["titleField", "fields", "legacy"] }
     },
-    "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": {"en": "Redesign priority", "fa": "اولویت بازطراحی"} },
+    "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": { "en": "Redesign priority", "fa": "اولویت بازطراحی" } },
     "fields": [
-      {
-        "slug": "process-name",
-        "type": "text",
-        "title": {
-          "en": "Process",
-          "fa": "فرآیند"
-        },
-        "maxLength": 200,
-        "required": true
-      },
+      { "slug": "process-name", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 200, "required": true },
       {
         "slug": "strategy",
         "type": "number",
-        "title": {
-          "en": "Impact on strategic goals (1-5)",
-          "fa": "اثر بر هدف‌های استراتژیک (۱ تا ۵)"
-        },
+        "title": { "en": "Impact on strategic goals (1-5)", "fa": "اثر بر هدف‌های استراتژیک (۱ تا ۵)" },
         "required": true,
         "min": 1,
         "max": 5
       },
-      {
-        "slug": "gap",
-        "type": "number",
-        "title": {
-          "en": "Performance gap (1-5)",
-          "fa": "شکاف عملکرد (۱ تا ۵)"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
-      {
-        "slug": "risk",
-        "type": "number",
-        "title": {
-          "en": "Risk (1-5)",
-          "fa": "ریسک (۱ تا ۵)"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
-      {
-        "slug": "waste",
-        "type": "number",
-        "title": {
-          "en": "Waste and cycle time (1-5)",
-          "fa": "اتلاف و زمان چرخه (۱ تا ۵)"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
+      { "slug": "gap", "type": "number", "title": { "en": "Performance gap (1-5)", "fa": "شکاف عملکرد (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "risk", "type": "number", "title": { "en": "Risk (1-5)", "fa": "ریسک (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "waste", "type": "number", "title": { "en": "Waste and cycle time (1-5)", "fa": "اتلاف و زمان چرخه (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
       {
         "slug": "effort",
         "type": "number",
-        "title": {
-          "en": "Difficulty and capacity (1-5)",
-          "fa": "دشواری و ظرفیت اجرا (۱ تا ۵)"
-        },
+        "title": { "en": "Difficulty and capacity (1-5)", "fa": "دشواری و ظرفیت اجرا (۱ تا ۵)" },
         "required": true,
         "min": 1,
         "max": 5
@@ -119,59 +49,40 @@
       {
         "slug": "total",
         "type": "number",
-        "title": {
-          "en": "Total",
-          "fa": "جمع"
-        },
+        "title": { "en": "Total", "fa": "جمع" },
         "formula": "coalesce(values.strategy, 0) + coalesce(values.gap, 0) + coalesce(values.risk, 0) + coalesce(values.waste, 0) + coalesce(values.effort, 0)"
       },
       {
         "slug": "decision-choice",
         "type": "choice",
-        "title": {
-          "en": "Decision",
-          "fa": "تصمیم"
-        },
+        "title": { "en": "Decision", "fa": "تصمیم" },
         "choices": [
-          {
-            "slug": "project",
-            "title": {
-              "en": "Improvement project",
-              "fa": "پروژه‌ی بهبود"
-            }
-          },
-          {
-            "slug": "redesign",
-            "title": {
-              "en": "Process redesign",
-              "fa": "بازطراحی فرآیند"
-            }
-          },
-          {
-            "slug": "later",
-            "title": {
-              "en": "Later",
-              "fa": "بعداً"
-            }
-          },
-          {
-            "slug": "no",
-            "title": {
-              "en": "Not needed",
-              "fa": "لازم نیست"
-            }
-          }
+          { "slug": "project", "title": { "en": "Improvement project", "fa": "پروژه‌ی بهبود" } },
+          { "slug": "redesign", "title": { "en": "Process redesign", "fa": "بازطراحی فرآیند" } },
+          { "slug": "later", "title": { "en": "Later", "fa": "بعداً" } },
+          { "slug": "no", "title": { "en": "Not needed", "fa": "لازم نیست" } }
         ]
       },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "en": "Note",
-          "fa": "توضیح"
-        },
-        "multiline": true
+      { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "توضیح" }, "multiline": true }
+    ],
+    "list": {
+      "productivity.redesign.list": {
+        "title": { "fa": "اولویت بازطراحی فرآیندها", "en": "Process redesign priority" },
+        "new": { "fa": "نامزد بازطراحی جدید", "en": "New redesign candidate" },
+        "columns": ["process-name", "total", "decision-choice"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-process-name"
       }
-    ]
+    },
+    "form": {
+      "productivity.redesign.form": {
+        "afterSave": "list",
+        "id": "productivity.redesign.form",
+        "cancelUrl": "/productivity/redesign",
+        "create": { "title": { "en": "New redesign candidate", "fa": "نامزد بازطراحی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit redesign candidate", "fa": "ویرایش نامزد بازطراحی" }, "warnOnLeave": true },
+        "fields": ["process-name", "strategy", "gap", "risk", "waste", "effort", "decision-choice", "note"]
+      }
+    }
   }
 }
