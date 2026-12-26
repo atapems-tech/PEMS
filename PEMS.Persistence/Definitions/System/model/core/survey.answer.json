@@ -8,8 +8,8 @@
     "en": "Survey answers"
   },
   "description": {
-    "en": "Survey answers. Converted from the record type survey-answer (SCRUM-1270): its table [mod].[survey_answer] moves to [survey].[answer] once, with every row.",
-    "fa": "پاسخ پرسش‌ها. برگردانده از نوع رکورد survey-answer (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[answer] می‌رود."
+    "en": "Survey answers.",
+    "fa": "پاسخ پرسش‌ها."
   },
   "payload": {
     "model": {
@@ -99,11 +99,26 @@
       ]
     },
     "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
+    "list": { "survey.answer.list": { "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" }, "buttons": ["edit"], "sort": "item-order" } },
+    "form": {
+      "survey.answer.form": {
+        "title": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
+        "modes": ["edit"],
+        "warnOnLeave": true,
+        "actionKey": "survey.answer.save-back",
+        "fields": [
+          {
+            "name": "rating",
+            "label": { "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)", "en": "Score (1 to the scale of the question; empty for a text question)" }
+          },
+          "comment"
+        ]
+      }
+    },
     "sources": {
       "survey.answer.response-score": {
         "version": 1,
         "title": { "fa": "امتیاز یک پاسخ نظرسنجی", "en": "Score of a survey response" },
-        "description": { "fa": "امتیاز یک پاسخ نظرسنجی", "en": "Score of a survey response" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -125,7 +140,6 @@
       "survey.answer.results-by-campaign": {
         "version": 1,
         "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
-        "description": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -149,7 +163,6 @@
       "survey.answer.results-by-group": {
         "version": 1,
         "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
-        "description": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -172,7 +185,6 @@
       "survey.answer.results-by-question": {
         "version": 1,
         "title": { "fa": "نتایج نظرسنجی به تفکیک پرسش", "en": "Survey results by question" },
-        "description": { "fa": "نتایج نظرسنجی به تفکیک پرسش", "en": "Survey results by question" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -189,7 +201,6 @@
       "survey.answer.results-overall": {
         "version": 1,
         "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
-        "description": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -213,7 +224,6 @@
       "survey.answer.save-back": {
         "version": 1,
         "title": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
-        "description": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",

@@ -8,8 +8,8 @@
     "en": "Campaign questions"
   },
   "description": {
-    "en": "Campaign questions. Converted from the record type survey-campaign-question (SCRUM-1270): its table [mod].[survey_campaign_question] moves to [survey].[campaign-question] once, with every row.",
-    "fa": "پرسش‌های دوره. برگردانده از نوع رکورد survey-campaign-question (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[campaign-question] می‌رود."
+    "en": "Campaign questions.",
+    "fa": "پرسش‌های دوره."
   },
   "payload": {
     "model": {
@@ -27,138 +27,38 @@
           "textFa": "text-fa",
           "scaleMax": "scale-max"
         },
-        "choices": [
-          {
-            "column": "kindId",
-            "field": "kind",
-            "recordType": "survey-question-kind",
-            "value": "code"
-          }
-        ]
+        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "survey.campaign-question",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "survey.campaign-question", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "campaign",
-        "type": "lookup",
-        "title": {
-          "fa": "دوره",
-          "en": "Campaign"
-        },
-        "required": true,
-        "target": "survey.campaign"
-      },
-      {
-        "slug": "questionnaire",
-        "type": "lookup",
-        "title": {
-          "fa": "پرسشنامه",
-          "en": "Questionnaire"
-        },
-        "target": "survey.questionnaire"
-      },
-      {
-        "slug": "item-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      },
-      {
-        "slug": "group-name",
-        "type": "text",
-        "title": {
-          "fa": "گروه",
-          "en": "Group"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "group-name-fa",
-        "type": "text",
-        "title": {
-          "fa": "گروه فارسی",
-          "en": "Persian group"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "text",
-        "type": "text",
-        "title": {
-          "fa": "پرسش",
-          "en": "Question"
-        },
-        "maxLength": 400,
-        "required": true
-      },
-      {
-        "slug": "text-fa",
-        "type": "text",
-        "title": {
-          "fa": "پرسش فارسی",
-          "en": "Persian question"
-        },
-        "maxLength": 400
-      },
+      { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },
+      { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
+      { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+      { "slug": "group-name", "type": "text", "title": { "fa": "گروه", "en": "Group" }, "maxLength": 100 },
+      { "slug": "group-name-fa", "type": "text", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
+      { "slug": "text", "type": "text", "title": { "fa": "پرسش", "en": "Question" }, "maxLength": 400, "required": true },
+      { "slug": "text-fa", "type": "text", "title": { "fa": "پرسش فارسی", "en": "Persian question" }, "maxLength": 400 },
       {
         "slug": "kind",
         "type": "choice",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "choices": [
-          {
-            "slug": "rating",
-            "title": {
-              "fa": "امتیاز روی مقیاس",
-              "en": "Rating on a scale"
-            }
-          },
-          {
-            "slug": "text",
-            "title": {
-              "fa": "متن آزاد",
-              "en": "Free text"
-            }
-          }
-        ],
+        "title": { "fa": "نوع", "en": "Kind" },
+        "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }],
         "required": true
       },
-      {
-        "slug": "scale-max",
-        "type": "number",
-        "title": {
-          "fa": "مقیاس (بیشترین امتیاز)",
-          "en": "Scale (highest score)"
+      { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" }, "default": 5, "min": 2, "max": 10 },
+      { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" }, "precision": 6, "scale": 2, "default": 1, "min": 0 }
+    ],
+    "list": { "survey.campaign-question.list": { "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" }, "buttons": [], "sort": "item-order" } },
+    "form": {
+      "survey.campaign-question.form": {
+        "title": { "fa": "پرسش‌های دوره: بدون فرم", "en": "Campaign questions: no form" },
+        "description": {
+          "fa": "پرسش‌های دوره را ساخت دوره از پرسش‌های پرسشنامه می‌سازد؛ هیچ صفحه‌ای آن‌ها را جداگانه نمی‌سازد یا ویرایش نمی‌کند، پس مدل فرم و ذخیره‌ی پیش‌فرض ندارد.",
+          "en": "Campaign questions are made by the campaign create from the questionnaire's questions; no screen creates or edits them on their own, so the model has no derived form or save."
         },
-        "default": 5,
-        "min": 2,
-        "max": 10
-      },
-      {
-        "slug": "weight",
-        "type": "decimal",
-        "title": {
-          "fa": "وزن",
-          "en": "Weight"
-        },
-        "precision": 6,
-        "scale": 2,
-        "default": 1,
-        "min": 0
+        "modes": []
       }
-    ]
+    }
   }
 }

@@ -8,8 +8,8 @@
     "en": "Survey responses"
   },
   "description": {
-    "en": "Survey responses. Converted from the record type survey-response (SCRUM-1270): its table [mod].[survey_response] moves to [survey].[response] once, with every row.",
-    "fa": "پاسخ‌های نظرسنجی. برگردانده از نوع رکورد survey-response (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[response] می‌رود."
+    "en": "Survey responses.",
+    "fa": "پاسخ‌های نظرسنجی."
   },
   "payload": {
     "model": {
@@ -47,11 +47,123 @@
       ]
     },
     "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
+    "list": {
+      "survey.response.list": {
+        "title": { "fa": "پاسخ‌های من به نظرسنجی", "en": "My survey answers" },
+        "new": { "fa": "پاسخ به نظرسنجی", "en": "Answer a survey" },
+        "columns": ["campaign", "response-date", "respondent"],
+        "buttons": ["new", "open"],
+        "sort": "-response-date",
+        "openLabel": { "fa": "پاسخ‌ها", "en": "Answers" }
+      }
+    },
+    "form": {
+      "survey.response.form": {
+        "modes": ["create"],
+        "warnOnLeave": true,
+        "cancelUrl": "/survey/response",
+        "create": {
+          "title": { "fa": "پاسخ به نظرسنجی", "en": "Answer a survey" },
+          "submitLabel": { "fa": "شروع", "en": "Start" },
+          "save": {
+            "permission": "survey.response.write",
+            "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
+            "redirect": "/survey/response",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "head",
+                "parameters": { "recordType": "survey.response", "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "answers",
+                "parameters": {
+                  "recordType": "survey.answer",
+                  "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
+                  "map": {
+                    "id": "question",
+                    "campaign": "campaign",
+                    "questionnaire": "questionnaire",
+                    "item-order": "item-order",
+                    "group-name": "group-name",
+                    "group-name-fa": "group-name-fa",
+                    "kind": "kind",
+                    "scale-max": "scale-max",
+                    "weight": "weight"
+                  },
+                  "parent": "response",
+                  "defaults": { "respondent": "$user" }
+                },
+                "values": { "parentId": "step:head.id" }
+              }
+            ]
+          }
+        },
+        "fields": [{ "name": "campaign", "span": 2 }, "note"]
+      }
+    },
+    "detail": {
+      "survey.response.detail": {
+        "title": { "fa": "پاسخ نظرسنجی: پاسخ‌ها", "en": "Survey response: answers" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": { "id": "actions", "blocks": [{ "type": "link", "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+            },
+            {
+              "id": "score",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "score",
+                "title": { "fa": "امتیاز", "en": "Score" },
+                "url": "/d/survey.answer.response-score?f.response={{params.id|url}}",
+                "idField": "answers",
+                "columns": [
+                  { "key": "answers", "header": { "fa": "پاسخ‌ها", "en": "Answers" }, "width": 90, "type": "number" },
+                  { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
+                  { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "answers",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "answers",
+                "title": { "fa": "پاسخ‌ها", "en": "Answers" },
+                "url": "/d/survey.answer?f.response={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item-order", "header": { "fa": "ردیف", "en": "No." }, "width": 60, "type": "number" },
+                  { "key": "question_label", "header": { "fa": "پرسش", "en": "Question" }, "width": 320 },
+                  { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
+                  { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
+                  { "key": "rating", "header": { "fa": "امتیاز", "en": "Score" }, "width": 80, "type": "number" },
+                  { "key": "comment", "header": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "width": 260 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 120,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "survey.response.by-campaign": {
         "version": 1,
         "title": { "fa": "پاسخ‌های نظرسنجی به تفکیک دوره", "en": "Survey responses by campaign" },
-        "description": { "fa": "پاسخ‌های نظرسنجی به تفکیک دوره", "en": "Survey responses by campaign" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
