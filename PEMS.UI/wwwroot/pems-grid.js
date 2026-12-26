@@ -924,6 +924,70 @@
         }
         function draw() {
             var rh = rowHeight(), count = total === null ? 0 : total;
+            if (root.getAttribute('data-pems-variant') === 'cards') {
+                spacer.style.blockSize = 'auto';
+                rowsBox.style.transform = '';
+                rowsBox.textContent = '';
+                var allCols = visibleCols();
+                var dataCols = allCols.filter(function (c) { return c.type !== 'actions'; });
+                var actCol = allCols.filter(function (c) { return c.type === 'actions'; })[0] || null;
+                var groupCol = dataCols[0] || null;
+                var titleCol = dataCols[1] || dataCols[0] || null;
+                var descCol = dataCols[2] || null;
+                var metaCols = dataCols.slice(3);
+                var groups = [], byName = {};
+                for (var ci = 0; ci < count; ci++) {
+                    var cItem = rowAt(ci);
+                    if (!cItem) continue;
+                    var gName = groupCol && cItem[groupCol.key] != null ? String(cItem[groupCol.key]) : '';
+                    if (!byName[gName]) { byName[gName] = { name: gName, items: [] }; groups.push(byName[gName]); }
+                    byName[gName].items.push(cItem);
+                }
+                groups.forEach(function (g) {
+                    var grp = tpl('dg-card-group', { title: g.name });
+                    var gridEl = slot(grp, 'grid');
+                    if (!g.name) { var ht = slot(grp, 'title'); if (ht) ht.hidden = true; }
+                    g.items.forEach(function (item) {
+                        var titleVal = titleCol && item[titleCol.key] != null ? String(item[titleCol.key]) : '';
+                        var descVal = descCol && item[descCol.key] != null ? String(item[descCol.key]) : '';
+                        var icCls = (item.icon && typeof item.icon === 'string') ? item.icon : 'bi-cloud-arrow-up';
+                        if (icCls.indexOf('bi ') !== 0) icCls = 'bi ' + icCls;
+                        var card = tpl('dg-card', {
+                            title: titleVal,
+                            desc: descVal,
+                            icon: { attrs: { class: icCls } }
+                        });
+                        if (!descVal) { var dEl = slot(card, 'desc'); if (dEl) dEl.hidden = true; }
+                        var metaEl = slot(card, 'meta');
+                        metaCols.forEach(function (mc) {
+                            var mv = item[mc.key];
+                            if (mv == null || mv === '') return;
+                            var mRow = tpl('dg-card-meta-item', { label: mc.header ? (mc.header + ': ') : '', val: String(mv) });
+                            if (/^\.[a-z0-9]{2,5}/i.test(String(mv))) {
+                                var vEl = slot(mRow, 'val');
+                                if (vEl) { vEl.setAttribute('dir', 'ltr'); vEl.classList.add('pems-grid__card-code'); }
+                            }
+                            metaEl.appendChild(mRow);
+                        });
+                        if (actCol) {
+                            var footEl = slot(card, 'foot');
+                            (actCol.actions || []).filter(function (a) { return holds(a.showWhen, item); }).forEach(function (a) {
+                                var url = actionUrl(a, item);
+                                var linkWrap = tpl('dg-row-link'), linkNode = slot(linkWrap, 'link');
+                                linkNode.className = 'btn btn-sm btn-outline-primary pems-grid__card-btn';
+                                linkNode.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + (a.icon || 'bi-box-arrow-in-right') + ' me-1', 'aria-hidden': 'true' } } }));
+                                linkNode.appendChild(document.createTextNode(a.label || T.open || 'Open'));
+                                linkNode.setAttribute('href', url);
+                                footEl.appendChild(linkWrap);
+                            });
+                        }
+                        gridEl.appendChild(card);
+                    });
+                    rowsBox.appendChild(grp);
+                });
+                statusEl.textContent = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
+                return;
+            }
             spacer.style.blockSize = (count * rh + extraBefore(Infinity)) + 'px';
             var top = Math.floor(scroller.scrollTop / rh);
             while (top > 0 && top * rh + extraBefore(top) > scroller.scrollTop) top--;   // SCRUM-947: opened detail tables push the rows down

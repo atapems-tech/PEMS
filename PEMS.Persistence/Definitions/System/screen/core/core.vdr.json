@@ -508,7 +508,8 @@
                     "id": "back",
                     "component": "button",
                     "settings": {
-                      "tone": "neutral"
+                      "tone": "neutral",
+                      "variant": "floating"
                     },
                     "inputs": {
                       "label": {
@@ -522,7 +523,7 @@
                     "id": "stepper",
                     "component": "stepper",
                     "settings": {
-                      "variant": "icons"
+                      "variant": "floating"
                     },
                     "inputs": {
                       "label": {
@@ -640,7 +641,7 @@
                     "id": "actions",
                     "component": "data-grid",
                     "settings": {
-                      "variant": "toolbar",
+                      "variant": "floating-dock",
                       "pageSize": 1,
                       "height": 110
                     },
@@ -670,6 +671,7 @@
                               "key": "start",
                               "url": "/f/vdr-submit-review?vdrItemId={id}&revisionNo={raw.nextRevision}",
                               "method": "get",
+                              "icon": "bi-play-circle",
                               "showWhen": "row.canStart == true",
                               "label": {
                                 "en": "Start",
@@ -680,12 +682,14 @@
                               "key": "approve",
                               "url": "/f/vdr-discipline-approve?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-check-circle",
                               "showWhen": "row.canRespond == true"
                             },
                             {
                               "key": "comment",
                               "url": "/f/vdr-discipline-comment?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-chat-left-text",
                               "showWhen": "row.canRespond == true",
                               "label": {
                                 "en": "Comment",
@@ -696,6 +700,7 @@
                               "key": "reject",
                               "url": "/f/vdr-discipline-reject?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-x-circle",
                               "showWhen": "row.canRespond == true",
                               "tone": "danger"
                             },
@@ -703,6 +708,7 @@
                               "key": "final",
                               "url": "/f/vdr-lead-review?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-clipboard-check",
                               "showWhen": "row.canLead == true",
                               "label": {
                                 "en": "Final",
@@ -713,6 +719,7 @@
                               "key": "return",
                               "url": "/f/vdr-return-to-vendor?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-reply",
                               "showWhen": "row.canReturn == true",
                               "label": {
                                 "en": "Return",
@@ -723,12 +730,14 @@
                               "key": "edit",
                               "url": "/f/vdr-update-details?vdrItemId={id}&documentDescription={raw.editDescription}&documentClass={raw.editClass}&plannedFirstIssueDate={raw.plannedIso}&equipmentTag={raw.editEquipment}&disciplineCodeRaw={raw.editDiscipline}",
                               "method": "get",
+                              "icon": "bi-pencil",
                               "showWhen": "row.canEdit == true"
                             },
                             {
                               "key": "number-official",
                               "url": "/f/numbering-vdr-official/{id}",
                               "method": "get",
+                              "icon": "bi-hash",
                               "showWhen": "row.canNumbers == true",
                               "label": {
                                 "en": "Official number",
@@ -739,6 +748,7 @@
                               "key": "number-vendor",
                               "url": "/f/numbering-vdr-vendor/{id}",
                               "method": "get",
+                              "icon": "bi-upc",
                               "showWhen": "row.canNumbers == true",
                               "label": {
                                 "en": "Vendor-format number",
@@ -749,6 +759,7 @@
                               "key": "hold",
                               "url": "/f/vdr-hold?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-pause-circle",
                               "showWhen": "row.canHold == true",
                               "label": {
                                 "en": "Hold",
@@ -759,6 +770,7 @@
                               "key": "release",
                               "url": "/f/vdr-release-hold?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-play-fill",
                               "showWhen": "row.canRelease == true",
                               "label": {
                                 "en": "Release",
@@ -769,6 +781,7 @@
                               "key": "deactivate",
                               "url": "/f/vdr-deactivate?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-archive",
                               "showWhen": "row.canDeactivate == true",
                               "tone": "danger"
                             },
@@ -776,6 +789,7 @@
                               "key": "add-comment",
                               "url": "/f/vdr-comment-add?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-chat-square-plus",
                               "showWhen": "row.canAddComment == true",
                               "label": {
                                 "en": "Add a comment",
@@ -786,6 +800,7 @@
                               "key": "upload-file",
                               "url": "/f/vdr-submission-file?vdrItemId={id}",
                               "method": "get",
+                              "icon": "bi-upload",
                               "showWhen": "row.canAddComment == true",
                               "label": {
                                 "en": "Upload a file",
@@ -796,6 +811,7 @@
                               "key": "equipment",
                               "url": "/p/equipment-passport?id={raw.equipmentId}",
                               "method": "get",
+                              "icon": "bi-gear",
                               "showWhen": "row.equipmentId != null",
                               "label": {
                                 "en": "Equipment",
@@ -806,6 +822,7 @@
                               "key": "vendor",
                               "url": "/p/vendor-details?id={raw.vendorId}",
                               "method": "get",
+                              "icon": "bi-building",
                               "label": {
                                 "en": "Vendor",
                                 "fa": "فروشنده"
@@ -1027,7 +1044,8 @@
                         {
                           "key": "_actions",
                           "type": "actions",
-                          "width": 420,
+                          "width": 160,
+                          "actionStyle": "icon",
                           "sortable": false,
                           "filterable": false,
                           "actions": [
@@ -1035,6 +1053,8 @@
                               "key": "upload-ftp",
                               "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
                               "method": "get",
+                              "modal": true,
+                              "icon": "bi-cloud-upload",
                               "showWhen": "row.ftp == null",
                               "label": {
                                 "en": "Upload to FTP",
@@ -1045,6 +1065,8 @@
                               "key": "comment-sheet",
                               "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
                               "method": "get",
+                              "modal": true,
+                              "icon": "bi-file-earmark-arrow-up",
                               "showWhen": "row.canCommentSheet == true",
                               "label": {
                                 "en": "Comment sheet",
@@ -1055,6 +1077,8 @@
                               "key": "reply-sheet",
                               "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
                               "method": "get",
+                              "modal": true,
+                              "icon": "bi-reply-all",
                               "showWhen": "row.canReplySheet == true",
                               "label": {
                                 "en": "Reply sheet",
@@ -1065,6 +1089,7 @@
                               "key": "comment-sheet-file",
                               "url": "/Files/Download/{raw.commentSheetFile}",
                               "method": "get",
+                              "icon": "bi-file-earmark-text",
                               "showWhen": "row.canCommentSheet == false",
                               "label": {
                                 "en": "Comment sheet file",
@@ -1075,6 +1100,7 @@
                               "key": "reply-sheet-file",
                               "url": "/Files/Download/{raw.replySheetFile}",
                               "method": "get",
+                              "icon": "bi-file-earmark-check",
                               "showWhen": "row.canReplySheet == false",
                               "label": {
                                 "en": "Reply sheet file",
@@ -1157,7 +1183,8 @@
                         {
                           "key": "_actions",
                           "type": "actions",
-                          "width": 220,
+                          "width": 110,
+                          "actionStyle": "icon",
                           "sortable": false,
                           "filterable": false,
                           "actions": [
@@ -1165,6 +1192,7 @@
                               "key": "preview",
                               "url": "/Files/Preview/{raw.value}",
                               "method": "get",
+                              "icon": "bi-eye",
                               "showWhen": "row.canPreview == true",
                               "label": {
                                 "en": "Preview",
@@ -1175,6 +1203,7 @@
                               "key": "download",
                               "url": "/Files/Download/{raw.value}",
                               "method": "get",
+                              "icon": "bi-download",
                               "label": {
                                 "en": "Download",
                                 "fa": "دانلود"
@@ -1195,35 +1224,11 @@
                     }
                   },
                   {
-                    "id": "h-viewer",
-                    "component": "content-blocks",
-                    "inputs": {
-                      "id": "h-viewer",
-                      "blocks": [
-                        {
-                          "type": "heading",
-                          "level": 6,
-                          "text": {
-                            "en": "Document viewer (click a page to pin a comment)",
-                            "fa": "نمایشگر مدرک (برای پین نظر روی صفحه کلیک کنید)"
-                          }
-                        }
-                      ]
-                    },
-                    "tab": {
-                      "key": "files",
-                      "label": {
-                        "en": "Files",
-                        "fa": "فایل‌ها"
-                      },
-                      "icon": "bi-paperclip"
-                    }
-                  },
-                  {
                     "id": "viewer",
                     "component": "def:entity-file-preview",
                     "inputs": {
                       "id": "vdr-viewer",
+                      "variant": "modal",
                       "url": "/d/vdr-preview?f.id={{params.id|url}}",
                       "idField": "fileId",
                       "srcField": "src",
@@ -1363,7 +1368,8 @@
                         {
                           "key": "_actions",
                           "type": "actions",
-                          "width": 320,
+                          "width": 150,
+                          "actionStyle": "icon",
                           "sortable": false,
                           "filterable": false,
                           "actions": [
@@ -1371,6 +1377,8 @@
                               "key": "status",
                               "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
                               "method": "get",
+                              "modal": true,
+                              "icon": "bi-sliders",
                               "label": {
                                 "en": "Status",
                                 "fa": "وضعیت"
@@ -1380,6 +1388,8 @@
                               "key": "reply",
                               "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
                               "method": "get",
+                              "modal": true,
+                              "icon": "bi-reply",
                               "showWhen": "row.canReply == true",
                               "label": {
                                 "en": "Reply",
@@ -1390,6 +1400,7 @@
                               "key": "attachment",
                               "url": "{raw.attachmentUrl}",
                               "method": "get",
+                              "icon": "bi-paperclip",
                               "showWhen": "row.attachmentUrl != null",
                               "label": {
                                 "en": "Attachment",
@@ -1400,6 +1411,7 @@
                               "key": "reply-attachment",
                               "url": "{raw.replyAttachmentUrl}",
                               "method": "get",
+                              "icon": "bi-file-earmark-arrow-down",
                               "showWhen": "row.replyAttachmentUrl != null",
                               "label": {
                                 "en": "Reply attachment",
@@ -1436,6 +1448,31 @@
                           }
                         }
                       ]
+                    },
+                    "tab": {
+                      "key": "workflow",
+                      "label": {
+                        "en": "Workflow",
+                        "fa": "گردش کار"
+                      },
+                      "icon": "bi-signpost-split",
+                      "showCount": false
+                    }
+                  },
+                  {
+                    "id": "workflow-timeline",
+                    "component": "workflow-history",
+                    "inputs": {
+                      "id": "vdr-workflow-timeline",
+                      "empty": {
+                        "en": "No workflow history recorded yet.",
+                        "fa": "هنوز سابقه‌ای در گردش کار ثبت نشده است."
+                      }
+                    },
+                    "bindings": {
+                      "workflowHistory": {
+                        "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history"
+                      }
                     },
                     "tab": {
                       "key": "workflow",
