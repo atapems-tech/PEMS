@@ -6,7 +6,7 @@
   "title": { "en": "Definition storage", "fa": "حجم ذخیره تعریف‌ها" },
   "description": { "en": "The definitions that take the most space; versions are kept forever", "fa": "تعریف‌های پرحجم؛ نسخه‌ها همیشه نگهداری می‌شوند" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-storage", "origin": { "kind": "page", "key": "definition-storage" } },
+    "screen": { "module": "core", "slug": "definition-storage" },
     "pages": {
       "definition-storage": {
         "width": 110,
@@ -19,7 +19,7 @@
         "args": { "url": "/d/definition-largest-grid", "idField": "ref", "viewsKey": null },
         "parts": {
           "content": [
-            { "id": "growth-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Growth per month", "fa": "رشد در هر ماه" } }] },
+            { "id": "growth-title", "blocks": [{ "level": 6, "text": { "en": "Growth per month", "fa": "رشد در هر ماه" } }] },
             {
               "id": "growth",
               "component": "data-grid",
@@ -37,7 +37,7 @@
             },
             {
               "id": "health-title",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Store health: policy, size warning and cache", "fa": "وضعیت ذخیره: سیاست، هشدار حجم و حافظه نهان" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Store health: policy, size warning and cache", "fa": "وضعیت ذخیره: سیاست، هشدار حجم و حافظه نهان" } }]
             },
             {
               "id": "health",

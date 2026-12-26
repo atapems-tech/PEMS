@@ -12,7 +12,6 @@
     "screen": {
       "module": "core",
       "slug": "definition-studio",
-      "origin": { "kind": "page", "key": "definition-studio" },
       "replaces": ["workflow-binding-impact", "workflow-bindings", "workflow-designer", "workflow-details", "workflow-management"]
     },
     "menu": {
@@ -32,19 +31,14 @@
               "inputs": {
                 "id": "definition-studio",
                 "blocks": [
+                  { "level": 2, "text": { "en": "Change forms, pages and menus without a build", "fa": "تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره" } },
                   {
-                    "type": "heading",
-                    "level": 2,
-                    "text": { "en": "Change forms, pages and menus without a build", "fa": "تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره" }
-                  },
-                  {
-                    "type": "text",
                     "text": {
                       "en": "Forms, pages, menus, lists and actions are definitions stored in the database. An administrator changes them here; the next request shows the change, with no build, no deployment and no restart.",
                       "fa": "فرم‌ها، صفحه‌ها، منوها، فهرست‌ها و کنش‌ها تعریف‌هایی هستند که در پایگاه داده نگه داشته می‌شوند. مدیر آن‌ها را این‌جا تغییر می‌دهد و درخواست بعدی تغییر را نشان می‌دهد؛ بدون ساخت دوباره، بدون استقرار و بدون راه‌اندازی دوباره."
                     }
                   },
-                  { "type": "heading", "level": 3, "text": { "en": "Four steps", "fa": "چهار گام" } },
+                  { "level": 3, "text": { "en": "Four steps", "fa": "چهار گام" } },
                   {
                     "type": "list",
                     "ordered": true,
@@ -76,7 +70,7 @@
                       "fa": "تغییر منتشرشده بی‌درنگ به همه‌ی کاربران می‌رسد. اول آن را در پیش‌نمایش بررسی کنید؛ تعریف‌های محصول که تغییر می‌دهید در به‌روزرسانی نگه داشته می‌شوند و از ویرایشگر می‌توان آن‌ها را به نسخه‌ی اصلی برگرداند."
                     }
                   },
-                  { "type": "heading", "level": 3, "text": { "en": "Tools", "fa": "ابزارها" } },
+                  { "level": 3, "text": { "en": "Tools", "fa": "ابزارها" } },
                   {
                     "type": "cards",
                     "columns": 3,

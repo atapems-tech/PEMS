@@ -9,7 +9,7 @@
     "en": "Draft, planned, released, in progress (when its first run starts), completed and closed; a hold keeps the status before it and a resume returns to it."
   },
   "payload": {
-    "flow": { "slug": "order", "model": "order", "origin": { "kind": "workflow", "key": "production.order", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "order", "model": "order" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" } },

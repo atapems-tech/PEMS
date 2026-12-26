@@ -30,7 +30,6 @@
       { "slug": "item", "type": "lookup", "title": { "en": "FMEA item", "fa": "ردیف FMEA" }, "target": "reliability.fmea-item", "required": true },
       {
         "slug": "decision-type",
-        "type": "text",
         "title": { "en": "Decision", "fa": "تصمیم" },
         "maxLength": 30,
         "required": true,
@@ -55,10 +54,9 @@
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      { "slug": "rationale", "type": "text", "title": { "en": "Rationale", "fa": "دلیل" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "rationale", "title": { "en": "Rationale", "fa": "دلیل" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "consequence-category",
-        "type": "text",
         "title": { "en": "Consequence category", "fa": "دسته‌ی پیامد" },
         "maxLength": 30,
         "default": "Operational",
@@ -70,7 +68,7 @@
         ]
       },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
-      { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
     ],
     "access": {

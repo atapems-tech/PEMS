@@ -37,7 +37,6 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" } }],
-        "width": 140,
         "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-section-group?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "section-groups", "idField": "mapId" },

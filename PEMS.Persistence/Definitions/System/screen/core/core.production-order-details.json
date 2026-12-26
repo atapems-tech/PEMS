@@ -6,7 +6,7 @@
   "title": { "en": "Production order", "fa": "سفارش تولید" },
   "description": { "en": "One order with its runs and the lifecycle commands (page definition)", "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "production-order-details", "origin": { "kind": "page", "key": "production-order-details" } },
+    "screen": { "module": "core", "slug": "production-order-details" },
     "pages": {
       "production-order-details": {
         "parts": {
@@ -42,22 +42,19 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
-                { "type": "link", "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
-                { "type": "link", "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
-                { "type": "link", "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
-                { "type": "link", "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
-                { "type": "link", "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
-                { "type": "link", "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
-                { "type": "link", "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
-                { "type": "link", "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
+                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
+                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
+                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
+                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
+                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                { "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
+                { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "runs", "component": "def:production-order-runs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            {
-              "id": "h-shortage",
-              "blocks": [{ "type": "heading", "text": { "en": "Material availability & shortage check (ATP)", "fa": "کنترل موجودی و کمبود مواد (ATP)" }, "level": 3 }]
-            },
+            { "id": "h-shortage", "blocks": [{ "text": { "en": "Material availability & shortage check (ATP)", "fa": "کنترل موجودی و کمبود مواد (ATP)" }, "level": 3 }] },
             { "id": "shortage", "component": "def:production-order-shortage", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },

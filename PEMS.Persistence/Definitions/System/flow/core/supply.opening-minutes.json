@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "امضای صورتجلسه‌ی بازگشایی", "en": "Opening minutes sign-off" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "opening-minutes",
-      "origin": { "kind": "workflow", "key": "supply.opening-minutes", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "opening-minutes" },
     "statuses": [
       { "slug": "opened", "title": { "fa": "بازگشایی‌شده، در انتظار امضا", "en": "Opened, waiting for signatures" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },

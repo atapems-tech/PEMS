@@ -6,20 +6,17 @@
   "title": { "en": "KPI dashboard", "fa": "داشبورد KPI" },
   "description": { "en": "Cost, maintenance and reliability indicators (page definition)", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "kpi", "origin": { "kind": "page", "key": "kpi" } },
+    "screen": { "module": "core", "slug": "kpi" },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
       "kpi": {
         "parts": {
           "content": [
-            {
-              "id": "title",
-              "blocks": [{ "type": "heading", "level": 5, "text": { "en": "Maintenance & Cost KPI Dashboard", "fa": "داشبورد شاخص‌های نگهداری و هزینه" } }]
-            },
+            { "id": "title", "blocks": [{ "level": 5, "text": { "en": "Maintenance & Cost KPI Dashboard", "fa": "داشبورد شاخص‌های نگهداری و هزینه" } }] },
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": { "id": "kpi-links", "blocks": [{ "type": "link", "href": "/p/kpi-executive", "text": { "en": "Executive KPI dashboard", "fa": "داشبورد KPI مدیریتی" } }] }
+              "inputs": { "id": "kpi-links", "blocks": [{ "href": "/p/kpi-executive", "text": { "en": "Executive KPI dashboard", "fa": "داشبورد KPI مدیریتی" } }] }
             },
             {
               "id": "filters",
@@ -33,7 +30,7 @@
                 ]
               }
             },
-            { "id": "h-cost", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Cost KPIs", "fa": "شاخص‌های هزینه" } }] },
+            { "id": "h-cost", "blocks": [{ "level": 6, "text": { "en": "Cost KPIs", "fa": "شاخص‌های هزینه" } }] },
             {
               "id": "chart-cost-split",
               "component": "def:entity-chart",
@@ -156,7 +153,7 @@
               "col": { "lg": 4 },
               "card": { "title": { "en": "Cost by Maintenance Type", "fa": "هزینه به تفکیک نوع نگهداری" } }
             },
-            { "id": "h-maintenance", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Maintenance KPIs", "fa": "شاخص‌های نگهداری" } }] },
+            { "id": "h-maintenance", "blocks": [{ "level": 6, "text": { "en": "Maintenance KPIs", "fa": "شاخص‌های نگهداری" } }] },
             {
               "id": "gauge-pm-compliance",
               "component": "def:entity-chart",
@@ -297,7 +294,7 @@
               "col": { "sm": 6, "lg": 3 },
               "row": "new"
             },
-            { "id": "h-reliability", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Reliability Summary", "fa": "خلاصه قابلیت اطمینان" } }] },
+            { "id": "h-reliability", "blocks": [{ "level": 6, "text": { "en": "Reliability Summary", "fa": "خلاصه قابلیت اطمینان" } }] },
             {
               "id": "kpi-EquipmentWithFailuresCount",
               "component": "kpi-tile",
@@ -348,7 +345,6 @@
               "id": "reliability-link",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/p/reliability",
                   "text": { "en": "Full reliability details (MTBF/MTTR per equipment)", "fa": "جزئیات کامل Reliability (MTBF/MTTR در سطح تجهیز)" }
                 }

@@ -6,7 +6,7 @@
   "title": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" },
   "description": { "en": "Every definition of the store: create, edit as a draft, validate, publish", "fa": "همه تعریف‌ها" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-workbench", "origin": { "kind": "page", "key": "definition-workbench" } },
+    "screen": { "module": "core", "slug": "definition-workbench" },
     "menu": { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
     "pages": {
       "definition-workbench": {

@@ -6,7 +6,7 @@
   "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
   "description": { "en": "Type the user id in the filter (page definition)", "fa": "شناسه‌ی کاربر را در فیلتر بنویسید (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "navigation-visibility-user", "origin": { "kind": "page", "key": "navigation-visibility-user" } },
+    "screen": { "module": "core", "slug": "navigation-visibility-user" },
     "pages": {
       "navigation-visibility-user": {
         "parts": {
@@ -18,7 +18,6 @@
                 "id": "navvis-user-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "See exactly what a specific user's sidebar looks like right now - a read-only preview, never a real sign-in as that user.",
                       "fa": "دقیقاً ببینید سایدبار یک کاربر خاص همین الان چه شکلی است - فقط یک پیش‌نمایش فقط‌خواندنی، هرگز ورود واقعی به‌جای آن کاربر نیست."
@@ -32,9 +31,9 @@
                       "fa": "این فقط یک نمایش بصری است - به‌جای این کاربر وارد نمی‌شود؛ آیتم‌های مخفی ممکن است همچنان از طریق URL مستقیم در دسترس باشند اگر کاربر واقعاً مجاز باشد (مخفی با غیرمجاز یکی نیست)."
                     }
                   },
-                  { "type": "link", "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "type": "link", "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
-                  { "type": "link", "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                  { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
+                  { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
                 ]
               }
             },
@@ -60,7 +59,7 @@
                   { "field": "userId", "width": 200, "type": "number" },
                   { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
                   { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "width": 110, "type": "bool", "filterable": false },
-                  { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "width": 140, "filterable": false },
+                  { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false },
                   { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "width": 110, "type": "bool", "filterable": false },
                   { "field": "source", "width": 300, "filterable": false }
                 ],

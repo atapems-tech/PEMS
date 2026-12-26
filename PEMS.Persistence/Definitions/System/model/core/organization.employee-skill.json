@@ -56,10 +56,9 @@
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 260 },
         "columns": [{ "key": "skill", "width": 240 }, "proficiency", { "key": "certifiedDate", "header": { "en": "Certified", "fa": "تاریخ گواهی" } }],
-        "width": 140,
         "buttons": [{ "key": "remove", "url": "/a/employee-skill-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
         "buttonsWidth": 110,
-        "args": { "id": "skills", "idField": "id" },
+        "args": { "id": "skills" },
         "rows": {
           "fields": ["skill", "proficiency-level", "certified-date"],
           "where": { "employee": "param:id", "is-active": true },

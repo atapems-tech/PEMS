@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "مسدودسازی تأمین‌کننده", "en": "Supplier blocking" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "blocked-supplier",
-      "origin": { "kind": "workflow", "key": "supply.blocked-supplier", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "blocked-supplier" },
     "statuses": [
       { "slug": "proposed", "title": { "fa": "مسدودسازی پیشنهادشده", "en": "Blocking proposed" }, "initial": true },
       { "slug": "active", "title": { "fa": "مسدود (تأیید = رفع)", "en": "Blocked (approve = lift)" } },

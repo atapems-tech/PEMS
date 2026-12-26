@@ -9,7 +9,7 @@
     "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "mr-details", "origin": { "kind": "page", "key": "mr-details" } },
+    "screen": { "module": "core", "slug": "mr-details" },
     "pages": {
       "mr-details": {
         "parts": {
@@ -78,21 +78,13 @@
                 "id": "letters",
                 "title": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" },
                 "url": "/d/mr-letters?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "type", "width": 100 },
                   { "key": "number", "width": 150, "header": { "en": "Letter no", "fa": "شماره نامه" } },
                   { "field": "subject", "width": 320 },
                   { "key": "date", "width": 110, "type": "date" },
                   { "key": "status", "width": 110 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Letter/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/Letter/Details/{id}" }] }
                 ],
                 "density": "compact"
               }

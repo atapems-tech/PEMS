@@ -47,7 +47,6 @@
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
       {
         "slug": "energy-type",
-        "type": "text",
         "title": { "fa": "نوع انرژی", "en": "Energy type" },
         "required": true,
         "choices": [
@@ -64,12 +63,12 @@
           { "slug": "process-energy", "value": "ProcessEnergy", "title": { "fa": "انرژی فرایندی", "en": "Process energy" } }
         ]
       },
-      { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "required": true },
-      { "slug": "normal-state", "type": "text", "title": { "fa": "وضعیت عادی", "en": "Normal state" } },
-      { "slug": "required-state", "type": "text", "title": { "fa": "وضعیت لازم برای ایزوله", "en": "Required isolation state" } },
-      { "slug": "method", "type": "text", "title": { "fa": "روش ایزوله‌سازی", "en": "Isolation method" } },
-      { "slug": "lock-number", "type": "text", "title": { "fa": "شماره قفل", "en": "Lock number" } },
-      { "slug": "tag-number", "type": "text", "title": { "fa": "شماره تگ", "en": "Tag number" } },
+      { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "required": true },
+      { "slug": "normal-state", "title": { "fa": "وضعیت عادی", "en": "Normal state" } },
+      { "slug": "required-state", "title": { "fa": "وضعیت لازم برای ایزوله", "en": "Required isolation state" } },
+      { "slug": "method", "title": { "fa": "روش ایزوله‌سازی", "en": "Isolation method" } },
+      { "slug": "lock-number", "title": { "fa": "شماره قفل", "en": "Lock number" } },
+      { "slug": "tag-number", "title": { "fa": "شماره تگ", "en": "Tag number" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       {
         "slug": "isolated-by",

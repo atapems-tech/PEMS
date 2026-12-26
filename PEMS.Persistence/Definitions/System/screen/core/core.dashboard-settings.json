@@ -6,7 +6,7 @@
   "title": { "en": "Customize dashboard", "fa": "سفارشی‌سازی داشبورد" },
   "description": { "en": "Choose which widgets appear on your dashboard, their order and size (page definition)", "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "dashboard-settings", "origin": { "kind": "page", "key": "dashboard-settings" } },
+    "screen": { "module": "core", "slug": "dashboard-settings" },
     "pages": {
       "dashboard-settings": {
         "parts": {
@@ -14,8 +14,8 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/f/dashboard-widget", "text": { "en": "Change a widget", "fa": "تغییر یک ابزارک" } },
-                { "type": "link", "href": "/", "text": { "en": "Back to dashboard", "fa": "بازگشت به داشبورد" } }
+                { "href": "/f/dashboard-widget", "text": { "en": "Change a widget", "fa": "تغییر یک ابزارک" } },
+                { "href": "/", "text": { "en": "Back to dashboard", "fa": "بازگشت به داشبورد" } }
               ]
             },
             {

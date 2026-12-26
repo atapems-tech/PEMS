@@ -80,6 +80,7 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             if (!DefinitionSections.IsSectioned(DefinitionSections.Model, model)) return model;
             if (model["storage"] is not JsonObject storage) model["storage"] = storage = [];
             AdoptedColumns.WriteOut(storage["adopt"] as JsonObject, model["fields"]);
+            StandardTexts.WriteOut(model["fields"]);
             return storage;
         }
         static JsonObject? Columns(JsonObject storage) => (storage["adopt"] as JsonObject)?["columns"] as JsonObject;

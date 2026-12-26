@@ -9,7 +9,7 @@
     "en": "A sprint is planned, started and completed by the lead of its space; completing it moves the unfinished tasks to a planned sprint or back to the backlog."
   },
   "payload": {
-    "flow": { "slug": "sprint", "model": "sprint", "origin": { "kind": "workflow", "key": "tasks.sprint", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "sprint", "model": "sprint" },
     "statuses": [
       { "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },

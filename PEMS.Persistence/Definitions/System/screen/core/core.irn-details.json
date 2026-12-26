@@ -9,7 +9,7 @@
     "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "irn-details", "origin": { "kind": "page", "key": "irn-details" } },
+    "screen": { "module": "core", "slug": "irn-details" },
     "pages": {
       "irn-details": {
         "parts": {
@@ -36,27 +36,21 @@
               "id": "actions",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
-                { "type": "link", "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
-                { "type": "link", "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
+                { "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
+                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
+                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
+                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت Disposition (همه‌ی اقلام)" } },
                 {
-                  "type": "link",
-                  "href": "/f/irn-disposition?id={{params.id}}",
-                  "text": { "en": "Record the disposition (every line)", "fa": "ثبت Disposition (همه‌ی اقلام)" }
-                },
-                {
-                  "type": "link",
                   "href": "/f/irn-disposition-lines?id={{params.id}}",
                   "text": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
                 },
                 {
-                  "type": "link",
                   "href": "/f/irn-approve?id={{params.id}}",
                   "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد Disposition)" }
                 },
-                { "type": "link", "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
-                { "type": "link", "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
-                { "type": "link", "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
+                { "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
+                { "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "irnLines", "component": "def:irn-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },

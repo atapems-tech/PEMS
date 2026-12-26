@@ -41,9 +41,9 @@
         "target": "warehouse.store-requisition-line"
       },
       { "slug": "work-order-material", "type": "number", "title": { "fa": "متریال دستور کار", "en": "Work order material" } },
-      { "slug": "gross-quantity", "type": "decimal", "title": { "fa": "تقاضای کل", "en": "Gross demand" }, "precision": 18, "scale": 3 },
-      { "slug": "covered-quantity", "type": "decimal", "title": { "fa": "پوشش", "en": "Covered" }, "precision": 18, "scale": 3 },
-      { "slug": "unreserved-quantity", "type": "decimal", "title": { "fa": "رزروشده‌نشده", "en": "Unreserved" }, "precision": 18, "scale": 3 }
+      { "scale": 3, "slug": "gross-quantity", "type": "decimal", "title": { "fa": "تقاضای کل", "en": "Gross demand" } },
+      { "scale": 3, "slug": "covered-quantity", "type": "decimal", "title": { "fa": "پوشش", "en": "Covered" } },
+      { "scale": 3, "slug": "unreserved-quantity", "type": "decimal", "title": { "fa": "رزروشده‌نشده", "en": "Unreserved" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

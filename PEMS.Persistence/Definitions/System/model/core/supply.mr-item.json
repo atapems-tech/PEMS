@@ -28,14 +28,14 @@
     },
     "fields": [
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition", "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "required": true, "normalize": ["trim"] },
-      { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" }, "normalize": ["trim", "emptyNull"] },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "required": true, "normalize": ["trim"] },
+      { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" }, "normalize": ["trim", "emptyNull"] },
       { "slug": "material-item", "type": "number", "title": { "en": "Stock item", "fa": "قلم انبار" } },
       { "slug": "catalogue-request", "type": "number", "title": { "en": "Catalogue part", "fa": "قطعه‌ی کاتالوگ" } },
       { "slug": "demand", "type": "lookup", "title": { "en": "Procurement demand", "fa": "تقاضای خرید" }, "target": "supply.demand" },
-      { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" }, "precision": 18, "scale": 4, "default": 1 },
-      { "slug": "unit", "type": "text", "normalize": ["trim", "emptyNull"] },
-      { "slug": "remarks", "type": "text", "title": { "en": "Remarks", "fa": "توضیحات" } }
+      { "scale": 4, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" }, "default": 1 },
+      { "slug": "unit", "normalize": ["trim", "emptyNull"] },
+      { "slug": "remarks", "title": { "en": "Remarks", "fa": "توضیحات" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -53,7 +53,7 @@
           { "key": "description", "width": 320 },
           { "key": "partNumber", "header": { "en": "Part no", "fa": "شماره قطعه" }, "width": 160 },
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 90 },
-          { "key": "unit", "width": 80, "header": null },
+          { "key": "unit", "width": 80 },
           { "key": "inCatalogue", "header": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "width": 120, "type": "bool" }
         ],
         "args": { "id": "items", "idField": "mrItemId" }

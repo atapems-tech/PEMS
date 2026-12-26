@@ -6,7 +6,7 @@
   "title": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
   "description": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
   "payload": {
-    "screen": { "module": "core", "slug": "instrument-passport", "origin": { "kind": "page", "key": "instrument-passport" } },
+    "screen": { "module": "core", "slug": "instrument-passport" },
     "pages": {
       "instrument-passport": {
         "parts": {
@@ -67,20 +67,15 @@
               "id": "actions",
               "blocks": [
                 { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                { "type": "link", "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
-                { "type": "link", "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
-                { "type": "link", "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
+                { "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
+                { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
+                { "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}", "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" } },
                 {
-                  "type": "link",
-                  "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}",
-                  "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" }
-                },
-                {
-                  "type": "link",
                   "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
                   "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }
                 },
-                { "type": "link", "href": "/p/instruments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/p/instruments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "calibrations", "component": "def:instrument-calibrations", "inputs": { "asked": "?f.id={{params.id|url}}" } },

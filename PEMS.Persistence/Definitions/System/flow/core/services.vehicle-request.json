@@ -9,11 +9,7 @@
     "fa": "تأیید درخواست خودرو: گردش کار مدل services.vehicle-request، برگردانده از گردش کار رکورد services-vehicle-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "vehicle-request",
-      "origin": { "kind": "workflow", "key": "services.vehicle-request", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "vehicle-request" },
     "statuses": [
       {
         "slug": "manager-approval",

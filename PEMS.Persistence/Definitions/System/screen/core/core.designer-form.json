@@ -6,7 +6,7 @@
   "title": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
   "description": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-form", "origin": { "kind": "page", "key": "designer-form" } },
+    "screen": { "module": "core", "slug": "designer-form" },
     "pages": {
       "designer-form": {
         "buttons": [

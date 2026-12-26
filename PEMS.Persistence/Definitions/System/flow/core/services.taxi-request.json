@@ -9,11 +9,7 @@
     "fa": "تأیید درخواست آژانس: گردش کار مدل services.taxi-request، برگردانده از گردش کار رکورد services-taxi-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "taxi-request",
-      "origin": { "kind": "workflow", "key": "services.taxi-request", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "taxi-request" },
     "statuses": [
       {
         "slug": "manager-approval",

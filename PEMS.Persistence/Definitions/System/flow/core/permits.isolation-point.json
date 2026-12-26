@@ -9,11 +9,7 @@
     "en": "Requested, isolated, verified and de-isolated; cancelled only before it is isolated."
   },
   "payload": {
-    "flow": {
-      "slug": "isolation-point",
-      "model": "isolation-point",
-      "origin": { "kind": "workflow", "key": "permits.isolation-point", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "isolation-point", "model": "isolation-point" },
     "statuses": [
       { "slug": "requested", "title": { "fa": "درخواست‌شده", "en": "Requested" }, "initial": true },
       { "slug": "isolated", "title": { "fa": "ایزوله‌شده", "en": "Isolated" } },

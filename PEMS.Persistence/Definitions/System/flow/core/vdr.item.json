@@ -9,7 +9,7 @@
     "en": "Parallel review by the referred disciplines, the final decision, the return to the vendor with an outgoing letter."
   },
   "payload": {
-    "flow": { "slug": "item", "model": "item", "origin": { "kind": "workflow", "key": "vdr.item", "props": ["slug", "model", "statuses", "transitions", "legacy"] } },
+    "flow": { "slug": "item", "model": "item" },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       {

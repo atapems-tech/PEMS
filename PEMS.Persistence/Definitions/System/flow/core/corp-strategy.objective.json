@@ -6,11 +6,7 @@
   "title": { "fa": "تصویب هدف کارت امتیازی", "en": "Scorecard objective approval" },
   "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "objective",
-      "origin": { "kind": "workflow", "key": "corp-strategy.objective", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "objective" },
     "statuses": [
       { "slug": "committee-review", "title": { "fa": "بررسی کمیته", "en": "Committee review" }, "initial": true },
       { "slug": "council-approval", "title": { "fa": "تصویب شورا", "en": "Council approval" } },

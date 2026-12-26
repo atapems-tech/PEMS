@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "تأیید ارزیابی تأمین‌کننده", "en": "Supplier evaluation approval" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "supplier-evaluation",
-      "origin": { "kind": "workflow", "key": "supply.supplier-evaluation", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "supplier-evaluation" },
     "statuses": [
       { "slug": "submitted", "title": { "fa": "ارسال برای تأیید", "en": "Submitted for approval" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },

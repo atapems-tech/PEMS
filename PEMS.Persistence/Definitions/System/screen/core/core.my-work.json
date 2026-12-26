@@ -6,7 +6,7 @@
   "title": { "en": "My work", "fa": "کارهای من" },
   "description": { "en": "The approvals waiting for the user (page definition)", "fa": "تأییدهای منتظر اقدام کاربر (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "my-work", "origin": { "kind": "page", "key": "my-work" } },
+    "screen": { "module": "core", "slug": "my-work" },
     "menu": { "order": 20, "key": "mywork", "title": { "en": "My Work", "fa": "کارهای من" }, "icon": "bi-list-check", "badge": "mywork.pending" },
     "pages": {
       "my-work": {
@@ -25,26 +25,7 @@
         "args": {
           "url": "/d/my-work-grid?f.isPersonal={{params.isPersonal|url}}&f.isOverdue={{params.isOverdue|url}}&f.module={{params.module|url}}",
           "idField": "workflowInstanceStageId",
-          "texts": {
-            "search": { "en": "Search", "fa": "جستجو" },
-            "columns": { "en": "Columns", "fa": "ستون‌ها" },
-            "density": { "en": "Density", "fa": "تراکم" },
-            "compact": { "en": "Compact", "fa": "فشرده" },
-            "comfortable": { "en": "Comfortable", "fa": "راحت" },
-            "export": { "en": "Export", "fa": "خروجی" },
-            "views": { "en": "Views", "fa": "نماها" },
-            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-            "viewName": { "en": "View name", "fa": "نام نما" },
-            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-            "empty": { "en": "Nothing is waiting for your action.", "fa": "موردی منتظر اقدام شما نیست." },
-            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-            "filter": { "en": "Filter", "fa": "فیلتر" },
-            "delete": { "en": "Delete", "fa": "حذف" }
-          },
+          "texts": { "empty": { "en": "Nothing is waiting for your action.", "fa": "موردی منتظر اقدام شما نیست." } },
           "filters": [
             { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "kind": "text", "value": "{{params.module}}" },
             {
@@ -70,9 +51,8 @@
             {
               "id": "approvals-heading",
               "blocks": [
-                { "type": "heading", "level": 5, "text": { "en": "Approvals awaiting my action", "fa": "کارهای منتظر اقدام من" } },
+                { "level": 5, "text": { "en": "Approvals awaiting my action", "fa": "کارهای منتظر اقدام من" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Notifications are informational: reading or dismissing one never completes or approves anything. Open the record to act.",

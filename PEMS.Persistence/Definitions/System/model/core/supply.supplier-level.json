@@ -12,8 +12,7 @@
       "legacy": {
         "recordType": "supply-supplier-level",
         "columns": { "vendorId": "vendor-id", "levelId": "level", "effectiveFrom": "effective-from", "reasonId": "reason", "evaluationId": "evaluation", "decidedBy": "decided-by" }
-      },
-      "origin": { "kind": "model", "key": "supply.supplier-level", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
@@ -23,7 +22,7 @@
       { "slug": "reason", "type": "lookup", "target": "supply.code", "required": true },
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "target": "supply.supplier-evaluation" },
       { "slug": "decided-by", "type": "user", "title": { "fa": "تصمیم‌گیرنده", "en": "Decided by" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },

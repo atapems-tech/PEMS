@@ -6,7 +6,7 @@
   "title": { "en": "Authorization audit", "fa": "ممیزی دسترسی" },
   "description": { "en": "Authorization audit list (page definition)", "fa": "فهرست ممیزی دسترسی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-audit", "origin": { "kind": "page", "key": "authorization-audit" } },
+    "screen": { "module": "core", "slug": "authorization-audit" },
     "menu": { "in": "admin.sub.monitoring", "order": 20, "key": "admin.authaudit", "title": { "en": "Authorization Audit", "fa": "گزارش مجوزدهی" }, "icon": "bi-journal-check" },
     "pages": {
       "authorization-audit": {

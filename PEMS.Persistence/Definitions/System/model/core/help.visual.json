@@ -30,31 +30,28 @@
     },
     "fields": [
       { "slug": "article", "type": "lookup", "title": { "fa": "مقاله", "en": "Article" }, "target": "help.article" },
-      { "slug": "visual-type", "type": "text", "title": { "fa": "نوع تصویر", "en": "Visual type" }, "maxLength": 30 },
+      { "slug": "visual-type", "title": { "fa": "نوع تصویر", "en": "Visual type" }, "maxLength": 30 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Display order" }, "default": 0 },
       { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
       {
         "slug": "source-category",
-        "type": "text",
         "title": { "fa": "دسته‌ی گردش‌کار", "en": "Workflow category" },
         "maxLength": 100,
         "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? after(values['source-module'], '|') : values['source-category'])"
       },
       {
         "slug": "source-module",
-        "type": "text",
         "title": { "fa": "ماژول گردش‌کار", "en": "Workflow module" },
         "maxLength": 200,
         "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? before(values['source-module'], '|') : values['source-module'])"
       },
-      { "slug": "definition", "type": "text", "title": { "fa": "تعریف دستی", "en": "Manual definition" }, "multiline": true, "codec": "node-edge-lines" },
-      { "slug": "caption", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Caption (English)" }, "maxLength": 500, "normalize": ["trim"] },
-      { "slug": "caption-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Caption (Persian)" }, "maxLength": 500, "normalize": ["trim"] },
-      { "slug": "legend", "type": "text", "title": { "fa": "راهنمای نمودار (انگلیسی)", "en": "Legend (English)" }, "maxLength": 1000 },
-      { "slug": "legend-fa", "type": "text", "title": { "fa": "راهنمای نمودار (فارسی)", "en": "Legend (Persian)" }, "maxLength": 1000 },
+      { "slug": "definition", "title": { "fa": "تعریف دستی", "en": "Manual definition" }, "multiline": true, "codec": "node-edge-lines" },
+      { "slug": "caption", "title": { "fa": "عنوان (انگلیسی)", "en": "Caption (English)" }, "maxLength": 500, "normalize": ["trim"] },
+      { "slug": "caption-fa", "title": { "fa": "عنوان (فارسی)", "en": "Caption (Persian)" }, "maxLength": 500, "normalize": ["trim"] },
+      { "slug": "legend", "title": { "fa": "راهنمای نمودار (انگلیسی)", "en": "Legend (English)" }, "maxLength": 1000 },
+      { "slug": "legend-fa", "title": { "fa": "راهنمای نمودار (فارسی)", "en": "Legend (Persian)" }, "maxLength": 1000 },
       {
         "slug": "accessibility",
-        "type": "text",
         "title": { "fa": "توصیف دسترسی‌پذیری (انگلیسی)", "en": "Accessibility description (English)" },
         "maxLength": 1000,
         "multiline": true,
@@ -62,13 +59,12 @@
       },
       {
         "slug": "accessibility-fa",
-        "type": "text",
         "title": { "fa": "توصیف دسترسی‌پذیری (فارسی)", "en": "Accessibility description (Persian)" },
         "maxLength": 1000,
         "multiline": true,
         "normalize": ["trim"]
       },
-      { "slug": "related-help-key", "type": "text", "title": { "fa": "کلید راهنمای مرتبط", "en": "Related help key" }, "maxLength": 200 }
+      { "slug": "related-help-key", "title": { "fa": "کلید راهنمای مرتبط", "en": "Related help key" }, "maxLength": 200 }
     ],
     "access": {
       "everyone": ["read"],

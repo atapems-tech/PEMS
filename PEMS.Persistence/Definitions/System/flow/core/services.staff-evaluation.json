@@ -9,11 +9,7 @@
     "fa": "تأیید ارزیابی نیروی خدماتی: گردش کار مدل services.staff-evaluation، برگردانده از گردش کار رکورد services-staff-evaluation-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "staff-evaluation",
-      "origin": { "kind": "workflow", "key": "services.staff-evaluation", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "staff-evaluation" },
     "statuses": [
       { "slug": "scoring", "title": { "fa": "امتیازدهی مسئول خدمات عمومی", "en": "Scoring by the general services officer" }, "initial": true },
       { "slug": "manager-approval", "title": { "fa": "تأیید مدیر خدمات", "en": "Services manager approval" } },

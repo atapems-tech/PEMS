@@ -6,7 +6,7 @@
   "title": { "en": "My Profile", "fa": "پروفایل من" },
   "description": { "en": "My photo and my drawn signature (page definition)", "fa": "عکس و امضای ترسیمی من (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "my-profile", "origin": { "kind": "page", "key": "my-profile" } },
+    "screen": { "module": "core", "slug": "my-profile" },
     "pages": {
       "my-profile": {
         "parts": {
@@ -20,7 +20,7 @@
                 { "id": "t-code", "value": "personnelCode", "label": { "en": "Personnel code", "fa": "کد پرسنلی" }, "icon": "bi-hash" }
               ]
             },
-            { "id": "h-photo", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Profile photo", "fa": "عکس پروفایل" } }] },
+            { "id": "h-photo", "blocks": [{ "level": 6, "text": { "en": "Profile photo", "fa": "عکس پروفایل" } }] },
             {
               "id": "photo",
               "component": "image",
@@ -28,8 +28,8 @@
               "inputs": { "alt": { "en": "Profile photo", "fa": "عکس پروفایل" }, "empty": { "en": "No photo yet.", "fa": "هنوز عکسی ثبت نشده." } },
               "bindings": { "record": { "source": "/d/my-profile", "first": true, "map": { "src": "photoUrl" } } }
             },
-            { "id": "photo-link", "blocks": [{ "type": "link", "href": "/f/my-profile-photo", "text": { "en": "Change the photo", "fa": "تغییر عکس" } }] },
-            { "id": "h-signature", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Digital signature (drawn)", "fa": "امضای دیجیتال (ترسیمی)" } }] },
+            { "id": "photo-link", "blocks": [{ "href": "/f/my-profile-photo", "text": { "en": "Change the photo", "fa": "تغییر عکس" } }] },
+            { "id": "h-signature", "blocks": [{ "level": 6, "text": { "en": "Digital signature (drawn)", "fa": "امضای دیجیتال (ترسیمی)" } }] },
             {
               "id": "signature",
               "component": "signature-pad",

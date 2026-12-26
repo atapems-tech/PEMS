@@ -10,8 +10,7 @@
       "module": "erm",
       "slug": "assessment",
       "titleField": "kind",
-      "legacy": { "recordType": "erm-assessment", "columns": { "entryId": "entry", "assessedOn": "assessed-on" } },
-      "origin": { "kind": "model", "key": "erm.assessment", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-assessment", "columns": { "entryId": "entry", "assessedOn": "assessed-on" } }
     },
     "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
@@ -42,7 +41,6 @@
     "list": {
       "erm-assessment": {
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
         "rows": {

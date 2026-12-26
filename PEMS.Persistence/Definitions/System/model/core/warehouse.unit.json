@@ -16,10 +16,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "description", "type": "text", "multiline": true },
-      { "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "precision": 18, "scale": 6 }
+      { "slug": "code", "maxLength": 20, "required": true },
+      { "slug": "name", "maxLength": 100, "required": true },
+      { "slug": "description", "multiline": true },
+      { "scale": 6, "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -30,14 +30,7 @@
       "uoms": {
         "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
         "description": { "en": "Units of measure list (page definition)", "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)" },
-        "columns": [
-          { "key": "code", "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "description", "width": 300, "header": null },
-          "conversionFactor",
-          { "key": "isActive", "width": 100 }
-        ],
-        "width": 140,
+        "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, "conversionFactor", { "key": "isActive", "width": 100 }],
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
         "new": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
@@ -54,13 +47,12 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "description", "width": 300, "header": null },
+          { "key": "code" },
+          { "key": "name", "width": 240 },
+          { "key": "description", "width": 300 },
           { "key": "conversionFactor", "header": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
           { "key": "isActive", "width": 100 }
         ],
-        "width": 140,
         "buttons": [{ "key": "edit", "url": "/f/uoms/{id}" }, { "key": "toggle", "url": "/a/uoms-toggle" }],
         "buttonsWidth": 280,
         "args": { "id": "imd-uoms", "idField": "materialUOMId" }

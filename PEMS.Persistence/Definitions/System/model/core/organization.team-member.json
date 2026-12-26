@@ -55,7 +55,7 @@
           }
         ],
         "buttonsWidth": 240,
-        "args": { "id": "members", "idField": "id" },
+        "args": { "id": "members" },
         "rows": {
           "permission": "Team.View",
           "fields": ["employee", "role", "joined-date"],

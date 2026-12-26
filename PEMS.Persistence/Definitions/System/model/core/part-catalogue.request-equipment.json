@@ -29,8 +29,8 @@
         "targetLabel": "TagNumber",
         "mustExist": { "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
-      { "slug": "equipment-text", "type": "text", "title": { "fa": "متن تجهیز", "en": "Equipment text" }, "maxLength": 300, "normalize": ["trim", "emptyNull"] },
-      { "slug": "installed-quantity", "type": "decimal", "title": { "fa": "تعداد نصب‌شده", "en": "Installed quantity" }, "precision": 18, "scale": 4, "default": 0 }
+      { "slug": "equipment-text", "title": { "fa": "متن تجهیز", "en": "Equipment text" }, "maxLength": 300, "normalize": ["trim", "emptyNull"] },
+      { "scale": 4, "slug": "installed-quantity", "type": "decimal", "title": { "fa": "تعداد نصب‌شده", "en": "Installed quantity" }, "default": 0 }
     ],
     "rules": {
       "validation": [
@@ -80,7 +80,6 @@
         "buttons": [
           {
             "key": "remove",
-            "label": { "en": "Remove", "fa": "حذف" },
             "url": "/a/pc-request-remove-equipment",
             "method": "post",
             "confirm": { "en": "Remove this equipment line?", "fa": "این ردیف تجهیز حذف شود؟" },
@@ -88,7 +87,7 @@
           }
         ],
         "buttonsWidth": 100,
-        "args": { "id": "equipment", "idField": "id", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
+        "args": { "id": "equipment", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],

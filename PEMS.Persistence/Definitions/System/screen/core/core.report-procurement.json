@@ -6,7 +6,7 @@
   "title": { "en": "Procurement report", "fa": "گزارش تدارکات" },
   "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-procurement", "origin": { "kind": "page", "key": "report-procurement" } },
+    "screen": { "module": "core", "slug": "report-procurement" },
     "pages": {
       "report-procurement": {
         "parts": {
@@ -15,13 +15,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -185,7 +185,6 @@
                 "url": "/d/report-procurement-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Packages", "fa": "بسته‌ها" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Procurement packages by month", "fa": "بسته‌های تدارکاتی به تفکیک ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                 "monthly": true
@@ -235,7 +234,7 @@
                 "asked": "?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
               }
             },
-            { "id": "pipeline-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Procurement pipeline", "fa": "خط لوله تدارکات" } }] },
+            { "id": "pipeline-title", "blocks": [{ "level": 6, "text": { "en": "Procurement pipeline", "fa": "خط لوله تدارکات" } }] },
             {
               "id": "report-procurement-pipeline",
               "component": "def:report-procurement-pipeline-grid",

@@ -34,12 +34,11 @@
             "columns": { "sourceTypeName": "source-type", "sourceType": "source-type", "projectIdName": "project", "resultName": "result-choice", "result": "result-choice" }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "productivity.change-need", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 11, "key": "productivity-changes", "title": { "en": "Change needs", "fa": "نیازهای تغییر" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "NT-{seq:3}" },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "NT-{seq:3}" },
       {
         "slug": "source-type",
         "type": "choice",
@@ -53,11 +52,11 @@
         ]
       },
       { "slug": "project", "type": "lookup", "target": "productivity.project" },
-      { "slug": "source-ref", "type": "text", "title": { "en": "Other source reference", "fa": "ارجاع منبع دیگر" }, "maxLength": 60 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
+      { "slug": "source-ref", "title": { "en": "Other source reference", "fa": "ارجاع منبع دیگر" }, "maxLength": 60 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       { "slug": "recorded-date", "type": "date", "title": { "en": "Recorded on", "fa": "تاریخ ثبت" }, "default": "$now" },
       { "slug": "referral-date", "type": "date", "title": { "en": "Referred on", "fa": "تاریخ ارجاع" } },
-      { "slug": "referral-no", "type": "text", "title": { "en": "Change request number", "fa": "شماره‌ی درخواست تغییر" }, "maxLength": 60 },
+      { "slug": "referral-no", "title": { "en": "Change request number", "fa": "شماره‌ی درخواست تغییر" }, "maxLength": 60 },
       {
         "slug": "result-choice",
         "type": "choice",
@@ -120,8 +119,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/change-need/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/productivity/change-need", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/change-need/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/change-need", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
@@ -131,8 +130,7 @@
               "inputs": {
                 "id": "productivity-change-need-workflow",
                 "url": "/d/productivity.change-need.workflow?f.id={{params.id|url}}",
-                "action": "/a/productivity.change-need.transition",
-                "history": true
+                "action": "/a/productivity.change-need.transition"
               }
             }
           ]

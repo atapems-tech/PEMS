@@ -19,8 +19,8 @@
       }
     },
     "fields": [
-      { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
-      { "slug": "priority", "type": "text", "maxLength": 20, "default": "Medium" },
+      { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
+      { "slug": "priority", "maxLength": 20, "default": "Medium" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "access": {
@@ -34,7 +34,7 @@
         "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": ["condition", { "key": "priority", "header": null }, { "key": "isActive", "width": 80 }],
+        "columns": ["condition", { "key": "priority" }, { "key": "isActive", "width": 80 }],
         "width": 200,
         "buttons": [
           {

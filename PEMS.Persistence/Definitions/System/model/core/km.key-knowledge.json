@@ -10,13 +10,12 @@
       "module": "km",
       "slug": "key-knowledge",
       "titleField": "note",
-      "legacy": { "recordType": "km-key-knowledge", "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item" } },
-      "origin": { "kind": "model", "key": "km.key-knowledge", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "km-key-knowledge", "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item" } }
     },
     "fields": [
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km.critical-item" },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
     ],
     "access": {
       "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },

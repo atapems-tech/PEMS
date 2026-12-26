@@ -6,7 +6,7 @@
   "title": { "fa": "نقشه‌ی استراتژی", "en": "Strategy map" },
   "description": { "fa": "اهداف راهبردی در لایه‌های منظر با پیوندهای علت و معلولی", "en": "Strategic objectives in perspective layers with their cause-and-effect links" },
   "payload": {
-    "screen": { "module": "corp-strategy", "slug": "map", "origin": { "kind": "page", "key": "corp-strategy-map" } },
+    "screen": { "module": "corp-strategy", "slug": "map" },
     "menu": { "in": "corp-strategy", "order": 37, "key": "corp-strategy-map-link" },
     "pages": {
       "corp-strategy-map": {
@@ -25,7 +25,6 @@
                   { "key": "LEARNING", "title": { "fa": "رشد و یادگیری", "en": "Learning and growth" } }
                 ],
                 "url": "/d/corp-strategy-map-objectives",
-                "idField": "id",
                 "layerField": "perspectiveCode",
                 "labelField": "title",
                 "toneField": "perspectiveCode",

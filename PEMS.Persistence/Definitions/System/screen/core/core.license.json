@@ -6,7 +6,7 @@
   "title": { "en": "Licence", "fa": "مجوز" },
   "description": { "en": "Licence status, request file and licence upload (page definition)", "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "license", "origin": { "kind": "page", "key": "license" } },
+    "screen": { "module": "core", "slug": "license" },
     "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key" },
     "pages": {
       "license": {

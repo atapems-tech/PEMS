@@ -9,11 +9,7 @@
     "fa": "تأیید صرفه: چرخه‌ی وضعیت productivity.saving. برگردانده از گردش‌کار productivity-saving (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
   },
   "payload": {
-    "flow": {
-      "slug": "saving",
-      "model": "saving",
-      "origin": { "kind": "workflow", "key": "productivity.saving", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "saving", "model": "saving" },
     "statuses": [
       { "slug": "check", "title": { "en": "Completeness check", "fa": "بررسی کامل‌بودن" }, "initial": true },
       { "slug": "finance", "title": { "en": "Finance review", "fa": "بررسی مالی" } },

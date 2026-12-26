@@ -24,14 +24,14 @@
       }
     },
     "fields": [
-      { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" } },
-      { "slug": "status", "type": "text" },
-      { "slug": "manufacturer-part-number", "type": "text", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
-      { "slug": "supplier-part-number", "type": "text", "title": { "en": "Supplier part number", "fa": "شماره‌ی تأمین‌کننده" } },
-      { "slug": "old-manufacturer-part-number", "type": "text", "title": { "en": "Old manufacturer part number", "fa": "شماره‌ی قدیمی سازنده" } },
+      { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" } },
+      { "slug": "status" },
+      { "slug": "manufacturer-part-number", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
+      { "slug": "supplier-part-number", "title": { "en": "Supplier part number", "fa": "شماره‌ی تأمین‌کننده" } },
+      { "slug": "old-manufacturer-part-number", "title": { "en": "Old manufacturer part number", "fa": "شماره‌ی قدیمی سازنده" } },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تکمیل" } },
       { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } }
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" } }
     ],
     "access": {
       "everyone": ["read"],

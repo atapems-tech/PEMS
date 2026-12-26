@@ -26,105 +26,87 @@
           "surveyScore": "survey-score",
           "totalScore": "total-score"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.supplier-evaluation", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
       { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
       { "slug": "kind", "type": "lookup", "title": { "fa": "نوع ارزیابی", "en": "Evaluation kind" }, "target": "supply.code", "required": true },
       { "slug": "evaluation-date", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluation date" }, "required": true },
       { "slug": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" }, "default": "$user" },
+      { "precision": 5, "slug": "quality-score", "type": "decimal", "title": { "fa": "کیفیت (۳۰٪)", "en": "Quality (30%)" }, "min": 0, "max": 100, "required": true },
       {
-        "slug": "quality-score",
-        "type": "decimal",
-        "title": { "fa": "کیفیت (۳۰٪)", "en": "Quality (30%)" },
         "precision": 5,
-        "scale": 2,
-        "min": 0,
-        "max": 100,
-        "required": true
-      },
-      {
         "slug": "delivery-score",
         "type": "decimal",
         "title": { "fa": "زمان تحویل (۲۵٪)", "en": "Delivery time (25%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "commercial-score",
         "type": "decimal",
         "title": { "fa": "شرایط تجاری (۱۵٪)", "en": "Commercial terms (15%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "service-score",
         "type": "decimal",
         "title": { "fa": "خدمات و پاسخ‌گویی (۱۵٪)", "en": "Service and response (15%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "documentation-score",
         "type": "decimal",
         "title": { "fa": "مدارک (۱۰٪)", "en": "Documents (10%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "hse-score",
         "type": "decimal",
         "title": { "fa": "ایمنی و محیط‌زیست (۵٪)", "en": "Safety and environment (5%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "survey-score",
         "type": "decimal",
         "title": { "fa": "امتیاز نظرسنجی (اطلاعاتی)", "en": "Survey score (information)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100
       },
       {
+        "precision": 5,
         "slug": "total-score",
         "type": "decimal",
         "title": { "fa": "امتیاز وزنی", "en": "Weighted score" },
-        "precision": 5,
-        "scale": 2,
         "formula": "values['quality-score'] * settings['quality-weight'] + values['delivery-score'] * settings['delivery-weight'] + values['commercial-score'] * settings['commercial-weight'] + values['service-score'] * settings['service-weight'] + values['documentation-score'] * settings['documentation-weight'] + values['hse-score'] * settings['hse-weight']",
         "settings": "supply.settings"
       },
       {
         "slug": "band",
-        "type": "text",
         "title": { "fa": "سطح", "en": "Level" },
         "maxLength": 2,
         "formula": "values['total-score'] >= settings['grade-a-from'] ? 'A' : values['total-score'] >= settings['grade-b-from'] ? 'B' : values['total-score'] >= settings['grade-c-from'] ? 'C' : 'D'",
         "settings": "supply.settings"
       },
-      { "slug": "strengths", "type": "text", "title": { "fa": "نقاط قوت", "en": "Strengths" }, "multiline": true },
-      { "slug": "improvements", "type": "text", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
+      { "slug": "strengths", "title": { "fa": "نقاط قوت", "en": "Strengths" }, "multiline": true },
+      { "slug": "improvements", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "access": {
@@ -153,7 +135,7 @@
           "surveyScore",
           "totalScore",
           { "key": "band", "width": 200 },
-          { "key": "status", "width": 200, "header": null },
+          { "key": "status", "width": 200 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 160,

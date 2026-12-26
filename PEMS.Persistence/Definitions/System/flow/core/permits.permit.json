@@ -9,7 +9,7 @@
     "en": "Draft, submitted, under review, approved, issued, active, suspended, closed; cancelled before the review, revoked after the approval. Every step writes a history row. The work starts only through the execution gate or an emergency override."
   },
   "payload": {
-    "flow": { "slug": "permit", "model": "permit", "origin": { "kind": "workflow", "key": "permits.permit", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "permit", "model": "permit" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },

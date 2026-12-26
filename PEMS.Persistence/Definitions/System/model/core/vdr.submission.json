@@ -43,8 +43,8 @@
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "VDR item" }, "target": "vdr.item", "required": true },
       { "slug": "revision-no", "type": "number", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true },
-      { "slug": "vendor-transmittal-no", "type": "text", "title": { "fa": "ترانسمیتال فروشنده", "en": "Vendor transmittal" }, "maxLength": 100 },
-      { "slug": "client-transmittal-no", "type": "text", "title": { "fa": "ترانسمیتال کارفرما", "en": "Client transmittal" }, "maxLength": 100 },
+      { "slug": "vendor-transmittal-no", "title": { "fa": "ترانسمیتال فروشنده", "en": "Vendor transmittal" }, "maxLength": 100 },
+      { "slug": "client-transmittal-no", "title": { "fa": "ترانسمیتال کارفرما", "en": "Client transmittal" }, "maxLength": 100 },
       {
         "slug": "client-transmittal",
         "type": "lookup",
@@ -53,12 +53,11 @@
         "targetLabel": "TransmittalNo"
       },
       { "slug": "vendor-issued-date", "type": "datetime", "title": { "fa": "تاریخ صدور فروشنده", "en": "Vendor issued" } },
-      { "slug": "purpose-code", "type": "text", "title": { "fa": "هدف صدور", "en": "Purpose of issue" }, "maxLength": 50 },
-      { "slug": "comment-sheet-no", "type": "text", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
+      { "slug": "purpose-code", "title": { "fa": "هدف صدور", "en": "Purpose of issue" }, "maxLength": 50 },
+      { "slug": "comment-sheet-no", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
       {
         "slug": "review-category",
-        "type": "text",
         "title": { "fa": "کد بازبینی", "en": "Review category" },
         "maxLength": 10,
         "choices": [
@@ -69,7 +68,7 @@
           { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      { "slug": "reply-sheet-no", "type": "text", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
+      { "slug": "reply-sheet-no", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
       { "slug": "reply-sheet-date", "type": "datetime", "title": { "fa": "تاریخ برگه پاسخ", "en": "Reply sheet date" } },
       {
         "slug": "main-file",
@@ -101,7 +100,7 @@
         "title": { "fa": "تاریخ بارگذاری FTP", "en": "FTP upload date" },
         "formula": "isEmpty(values['ftp-remote-path']) ? values['ftp-uploaded-date'] : coalesce(values['ftp-uploaded-date'], now())"
       },
-      { "slug": "ftp-remote-path", "type": "text", "title": { "fa": "مسیر FTP", "en": "FTP path" }, "maxLength": 500 }
+      { "slug": "ftp-remote-path", "title": { "fa": "مسیر FTP", "en": "FTP path" }, "maxLength": 500 }
     ],
     "rules": {
       "unique": [

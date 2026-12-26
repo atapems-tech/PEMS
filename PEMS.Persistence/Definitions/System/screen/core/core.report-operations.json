@@ -6,7 +6,7 @@
   "title": { "en": "Operations report", "fa": "گزارش عملیات" },
   "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-operations", "origin": { "kind": "page", "key": "report-operations" } },
+    "screen": { "module": "core", "slug": "report-operations" },
     "pages": {
       "report-operations": {
         "parts": {
@@ -15,13 +15,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -176,7 +176,7 @@
               },
               "col": { "sm": 6, "md": 2 }
             },
-            { "id": "h-target-actual", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Target vs. Actual", "fa": "هدف در برابر واقعی" } }] },
+            { "id": "h-target-actual", "blocks": [{ "level": 6, "text": { "en": "Target vs. Actual", "fa": "هدف در برابر واقعی" } }] },
             {
               "id": "ta-TotalTargetQuantity",
               "component": "kpi-tile",
@@ -227,7 +227,6 @@
               "id": "target-note",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "When no production target is recorded for this period/scope the variance is not shown (never shown as zero to avoid a misleading number).",

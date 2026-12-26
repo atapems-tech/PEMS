@@ -6,7 +6,7 @@
   "title": { "en": "Asset details", "fa": "جزئیات دارایی" },
   "description": { "en": "Asset details", "fa": "جزئیات دارایی" },
   "payload": {
-    "screen": { "module": "core", "slug": "asset-details", "origin": { "kind": "page", "key": "asset-details" } },
+    "screen": { "module": "core", "slug": "asset-details" },
     "pages": {
       "asset-details": {
         "parts": {
@@ -43,8 +43,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/asset/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
-                { "type": "link", "href": "/p/assets", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/asset/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/p/assets", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "work-orders", "component": "def:asset-work-orders", "inputs": { "asked": "?f.id={{params.id|url}}" } },
@@ -56,7 +56,6 @@
                 "id": "failures",
                 "title": { "en": "Failures", "fa": "خرابی‌ها" },
                 "url": "/d/asset-failures?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
                   { "field": "failureMode", "width": 200 },

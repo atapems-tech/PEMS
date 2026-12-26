@@ -55,7 +55,7 @@
                 "url": "/d/services.sport-activity-plan.sport-by-activity",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" }, "width": 140 },
+                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" } },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
                   { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100, "type": "number" },
                   { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120, "type": "number" }
@@ -74,7 +74,7 @@
                 "url": "/d/services.sport-activity-plan.sport-by-venue",
                 "idField": "venue",
                 "columns": [
-                  { "key": "venue", "header": { "fa": "مکان", "en": "Venue" }, "width": 140 },
+                  { "key": "venue", "header": { "fa": "مکان", "en": "Venue" } },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
                   { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120, "type": "number" }
                 ],
@@ -104,7 +104,7 @@
                 "url": "/d/services.sport-registration.sport-registrations-by-discipline",
                 "idField": "discipline",
                 "columns": [
-                  { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" }, "width": 140 },
+                  { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" } },
                   { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 100, "type": "number" }
                 ],
                 "density": "compact"
@@ -112,8 +112,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "services.sport-dashboard", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "services", "order": 62, "key": "services-sport-dashboard", "icon": "bi-speedometer2" }
   }

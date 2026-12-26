@@ -22,7 +22,6 @@
       { "slug": "singleton-key", "type": "number", "title": { "fa": "کلید تک‌ردیفی", "en": "Single row key" }, "default": 1 },
       {
         "slug": "part-no-generation-method",
-        "type": "text",
         "title": { "fa": "روش تولید", "en": "Generation method" },
         "choices": [
           {
@@ -36,13 +35,7 @@
         "required": true,
         "normalize": ["trim", "upper"]
       },
-      {
-        "slug": "part-no-format",
-        "type": "text",
-        "title": { "fa": "قالب شماره‌ی قطعه", "en": "Part number format" },
-        "maxLength": 50,
-        "normalize": ["trim", "emptyNull"]
-      }
+      { "slug": "part-no-format", "title": { "fa": "قالب شماره‌ی قطعه", "en": "Part number format" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] }
     ],
     "rules": {
       "validation": [
@@ -87,7 +80,6 @@
           { "key": "modifiedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "isPersisted", "header": { "en": "Saved", "fa": "ذخیره‌شده" }, "width": 100, "type": "bool" }
         ],
-        "width": 140,
         "args": { "id": "settings", "idField": "partNoGenerationMethod" },
         "rows": {
           "permission": "PartCatalogue.Admin",

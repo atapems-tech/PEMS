@@ -12,23 +12,22 @@
       "legacy": {
         "recordType": "supply-progress-step",
         "columns": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order" }
-      },
-      "origin": { "kind": "model", "key": "supply.progress-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "phase", "type": "text", "title": { "fa": "بسته‌ی کاری", "en": "Work package" }, "maxLength": 100, "twin": "phase-fa" },
-      { "slug": "phase-fa", "type": "text", "title": { "fa": "بسته‌ی کاری (فارسی)", "en": "Work package (fa)" }, "maxLength": 100 },
-      { "slug": "phase-weight", "type": "decimal", "title": { "fa": "وزن بسته", "en": "Work package weight" }, "precision": 5, "scale": 4, "min": 0, "max": 1 },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "phase", "title": { "fa": "بسته‌ی کاری", "en": "Work package" }, "maxLength": 100, "twin": "phase-fa" },
+      { "slug": "phase-fa", "title": { "fa": "بسته‌ی کاری (فارسی)", "en": "Work package (fa)" }, "maxLength": 100 },
+      { "precision": 5, "scale": 4, "slug": "phase-weight", "type": "decimal", "title": { "fa": "وزن بسته", "en": "Work package weight" }, "min": 0, "max": 1 },
       {
+        "precision": 5,
+        "scale": 4,
         "slug": "step-weight",
         "type": "decimal",
         "title": { "fa": "وزن گام در بسته", "en": "Step weight in its package" },
-        "precision": 5,
-        "scale": 4,
         "min": 0,
         "max": 1
       },
@@ -45,14 +44,14 @@
         "description": null,
         "permission": "Supply.View",
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "title", "header": null },
+          { "key": "code" },
+          { "key": "title" },
           "titleFa",
           "phase",
           "phaseFa",
           { "key": "phaseWeight", "width": 160 },
           { "key": "stepWeight", "width": 160 },
-          { "key": "sortOrder", "width": 160, "header": null },
+          { "key": "sortOrder", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,

@@ -6,11 +6,7 @@
   "title": { "fa": "اقدام اصلاحی استراتژیک", "en": "Strategic corrective action" },
   "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "corrective-action",
-      "origin": { "kind": "workflow", "key": "corp-strategy.corrective-action", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "corrective-action" },
     "statuses": [
       { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" }, "initial": true },
       { "slug": "effectiveness-check", "title": { "fa": "بررسی اثربخشی", "en": "Effectiveness check" } },

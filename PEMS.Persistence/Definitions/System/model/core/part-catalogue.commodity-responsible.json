@@ -45,7 +45,7 @@
       }
     },
     "fields": [
-      { "slug": "responsibility-key", "type": "text", "title": { "fa": "کلید مسئولیت", "en": "Responsibility key" }, "maxLength": 100, "required": true },
+      { "slug": "responsibility-key", "title": { "fa": "کلید مسئولیت", "en": "Responsibility key" }, "maxLength": 100, "required": true },
       {
         "slug": "commodity-group",
         "type": "lookup",
@@ -92,7 +92,7 @@
           { "key": "group", "width": 300 },
           { "key": "position", "header": { "en": "Position", "fa": "پست" } },
           "employee",
-          { "key": "priority", "width": 90, "header": null },
+          { "key": "priority", "width": 90 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 180,
@@ -100,7 +100,6 @@
         "buttonsWidth": 120,
         "args": {
           "id": "commodity-responsibles",
-          "idField": "id",
           "texts": { "empty": { "en": "No commodity responsibility mapping yet.", "fa": "هنوز نگاشتی برای مسئولیت گروه کالایی ثبت نشده است." } }
         },
         "rows": {

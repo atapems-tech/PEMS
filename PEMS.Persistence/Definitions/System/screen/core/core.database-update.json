@@ -6,7 +6,7 @@
   "title": { "en": "Database update", "fa": "به‌روزرسانی پایگاه داده" },
   "description": { "en": "Database update runs (page definition)", "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "database-update", "origin": { "kind": "page", "key": "database-update" } },
+    "screen": { "module": "core", "slug": "database-update" },
     "menu": {
       "in": "admin.sub.monitoring",
       "order": 25,
@@ -26,7 +26,6 @@
                 "id": "database-update-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply.",
                       "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید."
@@ -61,7 +60,7 @@
               "component": "content-blocks",
               "inputs": {
                 "id": "database-update-pending-link",
-                "blocks": [{ "type": "link", "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "Migration های در انتظار" } }]
+                "blocks": [{ "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "Migration های در انتظار" } }]
               }
             },
             {
@@ -71,7 +70,6 @@
                 "id": "database-update-reinstall-note",
                 "blocks": [
                   {
-                    "type": "text",
                     "css": "text-muted small",
                     "text": {
                       "en": "If definitions, roles, lists or menus of the product are missing, install them again: what is missing comes back, and your own changes stay.",
@@ -110,7 +108,7 @@
                   { "key": "toMigration", "header": { "en": "To", "fa": "تا" }, "width": 260 },
                   { "key": "migrationsApplied", "header": { "en": "Applied", "fa": "اعمال‌شده" }, "width": 100, "type": "number" },
                   { "key": "succeeded", "header": { "en": "Succeeded", "fa": "موفق" }, "width": 100, "type": "bool" },
-                  { "key": "performedBy", "header": { "en": "By", "fa": "توسط" }, "width": 140 },
+                  { "key": "performedBy", "header": { "en": "By", "fa": "توسط" } },
                   { "key": "error", "header": { "en": "Error", "fa": "خطا" }, "width": 300 }
                 ],
                 "newUrl": "/f/database-update-apply",

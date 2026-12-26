@@ -6,7 +6,7 @@
   "title": { "en": "Permission matrix", "fa": "ماتریس مجوز" },
   "description": { "en": "Roles whose permissions can be edited (page definition)", "fa": "نقش‌هایی که مجوزهایشان قابل ویرایش است (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "permission-matrix", "origin": { "kind": "page", "key": "permission-matrix" } },
+    "screen": { "module": "core", "slug": "permission-matrix" },
     "pages": {
       "permission-matrix": {
         "buttons": [{ "key": "edit", "url": "/f/permission-matrix-edit/{id}", "label": { "en": "Edit permissions", "fa": "ویرایش مجوزها" } }],

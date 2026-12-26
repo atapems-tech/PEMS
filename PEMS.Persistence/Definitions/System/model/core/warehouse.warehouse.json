@@ -15,11 +15,7 @@
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
-    "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "description", "type": "text", "multiline": true }
-    ],
+    "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -29,12 +25,7 @@
       "warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "description": { "en": "Warehouses list (page definition)", "fa": "فهرست انبارها (تعریف صفحه)" },
-        "columns": [
-          { "key": "code", "width": 140, "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "description", "width": 300, "header": null },
-          { "key": "isActive", "width": 100 }
-        ],
+        "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }],
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
         "new": { "en": "New warehouse", "fa": "انبار جدید" },
@@ -50,12 +41,7 @@
         "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "columns": [
-          { "key": "code", "width": 140, "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "description", "width": 300, "header": null },
-          { "key": "isActive", "width": 100 }
-        ],
+        "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }],
         "buttons": [{ "key": "edit", "url": "/f/warehouses/{id}" }, { "key": "toggle", "url": "/a/warehouses-toggle" }],
         "buttonsWidth": 280,
         "args": { "id": "imd-warehouses", "idField": "warehouseId" }

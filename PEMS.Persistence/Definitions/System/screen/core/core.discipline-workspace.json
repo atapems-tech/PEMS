@@ -6,7 +6,7 @@
   "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
   "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "discipline-workspace", "origin": { "kind": "page", "key": "discipline-workspace" } },
+    "screen": { "module": "core", "slug": "discipline-workspace" },
     "pages": {
       "discipline-workspace": {
         "parts": {
@@ -73,12 +73,12 @@
             {
               "id": "add-task",
               "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true, "variant": "minimal" },
-              "blocks": [{ "type": "link", "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
+              "blocks": [{ "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
             },
             {
               "id": "tasks",
               "component": "def:dw-tasks",
-              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" },
+              "tab": { "key": "tasks" },
               "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {
@@ -93,7 +93,6 @@
                   { "key": "title", "width": 320 },
                   {
                     "key": "status",
-                    "width": 140,
                     "type": "badge",
                     "tones": {
                       "Draft": "info",
@@ -105,14 +104,7 @@
                       "Rejected": "danger"
                     }
                   },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
                 ],
                 "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
               },
@@ -136,18 +128,10 @@
                   { "key": "vendor", "width": 240 },
                   {
                     "key": "status",
-                    "width": 140,
                     "type": "badge",
                     "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" }
                   },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/VDR/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 110, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
                 ],
                 "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
               },

@@ -9,7 +9,7 @@
     "fa": "روشن یا خاموش بودن استودیوی تعریف‌ها (گروه منو و صفحه‌ی آغاز مدیران برای تغییر تعریف‌ها بدون ساخت دوباره). با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «definition-studio» شروع می‌شود پنهان می‌شوند؛ خود ابزارهای تعریف می‌مانند."
   },
   "payload": {
-    "module": { "slug": "definition-studio", "enabled": true, "origin": { "kind": "module", "key": "definition-studio", "props": ["enabled"] } },
+    "module": { "slug": "definition-studio", "enabled": true },
     "contents": { "screens": ["core.definition-studio"] },
     "menu": { "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" }, "icon": "bi-sliders2", "order": 1010 },
     "permissions": {

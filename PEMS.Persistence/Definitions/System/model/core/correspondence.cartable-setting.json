@@ -37,7 +37,7 @@
           { "slug": "dense", "title": { "fa": "خیلی فشرده", "en": "Dense" } }
         ]
       },
-      { "slug": "hidden-columns", "type": "text", "title": { "fa": "ستون‌های پنهان", "en": "Hidden columns" }, "maxLength": 200 },
+      { "slug": "hidden-columns", "title": { "fa": "ستون‌های پنهان", "en": "Hidden columns" }, "maxLength": 200 },
       {
         "slug": "frozen-columns",
         "type": "number",

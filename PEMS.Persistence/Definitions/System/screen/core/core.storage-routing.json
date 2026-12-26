@@ -6,7 +6,7 @@
   "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
   "description": { "en": "Storage routing list (page definition)", "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "storage-routing", "origin": { "kind": "page", "key": "storage-routing" } },
+    "screen": { "module": "core", "slug": "storage-routing" },
     "pages": {
       "storage-routing": {
         "buttons": ["edit", { "key": "delete", "label": { "en": "Remove", "fa": "حذف" }, "confirm": { "en": "Remove this record?", "fa": "این رکورد حذف شود؟" } }],
@@ -22,29 +22,7 @@
           { "key": "priority", "type": "number" }
         ],
         "new": { "en": "New storage route", "fa": "قانون مسیریابی ذخیره‌سازی جدید" },
-        "args": {
-          "idField": "storageRouteId",
-          "texts": {
-            "search": { "en": "Search", "fa": "جستجو" },
-            "columns": { "en": "Columns", "fa": "ستون‌ها" },
-            "density": { "en": "Density", "fa": "تراکم" },
-            "compact": { "en": "Compact", "fa": "فشرده" },
-            "comfortable": { "en": "Comfortable", "fa": "راحت" },
-            "export": { "en": "Export", "fa": "خروجی" },
-            "views": { "en": "Views", "fa": "نماها" },
-            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-            "viewName": { "en": "View name", "fa": "نام نما" },
-            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-            "empty": { "en": "No storage routes configured.", "fa": "مسیری تعریف نشده است." },
-            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-            "filter": { "en": "Filter", "fa": "فیلتر" },
-            "delete": { "en": "Delete", "fa": "حذف" }
-          }
-        },
+        "args": { "idField": "storageRouteId", "texts": { "empty": { "en": "No storage routes configured.", "fa": "مسیری تعریف نشده است." } } },
         "parts": {
           "header": [
             {
@@ -59,7 +37,6 @@
                   }
                 },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Which module / document type is meant for which storage provider.",

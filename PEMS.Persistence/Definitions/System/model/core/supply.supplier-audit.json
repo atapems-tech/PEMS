@@ -12,18 +12,17 @@
       "legacy": {
         "recordType": "supply-supplier-audit",
         "columns": { "vendorId": "vendor-id", "auditDate": "audit-date", "leadAuditor": "lead-auditor", "resultScore": "result-score" }
-      },
-      "origin": { "kind": "model", "key": "supply.supplier-audit", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 11 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
       { "slug": "audit-date", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" }, "required": true },
       { "slug": "lead-auditor", "type": "user", "title": { "fa": "سرممیز", "en": "Lead auditor" }, "default": "$user" },
-      { "slug": "scope", "type": "text", "title": { "fa": "دامنه", "en": "Scope" }, "multiline": true, "required": true },
-      { "slug": "result-score", "type": "decimal", "title": { "fa": "امتیاز نتیجه", "en": "Result score" }, "precision": 5, "scale": 2, "min": 0, "max": 100 },
-      { "slug": "conclusion", "type": "text", "title": { "fa": "جمع‌بندی", "en": "Conclusion" }, "multiline": true }
+      { "slug": "scope", "title": { "fa": "دامنه", "en": "Scope" }, "multiline": true, "required": true },
+      { "precision": 5, "slug": "result-score", "type": "decimal", "title": { "fa": "امتیاز نتیجه", "en": "Result score" }, "min": 0, "max": 100 },
+      { "slug": "conclusion", "title": { "fa": "جمع‌بندی", "en": "Conclusion" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },

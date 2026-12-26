@@ -22,19 +22,18 @@
           "letterDate": "letter-date",
           "signedLetter": "signed-letter"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.award", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 5 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AW-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AW-{jyyyy}-{seq:4}" },
       { "slug": "route", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply.purchase-route" },
       { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes" },
       { "slug": "committee-date", "type": "date", "title": { "fa": "تاریخ کمیسیون", "en": "Committee date" }, "required": true },
       { "slug": "decision", "type": "lookup", "title": { "fa": "تصمیم کمیسیون", "en": "Committee decision" }, "target": "supply.code", "required": true },
       { "slug": "winner-vendor-id", "type": "number", "title": { "fa": "برنده", "en": "Winner" } },
-      { "slug": "award-amount", "type": "decimal", "title": { "fa": "مبلغ قرارداد/سفارش", "en": "Award amount" }, "precision": 18, "scale": 2, "min": 0 },
-      { "slug": "reasons", "type": "text", "title": { "fa": "دلایل", "en": "Reasons" }, "multiline": true, "required": true },
+      { "slug": "award-amount", "type": "decimal", "title": { "fa": "مبلغ قرارداد/سفارش", "en": "Award amount" }, "min": 0 },
+      { "slug": "reasons", "title": { "fa": "دلایل", "en": "Reasons" }, "multiline": true, "required": true },
       { "slug": "letter-date", "type": "date", "title": { "fa": "تاریخ ابلاغ برنده", "en": "Award letter date" } },
       { "slug": "signed-letter", "type": "file", "title": { "fa": "نامه‌ی ابلاغ امضاشده", "en": "Signed award letter" } },
       { "slug": "status", "type": "status" }
@@ -58,7 +57,7 @@
           { "key": "winnerVendorId", "width": 160 },
           { "key": "awardAmount", "width": 160 },
           { "key": "letterDate", "width": 160 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,

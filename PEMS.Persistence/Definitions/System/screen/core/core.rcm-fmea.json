@@ -6,7 +6,7 @@
   "title": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
   "description": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea", "origin": { "kind": "page", "key": "rcm-fmea" } },
+    "screen": { "module": "core", "slug": "rcm-fmea" },
     "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": { "en": "RCM / FMEA", "fa": "RCM / FMEA" }, "icon": "bi-clipboard2-pulse" },
     "pages": {
       "rcm-fmea": {
@@ -16,7 +16,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "The analysis scope is the equipment class, never one analysis per equipment (Class first). A class is not called ready only because it exists or has an analysis that is not approved.",
                     "fa": "دامنه‌ی تحلیل عمداً کلاس تجهیز است، نه تک‌تک تجهیزات (طبق «Class First»). آماده‌بودن صرفاً به دلیل وجود کلاس یا وجود یک تحلیل تأییدنشده اعلام نمی‌شود."
@@ -62,14 +61,7 @@
                   { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
                   { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
                   { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
                 ],
                 "variant": "minimal",
                 "fit": "viewport",

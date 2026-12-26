@@ -9,7 +9,7 @@
     "en": "The statuses and transitions of a task of a space are the rows of that space; a personal task (no space) is open, in progress, completed or cancelled."
   },
   "payload": {
-    "flow": { "slug": "item", "model": "item", "origin": { "kind": "workflow", "key": "tasks.item", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "item", "model": "item" },
     "rows": {
       "scope": "work-space",
       "statuses": {

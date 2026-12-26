@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "بررسی مسیر خرید", "en": "Purchase route review" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "purchase-route",
-      "origin": { "kind": "workflow", "key": "supply.purchase-route", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "purchase-route" },
     "statuses": [
       { "slug": "review", "title": { "fa": "بررسی مسیر", "en": "Route review" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },

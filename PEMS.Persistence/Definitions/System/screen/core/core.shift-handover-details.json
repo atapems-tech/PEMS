@@ -9,7 +9,7 @@
     "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "shift-handover-details", "origin": { "kind": "page", "key": "shift-handover-details" } },
+    "screen": { "module": "core", "slug": "shift-handover-details" },
     "pages": {
       "shift-handover-details": {
         "parts": {
@@ -36,10 +36,10 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
-                { "type": "link", "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
-                { "type": "link", "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
-                { "type": "link", "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
+                { "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
+                { "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
+                { "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "items", "component": "def:shift-handover-items", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } },

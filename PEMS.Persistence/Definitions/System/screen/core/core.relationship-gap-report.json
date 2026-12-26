@@ -6,7 +6,7 @@
   "title": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
   "description": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
   "payload": {
-    "screen": { "module": "core", "slug": "relationship-gap-report", "origin": { "kind": "page", "key": "relationship-gap-report" } },
+    "screen": { "module": "core", "slug": "relationship-gap-report" },
     "pages": {
       "relationship-gap-report": {
         "buttons": [{ "key": "explore", "label": { "en": "Explore", "fa": "کاوش" }, "url": "/p/relationship-explorer?kind=equipment&id={id}" }],

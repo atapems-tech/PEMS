@@ -6,7 +6,7 @@
   "title": { "en": "Bulk define a maintenance strategy", "fa": "تخصیص دسته‌جمعی استراتژی" },
   "description": { "en": "Bulk define a maintenance strategy", "fa": "تخصیص دسته‌جمعی استراتژی" },
   "payload": {
-    "screen": { "module": "core", "slug": "strategy-bulk-assign", "origin": { "kind": "page", "key": "strategy-bulk-assign" } },
+    "screen": { "module": "core", "slug": "strategy-bulk-assign" },
     "pages": {
       "strategy-bulk-assign": {
         "parts": {
@@ -15,7 +15,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Narrow the equipment with at least one filter (at most 200 rows are shown), choose the strategy to see which tags would receive it, select the rows and assign.",
@@ -66,7 +65,6 @@
               "inputs": {
                 "id": "strategy-bulk-assign",
                 "url": "/d/strategy-candidates?f.strategyId={{params.strategyId|url}}&f.classId={{params.classId|url}}&f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.plant={{params.plant|url}}&f.area={{params.area|url}}&f.unit={{params.unit|url}}&f.tagSearch={{params.tagSearch|url}}&f.tagList={{params.tagList|url}}",
-                "idField": "id",
                 "selectable": true,
                 "columns": [
                   { "field": "tag", "width": 160 },

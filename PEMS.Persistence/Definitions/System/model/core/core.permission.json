@@ -15,7 +15,7 @@
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [{ "slug": "name", "type": "text", "maxLength": 200, "required": true }],
+    "fields": [{ "slug": "name", "maxLength": 200, "required": true }],
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
   }
 }

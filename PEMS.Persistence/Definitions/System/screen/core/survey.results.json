@@ -48,8 +48,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "survey.results", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "survey", "order": 30, "key": "survey-results", "icon": "bi-bar-chart" }
   }

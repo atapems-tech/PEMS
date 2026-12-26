@@ -40,9 +40,9 @@
       }
     },
     "fields": [
-      { "slug": "position-code", "type": "text", "title": { "en": "Position code", "fa": "کد سمت" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 150, "normalize": ["trim"] },
-      { "slug": "description", "type": "text", "maxLength": 500, "normalize": ["trim", "emptyNull"] },
+      { "slug": "position-code", "title": { "en": "Position code", "fa": "کد سمت" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] },
+      { "slug": "title", "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "description", "maxLength": 500, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "department",
         "type": "lookup",
@@ -189,7 +189,6 @@
         "args": { "viewsKey": null },
         "rows": {
           "key": "organization-readiness-rows",
-          "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
           "roles": ["SystemAdmin"],
           "provider": "rows-pipeline",
           "parameters": {
@@ -226,7 +225,7 @@
           { "key": "assignmentTo", "header": { "en": "To", "fa": "تا" }, "width": 120 }
         ],
         "width": 110,
-        "args": { "id": "organization-chart", "idField": "id", "viewsKey": null },
+        "args": { "id": "organization-chart", "viewsKey": null },
         "parts": {
           "content": [
             {
@@ -333,7 +332,7 @@
         "description": { "en": "Organization positions (page definition)", "fa": "سمت‌های سازمانی (تعریف صفحه)" },
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
-          { "key": "title", "width": 240, "header": null },
+          { "key": "title", "width": 240 },
           { "key": "departmentName", "header": { "en": "Department", "fa": "دپارتمان" }, "width": 180 },
           { "key": "parentLabel", "header": { "en": "Parent", "fa": "مافوق" }, "width": 220 },
           { "key": "holderName", "header": { "en": "Holder", "fa": "دارنده" }, "width": 200 },
@@ -396,10 +395,10 @@
               "inputs": {
                 "id": "organization-positions-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
-                  { "type": "link", "href": "/p/organization-issues", "text": { "en": "Organization Diagnostics", "fa": "عیب‌یابی ساختار سازمانی" } },
-                  { "type": "link", "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } },
-                  { "type": "link", "href": "/p/disciplines", "text": { "en": "Discipline Master Data", "fa": "داده‌های پایه دیسیپلین" } }
+                  { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
+                  { "href": "/p/organization-issues", "text": { "en": "Organization Diagnostics", "fa": "عیب‌یابی ساختار سازمانی" } },
+                  { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } },
+                  { "href": "/p/disciplines", "text": { "en": "Discipline Master Data", "fa": "داده‌های پایه دیسیپلین" } }
                 ]
               }
             },
@@ -410,7 +409,6 @@
                 "id": "organization-positions-note",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "A Team Supervisor is an operational team role and is NOT the Direct Manager. Vacant positions keep the structure intact when people leave.",
                       "fa": "سرپرست تیم یک نقش عملیاتی تیم است و مدیر مستقیم نیست. سمت‌های بدون دارنده ساختار را هنگام رفتن افراد حفظ می‌کنند."

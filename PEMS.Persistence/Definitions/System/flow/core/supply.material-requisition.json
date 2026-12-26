@@ -9,11 +9,7 @@
     "fa": "پیش‌نویس، ارسال‌شده، در بررسی فنی، تأییدشده، ارسال به خرید، بسته؛ لغو از چهار وضعیت اول. هر تغییر مجوز ویرایش می‌خواهد و تأیید مجوز تأیید را هم."
   },
   "payload": {
-    "flow": {
-      "slug": "material-requisition",
-      "model": "material-requisition",
-      "origin": { "kind": "workflow", "key": "supply.material-requisition", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "material-requisition", "model": "material-requisition" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "en": "Submitted", "fa": "Submitted" } },

@@ -28,11 +28,11 @@
       }
     },
     "fields": [
-      { "slug": "min-value", "type": "decimal", "title": { "en": "From value", "fa": "از ارزش" }, "precision": 18, "scale": 2 },
-      { "slug": "max-value", "type": "decimal", "title": { "en": "To value", "fa": "تا ارزش" }, "precision": 18, "scale": 2 },
-      { "slug": "criticality-class", "type": "text", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
-      { "slug": "approver-role", "type": "text", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "required": true, "maxLength": 256 },
-      { "slug": "description", "type": "text", "maxLength": 500 },
+      { "slug": "min-value", "type": "decimal", "title": { "en": "From value", "fa": "از ارزش" } },
+      { "slug": "max-value", "type": "decimal", "title": { "en": "To value", "fa": "تا ارزش" } },
+      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
+      { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "required": true, "maxLength": 256 },
+      { "slug": "description", "maxLength": 500 },
       { "slug": "priority", "type": "number", "default": 0 }
     ],
     "rules": {
@@ -75,12 +75,12 @@
         "description": { "en": "Contract approval authority list (page definition)", "fa": "فهرست اختیار تأیید قرارداد (تعریف صفحه)" },
         "columns": [
           { "key": "contractApprovalAuthorityRuleId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
-          { "key": "priority", "header": null },
+          { "key": "priority" },
           { "key": "minValue", "header": { "en": "From value", "fa": "از مبلغ" }, "width": 140 },
           { "key": "maxValue", "header": { "en": "To value", "fa": "تا مبلغ" }, "width": 140 },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 120 },
           { "key": "requiredApproverRole", "width": 200 },
-          { "key": "description", "width": 300, "header": null },
+          { "key": "description", "width": 300 },
           "isActive"
         ],
         "width": 100,

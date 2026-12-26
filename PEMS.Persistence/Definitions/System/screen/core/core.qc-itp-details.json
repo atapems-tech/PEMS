@@ -6,7 +6,7 @@
   "title": { "en": "ITP details", "fa": "جزئیات ITP" },
   "description": { "en": "ITP details", "fa": "جزئیات ITP" },
   "payload": {
-    "screen": { "module": "core", "slug": "qc-itp-details", "origin": { "kind": "page", "key": "qc-itp-details" } },
+    "screen": { "module": "core", "slug": "qc-itp-details" },
     "pages": {
       "qc-itp-details": {
         "parts": {
@@ -37,18 +37,12 @@
               "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } },
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/qc-itp-approve?id={{params.id}}",
                   "text": { "en": "Approve and activate", "fa": "تأیید و فعال‌سازی" },
                   "showWhen": "record.canApprove == true"
                 },
-                {
-                  "type": "link",
-                  "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
-                  "text": { "en": "Add a line item", "fa": "افزودن ردیف" },
-                  "permission": "Inspection.Create"
-                },
-                { "type": "link", "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/qc-itp-add-line-item?itpId={{params.id}}", "text": { "en": "Add a line item", "fa": "افزودن ردیف" }, "permission": "Inspection.Create" },
+                { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "lines", "component": "def:qc-itp-line-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }

@@ -9,7 +9,7 @@
     "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "procurement-package-details", "origin": { "kind": "page", "key": "procurement-package-details" } },
+    "screen": { "module": "core", "slug": "procurement-package-details" },
     "pages": {
       "procurement-package-details": {
         "parts": {

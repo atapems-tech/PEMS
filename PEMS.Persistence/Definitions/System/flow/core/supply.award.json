@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تأیید انتخاب برنده", "en": "Award approval" },
   "payload": {
-    "flow": { "slug": "approval", "model": "award", "origin": { "kind": "workflow", "key": "supply.award", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "award" },
     "statuses": [
       { "slug": "proposed", "title": { "fa": "پیشنهاد کمیسیون", "en": "Proposed by the committee" }, "initial": true },
       { "slug": "approval", "title": { "fa": "تأیید مرجع مجاز", "en": "Approval by authority" } },

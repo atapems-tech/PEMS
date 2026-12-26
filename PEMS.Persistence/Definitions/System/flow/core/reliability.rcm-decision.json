@@ -9,11 +9,7 @@
     "fa": "تصمیم تا تایید پیش‌نویس است؛ تصمیم تاییدشده را می‌توان بر تجهیزی از همان کلاس اعمال کرد."
   },
   "payload": {
-    "flow": {
-      "slug": "rcm-decision",
-      "model": "rcm-decision",
-      "origin": { "kind": "workflow", "key": "reliability.rcm-decision", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "rcm-decision", "model": "rcm-decision" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" }, "final": true }

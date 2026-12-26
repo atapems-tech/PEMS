@@ -9,15 +9,14 @@
       "module": "supply",
       "slug": "code",
       "titleField": "title",
-      "legacy": { "recordType": "supply-code", "columns": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order" } },
-      "origin": { "kind": "model", "key": "supply.code", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-code", "columns": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order" } }
     },
     "menu": { "in": "sourcing", "order": 19 },
     "fields": [
-      { "slug": "list-key", "type": "text", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "title", "type": "text", "maxLength": 150, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 150 },
+      { "slug": "list-key", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },
+      { "slug": "code", "maxLength": 30, "required": true },
+      { "slug": "title", "maxLength": 150, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 150 },
       { "slug": "sort-order", "type": "number" }
     ],
     "access": {
@@ -30,14 +29,7 @@
         "title": { "fa": "کدهای تأمین", "en": "Procurement codes" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [
-          "listKey",
-          { "key": "code", "header": null },
-          { "key": "title", "header": null },
-          "titleFa",
-          { "key": "sortOrder", "width": 160, "header": null },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["listKey", { "key": "code" }, { "key": "title" }, "titleFa", { "key": "sortOrder", "width": 160 }, { "key": "isActive", "width": 90 }],
         "width": 200,
         "buttons": [{ "key": "edit", "url": "/f/supply-code/{id}" }, { "key": "toggle", "url": "/a/supply-code-toggle" }],
         "buttonsWidth": 240,

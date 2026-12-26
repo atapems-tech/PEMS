@@ -18,11 +18,10 @@
     "fields": [
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
       { "slug": "project", "type": "lookup", "target": "core.project" },
-      { "slug": "title", "type": "text", "multiline": true, "required": true },
-      { "slug": "description", "type": "text", "multiline": true },
+      { "slug": "title", "multiline": true, "required": true },
+      { "slug": "description", "multiline": true },
       {
         "slug": "type",
-        "type": "text",
         "choices": [
           { "slug": "task", "value": "Task", "title": { "fa": "وظیفه", "en": "Task" } },
           { "slug": "activity", "value": "Activity", "title": { "fa": "فعالیت", "en": "Activity" } },
@@ -33,7 +32,7 @@
       },
       { "slug": "responsible-employee", "type": "lookup", "title": { "en": "Responsible", "fa": "مسئول" }, "target": "organization.employee" },
       { "slug": "due-date", "type": "datetime", "title": { "en": "Due", "fa": "سررسید" } },
-      { "slug": "status", "type": "text", "multiline": true, "default": "Open" },
+      { "slug": "status", "multiline": true, "default": "Open" },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
     ],
     "access": {
@@ -49,12 +48,12 @@
         "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
         "width": 120,
         "columns": [
-          { "key": "type", "type": "badge", "header": null },
-          { "key": "title", "width": 260, "header": null },
-          { "key": "project", "width": 160, "header": null },
+          { "key": "type", "type": "badge" },
+          { "key": "title", "width": 260 },
+          { "key": "project", "width": 160 },
           { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "type": "date" },
-          { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" }, "header": null },
+          { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
           { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
           {
             "key": "_actions",

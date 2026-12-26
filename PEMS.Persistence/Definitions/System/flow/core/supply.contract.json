@@ -9,7 +9,7 @@
     "fa": "پیش‌نویس، بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار تأیید، امضا، اثربخشی، تکمیل؛ فسخ از هر وضعیت باز."
   },
   "payload": {
-    "flow": { "slug": "contract", "model": "contract", "origin": { "kind": "workflow", "key": "supply.contract", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "contract", "model": "contract" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },

@@ -10,18 +10,17 @@
       "slug": "opening-minutes",
       "titleField": "code",
       "workflow": "approval",
-      "legacy": { "recordType": "supply-opening-minutes", "columns": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date" } },
-      "origin": { "kind": "model", "key": "supply.opening-minutes", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-opening-minutes", "columns": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date" } }
     },
     "menu": { "in": "sourcing", "order": 3 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "OM-{jyyyy}-{seq:4}" },
-      { "slug": "tender-reference", "type": "text", "title": { "fa": "شماره‌ی مناقصه یا استعلام", "en": "Tender or inquiry number" }, "maxLength": 60, "required": true },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "OM-{jyyyy}-{seq:4}" },
+      { "slug": "tender-reference", "title": { "fa": "شماره‌ی مناقصه یا استعلام", "en": "Tender or inquiry number" }, "maxLength": 60, "required": true },
       { "slug": "route", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply.purchase-route" },
       { "slug": "opening-date", "type": "date", "title": { "fa": "تاریخ بازگشایی", "en": "Opening date" }, "required": true },
       { "slug": "secretary", "type": "user", "title": { "fa": "دبیر", "en": "Secretary" }, "default": "$user" },
-      { "slug": "members", "type": "text", "title": { "fa": "اعضای حاضر", "en": "Members present" }, "multiline": true, "required": true },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "members", "title": { "fa": "اعضای حاضر", "en": "Members present" }, "multiline": true, "required": true },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "access": {
@@ -34,15 +33,7 @@
         "title": { "fa": "صورتجلسه‌های بازگشایی", "en": "Opening minutes" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [
-          "code",
-          "tenderReference",
-          "routeIdName",
-          { "key": "openingDate", "width": 160 },
-          "secretary",
-          { "key": "status", "header": null },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", "tenderReference", "routeIdName", { "key": "openingDate", "width": 160 }, "secretary", { "key": "status" }, { "key": "isActive", "width": 90 }],
         "width": 200,
         "buttons": [
           { "key": "open", "url": "/p/supply-opening?id={id}" },

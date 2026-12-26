@@ -14,14 +14,13 @@
         "recordType": "productivity-working-group",
         "columns": { "nameFa": "name-fa", "memberUnits": "member-units" },
         "views": [{ "key": "productivity-working-groups" }]
-      },
-      "origin": { "kind": "model", "key": "productivity.working-group", "props": ["titleField", "fields", "unique", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
       {
         "slug": "criterion",
         "type": "choice",
@@ -38,7 +37,7 @@
         ]
       },
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
-      { "slug": "member-units", "type": "text", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
+      { "slug": "member-units", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "list": {

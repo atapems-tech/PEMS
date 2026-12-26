@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "required": true, "maxLength": 50 },
-      { "slug": "name", "type": "text", "required": true, "maxLength": 200 },
+      { "slug": "code", "required": true, "maxLength": 50 },
+      { "slug": "name", "required": true, "maxLength": 200 },
       {
         "slug": "work-order",
         "type": "lookup",
@@ -43,15 +43,15 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 420 },
         "columns": [
-          { "key": "code", "width": 120, "header": null },
-          { "key": "name", "width": 220, "header": null },
-          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" }, "width": 140 },
+          { "key": "code", "width": 120 },
+          { "key": "name", "width": 220 },
+          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" } },
           { "key": "memberCount", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
           { "key": "members", "header": { "en": "Active members", "fa": "اعضای فعال" }, "width": 420 }
         ],
         "buttons": [{ "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }],
         "buttonsWidth": 160,
-        "args": { "id": "crews", "idField": "id" },
+        "args": { "id": "crews" },
         "rows": {
           "permission": "Crew.View",
           "fields": ["code", "name", "work-order"],
@@ -76,12 +76,8 @@
       "work-order-crews": {
         "title": { "en": "Work order crews", "fa": "خدمه‌ی دستورکار" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code", "width": 120, "header": null },
-          { "key": "name", "width": 220, "header": null },
-          { "key": "members", "width": 400, "header": { "en": "Members", "fa": "اعضا" } }
-        ],
-        "args": { "id": "crews", "idField": "id", "title": null },
+        "columns": [{ "key": "code", "width": 120 }, { "key": "name", "width": 220 }, { "key": "members", "width": 400, "header": { "en": "Members", "fa": "اعضا" } }],
+        "args": { "id": "crews", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "parameters": {

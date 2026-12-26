@@ -10,14 +10,13 @@
       "slug": "blocked-supplier",
       "titleField": "code",
       "workflow": "approval",
-      "legacy": { "recordType": "supply-blocked-supplier", "columns": { "vendorId": "vendor-id", "fromDate": "from-date", "untilDate": "until-date" } },
-      "origin": { "kind": "model", "key": "supply.blocked-supplier", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-blocked-supplier", "columns": { "vendorId": "vendor-id", "fromDate": "from-date", "untilDate": "until-date" } }
     },
     "menu": { "in": "sourcing", "order": 10 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "BL-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "BL-{jyyyy}-{seq:4}" },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "slug": "reason", "type": "text", "multiline": true, "required": true },
+      { "slug": "reason", "multiline": true, "required": true },
       { "slug": "from-date", "type": "date", "title": { "fa": "از تاریخ", "en": "From" }, "required": true },
       { "slug": "until-date", "type": "date", "title": { "fa": "تا تاریخ (خالی = نامحدود)", "en": "Until (empty = open)" } },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستندات", "en": "Evidence" } },
@@ -33,7 +32,7 @@
         "title": { "fa": "تأمین‌کنندگان مسدود", "en": "Blocked suppliers" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [{ "key": "code", "width": 200 }, "vendorId", "fromDate", "untilDate", { "key": "status", "width": 200, "header": null }, { "key": "isActive", "width": 90 }],
+        "columns": [{ "key": "code", "width": 200 }, "vendorId", "fromDate", "untilDate", { "key": "status", "width": 200 }, { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": [{ "key": "edit", "url": "/f/supply-blocked-supplier/{id}" }, { "key": "toggle", "url": "/a/supply-blocked-supplier-toggle" }],
         "buttonsWidth": 240,

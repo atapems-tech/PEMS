@@ -13,16 +13,15 @@
       "module": "erm",
       "slug": "body-meeting",
       "titleField": "decisions",
-      "legacy": { "recordType": "erm-body-meeting", "columns": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up" } },
-      "origin": { "kind": "model", "key": "erm.body-meeting", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-body-meeting", "columns": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up" } }
     },
     "menu": { "in": "erm", "order": 18, "key": "erm-body-meeting-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "target": "erm.body", "title": { "fa": "رکن", "en": "Body" }, "required": true },
       { "slug": "meeting", "type": "lookup", "target": "tasks.meeting", "required": true, "title": { "fa": "جلسه", "en": "Meeting" } },
-      { "slug": "decisions", "type": "text", "title": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "multiline": true, "twin": "decisions-fa" },
-      { "slug": "decisions-fa", "type": "text", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true },
-      { "slug": "follow-up", "type": "text", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
+      { "slug": "decisions", "title": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "multiline": true, "twin": "decisions-fa" },
+      { "slug": "decisions-fa", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true },
+      { "slug": "follow-up", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },
@@ -31,7 +30,6 @@
     "list": {
       "erm-body-meeting": {
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" },
         "rows": {

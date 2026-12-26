@@ -16,10 +16,7 @@
         "write": true
       }
     },
-    "fields": [
-      { "slug": "code", "type": "text", "maxLength": 5, "required": true, "unique": true },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200 }
-    ],
+    "fields": [{ "slug": "code", "maxLength": 5, "required": true, "unique": true }, { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200 }],
     "access": { "everyone": ["read"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }
   }
 }

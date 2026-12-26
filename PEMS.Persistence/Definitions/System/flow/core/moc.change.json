@@ -9,7 +9,7 @@
     "en": "Risk assessment by the MOC's discipline, approval, a senior approval of both roles for a high risk, implementation and closing."
   },
   "payload": {
-    "flow": { "slug": "change", "model": "change", "origin": { "kind": "workflow", "key": "moc.change", "props": ["slug", "model", "statuses", "transitions", "legacy"] } },
+    "flow": { "slug": "change", "model": "change" },
     "statuses": [
       { "slug": "pending-risk-assessment", "title": { "fa": "در انتظار ارزیابی ریسک", "en": "Pending risk assessment" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },

@@ -43,7 +43,7 @@
       "work-order-review": {
         "title": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" },
         "table": "def:related-table",
-        "columns": [{ "key": "discipline", "width": 200, "header": null }, { "key": "status", "width": 140 }],
+        "columns": [{ "key": "discipline", "width": 200 }, { "key": "status" }],
         "buttons": [
           {
             "key": "respond",
@@ -53,7 +53,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "review", "idField": "id", "title": null },
+        "args": { "id": "review", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": [{ "name": "discipline", "hidden": true }],

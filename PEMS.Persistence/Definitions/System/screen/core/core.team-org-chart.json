@@ -6,7 +6,7 @@
   "title": { "en": "Maintenance organization chart", "fa": "نمودار سازمانی تعمیرونگهداری" },
   "description": { "en": "Maintenance organization chart", "fa": "نمودار سازمانی تعمیرونگهداری" },
   "payload": {
-    "screen": { "module": "core", "slug": "team-org-chart", "origin": { "kind": "page", "key": "team-org-chart" } },
+    "screen": { "module": "core", "slug": "team-org-chart" },
     "pages": {
       "team-org-chart": {
         "parts": {

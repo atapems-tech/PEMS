@@ -37,7 +37,7 @@
         "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
         "table": "def:related-table",
         "columns": [
-          { "key": "vendor", "width": 260, "sortable": false, "filterable": false, "header": null },
+          { "key": "vendor", "width": 260, "sortable": false, "filterable": false },
           { "key": "qualificationConfirmed", "width": 160, "sortable": false, "filterable": false }
         ],
         "args": { "id": "vendors", "idField": "tenderInvitedVendorId" },
