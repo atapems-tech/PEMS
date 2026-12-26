@@ -35,7 +35,7 @@ public static class RecordWhereGroups
     /// <summary>The condition of the operators on <paramref name="column"/>; <c>ne</c> and <c>notIn</c> keep an empty value, as the same operators of a where do.</summary>
     public static string MemberCondition(string column, JsonObject operators, Func<object?, string> param)
     {
-        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => DateTime.Now, RecordWhere.Today => DateTime.Today, var text => text };
+        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => DateTime.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
         string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
         return string.Join(" AND ", operators.Select(p => p.Key switch
         {
