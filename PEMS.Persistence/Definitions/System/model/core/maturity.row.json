@@ -8,8 +8,8 @@
     "fa": "سطر ارزیابی بلوغ"
   },
   "description": {
-    "en": "Current and target level of one sub-process. Converted from the record type maturity-row (SCRUM-1309): its table [mod].[maturity_row] moves to [maturity].[row] once, with every row.",
-    "fa": "سطح فعلی و هدف یک زیرفرآیند. برگردانده از نوع رکورد maturity-row (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [maturity].[row] می‌رود."
+    "en": "Current and target level of one sub-process.",
+    "fa": "سطح فعلی و هدف یک زیرفرآیند."
   },
   "payload": {
     "model": {
@@ -31,11 +31,38 @@
       { "slug": "target-level", "type": "number", "title": { "en": "Target level", "fa": "سطح هدف" }, "min": 1, "max": 5 },
       { "slug": "action", "type": "text", "title": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "multiline": true }
     ],
+    "list": {
+      "maturity.row.list": {
+        "title": { "en": "Maturity rows", "fa": "سطرهای ارزیابی بلوغ" },
+        "new": { "en": "New maturity row", "fa": "سطر ارزیابی بلوغ جدید" },
+        "buttons": [{ "key": "edit", "permission": "maturity.row.write" }, { "key": "toggle", "permission": "maturity.row.write" }],
+        "buttonsWidth": 260,
+        "width": 120,
+        "columns": [
+          { "key": "assessment_label", "width": 180, "sortable": false, "filterable": false },
+          { "key": "sub-process", "width": 180 },
+          "current-level",
+          "target-level",
+          { "key": "is-active", "width": 90 }
+        ],
+        "args": { "id": "maturity.row", "idField": "id", "newPermission": "maturity.row.write" },
+        "page": { "permission": "maturity.row.read" }
+      }
+    },
+    "form": {
+      "maturity.row.form": {
+        "afterSave": "list",
+        "id": "maturity.row.form",
+        "cancelUrl": "/maturity/row",
+        "create": { "title": { "en": "New maturity row", "fa": "سطر ارزیابی بلوغ جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit maturity row", "fa": "ویرایش سطر ارزیابی بلوغ" }, "warnOnLeave": true },
+        "fields": ["assessment", "sub-process", "current-level", "evidence", "target-level", "action"]
+      }
+    },
     "sources": {
       "maturity.row.level-mix": {
         "version": 1,
         "title": { "en": "Sub-processes of one assessment by current level", "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی" },
-        "description": { "en": "Aggregate read over maturity.row (SCRUM-1309).", "fa": "خواندن تجمیعی روی maturity.row (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",

@@ -33,13 +33,7 @@
         "maturity.assessment"
       ],
       "screens": [
-        "maturity.assessment.detail",
-        "maturity.assessment.form",
-        "maturity.assessment.list",
-        "maturity.criterion.form",
-        "maturity.criterion.list",
-        "maturity.row.form",
-        "maturity.row.list"
+        
       ]
     },
     "menu": { "title": {"en": "Process maturity", "fa": "بلوغ فرآیند"}, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
