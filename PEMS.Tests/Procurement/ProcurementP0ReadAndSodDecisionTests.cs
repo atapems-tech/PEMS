@@ -51,7 +51,7 @@ public class ProcurementP0ReadAndSodDecisionTests
     {
         // the create form is /f/contract-create (form permission Contracts.Create) of the model supply.contract; its action asks the access decision and creates under the gate of that permission
         var model = PEMS.Tests.TestSupport.ShippedDefinitions.ContainerPayload("model", "supply.contract");   // the sectioned container
-        Assert.Equal("Contracts.Create", model["forms"]!["contract-create"]!["payload"]!["permission"]!.GetValue<string>());
+        Assert.Equal("Contracts.Create", PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", "contract-create")["permission"]!.GetValue<string>());
         Assert.Equal("Contracts.Create", model["access"]!["gates"]!["create"]!["permission"]!.GetValue<string>());
         var (ctx, permissions, access) = await CreateAsync(nameof(Contract_CreateForm_WithoutPermission_IsForbidden));
         Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.Viewer }, "Contracts", "Create"));

@@ -67,7 +67,7 @@ public sealed class MaterialRequisitionDefinitionTests
     [Fact]
     public void The_status_form_offers_the_moves_and_the_action_runs_them_and_then_raises_the_demand_of_an_issued_requisition()
     {
-        var form = (JsonObject)File("screen", "core.mr-details")["forms"]!["mr-change-status"]!["payload"]!;
+        var form = Section(Requisition, "forms", "mr-change-status");
         var options = ((JsonArray)form["fields"]!).OfType<JsonObject>().Single(f => (string?)f["name"] == "status")["options"]!.AsArray().Select(o => (string)o!["value"]!).ToArray();
         Assert.Equal(["submit", "review", "approve", "issue", "close", "cancel"], options);
 

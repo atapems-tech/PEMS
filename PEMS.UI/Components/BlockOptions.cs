@@ -81,7 +81,6 @@ public sealed record KpiTileItem
 /// <summary>The page scripts whose markup <see cref="PemsScriptTemplates"/> serves as inert templates (SCRUM-508 item 6).</summary>
 public enum ScriptTemplateSet
 {
-    GlobalSearch,
     OrgChart,
     ContextDrawer,
     Layout,

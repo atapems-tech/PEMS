@@ -108,7 +108,7 @@ public sealed class ModelSectionsTests
 
         customer = (JsonObject)now.DeepClone();   // the customer edits the short form itself, and takes the print action away
         customer["forms"]!["item-close"]!["columns"] = 1;
-        ((JsonObject)customer["actions"]!).Remove("item-print");
+        customer.Remove("actions");   // it was the only one there
         upgraded = (JsonObject)JsonNode.Parse(DefinitionMembers.Upgrade(kind, key, now, customer, now)!.PayloadJson)!;
         Same(customer, upgraded);
     }

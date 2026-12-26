@@ -9,7 +9,6 @@ Recommended usage:
 - pems-icon-192.png : PWA manifest
 - pems-icon-512.png : PWA manifest
 - pems-icon-256.png : admin panel menu / shortcut
-- pems-icon-1024.png : master raster icon
 - pems-logo-transparent.png : full-color transparent marketing logo / login page. This is NOT an SVG vector.
 
 Example HTML:

@@ -50,10 +50,9 @@ public sealed class MrsImportShippedTests
         Assert.False(ShippedDefinitions.ContainerExists("screen", "core.mrs-import-review"));
         var screen = ShippedDefinitions.ContainerPayload("screen", "core.mrs-import");
         Assert.Contains("mrs-import-review", ((JsonArray)screen["screen"]!["replaces"]!).Select(n => (string)n!));
-        var forms = (JsonObject)screen["forms"]!;
-        Assert.Equal("mrs-import-stage", (string)forms["mrs-import-upload"]!["payload"]!["actionKey"]!);
+        Assert.Equal("mrs-import-stage", (string)ShippedDefinitions.Payload("form", "mrs-import-upload")["actionKey"]!);
         foreach (var form in new[] { "mrs-import-commit", "mrs-import-discard", "mrs-import-reject" })
-            Assert.Equal(form, (string)forms[form]!["payload"]!["actionKey"]!);
+            Assert.Equal(form, (string)ShippedDefinitions.Payload("form", form)["actionKey"]!);
         // the old permissions: upload and reject with Create, commit with Approve
         var permissions = (JsonObject)Profile()["permissions"]!;
         Assert.Equal("MrsImport.Create", (string)permissions["stage"]!);
