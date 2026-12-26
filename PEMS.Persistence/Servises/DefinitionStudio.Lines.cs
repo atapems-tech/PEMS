@@ -16,10 +16,10 @@ public sealed partial class DefinitionStudio
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
             if (BySlug(root["fields"] as JsonArray ?? [], field) is null) return $"The model has no field '{field}'.";
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return $"'{field}' is already shown.";
-            var model = reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal);
-            var written = Ways(owner).Select(way => Written(way).ToList()).ToList();   // SCRUM-1429: a form whose steps list the fields they write gets the field in each list, filled under a name of its own
-            var listed = written.All(way => way.Count == 1);
-            if (!Reads(owner, field) || !listed && !Saves(owner, field, model)) return Own;
+            var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
+            var written = Ways(owner, entry).Select(way => Written(way.Block).ToList()).ToList();   // SCRUM-1429: a form whose steps list the fields they write gets the field in each list, filled under a name of its own
+            var listed = section == "form" && written.All(way => way.Count == 1);
+            if (!listed && !(section == "form" ? Saves(owner, entry, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)) : Reads(owner, field))) return Own;
             if (listed)
                 foreach (var slugs in written.Select(way => way[0]).Where(slugs => slugs.All(s => Str(s) != field))) slugs.Add(field);
             var last = lines.Count > 0 && lines[^1] is JsonObject buttons && Str(buttons["type"]) == "actions" ? 1 : 0;   // the buttons of a row stay at its end
@@ -37,9 +37,10 @@ public sealed partial class DefinitionStudio
             var name = Str((lines[row.Index] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[row.Index]);
             lines.RemoveAt(row.Index);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is not JsonObject owner) return null;
-            foreach (var map in Ways(owner).SelectMany(Writes).Select(write => (JsonObject)write["map"]!))   // what the form no longer asks is not saved as empty
+            var ways = Ways(owner, JsonPointer.Segments(row.Pointer)[1]).Select(way => way.Block).ToList();
+            foreach (var map in ways.SelectMany(Writes).Select(write => (JsonObject)write["map"]!))   // what the form no longer asks is not saved as empty
                 foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);
-            foreach (var slugs in Ways(owner).SelectMany(Written))
+            foreach (var slugs in ways.SelectMany(Written))
                 if (slugs.FirstOrDefault(s => Str(s) == name) is { } gone) slugs.Remove(gone);
             return null;
         });
@@ -98,10 +99,10 @@ public sealed partial class DefinitionStudio
     /// Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own name; without a map it saves what it shows. Not when
     /// what it writes is a record of another model, which does not have the field.
     /// </summary>
-    private static bool Saves(JsonObject owner, string field, string model)
+    private static bool Saves(JsonObject owner, string key, string field, string model)
     {
-        var ways = Ways(owner).Select(w => (Way: w, Writes: Writes(w).ToList())).ToList();
-        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way))) return false;
+        var ways = Ways(owner, key).Select(w => (Way: w, Writes: Writes(w.Block).ToList())).ToList();
+        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way.Block, w.Way.Action))) return false;
         var writes = ways.SelectMany(w => w.Writes).ToList();
         if (writes.Any(w => Str(w["recordType"]) is { } written && written != model && written != model.Replace('.', '-'))) return false;   // a converted model may still be named as before: shop-order
         foreach (var write in writes) write["map"]![field] = field;
@@ -111,14 +112,14 @@ public sealed partial class DefinitionStudio
     private static readonly string[] Conventional = ["-create", "-edit", "-update"];
 
     /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own.</summary>
-    private static bool SavesWhatItShows(JsonObject way)
-        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Str(way["actionKey"]) is not { } action || Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
+    private static bool SavesWhatItShows(JsonObject way, string action)
+        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
 
-    /// <summary>The ways a form saves: its modes, else the form itself; a list has none.</summary>
-    private static IEnumerable<JsonObject> Ways(JsonObject owner)
+    /// <summary>The ways a form saves, each with its action (its own name when it gives none, as <see cref="ModelSections"/> writes it): its modes, else the form itself.</summary>
+    private static IEnumerable<(JsonObject Block, string Action)> Ways(JsonObject owner, string key)
     {
-        var modes = new[] { owner["create"], owner["edit"] }.OfType<JsonObject>().ToList();
-        return modes.Count > 0 ? modes : [owner];
+        var ways = new[] { "create", "edit" }.Where(mode => owner[mode] is JsonObject).Select(mode => (Block: (JsonObject)owner[mode]!, Name: $"{key}-{mode}")).ToList();
+        return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? way.Name));
     }
 
     /// <summary>SCRUM-1429: the lists of fields (<c>writes</c>) of the steps of a way that write a record of the model itself.</summary>
