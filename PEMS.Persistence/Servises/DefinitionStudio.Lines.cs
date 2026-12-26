@@ -33,7 +33,7 @@ public sealed partial class DefinitionStudio
             var name = NameOf(lines[row.Index]);
             lines.RemoveAt(row.Index);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is JsonObject owner)
-                foreach (var map in Ways(owner).SelectMany(Writes).Select(write => (JsonObject)write["map"]!))
+                foreach (var map in Ways(owner, JsonPointer.Segments(row.Pointer)[1]).SelectMany(way => Writes(way.Block)).Select(write => (JsonObject)write["map"]!))
                     foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);   // what the form no longer asks is not saved as empty
             return null;
         });
