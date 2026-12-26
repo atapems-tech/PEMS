@@ -1,6 +1,6 @@
 # ADR-0016: A form field is owned by the platform or by the application
 
-- **Status:** Accepted
+- **Status:** Superseded on 2026-12-26 by the owner (SCRUM-1423): nothing is locked in a definition. The code of this decision is removed; guideline 04 has the rule of today
 - **Date:** 2026-11-06 (owner decision, SCRUM-514 and 515); written 2026-11-21 (SCRUM-798)
 - **Decided by:** the owner
 - **Plan rows:** #515, #798

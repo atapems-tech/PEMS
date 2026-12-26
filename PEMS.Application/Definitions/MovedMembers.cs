@@ -27,7 +27,7 @@ public static class MovedMembers
 
     /// <summary>
     /// Puts the customer's <paramref name="mine"/> in place of the product's in <paramref name="container"/>, with its title. Answers why it cannot be, or null: a change made in the new container
-    /// itself stays, and a form keeps to the rules of an update (<see cref="DefinitionMembers.OwnershipConflicts"/>).
+    /// itself stays.
     /// </summary>
     public static string? Put(string kind, string key, JsonObject container, JsonObject shipped, SectionedDefinition mine)
     {
@@ -38,8 +38,7 @@ public static class MovedMembers
         if (JsonNode.Parse(mine.PayloadJson) is not JsonObject payload) return "it is not a JSON object.";
         if (DefinitionSections.Replace(kind, container, there, payload) is { } problem) return problem;
         if (mine.TitleJson is { } title && DefinitionSections.Locate(kind, key, container, mine.Kind, mine.Key) is { } placed) DefinitionMembers.Retitle(container, placed, title, mine.DescriptionJson);
-        return DefinitionMembers.OwnershipConflicts(kind, null, container, shipped).Where(c => mine.Kind == "form" && c.Form == mine.Key)
-            .Select(c => $"field '{c.Conflict.Field}': {c.Conflict.Message}").FirstOrDefault();
+        return null;
     }
 
     /// <summary>The row without the members <paramref name="product"/> holds elsewhere; null when nothing but its place in the menu is left of it, and the row itself when nothing moved.</summary>

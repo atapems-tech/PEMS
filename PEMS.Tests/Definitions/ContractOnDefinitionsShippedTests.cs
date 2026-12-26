@@ -280,8 +280,8 @@ public sealed class ContractOnDefinitionsShippedTests
     [Fact]
     public void The_contract_pages_read_the_tables_through_the_grids_and_call_no_operation()
     {
-        foreach (var screen in new[] { "core.contracts", "core.contract-details" })
-            Assert.DoesNotContain("\"provider\":\"operation\"", Container("screen", screen).ToJsonString());
+        Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Members("model", "supply.contract").ToJsonString());
+        Assert.DoesNotContain("\"provider\":\"operation\"", Container("screen", "core.contract-details").ToJsonString());
         var details = Container("screen", "core.contract-details");
         var head = details["sources"]!["contract-head"]!["payload"]!["parameters"]!;
         Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
@@ -294,8 +294,8 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["document-kind"]!.GetValue<string>());
         // the reviews and the revisions are lists of their models
-        Assert.Equal("supply.contract-review", Container("model", "supply.contract-review")["sources"]!["contract-reviews"]!["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
-        Assert.Equal("-revision-no", Container("model", "supply.contract-revision")["sources"]!["contract-revisions"]!["payload"]!["parameters"]!["sort"]![0]!.GetValue<string>());
+        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("data-source", "contract-reviews")["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("-revision-no", ShippedDefinitions.Payload("data-source", "contract-revisions")["parameters"]!["sort"]![0]!.GetValue<string>());
     }
 
     private sealed class Numbers(bool scheme) : PEMS.Application.Interfaces.INumberingService

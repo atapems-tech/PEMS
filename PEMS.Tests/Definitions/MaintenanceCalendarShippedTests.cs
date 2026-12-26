@@ -155,7 +155,7 @@ public sealed class MaintenanceCalendarShippedTests
     public void The_pages_bind_the_names_the_sources_give_and_the_old_code_is_gone()
     {
         JsonNode Screen(string key) => JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(ShippedDefinitions.Folder, "screen", "core", key + ".json")))!["payload"]!["pages"]!;
-        var views = Screen("core.maintenance-calendar")["maintenance-calendar"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>().Where(r => (string?)r["component"] == "data-view").ToList();
+        var views = ShippedDefinitions.Payload("page", "maintenance-calendar")["regions"]!["content"]!.AsArray().OfType<JsonObject>().Where(r => (string?)r["component"] == "data-view").ToList();
         Assert.Equal(2, views.Count);
         foreach (var view in views)
             Assert.Equal(("workOrderId", "title", "priority", "plannedStart", "plannedFinish", "flags"),

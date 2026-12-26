@@ -12,11 +12,7 @@
     "fa": "بازه‌ی مقداری که در یک پروفایل ارزیابی یک وضعیت را می‌دهد، روی جدول EvaluationLimits."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "evaluation-limit",
-      "titleField": "status"
-    },
+    "model": { "module": "maintenance", "slug": "evaluation-limit", "titleField": "status" },
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" },
@@ -41,17 +37,64 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "required": true },
-      { "slug": "low-value", "type": "decimal", "title": {"en": "Low value", "fa": "مقدار پایین"}, "precision": 18, "scale": 2 },
-      { "slug": "high-value", "type": "decimal", "title": {"en": "High value", "fa": "مقدار بالا"}, "precision": 18, "scale": 2 },
-      { "slug": "low-inclusive", "type": "bool", "title": {"en": "Low value included", "fa": "شامل مقدار پایین"}, "default": false },
-      { "slug": "high-inclusive", "type": "bool", "title": {"en": "High value included", "fa": "شامل مقدار بالا"}, "default": false }
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "required": true },
+      { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" }, "precision": 18, "scale": 2 },
+      { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" }, "precision": 18, "scale": 2 },
+      { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
+      { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "form": {
+      "mmd-add-evaluation-limit": {
+        "title": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Evaluation limit added.", "fa": "آستانه‌ی ارزیابی اضافه شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": {
+            "evaluationProfileId": "evaluation-profile",
+            "status": "status",
+            "lowValue": "low-value",
+            "highValue": "high-value",
+            "lowInclusive": "low-inclusive",
+            "highInclusive": "high-inclusive"
+          },
+          "required": ["evaluation-profile"],
+          "deny": [
+            { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
+            {
+              "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)",
+              "message": {
+                "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
+                "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
+              }
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "evaluationProfileId",
+            "label": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "mmd-profiles-choices"
+          },
+          { "name": "status", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "lowValue", "label": { "en": "Low value", "fa": "مقدار پایین" }, "kind": "number" },
+          { "name": "highValue", "label": { "en": "High value", "fa": "مقدار بالا" }, "kind": "number" },
+          { "name": "lowInclusive", "label": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "kind": "checkbox" },
+          { "name": "highInclusive", "label": { "en": "High value included", "fa": "شامل مقدار بالا" }, "kind": "checkbox" }
+        ],
+        "columns": 1
+      }
     }
   }
 }

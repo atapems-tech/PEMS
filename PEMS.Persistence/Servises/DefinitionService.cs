@@ -15,7 +15,7 @@ namespace PEMS.Persistence.Services;
 /// optimistic concurrency by revision numbers, kind validation, references, per-kind cache stamps. The REST API is its only caller.
 /// Its parts: the edits (here), the versions and their saving, the definitions a container holds, the export and import, and the shipping.
 /// </summary>
-public sealed partial class DefinitionService : IDefinitionService, IDefinitionShipper, IDefinitionPreflight
+public sealed partial class DefinitionService : IDefinitionService, IDefinitionShipper
 {
     private static readonly Regex KeyPattern = new(@"^[a-z0-9]+([._-][a-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly Regex AppKeyPattern = new(@"^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
@@ -227,13 +227,13 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         return errors.Count > 0 ? VersionOutcome.Invalid(errors) : VersionOutcome.Ok(Payload(def, draft));
     }
 
-    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), the platform fields, a definition another container holds, then the keyed checks (SCRUM-1262).</summary>
+    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), a definition another container holds, then the keyed checks (SCRUM-1262).</summary>
     private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, DefinitionVersion draft, IReadOnlyCollection<int>? together, CancellationToken ct)
     {
         var payloadJson = draft.PayloadJson;
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
-        var errors = Check(def.Kind, payloadJson).Concat(await OwnershipErrorsAsync(def, payloadJson, ct, ProductOf(def, draft))).ToList();
+        var errors = Check(def.Kind, payloadJson).ToList();
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));   // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);

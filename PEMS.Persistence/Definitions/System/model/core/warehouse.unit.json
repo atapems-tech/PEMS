@@ -12,11 +12,7 @@
     "fa": "واحدهایی که کالاها با آن‌ها شمرده می‌شوند، روی جدول MaterialUOMs."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "unit",
-      "titleField": "name"
-    },
+    "model": { "module": "warehouse", "slug": "unit", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
@@ -26,15 +22,109 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 20, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 100, "required": true },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
-      { "slug": "conversion-factor", "type": "decimal", "title": {"en": "Conversion factor", "fa": "ضریب تبدیل"}, "precision": 18, "scale": 6 }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 100, "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "precision": 18, "scale": 6 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
+    },
+    "list": {
+      "uoms": {
+        "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
+        "description": { "en": "Units of measure list (page definition)", "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)" },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          "conversionFactor",
+          { "key": "isActive", "width": 100 }
+        ],
+        "width": 140,
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
+        "args": { "idField": "materialUOMId" },
+        "rows": {
+          "title": { "en": "Units of measure rows", "fa": "ردیف‌های واحدهای اندازه‌گیری" },
+          "description": { "en": "The rows of the units of measure grid", "fa": "ردیف‌های جدول واحدهای اندازه‌گیری" },
+          "as": { "conversionFactor": "conversion-factor", "isActive": "is-active", "materialUOMId": "id" },
+          "search": ["code", "name", "description"]
+        }
+      }
+    },
+    "form": {
+      "uoms": {
+        "name": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
+        "description": {
+          "en": "Create unit of measure / Edit unit of measure (one form, create and edit modes)",
+          "fa": "ایجاد واحد اندازه‌گیری / ویرایش واحد اندازه‌گیری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "warnOnLeave": true,
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
+          "save": {
+            "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." },
+            "redirect": "/p/uoms",
+            "handler": "record.create",
+            "gate": "create",
+            "map": ["code", "name", "description"],
+            "required": ["code", "name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
+          "fields": { "code": { "readOnly": true } },
+          "save": {
+            "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
+            "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." },
+            "redirect": "/p/uoms",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "InventoryMasterData.Edit",
+              "map": ["name", "description"],
+              "required": ["name"],
+              "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+            }
+          }
+        },
+        "fields": [
+          { "name": "code", "maxLength": 30, "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
+          { "name": "name", "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          { "name": "description", "kind": "textArea", "maxLength": 500 }
+        ]
+      }
+    },
+    "detail": {
+      "uoms-details": {
+        "title": { "en": "Units of measure details", "fa": "جزئیات واحدهای اندازه‌گیری" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "uoms-record",
+          "url": "/d/uoms-grid",
+          "idField": "materialUOMId",
+          "fields": [
+            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            { "key": "conversionFactor", "label": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/uoms",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/uoms",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
     }
   }
 }

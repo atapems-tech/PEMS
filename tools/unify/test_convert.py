@@ -392,6 +392,51 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(model["payload"]["menu"], {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
         self.assertEqual(model["payload"]["pages"], {"shop-lines": page})
 
+    def test_a_page_with_a_filter_beside_its_list_goes_to_the_model_of_the_list(self):   # SCRUM-1423
+        def grid(record):
+            return {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": record}}}
+        def lines(url):
+            return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name"}]}}
+        def screen(*parts):
+            page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "route": "shop-lines", "regions": {"content": [*parts]}}}
+            return doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
+                                                "sources": {"lines-grid": grid("shop.line"), "units": grid("shop.unit")}})
+        filters = {"id": "filters", "component": "page-filters", "bindings": {"filterOptions": [{"field": "unit", "source": "/d/units"}]}}
+        models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": [{"slug": "name", "type": "text"}]}) for s in ("line", "unit")}
+
+        def home(page):
+            docs = {**models, "screen/core/shop.lines.json": page}
+            return readable.model_of(page, readable.record_names(docs), readable.sources_of(docs))
+        listed = screen(filters, lines("/d/lines-grid?f.unit={{params.unit|url}}"))
+        self.assertEqual(home(listed), "model/core/shop.line.json")
+        self.assertIsNone(home(screen(filters, lines("/d/lines-grid"), lines("/d/units"))), "two lists: no one's page")
+        self.assertIsNone(home(screen(filters, lines("/d/lines-grid?f.unit={{params.id|url}}"))), "the lines of one unit")
+        model = copy.deepcopy(models["model/core/shop.line.json"])
+        readable.move_screen(listed, model)
+        new, _ = readable.convert_model(model, readable.users({"model/core/shop.line.json": model}))
+        entry = new["payload"]["list"]["shop-lines"]
+        self.assertEqual((entry["columns"], entry["parts"]["content"][1]), (["name"], {"id": "lines", "list": "data-grid"}))
+        hidden = copy.deepcopy(new)
+        hidden["payload"]["list"]["shop-lines"] = {k: v for k, v in entry.items() if k not in ("columns", "args")} | {"parts": listed["payload"]["pages"]["shop-lines"]["payload"]["regions"]}
+        readable.open_lists(hidden)
+        self.assertEqual(readable.convert_model(hidden, readable.users({"model/core/shop.line.json": hidden}))[0]["payload"]["list"], new["payload"]["list"], "a list hidden in a part gets its columns")
+
+    def test_a_form_goes_to_the_one_model_it_saves_and_leaves_the_text_beside_it(self):   # SCRUM-1423
+        def saves(*records):
+            return {"version": 1, "title": T("Save", "ذخیره"), "payload": {"kind": "handler", "handler": "action.steps",
+                    "parameters": {"steps": [{"handler": "record.create", "parameters": {"recordType": r, "map": {"name": "name"}}} for r in records]}}}
+        form = {"version": 1, "title": T("Line", "ردیف"), "payload": {"id": "f", "fields": [{"name": "name"}]}}
+        forms = {k: {**form, "payload": {**form["payload"], "actionKey": k}} for k in ("line-new", "both-new")}
+        module = doc("module", "shop", {"module": {"key": "shop"}, "forms": forms, "actions": {"line-new": saves("shop.line"), "both-new": saves("shop.line", "shop.unit")}})
+        text = cv.dump(module)
+        docs = {"module/core/shop.json": module, **{f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": []}) for s in ("line", "unit")}}
+        left = readable.bring_members(docs, readable.record_names(docs), {"model/core/shop.line.json"})
+        self.assertEqual(left, {"module/core/shop.json": {("forms", "line-new"), ("actions", "line-new")}})
+        self.assertEqual(list(docs["model/core/shop.line.json"]["payload"]["forms"]), ["line-new"])
+        rest = readable.without_members(text, left["module/core/shop.json"])
+        self.assertEqual(json.loads(rest), module)
+        self.assertTrue(set(rest.splitlines()) <= {*text.splitlines(), *(line.rstrip(",") for line in text.splitlines())}, "no other line of the file changed")
+
     def test_the_users_of_a_member_are_found_by_every_form_of_address(self):   # SCRUM-1328
         action = {"version": 1, "title": T("A", "الف"), "payload": {"kind": "handler", "handler": "record.toggle"}}
         model = doc("model", "shop.line", {"actions": {k: action for k in ("goods-row-take", "tools-row-take", "other-row-take")}, "sources": {"line-label": action}})

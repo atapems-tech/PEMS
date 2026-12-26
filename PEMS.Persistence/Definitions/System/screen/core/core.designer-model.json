@@ -302,6 +302,31 @@
                 }
               },
               {
+                "id": "list-page",
+                "component": "card-list",
+                "settings": {
+                  "layout": "row"
+                },
+                "inputs": {
+                  "id": "studio-list-page",
+                  "label": {
+                    "en": "The page of the users",
+                    "fa": "صفحه کاربران"
+                  },
+                  "empty": {
+                    "en": "No page shows a list of this model.",
+                    "fa": "هیچ صفحه‌ای فهرستی از این مدل نشان نمی‌دهد."
+                  }
+                },
+                "visible": "params.part == 'list'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-list-page?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:page",
+                    "into": "items"
+                  }
+                }
+              },
+              {
                 "id": "list-lines",
                 "component": "card-list",
                 "settings": {
@@ -2202,6 +2227,25 @@
           "permission": "Definitions.View",
           "parameters": {
             "url": "/p/designer-model?key={module}.{model}&module={module}&part=list&view={view}"
+          }
+        }
+      },
+      "designer-list-page": {
+        "version": 1,
+        "title": {
+          "en": "Designer: the page of a list",
+          "fa": "طراح: صفحه یک فهرست"
+        },
+        "description": {
+          "en": "The page on which the users see the chosen list (f.show=page).",
+          "fa": "صفحه‌ای که کاربران فهرست انتخاب‌شده را در آن می‌بینند (f.show=page)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-lines",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/p/{view}"
           }
         }
       },

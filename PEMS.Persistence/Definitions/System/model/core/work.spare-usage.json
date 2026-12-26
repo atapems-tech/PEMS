@@ -12,17 +12,10 @@
     "fa": "قطعات یدکی مصرف‌شده در یک دستور کار روی جدول MaintenanceSpareUsages. فقط با ثبت مصرف و برگشت قطعه نوشته می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "spare-usage",
-      "titleField": "usage-date"
-    },
+    "model": { "module": "work", "slug": "spare-usage", "titleField": "usage-date" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "MaintenanceSpareUsages",
-          "key": "MaintenanceSpareUsageId"
-        },
+        "table": { "name": "MaintenanceSpareUsages", "key": "MaintenanceSpareUsageId" },
         "columns": {
           "work-order": "WorkOrderId",
           "material-item": "MaterialItemId",
@@ -32,120 +25,180 @@
           "returned-quantity": "ReturnedQuantity",
           "usage-date": "UsageDate"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": {
-          "en": "Work order",
-          "fa": "دستور کار"
-        },
-        "target": "work.work-order",
-        "required": true
-      },
+      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
       {
         "slug": "material-item",
         "type": "lookup",
-        "title": {
-          "en": "Material",
-          "fa": "قلم کالا"
-        },
+        "title": { "en": "Material", "fa": "قلم کالا" },
         "target": "entity:MaterialItem",
         "targetLabel": "MaterialCode",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "quantity",
-        "type": "decimal",
-        "title": {
-          "en": "Quantity",
-          "fa": "مقدار"
-        },
-        "precision": 18,
-        "scale": 3,
-        "required": true
-      },
-      {
-        "slug": "unit-cost",
-        "type": "decimal",
-        "title": {
-          "en": "Unit cost",
-          "fa": "هزینه واحد"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "total-cost",
-        "type": "decimal",
-        "title": {
-          "en": "Total cost",
-          "fa": "هزینه کل"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "returned-quantity",
-        "type": "decimal",
-        "title": {
-          "en": "Returned quantity",
-          "fa": "مقدار برگشتی"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "usage-date",
-        "type": "datetime",
-        "title": {
-          "en": "Usage date",
-          "fa": "تاریخ مصرف"
-        },
-        "required": true
-      }
+      { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "مقدار" }, "precision": 18, "scale": 3, "required": true },
+      { "slug": "unit-cost", "type": "decimal", "title": { "en": "Unit cost", "fa": "هزینه واحد" }, "precision": 18, "scale": 2 },
+      { "slug": "total-cost", "type": "decimal", "title": { "en": "Total cost", "fa": "هزینه کل" }, "precision": 18, "scale": 2 },
+      { "slug": "returned-quantity", "type": "decimal", "title": { "en": "Returned quantity", "fa": "مقدار برگشتی" }, "precision": 18, "scale": 2 },
+      { "slug": "usage-date", "type": "datetime", "title": { "en": "Usage date", "fa": "تاریخ مصرف" }, "required": true }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "gates": { "create": { "permission": "WorkOrder.Edit" } }
+    },
+    "form": {
+      "work-order-add-spare-usage": {
+        "title": { "en": "Record a spare part used", "fa": "ثبت قطعه‌ی یدکی مصرفی" },
+        "submitLabel": { "en": "Record a spare part used", "fa": "ثبت قطعه‌ی یدکی مصرفی" },
+        "save": {
+          "title": { "en": "Record spare part usage", "fa": "ثبت مصرف قطعه" },
+          "permission": "WorkOrder.Edit",
+          "success": { "en": "The spare part usage was recorded.", "fa": "مصرف قطعه ثبت شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Add" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
+            },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "coalesce(number(values.quantity), 0) <= 0",
+                    "message": { "en": "The used quantity must be greater than zero.", "fa": "تعداد مصرف باید بزرگ‌تر از صفر باشه." }
+                  },
+                  { "when": "coalesce(number(values.unitCost), 0) < 0", "message": { "en": "The unit cost cannot be negative.", "fa": "قیمت واحد نمی‌تونه منفی باشه." } }
+                ],
+                "values": { "total": "isEmpty(values.unitCost) ? '' : number(values.unitCost) * number(values.quantity)", "at": "now()" }
+              }
+            },
+            {
+              "as": "item",
+              "handler": "record.read",
+              "parameters": {
+                "permission": "WorkOrder.Edit",
+                "missing": { "en": "The material item was not found or is inactive.", "fa": "قلم کالا پیدا نشد یا غیرفعال است." },
+                "recordType": "warehouse.material-item",
+                "match": { "id": "id" }
+              },
+              "values": { "id": "field:materialItemId" }
+            },
+            {
+              "as": "stock",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "warehouse.stock",
+                "permission": "WorkOrder.Edit",
+                "match": { "material-item": "materialItemId" },
+                "where": { "is-active": true },
+                "orderExpr": "row['on-hand-quantity'] - row['reserved-quantity']",
+                "desc": true,
+                "missing": { "en": "Not enough stock - available quantity of \"{description}\": 0.", "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{description}»: 0." }
+              },
+              "values": { "description": "step:item.description" }
+            },
+            {
+              "handler": "record.post",
+              "parameters": {
+                "legs": [
+                  {
+                    "balance": "warehouse.stock",
+                    "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
+                    "activeOnly": true,
+                    "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
+                    "stamp": "last-updated",
+                    "refuse": [
+                      {
+                        "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)",
+                        "message": {
+                          "en": "Not enough stock - available quantity of \"{posted.description}\": {= balance['on-hand-quantity'] - balance['reserved-quantity']}.",
+                          "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{posted.description}»: {= balance['on-hand-quantity'] - balance['reserved-quantity']}."
+                        }
+                      }
+                    ],
+                    "ledger": {
+                      "model": "warehouse.movement",
+                      "values": {
+                        "material-item": "posted.material",
+                        "warehouse": "posted.warehouse",
+                        "storage-location": "posted.location",
+                        "transaction-type": "'Issue'",
+                        "quantity": "number(posted.quantity)",
+                        "reference-type": "'WorkOrder'",
+                        "reference-id": "posted.workOrderId",
+                        "work-order": "posted.workOrderId",
+                        "employee": "user.employee",
+                        "transaction-date": "now()",
+                        "reason": "'مصرف در WorkOrder #' + posted.workOrderId"
+                      }
+                    }
+                  }
+                ]
+              },
+              "values": {
+                "material": "field:materialItemId",
+                "description": "step:item.description",
+                "warehouse": "step:stock.warehouse",
+                "location": "step:stock.storage-location"
+              }
+            },
+            {
+              "as": "usage",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "work.spare-usage",
+                "gate": "create",
+                "map": {
+                  "workOrderId": "work-order",
+                  "materialItemId": "material-item",
+                  "quantity": "quantity",
+                  "unitCost": "unit-cost",
+                  "total": "total-cost",
+                  "at": "usage-date"
+                }
+              },
+              "values": { "total": "step:v.total", "at": "step:v.at" }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": {
+                "recordType": "work.work-order",
+                "part": "SpareParts",
+                "action": "Add",
+                "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}"
+              },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
           {
-            "roles": [
-              "SystemAdmin"
-            ]
+            "name": "correctionReason",
+            "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
+            "maxLength": 500
           },
           {
-            "permission": "WorkOrder.View"
-          }
+            "name": "materialItemId",
+            "label": { "en": "Spare part", "fa": "قطعه" },
+            "kind": "select",
+            "optionsFrom": "work-order-material-item-options-opts",
+            "searched": true,
+            "optionsArgs": { "id": "workOrderId" },
+            "required": true
+          },
+          { "name": "quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.01" },
+          { "name": "unitCost", "label": { "en": "Unit cost (optional)", "fa": "هزینه واحد (اختیاری)" }, "kind": "number", "step": "0.01" }
         ]
-      },
-      "gates": {
-        "create": {
-          "permission": "WorkOrder.Edit"
-        }
       }
     }
   }

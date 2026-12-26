@@ -6,7 +6,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1420: the page on which the users see the records of a model, for the link after a publish: the one its list names, its first list, the page under its own key, or the page of the menu whose
+/// SCRUM-1420: the page on which the users see the records of a model, for the link after a publish: the one its list names, its list in the menu or its first one, the page under its own key, or the page of the menu whose
 /// first list reads the model (of several the one named after the model). Null when there is none: a wrong address is worse than no link.
 /// </summary>
 public static partial class ModelUsersPage
@@ -27,10 +27,17 @@ public static partial class ModelUsersPage
         return null;
     }
 
-    /// <summary>The page the list of the model names, or its first list; null for a model without a list of its own.</summary>
+    /// <summary>The page the list of the model names, or its main list; null for a model without a list of its own.</summary>
     public static string? OwnList(JsonObject model)
-        => model["list"] is not JsonObject lists ? null
-            : KindChecks.Str(lists["page"]) ?? (lists.FirstOrDefault(l => l.Value is JsonObject).Key is { } first ? "/p/" + first : null);
+        => model["list"] is not JsonObject lists ? null : KindChecks.Str(lists["page"]) ?? (Main(model, lists.Where(l => l.Value is JsonObject).Select(l => l.Key)) is { } main ? "/p/" + main : null);
+
+    /// <summary>Of several lists of a model the one its place in the menu opens, else the first; null when there is none.</summary>
+    public static string? Main(JsonObject model, IEnumerable<string> lists)
+    {
+        var known = lists.ToList();
+        var places = model["menu"]?["links"] is JsonArray links ? links.OfType<JsonObject>() : model["menu"] is JsonObject place ? [place] : [];
+        return places.Select(p => KindChecks.Str(p["page"])).FirstOrDefault(p => p is not null && known.Contains(p)) ?? known.FirstOrDefault();
+    }
 
     /// <summary>The pages with the name of the model in their key first, then the shorter key. Pure.</summary>
     public static IEnumerable<string> InOrder(IEnumerable<string> pages, string key)

@@ -12,11 +12,7 @@
     "fa": "اولویتی که درخواست کار از وضعیت یافته می‌گیرد، روی جدول ConditionPriorityMappings."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "condition-priority",
-      "titleField": "condition"
-    },
+    "model": { "module": "maintenance", "slug": "condition-priority", "titleField": "condition" },
     "storage": {
       "adopt": {
         "table": { "name": "ConditionPriorityMappings", "key": "ConditionPriorityMappingId" },
@@ -26,15 +22,45 @@
       }
     },
     "fields": [
-      { "slug": "condition", "type": "text", "title": {"en": "Condition", "fa": "وضعیت تجهیز"}, "maxLength": 50, "required": true },
-      { "slug": "priority", "type": "text", "title": {"en": "Priority", "fa": "اولویت"}, "maxLength": 20, "default": "Medium" },
-      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false }
+      { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
+      { "slug": "priority", "type": "text", "title": { "en": "Priority", "fa": "اولویت" }, "maxLength": 20, "default": "Medium" },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "form": {
+      "mmd-create-condition-priority-mapping": {
+        "title": { "en": "Create condition to priority mapping", "fa": "ایجاد نگاشت وضعیت به اولویت" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Condition to priority mapping created.", "fa": "نگاشت وضعیت به اولویت ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": ["condition", "priority"],
+          "required": ["condition", "priority"],
+          "unique": [{ "fields": ["condition"], "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." } }]
+        },
+        "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true, "maxLength": 500 }],
+        "columns": 1
+      },
+      "mmd-update-condition-priority-mapping": {
+        "title": { "en": "Update condition to priority mapping", "fa": "ویرایش نگاشت وضعیت به اولویت" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Condition to priority mapping updated.", "fa": "نگاشت وضعیت به اولویت به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.update",
+          "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["priority"], "required": ["priority"] }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
+        "columns": 1
+      }
     }
   }
 }

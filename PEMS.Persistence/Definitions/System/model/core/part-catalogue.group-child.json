@@ -12,30 +12,13 @@
     "en": "The commodity groups 2 allowed for a commodity group 1, on the table PartCatalogueCommodityGroupChildren."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "group-child",
-      "titleField": "child-group"
-    },
+    "model": { "module": "part-catalogue", "slug": "group-child", "titleField": "child-group" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueCommodityGroupChild",
-        "table": {
-          "name": "PartCatalogueCommodityGroupChildren",
-          "key": "CommodityGroupChildId"
-        },
-        "columns": {
-          "parent-group": "ParentGroupId",
-          "child-group": "ChildGroupId",
-          "needs-confirmation": "NeedsConfirmation"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "table": { "name": "PartCatalogueCommodityGroupChildren", "key": "CommodityGroupChildId" },
+        "columns": { "parent-group": "ParentGroupId", "child-group": "ChildGroupId", "needs-confirmation": "NeedsConfirmation" },
+        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -43,48 +26,38 @@
       {
         "slug": "parent-group",
         "type": "lookup",
-        "title": {
-          "fa": "گروه کالای ۱",
-          "en": "Commodity group 1"
-        },
+        "title": { "fa": "گروه کالای ۱", "en": "Commodity group 1" },
         "target": "part-catalogue.commodity-group",
         "required": true
       },
       {
         "slug": "child-group",
         "type": "lookup",
-        "title": {
-          "fa": "گروه کالای ۲",
-          "en": "Commodity group 2"
-        },
+        "title": { "fa": "گروه کالای ۲", "en": "Commodity group 2" },
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      {
-        "slug": "needs-confirmation",
-        "type": "bool",
-        "title": {
-          "fa": "نیازمند تایید",
-          "en": "Needs confirmation"
-        },
-        "default": false
-      }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "delete"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    "access": { "everyone": ["read", "create", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "form": {
+      "pc-admin-add-group-child": {
+        "title": { "en": "Map a group 2 under a group 1", "fa": "نگاشت گروه ۲ زیر گروه ۱" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "permission": "PartCatalogue.Admin",
+          "success": { "en": "Saved.", "fa": "ذخیره شد." },
+          "redirect": "/p/pc-admin",
+          "handler": "record.create",
+          "map": { "parentGroupId": "parent-group", "childGroupId": "child-group" },
+          "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
+        },
+        "fields": [
+          { "name": "parentGroupId", "label": { "en": "Group 1 id", "fa": "شناسه‌ی گروه ۱" }, "kind": "number", "required": true },
+          { "name": "childGroupId", "label": { "en": "Group 2 id", "fa": "شناسه‌ی گروه ۲" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
+      }
     }
   }
 }

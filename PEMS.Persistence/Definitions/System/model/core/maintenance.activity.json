@@ -12,26 +12,14 @@
     "fa": "فعالیت‌های نگهداری با کلاس‌های تجهیزی که هرکدام برای آن‌هاست، روی جدول MaintenanceActivities."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "activity",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "activity", "titleField": "name" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "MaintenanceActivities",
-          "key": "MaintenanceActivityId"
-        },
+        "table": { "name": "MaintenanceActivities", "key": "MaintenanceActivityId" },
         "columns": {
           "code": "Code",
           "name": "Name",
-          "classes": {
-            "links": "MaintenanceActivityEquipmentClass",
-            "key": "MaintenanceActivityId",
-            "value": "EquipmentClassId",
-            "table": "MaintenanceActivityEquipmentClasses"
-          },
+          "classes": { "links": "MaintenanceActivityEquipmentClass", "key": "MaintenanceActivityId", "value": "EquipmentClassId", "table": "MaintenanceActivityEquipmentClasses" },
           "standards": {
             "links": "MaintenanceActivityStandardReference",
             "key": "MaintenanceActivityId",
@@ -51,13 +39,7 @@
           "maintenance-type": "MaintenanceTypeId",
           "name-fa": "NameFa"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
@@ -87,28 +69,47 @@
       { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "MaintenanceMasterData.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "form": {
+      "mmd-create-maintenance-activity": {
+        "title": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance activity created.", "fa": "فعالیت تعمیراتی ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "maintenanceGroupId": "group", "maintenanceTypeId": "maintenance-type", "description": "description" },
+          "required": ["group"],
+          "unique": [{ "fields": ["code"], "message": { "en": "A maintenance activity with this code already exists.", "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد." } }],
+          "deny": [
+            {
+              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+              "message": { "en": "The maintenance activity code and name are required.", "fa": "کد و نام فعالیت تعمیراتی الزامی هستند." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "name", "maxLength": 500 },
+          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
+          {
+            "name": "maintenanceGroupId",
+            "label": { "en": "Maintenance group", "fa": "گروه تعمیراتی" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "mmd-groups-choices"
+          },
+          { "name": "maintenanceTypeId", "label": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "kind": "select", "optionsFrom": "mmd-maintenance-types-choices" },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      }
     }
   }
 }

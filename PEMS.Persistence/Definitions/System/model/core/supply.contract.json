@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no", "workflow": "contract" },
+    "menu": { "in": "proc.sub.contracts", "order": 10, "key": "proc.contracts", "icon": "bi-file-earmark-ruled" },
     "storage": {
       "adopt": {
         "entity": "Contract",
@@ -150,6 +151,90 @@
         "create": { "permission": "Contracts.Create", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
       },
       "grants": [{ "permission": "Vendors.View", "fields": ["vendor"] }]
+    },
+    "list": {
+      "contracts": {
+        "title": { "en": "Contracts", "fa": "قراردادها" },
+        "description": { "en": "Contracts with their status and value (page definition)", "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)" },
+        "permission": "Contracts.View",
+        "columns": [
+          { "key": "contractNo", "header": { "en": "Contract no", "fa": "شماره قرارداد" }, "width": 140 },
+          { "key": "project", "width": 180, "header": null },
+          { "key": "vendor", "width": 200, "header": null },
+          { "key": "contractValue", "header": { "en": "Value", "fa": "مبلغ" } },
+          { "key": "currency", "width": 70 },
+          { "key": "startDate", "type": "date" },
+          { "key": "endDate", "type": "date" },
+          {
+            "key": "status",
+            "type": "badge",
+            "tones": {
+              "Signed": "success",
+              "Effective": "success",
+              "Completed": "info",
+              "Closed": "info",
+              "UnderReview": "warning",
+              "Terminated": "danger",
+              "Cancelled": "danger",
+              "Draft": "neutral",
+              "Approved": "neutral",
+              "Rejected": "neutral",
+              "Pending": "neutral",
+              "Active": "success"
+            }
+          },
+          { "key": "purchaseOrdersCount", "header": { "en": "POs", "fa": "سفارش" }, "width": 70, "type": "number" },
+          { "key": "requiresInspection", "header": { "en": "Inspection", "fa": "بازرسی" }, "width": 90 }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "open", "url": "/p/contract-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "idField": "contractId", "pageSize": 25, "height": 520, "newUrl": "/f/contract-create", "newLabel": { "en": "New contract", "fa": "قرارداد جدید" } },
+        "parts": { "content": [{ "id": "contracts", "list": "def:entity-list" }] },
+        "rows": {
+          "key": "contract-list",
+          "version": 2,
+          "permission": "Contracts.View",
+          "fields": ["contract-no", "project", "vendor", "contract-value", "currency", "start-date", "end-date", "state", "requires-inspection", "created-at"],
+          "as": {
+            "project": "projectText",
+            "vendor": "vendorText",
+            "contractNo": "contract-no",
+            "projectId": "project",
+            "vendorId": "vendor",
+            "contractValue": "contract-value",
+            "startDate": "start-date",
+            "endDate": "end-date",
+            "requiresInspection": "requires-inspection",
+            "createdDate": "created-at",
+            "contractId": "id"
+          },
+          "search": ["contract-no"],
+          "sort": ["-created-at"],
+          "lookups": [
+            { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
+            { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
+          ],
+          "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "en": "Draft", "fa": "Draft" },
+                "under-review": { "en": "UnderReview", "fa": "UnderReview" },
+                "approved": { "en": "Approved", "fa": "Approved" },
+                "signed": { "en": "Signed", "fa": "Signed" },
+                "effective": { "en": "Effective", "fa": "Effective" },
+                "completed": { "en": "Completed", "fa": "Completed" },
+                "terminated": { "en": "Terminated", "fa": "Terminated" },
+                "rejected": { "en": "Rejected", "fa": "Rejected" },
+                "active": { "en": "Active", "fa": "Active" }
+              }
+            }
+          ]
+        }
+      }
     },
     "form": {
       "contract-create": {

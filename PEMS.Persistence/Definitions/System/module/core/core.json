@@ -107,7 +107,6 @@
         "core.shared-platform",
         "core.sod-policies",
         "core.staged-import-review",
-        "core.storage-locations",
         "core.storage-providers",
         "core.storage-routing",
         "core.users"

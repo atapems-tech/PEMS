@@ -335,11 +335,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true },
-          {
-            "name": "disposition",
-            "label": { "en": "Disposition", "fa": "Disposition" },
-            "required": true
-          },
+          { "name": "disposition", "label": { "en": "Disposition", "fa": "Disposition" }, "required": true },
           { "name": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "kind": "textArea", "maxLength": 2000 },
           { "name": "correctiveAction", "label": { "en": "Corrective action", "fa": "اقدام اصلاحی" }, "kind": "textArea", "maxLength": 2000 },
           { "name": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "kind": "textArea", "maxLength": 2000 }

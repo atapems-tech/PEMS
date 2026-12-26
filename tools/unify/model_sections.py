@@ -21,6 +21,8 @@ SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
     (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
     (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
 MODES = ("create", "edit")
+LIST = "list"   # the property of a part that shows the list of its entry: the component it is shown with
+LIST_PAGE = "def:entity-list"
 INPUTS = json.loads((Path(__file__).resolve().parents[2] / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 
 
@@ -183,10 +185,12 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
         if "buttons" in e:
             columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
                             "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
-        args = {"url": "/d/" + e.get("rows", {}).get("key", key + "-grid"), "viewsKey": key, "columns": columns, "variant": "minimal", "fit": "viewport", "density": "compact"}
-        if "new" in e:
-            args |= {"newUrl": "/f/" + key, "newLabel": e["new"]}
-        out |= {"template": "entity-list", "args": over(args, e.get("args") or {})}
+        place = list_part(e.get("parts"))
+        args = over(list_args(key, e.get("rows"), place) | {"columns": columns} | ({"newUrl": "/f/" + key, "newLabel": e["new"]} if "new" in e else {}), e.get("args") or {})
+        if place is None:
+            out |= {"template": "entity-list", "args": args}
+        else:
+            e = {**e, "parts": with_list(e["parts"], args)}
     elif "args" in e:
         out["args"] = e["args"]
     if "record" in e:
@@ -199,6 +203,29 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
     elif "parts" in e:
         out["regions"] = shown_parts(e["parts"], lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
     return out
+
+
+def parts_of(regions) -> list[dict]:
+    """Every part of the regions of a page."""
+    return [p for parts in regions.values() if isinstance(parts, list) for p in parts if isinstance(p, dict)] if isinstance(regions, dict) else []
+
+
+def list_part(regions) -> dict | None:
+    """The part that shows the list of its entry; None when the page is the list alone."""
+    return next((p for p in parts_of(regions) if LIST in p), None)
+
+
+def list_args(key: str, rows: dict | None, place: dict | None) -> dict:
+    """What a list is given when its entry says nothing else: its rows, and as a list page also its look and the key of its saved views."""
+    args = {"url": "/d/" + (rows or {}).get("key", key + "-grid")} | ({"id": place["id"]} if place and "id" in place else {})
+    return args | ({"viewsKey": key, "variant": "minimal", "fit": "viewport", "density": "compact"} if place is None or place[LIST] == LIST_PAGE else {})
+
+
+def with_list(regions: dict, args: dict) -> dict:
+    """The regions with the list where its part stands."""
+    def part(p):
+        return {**{k: v for k, v in p.items() if k != LIST}, "component": p[LIST], "inputs": args} if isinstance(p, dict) and LIST in p else p
+    return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()}
 
 
 def shown_parts(regions, change):

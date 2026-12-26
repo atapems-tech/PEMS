@@ -50,6 +50,29 @@
         { "permission": "CriticalityAssessment.View", "fields": ["name", "is-active"] }
       ]
     },
+    "form": {
+      "mmd-create-equipment-class": {
+        "title": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+          "required": ["code", "name"],
+          "unique": [{ "fields": ["code"], "message": { "en": "An equipment class with the same code already exists.", "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد." } }]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "name", "maxLength": 500 },
+          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      }
+    },
     "detail": {
       "classification-coverage": {
         "title": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" },

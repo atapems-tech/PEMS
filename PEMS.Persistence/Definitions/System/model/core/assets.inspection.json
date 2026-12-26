@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "inspection", "titleField": "inspection-type" },
+    "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
       "adopt": {
         "entity": "InspectionRecord",
@@ -69,6 +70,110 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "grants": [{ "permission": "Inspection.View" }, { "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "condition", "result"] }]
+    },
+    "list": {
+      "inspections": {
+        "title": { "en": "Inspections", "fa": "بازرسی‌ها" },
+        "description": { "en": "Inspection records of the whole fleet (page definition)", "fa": "سوابق بازرسی همه‌ی تجهیزات (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Inspection.View",
+        "columns": [
+          { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 140 },
+          { "key": "inspectionType", "header": { "en": "Type", "fa": "نوع" }, "width": 150 },
+          { "key": "inspectionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
+          { "key": "inspector", "width": 150 },
+          { "key": "measurementValue", "header": { "en": "Value", "fa": "مقدار" } },
+          { "key": "measurementUnit", "width": 80 },
+          { "key": "lowerLimit", "header": { "en": "Lower", "fa": "حد پایین" } },
+          { "key": "upperLimit", "header": { "en": "Upper", "fa": "حد بالا" } },
+          {
+            "key": "conditionStatus",
+            "header": { "en": "Condition", "fa": "وضعیت" },
+            "width": 110,
+            "type": "badge",
+            "tones": { "Alert": "danger", "Normal": "success", "N/A": "neutral" }
+          },
+          { "key": "nextInspectionDate", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
+          {
+            "key": "dueStatus",
+            "header": { "en": "Due status", "fa": "وضعیت سررسید" },
+            "width": 100,
+            "type": "badge",
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success", "N/A": "neutral" }
+          }
+        ],
+        "width": 90,
+        "buttons": [
+          { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/Equipment/Details/{raw.equipmentId}" },
+          {
+            "key": "raise",
+            "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" },
+            "url": "/a/inspection-raise-work-request",
+            "method": "post",
+            "tone": "danger",
+            "icon": "bi-exclamation-triangle",
+            "showWhen": "row.conditionStatus == 'Alert'",
+            "values": {
+              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
+              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+              "equipmentId": "{raw.equipmentId}"
+            }
+          }
+        ],
+        "buttonsWidth": 190,
+        "args": { "idField": "inspectionRecordId" },
+        "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }] },
+        "rows": {
+          "key": "inspection-fleet",
+          "byGrant": true,
+          "fields": [
+            "equipment",
+            "inspection-type",
+            "inspection-date",
+            "inspector",
+            "measurement-value",
+            "measurement-unit",
+            "lower-limit",
+            "upper-limit",
+            "next-inspection-date",
+            "recommendation",
+            "description"
+          ],
+          "as": {
+            "equipmentId": "equipment",
+            "inspectionType": "inspection-type",
+            "inspectionDate": "inspection-date",
+            "measurementValue": "measurement-value",
+            "measurementUnit": "measurement-unit",
+            "lowerLimit": "lower-limit",
+            "upperLimit": "upper-limit",
+            "nextInspectionDate": "next-inspection-date",
+            "inspectionRecordId": "id"
+          },
+          "orderBy": [
+            { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
+            { "expression": "row['next-inspection-date'] < today()", "desc": true },
+            { "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])", "desc": true }
+          ],
+          "sort": ["-inspection-date"],
+          "where": { "is-active": true },
+          "lookups": { "tagNumber": "equipment.TagNumber" },
+          "computed": [
+            { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
+            { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
+            { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])" },
+            {
+              "name": "conditionStatus",
+              "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']), \"Unknown\", if(row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit'], \"Alert\", \"Normal\")))"
+            },
+            {
+              "name": "dueStatus",
+              "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
+            }
+          ]
+        }
+      }
     },
     "form": {
       "inspection-create": {

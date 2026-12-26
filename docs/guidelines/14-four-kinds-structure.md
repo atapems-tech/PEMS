@@ -167,6 +167,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **`save`** (in the form, or in its `create` and `edit`) is the action the form saves with. The buttons `open`, `edit`, `toggle` and `delete` need only their name.
 - **`reads`** and **`actions`** hold the other sources and actions that only this entry uses, by key. One that another container uses too is a member of the model.
 - **Any other property** of an entry is a property of the page or form itself (`permission`, `openIn`, ...). `parts` are the regions of a page that is not a plain list or record.
+- **A list with a filter, tiles or links beside it** keeps its `columns`, `buttons` and `rows` like any list; the part `{ "id": "orders", "list": "data-grid" }` says where it stands and which component shows it (`def:entity-list` or `data-grid`). The List tab of the designer edits both kinds alike. A list never hides its columns inside a part.
+- **One home (rules 1 to 3 of section 7).** `tools/unify/readable.py --convert <module>` moves a page into the model its list shows, a form into the one model it saves, and a source or action into the only model that names it; `--compare <revision>` proves that no address, page, form, source or action changed.
 - **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
 
 ## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
@@ -413,18 +415,15 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   the product upgrades of the others. A unit of a container is a member (an entry of a member section, by its old key) or the head (every
   section that is not a member section). A unit is customized when the published container differs in it from the version shipped before.
   A product upgrade of a customized container publishes the new shipped container with only the customized units kept as the customer has
-  them (a member the customer removed stays removed; a customized form member still gets the product's platform fields,
-  `FormOwnership.Merge`); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
+  them (a member the customer removed stays removed); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
   version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
   SCRUM-1415: a customized head gets what the product **adds** to it (a new section or property, a new field by its slug), so a new input such as `storage.attachments` reaches every
   installation (`DefinitionAdditions`). What the customer changed or removed stays; an object the customer changed a plain value of, or the product took something out of, stays whole. An `access` the customer changed anywhere stays whole too. If the
   result is not valid, the head stays as it is.
-  SCRUM-1317: a platform-field conflict (`FormOwnership`) in a customized form member that the update changes stops the ship before anything
-  is written, as for a form with its own row (`DefinitionMembers.OwnershipConflicts`).
 - **A definition that moved keeps the customer's change (SCRUM-1397).** When the package holds a page, a form or another member in another container than the row a customer changed it in, the
   change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
-  loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal, a
-  platform-field conflict and what the new container's check refuses; the version stays in the history.
+  loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal
+  and what the new container's check refuses; the version stays in the history.
 - **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
   new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
   container waits beside it as a retired version) until it is reset to the shipped version.

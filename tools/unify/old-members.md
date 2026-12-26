@@ -4,8 +4,9 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 
 | Section | Reason | Count |
 |---|---|---|
-| actions | named by another container | 263 |
-| sources | named by another container | 665 |
+| actions | named by another container | 248 |
+| sources | named by another container | 604 |
+| sources | no definition names it | 2 |
 
 | Model | Section | Key | Reason |
 |---|---|---|---|
@@ -13,7 +14,6 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | ai.file | sources | `eng-doc-preview` | named by another container: page eng-doc-details |
 | ai.file | actions | `eng-doc-delete-attachment` | named by another container: form eng-doc-delete-attachment |
 | assets.alarm | actions | `instrument-add-alarm` | named by another container: form instrument-add-alarm |
-| assets.asset | sources | `asset-grid` | named by another container: page assets |
 | assets.asset | sources | `asset-failures` | named by another container: page asset-details |
 | assets.asset | sources | `asset-head` | named by another container: page asset-details |
 | assets.asset | sources | `asset-inspections` | named by another container: page asset-details |
@@ -50,33 +50,8 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | assets.equipment-class | sources | `equipment-intel-failure-modes` | named by another container: page equipment-passport |
 | assets.equipment-class | sources | `equipment-intel-standard-refs` | named by another container: page equipment-passport |
 | assets.equipment-class | sources | `cmms-readiness-classes` | named by another container: page cmms-readiness |
-| assets.equipment-criticality | sources | `equipment-criticality-rows` | named by another container: source equipment-criticality-counts, source equipment-criticality-list |
-| assets.equipment-criticality | sources | `equipment-criticality-list` | named by another container: page equipment-criticalities |
-| assets.equipment-criticality | sources | `equipment-criticality-equipment-total` | named by another container: source equipment-criticality-counts |
-| assets.equipment-criticality | sources | `equipment-criticality-counts` | named by another container: page equipment-criticalities |
-| assets.equipment | sources | `classification-totals` | named by another container: source classification-summary |
-| assets.equipment | sources | `classification-summary` | named by another container: page classification-dashboard |
-| assets.equipment | sources | `classification-count-confidence` | named by another container: source classification-group-confidence |
-| assets.equipment | sources | `classification-group-confidence` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-count-source` | named by another container: source classification-group-source |
-| assets.equipment | sources | `classification-group-source` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-count-class` | named by another container: source classification-group-class |
-| assets.equipment | sources | `classification-group-class` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-group-pending` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-count-discipline` | named by another container: source classification-group-discipline |
-| assets.equipment | sources | `classification-group-discipline` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-count-type` | named by another container: source classification-group-type |
-| assets.equipment | sources | `classification-group-type` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-count-name` | named by another container: source classification-group-name |
-| assets.equipment | sources | `classification-group-name` | named by another container: source classification-breakdown |
-| assets.equipment | sources | `classification-group-tag` | named by another container: source classification-breakdown |
 | assets.equipment | sources | `equipment-classification-explanation` | named by another container: page equipment-passport |
-| assets.equipment | sources | `classification-breakdown` | named by another container: page classification-dashboard |
-| assets.equipment | sources | `classification-unclassified-tags` | named by another container: source classification-group-tag |
-| assets.equipment | sources | `equipment-discipline-counts` | named by another container: page equipments |
 | assets.equipment | sources | `equipment-for-edit` | named by another container: form equipment |
-| assets.equipment | sources | `equipment-count-discipline` | named by another container: source equipment-discipline-counts |
-| assets.equipment | sources | `equipment-grid` | named by another container: page equipments |
 | assets.equipment | sources | `equipment-children` | named by another container: page equipment-passport |
 | assets.equipment | sources | `equipment-head` | named by another container: page equipment-passport |
 | assets.equipment | sources | `equipment-readiness-rows` | named by another container: source equipment-readiness |
@@ -88,16 +63,12 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | assets.equipment | actions | `equipment-classify` | named by another container: source equipment-classification-explanation |
 | assets.equipment | actions | `equipment-assign-foundation` | named by another container: form equipment-assign-foundation |
 | assets.equipment | actions | `equipment-edit` | named by another container: form equipment |
-| assets.functional-location | sources | `functional-location-grid` | named by another container: page functional-locations |
 | assets.functional-location | sources | `asset-location-options` | named by another container: form asset, form equipment, form equipment-assign-foundation and 1 more |
 | assets.inspection | sources | `equipment-inspections` | named by another container: page equipment-passport |
-| assets.instrument | sources | `instrument-grid` | named by another container: action instrument-export, page instruments |
-| assets.instrument | sources | `instrument-counts` | named by another container: page instruments |
 | assets.instrument | sources | `instrument-head` | named by another container: page instrument-passport |
 | assets.instrument | sources | `equipment-instrument` | named by another container: page equipment-passport |
 | assets.instrument | actions | `instrument-add-calibration` | named by another container: form instrument-add-calibration |
 | assets.instrument | actions | `instrument-raise-work-request` | named by another container: page instrument-passport |
-| assets.mechanical-equipment | sources | `mechanical-equipment-counts` | named by another container: page mechanical-equipments |
 | assets.mechanical-equipment | sources | `mechanical-equipment-head` | named by another container: page mechanical-equipment-passport |
 | assets.mechanical-equipment | sources | `equipment-mechanical` | named by another container: page equipment-passport |
 | assets.rotating-equipment | sources | `mechanical-equipment-rotating` | named by another container: page mechanical-equipment-passport |
@@ -526,9 +497,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.position | sources | `organization-issue-department-inactive` | named by another container: source organization-issues-rows |
 | organization.position | sources | `organization-issue-root` | named by another container: source organization-issues-rows |
 | organization.position | sources | `organization-positions-base` | named by another container: model/core/organization.position.json, source organization-positions-rows |
-| organization.position | sources | `organization-positions-rows` | named by another container: page organization-positions |
 | organization.position | sources | `organization-issues-rows` | named by another container: page organization-issues, source organization-positions-base |
-| organization.position | sources | `organization-chart-rows` | named by another container: page organization-chart |
 | organization.position | sources | `organization-positions-options` | named by another container: form organization-position, form organization-position-hierarchy, form users |
 | organization.position | sources | `team-positions-base` | named by another container: source team-positions |
 | organization.position | sources | `team-positions` | named by another container: page team-details |
@@ -537,8 +506,6 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.position | sources | `team-vacant-positions` | named by another container: form team-position-move-employee |
 | organization.position | sources | `employee-vacant-positions` | named by another container: form employee, form employee-position |
 | organization.position | sources | `employee-manager-positions` | named by another container: source employee-profile |
-| organization.position | actions | `organization-position-activate` | named by another container: page organization-positions |
-| organization.position | actions | `organization-position-deactivate` | named by another container: page organization-positions |
 | organization.position | actions | `team-position-create` | named by another container: form team-position-create |
 | organization.position | actions | `team-position-update` | named by another container: form team-position-update |
 | organization.position | actions | `team-position-move` | named by another container: form team-position-move |
@@ -547,13 +514,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.team-member | sources | `employee-team-history-base` | named by another container: source employee-profile, source employee-team-history |
 | organization.team-member | sources | `employee-team-history` | named by another container: page employee-details |
 | organization.team-member | actions | `team-member-remove` | named by another container: page team-details |
-| organization.team | sources | `team-list-base` | named by another container: source teams-grid |
-| organization.team | sources | `teams-grid` | named by another container: page teams |
 | organization.team | sources | `team-profile` | named by another container: page team-details |
 | organization.team | sources | `team-sub-nodes-base` | named by another container: source team-sub-nodes |
 | organization.team | sources | `team-sub-nodes` | named by another container: page team-details |
 | organization.team | sources | `team-chart-teams` | named by another container: source team-organization-tree |
-| organization.team | actions | `team-create` | named by another container: form team-create |
 | organization.team | actions | `team-sub-create` | named by another container: form team-sub-create |
 | organization.team | actions | `team-node-move` | named by another container: form team-node-move |
 | organization.team | actions | `team-node-deactivate` | named by another container: page team-details |
@@ -585,9 +549,9 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | permits.permit | actions | `permit-submit-for-approval` | named by another container: page permit-details |
 | permits.simops-conflict | sources | `permit-conflict-rows` | named by another container: source permit-simops-conflicts |
 | permits.simops-conflict | sources | `permit-simops-conflicts` | named by another container: page permit-details, source permit-simops-candidates |
-| production.order | sources | `production-orders` | named by another container: page production-orders |
 | production.order | sources | `production-order-head` | named by another container: page production-order-details |
 | production.order | sources | `production-order-shortage` | named by another container: page production-order-details |
+| production.recipe | sources | `production-product-choices` | named by another container: form production-order-create, form production-recipe-create |
 | production.run | sources | `production-order-runs` | named by another container: page production-order-details |
 | production.run | sources | `production-run-head` | named by another container: page production-run-details |
 | production.run | sources | `production-run-variance` | named by another container: page production-run-details |
@@ -791,31 +755,13 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | supply.code | sources | `supply-code-supplier-level-options` | named by another container: form supply-supplier-level |
 | supply.contract-review | sources | `contract-reviews` | named by another container: page contract-details |
 | supply.contract-revision | sources | `contract-revisions` | named by another container: page contract-details |
-| supply.demand | sources | `pre-procurement-queue` | named by another container: page pre-procurement |
-| supply.demand | sources | `pre-procurement-detail` | named by another container: page pre-procurement-details |
-| supply.demand | actions | `pre-procurement-accept` | named by another container: form pre-procurement-accept |
-| supply.demand | actions | `pre-procurement-dismiss` | named by another container: form pre-procurement-dismiss |
-| supply.demand | actions | `pre-procurement-convert-existing` | named by another container: form pre-procurement-convert-existing |
-| supply.demand | actions | `pre-procurement-convert-new` | named by another container: form pre-procurement-convert-new |
 | supply.expediting-report | sources | `supply-stats-expediting` | named by another container: page supply-dashboard |
 | supply.guarantee | sources | `supply-stats-guarantees` | named by another container: page supply-dashboard |
 | supply.material-requisition | sources | `mr-detail` | named by another container: page mr-details |
-| supply.material-requisition | sources | `mr-disciplines` | named by another container: form mr-create |
-| supply.material-requisition | sources | `mr-engineers` | named by another container: form mr-create |
-| supply.material-requisition | sources | `mr-grid` | named by another container: page material-requisitions |
 | supply.material-requisition | sources | `mr-items` | named by another container: page mr-details |
 | supply.material-requisition | sources | `mr-letters` | named by another container: page mr-details |
-| supply.material-requisition | sources | `mr-part-exact` | named by another container: action mr-create |
-| supply.material-requisition | sources | `mr-part-exact-approved` | named by another container: source mr-part-exact |
-| supply.material-requisition | sources | `mr-part-exact-stock` | named by another container: source mr-part-exact |
-| supply.material-requisition | sources | `mr-part-lookup` | named by another container: form mr-create |
-| supply.material-requisition | sources | `mr-parts-approved` | named by another container: source mr-part-lookup |
-| supply.material-requisition | sources | `mr-parts-stock` | named by another container: source mr-part-lookup |
-| supply.material-requisition | sources | `mr-parts-stock-text` | named by another container: source mr-part-lookup |
-| supply.material-requisition | sources | `mr-projects` | named by another container: form mr-create |
 | supply.material-requisition | sources | `mr-quotations` | named by another container: page mr-details, page mr-quotations |
 | supply.material-requisition | sources | `equipment-mrs` | named by another container: page equipment-passport, source equipment-head |
-| supply.material-requisition | actions | `mr-create` | named by another container: form mr-create |
 | supply.material-requisition | actions | `mr-change-status` | named by another container: form mr-change-status |
 | supply.mr-quotation | actions | `mr-add-quotation` | named by another container: form mr-add-quotation |
 | supply.mr-quotation | actions | `mr-update-quotation` | named by another container: form mr-update-quotation |
@@ -881,11 +827,9 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | warehouse.irn-line | actions | `irn-add-line` | named by another container: form irn-add-line |
 | warehouse.irn-line | actions | `irn-receive-from-po` | named by another container: form irn-receive-from-po |
 | warehouse.irn-line | actions | `irn-decide-rejection` | named by another container: form irn-decide-rejection |
-| warehouse.irn | sources | `irn-grid` | named by another container: page irn-receipts |
 | warehouse.irn | sources | `irn-detail` | named by another container: page irn-details, page irn-osd |
 | warehouse.irn | sources | `irn-purchase-orders` | named by another container: form irn-create, form supply-expediting-report, form supply-guarantee and 1 more |
 | warehouse.irn | sources | `irn-stock-materials` | named by another container: form irn-add-line |
-| warehouse.irn | actions | `irn-create` | named by another container: form irn-create |
 | warehouse.irn | actions | `irn-submit` | named by another container: form irn-submit |
 | warehouse.irn | actions | `irn-cancel` | named by another container: form irn-cancel |
 | warehouse.irn | actions | `irn-disposition` | named by another container: form irn-disposition |
@@ -893,29 +837,17 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | warehouse.irn | actions | `irn-disposition-lines` | named by another container: form irn-disposition-lines |
 | warehouse.irn | actions | `irn-approve` | named by another container: form irn-approve |
 | warehouse.irn | actions | `irn-resolve-hold` | named by another container: form irn-resolve-hold |
-| warehouse.material-item | sources | `material-items-grid` | named by another container: page material-items |
 | warehouse.material-item | sources | `material-item-detail` | named by another container: page material-item-details |
 | warehouse.movement | sources | `material-item-transactions` | named by another container: page material-item-details |
 | warehouse.order-line | sources | `irn-po-lines` | named by another container: page irn-details |
 | warehouse.order-line | sources | `purchase-order-receiving` | named by another container: page purchase-order-details |
-| warehouse.replenishment | sources | `replenishment-list` | named by another container: page replenishment |
-| warehouse.replenishment | sources | `replenishment-last-run` | named by another container: page replenishment |
-| warehouse.replenishment | sources | `replenishment-notes-attribution` | named by another container: page replenishment |
-| warehouse.replenishment | sources | `replenishment-notes-other` | named by another container: page replenishment |
-| warehouse.replenishment | sources | `replenishment-detail` | named by another container: page replenishment-details |
-| warehouse.replenishment | sources | `replenishment-sources` | named by another container: page replenishment-details |
-| warehouse.replenishment | sources | `replenishment-history` | named by another container: page replenishment-details |
-| warehouse.replenishment | sources | `replenishment-demand-line` | named by another container: action pre-procurement-send-recommendation |
-| warehouse.replenishment | actions | `replenishment-run` | named by another container: page replenishment |
 | warehouse.stock | sources | `material-item-stocks` | named by another container: page material-item-details |
 | warehouse.store-requisition-history | sources | `store-requisition-history` | named by another container: page store-requisition-details |
 | warehouse.store-requisition-line | sources | `store-requisition-lines` | named by another container: page store-requisition-details |
 | warehouse.store-requisition-line | sources | `store-requisition-materials` | named by another container: form store-requisition-add-line |
 | warehouse.store-requisition-line | actions | `store-requisition-add-line` | named by another container: form store-requisition-add-line |
-| warehouse.store-requisition | sources | `store-requisition-warehouses` | named by another container: form store-requisition-create |
-| warehouse.store-requisition | sources | `store-requisitions-grid` | named by another container: page store-requisitions |
 | warehouse.store-requisition | sources | `store-requisition-detail` | named by another container: page store-requisition-details |
-| warehouse.store-requisition | actions | `store-requisition-create` | named by another container: form store-requisition-create |
+| warehouse.store-requisition | sources | `store-requisition-awaiting-count` | no definition names it |
 | warehouse.store-requisition | actions | `store-requisition-advance` | named by another container: form store-requisition-advance |
 | warehouse.store-requisition | actions | `store-requisition-reject` | named by another container: form store-requisition-reject |
 | warehouse.store-requisition | actions | `store-requisition-cancel` | named by another container: form store-requisition-cancel |
@@ -923,17 +855,12 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | warehouse.store-requisition | actions | `store-requisition-issue-all` | named by another container: form store-requisition-issue-all |
 | warehouse.store-requisition | actions | `store-requisition-issue-line` | named by another container: form store-requisition-issue-line |
 | warehouse.store-requisition | actions | `store-requisition-set-approved` | named by another container: form store-requisition-set-approved |
-| work.pm-plan | sources | `maintenance-plan-list` | named by another container: page maintenance-plans |
-| work.pm-plan | sources | `maintenance-plan-due` | named by another container: action maintenance-plan-generate-due |
-| work.pm-plan | sources | `maintenance-plan-floating` | named by another container: action maintenance-plan-generate-due |
-| work.pm-plan | actions | `maintenance-plan-deactivate` | named by another container: page maintenance-plans |
-| work.pm-plan | actions | `maintenance-plan-generate-wo` | named by another container: action maintenance-plan-generate-due, form maintenance-plan-generate-wo |
-| work.pm-plan | actions | `maintenance-plan-generate-due` | named by another container: form maintenance-plan-generate-due |
-| work.pm-plan | actions | `maintenance-plan-follow-completion` | named by another container: action maintenance-plan-generate-due |
+| work.pm-plan | sources | `maintenance-plan-job-plans` | named by another container: form maintenance-plan-create |
 | work.work-order-material | sources | `work-order-intake-lines` | named by another container: action work-order-request-materials, source work-order-intake, source work-order-materials |
 | work.work-order-material | sources | `work-order-direct-purchase-lines` | named by another container: action work-order-request-materials |
 | work.work-order-material | sources | `work-order-material-rows` | named by another container: source work-order-materials |
 | work.work-order-material | sources | `work-order-materials` | named by another container: page work-order-details |
 | work.work-order-material | sources | `work-order-intake` | named by another container: page work-order-details |
 | work.work-order | sources | `equipment-work-orders` | named by another container: page equipment-passport |
+| work.work-order | sources | `work-order-open-count` | no definition names it |
 | work.work-request | sources | `equipment-work-requests` | named by another container: page equipment-passport, source equipment-head |

@@ -713,7 +713,10 @@
       "buttonsWidth": { "type": "integer", "description": { "en": "The width of the column of the buttons; 260 when left out.", "fa": "پهنای ستون دکمه‌ها؛ بدون آن ۲۶۰." } },
       "new": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that opens an empty form.", "fa": "متن دکمه‌ای که فرم خالی را باز می‌کند." } },
       "record": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/shownValue" }, "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
-      "parts": { "type": "object", "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
+      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
+    } },
+    "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
+      "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } }
     } },
     "form": { "type": "object", "description": { "en": "How a form looks.", "fa": "ظاهر یک فرم." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } },
@@ -2758,7 +2761,6 @@
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
       "path": { "type": "string", "description": { "en": "The path to the value: a lookup, then a field.", "fa": "مسیر به مقدار: یک جست‌وجو، سپس یک فیلد." } }
     } },
-    "source:ownership-preflight": { "type": "object", "description": { "en": "The parameters of the data provider ownership-preflight.", "fa": "پارامترهای فراهم‌کننده داده ownership-preflight." } },
     "source:pdf": { "type": "object", "description": { "en": "The parameters of the data provider pdf.", "fa": "پارامترهای فراهم‌کننده داده pdf." }, "properties": {
       "datasets": { "type": "object", "description": { "en": "Named data read for the document.", "fa": "داده‌های نام‌داری که برای سند خوانده می‌شوند." } },
       "layout": { "type": "object", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },

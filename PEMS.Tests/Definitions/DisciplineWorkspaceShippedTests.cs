@@ -50,10 +50,10 @@ public sealed class DisciplineWorkspaceShippedTests
     [Fact]
     public void The_counts_read_the_rows_the_deleted_queries_read()
     {
-        Assert.Equal("""{"IsActive":true}""", Where("dw-document-counts"));
-        Assert.Equal("""{"in":["Submitted","Checked"]}""", Payload("dw-document-counts")["parameters"]!["measures"]![1]!["where"]!["Status"]!.ToJsonString());
-        Assert.Equal("""{"IsActive":true}""", Where("dw-equipment-counts"));
-        Assert.Equal("""{"IsActive":true,"Status":{"ne":"Completed"}}""", Where("dw-task-counts"));
+        Assert.Equal("""{"is-active":true}""", Where("dw-document-counts"));
+        Assert.Equal("""{"in":["Submitted","Checked"]}""", Payload("dw-document-counts")["parameters"]!["measures"]![1]!["where"]!["status"]!.ToJsonString());
+        Assert.Equal("""{"is-active":true}""", Where("dw-equipment-counts"));
+        Assert.Equal("""{"is-active":true,"status":{"ne":"Completed"}}""", Where("dw-task-counts"));
         Assert.Equal("""{"discipline":{"null":false}}""", Where("dw-vdr-counts"));   // switched-off ones too, as the totals always counted them
         // by code only what the id did not count already
         Assert.Equal("""{"id":"discipline","code":"discipline-code"}""", Payload("dw-vdr-code-counts")["parameters"]!["where"]!["notExists"]!["match"]!.ToJsonString());
@@ -81,14 +81,14 @@ public sealed class DisciplineWorkspaceShippedTests
 
     /// <summary>The choices of a data book ask no permission of their own, as before: the model opens the key and the label of its three lookups, and only the active vendors and equipment.</summary>
     [Theory]
-    [InlineData("mdb-vendor-options", "Vendor", "vendor-id", "IsActive")]
-    [InlineData("mdb-equipment-options", "Equipment", "equipment-id", "IsActive")]
-    [InlineData("mdb-po-options", "PurchaseOrder", "po-id", null)]
-    public void The_choices_of_a_data_book_are_read_through_its_model(string source, string entity, string field, string? active)
+    [InlineData("mdb-vendor-options", "core.vendor", "vendor-id")]
+    [InlineData("mdb-equipment-options", "assets.equipment", "equipment-id")]
+    [InlineData("mdb-po-options", "core.purchase-order", "po-id")]
+    public void The_choices_of_a_data_book_are_read_through_its_model(string source, string options, string field)
     {
         var payload = Payload(source);
         Assert.Null(payload["permission"]);
-        Assert.Equal((entity, "documents.mdb", field, active), ((string?)payload["parameters"]!["entity"], (string?)payload["parameters"]!["model"], (string?)payload["parameters"]!["field"], (string?)payload["parameters"]!["active"]));
+        Assert.Equal((options, "documents.mdb", field), ((string?)payload["parameters"]!["recordType"], (string?)payload["parameters"]!["model"], (string?)payload["parameters"]!["field"]));
         var model = ShippedDefinitions.ContainerPayload("model", "documents.mdb");
         Assert.Contains("read", model["access"]!["everyone"]!.AsArray().Select(r => (string?)r));
         Assert.Equal("model", (string?)model["fields"]!.AsArray().Single(f => (string?)f!["slug"] == field)!["labelWith"]);

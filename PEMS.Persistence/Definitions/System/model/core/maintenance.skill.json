@@ -12,11 +12,7 @@
     "fa": "مهارت‌هایی که کارکنان دارند و کارها لازم دارند، روی جدول Skills."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "skill",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "skill", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Skills", "key": "SkillId" },
@@ -26,20 +22,137 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline" },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true }
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline" },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [
         { "permission": "JobPlan.View", "fields": ["name", "is-active"] },
         { "permission": "WorkOrder.View", "fields": ["name", "is-active"] },
         { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }
       ]
+    },
+    "list": {
+      "skills": {
+        "title": { "en": "Skills", "fa": "مهارت‌ها" },
+        "description": { "en": "Skills list (page definition)", "fa": "فهرست مهارت‌ها (تعریف صفحه)" },
+        "columns": [
+          { "key": "name", "width": 260, "header": null },
+          { "key": "discipline", "width": 180, "header": null },
+          { "key": "description", "width": 320, "header": null },
+          { "key": "isActive", "width": 100 }
+        ],
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New skill", "fa": "مهارت جدید" },
+        "args": { "idField": "skillId" },
+        "rows": {
+          "title": { "en": "Skills rows", "fa": "ردیف‌های مهارت‌ها" },
+          "description": { "en": "The rows of the skills grid", "fa": "ردیف‌های جدول مهارت‌ها" },
+          "fields": ["name", "description", "is-active", "discipline"],
+          "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "skillId": "id" },
+          "search": ["name", "description"],
+          "lookups": { "disciplineText": "discipline.name" }
+        },
+        "actions": {
+          "skills-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/skills",
+            "handler": "record.toggle",
+            "parameters": { "permission": "MaintenanceMasterData.Edit" }
+          }
+        }
+      }
+    },
+    "form": {
+      "skills": {
+        "name": { "en": "Create skill", "fa": "ایجاد مهارت" },
+        "description": { "en": "Create skill / Edit skill (one form, create and edit modes)", "fa": "ایجاد مهارت / ویرایش مهارت (یک فرم، حالت ایجاد و ویرایش)" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New skill", "fa": "مهارت جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create skill", "fa": "ایجاد مهارت" },
+          "save": {
+            "success": { "en": "Skill created.", "fa": "مهارت ایجاد شد." },
+            "redirect": "/p/skills",
+            "handler": "record.create",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit skill", "fa": "ویرایش مهارت" },
+          "save": {
+            "title": { "en": "Edit skill", "fa": "ویرایش مهارت" },
+            "success": { "en": "Skill saved.", "fa": "مهارت ذخیره شد." },
+            "redirect": "/p/skills",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "MaintenanceMasterData.Edit",
+              "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+              "required": ["name"],
+              "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
+            }
+          }
+        },
+        "fields": [
+          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "skills-discipline-id-options" },
+          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+        ]
+      },
+      "mmd-create-skill": {
+        "title": { "en": "Create skill", "fa": "ایجاد مهارت" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Skill created.", "fa": "مهارت ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+          "required": ["name"],
+          "unique": [{ "fields": ["name"], "message": { "en": "A skill with the same name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
+        },
+        "fields": [
+          { "name": "name", "maxLength": 500 },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "mmd-disciplines-choices" },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      }
+    },
+    "detail": {
+      "skills-details": {
+        "title": { "en": "Skills details", "fa": "جزئیات مهارت‌ها" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "skills-record",
+          "url": "/d/skills-grid",
+          "idField": "skillId",
+          "fields": [
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/skills",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/skills",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
     }
   }
 }

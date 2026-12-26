@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "order", "titleField": "order-number", "workflow": "order" },
+    "menu": { "in": "sec.operations", "order": 20, "key": "ops.orders", "icon": "bi-clipboard-data", "page": "production-orders" },
     "storage": {
       "adopt": {
         "entity": "ProductionOrder",
@@ -161,6 +162,92 @@
         "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      }
+    },
+    "list": {
+      "production-orders": {
+        "title": { "en": "Production Orders", "fa": "سفارش‌های تولید" },
+        "description": { "en": "Production orders with their status (page definition)", "fa": "سفارش‌های تولید با وضعیت (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Production.View",
+        "columns": [
+          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 140 },
+          { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" }, "width": 140 },
+          { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
+          { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
+          { "key": "uom", "width": 70 },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "workCenter", "header": { "en": "Work center", "fa": "مرکز کار" } },
+          { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
+          { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
+          { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/production-orders?f.status={{params.status|url}}&f.search={{params.search|url}}", "idField": "productionOrderId" },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "production-order-filters",
+                "resetUrl": "/p/production-orders",
+                "fields": [
+                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" },
+                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/production.order.status.options", "valueField": "value" }] }
+            },
+            {
+              "id": "new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "new",
+                "blocks": [
+                  { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                  { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                  { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                  { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                  { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
+                ]
+              }
+            },
+            { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "production-orders",
+          "title": { "fa": "سفارش‌های تولید", "en": "Production orders" },
+          "description": { "fa": "سفارش‌های فعال، تازه‌ترین اول، با صافی وضعیت و جست‌وجوی شماره.", "en": "The active orders, newest first, filtered by status and searched by number." },
+          "permission": "Production.View",
+          "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
+          "where": { "is-active": true, "status": "param:status?" },
+          "search": ["order-number"],
+          "searchParam": "search",
+          "sort": ["-created-at"],
+          "lookups": [
+            { "name": "materialCode", "field": "material", "label": "MaterialCode" },
+            { "name": "materialDescription", "field": "material", "label": "Description" },
+            { "name": "uomCode", "field": "uom", "label": "Code" },
+            { "name": "statusName", "field": "status" },
+            { "name": "workCenterCode", "field": "work-center", "label": "Code" }
+          ],
+          "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order" }],
+          "as": {
+            "productionOrderId": "id",
+            "orderNumber": "order-number",
+            "plannedQuantity": "planned-quantity",
+            "uom": "uomCode",
+            "status": "statusName",
+            "workCenter": "workCenterCode",
+            "plannedStartDate": "planned-start",
+            "plannedFinishDate": "planned-finish"
+          }
+        }
       }
     },
     "form": {
@@ -659,42 +746,6 @@
       }
     },
     "sources": {
-      "production-orders": {
-        "version": 1,
-        "title": { "fa": "سفارش‌های تولید", "en": "Production orders" },
-        "description": { "fa": "سفارش‌های فعال، تازه‌ترین اول، با صافی وضعیت و جست‌وجوی شماره.", "en": "The active orders, newest first, filtered by status and searched by number." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.order",
-            "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
-            "where": { "is-active": true, "status": "param:status?" },
-            "search": ["order-number"],
-            "searchParam": "search",
-            "sort": ["-created-at"],
-            "lookups": [
-              { "name": "materialCode", "field": "material", "label": "MaterialCode" },
-              { "name": "materialDescription", "field": "material", "label": "Description" },
-              { "name": "uomCode", "field": "uom", "label": "Code" },
-              { "name": "statusName", "field": "status" },
-              { "name": "workCenterCode", "field": "work-center", "label": "Code" }
-            ],
-            "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order" }],
-            "as": {
-              "productionOrderId": "id",
-              "orderNumber": "order-number",
-              "plannedQuantity": "planned-quantity",
-              "uom": "uomCode",
-              "status": "statusName",
-              "workCenter": "workCenterCode",
-              "plannedStartDate": "planned-start",
-              "plannedFinishDate": "planned-finish"
-            }
-          }
-        }
-      },
       "production-order-head": {
         "version": 1,
         "title": { "fa": "سرصفحه سفارش تولید", "en": "Production order head" },

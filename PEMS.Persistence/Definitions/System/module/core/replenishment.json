@@ -28,7 +28,7 @@
         "warehouse.replenishment"
       ],
       "screens": [
-        "core.replenishment"
+        
       ]
     }
   }

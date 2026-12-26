@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
+    "menu": { "in": "proc.sub.warehouse", "order": 20, "key": "proc.wh.material", "title": { "en": "Material Master", "fa": "اطلاعات پایه مواد" }, "icon": "bi-box-seam" },
     "storage": {
       "adopt": {
         "entity": "MaterialItem",
@@ -86,6 +87,286 @@
         { "permission": "MrsImport.View", "fields": ["material-code"] },
         { "permission": "WorkOrder.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] }
       ]
+    },
+    "list": {
+      "material-items": {
+        "title": { "en": "Material Master", "fa": "اقلام مواد" },
+        "description": { "en": "The material catalogue: search, filter, create and edit (page definition)", "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "MaterialItem.View",
+        "columns": [
+          { "key": "materialCode", "width": 150 },
+          { "key": "description", "width": 300 },
+          { "key": "categoryName", "width": 160 },
+          "uomCode",
+          { "key": "manufacturer", "width": 160 },
+          { "key": "totalOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110, "type": "number" },
+          { "key": "totalAvailable", "header": { "en": "Available", "fa": "در دسترس" }, "width": 110, "type": "number" },
+          "isCritical",
+          { "key": "isLowStock", "header": { "en": "Low", "fa": "کم" }, "width": 80, "type": "bool" },
+          "isActive"
+        ],
+        "width": 90,
+        "buttons": [
+          { "key": "details", "url": "/p/material-item-details?id={id}" },
+          { "key": "edit", "url": "/f/material-item/{id}" },
+          { "key": "toggle", "url": "/a/material-item-toggle", "confirm": { "en": "Change the status of this material?", "fa": "وضعیت این ماده تغییر کند؟" } }
+        ],
+        "buttonsWidth": 330,
+        "args": {
+          "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}",
+          "idField": "materialItemId"
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "material-filters",
+                "resetUrl": "/p/material-items",
+                "fields": [
+                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
+                  {
+                    "name": "categoryId",
+                    "label": { "en": "Category", "fa": "دسته‌بندی" },
+                    "kind": "select",
+                    "value": "{{params.categoryId}}",
+                    "options": [],
+                    "allText": { "en": "All categories", "fa": "همه‌ی گروه‌ها" }
+                  },
+                  {
+                    "name": "lowStockOnly",
+                    "label": { "en": "Low stock only", "fa": "فقط کم‌موجودی" },
+                    "kind": "select",
+                    "value": "{{params.lowStockOnly}}",
+                    "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                  },
+                  {
+                    "name": "criticalOnly",
+                    "label": { "en": "Critical only", "fa": "فقط بحرانی" },
+                    "kind": "select",
+                    "value": "{{params.criticalOnly}}",
+                    "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                  }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/material-item-categories-filter", "valueField": "materialCategoryId", "labelField": "name" }] }
+            },
+            {
+              "id": "new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "new",
+                "blocks": [
+                  { "type": "link", "href": "/f/material-item", "text": { "en": "New material", "fa": "ماده‌ی جدید" } },
+                  { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                ]
+              }
+            },
+            { "id": "materials", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "title": { "fa": "اقلام مواد", "en": "Material master" },
+          "permission": "MaterialItem.View",
+          "fields": ["id", "material-code", "description", "category", "discipline", "uom", "vendor", "manufacturer", "is-stock-item", "is-critical", "is-active"],
+          "where": {
+            "is-active": true,
+            "category": "param:categoryId?",
+            "$when": [
+              {
+                "param": "lowStockOnly",
+                "where": {
+                  "exists": {
+                    "model": "warehouse.stock",
+                    "match": { "material-item": "id" },
+                    "where": { "is-active": true },
+                    "expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']"
+                  }
+                }
+              },
+              { "param": "criticalOnly", "where": { "is-critical": true } }
+            ]
+          },
+          "search": ["material-code", "description"],
+          "searchParam": "q",
+          "sort": ["material-code"],
+          "lookups": { "categoryName": "category.Name", "disciplineName": "discipline.Name", "uomCode": "uom.Code", "vendorName": "vendor.Name" },
+          "counts": [
+            {
+              "name": "onHandSum",
+              "recordType": "warehouse.stock",
+              "parent": "material-item",
+              "on": "id",
+              "measure": "sum",
+              "field": "on-hand-quantity",
+              "where": { "is-active": true }
+            },
+            {
+              "name": "reservedSum",
+              "recordType": "warehouse.stock",
+              "parent": "material-item",
+              "on": "id",
+              "measure": "sum",
+              "field": "reserved-quantity",
+              "where": { "is-active": true }
+            },
+            {
+              "name": "lowRows",
+              "recordType": "warehouse.stock",
+              "parent": "material-item",
+              "on": "id",
+              "where": { "is-active": true, "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" }
+            }
+          ],
+          "computed": [
+            { "name": "totalOnHand", "expression": "coalesce(row.onHandSum, 0)" },
+            { "name": "totalAvailable", "expression": "coalesce(row.onHandSum, 0) - coalesce(row.reservedSum, 0)" },
+            { "name": "isLowStock", "expression": "coalesce(row.lowRows, 0) > 0" }
+          ],
+          "as": { "materialItemId": "id", "materialCode": "material-code", "isStockItem": "is-stock-item", "isCritical": "is-critical", "isActive": "is-active" }
+        },
+        "reads": {
+          "material-item-categories-filter": {
+            "title": { "en": "Material categories", "fa": "دسته‌بندی مواد" },
+            "permission": "MaterialItem.View",
+            "recordType": "warehouse.material-category",
+            "fields": ["name"],
+            "as": { "materialCategoryId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true }
+          }
+        },
+        "actions": {
+          "material-item-toggle": {
+            "title": { "en": "Activate or deactivate a material", "fa": "فعال یا غیرفعال کردن ماده" },
+            "success": { "en": "The material status was updated.", "fa": "وضعیت ماده به‌روزرسانی شد." },
+            "redirect": "/p/material-items",
+            "permission": "MaterialItem.Edit",
+            "handler": "record.toggle"
+          }
+        }
+      }
+    },
+    "form": {
+      "material-item": {
+        "description": { "en": "New material / Material (one form, create and edit modes)", "fa": "ماده‌ی جدید / ماده (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": {
+          "title": { "en": "New material", "fa": "ماده‌ی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "success": { "en": "The material was created.", "fa": "ماده ساخته شد." },
+            "redirect": "/p/material-items",
+            "permission": "MaterialItem.Create",
+            "handler": "record.create",
+            "map": {
+              "materialCode": "material-code",
+              "materialType": "material-type",
+              "description": "description",
+              "longDescription": "long-description",
+              "categoryId": "category",
+              "disciplineId": "discipline",
+              "uomId": "uom",
+              "vendorId": "vendor",
+              "manufacturer": "manufacturer",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "model": "model",
+              "size": "size",
+              "materialGrade": "material-grade",
+              "specification": "specification",
+              "isStockItem": "is-stock-item",
+              "isCritical": "is-critical"
+            },
+            "required": ["material-code", "description"],
+            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Material", "fa": "ماده" },
+          "save": {
+            "title": { "en": "Edit a material", "fa": "ویرایش ماده" },
+            "success": { "en": "The material was updated.", "fa": "ماده به‌روزرسانی شد." },
+            "redirect": "/p/material-items",
+            "permission": "MaterialItem.Edit",
+            "handler": "record.update",
+            "map": {
+              "materialCode": "material-code",
+              "materialType": "material-type",
+              "description": "description",
+              "longDescription": "long-description",
+              "categoryId": "category",
+              "disciplineId": "discipline",
+              "uomId": "uom",
+              "vendorId": "vendor",
+              "manufacturer": "manufacturer",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "model": "model",
+              "size": "size",
+              "materialGrade": "material-grade",
+              "specification": "specification",
+              "isStockItem": "is-stock-item",
+              "isCritical": "is-critical"
+            },
+            "required": ["material-code", "description"],
+            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+          }
+        },
+        "fields": [
+          { "name": "materialCode", "label": { "en": "Material code", "fa": "کد ماده" }, "required": true, "maxLength": 100 },
+          { "name": "materialType", "label": { "en": "Material type", "fa": "نوع ماده" }, "maxLength": 100 },
+          { "name": "description", "kind": "text", "maxLength": 500 },
+          { "name": "longDescription", "label": { "en": "Long description", "fa": "شرح کامل" }, "kind": "textArea", "maxLength": 2000, "span": 2 },
+          { "name": "categoryId", "label": { "en": "Category", "fa": "دسته‌بندی" }, "kind": "select", "optionsFrom": "material-item-categories" },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "material-item-disciplines" },
+          { "name": "uomId", "label": { "en": "Unit of measure", "fa": "واحد" }, "kind": "select", "optionsFrom": "material-item-uoms" },
+          { "name": "vendorId", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "select", "optionsFrom": "material-item-vendors", "searched": true },
+          { "name": "manufacturer", "kind": "text", "maxLength": 200, "span": null },
+          { "name": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" }, "maxLength": 100 },
+          { "name": "model", "kind": "text", "maxLength": 100, "span": null },
+          { "name": "size", "kind": "text", "maxLength": 100, "span": null },
+          { "name": "materialGrade", "label": { "en": "Material grade", "fa": "گرید" }, "maxLength": 100 },
+          { "name": "specification", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "kind": "switch" },
+          { "name": "isCritical", "label": { "en": "Critical", "fa": "بحرانی" }, "kind": "switch" }
+        ],
+        "reads": {
+          "material-item-categories": {
+            "title": { "en": "Material categories", "fa": "دسته‌بندی مواد" },
+            "permission": "MaterialItem.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-category",
+            "label": "name"
+          },
+          "material-item-disciplines": {
+            "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "permission": "MaterialItem.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name"
+          },
+          "material-item-uoms": {
+            "title": { "en": "Units of measure", "fa": "واحدها" },
+            "permission": "MaterialItem.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.unit",
+            "label": "code"
+          },
+          "material-item-vendors": {
+            "title": { "en": "Vendors", "fa": "فروشندگان" },
+            "permission": "MaterialItem.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "core.vendor",
+            "label": "name",
+            "activeOnly": false
+          }
+        }
+      }
     },
     "import": {
       "mrs-import": {
@@ -279,80 +560,6 @@
       }
     },
     "sources": {
-      "material-items-grid": {
-        "version": 1,
-        "title": { "fa": "اقلام مواد", "en": "Material master" },
-        "description": { "fa": "اقلام مواد", "en": "Material master" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialItem.View",
-          "parameters": {
-            "recordType": "warehouse.material-item",
-            "fields": ["id", "material-code", "description", "category", "discipline", "uom", "vendor", "manufacturer", "is-stock-item", "is-critical", "is-active"],
-            "where": {
-              "is-active": true,
-              "category": "param:categoryId?",
-              "$when": [
-                {
-                  "param": "lowStockOnly",
-                  "where": {
-                    "exists": {
-                      "model": "warehouse.stock",
-                      "match": { "material-item": "id" },
-                      "where": { "is-active": true },
-                      "expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']"
-                    }
-                  }
-                },
-                { "param": "criticalOnly", "where": { "is-critical": true } }
-              ]
-            },
-            "search": ["material-code", "description"],
-            "searchParam": "q",
-            "sort": ["material-code"],
-            "lookups": [
-              { "name": "categoryName", "field": "category", "label": "Name" },
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "uomCode", "field": "uom", "label": "Code" },
-              { "name": "vendorName", "field": "vendor", "label": "Name" }
-            ],
-            "counts": [
-              {
-                "name": "onHandSum",
-                "recordType": "warehouse.stock",
-                "parent": "material-item",
-                "on": "id",
-                "measure": "sum",
-                "field": "on-hand-quantity",
-                "where": { "is-active": true }
-              },
-              {
-                "name": "reservedSum",
-                "recordType": "warehouse.stock",
-                "parent": "material-item",
-                "on": "id",
-                "measure": "sum",
-                "field": "reserved-quantity",
-                "where": { "is-active": true }
-              },
-              {
-                "name": "lowRows",
-                "recordType": "warehouse.stock",
-                "parent": "material-item",
-                "on": "id",
-                "where": { "is-active": true, "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" }
-              }
-            ],
-            "computed": [
-              { "name": "totalOnHand", "expression": "coalesce(row.onHandSum, 0)" },
-              { "name": "totalAvailable", "expression": "coalesce(row.onHandSum, 0) - coalesce(row.reservedSum, 0)" },
-              { "name": "isLowStock", "expression": "coalesce(row.lowRows, 0) > 0" }
-            ],
-            "as": { "materialItemId": "id", "materialCode": "material-code", "isStockItem": "is-stock-item", "isCritical": "is-critical", "isActive": "is-active" }
-          }
-        }
-      },
       "material-item-detail": {
         "version": 1,
         "title": { "fa": "ماده", "en": "Material" },

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
@@ -205,18 +204,6 @@ public sealed partial class KindDesigner
             if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
             var publishedChoices = Slug.SlugsIn((published?["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == parent)?["choices"]);
             return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, _ => null, publishedChoices);
-        });
-    }
-
-    public Task<(bool Success, string? Error)> RetireRowAsync(string rowId, string actor)
-    {
-        var parts = (rowId ?? "").Split('|', 3);
-        if (parts.Length != 3 || !parts[1].StartsWith('/') || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var index)) return Task.FromResult((false, (string?)"The row is not one of a designer list."));
-        return EditAsync(parts[0], actor, "Designer: retire " + parts[1] + "/" + parts[2], root =>
-        {
-            if (JsonPointer.Resolve(root, parts[1]) is not JsonArray list || index >= list.Count || list[index] is not JsonObject o) return "The row is no longer in the draft.";
-            if (Bool(o["retired"])) o.Remove("retired"); else o["retired"] = true;
-            return null;
         });
     }
 }

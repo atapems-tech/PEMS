@@ -12,11 +12,7 @@
     "fa": "چگونگی ارزیابی یک متغیر اندازه‌گیری برای یک کلاس تجهیز، روی جدول EvaluationProfiles."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "evaluation-profile",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "evaluation-profile", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" },
@@ -37,22 +33,66 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "multiline": true, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "multiline": true, "required": true },
-      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "multiline": true },
-      { "slug": "standard-reference", "type": "lookup", "title": {"en": "Standard reference", "fa": "استاندارد مرجع"}, "target": "maintenance.standard-reference" },
-      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class" },
-      { "slug": "variable-type", "type": "text", "title": {"en": "Variable type", "fa": "نوع متغیر"}, "multiline": true, "required": true },
-      { "slug": "operating-condition", "type": "text", "title": {"en": "Operating condition", "fa": "شرایط بهره‌برداری"}, "multiline": true },
-      { "slug": "version", "type": "number", "title": {"en": "Version", "fa": "نسخه"}, "default": 1 },
-      { "slug": "effective-from", "type": "datetime", "title": {"en": "Effective from", "fa": "تاریخ اثر"}, "default": "$now" },
-      { "slug": "effective-to", "type": "datetime", "title": {"en": "Effective to", "fa": "تا تاریخ"} }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "multiline": true },
+      { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
+      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "variable-type", "type": "text", "title": { "en": "Variable type", "fa": "نوع متغیر" }, "multiline": true, "required": true },
+      { "slug": "operating-condition", "type": "text", "title": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "multiline": true },
+      { "slug": "version", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1 },
+      { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "تاریخ اثر" }, "default": "$now" },
+      { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "form": {
+      "mmd-create-evaluation-profile": {
+        "title": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": {
+            "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
+            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+          },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": {
+            "code": "code",
+            "name": "name",
+            "nameFa": "name-fa",
+            "variableType": "variable-type",
+            "standardReferenceId": "standard-reference",
+            "equipmentClassId": "equipment-class",
+            "operatingCondition": "operating-condition",
+            "effectiveFrom": "effective-from"
+          },
+          "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }],
+          "deny": [
+            {
+              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",
+              "message": { "en": "The code, name and variable type are required.", "fa": "کد، نام و نوع متغیر الزامی هستند." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "code", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "name", "kind": "text", "maxLength": 500, "span": null },
+          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
+          { "name": "variableType", "label": { "en": "Variable type", "fa": "نوع متغیر" }, "required": true, "maxLength": 500 },
+          { "name": "standardReferenceId", "label": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "kind": "select", "optionsFrom": "mmd-standards-choices" },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "optionsFrom": "mmd-equipment-classes-choices" },
+          { "name": "operatingCondition", "label": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "maxLength": 500 },
+          { "name": "effectiveFrom", "label": { "en": "Effective from", "fa": "تاریخ اثر" }, "maxLength": 500 }
+        ],
+        "columns": 1
+      }
     }
   }
 }

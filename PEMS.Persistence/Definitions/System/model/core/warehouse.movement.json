@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "movement", "titleField": "transaction-type" },
+    "menu": { "in": "proc.sub.warehouse", "order": 40, "key": "proc.wh.ledger", "title": { "en": "Transaction Ledger", "fa": "دفتر تراکنش‌ها" }, "icon": "bi-list-ul" },
     "storage": {
       "adopt": {
         "entity": "InventoryTransaction",
@@ -81,6 +82,101 @@
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
+    },
+    "list": {
+      "inventory-ledger": {
+        "title": { "en": "Inventory Transaction Ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
+        "description": { "en": "Every stock movement, newest first, read only (page definition)", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "MaterialItem.View",
+        "columns": [
+          { "key": "transactionDate", "type": "date" },
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 300 },
+          { "key": "transactionType", "width": 120 },
+          { "key": "warehouse", "width": 110 },
+          { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
+          { "key": "reference", "header": { "en": "Reference", "fa": "مرجع" } },
+          "by",
+          { "key": "reasonShown", "header": { "en": "Reason", "fa": "دلیل" }, "width": 240 }
+        ],
+        "width": 160,
+        "args": {
+          "url": "/d/inventory-ledger?f.warehouseId={{params.warehouseId|url}}&f.transactionType=opt:{{params.transactionType|url}}&f.transactionDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+          "idField": "inventoryTransactionId",
+          "texts": { "empty": { "en": "No transactions match the filters.", "fa": "تراکنشی با این فیلترها یافت نشد." } }
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "ledger-filters",
+                "resetUrl": "/p/inventory-ledger",
+                "fields": [
+                  { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "value": "{{params.warehouseId}}", "options": [] },
+                  {
+                    "name": "transactionType",
+                    "label": { "en": "Type", "fa": "نوع" },
+                    "kind": "select",
+                    "value": "{{params.transactionType}}",
+                    "options": [
+                      { "value": "Receipt", "label": { "en": "Receipt", "fa": "رسید" } },
+                      { "value": "Issue", "label": { "en": "Issue", "fa": "خروج" } },
+                      { "value": "Return", "label": { "en": "Return", "fa": "برگشت" } },
+                      { "value": "Transfer", "label": { "en": "Transfer", "fa": "انتقال" } },
+                      { "value": "Adjustment", "label": { "en": "Adjustment", "fa": "اصلاح" } },
+                      { "value": "Reservation", "label": { "en": "Reservation", "fa": "رزرو" } },
+                      { "value": "ReservationRelease", "label": { "en": "ReservationRelease", "fa": "آزادسازی رزرو" } }
+                    ],
+                    "allText": { "en": "All types", "fa": "همه‌ی نوع‌ها" }
+                  },
+                  { "name": "fromDate", "label": { "en": "From", "fa": "از" }, "kind": "date", "value": "{{params.fromDate}}" },
+                  { "name": "toDate", "label": { "en": "To", "fa": "تا" }, "kind": "date", "value": "{{params.toDate}}" }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "warehouseId", "source": "/d/inventory-warehouses-filter", "valueField": "warehouseId", "labelField": "code" }] }
+            },
+            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "inventory-ledger",
+          "title": { "en": "Inventory transaction ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
+          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id", "employee", "reason"],
+          "as": {
+            "warehouse": "warehouseText",
+            "transactionDate": "transaction-date",
+            "materialItemId": "material-item",
+            "transactionType": "transaction-type",
+            "warehouseId": "warehouse",
+            "referenceType": "reference-type",
+            "referenceId": "reference-id",
+            "employeeId": "employee",
+            "inventoryTransactionId": "id"
+          },
+          "sort": ["-transaction-date", "-id"],
+          "lookups": { "material": "material-item.{MaterialCode} - {Description}", "warehouseText": "warehouse.Code", "by": "employee.{FirstName} {LastName}" },
+          "computed": [
+            { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
+            { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }
+          ]
+        },
+        "reads": {
+          "inventory-warehouses-filter": {
+            "title": { "en": "Warehouses", "fa": "انبارها" },
+            "description": {
+              "en": "The active warehouses, by code, for the warehouse filter of the transaction ledger",
+              "fa": "انبارهای فعال به ترتیب کد، برای فیلتر انبار در دفتر تراکنش‌ها"
+            },
+            "recordType": "warehouse.warehouse",
+            "fields": ["code"],
+            "as": { "warehouseId": "id" },
+            "sort": ["code"],
+            "where": { "is-active": true }
+          }
+        }
+      }
     },
     "sources": {
       "material-item-transactions": {

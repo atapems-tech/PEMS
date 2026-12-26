@@ -12,11 +12,7 @@
     "fa": "انواع کار نگهداری (پیشگیرانه، اصلاحی و مانند آن)، روی جدول MaintenanceTypes."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "type",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "type", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" },
@@ -26,18 +22,41 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
-      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "maxLength": 150 },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true },
-      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false },
-      { "slug": "display-order", "type": "number", "title": {"en": "Order", "fa": "ترتیب"}, "default": 0 }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+    },
+    "form": {
+      "mmd-create-maintenance-type": {
+        "title": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance type created.", "fa": "نوع نگهداری ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+          "required": ["code", "name"],
+          "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }]
+        },
+        "fields": [
+          { "name": "code", "maxLength": 500 },
+          { "name": "name", "maxLength": 500 },
+          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      }
     }
   }
 }

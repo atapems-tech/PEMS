@@ -12,36 +12,9 @@ public sealed partial class DefinitionService
     /// <summary>What <see cref="ShipAsync"/> did so far.</summary>
     private sealed class Shipment
     {
-        public int Created, Upgraded, Unchanged, Kept, CustomerOwned, Merged;
+        public int Created, Upgraded, Unchanged, Kept, CustomerOwned;
         public readonly List<string> Problems = [], KeptMembers = [];
         public readonly HashSet<string> Kinds = new(StringComparer.Ordinal);
-    }
-
-    /// <summary>
-    /// SCRUM-515: what an update could not keep of the customer's application fields and data, before it changes anything: the forms, then (SCRUM-1317) the form members of the containers
-    /// (<see cref="DefinitionMembers.OwnershipConflicts"/>), each under the form's old key. Only rows a customer changed can have one, and they are few: one query reads them.
-    /// </summary>
-    public async Task<IReadOnlyList<OwnershipProblem>> CheckOwnershipAsync(IReadOnlyList<ShippedDefinition> items, CancellationToken ct = default)
-    {
-        var problems = new List<OwnershipProblem>();
-        var kinds = items.Select(i => i.Kind).Where(k => k == "form" || DefinitionSections.IsContainerKind(k)).Distinct().ToList();
-        if (kinds.Count == 0) return problems;
-        var customized = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.IsCustomized && d.PublishedVersion != null)
-            .Select(d => new
-            {
-                d.AppKey, d.Kind, d.Key, Published = d.PublishedVersion!.PayloadJson,
-                Shipped = d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId).Select(v => v.PayloadJson).FirstOrDefault(),
-            }).ToListAsync(ct)).ToDictionary(d => (d.AppKey, d.Kind, d.Key));
-        foreach (var item in items.OrderBy(i => i.Kind == "form" ? 0 : 1))
-        {
-            if (!customized.TryGetValue((item.AppKey, item.Kind, item.Key), out var row) || Canonicalize(item.PayloadJson, out _) is not { } canonical) continue;   // a wrong payload: the normal path says so
-            if (item.Kind == "form")
-                foreach (var c in FormOwnership.Merge(row.Published, canonical).Conflicts) problems.Add(new OwnershipProblem(item.Kind, item.AppKey, item.Key, c.Field, c.Code, c.Message));
-            else if (ContainerOf(item.Kind, row.Published) is { } mine && ContainerOf(item.Kind, canonical) is { } now)
-                foreach (var (appKey, form, c) in DefinitionMembers.OwnershipConflicts(item.Kind, row.Shipped is null ? null : ContainerOf(item.Kind, row.Shipped), mine, now))
-                    problems.Add(new OwnershipProblem("form", appKey ?? item.AppKey, form, c.Field, c.Code, c.Message));
-        }
-        return problems;
     }
 
     /// <summary>
@@ -51,10 +24,6 @@ public sealed partial class DefinitionService
     /// </summary>
     public async Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default)
     {
-        // an update that cannot keep the customer's application fields and data stops before it changes anything, with every conflict listed at once
-        var conflicts = await CheckOwnershipAsync(items, ct);
-        if (conflicts.Count > 0) return new DefinitionShipResult(0, 0, 0, 0, 0, conflicts.Select(c => c.Line).ToList());
-
         // one query says which rows have nothing to do (most of them at every start): a customer's own, and those shipped as they are and changed by nobody
         var kinds = items.Select(i => i.Kind).Distinct().ToList();
         var stored = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind)).Select(d => new
@@ -74,7 +43,7 @@ public sealed partial class DefinitionService
             else await ShipItemAsync(item, canonical, actor, done, ct);
         }
         foreach (var kind in done.Kinds) _store.Evict(kind);
-        return new DefinitionShipResult(done.Created, done.Upgraded, done.Unchanged, done.Kept, done.CustomerOwned, done.Problems, done.Merged, done.KeptMembers);
+        return new DefinitionShipResult(done.Created, done.Upgraded, done.Unchanged, done.Kept, done.CustomerOwned, done.Problems, done.KeptMembers);
     }
 
     /// <summary>Why an item of the package cannot be shipped, or null with its canonical payload.</summary>
@@ -155,12 +124,6 @@ public sealed partial class DefinitionService
         Touch(def, def.Revision);
         await _db.SaveChangesAsync(ct);
         if (members is not null) await KeepMembersAsync(def, members, actor, now, done, ct);
-        if (def.Kind == "form" && def.PublishedVersion is { } current && MergedWithCustomer(def, next.PayloadJson) is { } merged
-            && await PublishUpdateAsync(def, current, merged, "Product update: platform fields merged", actor, now, ct))
-        {
-            done.Merged++;
-            done.Kinds.Add(def.Kind);
-        }
         done.Kept++;
     }
 
@@ -190,14 +153,11 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1273: the customer's published version with what the product changed in <paramref name="shippedNow"/>: a form with its platform fields, a container with every member the customer left
+    /// SCRUM-1273: the customer's published version with what the product changed in <paramref name="shippedNow"/>: a container with every member the customer left
     /// alone. Null when nothing of the customer's is kept in it, or the kind has no merge.
     /// </summary>
     private string? MergedWithCustomer(Definition def, string shippedNow)
-    {
-        if (def.Kind == "form") return def.PublishedVersion is { } mine && FormOwnership.Merge(mine.PayloadJson, shippedNow) is { Ok: true } form ? form.MergedJson : null;
-        return ContainerOf(def.Kind, shippedNow) is not null && MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members ? members.PayloadJson : null;
-    }
+        => ContainerOf(def.Kind, shippedNow) is not null && MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members ? members.PayloadJson : null;
 
     /// <summary>Saves a new version first (<see cref="SaveApartAsync"/> without its answer: the start reports what went wrong), then gives it its references.</summary>
     private async Task SaveValidatedAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct)

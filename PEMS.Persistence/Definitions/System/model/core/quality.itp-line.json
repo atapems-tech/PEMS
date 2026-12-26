@@ -203,13 +203,7 @@
         },
         "fields": [
           { "name": "lineItemId", "label": { "en": "Line item id", "fa": "شناسه ردیف" }, "kind": "number", "required": true },
-          {
-            "name": "result",
-            "label": { "en": "Result", "fa": "نتیجه" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "quality.inspection-record.result.options"
-          },
+          { "name": "result", "label": { "en": "Result", "fa": "نتیجه" }, "kind": "select", "required": true, "optionsFrom": "quality.inspection-record.result.options" },
           { "name": "inspector", "label": { "en": "Inspector", "fa": "بازرس" }, "maxLength": 200 },
           { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 2000 }
         ],

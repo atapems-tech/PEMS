@@ -12,29 +12,13 @@
     "en": "The approvers of each route step, on the table PartCatalogueApproverAssignments."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "approver",
-      "titleField": "step-key"
-    },
+    "model": { "module": "part-catalogue", "slug": "approver", "titleField": "step-key" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueApproverAssignment",
-        "table": {
-          "name": "PartCatalogueApproverAssignments",
-          "key": "ApproverAssignmentId"
-        },
-        "columns": {
-          "step-key": "StepKey",
-          "employee": "EmployeeId"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "table": { "name": "PartCatalogueApproverAssignments", "key": "ApproverAssignmentId" },
+        "columns": { "step-key": "StepKey", "employee": "EmployeeId" },
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
       "persons": {
@@ -53,23 +37,11 @@
       }
     },
     "fields": [
-      {
-        "slug": "step-key",
-        "type": "text",
-        "title": {
-          "fa": "کلید گام",
-          "en": "Step key"
-        },
-        "maxLength": 40,
-        "required": true
-      },
+      { "slug": "step-key", "type": "text", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
       {
         "slug": "employee",
         "type": "lookup",
-        "title": {
-          "fa": "کارمند",
-          "en": "Employee"
-        },
+        "title": { "fa": "کارمند", "en": "Employee" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model",
@@ -82,48 +54,45 @@
           "when": "counts.step == 0",
           "field": "step-key",
           "on": "create",
-          "counts": {
-            "step": {
-              "recordType": "part-catalogue.step",
-              "match": {
-                "step-key": "step-key"
-              },
-              "where": {
-                "approver-source": "AssignedPool"
-              }
-            }
-          },
-          "message": {
-            "fa": "انتخاب نامعتبر است.",
-            "en": "Invalid selection."
-          }
+          "counts": { "step": { "recordType": "part-catalogue.step", "match": { "step-key": "step-key" }, "where": { "approver-source": "AssignedPool" } } },
+          "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "delete"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "PartCatalogue.Admin"
-          }
-        ]
-      },
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+      "everyone": ["read", "create", "edit", "delete"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
+    },
+    "form": {
+      "pc-admin-add-approver": {
+        "title": { "en": "Add an approver to a step", "fa": "افزودن تأییدکننده به گام" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "permission": "PartCatalogue.Admin",
+          "success": { "en": "Saved.", "fa": "ذخیره شد." },
+          "redirect": "/p/pc-admin",
+          "steps": [
+            {
+              "as": "approver",
+              "handler": "record.save",
+              "parameters": {
+                "recordType": "part-catalogue.approver",
+                "key": ["step-key", "employee"],
+                "onExisting": "update",
+                "map": { "stepKey": "step-key", "employeeId": "employee", "isActive": "is-active" },
+                "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
+              },
+              "values": { "id": "literal:", "stepKey": "field:stepKey", "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "stepKey", "label": { "en": "Step key", "fa": "کلید گام" }, "required": true, "maxLength": 100 },
+          { "name": "approverEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
+      }
     }
   }
 }

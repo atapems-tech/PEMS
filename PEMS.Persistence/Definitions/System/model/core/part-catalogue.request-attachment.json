@@ -12,18 +12,11 @@
     "en": "The attachments of a part catalogue request, on the table PartCatalogueRequestAttachments."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "request-attachment",
-      "titleField": "file-name"
-    },
+    "model": { "module": "part-catalogue", "slug": "request-attachment", "titleField": "file-name" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueRequestAttachment",
-        "table": {
-          "name": "PartCatalogueRequestAttachments",
-          "key": "RequestAttachmentId"
-        },
+        "table": { "name": "PartCatalogueRequestAttachments", "key": "RequestAttachmentId" },
         "columns": {
           "request": "PartCatalogueRequestId",
           "file-name": "FileName",
@@ -34,81 +27,21 @@
           "kind": "Kind",
           "uploaded-by": "UploadedByEmployeeId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "UploadedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "UploadedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "request",
-        "type": "lookup",
-        "title": {
-          "fa": "درخواست",
-          "en": "Request"
-        },
-        "target": "part-catalogue.request",
-        "required": true
-      },
-      {
-        "slug": "file-name",
-        "type": "text",
-        "title": {
-          "fa": "نام فایل",
-          "en": "File name"
-        },
-        "maxLength": 260,
-        "required": true
-      },
-      {
-        "slug": "storage-key",
-        "type": "text",
-        "title": {
-          "fa": "نشانی فایل",
-          "en": "Stored file"
-        },
-        "maxLength": 300,
-        "required": true
-      },
-      {
-        "slug": "content-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع فایل",
-          "en": "Content type"
-        },
-        "maxLength": 150
-      },
-      {
-        "slug": "file-size",
-        "type": "number",
-        "title": {
-          "fa": "حجم",
-          "en": "Size"
-        },
-        "default": 0
-      },
-      {
-        "slug": "file-hash",
-        "type": "text",
-        "title": {
-          "fa": "اثر انگشت فایل",
-          "en": "File hash"
-        },
-        "maxLength": 100
-      },
+      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
+      { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
+      { "slug": "storage-key", "type": "text", "title": { "fa": "نشانی فایل", "en": "Stored file" }, "maxLength": 300, "required": true },
+      { "slug": "content-type", "type": "text", "title": { "fa": "نوع فایل", "en": "Content type" }, "maxLength": 150 },
+      { "slug": "file-size", "type": "number", "title": { "fa": "حجم", "en": "Size" }, "default": 0 },
+      { "slug": "file-hash", "type": "text", "title": { "fa": "اثر انگشت فایل", "en": "File hash" }, "maxLength": 100 },
       {
         "slug": "kind",
         "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
+        "title": { "fa": "نوع", "en": "Kind" },
         "choices": [
           { "slug": "document", "value": "Document", "title": { "fa": "Document", "en": "Document" } },
           { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "Datasheet", "en": "Datasheet" } },
@@ -121,68 +54,102 @@
       {
         "slug": "uploaded-by",
         "type": "lookup",
-        "title": {
-          "fa": "بارگذار",
-          "en": "Uploaded by"
-        },
+        "title": { "fa": "بارگذار", "en": "Uploaded by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "required": true
       }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "delete"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "everyone": true,
-            "from": "request"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "delete"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
       "gates": {
         "edit": {
           "permission": "PartCatalogue.Create",
-          "where": {
-            "request.requester": "$userEmployee",
-            "request.status": {
-              "in": [
-                "Draft",
-                "Returned"
-              ]
-            }
-          },
-          "message": {
-            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
-            "en": "The request cannot be edited in its current status."
-          }
+          "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
+          "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
         },
         "create": {
-          "anyOf": [
-            {
-              "on": "request",
-              "gate": "edit"
-            }
-          ],
-          "message": {
-            "en": "The request cannot be edited in its current status.",
-            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست."
-          }
+          "anyOf": [{ "on": "request", "gate": "edit" }],
+          "message": { "en": "The request cannot be edited in its current status.", "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست." }
         }
+      }
+    },
+    "form": {
+      "pc-request-upload-attachment": {
+        "title": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
+        "submitLabel": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
+        "openIn": "dialog",
+        "save": {
+          "permission": "PartCatalogue.Create",
+          "success": { "en": "Attachment added.", "fa": "پیوست افزوده شد." },
+          "redirect": "/f/pc-request-edit?id={id}",
+          "steps": [
+            { "as": "req", "handler": "record.read", "parameters": { "recordType": "part-catalogue.request" }, "values": { "id": "field:id" } },
+            {
+              "as": "n",
+              "handler": "record.measure",
+              "parameters": { "measures": [{ "name": "files", "recordType": "part-catalogue.request-attachment", "where": { "request": "param:id", "is-active": true } }] },
+              "values": { "id": "field:id" }
+            },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [{ "when": "number(values.files) >= 30", "message": { "en": "Too many attachments.", "fa": "تعداد پیوست‌ها بیش از حد مجاز است." } }],
+                "values": { "kind": "if(values.kind == 'Drawing' or values.kind == 'Support', values.kind, 'Document')" }
+              },
+              "values": { "files": "step:n.files" }
+            },
+            {
+              "as": "up",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "part-catalogue", "maxFileMb": 20, "required": true },
+              "values": {}
+            },
+            {
+              "as": "row",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "part-catalogue.request-attachment",
+                "gate": "create",
+                "map": {
+                  "request": "request",
+                  "name": "file-name",
+                  "key": "storage-key",
+                  "type": "content-type",
+                  "size": "file-size",
+                  "hash": "file-hash",
+                  "kind": "kind",
+                  "by": "uploaded-by"
+                }
+              },
+              "values": {
+                "id": "literal:",
+                "request": "field:id",
+                "name": "step:up.fileName",
+                "key": "step:up.key",
+                "type": "step:up.contentType",
+                "size": "step:up.size",
+                "hash": "step:up.hash",
+                "kind": "step:v.kind",
+                "by": "context:employeeId"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Request", "fa": "درخواست" }, "kind": "number", "required": true, "hidden": true },
+          {
+            "name": "file",
+            "label": { "en": "File", "fa": "فایل" },
+            "kind": "file",
+            "required": true,
+            "helpText": { "en": "If Pos/Item is mentioned, attach the related drawing or document.", "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید." }
+          },
+          { "name": "kind", "default": "Document", "maxLength": null }
+        ]
       }
     }
   }

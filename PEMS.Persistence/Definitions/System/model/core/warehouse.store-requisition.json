@@ -13,6 +13,14 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "store-requisition", "titleField": "requisition-number", "workflow": "store-requisition" },
+    "menu": {
+      "in": "proc.sub.warehouse",
+      "order": 50,
+      "key": "proc.wh.sr",
+      "icon": "bi-clipboard-check",
+      "badge": "source:store-requisition-awaiting-count:danger",
+      "page": "store-requisitions"
+    },
     "storage": {
       "adopt": {
         "entity": "StoreRequisition",
@@ -172,6 +180,111 @@
         }
       }
     },
+    "list": {
+      "store-requisitions": {
+        "title": { "en": "Store Requisitions", "fa": "درخواست‌های انبار" },
+        "description": {
+          "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed (page definition)",
+          "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته (تعریف صفحه)"
+        },
+        "layout": "detail-page",
+        "permission": "StoreRequisition.View",
+        "columns": [
+          { "key": "requisitionNumber", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+          {
+            "key": "status",
+            "width": 140,
+            "type": "badge",
+            "tones": {
+              "Closed": "success",
+              "Issued": "success",
+              "Rejected": "danger",
+              "Cancelled": "danger",
+              "Draft": "neutral",
+              "Submitted": "warning",
+              "Approved": "warning",
+              "Reserved": "warning",
+              "PartiallyIssued": "warning"
+            }
+          },
+          { "key": "warehouseCode", "width": 110 },
+          { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌کننده" }, "width": 200 },
+          { "key": "requestedDate", "header": { "en": "Requested", "fa": "تاریخ" }, "width": 150, "type": "date" },
+          { "key": "purpose", "width": 300 }
+        ],
+        "buttons": [{ "key": "open", "url": "/p/store-requisition-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/store-requisitions-grid?f.status={{params.status|url}}", "idField": "id" },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "sr-filters",
+                "resetUrl": "/p/store-requisitions",
+                "fields": [
+                  {
+                    "name": "status",
+                    "label": { "en": "Status", "fa": "وضعیت" },
+                    "kind": "select",
+                    "value": "{{params.status}}",
+                    "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
+                  }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/warehouse.store-requisition.state.options", "valueField": "value" }] }
+            },
+            {
+              "id": "new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "new",
+                "blocks": [
+                  { "type": "link", "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست انبار جدید" } },
+                  { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                ]
+              }
+            },
+            { "id": "requisitions", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "title": { "fa": "درخواست‌های کالا", "en": "Store requisitions" },
+          "permission": "StoreRequisition.View",
+          "fields": [
+            "id",
+            "requisition-number",
+            "requested-date",
+            "purpose",
+            { "name": "state", "hidden": true },
+            { "name": "warehouse", "hidden": true },
+            { "name": "requested-by", "hidden": true }
+          ],
+          "where": { "is-active": true, "state": "param:status?" },
+          "sort": ["-requested-date", "-id"],
+          "lookups": { "warehouseCode": "warehouse.Code", "requestedBy": "requested-by.{FirstName} {LastName}" },
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "fa": "Draft", "en": "Draft" },
+                "submitted": { "fa": "Submitted", "en": "Submitted" },
+                "approved": { "fa": "Approved", "en": "Approved" },
+                "reserved": { "fa": "Reserved", "en": "Reserved" },
+                "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
+                "issued": { "fa": "Issued", "en": "Issued" },
+                "closed": { "fa": "Closed", "en": "Closed" },
+                "rejected": { "fa": "Rejected", "en": "Rejected" },
+                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+              }
+            }
+          ],
+          "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+        }
+      }
+    },
     "form": {
       "warehouse-intake-source-all": {
         "title": { "en": "Source every open line", "fa": "تأمین همه‌ی اقلام باز" },
@@ -240,7 +353,13 @@
                   "intake": {
                     "model": "admin.workflow-task",
                     "fields": { "id": "id", "status": "status" },
-                    "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:workOrderId", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                    "where": {
+                      "module": "warehouse",
+                      "model": "warehouse-intake",
+                      "record": "param:workOrderId",
+                      "status": { "notIn": ["completed", "cancelled"] },
+                      "closed-at": { "null": true }
+                    },
                     "limit": 1
                   },
                   "lines": {
@@ -414,7 +533,13 @@
                   "intake": {
                     "model": "admin.workflow-task",
                     "fields": { "id": "id", "status": "status" },
-                    "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:workOrderId", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                    "where": {
+                      "module": "warehouse",
+                      "model": "warehouse-intake",
+                      "record": "param:workOrderId",
+                      "status": { "notIn": ["completed", "cancelled"] },
+                      "closed-at": { "null": true }
+                    },
                     "limit": 1
                   },
                   "lines": {
@@ -532,6 +657,34 @@
           }
         ],
         "columns": 1
+      },
+      "store-requisition-create": {
+        "title": { "en": "New store requisition", "fa": "درخواست انبار جدید" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
+          "title": { "fa": "درخواست کالای جدید", "en": "New store requisition" },
+          "permission": "StoreRequisition.Create",
+          "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
+          "redirect": "/p/store-requisitions",
+          "handler": "record.create",
+          "map": { "warehouseId": "warehouse", "workOrderId": "work-order", "purpose": "purpose" }
+        },
+        "fields": [
+          { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "required": true, "optionsFrom": "store-requisition-warehouses" },
+          { "name": "workOrderId", "label": { "en": "Work order id (optional)", "fa": "شناسه‌ی دستور کار (اختیاری)" }, "kind": "number" },
+          { "name": "purpose", "span": 2 }
+        ],
+        "reads": {
+          "store-requisition-warehouses": {
+            "title": { "fa": "انبارها", "en": "Warehouses" },
+            "permission": "StoreRequisition.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "label": "code"
+          }
+        }
       }
     },
     "detail": {
@@ -739,7 +892,13 @@
               "intake": {
                 "model": "admin.workflow-task",
                 "fields": { "id": "id", "status": "status" },
-                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                "where": {
+                  "module": "warehouse",
+                  "model": "warehouse-intake",
+                  "record": "param:id",
+                  "status": { "notIn": ["completed", "cancelled"] },
+                  "closed-at": { "null": true }
+                },
                 "limit": 1
               },
               "runs": {
@@ -860,7 +1019,13 @@
               "intake": {
                 "model": "admin.workflow-task",
                 "fields": { "id": "id", "status": "status" },
-                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                "where": {
+                  "module": "warehouse",
+                  "model": "warehouse-intake",
+                  "record": "param:id",
+                  "status": { "notIn": ["completed", "cancelled"] },
+                  "closed-at": { "null": true }
+                },
                 "limit": 1
               },
               "lines": {
@@ -892,60 +1057,6 @@
       }
     },
     "sources": {
-      "store-requisition-warehouses": {
-        "version": 1,
-        "title": { "fa": "انبارها", "en": "Warehouses" },
-        "description": { "fa": "انبارها", "en": "Warehouses" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.warehouse", "label": "code" },
-          "permission": "StoreRequisition.View"
-        }
-      },
-      "store-requisitions-grid": {
-        "version": 1,
-        "title": { "fa": "درخواست‌های کالا", "en": "Store requisitions" },
-        "description": { "fa": "درخواست‌های کالا", "en": "Store requisitions" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "warehouse.store-requisition",
-            "fields": [
-              "id",
-              "requisition-number",
-              "requested-date",
-              "purpose",
-              { "name": "state", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "requested-by", "hidden": true }
-            ],
-            "where": { "is-active": true, "state": "param:status?" },
-            "sort": ["-requested-date", "-id"],
-            "lookups": [{ "name": "warehouseCode", "field": "warehouse", "label": "Code" }, { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}" }],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "Draft", "en": "Draft" },
-                  "submitted": { "fa": "Submitted", "en": "Submitted" },
-                  "approved": { "fa": "Approved", "en": "Approved" },
-                  "reserved": { "fa": "Reserved", "en": "Reserved" },
-                  "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
-                  "issued": { "fa": "Issued", "en": "Issued" },
-                  "closed": { "fa": "Closed", "en": "Closed" },
-                  "rejected": { "fa": "Rejected", "en": "Rejected" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-                }
-              }
-            ],
-            "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
-          },
-          "permission": "StoreRequisition.View"
-        }
-      },
       "store-requisition-detail": {
         "version": 1,
         "title": { "fa": "درخواست کالا", "en": "Store requisition" },
@@ -998,22 +1109,23 @@
           },
           "permission": "StoreRequisition.View"
         }
+      },
+      "store-requisition-awaiting-count": {
+        "version": 1,
+        "title": { "en": "Store requisitions awaiting approval", "fa": "درخواست‌های انبار در انتظار تأیید" },
+        "description": {
+          "en": "The number of submitted store requisitions, for whoever approves them (the badge of the side menu).",
+          "fa": "تعداد درخواست‌های انبار ارسال‌شده، برای تأییدکننده (شمارنده‌ی منوی کناری)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "StoreRequisition.Approve",
+          "parameters": { "recordType": "warehouse.store-requisition", "where": { "is-active": true, "state": "submitted" }, "measures": [{ "name": "count", "fn": "count" }] }
+        }
       }
     },
     "actions": {
-      "store-requisition-create": {
-        "version": 1,
-        "title": { "fa": "درخواست کالای جدید", "en": "New store requisition" },
-        "description": { "fa": "درخواست کالای جدید", "en": "New store requisition" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "StoreRequisition.Create",
-          "parameters": { "recordType": "warehouse.store-requisition", "map": { "warehouseId": "warehouse", "workOrderId": "work-order", "purpose": "purpose" } },
-          "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
-          "redirect": "/p/store-requisitions"
-        }
-      },
       "store-requisition-advance": {
         "version": 1,
         "title": { "fa": "گام بعدی", "en": "Advance" },

@@ -12,104 +12,68 @@
     "fa": "مواد یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "job-plan-material",
-      "titleField": "material-item"
-    },
+    "model": { "module": "work", "slug": "job-plan-material", "titleField": "material-item" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "JobPlanRequiredMaterials",
-          "key": "JobPlanRequiredMaterialId"
-        },
-        "columns": {
-          "job-plan": "JobPlanId",
-          "material-item": "MaterialItemId",
-          "required-quantity": "RequiredQuantity",
-          "uom": "UomId"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" },
+        "columns": { "job-plan": "JobPlanId", "material-item": "MaterialItemId", "required-quantity": "RequiredQuantity", "uom": "UomId" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "job-plan",
-        "type": "lookup",
-        "title": {
-          "en": "Job plan",
-          "fa": "طرح کار"
-        },
-        "target": "work.job-plan",
-        "required": true
-      },
+      { "slug": "job-plan", "type": "lookup", "title": { "en": "Job plan", "fa": "طرح کار" }, "target": "work.job-plan", "required": true },
       {
         "slug": "material-item",
         "type": "lookup",
-        "title": {
-          "en": "Material",
-          "fa": "قلم کالا"
-        },
+        "title": { "en": "Material", "fa": "قلم کالا" },
         "target": "entity:MaterialItem",
         "targetLabel": "MaterialCode",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "required-quantity",
-        "type": "decimal",
-        "title": {
-          "en": "Required quantity",
-          "fa": "مقدار موردنیاز"
-        },
-        "precision": 18,
-        "scale": 2,
-        "required": true
-      },
-      {
-        "slug": "uom",
-        "type": "number",
-        "title": {
-          "en": "Unit of measure",
-          "fa": "واحد"
-        }
-      }
+      { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "delete"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "JobPlan.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "delete"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
       "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
+    },
+    "form": {
+      "job-plan-add-material": {
+        "title": { "en": "Add a required material", "fa": "افزودن ماده‌ی لازم" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "The material was added.", "fa": "ماده افزوده شد." },
+          "redirect": "/JobPlan/Details/{jobPlanId}",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },
+          "required": ["job-plan", "material-item", "required-quantity"],
+          "unique": [{ "fields": ["job-plan", "material-item"], "message": { "en": "This material is already added.", "fa": "این متریال قبلاً اضافه شده است." } }],
+          "deny": [
+            {
+              "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0",
+              "message": { "en": "The quantity must be greater than zero.", "fa": "مقدار باید بزرگ‌تر از صفر باشد." }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
+          {
+            "name": "materialItemId",
+            "label": { "en": "Material", "fa": "ماده" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "job-plan-materials",
+            "searched": true
+          },
+          { "name": "requiredQuantity", "label": { "en": "Quantity", "fa": "مقدار" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
+      }
     }
   }
 }

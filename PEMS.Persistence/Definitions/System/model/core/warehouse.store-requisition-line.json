@@ -111,12 +111,7 @@
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": {
-            "recordType": "warehouse.material-item",
-            "label": "{material-code} - {description}",
-            "order": "material-code",
-            "where": { "is-stock-item": true }
-          },
+          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } },
           "permission": "StoreRequisition.View"
         }
       }

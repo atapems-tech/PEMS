@@ -493,13 +493,7 @@
           { "name": "userName", "label": { "en": "User name (when creating an account)", "fa": "نام کاربری (هنگام ساخت حساب)" }, "maxLength": 100, "span": 2 }
         ],
         "reads": {
-          "employee-vendors": {
-            "title": { "en": "Vendors", "fa": "فروشندگان" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "core.vendor",
-            "label": "name"
-          }
+          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "core.vendor", "label": "name" }
         }
       }
     },
@@ -678,7 +672,8 @@
               {
                 "name": "primaries",
                 "recordType": "organization.assignment",
-                "parent": "employee", "on": "id",
+                "parent": "employee",
+                "on": "id",
                 "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
               }
             ],

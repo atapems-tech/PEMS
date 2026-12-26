@@ -12,32 +12,14 @@
     "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines."
   },
   "payload": {
-    "model": {
-      "module": "organization",
-      "slug": "discipline",
-      "titleField": "name"
-    },
+    "model": { "module": "organization", "slug": "discipline", "titleField": "name" },
+    "menu": { "in": "admin.sub.org", "order": 30, "key": "admin.disciplines", "title": { "en": "Discipline Master Data", "fa": "داده‌ی پایه‌ی دیسیپلین" }, "icon": "bi-sliders" },
     "storage": {
       "adopt": {
         "entity": "Discipline",
-        "table": {
-          "name": "Disciplines",
-          "key": "DisciplineId"
-        },
-        "columns": {
-          "name": "Name",
-          "code": "Code",
-          "description": "Description",
-          "import-aliases": "ImportAliases",
-          "transmittal-code": "TransmittalCode"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "Disciplines", "key": "DisciplineId" },
+        "columns": { "name": "Name", "code": "Code", "description": "Description", "import-aliases": "ImportAliases", "transmittal-code": "TransmittalCode" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
@@ -55,28 +37,9 @@
       { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true, "normalize": ["trim", "upper"] }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "DisciplineWorkspace.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "DisciplineWorkspace.View" }] },
       "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } },
       "grants": [
         { "permission": "DisciplineMaster.View" },
@@ -97,25 +60,216 @@
         { "permission": "Relationship.View", "fields": ["name"] }
       ]
     },
+    "list": {
+      "disciplines": {
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "description": { "en": "Disciplines list (page definition)", "fa": "فهرست دیسیپلین‌ها (تعریف صفحه)" },
+        "columns": [
+          { "key": "code", "width": 120, "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 280, "header": null },
+          { "key": "importAliases", "header": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" }, "width": 220 },
+          { "key": "transmittalCode", "width": 120 },
+          { "key": "employeeCount", "header": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },
+          { "key": "documentCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+          "isActive"
+        ],
+        "width": 100,
+        "buttons": [
+          "edit",
+          {
+            "key": "activate",
+            "label": { "en": "Activate", "fa": "فعال‌سازی" },
+            "url": "/a/disciplines-activate",
+            "method": "post",
+            "confirm": { "en": "Activate this discipline?", "fa": "این دیسیپلین فعال شود؟" },
+            "showWhen": "row.isActive == false"
+          },
+          {
+            "key": "deactivate",
+            "url": "/a/disciplines-deactivate",
+            "method": "post",
+            "confirm": { "en": "Deactivate this discipline?", "fa": "این دیسیپلین غیرفعال شود؟" },
+            "showWhen": "row.isActive"
+          }
+        ],
+        "buttonsWidth": 280,
+        "new": { "en": "New discipline", "fa": "دیسیپلین جدید" },
+        "args": { "idField": "disciplineId" },
+        "rows": {
+          "title": { "en": "Disciplines rows", "fa": "ردیف‌های دیسیپلین‌ها" },
+          "description": { "en": "The disciplines with their employee and document counts", "fa": "دیسیپلین‌ها با تعداد کارکنان و اسناد" },
+          "parameters": {
+            "fields": ["code", "name", "description", "import-aliases", "transmittal-code", "is-active"],
+            "as": { "importAliases": "import-aliases", "transmittalCode": "transmittal-code", "isActive": "is-active", "disciplineId": "id" },
+            "search": ["code", "name", "description", "import-aliases"],
+            "sort": ["-is-active", "name", "code"],
+            "counts": [
+              { "name": "employeeCount", "recordType": "organization.employee", "parent": "discipline", "on": "id" },
+              { "name": "documentCount", "recordType": "documents.item", "parent": "discipline", "on": "id" }
+            ],
+            "permission": "DisciplineMaster.View"
+          }
+        },
+        "actions": {
+          "disciplines-activate": {
+            "title": { "en": "Activate", "fa": "فعال‌سازی" },
+            "success": { "en": "Discipline reactivated.", "fa": "دیسیپلین فعال شد." },
+            "redirect": "/p/disciplines",
+            "steps": [
+              {
+                "as": "discipline",
+                "handler": "record.update",
+                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:true" }
+              }
+            ]
+          },
+          "disciplines-deactivate": {
+            "title": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
+            "success": { "en": "Discipline deactivated.", "fa": "دیسیپلین غیرفعال شد." },
+            "redirect": "/p/disciplines",
+            "steps": [
+              {
+                "as": "discipline",
+                "handler": "record.update",
+                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:false" }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "form": {
+      "disciplines": {
+        "name": { "en": "Create discipline", "fa": "ایجاد دیسیپلین" },
+        "description": { "en": "Create discipline / Edit discipline (one form, create and edit modes)", "fa": "ایجاد دیسیپلین / ویرایش دیسیپلین (یک فرم، حالت ایجاد و ویرایش)" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New discipline", "fa": "دیسیپلین جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create discipline", "fa": "ایجاد دیسیپلین" },
+          "save": {
+            "success": { "en": "Discipline created.", "fa": "دیسیپلین ایجاد شد." },
+            "redirect": "/p/disciplines",
+            "handler": "record.create",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+            "required": ["code", "name"],
+            "unique": [
+              { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
+              { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
+              {
+                "fields": ["import-aliases"],
+                "separator": ",",
+                "against": ["code", "name", "import-aliases"],
+                "ignoreEmpty": true,
+                "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
+              }
+            ],
+            "deny": [
+              {
+                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+                "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
+              },
+              {
+                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+                "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit discipline", "fa": "ویرایش دیسیپلین" },
+          "save": {
+            "title": { "en": "Edit discipline", "fa": "ویرایش دیسیپلین" },
+            "success": { "en": "Discipline saved.", "fa": "دیسیپلین ذخیره شد." },
+            "redirect": "/p/disciplines",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "DisciplineMaster.Edit",
+              "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+              "required": ["code", "name"],
+              "unique": [
+                { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
+                { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
+                {
+                  "fields": ["import-aliases"],
+                  "separator": ",",
+                  "against": ["code", "name", "import-aliases"],
+                  "ignoreEmpty": true,
+                  "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
+                }
+              ],
+              "deny": [
+                {
+                  "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+                  "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
+                },
+                {
+                  "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+                  "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
+                }
+              ]
+            }
+          }
+        },
+        "fields": [
+          {
+            "name": "code",
+            "kind": "text",
+            "maxLength": 20,
+            "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } },
+            "span": null
+          },
+          { "name": "name", "kind": "text", "maxLength": 150, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } }, "span": null },
+          { "name": "description", "kind": "textArea", "maxLength": 500 },
+          {
+            "name": "importAliases",
+            "label": { "en": "Import aliases (comma separated)", "fa": "نام‌های مستعار ایمپورت (جداشده با ویرگول)" },
+            "maxLength": 500,
+            "span": 2
+          },
+          { "name": "transmittalCode", "label": { "en": "Transmittal code (one letter)", "fa": "کد ترانسمیتال (یک حرف)" }, "maxLength": 1 }
+        ]
+      }
+    },
+    "detail": {
+      "disciplines-details": {
+        "title": { "en": "Disciplines details", "fa": "جزئیات دیسیپلین‌ها" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "disciplines-record",
+          "url": "/d/disciplines-grid",
+          "idField": "disciplineId",
+          "fields": [
+            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            { "key": "importAliases", "label": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" } },
+            { "key": "transmittalCode", "label": { "en": "Transmittal code", "fa": "کد ترانسمیتال" } },
+            { "key": "employeeCount", "label": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },
+            { "key": "documentCount", "label": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/disciplines",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/disciplines",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
+    },
     "search": {
       "type": "Discipline",
-      "title": {
-        "en": "Disciplines",
-        "fa": "دیسیپلین‌ها"
-      },
+      "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
       "icon": "bi-diagram-3",
-      "fields": [
-        "name",
-        "code"
-      ],
-      "weights": [
-        1,
-        0.9
-      ],
+      "fields": ["name", "code"],
+      "weights": [1, 0.9],
       "label": "name",
-      "subLabel": [
-        "code"
-      ],
+      "subLabel": ["code"],
       "url": "/p/disciplines-details?id={id}"
     }
   }

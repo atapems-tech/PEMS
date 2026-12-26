@@ -76,12 +76,14 @@ public sealed partial class DefinitionStudio
     /// <summary>The name a line of a list or a form shows.</summary>
     public static string? NameOf(JsonNode? line) => line is JsonObject o ? Str(o["key"]) ?? Str(o["name"]) : Str(line);
 
-    /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it.</summary>
+    /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it, or gives it when it only read it.</summary>
     private static bool Reads(JsonObject owner, string field)
     {
         if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
         if (Str(rows["provider"]) is not (null or "record")) return false;
-        if (rows["fields"] is JsonArray read && read.All(f => Str(f) != field)) read.Add(field);
+        if (rows["fields"] is not JsonArray read) return true;
+        if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);
+        else (there as JsonObject)?.Remove("hidden");
         return true;
     }
 

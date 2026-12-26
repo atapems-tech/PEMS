@@ -67,14 +67,7 @@
               "inputs": {
                 "id": "classification-filters",
                 "resetUrl": "/p/classification-review-queue",
-                "fields": [
-                  {
-                    "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.status}}"
-                  }
-                ]
+                "fields": [{ "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
             },
