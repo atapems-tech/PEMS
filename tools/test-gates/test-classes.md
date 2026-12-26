@@ -4,7 +4,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 355 | 2583 |
+| free | 359 | 2597 |
 | source-scan | 98 | 734 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
@@ -52,7 +52,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/CodeListNearTests.cs | CodeListNearTests | 1 |
 | free | Definitions/CodePagesTests.cs | CodePagesTests | 9 |
 | free | Definitions/ComponentCatalogProviderTests.cs | ComponentCatalogProviderTests | 2 |
-| free | Definitions/ComponentDefinitionTests.cs | ComponentDefinitionTests | 14 |
+| free | Definitions/ComponentDefinitionTests.cs | ComponentDefinitionTests | 15 |
 | free | Definitions/ComputedColumnsInDatabaseTests.cs | ComputedColumnsInDatabaseTests | 4 |
 | free | Definitions/ConditionReadingImportShippedTests.cs | ConditionReadingImportShippedTests | 13 |
 | free | Definitions/ConditionRowsTests.cs | ConditionRowsTests | 9 |
@@ -74,7 +74,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/DefinitionPolicyTableTests.cs | DefinitionPolicyTableTests | 6 |
 | free | Definitions/DefinitionPreviewTests.cs | DefinitionPreviewTests | 3 |
 | free | Definitions/DefinitionPublishGuardTests.cs | DefinitionPublishGuardTests | 8 |
-| free | Definitions/DefinitionSchemasTests.cs | DefinitionSchemasTests | 9 |
+| free | Definitions/DefinitionSchemasTests.cs | DefinitionSchemasTests | 10 |
 | free | Definitions/DefinitionServiceTests.cs | DefinitionServiceTests | 37 |
 | free | Definitions/DefinitionStudioTests.cs | DefinitionStudioTests | 15 |
 | free | Definitions/DefinitionsApiControllerTests.cs | DefinitionsApiControllerTests | 9 |
@@ -124,6 +124,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/FormPanelsTests.cs | FormPanelsTests | 6 |
 | free | Definitions/FormReloadFieldTests.cs | FormReloadFieldTests | 3 |
 | free | Definitions/GenericCapabilityTests.cs | GenericCapabilityTests | 1 |
+| free | Definitions/GrantShapesTests.cs | GrantShapesTests | 2 |
 | free | Definitions/GridAndWorkflowActionTests.cs | GridAndWorkflowActionTests | 7 |
 | free | Definitions/GridRowsTests.cs | GridRowsTests | 2 |
 | free | Definitions/HeldMemberEditingTests.cs | HeldMemberEditingTests | 10 |
@@ -134,7 +135,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/IntakeRightsSqlTests.cs | IntakeRightsSqlTests | 1 |
 | free | Definitions/IntakeShippedTests.cs | IntakeShippedTests | 2 |
 | free | Definitions/IrnFlowShippedTests.cs | IrnFlowShippedTests | 14 |
-| free | Definitions/KindDesignerRightsTests.cs | KindDesignerRightsTests | 5 |
+| free | Definitions/KindDesignerRightsTests.cs | KindDesignerRightsTests | 6 |
 | free | Definitions/KindDesignerTests.cs | KindDesignerTests | 11 |
 | free | Definitions/KpiPagesShippedTests.cs | KpiPagesShippedTests | 13 |
 | free | Definitions/LegacyFlowChangesTests.cs | LegacyFlowChangesTests | 9 |
@@ -210,6 +211,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ParameterStagesTests.cs | ParameterStagesTests | 3 |
 | free | Definitions/ParameterTextsTests.cs |  | 9 |
 | free | Definitions/PartCatalogueSettingsShippedTests.cs | PartCatalogueSettingsShippedTests | 5 |
+| free | Definitions/PartShapesTests.cs | PartShapesTests | 3 |
 | free | Definitions/PdfLayoutRendererTests.cs | PdfLayoutRendererTests | 5 |
 | free | Definitions/PermitModelsShippedTests.cs | PermitModelsShippedTests | 14 |
 | free | Definitions/PersonSourcesSqlTests.cs | PersonSourcesSqlTests | 1 |
@@ -297,7 +299,9 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/SetPublishRoutingTests.cs | SetPublishRoutingTests | 4 |
 | free | Definitions/SharedChecksTests.cs | SharedChecksTests | 2 |
 | free | Definitions/ShippedPageExpansionTests.cs | ShippedPageExpansionTests | 1 |
+| free | Definitions/ShortFormsEditedTests.cs | ShortFormsEditedTests | 4 |
 | free | Definitions/SideModelInputsTests.cs | SideModelInputsTests | 7 |
+| free | Definitions/SourceShapesTests.cs | SourceShapesTests | 2 |
 | free | Definitions/StagedImportChildrenTests.cs | StagedImportChildrenTests | 7 |
 | free | Definitions/StagedImportClassifierTests.cs | StagedImportClassifierTests | 16 |
 | free | Definitions/StagedImportCommitTests.cs | StagedImportCommitTests | 20 |
