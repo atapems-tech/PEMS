@@ -93,7 +93,42 @@ public sealed class KindDesignerTests
 
         var retype = await designer.SaveModelFieldAsync(Model, "code", null, "Code", "کد", "number", null, null, null, null, null, null, null, null, null, null, null, User);
         Assert.False(retype.Success);
-        Assert.Contains("keeps its type", retype.Error);
+        Assert.Contains("Confirm", retype.Error);   // SCRUM-1418: asked, no longer refused for good
+    }
+
+    [Fact]
+    public async Task SCRUM_1418_a_type_change_of_a_published_field_is_declared_and_taken_back()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        Task<(bool Success, string? Error)> Save(string type, string? size, string? values)
+            => designer.SaveModelFieldAsync(Model, "code", null, "Code", "کد", type, size, null, null, null, null, null, null, null, null, null, null, User, values);
+
+        var changed = await Save("number", null, "convert");
+        Assert.True(changed.Success, changed.Error);
+        var entry = (await DraftAsync(service, "shop.order"))["changed"]!["code"]!;
+        Assert.Equal(("text", "convert"), ((string?)entry["from"], (string?)entry["values"]));
+        Assert.True((await Save("number", null, null)).Success);   // the answer stands while the type does
+        Assert.False((await Save("date", null, null)).Success);
+        Assert.False((await Save("date", null, "drop")).Success);
+
+        Assert.True((await Save("text", "20", null)).Success);
+        Assert.False((await DraftAsync(service, "shop.order")).ContainsKey("changed"));
+        Assert.False((await Save("text", "10", null)).Success);   // a shorter size may leave values out too
+        Assert.True((await Save("text", "10", "empty")).Success);
+    }
+
+    [Fact]
+    public void SCRUM_1418_a_changed_field_of_an_adopted_table_leaves_its_old_column()
+    {
+        const string payload = """{ "adopt": { "columns": { "due": "DueText" } }, "fields": [ { "slug": "due", "type": "text" } ] }""";
+        var (draft, published) = ((JsonObject)JsonNode.Parse(payload)!, (JsonObject)JsonNode.Parse(payload)!);
+        KindDesigner.DeclareChange(draft, published, "due", "convert");
+        Assert.False(((JsonObject)draft["adopt"]!["columns"]!).ContainsKey("due"));
+        Assert.Equal("""{"from":"DueText","type":"text","values":"convert"}""", draft["changed"]!["due"]!.ToJsonString());
+        var again = (JsonObject)draft.DeepClone();
+        KindDesigner.DeclareChange(again, draft, "due", "empty");   // changed once more: it still knows its old column
+        Assert.Equal("DueText", (string?)again["changed"]!["due"]!["from"]);
     }
 
     [Fact]

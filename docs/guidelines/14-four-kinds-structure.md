@@ -126,7 +126,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
-| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
+| `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
@@ -255,6 +255,7 @@ the platform permission sets.
 | model | `fields` | `fields` |
 | model | `indexes` | `storage.indexes` |
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
+| model | `changed` | `storage.changed` (SCRUM-1418: the fields whose type changed after they were published; chapter 15) |
 | model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
 | model | `follows` | `storage.follows` (SCRUM-1130: a row for every active row of a platform table, added at start) |
 | model | `persons` | `storage.persons` (SCRUM-1415: the rows name the responsible persons of a kind or a scope; chapter 15) |

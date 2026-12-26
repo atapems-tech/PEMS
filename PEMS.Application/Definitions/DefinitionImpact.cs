@@ -64,7 +64,7 @@ public interface IDefinitionImpact
 
 /// <summary>
 /// The compatibility rules between two payloads of one kind (SCRUM-457): a form field that disappears is a data loss (stored values have no place), a field that changes its type or becomes required is breaking, a property of another kind
-/// that disappears is breaking, everything else is safe. Pure: JSON in, findings out, so every kind gets the rule without its own code.
+/// that disappears is breaking, everything else is safe. SCRUM-1418: a model tells in plain words what becomes of the values of a field whose type changed. Pure: JSON in, findings out, so every kind gets the rule without its own code.
 /// </summary>
 public static class DefinitionCompatibility
 {
@@ -95,17 +95,47 @@ public static class DefinitionCompatibility
         {
             foreach (var (name, _) in f.Where(p => !t.ContainsKey(p.Key)))
                 items.Add(new ImpactItem("warning", "/" + name, "The property was removed."));
+            if (kind == SlugKinds.Model) items.AddRange(OfFields(f, t));
         }
         return items;
     }
 
+    /// <summary>SCRUM-1418: the fields of a model whose type changed (<c>changed</c>, or without it: the column stays as it was), and new fields of a table the model only reads.</summary>
+    private static IEnumerable<ImpactItem> OfFields(JsonObject from, JsonObject to)
+    {
+        var (before, after) = (ByName(from["fields"] as JsonArray ?? [], "slug"), ByName(to["fields"] as JsonArray ?? [], "slug"));
+        var adopt = to["adopt"] as JsonObject;
+        foreach (var (slug, now) in after)
+        {
+            var mapped = (adopt?["columns"] as JsonObject)?.ContainsKey(slug) == true;
+            if (!before.TryGetValue(slug, out var old))
+            {
+                if (adopt is not null && !mapped && !IsTrue(adopt["write"]))
+                    yield return new("warning", $"/fields/{slug}", $"'{slug}' gets a column of its own in a table this model only reads, so nothing fills it.", $"«{slug}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند.");
+                continue;
+            }
+            var (was, type) = (old["type"]?.ToString() ?? "", now["type"]?.ToString() ?? "");
+            var change = (to["changed"] as JsonObject)?[slug] as JsonObject;
+            var isNew = change is not null && !JsonNode.DeepEquals(change, (from["changed"] as JsonObject)?[slug]);
+            if (mapped || (was == type && !isNew)) continue;
+            var (en, fa) = was == type ? ($"The size of '{slug}' changes.", $"اندازه «{slug}» تغییر می‌کند.") : ($"The type of '{slug}' changes from {was} to {type}.", $"نوع «{slug}» از {was} به {type} تغییر می‌کند.");
+            var (then, thenFa) = change?["values"]?.ToString() switch
+            {
+                "convert" => ("Every value that fits is taken over. A value that does not fit leaves the field empty; it stays in the old column and comes back when the change is undone.", "هر مقداری که جا شود منتقل می‌شود. مقداری که جا نشود فیلد را خالی می‌گذارد؛ در ستون پیشین می‌ماند و با برگرداندنِ تغییر بازمی‌گردد."),
+                "empty" => ("The field starts empty in every record; the old values stay in the old column.", "فیلد در همه رکوردها خالی شروع می‌کند؛ مقدارهای پیشین در ستون پیشین می‌مانند."),
+                _ => ("The database keeps the old column until the model says what becomes of the values (convert or empty).", "پایگاه داده ستون پیشین را نگه می‌دارد تا مدل بگوید با مقدارها چه شود (convert یا empty)."),
+            };
+            yield return new("warning", $"/fields/{slug}/type", $"{en} {then}", $"{fa} {thenFa}");
+        }
+    }
+
     private static bool IsTrue(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
-    private static Dictionary<string, JsonObject> ByName(JsonArray fields)
+    private static Dictionary<string, JsonObject> ByName(JsonArray fields, string property = "name")
     {
         var map = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         foreach (var node in fields)
-            if (node is JsonObject o && o["name"]?.ToString() is { Length: > 0 } name) map[name] = o;
+            if (node is JsonObject o && o[property]?.ToString() is { Length: > 0 } name) map[name] = o;
         return map;
     }
 }

@@ -105,9 +105,10 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         {
             var plan = await ModelSchemaApplier.PlanAsync(services, found.Modules, found.Models, ct);
             foreach (var change in plan.Planned)
-                findings.Add(new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
-            foreach (var problem in plan.Problems)
-                findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning, new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
+                findings.Add(change.Refusal is { } refusal ? new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Blocked, Told(refusal))   // SCRUM-1418
+                    : new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
+            foreach (var problem in plan.Problems.Select(Told))
+                findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning, new($"Not done live: {problem.En}", $"به‌صورت زنده انجام نمی‌شود: {problem.Fa}")));
             if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
         }
         return new ChangeSetCheck(set, items, findings) { Modules = found.Modules };
@@ -226,6 +227,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         _ => null,
     };
 
+    /// <summary>SCRUM-1418: a message of the schema (<c>en | fa</c>, or one text for both) in both languages.</summary>
+    private static ChangeSetText Told(string message) => message.Split(" | ", 2) is [var en, var fa] ? new(en, fa) : new(message, message);
+
     public static ChangeSetText SqlNote(string change) => change switch
     {
         "create-schema" => new("Creates the schema of the module.", "شِمای ماژول را می‌سازد."),
@@ -233,6 +237,10 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         "add-column" => new("Adds a column (empty for the rows there are).", "ستونی می‌افزاید (برای ردیف‌های موجود خالی)."),
         "add-index" => new("Adds an index.", "نمایه‌ای می‌افزاید."),
         "widen-column" => new("Widens a column; no value is lost.", "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود."),
+        "drop-index" => new("Takes an index off a column whose type changes; it is made again on the new column.", "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."),
+        "rename-column" => new("Keeps the old column with all its values under an archive name.", "ستون پیشین را با همه مقدارهایش با نام بایگانی نگه می‌دارد."),
+        "add-default" => new("Gives an old column that must have a value a default, so new rows can be saved.", "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."),
+        "fill-column" => new("Fills the new column with the values that fit the new type; the others stay in the old column.", "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."),
         _ => new(change, change),
     };
 
@@ -293,17 +301,24 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var failure = await InTransactionAsync(id, actor, async (scope, rolledBack, changed) =>
         {
             if (await PublishDraftsAsync(drafts, actor, scope, changed, ct) is { } refused) return refused;
-            var run = await ModelSchemaApplier.ApplyModulesAsync(services, modules, actor, id, ct);
-            if (run.Failed)
-            {
-                rolledBack.AddRange(run.Done);
-                var first = run.Done.First(r => r.Result == "failed");
-                return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.schemaFailed", first.Change.Change, first.Change.Target, first.Error));
-            }
-            if (run.Problems.FirstOrDefault(p => !InstallNote.Is(p)) is { } waits) await InstallRecord.ReopenAsync(db, $"change set {id} was published: {waits}", ct);   // SCRUM-1397: the next start tries it again
+            if (await ApplySchemaAsync(id, modules, actor, rolledBack, "published", ct) is { } failed) return failed;
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
         }, ct);
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));
+    }
+
+    /// <summary>The schema of the modules a set touches, in its transaction; a change that failed refuses the set (<paramref name="rolledBack"/> then notes what the ledger tells).</summary>
+    private async Task<ChangeSetOutcome?> ApplySchemaAsync(int id, IReadOnlyCollection<string> modules, string actor, List<SchemaResult> rolledBack, string done, CancellationToken ct)
+    {
+        var run = await ModelSchemaApplier.ApplyModulesAsync(services, modules, actor, id, ct);
+        if (run.Failed)
+        {
+            rolledBack.AddRange(run.Done);
+            var first = run.Done.First(r => r.Result == "failed");
+            return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.schemaFailed", first.Change.Change, first.Change.Target, first.Error));
+        }
+        if (run.Problems.FirstOrDefault(p => !InstallNote.Is(p)) is { } waits) await InstallRecord.ReopenAsync(db, $"change set {id} was {done}: {waits}", ct);   // SCRUM-1397: the next start tries it again
+        return null;
     }
 
     /// <summary>Publishes the open draft of each item in the running transaction, and collects what each of them changes; the first refusal, or null.</summary>
@@ -378,7 +393,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
     /// <summary>
     /// Publishes again the version each definition of a published set had before it; a definition the set published first is published no more; a model keeps the fields the set added as retired
-    /// (hidden) fields, so no column and no data is lost. Refused when a definition was published again after the set or has an open draft.
+    /// (hidden) fields, so no column and no data is lost; SCRUM-1418: a type the set changed changes back with its values. Refused when a definition was published again after the set or has an open draft.
     /// </summary>
     public async Task<ChangeSetOutcome> UndoAsync(int id, string actor, CancellationToken ct = default)
     {
@@ -415,7 +430,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             return new ChangeSetOutcome(false, new(string.Join(" ", refusals.Select(r => r.En)), string.Join(" ", refusals.Select(r => r.Fa))));
 
         var note = $"Undo of change set {id}";
-        var failure = await InTransactionAsync(id, actor, async (scope, _, changed) =>
+        var failure = await InTransactionAsync(id, actor, async (scope, rolledBack, changed) =>
         {
             scope.Undoing = true;
             foreach (var (item, defId, revision, previous) in steps)
@@ -432,12 +447,14 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
                 // SCRUM-767: what the undo changes back (a definition that is published no more has nothing to apply)
                 if (mine is { Success: true } && await PublishedAsync(defId, ct) is { } now) changed.AddRange(DefinitionMembers.Changed(item.Kind, item.Key, mine.Value!.PayloadJson, now));
             }
+            var modules = steps.Where(s => s.Item.Kind == SlugKinds.Model).Select(s => s.Item.Module).Distinct(StringComparer.Ordinal).ToList();
+            if (await ApplySchemaAsync(id, modules, actor, rolledBack, "undone", ct) is { } notApplied) return notApplied;
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Published], ChangeSetStatus.Undone, actor, ct) ? null : Moved;
         }, ct);
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.undone"));
     }
 
-    /// <summary>A model goes back to its previous version plus the fields the set added, retired; without added fields it is a plain rollback.</summary>
+    /// <summary>A model goes back to its previous version plus the fields the set added, retired, and the types it changed, changed back; without either it is a plain rollback.</summary>
     private async Task<ChangeSetOutcome?> UndoModelAsync(ChangeSetItem item, int defId, long revision, int previous, string actor, string note, CancellationToken ct)
     {
         var before = await definitions.GetVersionAsync(defId, previous, ct);
@@ -453,8 +470,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     }
 
     /// <summary>
-    /// The payload of the previous model with the fields <paramref name="setJson"/> added appended as retired fields (not required, so a hidden field never blocks a save); null when the set added
-    /// no field. Pure.
+    /// The payload of the previous model with the fields <paramref name="setJson"/> added appended as retired fields (not required, so a hidden field never blocks a save) and the types it changed as
+    /// changes back (<see cref="FieldChange.Undo"/>); null when the set did neither. Pure.
     /// </summary>
     public static string? RetireNewFields(string beforeJson, string setJson)
     {
@@ -464,7 +481,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         if (before is null || mine is null) return null;
         var had = Slug.SlugsIn(before["fields"]).ToHashSet(StringComparer.Ordinal);
         var added = (mine["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => KindChecks.Str(f["slug"]) is { } s && !had.Contains(s)).ToList();
-        if (added.Count == 0) return null;
+        if (!FieldChange.Undo(before, mine) && added.Count == 0) return null;
         if (before["fields"] is not JsonArray fields) { fields = new JsonArray(); before["fields"] = fields; }
         foreach (var field in added)
         {

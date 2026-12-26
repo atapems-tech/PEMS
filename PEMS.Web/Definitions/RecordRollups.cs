@@ -110,7 +110,7 @@ public static class RecordRollups
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: a model totals its child rows too
         {
-            var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key).ToList();
+            var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();   // SCRUM-1418: a total whose column is not there yet
             if (fields.Count == 0) continue;
             var touched = new HashSet<int>();
             foreach (var field in fields)
@@ -135,7 +135,7 @@ public static class RecordRollups
     /// work them out. A computed value that does not fit its field leaves the row as it was; the next save of the parent reports it.</summary>
     private static async Task ComputedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
-        var computed = type.Fields.Where(f => f.Compute is not null).ToList();
+        var computed = type.Fields.Where(f => f.Compute is not null && !ModelAdoptions.Waits(type, f.Name)).ToList();
         if (computed.Count == 0) return;
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);
         if (RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is not null) return;
@@ -164,7 +164,7 @@ public static class RecordRollups
         if (models.Count == 0) return problems;
         var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).ToDictionary(t => t.Key, StringComparer.Ordinal);
         foreach (var type in models)
-            foreach (var field in type.Fields.Where(f => f.Rollup is not null))
+            foreach (var field in type.Fields.Where(f => f.Rollup is not null && !ModelAdoptions.Waits(type, f.Name)))
             {
                 if (!types.TryGetValue(field.Rollup!.RecordType, out var child) || Problems(type, types).Any(p => p.Contains($"'{field.Name}'", StringComparison.Ordinal))) continue;
                 try

@@ -223,8 +223,8 @@ public static class RecordWrites
                     : EntityJson.Str(v) == UserFullName ? fullName   // SCRUM-1080
                     : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
-        foreach (var f in type.Fields.Where(f => f.Default is not null))
+            if (!ModelAdoptions.Waits(type, name) && row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
+        foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name)))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
@@ -343,7 +343,10 @@ public static class RecordWrites
         var named = EntityJson.Names(parameters?["required"]).ToHashSet(StringComparer.Ordinal);
         var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(named).Distinct(StringComparer.Ordinal);
         var missing = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
-        foreach (var name in required)
+        // SCRUM-1418: a field whose column is not in the adopted table yet takes no value, so none is asked for and one that is given is refused, not lost
+        foreach (var f in type.Fields.Where(f => ModelAdoptions.Waits(type, f.Name) && f.Compute is null && f.Rollup is null && row.GetValueOrDefault(f.Name) is not (null or "" or false)))
+            missing.Add((FormField(parameters, f.Name), Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.", "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.")));
+        foreach (var name in required.Where(n => !ModelAdoptions.Waits(type, n)))
         {
             // SCRUM-1250: an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or not
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
@@ -443,7 +446,7 @@ public static class RecordWrites
         if (RecordSideRows.Any(type, row) && db.Database.CurrentTransaction is null)
             return await RecordTransaction.RunAsync(db, () => InsertAsync(db, type, row, userName, ct, tokens), _ => true, ct);
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
-        var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
+        var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && !ModelAdoptions.Waits(type, f.Name) && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
         // SCRUM-1350: two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first field

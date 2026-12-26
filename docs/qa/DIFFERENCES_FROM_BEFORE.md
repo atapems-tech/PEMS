@@ -521,3 +521,14 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | AF14 | Improvement | Three rights of approval in knowledge and strategy could be given and taken and changed nothing | A step asks the right and the role: taking the right away stops the approval | Knowledge, strategy |
 | AF15 | Improvement | A refused RCM decision always named the status DRAFT | It names the real status | RCM |
 | AF16 | Limitation | The pages of the storage providers and routes looked as if uploads used them | They say that uploads do not use them yet (SCRUM-1421) | Storage |
+
+## New fields and changed types in the model editor (SCRUM-1418)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| FT1 | Improvement | A model over an old table could not get a new field without a new version of the program | It can: the field gets a column of its own beside the old ones, at publish | Model designer |
+| FT2 | Improvement | The type of a published field could not change | It can, after one question: take over the values that fit, or start empty. The old values are kept in both cases | Model designer, form of a field |
+| FT3 | Improvement | A shorter size of a published field was saved, but the database kept the old size without a question | The same question is asked, and the size changes | Model designer, form of a field |
+| FT4 | Improvement | The check of a change set said nothing about the values of a changed field | It says in plain words what becomes of them | Change sets |
+| FT5 | Improvement | The undo of a change set left a changed column as it was | The type changes back; what was entered since is kept, and what did not fit comes back | Change sets |
+| FT6 | Limitation | - | Where the database login may not alter an old table, a new field stays empty and takes no value until an administrator grants the right; the check says which | Models over old tables |

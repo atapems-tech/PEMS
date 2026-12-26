@@ -13,8 +13,9 @@ namespace PEMS.Web.Definitions;
 
 // SCRUM-1252 (W1-A of SCRUM-1250, design §3.4 schema rule, §3.4c, §3.4d): the general schema applier. Every module has its own SQL schema named by its slug, every model its table
 // [module-slug].[model-slug], every field its column [field-slug]; the system columns are slugs too. Every identifier comes from a valid slug and is bracketed. Additive only: a schema, a table,
-// a nullable column, an index, a wider column. Narrowing, a type change, a rename or a drop is never done live: it is reported and waits for a release. Every change is written to
-// [admin].[schema-ledger]. The record types of schema mod (RecordSchemaApplier) are not touched: this applier serves the models only.
+// a nullable column, an index, a wider column. Narrowing or a type change makes a new column beside the old one, and only where the definition says what becomes of the values (storage.changed,
+// FieldChange, FieldRetype); a drop is never done. Every change is written to [admin].[schema-ledger]. The record types of schema mod (RecordSchemaApplier) are not touched.
+// SCRUM-1418: in the table a model adopts, only the model's own columns [x-slug] are added and changed; no old column is renamed, altered or dropped (compiled classes read them).
 
 /// <summary>One field of a model: a nullable column named by its slug.</summary>
 public sealed record ModelField(string Slug, string Type, int? MaxLength, bool Multiline, int Precision, int Scale)
@@ -23,6 +24,12 @@ public sealed record ModelField(string Slug, string Type, int? MaxLength, bool M
 
     /// <summary>SCRUM-1270: the slugs of a choice field's choices (empty for other fields).</summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
+
+    /// <summary>SCRUM-1418: the choices with their titles, by which a text finds its choice when the type changes.</summary>
+    public IReadOnlyList<(string Slug, string En, string Fa)> Titles { get; init; } = [];
+
+    /// <summary>SCRUM-1418: the model or entity a lookup points to.</summary>
+    public string? Target { get; init; }
 }
 
 /// <summary>An index of a model on field slugs (system columns included).</summary>
@@ -49,18 +56,46 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
                 Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2)
             {
                 Choices = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => KindChecks.Str(c["slug"])).OfType<string>().ToList(),
+                Titles = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Where(c => KindChecks.Str(c["slug"]) is not null)
+                    .Select(c => (KindChecks.Str(c["slug"])!, KindChecks.Str((c["title"] as JsonObject)?["en"]) ?? "", KindChecks.Str((c["title"] as JsonObject)?["fa"]) ?? "")).ToList(),
+                Target = KindChecks.Str(f["target"]),
             })
             .Where(f => PEMS.Application.Definitions.Slug.IsValid(f.Slug)).ToList();
+        if (ModelAdoption.Parse(payload["adopt"]) is { } adopt) fields = fields.Where(f => adopt.IsOwn(f.Slug)).ToList();   // SCRUM-1418: the schema makes only the columns that are the model's own
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
             .Where(i => i.Fields.Count > 0).ToList();
-        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]), Adopted = payload["adopt"] is JsonObject };
+        return new ModelTable(module, slug, fields, indexes, version)
+        {
+            Legacy = ModelLegacy.Parse(payload["legacy"]), Adopted = payload["adopt"] is JsonObject, Changed = FieldChange.Of(payload), Payload = payload,
+        };
     }
+
+    /// <summary>The document the model was read from.</summary>
+    public JsonObject? Payload { get; init; }
+
+    /// <summary>SCRUM-1418: the fields whose type changed, and what becomes of their values.</summary>
+    public IReadOnlyDictionary<string, FieldChange> Changed { get; init; } = new Dictionary<string, FieldChange>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1418: the adopted table (<see cref="ModelAdoptions.Resolve"/>), with the old columns of the changed fields as they were read before; null for a model with its own table.</summary>
+    public AdoptedTable? Store { get; init; }
+
+    /// <summary>SCRUM-1418: the table and key of the target of each lookup whose type changed, where that table exists.</summary>
+    public IReadOnlyDictionary<string, (string Table, string Key)> Targets { get; init; } = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
+
+    /// <summary>The bracketed table whose columns the schema makes: the model's own, or the adopted one (the child of a table-per-type pair).</summary>
+    public string Table => Store is { } store ? store.Parts?.Child ?? store.Table : ModelSql.Table(Module, Slug);
+
+    /// <summary>The bracketed key column of <see cref="Table"/>.</summary>
+    public string Key => Store?.Columns["id"] ?? "[id]";
+
+    /// <summary>The name (no brackets) of the column of a field: its slug, in an adopted table <see cref="ModelSql.OwnColumn"/>.</summary>
+    public string ColumnOf(string field) => Adopted ? ModelSql.OwnColumn(field) : field;
 
     /// <summary>SCRUM-1270: the record type table this model takes over once (a converted module, design §4), or null.</summary>
     public ModelLegacy? Legacy { get; init; }
 
-    /// <summary>SCRUM-1302 (A7): the model adopts a platform entity's dbo table; the schema plans nothing for it.</summary>
+    /// <summary>SCRUM-1302 (A7): the model adopts a table that is not its own; SCRUM-1418: <see cref="Fields"/> then holds only the fields with a column of their own in it.</summary>
     public bool Adopted { get; init; }
 }
 
@@ -273,6 +308,9 @@ public static class ModelSql
     /// <summary>A slug as a bracketed SQL name.</summary>
     public static string Name(string slug) => Slug.IsValid(slug) ? "[" + slug + "]" : throw new ArgumentException($"'{slug}' is not a slug.", nameof(slug));
 
+    /// <summary>SCRUM-1418: the name of the column a field gets in a table the model adopts: <c>x-</c> and its slug, so it is never one of the old columns (names there differ by more than case).</summary>
+    public static string OwnColumn(string slug) => "x-" + Slugged(slug);
+
     /// <summary>The table of a model: <c>[module].[model]</c>.</summary>
     public static string Table(string module, string model) => Name(module) + "." + Name(model);
 
@@ -294,6 +332,7 @@ public static class ModelSql
           .Append("[updated-at] datetime2 NULL, [updated-by] nvarchar(256) NULL, [row-version] rowversion NOT NULL, [record-key] nvarchar(100) NULL");
         foreach (var f in t.Fields) sb.Append(", ").Append(Name(f.Slug)).Append(' ').Append(f.SqlType).Append(" NULL");
         sb.Append(");");
+        foreach (var f in t.Fields.Where(f => t.Changed.ContainsKey(f.Slug))) sb.Append(' ').Append(MarkType(t.Table, t.ColumnOf(f.Slug), f.Type));
         return sb.ToString();
     }
 
@@ -305,9 +344,28 @@ public static class ModelSql
 
     public static string CreateRecordKeyIndex(ModelTable t) => $"CREATE UNIQUE INDEX [{RecordKeyIndex}] ON {Table(t.Module, t.Slug)} ([record-key]) WHERE [record-key] IS NOT NULL;";
 
-    public static string AddColumn(ModelTable t, ModelField f) => $"ALTER TABLE {Table(t.Module, t.Slug)} ADD {Name(f.Slug)} {f.SqlType} NULL;";
+    public static string AddColumn(ModelTable t, ModelField f)
+        => $"ALTER TABLE {t.Table} ADD [{t.ColumnOf(Slugged(f.Slug))}] {f.SqlType} NULL;" + (t.Changed.ContainsKey(f.Slug) ? " " + MarkType(t.Table, t.ColumnOf(f.Slug), f.Type) : "");
 
-    public static string WidenColumn(ModelTable t, ModelField f) => $"ALTER TABLE {Table(t.Module, t.Slug)} ALTER COLUMN {Name(f.Slug)} {f.SqlType} NULL;";
+    public static string WidenColumn(ModelTable t, ModelField f) => $"ALTER TABLE {t.Table} ALTER COLUMN [{t.ColumnOf(Slugged(f.Slug))}] {f.SqlType} NULL;";
+
+    /// <summary>
+    /// SCRUM-1418: the extended property that says which field type a column holds, set on the columns of changed fields only. Two types may share one SQL type (a text of 100 and a choice), and by it a
+    /// change that was done is not done again, on any database, whatever the definition of the day says it came from.
+    /// </summary>
+    public const string TypeMark = "pems-type";
+
+    /// <summary>Writes <see cref="TypeMark"/> on a column that has none; <paramref name="table"/> is <c>[schema].[table]</c>.</summary>
+    public static string MarkType(string table, string column, string type)
+    {
+        var names = table[1..^1].Split("].[");
+        string Literal(int part) => ModelAdoptions.Literal(names[part].Replace("]]", "]", StringComparison.Ordinal));
+        return $"EXEC sys.sp_addextendedproperty N'{TypeMark}', {ModelAdoptions.Literal(type)}, N'SCHEMA', {Literal(0)}, N'TABLE', {Literal(1)}, N'COLUMN', {ModelAdoptions.Literal(column)};";
+    }
+
+    /// <summary>The marks of the columns of the table @p0.</summary>
+    public const string TypeMarks = "SELECT c.name, CONVERT(nvarchar(40), p.value) FROM sys.extended_properties p INNER JOIN sys.columns c ON c.object_id = p.major_id AND c.column_id = p.minor_id "
+        + "WHERE p.class = 1 AND p.name = N'" + TypeMark + "' AND p.major_id = OBJECT_ID(@p0, N'U');";
 
     /// <summary>The name of an index: <c>ux-</c> (unique) or <c>ix-</c> and its field slugs; a name longer than 128 is cut and ends in a short hash of the whole.</summary>
     public static string IndexName(ModelIndex index)
@@ -325,6 +383,25 @@ public static class ModelSql
 
     public const string IndexNames = "SELECT i.name FROM sys.indexes i WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
 
+    /// <summary>SCRUM-1418: the SQL type of the one column of the query @p0, without running it.</summary>
+    public const string ReadType = "SELECT TOP (1) system_type_name FROM sys.dm_exec_describe_first_result_set(@p0, NULL, 0) WHERE error_number IS NULL;";
+
+    /// <summary>SCRUM-1418: a row when the column @p1 of the table @p0 takes no NULL and has no default: its type, and 1 when it is part of a foreign key or a unique index.</summary>
+    public const string RequiredColumn = """
+        SELECT TYPE_NAME(c.system_type_id), CASE WHEN EXISTS (SELECT 1 FROM sys.foreign_key_columns f WHERE f.parent_object_id = c.object_id AND f.parent_column_id = c.column_id)
+            OR EXISTS (SELECT 1 FROM sys.index_columns k INNER JOIN sys.indexes i ON i.object_id = k.object_id AND i.index_id = k.index_id
+                WHERE k.object_id = c.object_id AND k.column_id = c.column_id AND k.is_included_column = 0 AND i.is_unique = 1) THEN 1 ELSE 0 END
+        FROM sys.columns c WHERE c.object_id = OBJECT_ID(@p0, N'U') AND c.name = @p1 AND c.is_nullable = 0 AND c.default_object_id = 0 AND c.is_identity = 0 AND c.is_computed = 0;
+        """;
+
+    /// <summary>SCRUM-1418: the login may not alter an adopted table: what it means and what an administrator does.</summary>
+    public static string NoAlterRight(string table)
+        => $"the database login may not alter {table}, so a new field has no column yet: the model works on without it, it reads empty and takes no value. GRANT ALTER ON {table} TO [login-user]; the next start adds it." + $" | کاربر پایگاه داده اجازه تغییر {table} را ندارد، پس فیلد تازه هنوز ستونی ندارد: مدل بدون آن کار می‌کند، فیلد خالی خوانده می‌شود و مقداری نمی‌گیرد. دستور GRANT ALTER ON {table} TO [login-user] را اجرا کنید؛ شروع بعدی آن را می‌افزاید.";
+
+    /// <summary>SCRUM-1418: the indexes of the table @p0 and the columns each covers.</summary>
+    public const string IndexColumns = "SELECT i.name, c.name FROM sys.indexes i INNER JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = i.index_id "
+        + "INNER JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
+
     /// <summary>One row of <c>[admin].[schema-ledger]</c>, written only when the ledger table exists (it is itself made by this applier from the admin module); @p9 is the change set (SCRUM-1257) or null.</summary>
     public const string Ledger = """
         IF OBJECT_ID(N'[admin].[schema-ledger]', N'U') IS NOT NULL
@@ -332,8 +409,15 @@ public static class ModelSql
         """;
 }
 
-/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; SCRUM-1270: move-table, rename-table, rename-column and fill-choice of a converted model, and drop-empty-table (an empty model table made over a half move, only while it has no row).</summary>
-public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql);
+/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; SCRUM-1270: move-table, rename-table, rename-column and fill-choice of a converted model, and drop-empty-table (an empty model table made over a half move, only while it has no row); SCRUM-1418: drop-index, rename-column, add-default and fill-column of a changed type.</summary>
+public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql)
+{
+    /// <summary>SCRUM-1418: a query run right after the change whose one text is noted with it in the ledger (the rows a conversion filled and left); null for none.</summary>
+    public string? Count { get; init; }
+
+    /// <summary>SCRUM-1418: why the change cannot be made (en | fa): it is not run and counts as failed, so a check blocks its set and a publish is refused as a whole; null when it can.</summary>
+    public string? Refusal { get; init; }
+}
 
 /// <summary>SCRUM-1257: one schema change that was run: <c>applied</c> or <c>failed</c> (with the error).</summary>
 public sealed record SchemaResult(SchemaChange Change, int Version, string Result, string? Error);
@@ -348,14 +432,30 @@ public sealed record SchemaRun(IReadOnlyList<SchemaChange> Planned, IReadOnlyLis
 }
 
 /// <summary>What the database has of a model table: its columns (slug to declared type, in the words of <see cref="RecordSql.Declared"/>) and its index names.</summary>
-public sealed record ExistingTable(IReadOnlyDictionary<string, string> Columns, IReadOnlySet<string> Indexes);
+public sealed record ExistingTable(IReadOnlyDictionary<string, string> Columns, IReadOnlySet<string> Indexes)
+{
+    /// <summary>SCRUM-1418: the field type each marked column holds (<see cref="ModelSql.TypeMark"/>); read only for a model with changed fields.</summary>
+    public IReadOnlyDictionary<string, string> Types { get; init; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>SCRUM-1418: each index with a column it covers, read only for a model with changed fields.</summary>
+    public IReadOnlyList<(string Index, string Column)> IndexColumns { get; init; } = [];
+
+    /// <summary>SCRUM-1418: the SQL type a changed field reads its old column of an adopted table as (<see cref="FieldRetype.OldValues"/>).</summary>
+    public IReadOnlyDictionary<string, string> OldTypes { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1418: the old columns a changed field leaves that take no NULL and have no default, so a new row could not be saved without them.</summary>
+    public IReadOnlyList<RequiredColumn> Required { get; init; } = [];
+}
+
+/// <summary>SCRUM-1418: an old column of an adopted table that must have a value: its table and name (bracketed), its SQL type, and whether an empty value would break a key (<see cref="Keyed"/>).</summary>
+public sealed record RequiredColumn(string Field, string Table, string Column, string Declared, bool Keyed);
 
 /// <summary>The planner: the additive changes from what the table has to what the model says, and what may not be done live. Pure.</summary>
 public static class ModelSchemaPlanner
 {
     public static (IReadOnlyList<SchemaChange> Changes, IReadOnlyList<string> Problems) Plan(ModelTable model, ExistingTable? existing)
     {
-        if (model.Adopted) return ([], []);   // SCRUM-1302 (A7): the table is the entity's (EF migrations); its mapped columns are checked at start (ModelAdoptions.Register)
+        if (model.Adopted && (model.Store is null || existing is null)) return ([], []);   // SCRUM-1302 (A7): the old table is never made here; its mapped columns are checked at start (ModelAdoptions.Register)
         var changes = new List<SchemaChange>();
         var problems = new List<string>();
         var where = $"model {model.Module}.{model.Slug}";
@@ -369,26 +469,31 @@ public static class ModelSchemaPlanner
             changes.Add(new SchemaChange("create-table", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug), ModelSql.CreateTable(model)));
         else
         {
-            if (!existing.Columns.ContainsKey("record-key"))   // SCRUM-1303 (G-RD): a table made before the column
+            if (!model.Adopted && !existing.Columns.ContainsKey("record-key"))   // SCRUM-1303 (G-RD): a table made before the column
                 changes.Add(new SchemaChange("add-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + ".[record-key]", ModelSql.AddRecordKey(model)));
             foreach (var field in model.Fields)
             {
-                if (!existing.Columns.TryGetValue(field.Slug, out var declared))
-                    changes.Add(new SchemaChange("add-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + "." + ModelSql.Name(field.Slug), ModelSql.AddColumn(model, field)));
+                if (FieldRetype.Plan(model, existing, field) is { } retype)   // SCRUM-1418
+                    changes.AddRange(retype);
+                else if (!existing.Columns.TryGetValue(model.ColumnOf(field.Slug), out var declared))
+                    changes.Add(new SchemaChange("add-column", model.Module, model.Slug, $"{model.Table}.[{model.ColumnOf(field.Slug)}]", ModelSql.AddColumn(model, field)));
                 else if (!string.Equals(declared, field.SqlType, StringComparison.OrdinalIgnoreCase))
                 {
                     if (Widens(declared, field.SqlType))
-                        changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + "." + ModelSql.Name(field.Slug), ModelSql.WidenColumn(model, field)));
+                        changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, $"{model.Table}.[{model.ColumnOf(field.Slug)}]", ModelSql.WidenColumn(model, field)));
                     else
-                        problems.Add(InstallNote.Kept($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or changing a type waits for a release, the column is kept."));
+                        problems.Add(InstallNote.Kept($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or changing a type waits until storage.changed says what becomes of the values, the column is kept." + $" | {where}: ستون «{field.Slug}» از نوع {declared} است و مدل {field.SqlType} می‌گوید؛ کوچک‌کردن یا تغییر نوع تا وقتی storage.changed سرنوشت مقدارها را نگوید انجام نمی‌شود و ستون می‌ماند."));
                 }
             }
         }
+        if (model.Adopted) return (changes, problems);   // its indexes are the old table's
+        var dropped = changes.Where(c => c.Change == "drop-index").Select(c => c.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var index in model.Indexes)
         {
             if (index.Fields.FirstOrDefault(f => !known.Contains(f)) is { } unknown) { problems.Add($"{where}: the index names '{unknown}', which is not a field."); continue; }
-            if (existing is not null && existing.Indexes.Contains(ModelSql.IndexName(index))) continue;
-            changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.IndexName(index), ModelSql.CreateIndex(model, index)));
+            var target = ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.IndexName(index);
+            if (existing is not null && existing.Indexes.Contains(ModelSql.IndexName(index)) && !dropped.Contains(target)) continue;
+            changes.Add(new SchemaChange("add-index", model.Module, model.Slug, target, ModelSql.CreateIndex(model, index)));
         }
         // SCRUM-1303 (G-RD): the unique index of record-key; a moved record table keeps its record type's UX_..._RecordKey
         if (existing is null || !existing.Indexes.Any(i => i == ModelSql.RecordKeyIndex || i.EndsWith("_RecordKey", StringComparison.OrdinalIgnoreCase)))
@@ -579,11 +684,21 @@ public static class ModelSchemaApplier
                 if (!dryRun && !await RunAsync(db, schema, 0, ledger, problems, ct)) continue;
                 if (!dryRun) applied++;
             }
-            foreach (var model in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
+            foreach (var read in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
             {
-                if (model.Adopted) continue;   // SCRUM-1302 (A7): no table of its own
+                if (read.Adopted && read.Fields.Count == 0) continue;   // SCRUM-1302 (A7): no table of its own; SCRUM-1418: and no column of its own in the old one
+                var model = read;
                 ExistingTable? existing;
-                try { existing = exists ? await ReadAsync(db, model, ct) : null; }
+                try
+                {
+                    model = await PlacedAsync(services, db, read, ct);
+                    if (model.Adopted && model.Store is null && services.GetService<EntityCatalog>() is not null)
+                    {
+                        problems.Add($"model {model.Module}.{model.Slug}: its table or an old column it names is not found, so its new fields have no column." + $" | مدل {model.Module}.{model.Slug}: جدول یا ستون پیشینی که نام می‌برد پیدا نشد، پس فیلدهای تازه‌اش ستونی ندارند.");
+                        continue;
+                    }
+                    existing = exists || model.Adopted ? await ReadAsync(db, model, ct) : null;
+                }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
                 // SCRUM-1270: a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
                 // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the move runs as one transaction (all or nothing);
@@ -623,8 +738,16 @@ public static class ModelSchemaApplier
                 }
                 var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
                 problems.AddRange(refused);
+                // SCRUM-1418: without the right to alter the old table a new field waits and the model works on without it; a type change is refused with its publish
+                if (model.Adopted && changes.Count > 0 && !await MayAlterAsync(db, model.Table, ct))
+                {
+                    if (changes.All(c => c.Change == "add-column" && c.Refusal is null)) { problems.Add($"model {model.Module}.{model.Slug}: {ModelSql.NoAlterRight(model.Table)}"); continue; }
+                    changes = [changes[0] with { Refusal = ModelSql.NoAlterRight(model.Table) }];
+                }
                 planned.AddRange(changes);
-                if (!dryRun)
+                if (!dryRun && changes.Any(c => c.Change == "rename-column" || c.Change == "fill-column" || c.Change == "add-default" || c.Refusal is not null))   // SCRUM-1418: a type change is done whole or not at all
+                    applied += (await RunAllAsync(db, changes, model.Version, ledger, problems, ct)).Applied;
+                else if (!dryRun)
                     foreach (var change in changes)
                         if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
                         else if (change.Change == "create-table") break;
@@ -667,11 +790,53 @@ public static class ModelSchemaApplier
         catch (DbException) { return true; }
     }
 
+    /// <summary>SCRUM-1418: whether the login may alter the table; an unknown answer counts as yes, as <see cref="CanCreateSchemaAsync"/>.</summary>
+    internal static async Task<bool> MayAlterAsync(PEMSDbContext db, string table, CancellationToken ct)
+    {
+        try { return Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT ISNULL(HAS_PERMS_BY_NAME(@p0, N'OBJECT', N'ALTER'), 1);", [table], ct), CultureInfo.InvariantCulture) == 1; }
+        catch (DbException) { return true; }
+    }
+
+    /// <summary>
+    /// SCRUM-1418: the model with what only the database context knows: the adopted table its own columns stand in (with the old columns of the changed fields as they were read), and the tables the
+    /// changed lookups point to. An adoption that is refused has no <see cref="ModelTable.Store"/>, so nothing is planned (its registration says why).
+    /// </summary>
+    internal static async Task<ModelTable> PlacedAsync(IServiceProvider services, PEMSDbContext db, ModelTable model, CancellationToken ct)
+    {
+        if (model.Adopted && services.GetService<EntityCatalog>() is { } catalog && model.Payload is { } payload)
+        {
+            var type = ModelRecords.Parse(model.Module, model.Slug, payload);
+            model = model with { Store = ModelAdoptions.Resolve(type with { Adopt = type.Adopt?.Earlier ?? type.Adopt }, catalog, db.Model, new HashSet<string>()).Table };
+        }
+        var targets = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
+        foreach (var field in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null && model.Changed.GetValueOrDefault(f.Slug) is { Convert: true }))
+        {
+            var adopted = ModelAdoptions.TableOf(field.Target);
+            (string Table, string Key)? target = RecordEntityLookups.EntityName(field.Target) is { } entity ? RecordWhere.EntityKeyTable(entity) is { } e ? (e.Table, e.Key) : null
+                : RecordSql.IsModelKey(field.Target, out _, out _) ? (RecordSql.Quoted(field.Target!), adopted?.Columns["id"] ?? "[id]") : null;
+            if (target is { } to && await ExistsAsync(db, to.Table, ct)) targets[field.Slug] = to;
+        }
+        return targets.Count == 0 ? model : model with { Targets = targets };
+    }
+
+    /// <summary>Whether the table, or the view of a table-per-type model, is in the database.</summary>
+    private static async Task<bool> ExistsAsync(PEMSDbContext db, string table, CancellationToken ct)
+        => await RecordDb.ScalarAsync(db, "SELECT OBJECT_ID(@p0);", [table], ct) is not null;
+
     private static async Task<bool> RunAsync(PEMSDbContext db, SchemaChange change, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
     {
+        if (change.Refusal is { } refusal)
+        {
+            ledger.Add(new SchemaResult(change, version, "failed", refusal));
+            problems.Add($"{change.Change} {change.Target}: {refusal}");
+            return false;
+        }
         try
         {
-            await RecordDb.ExecuteAsync(db, change.Sql, [], ct);
+            // SCRUM-1418: the values of a large table take longer than a page may
+            await RecordDb.RunAsync(db, change.Sql, [], c => { c.CommandTimeout = Math.Max(c.CommandTimeout, 600); return c.ExecuteNonQueryAsync(ct); }, ct);
+            if (change.Count is { } count && (await RecordDb.RowsAsync(db, count, [], ["rows", "converted", "left"], ct)) is [var row])
+                change = change with { Sql = $"{change.Sql} -- rows: {row["rows"]}, converted: {row["converted"]}, not converted: {row["left"]}" };
             ledger.Add(new SchemaResult(change, version, "applied", null));
             return true;
         }
@@ -770,14 +935,43 @@ public static class ModelSchemaApplier
         return (ok, ok ? results.Count : 0);
     }
 
-    private static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)
+    internal static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)
     {
-        var name = ModelSql.Table(model.Module, model.Slug);
+        var name = model.Table;
         if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [name], ct), CultureInfo.InvariantCulture) == 0) return null;
         var columns = await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [name], ["name", "type", "max", "precision", "scale"], ct);
         var declared = columns.ToDictionary(c => (string)c["name"]!, c => RecordSql.Declared((string)c["type"]!, Convert.ToInt32(c["max"], CultureInfo.InvariantCulture), Convert.ToInt32(c["precision"], CultureInfo.InvariantCulture), Convert.ToInt32(c["scale"], CultureInfo.InvariantCulture)), StringComparer.OrdinalIgnoreCase);
         var indexes = (await RecordDb.RowsAsync(db, ModelSql.IndexNames, [name], ["name"], ct)).Select(r => (string)r["name"]!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return new ExistingTable(declared, indexes);
+        var existing = new ExistingTable(declared, indexes);
+        if (model.Changed.Count == 0) return existing;
+        // SCRUM-1418: what a type change asks besides; no model without one pays for it
+        async Task<List<Dictionary<string, object?>>> Rows(string sql, IReadOnlyList<object?> of, params string[] names) => await RecordDb.RowsAsync(db, sql, of, names, ct);
+        var oldTypes = new Dictionary<string, string>(StringComparer.Ordinal);
+        var required = new List<RequiredColumn>();
+        foreach (var field in model.Fields.Where(f => model.Store is not null && model.Changed.GetValueOrDefault(f.Slug)?.Column is not null))
+        {
+            if ((await RecordDb.ScalarAsync(db, ModelSql.ReadType, [$"SELECT o.[value] FROM ({FieldRetype.OldValues(model.Store!, field.Slug)}) o"], ct)) is string read) oldTypes[field.Slug] = read;
+            var payload = model.Payload!["adopt"] as JsonObject;
+            if (payload?["write"] is not JsonValue w || !w.TryGetValue<bool>(out var write) || !write) continue;   // the engine adds no rows there
+            foreach (var (table, column) in OldColumns(model.Store!, field.Slug))
+                foreach (var row in await Rows(ModelSql.RequiredColumn, [table, column[1..^1].Replace("]]", "]", StringComparison.Ordinal)], "type", "keyed"))
+                    required.Add(new(field.Slug, table, column, (string)row["type"]!, Convert.ToInt32(row["keyed"], CultureInfo.InvariantCulture) == 1));
+        }
+        return existing with
+        {
+            Types = (await Rows(ModelSql.TypeMarks, [name], "name", "type")).ToDictionary(r => (string)r["name"]!, r => (string)r["type"]!, StringComparer.OrdinalIgnoreCase),
+            IndexColumns = (await Rows(ModelSql.IndexColumns, [name], "index", "column")).Select(r => ((string)r["index"]!, (string)r["column"]!)).ToList(),
+            OldTypes = oldTypes, Required = required,
+        };
+    }
+
+    /// <summary>SCRUM-1418: the plain columns of the record's own row (its table with it) an old mapping writes; none for a side row or a link list.</summary>
+    private static IEnumerable<(string Table, string Column)> OldColumns(AdoptedTable store, string field)
+    {
+        if (store.Children.ContainsKey(field) || store.Links.ContainsKey(field)) return [];
+        string?[] columns = store.References.TryGetValue(field, out var reference) ? [reference.Id, reference.Type]
+            : [store.Values.TryGetValue(field, out var stored) ? stored.Column : store.Columns[field]];
+        return columns.OfType<string>().Select(c => (store.Parts is not { } parts ? store.Table : store.BaseColumns.Contains(c) ? parts.Base : parts.Child, c));
     }
 
     private static async Task WriteLedgerAsync(PEMSDbContext db, List<SchemaResult> ledger, string actor, int? changeSet, List<string> problems, CancellationToken ct)

@@ -40,6 +40,8 @@ namespace PEMS.Web.Definitions;
 // catalog. A table-per-type table names its base: "table": { "name": "Invoices", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the
 // base columns being the ones the base table owns (the model reads the view over both, as with "base" of an entity). No EF entity, no catalog row, no configuration, no DbSet is needed, so the
 // class can be deleted from the model (an empty "forget" migration keeps the tables).
+// SCRUM-1418: a field with no entry in "columns" has a column of its own in that table, [x-slug] (IsOwn, OwnColumns), which the schema applier adds. It is read and written as any mapped column. Until the
+// table has it, it reads empty and takes no value (Waits).
 
 /// <summary>The <c>adopt</c> of a model: the catalog entity, its field and system columns (slug to property), and whether the record engine may write it.</summary>
 public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, string> Columns, IReadOnlyDictionary<string, string> System, bool Write)
@@ -62,11 +64,21 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
             .ToDictionary(p => p.Key, p => p.Links!, StringComparer.Ordinal);   // SCRUM-1250 (P4)
         return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), o["write"] is JsonValue w && w.TryGetValue<bool>(out var write) && write)
         {
+            Named = (o["columns"] as JsonObject ?? []).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),
             References = references, Values = values, Children = children, Links = links, Store = store,
             Base = EntityJson.Str(o["base"]),   // SCRUM-1250 (P1)
             Absent = (o["system"] as JsonObject ?? []).Where(p => p.Value is null).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),   // SCRUM-1250 (P2)
         };
     }
+
+    /// <summary>SCRUM-1418: every field <c>columns</c> has an entry for, also one that is not well formed (it is refused, never taken for a field without an entry).</summary>
+    public IReadOnlySet<string> Named { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1418: the adoption with the old columns of the fields whose type changed (<see cref="FieldChange"/>) as they were mapped before; null when no field left its column.</summary>
+    public ModelAdoption? Earlier { get; init; }
+
+    /// <summary>SCRUM-1418: whether the field is none of the old table's columns, so it has a column of its own there (<see cref="ModelSql.OwnColumn"/>).</summary>
+    public bool IsOwn(string field) => !Named.Contains(field) && !Columns.ContainsKey(field) && !Values.ContainsKey(field) && !References.ContainsKey(field) && !IsSide(field);
 
     /// <summary>SCRUM-1250 (wave 2f): the table the definition names (no CLR entity); null for an adoption of a catalog entity.</summary>
     public AdoptedStore? Store { get; init; }
@@ -276,7 +288,7 @@ public sealed record AdoptedParts(string Child, string Base, string Key, string 
 /// <summary>The resolved table of an adopted model: <c>[dbo].[Meetings]</c>, and the bracketed column of each slug it reads (id and the mapped system columns included).</summary>
 public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, string> Columns)
 {
-    /// <summary>SCRUM-1250 (P2): the system slugs the table has no column for; <see cref="Columns"/> holds the constant each reads as.</summary>
+    /// <summary>SCRUM-1250 (P2): the system slugs the table has no column for, and (SCRUM-1418) the fields whose own column is not there yet; <see cref="Columns"/> holds the constant each reads as.</summary>
     public IReadOnlySet<string> Constants { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>SCRUM-1250 (P1): the real tables of a table-per-type adoption (<see cref="Table"/> is then the view that reads them); null for an entity on one table.</summary>
@@ -358,7 +370,10 @@ public static class ModelAdoptions
     /// SCRUM-1250 (P1): the view a table-per-type adoption reads: the mapped columns of the child and of the base table (their names unchanged) and the key, joined on the key.
     /// <c>CREATE OR ALTER</c>, so a changed column map re-plans it at the next start.
     /// </summary>
-    public static string ViewSql(AdoptedTable table)
+    public static string ViewSql(AdoptedTable table) => $"CREATE OR ALTER VIEW {table.Table} AS {ViewSelect(table)}";
+
+    /// <summary>The select of the view (<see cref="ViewSql"/>).</summary>
+    internal static string ViewSelect(AdoptedTable table)
     {
         var parts = table.Parts ?? throw new ArgumentException("The table is not a table-per-type adoption.", nameof(table));
         var plain = new System.Text.RegularExpressions.Regex(@"\[(?:[^\]]|\]\])+\]");
@@ -366,7 +381,7 @@ public static class ModelAdoptions
         var names = table.Columns.Where(c => !table.Children.ContainsKey(c.Key) && !table.Links.ContainsKey(c.Key) && !table.Constants.Contains(c.Key)).SelectMany(c => table.Values.GetValueOrDefault(c.Key) is { } mapped ? [mapped.Column] : plain.Matches(c.Value).Select(m => m.Value))
             .Append(parts.Key).Distinct(StringComparer.Ordinal).ToList();
         var selected = names.Select(n => n == parts.Key ? "c." + n : (table.BaseColumns.Contains(n) ? "b." : "c.") + n);
-        return $"CREATE OR ALTER VIEW {table.Table} AS SELECT {string.Join(", ", selected)} FROM {parts.Child} c INNER JOIN {parts.Base} b ON b.{parts.BaseKey} = c.{parts.Key}";
+        return $"SELECT {string.Join(", ", selected)} FROM {parts.Child} c INNER JOIN {parts.Base} b ON b.{parts.BaseKey} = c.{parts.Key}";
     }
 
     /// <summary>
@@ -417,6 +432,7 @@ public static class ModelAdoptions
         if (type.Adopt is { } adopt && adopt.IsSide(name)) return [];   // SCRUM-1250 (P3, P4): stored outside the record's own row (RecordSideRows writes it)
         if (type.Adopt is not null && TableOf(type.Key) is { } table)
         {
+            if (table.Constants.Contains(name)) return [];   // SCRUM-1418: no column (yet)
             if (table.References.GetValueOrDefault(name) is { } reference) return Split(reference, value);
             if (table.Values.GetValueOrDefault(name) is { } stored) return new[] { (stored.Column, stored.Stored(value)) };
         }
@@ -425,6 +441,22 @@ public static class ModelAdoptions
 
     /// <summary>SCRUM-1323 (G-WA): the one column a write of the field <paramref name="name"/> sets (not a reference on two columns), with its value as stored.</summary>
     public static (string Column, object? Value) WriteColumn(RecordType type, string name, object? value) => WriteColumns(type, name, value)[0];
+
+    /// <summary>SCRUM-1418: whether the field's own column is not in the adopted table yet: it reads empty and a save that gives it a value is refused (<see cref="RecordWrites.CheckRequired"/>).</summary>
+    public static bool Waits(RecordType type, string field) => type.Adopt?.IsOwn(field) == true && TableOf(type.Key)?.Constants.Contains(field) == true;
+
+    /// <summary>SCRUM-1418: gives every field without an entry in <c>columns</c> its own column of <paramref name="table"/>; one that <paramref name="present"/> lacks (null: not asked) waits.</summary>
+    private static void OwnColumns(RecordType type, ModelAdoption adopt, string table, IReadOnlySet<string>? present, Dictionary<string, string> columns, HashSet<string> constants)
+    {
+        foreach (var field in type.Fields.Where(f => adopt.IsOwn(f.Name)))
+        {
+            var column = "[" + ModelSql.OwnColumn(field.Name) + "]";
+            columns[field.Name] = column;
+            if (present?.Contains(table + "." + column) != false) continue;
+            columns[field.Name] = $"(SELECT CAST(NULL AS {field.SqlType}))";
+            constants.Add(field.Name);
+        }
+    }
 
     /// <summary>SCRUM-1350: what a shared stored value of the status field <paramref name="slug"/> needs to find the record's open task: the model and the record's key column; null for another field.</summary>
     private static (string Module, string Model, string Key)? FlowOf(RecordType type, string slug, IReadOnlyDictionary<string, string> columns)
@@ -628,7 +660,7 @@ public static class ModelAdoptions
                 if (!Slug.IsValid(value) || EntityJson.Str(stored) is not { Length: > 0 } text || !seen.Add(text) && type != "status")   // SCRUM-1350: statuses of a flow may share one
                     errors.Add(new($"{mapAt}/values/{value}", "wrong-type", "Def_Err_Type", Both("Each slug maps to its own non-empty stored value.", "هر مقدار به مقدارِ ذخیره‌شده‌ی ناتهیِ خودش نگاشت می‌شود.")));
         }
-        foreach (var (slug, type) in fieldTypes)
+        foreach (var (slug, type) in fieldTypes.Where(f => columns.ContainsKey(f.Key)))   // SCRUM-1418: a field without an entry has a column of its own
         {
             if (type == ModelReferences.Type && columns[slug] is JsonObject twoColumns) { Reference(slug, twoColumns, referenceTargets?.GetValueOrDefault(slug) ?? []); continue; }
             if (columns[slug] is JsonObject sideMap && sideMap["child"] is not null) { SideRow(slug, type, sideMap); continue; }   // SCRUM-1250 (P3)
@@ -744,9 +776,9 @@ public static class ModelAdoptions
     /// table-per-type store reads the view over the child and the base table like an entity with a <c>base</c>. A name is a plain identifier (checked by <see cref="Validate"/>; here again
     /// before it is bracketed). The side tables of a child or link field still resolve from the EF model by their entity name.
     /// </summary>
-    private static IReadOnlyList<string> RegisterTable(RecordType type, ModelAdoption adopt, AdoptedStore store, IModel model, string where)
+    private static (AdoptedTable? Table, IReadOnlyList<string> Problems) ResolveTable(RecordType type, ModelAdoption adopt, AdoptedStore store, IModel model, string where, IReadOnlySet<string>? present)
     {
-        if (!AdoptedStore.IsIdentifier(store.Name) || !AdoptedStore.IsIdentifier(store.Schema) || !AdoptedStore.IsIdentifier(store.Key)) return [$"{where}: the table name is not a plain identifier."];
+        if (!AdoptedStore.IsIdentifier(store.Name) || !AdoptedStore.IsIdentifier(store.Schema) || !AdoptedStore.IsIdentifier(store.Key)) return (null, [$"{where}: the table name is not a plain identifier."]);
         var baseColumns = new HashSet<string>(StringComparer.Ordinal);
         var childColumns = new HashSet<string>(StringComparer.Ordinal);
         var problems = new List<string>();
@@ -781,42 +813,48 @@ public static class ModelAdoptions
             if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
             var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
             references[slug] = resolved;
-            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? []);
+            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? map.Types.Keys.ToList());
         }
         ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
-        if (problems.Count > 0) return problems;
+        if (problems.Count > 0) return (null, problems);
         var tableName = $"{Bracket(store.Schema)}.{Bracket(store.Name)}";
+        OwnColumns(type, adopt, tableName, present, columns, constants);
         if (store.Base is not { } baseStore)
-        {
-            Set(type.Key, new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists });
-            return [];
-        }
-        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return [$"{where}: only a model adopts a table over two tables."];
+            return (new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists }, []);
+        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts a table over two tables."]);
         var key = columns["id"];
-        if (!AdoptedStore.IsIdentifier(baseStore.Name) || !AdoptedStore.IsIdentifier(baseStore.Schema) || !AdoptedStore.IsIdentifier(baseStore.Key)) return [$"{where}: the base table name is not a plain identifier."];
+        if (!AdoptedStore.IsIdentifier(baseStore.Name) || !AdoptedStore.IsIdentifier(baseStore.Schema) || !AdoptedStore.IsIdentifier(baseStore.Key)) return (null, [$"{where}: the base table name is not a plain identifier."]);
         baseColumns.Remove(key);
         if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
-            return [$"{where}: the column {twice} is mapped in both tables; the view cannot carry both under one name."];
-        Set(type.Key, new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
+            return (null, [$"{where}: the column {twice} is mapped in both tables; the view cannot carry both under one name."]);
+        return (new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
         {
             References = references, Values = values, Constants = constants, Children = children, Links = linkLists, BaseColumns = baseColumns,
             Parts = new AdoptedParts(tableName, $"{Bracket(baseStore.Schema)}.{Bracket(baseStore.Name)}", key, Bracket(baseStore.Key)),
-        });
-        return [];
+        }, []);
     }
 
     /// <summary>
     /// Resolves the table of the adopted model <paramref name="type"/> from the EF metadata (<paramref name="model"/>) of its catalog entity and records it (<see cref="TableOf"/>); the
     /// problems (an entity that is not in the catalog or not mapped, a property that is not a mapped column) are reported and the model is left unresolved (its reads fail closed).
     /// </summary>
-    public static IReadOnlyList<string> Register(RecordType type, EntityCatalog catalog, IModel model)
+    /// <remarks>SCRUM-1418: <paramref name="present"/>: the own columns the database has, as <c>[schema].[table].[x-slug]</c>; null when it was not asked (every one counts as there).</remarks>
+    public static IReadOnlyList<string> Register(RecordType type, EntityCatalog catalog, IModel model, IReadOnlySet<string>? present = null)
     {
-        if (type.Adopt is not { } adopt) return [];
+        var (table, problems) = Resolve(type, catalog, model, present);
+        if (table is not null) Set(type.Key, table);
+        return problems;
+    }
+
+    /// <summary>What <see cref="Register"/> records, without recording it (SCRUM-1418: the schema plans a draft by it); no table when the adoption is refused.</summary>
+    public static (AdoptedTable? Table, IReadOnlyList<string> Problems) Resolve(RecordType type, EntityCatalog catalog, IModel model, IReadOnlySet<string>? present = null)
+    {
+        if (type.Adopt is not { } adopt) return (null, []);
         var where = $"model {type.Key}: adopt";
-        if (AdoptedTables.Refused(type.Key, adopt, catalog, model) is { } refused) return [$"{where}: {refused}"];   // SCRUM-1398
-        if (adopt.Store is { } named) return RegisterTable(type, adopt, named, model, where);   // SCRUM-1250 (wave 2f): no entity, the definition names the table
+        if (AdoptedTables.Refused(type.Key, adopt, catalog, model) is { } refused) return (null, [$"{where}: {refused}"]);   // SCRUM-1398
+        if (adopt.Store is { } named) return ResolveTable(type, adopt, named, model, where, present);   // SCRUM-1250 (wave 2f): no entity, the definition names the table
         if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
-            return [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."];
+            return (null, [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."]);
         var store = StoreObjectIdentifier.Table(tableName, efType.GetSchema());
         var problems = new List<string>();
         // SCRUM-1250 (P1): a table-per-type entity: each property is a column of the child table or of the base table
@@ -826,7 +864,7 @@ public static class ModelAdoptions
         {
             baseType = catalog.Get(baseName) is { } baseEntity ? model.FindEntityType(baseEntity.ClrType) : null;
             if (baseType?.GetTableName() is not { } baseTable || efType.BaseType != baseType || TableName(baseType) == TableName(efType))
-                return [$"{where}: '{baseName}' is not the mapped base entity of {entity.Name} with a table of its own."];
+                return (null, [$"{where}: '{baseName}' is not the mapped base entity of {entity.Name} with a table of its own."]);
             baseStore = StoreObjectIdentifier.Table(baseTable, baseType.GetSchema());
         }
         var childColumns = new HashSet<string>(StringComparer.Ordinal);
@@ -866,31 +904,29 @@ public static class ModelAdoptions
             if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
             var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
             references[slug] = resolved;
-            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? []);
+            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? map.Types.Keys.ToList());
         }
         ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
-        if (problems.Count > 0) return problems;
-        if (baseType is null)
-        {
-            Set(type.Key, new AdoptedTable(TableName(efType), columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists });
-            return [];
-        }
+        if (problems.Count > 0) return (null, problems);
+        OwnColumns(type, adopt, TableName(efType), present, columns, constants);
+        if (baseType is null) return (new AdoptedTable(TableName(efType), columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists }, []);
         // SCRUM-1250 (P1): the model reads the view [module].[model]; the writes go to the two real tables
-        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return [$"{where}: only a model adopts an entity over two tables."];
+        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts an entity over two tables."]);
         var key = columns["id"];
-        if (baseType.FindProperty(entity.KeyProperty)?.GetColumnName(baseStore!.Value) is not { } baseKeyName) return [$"{where}: the key of {entity.Name} is not a column of its base table."];
+        if (baseType.FindProperty(entity.KeyProperty)?.GetColumnName(baseStore!.Value) is not { } baseKeyName) return (null, [$"{where}: the key of {entity.Name} is not a column of its base table."]);
         baseColumns.Remove(key);
         if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
-            return [$"{where}: the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name."];
-        Set(type.Key, new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
+            return (null, [$"{where}: the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name."]);
+        var table = new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
         {
             References = references, Values = values, Constants = constants, Children = children, Links = linkLists, BaseColumns = baseColumns,
             Parts = new AdoptedParts(TableName(efType), TableName(baseType), key, Bracket(baseKeyName)),
-        });
-        // a base column that takes no null, has no default and is not mapped makes every insert fail: said at start (the model still reads)
-        if (!adopt.Write) return [];
-        return baseType.GetProperties().Where(p => !p.IsNullable && p.ValueGenerated == ValueGenerated.Never && p.GetDefaultValueSql(baseStore.Value) is null && !p.TryGetDefaultValue(baseStore.Value, out _)
+        };
+        // a base column that takes no null, has no default and is not mapped makes every insert fail: said at start (the model still reads); SCRUM-1418: one a field left got a default
+        if (!adopt.Write) return (table, []);
+        var left = adopt.Earlier is not { } earlier ? [] : earlier.Columns.Values.Concat(earlier.Values.Values.Select(v => v.Column)).Concat(earlier.References.Values.SelectMany(r => new[] { r.Id, r.Type ?? r.Id })).ToHashSet(StringComparer.Ordinal);
+        return (table, baseType.GetProperties().Where(p => !p.IsNullable && !left.Contains(p.Name) && p.ValueGenerated == ValueGenerated.Never && p.GetDefaultValueSql(baseStore.Value) is null && !p.TryGetDefaultValue(baseStore.Value, out _)
                 && p.GetColumnName(baseStore.Value) is { } name && !baseColumns.Contains(Bracket(name)) && Bracket(name) != Bracket(baseKeyName))
-            .Select(p => $"{where}: base column '{p.GetColumnName(baseStore.Value)}' is required and not mapped.").ToList();
+            .Select(p => $"{where}: base column '{p.GetColumnName(baseStore.Value)}' is required and not mapped.").ToList());
     }
 }

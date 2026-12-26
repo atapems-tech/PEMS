@@ -32,9 +32,10 @@ public static class AdoptedTables
         return AdoptedSecrets.Tables(adopt, catalog, model).Where(t => !schemas.Contains(t.Schema ?? "dbo")).Select(t => $"{t.Schema}.{t.Table}").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Why the tables or columns of an adoption are refused; null when they are not.</summary>
+    /// <summary>Why the tables or columns of an adoption are refused; null when they are not. SCRUM-1418: an old column a changed field left counts too, its values are read once.</summary>
     public static string? Refused(string key, ModelAdoption adopt, EntityCatalog catalog, IModel model)
-        => AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets ? $"a secret column is never adopted: {string.Join(", ", secrets)}."
+        => adopt.Earlier is { } earlier ? Refused(key, earlier, catalog, model)
+            : AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets ? $"a secret column is never adopted: {string.Join(", ", secrets)}."
             : Outside(adopt, catalog, model) is { Count: > 0 } outside ? $"no table of the product: {string.Join(", ", outside)}."
             : FixedAccess.Foreign(key, adopt, catalog, model, FixedModels.Shipped) is { Count: > 0 } foreign ? $"a table of a model with fixed access: {string.Join(", ", foreign)}."
             : null;
@@ -44,7 +45,7 @@ public static class AdoptedTables
     {
         static string Name(string? schema, string table) => $"{schema ?? "dbo"}.{table}";
         var known = db.Model.GetEntityTypes().Where(t => t.GetTableName() is not null).Select(t => Name(t.GetSchema(), t.GetTableName()!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var asked = models.Where(m => m.Adopt is not null).SelectMany(m => AdoptedSecrets.Tables(m.Adopt!, catalog, db.Model).Select(t => (m.Key, Table: Name(t.Schema, t.Table))))
+        var asked = models.Where(m => m.Adopt is not null).SelectMany(m => AdoptedSecrets.Tables(m.Adopt!.Earlier ?? m.Adopt, catalog, db.Model).Select(t => (m.Key, Table: Name(t.Schema, t.Table))))
             .Where(t => !known.Contains(t.Table)).ToList();
         if (asked.Count == 0 || !db.Database.IsSqlServer()) return Enumerable.Empty<(string Key, string Table)>().ToLookup(t => t.Key, t => t.Table);
         foreach (var row in await RecordDb.RowsAsync(db, UserTables, [], ["schema", "table"], ct)) known.Add($"{row["schema"]}.{row["table"]}");

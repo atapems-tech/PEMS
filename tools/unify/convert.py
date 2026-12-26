@@ -73,6 +73,7 @@ HEAD_MAP = {
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
+              "changed": ("storage", "changed"),   # SCRUM-1418: the fields whose type changed after they were published
               "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
               "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"),

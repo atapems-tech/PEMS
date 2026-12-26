@@ -94,7 +94,7 @@ public static class ModelRecords
         {
             Everyone = everyone,
             Module = module,
-            Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
+            Adopt = FieldChange.Adoption(root),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
             DetailPage = detailPage,   // SCRUM-1250 (T3)
             System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)

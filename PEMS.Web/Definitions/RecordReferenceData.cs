@@ -355,6 +355,7 @@ public static class RecordReferenceDataApplier
         foreach (var (name, text) in values)
         {
             if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }   // SCRUM-1250 (P3, P4): written after the record's own row
+            if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
             changes[name] = parameters[^1];

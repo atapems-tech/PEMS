@@ -867,6 +867,36 @@
               "span": 2
             },
             {
+              "name": "values",
+              "label": {
+                "en": "If its type changes, its values",
+                "fa": "با تغییر نوع، مقدارهایش"
+              },
+              "kind": "select",
+              "visible": "values.published == 'true'",
+              "helpText": {
+                "en": "Asked only when a published field gets another type or a shorter size. The old values are kept beside it in both cases.",
+                "fa": "فقط وقتی لازم است که نوع فیلد منتشرشده تغییر کند یا اندازه‌اش کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین کنار آن نگه داشته می‌شوند."
+              },
+              "options": [
+                {
+                  "value": "convert",
+                  "label": {
+                    "en": "Take over what fits the new type",
+                    "fa": "آنچه در نوع تازه جا شود منتقل شود"
+                  }
+                },
+                {
+                  "value": "empty",
+                  "label": {
+                    "en": "Start empty",
+                    "fa": "خالی شروع کند"
+                  }
+                }
+              ],
+              "span": 2
+            },
+            {
               "name": "required",
               "label": {
                 "en": "Required",
@@ -999,6 +1029,7 @@
               "writeRoles": "field:writeRoles",
               "helpEn": "field:helpEn",
               "helpFa": "field:helpFa",
+              "values": "field:values",
               "actor": "context:userName"
             }
           }

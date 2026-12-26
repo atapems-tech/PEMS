@@ -64,7 +64,7 @@ public sealed class ChangeSetServiceTests
     [Fact]
     public void Every_planned_change_has_a_note_in_both_languages()
     {
-        foreach (var change in new[] { "create-schema", "create-table", "add-column", "add-index", "widen-column" })
+        foreach (var change in new[] { "create-schema", "create-table", "add-column", "add-index", "widen-column", "drop-index", "rename-column", "add-default", "fill-column" })
         {
             var note = ChangeSetService.SqlNote(change);
             Assert.NotEqual(change, note.En);

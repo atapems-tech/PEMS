@@ -1868,3 +1868,19 @@ A model says that its rows name responsible persons; the actor resolver reads ev
 - **`allRows`** needs a `permission`, a required `param:name` or a `$user` value. `param:name?` and a comparison are not enough. Test: `AllRowsGuardTests`.
 - **A condition that cannot be worked out is a fault**: log it with its place and record (`BrokenConditions`) and refuse; never take it as "no". Test: `BrokenConditionsTests`.
 - **The colour of a badge** is said by `tones` of the column, with `toneField` when the shown text is translated. No script guesses from words. Test: `BadgeTonesShippedTests`.
+
+## A new field in an old table, and a type that changes (SCRUM-1418)
+
+Code: `FieldChange.cs` (the declaration), `FieldRetype.cs` and `FieldConversion.cs` (the steps and their SQL), `ModelSchema.cs`, `ModelAdoption.cs`, `OwnColumnCheck.cs`, `FieldTypeChanges.cs`. A definition nobody edited plans nothing new.
+
+- **A field without an entry in `storage.adopt.columns`** gets a column of its own in the adopted table: `[x-<slug>]`, empty for the rows there are. The engine only adds it. In a table over two tables it stands in the child table and in the view. Reads, writes, lists, filters, audit, import and export use it as any other field. A shipped field that was meant to read an old column must name it: `FieldChangeTests` finds one that does not.
+- **Two models over one old table** share the column of the same slug, as they share the old columns. A draft that gives it another type is refused.
+- **`storage.changed`** - `{ "due": { "from": "text", "values": "convert" } }`: the type of a field with values changes. `from` is the old type. For a field that was an old column it is the old entry of `adopt.columns`, which leaves `columns`, and `type` is the old type: `{ "held-on": { "from": "HeldOn", "type": "text", "values": "convert" } }`. `values`: `convert` takes over what fits, `empty` starts empty. Leave the entry in the model after the publish.
+- Without the entry the column stays as it was and the check of the change set says so. A longer text and a larger decimal need no entry.
+- **What happens to the old values**: in a table of the model's own the old column is renamed to `[due~1]`, `[due~2]` and so on (no slug has a `~`); an old column of an adopted table is never renamed, altered or dropped. One that takes no NULL gets a default, so new rows can be saved; one that is part of a key refuses the change. All steps run in one transaction, also at start.
+- **What fits**: a number that comes back whole (12.7 is no whole number), a text no longer than the field, a date written year first in the Gregorian calendar, yes or no in both languages, Persian digits too. A text finds a choice by its slug, then by its title. A lookup takes the id of a row that exists. A person, a file, a status and a reference take nothing from another type.
+- **A change back, or the undo of the change set**, fills from the column of today and, where that is empty, from the archive. A value that was cleared on purpose since the change comes back too.
+- The ledger row of `fill-column` ends with the rows, the converted and the not converted values.
+- **A login without the right to alter the old table**: the check and the start say which `GRANT` is missing. A new field waits: it reads empty, and a save that gives it a value is refused. A type change is refused with its publish.
+- **`Designer.TypeChange`** (Definitions.View; `reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
+- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `KindDesignerTests`.

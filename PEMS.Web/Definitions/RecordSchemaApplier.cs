@@ -78,14 +78,35 @@ public static class RecordSchemaApplier
         RecordWhere.UseModel(db.Model);
         if (catalog is null) return [];
         var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);   // SCRUM-1398
+        // SCRUM-1418: the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
+        var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
+            ? (await RecordDb.RowsAsync(db, OwnColumns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
         var problems = new List<string>();
         foreach (var model in models)
         {
             IReadOnlyList<string> found = noTable.Contains(model.Key) ? [$"model {model.Key}: adopt: no table of this database: {string.Join(", ", noTable[model.Key])}."]
-                : ModelAdoptions.Register(model, catalog, db.Model);
+                : ModelAdoptions.Register(model, catalog, db.Model, present);
             if (found.Count > 0) ModelAdoptions.Forget(model.Key);
             problems.AddRange(found);
         }
+        return problems;
+    }
+
+    private const string OwnColumns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE c.name LIKE N'x-%';";
+
+    /// <summary>
+    /// SCRUM-1418: reads the adopted tables again after the schema of the models changed (an install, a publish or an undo): a new column is read and written at once, a changed column map too, and the
+    /// view of a model over two tables is made again where it changed.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> AdoptAgainAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (!db.Database.IsSqlServer()) return [];
+        static string? View(RecordType type) => ModelAdoptions.TableOf(type.Key) is { Parts: not null } split ? ModelAdoptions.ViewSql(split) : null;
+        var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        var before = models.ToDictionary(m => m.Key, View, StringComparer.Ordinal);
+        var problems = await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct);
+        foreach (var changed in models.Where(m => View(m) != before[m.Key])) await ViewAsync(db, changed, problems, ct);
         return problems;
     }
 

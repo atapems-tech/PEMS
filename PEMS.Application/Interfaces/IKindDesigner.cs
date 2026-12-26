@@ -31,11 +31,12 @@ public interface IKindDesigner
 
     /// <summary>
     /// Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>. The slug is made from the English name when it is empty and is unique among the model's
-    /// fields; a published field keeps its slug and its type. Every value the form leaves empty is removed from the field.
+    /// fields; a published field keeps its slug. Every value the form leaves empty is removed from the field. SCRUM-1418: another type (or a shorter size) of a published field needs <paramref name="values"/>:
+    /// <c>convert</c> or <c>empty</c>, what becomes of the values there are (<see cref="IFieldTypeChanges"/> tells how many fit); the draft then declares it in <c>storage.changed</c>.
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelField", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string type, string? maxLength, string? precision, string? scale,
-        string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor);
+        string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor, string? values = null);
 
     /// <summary>Adds a choice to the field <paramref name="item"/> of a model draft (<paramref name="self"/> empty) or renames the choice <paramref name="self"/>; the slug is unique among the field's choices.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelChoice", "Definitions.Edit")]
