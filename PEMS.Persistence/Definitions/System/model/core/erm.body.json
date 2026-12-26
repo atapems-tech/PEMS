@@ -76,9 +76,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": { "id": "erm-body-record", "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", { "key": "meetingsPerYear", "type": null }, "documentRef"] },
-              "bindings": { "record": { "source": "/d/erm-body-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/erm-body-grid",
+              "inputs": { "id": "erm-body-record" },
+              "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", { "key": "meetingsPerYear", "type": null }, "documentRef"]
             },
             {
               "id": "actions",
@@ -89,19 +89,14 @@
             },
             {
               "id": "body-meeting",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "erm-body-body-meeting",
-                "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
-                "url": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" }, "width": 140 },
-                  { "key": "decisions", "header": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "width": 140 },
-                  { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" }, "width": 140 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
+              "inputs": { "id": "erm-body-body-meeting" },
+              "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
+              "columns": [
+                { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" }, "width": 140 },
+                { "key": "decisions", "header": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "width": 140 },
+                { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" }, "width": 140 }
+              ]
             },
             {
               "id": "body-meeting-new",

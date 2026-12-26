@@ -121,21 +121,18 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-interview-record",
-                "fields": [
-                  "code",
-                  { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
-                  { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
-                  "interviewer",
-                  { "key": "interview-date", "type": null },
-                  "recording-consent",
-                  { "key": "outputs", "wide": null },
-                  "status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-interview-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-interview-grid",
+              "inputs": { "id": "km-interview-record" },
+              "fields": [
+                "code",
+                { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
+                { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
+                "interviewer",
+                { "key": "interview-date", "type": null },
+                "recording-consent",
+                { "key": "outputs", "wide": null },
+                "status"
+              ]
             },
             {
               "id": "workflow",
@@ -152,25 +149,11 @@
             },
             {
               "id": "km-interview-answer",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "km-interview-answer",
-                "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
-                "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "questionLabel", "header": { "fa": "پرسش", "en": "Question" }, "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
+              "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+              "columns": [{ "key": "questionLabel", "header": { "fa": "پرسش", "en": "Question" }, "width": 200 }],
+              "buttons": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }],
+              "buttonsWidth": 140
             }
           ]
         },

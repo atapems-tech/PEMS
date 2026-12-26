@@ -298,28 +298,25 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-lesson-record",
-                "fields": [
-                  "code",
-                  "subject",
-                  { "key": "experience", "wide": null },
-                  { "key": "lesson", "wide": null },
-                  "kind",
-                  "source-kind",
-                  "is-group",
-                  { "key": "impact", "type": null },
-                  { "key": "repeatability", "type": null },
-                  { "key": "rank", "type": null },
-                  "speed",
-                  { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
-                  "unit",
-                  "follow-up-owner",
-                  "status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-lesson-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-lesson-grid",
+              "inputs": { "id": "km-lesson-record" },
+              "fields": [
+                "code",
+                "subject",
+                { "key": "experience", "wide": null },
+                { "key": "lesson", "wide": null },
+                "kind",
+                "source-kind",
+                "is-group",
+                { "key": "impact", "type": null },
+                { "key": "repeatability", "type": null },
+                { "key": "rank", "type": null },
+                "speed",
+                { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
+                "unit",
+                "follow-up-owner",
+                "status"
+              ]
             },
             {
               "id": "workflow",
@@ -336,26 +333,14 @@
             },
             {
               "id": "km-lesson-score",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "km-lesson-score",
-                "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
-                "url": "/d/km-lesson-score-grid?f.lessonId=eq:{{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/km-lesson-score/{id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/km-lesson-score-grid?f.lessonId=eq:{{params.id|url}}",
+              "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
+              "columns": [
+                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
+                { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 }
+              ],
+              "buttons": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }],
+              "buttonsWidth": 140
             }
           ]
         },

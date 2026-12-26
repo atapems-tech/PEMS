@@ -119,33 +119,21 @@
             },
             {
               "id": "legs",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "legs",
-                "title": { "fa": "مسیرها", "en": "Route legs" },
-                "url": "/d/services.taxi-leg?f.taxi-request={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "leg_label", "header": { "fa": "مسیر", "en": "Leg" }, "width": 110 },
-                  { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 180 },
-                  { "key": "destination", "header": { "fa": "مقصد", "en": "Destination" }, "width": 180 },
-                  { "key": "time-from", "header": { "fa": "از", "en": "From" }, "width": 80 },
-                  { "key": "time-to", "header": { "fa": "تا", "en": "To" }, "width": 80 },
-                  { "key": "note", "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 180,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "url": "/services/taxi-leg/{id}/edit", "method": "get" },
-                      { "key": "delete", "url": "/a/services.taxi-leg.delete", "method": "post", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.taxi-leg?f.taxi-request={{params.id|url}}",
+              "title": { "fa": "مسیرها", "en": "Route legs" },
+              "columns": [
+                { "key": "leg_label", "header": { "fa": "مسیر", "en": "Leg" }, "width": 110 },
+                { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 180 },
+                { "key": "destination", "header": { "fa": "مقصد", "en": "Destination" }, "width": 180 },
+                { "key": "time-from", "header": { "fa": "از", "en": "From" }, "width": 80 },
+                { "key": "time-to", "header": { "fa": "تا", "en": "To" }, "width": 80 },
+                { "key": "note", "width": 200 }
+              ],
+              "buttons": [
+                { "key": "edit", "url": "/services/taxi-leg/{id}/edit" },
+                { "key": "delete", "url": "/a/services.taxi-leg.delete", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
+              ],
+              "buttonsWidth": 180
             }
           ]
         }

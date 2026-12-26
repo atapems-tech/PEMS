@@ -157,21 +157,9 @@
       },
       "letter-report-people-referrals": {
         "title": { "fa": "ارجاع‌های هر کارمند در بازه", "en": "Referrals of each employee in the period" },
-        "permission": "Correspondence.View",
-        "provider": "record-aggregate",
+        "like": "letter-report-referrals",
         "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "letter.is-active": true },
-        "groupBy": "employee",
-        "measures": [
-          { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
-          { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
-          { "name": "completedReferrals", "fn": "count", "where": { "status": "Completed" } },
-          {
-            "name": "avgReferral",
-            "fn": "avg",
-            "days": { "from": "created-at", "to": "completed-date" },
-            "where": { "status": "Completed", "completed-date": { "null": false } }
-          }
-        ]
+        "groupBy": "employee"
       },
       "report-correspondence-referrals": {
         "title": { "fa": "شمارش‌های گزارش مکاتبات", "en": "Counts of the correspondence report" },

@@ -76,26 +76,23 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "productivity-readiness-record",
-                "fields": [
-                  "code",
-                  "program_label",
-                  "assess-date",
-                  "affected-units",
-                  "people",
-                  "assessor",
-                  "awareness",
-                  "desire",
-                  "knowledge",
-                  "ability",
-                  "reinforcement",
-                  "evidence",
-                  "main-gap_label"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/productivity.readiness", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/productivity.readiness",
+              "inputs": { "id": "productivity-readiness-record" },
+              "fields": [
+                "code",
+                "program_label",
+                "assess-date",
+                "affected-units",
+                "people",
+                "assessor",
+                "awareness",
+                "desire",
+                "knowledge",
+                "ability",
+                "reinforcement",
+                "evidence",
+                "main-gap_label"
+              ]
             },
             {
               "id": "actions",
@@ -110,21 +107,15 @@
             },
             {
               "id": "productivity-readiness-action",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "productivity-readiness-action",
-                "title": { "en": "Actions", "fa": "اقدام‌ها" },
-                "url": "/d/productivity.readiness-action?f.readiness={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
-                  { "key": "component-choice_label", "header": { "en": "ADKAR component", "fa": "مؤلفه‌ی ADKAR" }, "width": 160 },
-                  { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
-                  { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
-                  { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/productivity.readiness-action?f.readiness={{params.id|url}}",
+              "title": { "en": "Actions", "fa": "اقدام‌ها" },
+              "columns": [
+                { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
+                { "key": "component-choice_label", "header": { "en": "ADKAR component", "fa": "مؤلفه‌ی ADKAR" }, "width": 160 },
+                { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
+                { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+              ]
             }
           ]
         }

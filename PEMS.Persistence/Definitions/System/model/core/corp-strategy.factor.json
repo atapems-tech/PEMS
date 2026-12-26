@@ -189,32 +189,29 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "corp-strategy-factor-record",
-                "fields": [
-                  "code",
-                  "swotTypeName",
-                  "sideName",
-                  "cycleName",
-                  "perspectiveName",
-                  "factorGroup",
-                  "factorGroupFa",
-                  "title",
-                  "titleFa",
-                  "source",
-                  "evidence",
-                  "evidenceFa",
-                  "confirmations",
-                  "rating",
-                  "weightedBase",
-                  "surveyResponses",
-                  "surveyAgree",
-                  "surveyMean",
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/corp-strategy-factor-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-factor-grid",
+              "inputs": { "id": "corp-strategy-factor-record" },
+              "fields": [
+                "code",
+                "swotTypeName",
+                "sideName",
+                "cycleName",
+                "perspectiveName",
+                "factorGroup",
+                "factorGroupFa",
+                "title",
+                "titleFa",
+                "source",
+                "evidence",
+                "evidenceFa",
+                "confirmations",
+                "rating",
+                "weightedBase",
+                "surveyResponses",
+                "surveyAgree",
+                "surveyMean",
+                "isActive"
+              ]
             },
             {
               "id": "actions",
@@ -225,20 +222,15 @@
             },
             {
               "id": "survey-response",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-factor-survey-response",
-                "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
-                "url": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" }, "width": 160 },
-                  { "key": "respondent", "header": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "width": 160 },
-                  { "key": "agree", "header": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "width": 160, "type": "bool" },
-                  { "key": "rating", "header": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-factor-survey-response" },
+              "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
+              "columns": [
+                { "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" }, "width": 160 },
+                { "key": "respondent", "header": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "width": 160 },
+                { "key": "agree", "header": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "width": 160, "type": "bool" },
+                { "key": "rating", "header": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "survey-response-new",
@@ -252,23 +244,18 @@
             },
             {
               "id": "macro-strategy-internalFactorId",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-factor-macro-strategy-internalFactorId",
-                "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
-                "url": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
-                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-factor-macro-strategy-internalFactorId" },
+              "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+              ]
             },
             {
               "id": "macro-strategy-internalFactorId-new",
@@ -282,23 +269,18 @@
             },
             {
               "id": "macro-strategy-externalFactorId",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-factor-macro-strategy-externalFactorId",
-                "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
-                "url": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
-                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-factor-macro-strategy-externalFactorId" },
+              "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+              ]
             },
             {
               "id": "macro-strategy-externalFactorId-new",
@@ -312,23 +294,18 @@
             },
             {
               "id": "unit-strategy-internalFactorId",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-factor-unit-strategy-internalFactorId",
-                "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
-                "url": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
-                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
-                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-factor-unit-strategy-internalFactorId" },
+              "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
+                { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+              ]
             },
             {
               "id": "unit-strategy-internalFactorId-new",
@@ -342,23 +319,18 @@
             },
             {
               "id": "unit-strategy-externalFactorId",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-factor-unit-strategy-externalFactorId",
-                "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
-                "url": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
-                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
-                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-factor-unit-strategy-externalFactorId" },
+              "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
+                { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+              ]
             },
             {
               "id": "unit-strategy-externalFactorId-new",
@@ -396,39 +368,31 @@
           "main": [
             {
               "id": "ife-factors",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-ife-factors",
-                "title": { "fa": "عوامل داخلی (IFE)", "en": "Internal factors (IFE)" },
-                "url": "/d/corp-strategy-ife-factors",
-                "idField": "code",
-                "columns": [
-                  { "key": "code", "width": 100 },
-                  { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
-                  { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
-                  { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
-                  { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-ife-factors",
+              "inputs": { "id": "corp-strategy-ife-factors" },
+              "title": { "fa": "عوامل داخلی (IFE)", "en": "Internal factors (IFE)" },
+              "idField": "code",
+              "columns": [
+                { "key": "code", "width": 100 },
+                { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
+                { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
+                { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
+                { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
+              ]
             },
             {
               "id": "efe-factors",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-efe-factors",
-                "title": { "fa": "عوامل خارجی (EFE)", "en": "External factors (EFE)" },
-                "url": "/d/corp-strategy-efe-factors",
-                "idField": "code",
-                "columns": [
-                  { "key": "code", "width": 100 },
-                  { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
-                  { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
-                  { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
-                  { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-efe-factors",
+              "inputs": { "id": "corp-strategy-efe-factors" },
+              "title": { "fa": "عوامل خارجی (EFE)", "en": "External factors (EFE)" },
+              "idField": "code",
+              "columns": [
+                { "key": "code", "width": 100 },
+                { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
+                { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
+                { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
+                { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
+              ]
             }
           ],
           "side": [
@@ -475,25 +439,13 @@
           "corp-strategy-ife-factors": {
             "title": { "fa": "وزن عوامل IFE", "en": "IFE factor weights" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
-            "measures": [
-              { "name": "confirmations", "fn": "sum", "field": "confirmations" },
-              { "name": "weight", "fn": "share", "of": "confirmations" },
-              { "name": "rating", "fn": "avg", "field": "rating" },
-              { "name": "score", "fn": "expr", "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)" }
-            ],
-            "where": { "is-active": true, "side": "INTERNAL" },
-            "groupBy": ["code"]
+            "like": "corp-strategy-efe-factors",
+            "where": { "is-active": true, "side": "INTERNAL" }
           },
           "corp-strategy-ife-total": {
             "title": { "fa": "امتیاز IFE", "en": "IFE score" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
-            "measures": [
-              { "name": "score", "fn": "sum", "field": "weighted-base" },
-              { "name": "confirmations", "fn": "sum", "field": "confirmations" },
-              { "name": "value", "fn": "ratio", "of": "score", "by": "confirmations" }
-            ],
+            "like": "corp-strategy-efe-total",
             "where": { "is-active": true, "side": "INTERNAL" }
           }
         }
@@ -505,83 +457,63 @@
           "main": [
             {
               "id": "swot-s",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-swot-s",
-                "title": { "fa": "نقاط قوت (S)", "en": "Strengths (S)" },
-                "url": "/d/corp-strategy-swot-s",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "field": "sideName", "width": 160 },
-                  { "field": "perspectiveName", "width": 160 },
-                  { "field": "title", "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "field": "confirmations", "width": 160 },
-                  { "field": "rating", "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-swot-s",
+              "inputs": { "id": "corp-strategy-swot-s" },
+              "title": { "fa": "نقاط قوت (S)", "en": "Strengths (S)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "field": "sideName", "width": 160 },
+                { "field": "perspectiveName", "width": 160 },
+                { "field": "title", "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "field": "confirmations", "width": 160 },
+                { "field": "rating", "width": 160 }
+              ]
             },
             {
               "id": "swot-w",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-swot-w",
-                "title": { "fa": "نقاط ضعف (W)", "en": "Weaknesses (W)" },
-                "url": "/d/corp-strategy-swot-w",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "field": "sideName", "width": 160 },
-                  { "field": "perspectiveName", "width": 160 },
-                  { "field": "title", "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "field": "confirmations", "width": 160 },
-                  { "field": "rating", "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-swot-w",
+              "inputs": { "id": "corp-strategy-swot-w" },
+              "title": { "fa": "نقاط ضعف (W)", "en": "Weaknesses (W)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "field": "sideName", "width": 160 },
+                { "field": "perspectiveName", "width": 160 },
+                { "field": "title", "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "field": "confirmations", "width": 160 },
+                { "field": "rating", "width": 160 }
+              ]
             },
             {
               "id": "swot-o",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-swot-o",
-                "title": { "fa": "فرصت‌ها (O)", "en": "Opportunities (O)" },
-                "url": "/d/corp-strategy-swot-o",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "field": "sideName", "width": 160 },
-                  { "field": "perspectiveName", "width": 160 },
-                  { "field": "title", "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "field": "confirmations", "width": 160 },
-                  { "field": "rating", "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-swot-o",
+              "inputs": { "id": "corp-strategy-swot-o" },
+              "title": { "fa": "فرصت‌ها (O)", "en": "Opportunities (O)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "field": "sideName", "width": 160 },
+                { "field": "perspectiveName", "width": 160 },
+                { "field": "title", "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "field": "confirmations", "width": 160 },
+                { "field": "rating", "width": 160 }
+              ]
             },
             {
               "id": "swot-t",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-swot-t",
-                "title": { "fa": "تهدیدها (T)", "en": "Threats (T)" },
-                "url": "/d/corp-strategy-swot-t",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "field": "sideName", "width": 160 },
-                  { "field": "perspectiveName", "width": 160 },
-                  { "field": "title", "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "field": "confirmations", "width": 160 },
-                  { "field": "rating", "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-swot-t",
+              "inputs": { "id": "corp-strategy-swot-t" },
+              "title": { "fa": "تهدیدها (T)", "en": "Threats (T)" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "field": "sideName", "width": 160 },
+                { "field": "perspectiveName", "width": 160 },
+                { "field": "title", "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "field": "confirmations", "width": 160 },
+                { "field": "rating", "width": 160 }
+              ]
             }
           ]
         },
@@ -589,86 +521,30 @@
           "corp-strategy-swot-o": {
             "title": { "fa": "عوامل SWOT: فرصت‌ها", "en": "SWOT factors: Opportunities" },
             "description": { "fa": "عوامل فعال از نوع فرصت‌ها", "en": "Active factors of type opportunities" },
-            "search": ["code", "title", "title-fa"],
-            "sort": ["code"],
+            "like": "corp-strategy-factor-grid",
             "where": { "is-active": true, "swot-type": "O" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
-            "as": {
-              "swotType": "swot-type",
-              "cycleId": "cycle",
-              "factorGroup": "factor-group",
-              "factorGroupFa": "factor-group-fa",
-              "titleFa": "title-fa",
-              "evidenceFa": "evidence-fa",
-              "weightedBase": "weighted-base",
-              "surveyResponses": "survey-responses",
-              "surveyAgree": "survey-agree",
-              "surveyMean": "survey-mean",
-              "isActive": "is-active"
-            }
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" }
           },
           "corp-strategy-swot-s": {
             "title": { "fa": "عوامل SWOT: نقاط قوت", "en": "SWOT factors: Strengths" },
             "description": { "fa": "عوامل فعال از نوع نقاط قوت", "en": "Active factors of type strengths" },
-            "search": ["code", "title", "title-fa"],
-            "sort": ["code"],
+            "like": "corp-strategy-factor-grid",
             "where": { "is-active": true, "swot-type": "S" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
-            "as": {
-              "swotType": "swot-type",
-              "cycleId": "cycle",
-              "factorGroup": "factor-group",
-              "factorGroupFa": "factor-group-fa",
-              "titleFa": "title-fa",
-              "evidenceFa": "evidence-fa",
-              "weightedBase": "weighted-base",
-              "surveyResponses": "survey-responses",
-              "surveyAgree": "survey-agree",
-              "surveyMean": "survey-mean",
-              "isActive": "is-active"
-            }
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" }
           },
           "corp-strategy-swot-t": {
             "title": { "fa": "عوامل SWOT: تهدیدها", "en": "SWOT factors: Threats" },
             "description": { "fa": "عوامل فعال از نوع تهدیدها", "en": "Active factors of type threats" },
-            "search": ["code", "title", "title-fa"],
-            "sort": ["code"],
+            "like": "corp-strategy-factor-grid",
             "where": { "is-active": true, "swot-type": "T" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
-            "as": {
-              "swotType": "swot-type",
-              "cycleId": "cycle",
-              "factorGroup": "factor-group",
-              "factorGroupFa": "factor-group-fa",
-              "titleFa": "title-fa",
-              "evidenceFa": "evidence-fa",
-              "weightedBase": "weighted-base",
-              "surveyResponses": "survey-responses",
-              "surveyAgree": "survey-agree",
-              "surveyMean": "survey-mean",
-              "isActive": "is-active"
-            }
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" }
           },
           "corp-strategy-swot-w": {
             "title": { "fa": "عوامل SWOT: نقاط ضعف", "en": "SWOT factors: Weaknesses" },
             "description": { "fa": "عوامل فعال از نوع نقاط ضعف", "en": "Active factors of type weaknesses" },
-            "search": ["code", "title", "title-fa"],
-            "sort": ["code"],
+            "like": "corp-strategy-factor-grid",
             "where": { "is-active": true, "swot-type": "W" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
-            "as": {
-              "swotType": "swot-type",
-              "cycleId": "cycle",
-              "factorGroup": "factor-group",
-              "factorGroupFa": "factor-group-fa",
-              "titleFa": "title-fa",
-              "evidenceFa": "evidence-fa",
-              "weightedBase": "weighted-base",
-              "surveyResponses": "survey-responses",
-              "surveyAgree": "survey-agree",
-              "surveyMean": "survey-mean",
-              "isActive": "is-active"
-            }
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" }
           }
         }
       }

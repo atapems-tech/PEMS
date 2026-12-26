@@ -394,46 +394,43 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-suggestion-record",
-                "fields": [
-                  "code",
-                  "kind",
-                  "channel",
-                  "anonymous",
-                  "external-name",
-                  "unit",
-                  "title",
-                  { "key": "current-situation", "wide": null },
-                  { "key": "proposal", "wide": null },
-                  { "key": "expected-benefit", "wide": null },
-                  "quantitative",
-                  { "key": "cost-before", "type": null },
-                  { "key": "cost-after", "type": null },
-                  { "key": "yearly-quantity", "type": null },
-                  { "key": "other-saving", "type": null },
-                  { "key": "running-cost", "type": null },
-                  { "key": "investment", "type": null },
-                  { "key": "confidence", "type": null },
-                  { "key": "gross-saving", "type": null },
-                  { "key": "net-saving", "type": null },
-                  { "key": "adjusted-saving", "type": null },
-                  { "key": "payback-months", "type": null },
-                  { "key": "horizon-saving", "label": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" }, "type": null },
-                  { "key": "saving-score", "type": null },
-                  "decision",
-                  { "key": "rejectionReasonLabel", "label": { "fa": "دلیل رد", "en": "Rejection reason" } },
-                  "implementer",
-                  "follow-up-member",
-                  { "key": "due-date", "type": null },
-                  { "key": "real-saving", "type": null },
-                  { "key": "sent-to-hr-on", "type": null },
-                  { "key": "hr-answer", "wide": null },
-                  "status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-suggestion-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-suggestion-grid",
+              "inputs": { "id": "km-suggestion-record" },
+              "fields": [
+                "code",
+                "kind",
+                "channel",
+                "anonymous",
+                "external-name",
+                "unit",
+                "title",
+                { "key": "current-situation", "wide": null },
+                { "key": "proposal", "wide": null },
+                { "key": "expected-benefit", "wide": null },
+                "quantitative",
+                { "key": "cost-before", "type": null },
+                { "key": "cost-after", "type": null },
+                { "key": "yearly-quantity", "type": null },
+                { "key": "other-saving", "type": null },
+                { "key": "running-cost", "type": null },
+                { "key": "investment", "type": null },
+                { "key": "confidence", "type": null },
+                { "key": "gross-saving", "type": null },
+                { "key": "net-saving", "type": null },
+                { "key": "adjusted-saving", "type": null },
+                { "key": "payback-months", "type": null },
+                { "key": "horizon-saving", "label": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" }, "type": null },
+                { "key": "saving-score", "type": null },
+                "decision",
+                { "key": "rejectionReasonLabel", "label": { "fa": "دلیل رد", "en": "Rejection reason" } },
+                "implementer",
+                "follow-up-member",
+                { "key": "due-date", "type": null },
+                { "key": "real-saving", "type": null },
+                { "key": "sent-to-hr-on", "type": null },
+                { "key": "hr-answer", "wide": null },
+                "status"
+              ]
             },
             {
               "id": "workflow",
@@ -455,27 +452,15 @@
             },
             {
               "id": "km-suggestion-score",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "km-suggestion-score",
-                "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
-                "url": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "criterionLabel", "header": { "fa": "معیار", "en": "Criterion" }, "width": 200 },
-                  { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
+              "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
+              "columns": [
+                { "key": "criterionLabel", "header": { "fa": "معیار", "en": "Criterion" }, "width": 200 },
+                { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
+                { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 }
+              ],
+              "buttons": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}" }],
+              "buttonsWidth": 140
             }
           ]
         },

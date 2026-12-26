@@ -179,30 +179,27 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "corp-strategy-cycle-record",
-                "fields": [
-                  "code",
-                  "title",
-                  "titleFa",
-                  "startYear",
-                  "endYear",
-                  "internalScore",
-                  "internalConfirmations",
-                  "externalScore",
-                  "externalConfirmations",
-                  "ife",
-                  "efe",
-                  "ieColumn",
-                  "ieRow",
-                  "ieCell",
-                  "zone",
-                  "zoneFa",
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/corp-strategy-cycle-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-cycle-grid",
+              "inputs": { "id": "corp-strategy-cycle-record" },
+              "fields": [
+                "code",
+                "title",
+                "titleFa",
+                "startYear",
+                "endYear",
+                "internalScore",
+                "internalConfirmations",
+                "externalScore",
+                "externalConfirmations",
+                "ife",
+                "efe",
+                "ieColumn",
+                "ieRow",
+                "ieCell",
+                "zone",
+                "zoneFa",
+                "isActive"
+              ]
             },
             {
               "id": "actions",
@@ -213,24 +210,19 @@
             },
             {
               "id": "factor",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-cycle-factor",
-                "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
-                "url": "/d/corp-strategy-factor-grid?f.cycleId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-factor-grid?f.cycleId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-cycle-factor" },
+              "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
+                { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
+                { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "factor-new",

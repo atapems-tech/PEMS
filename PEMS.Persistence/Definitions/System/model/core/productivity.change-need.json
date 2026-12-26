@@ -98,24 +98,21 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "productivity-change-need-record",
-                "fields": [
-                  "code",
-                  "source-type_label",
-                  "project_label",
-                  "source-ref",
-                  "description",
-                  "recorded-date",
-                  "referral-date",
-                  "referral-no",
-                  "result-choice_label",
-                  "result-date",
-                  "status_label"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/productivity.change-need", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/productivity.change-need",
+              "inputs": { "id": "productivity-change-need-record" },
+              "fields": [
+                "code",
+                "source-type_label",
+                "project_label",
+                "source-ref",
+                "description",
+                "recorded-date",
+                "referral-date",
+                "referral-no",
+                "result-choice_label",
+                "result-date",
+                "status_label"
+              ]
             },
             {
               "id": "actions",

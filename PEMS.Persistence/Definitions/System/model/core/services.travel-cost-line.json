@@ -77,10 +77,8 @@
       "services.travel-cost-line.travel-cost-claim-total": {
         "title": { "fa": "جمع هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim total" },
         "description": null,
-        "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
+        "like": "services.travel-cost-line.travel-cost-by-kind",
         "groupBy": "claim",
-        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
         "filterable": ["claim"]
       }
     },

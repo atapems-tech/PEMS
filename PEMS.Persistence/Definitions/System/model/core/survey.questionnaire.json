@@ -61,59 +61,41 @@
             },
             {
               "id": "questions",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "questions",
-                "title": { "fa": "پرسش‌ها", "en": "Questions" },
-                "url": "/d/survey.question?f.questionnaire={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "item-order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 70, "type": "number" },
-                  { "key": "text", "header": { "fa": "پرسش", "en": "Question" }, "width": 280 },
-                  { "key": "text-fa", "header": { "fa": "پرسش فارسی", "en": "Persian question" }, "width": 280 },
-                  { "key": "kind_label", "header": { "fa": "نوع", "en": "Kind" }, "width": 120 },
-                  { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
-                  { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
-                  { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 180,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "url": "/survey/question/{id}/edit", "method": "get" },
-                      {
-                        "key": "delete",
-                        "url": "/a/survey.question.delete",
-                        "method": "post",
-                        "confirm": {
-                          "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
-                          "en": "Delete this question? Campaigns already created keep their own copy."
-                        }
-                      }
-                    ]
+              "table": "/d/survey.question?f.questionnaire={{params.id|url}}",
+              "title": { "fa": "پرسش‌ها", "en": "Questions" },
+              "columns": [
+                { "key": "item-order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 70, "type": "number" },
+                { "key": "text", "header": { "fa": "پرسش", "en": "Question" }, "width": 280 },
+                { "key": "text-fa", "header": { "fa": "پرسش فارسی", "en": "Persian question" }, "width": 280 },
+                { "key": "kind_label", "header": { "fa": "نوع", "en": "Kind" }, "width": 120 },
+                { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
+                { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
+                { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" }
+              ],
+              "buttons": [
+                { "key": "edit", "url": "/survey/question/{id}/edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/survey.question.delete",
+                  "confirm": {
+                    "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
+                    "en": "Delete this question? Campaigns already created keep their own copy."
                   }
-                ],
-                "density": "compact"
-              }
+                }
+              ],
+              "buttonsWidth": 180
             },
             {
               "id": "trend",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "trend",
-                "title": { "fa": "روند به تفکیک دوره", "en": "Trend by campaign" },
-                "url": "/d/survey.answer.results-by-campaign?f.questionnaire={{params.id|url}}",
-                "idField": "campaign",
-                "columns": [
-                  { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
-                  { "key": "answers", "header": { "fa": "پاسخ‌ها", "en": "Answers" }, "width": 90, "type": "number" },
-                  { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                  { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/survey.answer.results-by-campaign?f.questionnaire={{params.id|url}}",
+              "title": { "fa": "روند به تفکیک دوره", "en": "Trend by campaign" },
+              "idField": "campaign",
+              "columns": [
+                { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+                { "key": "answers", "header": { "fa": "پاسخ‌ها", "en": "Answers" }, "width": 90, "type": "number" },
+                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
+                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+              ]
             }
           ]
         }

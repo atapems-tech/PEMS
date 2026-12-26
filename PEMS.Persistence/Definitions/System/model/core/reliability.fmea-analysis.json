@@ -173,13 +173,8 @@
       },
       "rcm-approved-fmea-options": {
         "title": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
-        "permission": "RCMFMEA.View",
-        "fields": ["title", "revision"],
-        "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" },
-        "sort": ["-revision"],
-        "labels": [{ "name": "choice", "template": "{title} (Rev. {revision})" }],
-        "value": "id",
-        "label": "choice"
+        "like": "rcm-draft-fmea-options",
+        "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" }
       },
       "rcm-fmea-analysis-rows": {
         "title": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },

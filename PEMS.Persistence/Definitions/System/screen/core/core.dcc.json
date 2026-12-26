@@ -22,68 +22,47 @@
             },
             {
               "id": "dcc-counts",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "dcc-counts",
-                "url": "/d/dcc-counts",
-                "idField": "rowKey",
-                "columns": [
-                  { "key": "pendingIssue", "width": 200, "type": "number", "header": { "en": "Pending issue", "fa": "در انتظار صدور" } },
-                  { "key": "unlinkedIncoming", "width": 200, "type": "number", "header": { "en": "Unlinked incoming", "fa": "وارده‌های بدون پیوند" } }
-                ]
-              }
+              "grid": "/d/dcc-counts",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "rowKey",
+              "columns": [
+                { "key": "pendingIssue", "width": 200, "type": "number", "header": { "en": "Pending issue", "fa": "در انتظار صدور" } },
+                { "key": "unlinkedIncoming", "width": 200, "type": "number", "header": { "en": "Unlinked incoming", "fa": "وارده‌های بدون پیوند" } }
+              ]
             },
             { "id": "h-pending", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
             {
               "id": "pending",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "pending",
-                "url": "/d/dcc-pending-issue",
-                "idField": "documentId",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 320 },
-                  { "key": "modifiedDate", "width": 130, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-pending-issue",
+              "idField": "documentId",
+              "columns": [
+                { "key": "documentNo", "width": 160, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 320 },
+                { "key": "modifiedDate", "width": 130, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
+              ]
             },
             { "id": "h-unlinked", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
             {
               "id": "unlinked",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "unlinked",
-                "url": "/d/dcc-unlinked",
-                "idField": "id",
-                "columns": [
-                  { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
-                  { "key": "date", "width": 120, "type": "date" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-unlinked",
+              "columns": [
+                { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
+                { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
+                { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                { "key": "date", "width": 120, "type": "date" }
+              ]
             },
             { "id": "h-recent", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
             {
               "id": "recent",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "recent",
-                "url": "/d/dcc-recent",
-                "idField": "id",
-                "columns": [
-                  { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
-                  { "key": "date", "width": 120, "type": "date" },
-                  { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-recent",
+              "columns": [
+                { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
+                { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
+                { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                { "key": "date", "width": 120, "type": "date" },
+                { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
+              ]
             }
           ]
         },

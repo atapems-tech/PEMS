@@ -161,31 +161,21 @@
             },
             {
               "id": "queries",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "queries",
-                "url": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
-                "idField": "technicalQueryId",
-                "columns": [
-                  { "field": "queryNumber", "width": 140 },
-                  { "field": "queryType", "width": 80 },
-                  { "field": "subject", "width": 320 },
-                  { "key": "discipline", "width": 160 },
-                  { "field": "priorityText", "width": 100 },
-                  { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
-                  { "field": "statusText", "width": 130 },
-                  { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/technical-query-details?id={id}", "method": "get" }]
-                  }
-                ]
-              }
+              "grid": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
+              "settings": { "pageSize": 25, "height": 520 },
+              "idField": "technicalQueryId",
+              "columns": [
+                { "field": "queryNumber", "width": 140 },
+                { "field": "queryType", "width": 80 },
+                { "field": "subject", "width": 320 },
+                { "key": "discipline", "width": 160 },
+                { "field": "priorityText", "width": 100 },
+                { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
+                { "field": "statusText", "width": 130 },
+                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+              ],
+              "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }],
+              "buttonsWidth": 120
             }
           ]
         },
@@ -405,29 +395,26 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "tq-record",
-                "fields": [
-                  { "key": "queryNumber", "label": { "en": "Number", "fa": "شماره" } },
-                  { "key": "queryType", "label": { "en": "Type", "fa": "نوع" } },
-                  "statusText",
-                  { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
-                  { "key": "subject", "wide": true },
-                  "description",
-                  "project",
-                  "discipline",
-                  { "key": "relatedDocument", "label": { "en": "Related document", "fa": "سند مرتبط" } },
-                  { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
-                  "priorityText",
-                  { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
-                  { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
-                  { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" } },
-                  { "key": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "wide": true },
-                  { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/tq-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/tq-head",
+              "inputs": { "id": "tq-record" },
+              "fields": [
+                { "key": "queryNumber", "label": { "en": "Number", "fa": "شماره" } },
+                { "key": "queryType", "label": { "en": "Type", "fa": "نوع" } },
+                "statusText",
+                { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
+                { "key": "subject", "wide": true },
+                "description",
+                "project",
+                "discipline",
+                { "key": "relatedDocument", "label": { "en": "Related document", "fa": "سند مرتبط" } },
+                { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
+                "priorityText",
+                { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
+                { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
+                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" } },
+                { "key": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "wide": true },
+                { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
+              ]
             },
             {
               "id": "actions",
@@ -441,27 +428,16 @@
             },
             {
               "id": "attachments",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "attachments",
-                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "url": "/d/tq-attachments?f.id={{params.id|url}}",
-                "idField": "attachmentId",
-                "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
-                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/tq-attachments?f.id={{params.id|url}}",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+              "idField": "attachmentId",
+              "columns": [
+                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
+                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" }
+              ],
+              "buttons": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }],
+              "buttonsWidth": 140
             }
           ]
         },
@@ -481,6 +457,7 @@
           "tq-attachments": { "title": { "en": "TQ attachments", "fa": "پیوست‌های TQ" }, "provider": "record-attachments" },
           "tq-record": {
             "title": { "en": "One technical query", "fa": "یک پرسش فنی" },
+            "like": "tq-list",
             "fields": [
               "id",
               "query-number",
@@ -505,14 +482,6 @@
               { "name": "documentNo", "field": "related-document", "label": "DocumentNo" },
               { "name": "equipmentTag", "field": "related-equipment", "label": "tag-number", "labelAccess": "grid" }
             ],
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
             "as": {
               "technicalQueryId": "id",
               "queryNumber": "query-number",
@@ -527,7 +496,8 @@
               "requiredResponseDate": "required-response-date",
               "responseText": "response-text",
               "respondedDate": "responded-date"
-            }
+            },
+            "sort": null
           },
           "tq-workflow": {
             "title": { "en": "Response workflow of a technical query", "fa": "گردش پاسخ یک پرسش فنی" },

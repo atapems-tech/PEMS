@@ -70,9 +70,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": { "id": "corp-strategy-macro-goal-record", "fields": ["code", "perspectiveName", "title", "titleFa", "startYear", "endYear", "isActive"] },
-              "bindings": { "record": { "source": "/d/corp-strategy-macro-goal-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-macro-goal-grid",
+              "inputs": { "id": "corp-strategy-macro-goal-record" },
+              "fields": ["code", "perspectiveName", "title", "titleFa", "startYear", "endYear", "isActive"]
             },
             {
               "id": "actions",
@@ -83,23 +83,18 @@
             },
             {
               "id": "macro-strategy",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-macro-goal-macro-strategy",
-                "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
-                "url": "/d/corp-strategy-macro-strategy-grid?f.macroGoalId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
-                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-macro-strategy-grid?f.macroGoalId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-macro-goal-macro-strategy" },
+              "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+              ]
             },
             {
               "id": "macro-strategy-new",
@@ -113,15 +108,10 @@
             },
             {
               "id": "macro-strategy-goal",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-macro-goal-macro-strategy-goal",
-                "title": { "fa": "پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link" },
-                "url": "/d/corp-strategy-macro-strategy-goal-grid?f.macroGoalId={{params.id|url}}",
-                "idField": "id",
-                "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-macro-strategy-goal-grid?f.macroGoalId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-macro-goal-macro-strategy-goal" },
+              "title": { "fa": "پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link" },
+              "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }]
             },
             {
               "id": "macro-strategy-goal-new",
@@ -135,15 +125,10 @@
             },
             {
               "id": "objective-goal",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-macro-goal-objective-goal",
-                "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
-                "url": "/d/corp-strategy-objective-goal-grid?f.macroGoalId={{params.id|url}}",
-                "idField": "id",
-                "columns": [{ "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 }],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-objective-goal-grid?f.macroGoalId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-macro-goal-objective-goal" },
+              "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
+              "columns": [{ "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 }]
             },
             {
               "id": "objective-goal-new",

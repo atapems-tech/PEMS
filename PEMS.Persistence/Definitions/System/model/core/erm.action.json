@@ -138,10 +138,8 @@
       "erm-actions-by-unit": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
+        "like": "erm-actions-by-state",
         "groupBy": "unit",
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-        "where": { "is-active": true },
         "lookups": { "unitName": "unit.title" },
         "as": { "unitId": "unit" }
       },

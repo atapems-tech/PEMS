@@ -27,22 +27,19 @@
             },
             {
               "id": "figures",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "rcm-figures",
-                "url": "/d/rcm-fmea-summary",
-                "idField": "classesWithEquipment",
-                "columns": [
-                  { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 150, "type": "number" },
-                  { "key": "classesFmeaReady", "header": { "en": "FMEA ready", "fa": "FMEA آماده" }, "width": 110, "type": "number" },
-                  { "key": "classesFmeaPartiallyReady", "header": { "en": "FMEA partial", "fa": "FMEA ناقص" }, "width": 110, "type": "number" },
-                  { "key": "classesRcmReady", "header": { "en": "RCM ready", "fa": "RCM آماده" }, "width": 110, "type": "number" },
-                  { "key": "classesRcmPartiallyReady", "header": { "en": "RCM partial", "fa": "RCM ناقص" }, "width": 110, "type": "number" },
-                  { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
-                  { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" }
-                ]
-              }
+              "grid": "/d/rcm-fmea-summary",
+              "settings": { "pageSize": 1, "height": 90 },
+              "inputs": { "id": "rcm-figures" },
+              "idField": "classesWithEquipment",
+              "columns": [
+                { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 150, "type": "number" },
+                { "key": "classesFmeaReady", "header": { "en": "FMEA ready", "fa": "FMEA آماده" }, "width": 110, "type": "number" },
+                { "key": "classesFmeaPartiallyReady", "header": { "en": "FMEA partial", "fa": "FMEA ناقص" }, "width": 110, "type": "number" },
+                { "key": "classesRcmReady", "header": { "en": "RCM ready", "fa": "RCM آماده" }, "width": 110, "type": "number" },
+                { "key": "classesRcmPartiallyReady", "header": { "en": "RCM partial", "fa": "RCM ناقص" }, "width": 110, "type": "number" },
+                { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
+                { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "classes",
@@ -107,12 +104,9 @@
       },
       "rcm-class-functions": {
         "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
-        "provider": "record-aggregate",
+        "like": "rcm-class-equipment",
         "recordType": "reliability.functional-requirement",
-        "groupBy": "equipment-class",
-        "as": { "equipmentClassId": "equipment-class" },
-        "where": { "is-active": true },
-        "measures": [{ "name": "count", "fn": "count" }]
+        "byGrant": null
       },
       "rcm-mode-rows": {
         "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },

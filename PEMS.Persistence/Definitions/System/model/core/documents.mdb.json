@@ -323,100 +323,60 @@
             },
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "mdb-head",
-                "fields": [
-                  "equipment",
-                  "vendor",
-                  "project",
-                  { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
-                  "status",
-                  { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" }, "type": "date" },
-                  { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
-                  { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
-                  { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
-                  { "key": "hardCopy", "label": { "en": "Hard copy", "fa": "نسخه کاغذی" } },
-                  { "key": "softCopy", "label": { "en": "Soft copy", "fa": "نسخه الکترونیک" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/mdb-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/mdb-head",
+              "inputs": { "id": "mdb-head" },
+              "fields": [
+                "equipment",
+                "vendor",
+                "project",
+                { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
+                "status",
+                { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" }, "type": "date" },
+                { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
+                { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
+                { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
+                { "key": "hardCopy", "label": { "en": "Hard copy", "fa": "نسخه کاغذی" } },
+                { "key": "softCopy", "label": { "en": "Soft copy", "fa": "نسخه الکترونیک" } }
+              ]
             },
             {
               "id": "actions",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 110, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "mdb-actions",
-                "url": "/d/mdb-head?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "status", "width": 120, "sortable": false, "filterable": false },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 900,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "index-submitted",
-                        "url": "/a/mdb-index-submitted",
-                        "method": "post",
-                        "showWhen": "row.canIndex == true",
-                        "label": { "en": "Index submitted", "fa": "ثبت اندیس" }
-                      },
-                      {
-                        "key": "final-issued",
-                        "url": "/a/mdb-final-issued",
-                        "method": "post",
-                        "showWhen": "row.canFinal == true",
-                        "label": { "en": "Final issued", "fa": "صدور نهایی" }
-                      },
-                      {
-                        "key": "hard-copy-shipped",
-                        "url": "/f/mdb-hard-copy-shipped?mdbId={id}",
-                        "method": "get",
-                        "showWhen": "row.canHardCopy == true",
-                        "label": { "en": "Hard copy shipped", "fa": "نسخه‌ی کاغذی ارسال شد" }
-                      },
-                      {
-                        "key": "soft-copy-delivered",
-                        "url": "/a/mdb-soft-copy-delivered",
-                        "method": "post",
-                        "showWhen": "row.canSoftCopy == true",
-                        "label": { "en": "Soft copy delivered", "fa": "نسخه‌ی نرم تحویل شد" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/mdb-head?f.id={{params.id|url}}",
+              "settings": { "pageSize": 1, "height": 110 },
+              "inputs": { "id": "mdb-actions" },
+              "idField": "id",
+              "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
+              "buttons": [
+                { "key": "index-submitted", "url": "/a/mdb-index-submitted", "showWhen": "row.canIndex == true", "label": { "en": "Index submitted", "fa": "ثبت اندیس" } },
+                { "key": "final-issued", "url": "/a/mdb-final-issued", "showWhen": "row.canFinal == true", "label": { "en": "Final issued", "fa": "صدور نهایی" } },
+                {
+                  "key": "hard-copy-shipped",
+                  "url": "/f/mdb-hard-copy-shipped?mdbId={id}",
+                  "showWhen": "row.canHardCopy == true",
+                  "label": { "en": "Hard copy shipped", "fa": "نسخه‌ی کاغذی ارسال شد" }
+                },
+                {
+                  "key": "soft-copy-delivered",
+                  "url": "/a/mdb-soft-copy-delivered",
+                  "showWhen": "row.canSoftCopy == true",
+                  "label": { "en": "Soft copy delivered", "fa": "نسخه‌ی نرم تحویل شد" }
+                }
+              ],
+              "buttonsWidth": 900
             },
             { "id": "h-a", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Part A - Engineering Dossier", "fa": "بخش A - پرونده مهندسی" } }] },
             {
               "id": "part-a",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "part-a",
-                "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
-                "idField": "id",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 280 },
-                  { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                  { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                  { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "remove", "url": "/a/mdb-remove-document", "method": "post", "tone": "danger" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
+              "columns": [
+                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 280 },
+                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
+                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
+                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+              ],
+              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
+              "buttonsWidth": 120
             },
             {
               "id": "add-a",
@@ -434,28 +394,16 @@
             },
             {
               "id": "part-b",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "part-b",
-                "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b",
-                "idField": "id",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 280 },
-                  { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                  { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                  { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "remove", "url": "/a/mdb-remove-document", "method": "post", "tone": "danger" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b",
+              "columns": [
+                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 280 },
+                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
+                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
+                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+              ],
+              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
+              "buttonsWidth": 120
             },
             {
               "id": "add-b",
@@ -479,28 +427,16 @@
             },
             {
               "id": "part-c",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "part-c",
-                "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c",
-                "idField": "id",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 280 },
-                  { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                  { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                  { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "remove", "url": "/a/mdb-remove-document", "method": "post", "tone": "danger" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c",
+              "columns": [
+                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 280 },
+                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
+                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
+                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+              ],
+              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
+              "buttonsWidth": 120
             },
             {
               "id": "add-c",

@@ -59,34 +59,24 @@
             },
             {
               "id": "fr",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "fr",
-                "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
-                "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
-                "idField": "functionalRequirementId",
-                "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }],
-                "density": "compact"
-              },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "table": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false },
+              "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
+              "idField": "functionalRequirementId",
+              "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }]
             },
             {
               "id": "ff",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "ff",
-                "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
-                "url": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}",
-                "idField": "functionalFailureId",
-                "columns": [
-                  { "key": "requirementCode", "header": { "en": "Requirement", "fa": "الزام" }, "width": 130 },
-                  { "key": "code", "width": 110 },
-                  { "key": "title", "width": 240 },
-                  { "key": "failureDefinition", "header": { "en": "Failure definition", "fa": "تعریف خرابی" }, "width": 320 }
-                ],
-                "density": "compact"
-              },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "table": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}",
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false },
+              "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
+              "idField": "functionalFailureId",
+              "columns": [
+                { "key": "requirementCode", "header": { "en": "Requirement", "fa": "الزام" }, "width": 130 },
+                { "key": "code", "width": 110 },
+                { "key": "title", "width": 240 },
+                { "key": "failureDefinition", "header": { "en": "Failure definition", "fa": "تعریف خرابی" }, "width": 320 }
+              ]
             },
             {
               "id": "fmea-actions",
@@ -106,76 +96,53 @@
             },
             {
               "id": "fmea",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "fmea",
-                "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
-                "url": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
-                "idField": "fmeaAnalysisId",
-                "columns": [
-                  { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
-                  { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
-                  { "field": "statusText", "width": 120 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
-                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
-                  { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 240,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "submit",
-                        "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
-                        "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'DRAFT'"
-                      },
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      },
-                      {
-                        "key": "reject",
-                        "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
-                        "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false },
+              "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
+              "idField": "fmeaAnalysisId",
+              "columns": [
+                { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
+                { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                { "field": "statusText", "width": 120 },
+                { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
+                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
+              ],
+              "buttons": [
+                {
+                  "key": "submit",
+                  "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                  "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                  "showWhen": "row.status == 'DRAFT'"
+                },
+                { "key": "approve", "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
+                {
+                  "key": "reject",
+                  "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                  "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                  "showWhen": "row.status == 'UNDER_REVIEW'"
+                }
+              ],
+              "buttonsWidth": 240
             },
             {
               "id": "items",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "items",
-                "title": { "en": "FMEA items", "fa": "موارد FMEA" },
-                "url": "/d/rcm-fmea-items?f.id={{params.id|url}}",
-                "idField": "fmeaItemId",
-                "columns": [
-                  { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
-                  { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
-                  { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-                  { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
-                  { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
-                  { "key": "severity", "header": { "en": "S", "fa": "S" }, "width": 60, "type": "number" },
-                  { "key": "occurrence", "header": { "en": "O", "fa": "O" }, "width": 60, "type": "number" },
-                  { "key": "detectability", "header": { "en": "D", "fa": "D" }, "width": 60, "type": "number" },
-                  { "key": "riskPriorityNumber", "header": { "en": "RPN", "fa": "RPN" }, "width": 70, "type": "number" },
-                  { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 }
-                ],
-                "density": "compact"
-              },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "table": "/d/rcm-fmea-items?f.id={{params.id|url}}",
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false },
+              "title": { "en": "FMEA items", "fa": "موارد FMEA" },
+              "idField": "fmeaItemId",
+              "columns": [
+                { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
+                { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
+                { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
+                { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
+                { "key": "severity", "header": { "en": "S", "fa": "S" }, "width": 60, "type": "number" },
+                { "key": "occurrence", "header": { "en": "O", "fa": "O" }, "width": 60, "type": "number" },
+                { "key": "detectability", "header": { "en": "D", "fa": "D" }, "width": 60, "type": "number" },
+                { "key": "riskPriorityNumber", "header": { "en": "RPN", "fa": "RPN" }, "width": 70, "type": "number" },
+                { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 }
+              ]
             },
             {
               "id": "rcm-actions",
@@ -195,95 +162,60 @@
             },
             {
               "id": "rcm",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "rcm",
-                "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
-                "url": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
-                "idField": "rcmAnalysisId",
-                "columns": [
-                  { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
-                  { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
-                  { "field": "statusText", "width": 120 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
-                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
-                  { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 240,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "submit",
-                        "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
-                        "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'DRAFT'"
-                      },
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      },
-                      {
-                        "key": "reject",
-                        "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
-                        "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "table": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false },
+              "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
+              "idField": "rcmAnalysisId",
+              "columns": [
+                { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
+                { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                { "field": "statusText", "width": 120 },
+                { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
+                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
+              ],
+              "buttons": [
+                {
+                  "key": "submit",
+                  "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                  "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                  "showWhen": "row.status == 'DRAFT'"
+                },
+                { "key": "approve", "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
+                {
+                  "key": "reject",
+                  "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                  "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                  "showWhen": "row.status == 'UNDER_REVIEW'"
+                }
+              ],
+              "buttonsWidth": 240
             },
             {
               "id": "decisions",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "decisions",
-                "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
-                "url": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
-                "idField": "rcmDecisionId",
-                "columns": [
-                  { "key": "rcmRevision", "header": { "en": "RCM rev", "fa": "ویرایش RCM" }, "width": 90, "type": "number" },
-                  { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
-                  { "key": "decisionTypeText", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 170 },
-                  { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
-                  { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
-                  { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
-                  { "field": "statusText", "width": 110 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'DRAFT'"
-                      },
-                      {
-                        "key": "apply",
-                        "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
-                        "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'APPROVED'"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "table": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false },
+              "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
+              "idField": "rcmDecisionId",
+              "columns": [
+                { "key": "rcmRevision", "header": { "en": "RCM rev", "fa": "ویرایش RCM" }, "width": 90, "type": "number" },
+                { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                { "key": "decisionTypeText", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 170 },
+                { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
+                { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
+                { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
+                { "field": "statusText", "width": 110 }
+              ],
+              "buttons": [
+                { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
+                {
+                  "key": "apply",
+                  "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
+                  "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                  "showWhen": "row.status == 'APPROVED'"
+                }
+              ],
+              "buttonsWidth": 220
             }
           ]
         },

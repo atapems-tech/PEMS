@@ -86,42 +86,31 @@
             },
             {
               "id": "findings",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "findings",
-                "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
-                "idField": "findingId",
-                "columns": [
-                  { "key": "equipment", "width": 140 },
-                  { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
-                  { "field": "condition", "width": 110 },
-                  { "field": "description", "width": 300 },
-                  { "field": "recommendedAction", "width": 240 },
-                  { "field": "statusText", "width": 90 },
-                  { "field": "failureMode", "width": 150 },
-                  { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
-                  { "field": "workRequestId", "width": 110, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 320,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "wr",
-                        "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
-                        "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
-                        "method": "get"
-                      },
-                      { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": "get" },
-                      { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}", "method": "get" }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
+              "settings": { "pageSize": 25, "height": 520 },
+              "idField": "findingId",
+              "columns": [
+                { "key": "equipment", "width": 140 },
+                { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
+                { "field": "condition", "width": 110 },
+                { "field": "description", "width": 300 },
+                { "field": "recommendedAction", "width": 240 },
+                { "field": "statusText", "width": 90 },
+                { "field": "failureMode", "width": 150 },
+                { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
+                { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
+                { "field": "workRequestId", "width": 110, "type": "number" }
+              ],
+              "buttons": [
+                {
+                  "key": "wr",
+                  "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
+                  "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}"
+                },
+                { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}" },
+                { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}" }
+              ],
+              "buttonsWidth": 320
             }
           ]
         },

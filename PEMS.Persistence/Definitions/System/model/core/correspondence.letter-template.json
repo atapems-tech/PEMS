@@ -88,68 +88,50 @@
             },
             {
               "id": "templates",
-              "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25, "height": 520 },
-              "inputs": {
-                "id": "templates",
-                "url": "/d/letter-templates",
-                "idField": "letterTemplateId",
-                "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] },
-                "columns": [
-                  { "key": "name", "header": { "en": "Template", "fa": "قالب" }, "width": 220 },
-                  { "key": "letterTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
-                  { "field": "subject", "width": 300 },
-                  {
-                    "field": "priorityText",
-                    "width": 100,
-                    "type": "badge",
-                    "toneField": "priority",
-                    "tones": { "Urgent": "danger", "High": "warning", "Normal": "neutral", "Low": "neutral" }
-                  },
-                  { "key": "confidentialityLevelText", "header": { "en": "Confidentiality", "fa": "محرمانگی" }, "width": 150 },
-                  {
-                    "key": "isActive",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "width": 100,
-                    "type": "badge",
-                    "tones": { "true": "success", "false": "neutral" },
-                    "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
-                  },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 320,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "use",
-                        "label": { "en": "Use in a letter", "fa": "استفاده در نامه" },
-                        "url": "/f/letter-compose?templateId={id}",
-                        "method": "get",
-                        "showWhen": "row.isActive == true"
-                      },
-                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}", "method": "get" },
-                      { "key": "edit", "url": "/f/letter-template/{id}", "method": "get" },
-                      {
-                        "key": "activate",
-                        "label": { "en": "Activate", "fa": "فعال‌سازی" },
-                        "url": "/a/letter-template-activate",
-                        "method": "post",
-                        "showWhen": "row.isActive == false"
-                      },
-                      {
-                        "key": "deactivate",
-                        "url": "/a/letter-template-deactivate",
-                        "method": "post",
-                        "tone": "danger",
-                        "showWhen": "row.isActive == true",
-                        "confirm": { "en": "Deactivate this template?", "fa": "این قالب غیرفعال شود؟" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/letter-templates",
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25, "height": 520, "density": null },
+              "idField": "letterTemplateId",
+              "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] },
+              "columns": [
+                { "key": "name", "header": { "en": "Template", "fa": "قالب" }, "width": 220 },
+                { "key": "letterTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
+                { "field": "subject", "width": 300 },
+                {
+                  "field": "priorityText",
+                  "width": 100,
+                  "type": "badge",
+                  "toneField": "priority",
+                  "tones": { "Urgent": "danger", "High": "warning", "Normal": "neutral", "Low": "neutral" }
+                },
+                { "key": "confidentialityLevelText", "header": { "en": "Confidentiality", "fa": "محرمانگی" }, "width": 150 },
+                {
+                  "key": "isActive",
+                  "header": { "en": "Status", "fa": "وضعیت" },
+                  "width": 100,
+                  "type": "badge",
+                  "tones": { "true": "success", "false": "neutral" },
+                  "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+                }
+              ],
+              "buttons": [
+                {
+                  "key": "use",
+                  "label": { "en": "Use in a letter", "fa": "استفاده در نامه" },
+                  "url": "/f/letter-compose?templateId={id}",
+                  "showWhen": "row.isActive == true"
+                },
+                { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}" },
+                { "key": "edit", "url": "/f/letter-template/{id}" },
+                { "key": "activate", "label": { "en": "Activate", "fa": "فعال‌سازی" }, "url": "/a/letter-template-activate", "showWhen": "row.isActive == false" },
+                {
+                  "key": "deactivate",
+                  "url": "/a/letter-template-deactivate",
+                  "tone": "danger",
+                  "showWhen": "row.isActive == true",
+                  "confirm": { "en": "Deactivate this template?", "fa": "این قالب غیرفعال شود؟" }
+                }
+              ],
+              "buttonsWidth": 320
             }
           ]
         },
@@ -275,19 +257,16 @@
             },
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "letter-template-preview",
-                "fields": [
-                  { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-                  "type",
-                  "priority",
-                  "confidentiality",
-                  { "key": "subjectText", "label": { "en": "Subject", "fa": "موضوع" }, "wide": true },
-                  { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/letter-template-preview", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/letter-template-preview",
+              "inputs": { "id": "letter-template-preview" },
+              "fields": [
+                { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+                "type",
+                "priority",
+                "confidentiality",
+                { "key": "subjectText", "label": { "en": "Subject", "fa": "موضوع" }, "wide": true },
+                { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
+              ]
             },
             { "id": "edit", "blocks": [{ "type": "link", "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
           ]

@@ -119,28 +119,25 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "erm-kri-record",
-                "fields": [
-                  "code",
-                  "unitName",
-                  "entryCode",
-                  "indicatorName",
-                  "title",
-                  "titleFa",
-                  "period",
-                  "direction",
-                  { "key": "target", "type": null },
-                  { "key": "warning", "type": null },
-                  { "key": "tolerance", "type": null },
-                  { "key": "breach", "type": null },
-                  "bankCode",
-                  { "key": "lastValue", "type": null },
-                  "kriState"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/erm-kri-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/erm-kri-grid",
+              "inputs": { "id": "erm-kri-record" },
+              "fields": [
+                "code",
+                "unitName",
+                "entryCode",
+                "indicatorName",
+                "title",
+                "titleFa",
+                "period",
+                "direction",
+                { "key": "target", "type": null },
+                { "key": "warning", "type": null },
+                { "key": "tolerance", "type": null },
+                { "key": "breach", "type": null },
+                "bankCode",
+                { "key": "lastValue", "type": null },
+                "kriState"
+              ]
             },
             {
               "id": "actions",
@@ -151,19 +148,14 @@
             },
             {
               "id": "kri-value",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "erm-kri-kri-value",
-                "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
-                "url": "/d/erm-kri-value-grid?f.kriId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "period", "header": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "width": 140 },
-                  { "key": "value", "header": { "fa": "مقدار", "en": "Value" }, "width": 140, "type": "number" },
-                  { "key": "verified", "header": { "fa": "تأییدشده", "en": "Verified" }, "width": 140, "type": "bool" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-kri-value-grid?f.kriId={{params.id|url}}",
+              "inputs": { "id": "erm-kri-kri-value" },
+              "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
+              "columns": [
+                { "key": "period", "header": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "width": 140 },
+                { "key": "value", "header": { "fa": "مقدار", "en": "Value" }, "width": 140, "type": "number" },
+                { "key": "verified", "header": { "fa": "تأییدشده", "en": "Verified" }, "width": 140, "type": "bool" }
+              ]
             },
             {
               "id": "kri-value-new",

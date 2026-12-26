@@ -153,32 +153,22 @@
             },
             {
               "id": "revisions",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "revisions",
-                "url": "/d/document-revisions?f.documentId={{params.documentId|url}}",
-                "idField": "documentId",
-                "columns": [
-                  { "field": "documentNo", "width": 150 },
-                  { "key": "revisionNo", "header": { "en": "Revision", "fa": "Revision" }, "width": 90 },
-                  { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
-                  { "field": "statusText", "width": 110 },
-                  { "key": "issuePurposeText", "header": { "en": "Issue purpose", "fa": "هدف صدور" }, "width": 160 },
-                  { "key": "revisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
-                  { "field": "preparedBy", "width": 150 },
-                  { "field": "checkedBy", "width": 150 },
-                  { "field": "approvedBy", "width": 150 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 150,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": "get" }]
-                  }
-                ]
-              }
+              "grid": "/d/document-revisions?f.documentId={{params.documentId|url}}",
+              "settings": { "pageSize": 25, "height": 520 },
+              "idField": "documentId",
+              "columns": [
+                { "field": "documentNo", "width": 150 },
+                { "key": "revisionNo", "header": { "en": "Revision", "fa": "Revision" }, "width": 90 },
+                { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
+                { "field": "statusText", "width": 110 },
+                { "key": "issuePurposeText", "header": { "en": "Issue purpose", "fa": "هدف صدور" }, "width": 160 },
+                { "key": "revisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
+                { "field": "preparedBy", "width": 150 },
+                { "field": "checkedBy", "width": 150 },
+                { "field": "approvedBy", "width": 150 }
+              ],
+              "buttons": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}" }],
+              "buttonsWidth": 150
             }
           ]
         },

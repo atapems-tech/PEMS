@@ -67,10 +67,7 @@
       "services.accommodation-inspection-line.accommodation-inspection-results": {
         "title": { "fa": "نتایج بازرسی اسکان", "en": "Accommodation inspection results" },
         "description": null,
-        "permission": "services.accommodation-inspection-line.read",
-        "provider": "record-aggregate",
-        "groupBy": "result",
-        "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }],
+        "like": "services.accommodation-inspection-line.accommodation-conformity",
         "filterable": ["inspection"]
       }
     },

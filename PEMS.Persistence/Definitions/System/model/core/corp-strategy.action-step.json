@@ -116,19 +116,15 @@
           "main": [
             {
               "id": "action-progress",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-progress",
-                "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
-                "url": "/d/corp-strategy-action-progress",
-                "idField": "actionId",
-                "columns": [
-                  { "field": "actionCode", "width": 140 },
-                  { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },
-                  { "field": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-progress",
+              "inputs": { "id": "corp-strategy-action-progress" },
+              "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
+              "idField": "actionId",
+              "columns": [
+                { "field": "actionCode", "width": 140 },
+                { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },
+                { "field": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130 }
+              ]
             }
           ]
         }

@@ -248,25 +248,22 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-bank-item-record",
-                "fields": [
-                  "code",
-                  "title",
-                  { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
-                  "item-kind",
-                  "unit",
-                  { "key": "item-date", "type": null },
-                  "item-version",
-                  "access-level",
-                  "origin",
-                  "keywords",
-                  { "key": "next-review-date", "type": null },
-                  "item-status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-bank-item-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-bank-item-grid",
+              "inputs": { "id": "km-bank-item-record" },
+              "fields": [
+                "code",
+                "title",
+                { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
+                "item-kind",
+                "unit",
+                { "key": "item-date", "type": null },
+                "item-version",
+                "access-level",
+                "origin",
+                "keywords",
+                { "key": "next-review-date", "type": null },
+                "item-status"
+              ]
             },
             {
               "id": "actions",

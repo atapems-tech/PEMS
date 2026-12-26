@@ -104,12 +104,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-round-record",
-                "fields": ["code", "unit", { "key": "round-year", "type": null }, "reviewer", { "key": "review-date", "type": null }, { "key": "notes", "wide": null }, "status"]
-              },
-              "bindings": { "record": { "source": "/d/km-round-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-round-grid",
+              "inputs": { "id": "km-round-record" },
+              "fields": ["code", "unit", { "key": "round-year", "type": null }, "reviewer", { "key": "review-date", "type": null }, { "key": "notes", "wide": null }, "status"]
             },
             {
               "id": "workflow",

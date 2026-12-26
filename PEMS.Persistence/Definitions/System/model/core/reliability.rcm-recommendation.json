@@ -102,53 +102,41 @@
             },
             {
               "id": "recommendations",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "recommendations",
-                "url": "/d/rel-recommendations?f.status={{params.status|url}}",
-                "idField": "rcmReviewRecommendationId",
-                "columns": [
-                  { "field": "equipmentTagNumber", "width": 140 },
-                  { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
-                  { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
-                  { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
-                  { "field": "evidence", "width": 260 },
-                  { "field": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
-                  { "field": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130 },
-                  { "field": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
-                  { "field": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
-                  { "field": "statusText", "width": 110 },
-                  { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
-                  { "field": "reviewedBy", "width": 120 },
-                  { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
-                  { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "accept",
-                        "label": { "en": "Accept", "fa": "پذیرش" },
-                        "url": "/a/reliability-rcm-recommendation-accept",
-                        "method": "post",
-                        "confirm": { "en": "Accept this recommendation?", "fa": "این توصیه پذیرفته شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/a/reliability-rcm-recommendation-reject",
-                        "method": "post",
-                        "confirm": { "en": "Reject this recommendation?", "fa": "این توصیه رد شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/rel-recommendations?f.status={{params.status|url}}",
+              "settings": { "pageSize": 50, "height": 520 },
+              "idField": "rcmReviewRecommendationId",
+              "columns": [
+                { "field": "equipmentTagNumber", "width": 140 },
+                { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
+                { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
+                { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
+                { "field": "evidence", "width": 260 },
+                { "field": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
+                { "field": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130 },
+                { "field": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
+                { "field": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
+                { "field": "statusText", "width": 110 },
+                { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+                { "field": "reviewedBy", "width": 120 },
+                { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
+                { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 }
+              ],
+              "buttons": [
+                {
+                  "key": "accept",
+                  "label": { "en": "Accept", "fa": "پذیرش" },
+                  "url": "/a/reliability-rcm-recommendation-accept",
+                  "confirm": { "en": "Accept this recommendation?", "fa": "این توصیه پذیرفته شود؟" },
+                  "showWhen": "row.status == 'PENDING'"
+                },
+                {
+                  "key": "reject",
+                  "url": "/a/reliability-rcm-recommendation-reject",
+                  "confirm": { "en": "Reject this recommendation?", "fa": "این توصیه رد شود؟" },
+                  "showWhen": "row.status == 'PENDING'"
+                }
+              ],
+              "buttonsWidth": 220
             }
           ]
         },

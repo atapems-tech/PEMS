@@ -175,32 +175,29 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "corp-strategy-corrective-action-record",
-                "fields": [
-                  "code",
-                  "levelName",
-                  "objectiveName",
-                  "microObjectiveName",
-                  "measurementName",
-                  "unitCode",
-                  "unitName",
-                  "periodYear",
-                  "quarter",
-                  "deviation",
-                  "deviationFa",
-                  "rootCause",
-                  "rootCauseFa",
-                  "remedy",
-                  "remedyFa",
-                  "caOwner",
-                  "dueDate",
-                  { "key": "status", "type": "badge" },
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/corp-strategy-corrective-action-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-corrective-action-grid",
+              "inputs": { "id": "corp-strategy-corrective-action-record" },
+              "fields": [
+                "code",
+                "levelName",
+                "objectiveName",
+                "microObjectiveName",
+                "measurementName",
+                "unitCode",
+                "unitName",
+                "periodYear",
+                "quarter",
+                "deviation",
+                "deviationFa",
+                "rootCause",
+                "rootCauseFa",
+                "remedy",
+                "remedyFa",
+                "caOwner",
+                "dueDate",
+                { "key": "status", "type": "badge" },
+                "isActive"
+              ]
             },
             {
               "id": "workflow",

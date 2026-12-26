@@ -166,30 +166,27 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "corp-strategy-action-record",
-                "fields": [
-                  "code",
-                  "microObjectiveName",
-                  "title",
-                  "titleFa",
-                  "aim",
-                  "aimFa",
-                  "startDate",
-                  "endDate",
-                  "actionOwner",
-                  "coWorker",
-                  "reporter",
-                  "budget",
-                  "weight",
-                  "progress",
-                  "stepWeight",
-                  "costTotal",
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/corp-strategy-action-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-action-grid",
+              "inputs": { "id": "corp-strategy-action-record" },
+              "fields": [
+                "code",
+                "microObjectiveName",
+                "title",
+                "titleFa",
+                "aim",
+                "aimFa",
+                "startDate",
+                "endDate",
+                "actionOwner",
+                "coWorker",
+                "reporter",
+                "budget",
+                "weight",
+                "progress",
+                "stepWeight",
+                "costTotal",
+                "isActive"
+              ]
             },
             {
               "id": "actions",
@@ -200,22 +197,17 @@
             },
             {
               "id": "action-step",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-step",
-                "title": { "fa": "گام اقدام", "en": "Action step" },
-                "url": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
-                  { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
-                  { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-action-action-step" },
+              "title": { "fa": "گام اقدام", "en": "Action step" },
+              "columns": [
+                { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
+                { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
+                { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "action-step-new",
@@ -223,18 +215,13 @@
             },
             {
               "id": "action-cost",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-cost",
-                "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
-                "url": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
-                  { "key": "amount", "header": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-action-action-cost" },
+              "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
+              "columns": [
+                { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
+                { "key": "amount", "header": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "action-cost-new",
@@ -248,15 +235,10 @@
             },
             {
               "id": "action-component",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-component",
-                "title": { "fa": "جزء اقدام", "en": "Action component" },
-                "url": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
+              "inputs": { "id": "corp-strategy-action-action-component" },
+              "title": { "fa": "جزء اقدام", "en": "Action component" },
+              "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }]
             },
             {
               "id": "action-component-new",

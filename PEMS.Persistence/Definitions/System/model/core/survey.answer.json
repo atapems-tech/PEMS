@@ -128,34 +128,16 @@
       "survey.answer.results-by-campaign": {
         "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
         "description": null,
-        "permission": "survey.answer.read",
-        "provider": "record-aggregate",
+        "like": "survey.answer.response-score",
         "groupBy": "campaign",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
         "lookups": { "campaignName": "campaign.title" },
         "filterable": ["questionnaire"]
       },
       "survey.answer.results-by-group": {
         "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
         "description": null,
-        "permission": "survey.answer.read",
-        "provider": "record-aggregate",
+        "like": "survey.answer.response-score",
         "groupBy": ["group-name", "group-name-fa"],
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
         "filterable": ["campaign"]
       },
       "survey.answer.results-by-question": {
@@ -171,16 +153,7 @@
       "survey.answer.results-overall": {
         "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
         "description": null,
-        "permission": "survey.answer.read",
-        "provider": "record-aggregate",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
+        "like": "survey.answer.response-score",
         "filterable": ["campaign"]
       }
     },

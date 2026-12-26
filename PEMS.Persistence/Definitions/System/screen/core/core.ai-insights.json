@@ -42,22 +42,18 @@
             },
             {
               "id": "ncr-patterns",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "ncr-patterns",
-                "url": "/d/ai-insights-ncr",
-                "idField": "equipmentId",
-                "columns": [
-                  { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
-                  { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 220 },
-                  { "key": "ncrCount", "header": { "en": "NCR count", "fa": "تعداد NCR" }, "width": 110, "type": "number" },
-                  { "key": "ncrNumbers", "header": { "en": "NCRs", "fa": "شماره‌های NCR" }, "width": 240 },
-                  { "key": "dominantQcDiscipline", "header": { "en": "Dominant discipline", "fa": "دیسیپلین غالب" }, "width": 180 },
-                  { "key": "hasOpenMoc", "header": { "en": "Open MOC", "fa": "MOC باز" }, "width": 110, "type": "bool" },
-                  { "key": "suggestion", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 360 }
-                ]
-              }
+              "grid": "/d/ai-insights-ncr",
+              "settings": { "pageSize": 20, "height": 300 },
+              "idField": "equipmentId",
+              "columns": [
+                { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
+                { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 220 },
+                { "key": "ncrCount", "header": { "en": "NCR count", "fa": "تعداد NCR" }, "width": 110, "type": "number" },
+                { "key": "ncrNumbers", "header": { "en": "NCRs", "fa": "شماره‌های NCR" }, "width": 240 },
+                { "key": "dominantQcDiscipline", "header": { "en": "Dominant discipline", "fa": "دیسیپلین غالب" }, "width": 180 },
+                { "key": "hasOpenMoc", "header": { "en": "Open MOC", "fa": "MOC باز" }, "width": 110, "type": "bool" },
+                { "key": "suggestion", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 360 }
+              ]
             },
             { "id": "delay-title", "blocks": [{ "type": "heading", "level": 5, "text": { "en": "Root cause of document delays", "fa": "تحلیل ریشه‌ای تاخیر مدارک" } }] },
             {
@@ -75,57 +71,45 @@
             },
             {
               "id": "delay-narrative",
-              "component": "record-view",
-              "inputs": { "id": "delay-narrative", "fields": [{ "key": "narrativeSummary", "label": { "en": "AI summary", "fa": "خلاصه‌ی هوش مصنوعی" }, "wide": true }] },
-              "bindings": { "record": { "source": "/d/ai-insights-delay", "first": true } }
+              "record": "/d/ai-insights-delay",
+              "bindings": { "record": { "source": "/d/ai-insights-delay", "first": true } },
+              "fields": [{ "key": "narrativeSummary", "label": { "en": "AI summary", "fa": "خلاصه‌ی هوش مصنوعی" }, "wide": true }]
             },
             { "id": "by-discipline-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By discipline", "fa": "به تفکیک دیسیپلین" } }] },
             {
               "id": "by-discipline",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 240, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-discipline",
-                "url": "/d/ai-insights-delay-discipline",
-                "idField": "groupName",
-                "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
-                  { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                  { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-                ]
-              }
+              "grid": "/d/ai-insights-delay-discipline",
+              "settings": { "pageSize": 20, "height": 240 },
+              "idField": "groupName",
+              "columns": [
+                { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
+                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
+              ]
             },
             { "id": "by-stage-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By status", "fa": "به تفکیک وضعیت" } }] },
             {
               "id": "by-stage",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 240, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-stage",
-                "url": "/d/ai-insights-delay-stage",
-                "idField": "groupName",
-                "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
-                  { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                  { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-                ]
-              }
+              "grid": "/d/ai-insights-delay-stage",
+              "settings": { "pageSize": 20, "height": 240 },
+              "idField": "groupName",
+              "columns": [
+                { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
+                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
+              ]
             },
             { "id": "by-vendor-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By vendor (VDR)", "fa": "به تفکیک وندور (VDR)" } }] },
             {
               "id": "by-vendor",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 240, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "by-vendor",
-                "url": "/d/ai-insights-delay-vendor",
-                "idField": "groupName",
-                "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
-                  { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                  { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-                ]
-              }
+              "grid": "/d/ai-insights-delay-vendor",
+              "settings": { "pageSize": 20, "height": 240 },
+              "idField": "groupName",
+              "columns": [
+                { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
+                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
+              ]
             }
           ]
         },

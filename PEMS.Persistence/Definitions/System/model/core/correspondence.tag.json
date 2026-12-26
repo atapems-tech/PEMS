@@ -167,61 +167,49 @@
             { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
             {
               "id": "tags",
-              "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520 },
-              "inputs": {
-                "id": "tags",
-                "url": "/d/cartable-tag-list",
-                "idField": "tagId",
-                "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
-                "columns": [
-                  { "key": "name", "width": 240, "header": { "en": "Tag", "fa": "برچسب" } },
-                  {
-                    "key": "colorText",
-                    "width": 110,
-                    "header": { "en": "Colour", "fa": "رنگ" },
-                    "type": "badge",
-                    "toneField": "color",
-                    "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
-                  },
-                  {
-                    "key": "isPersonal",
-                    "width": 105,
-                    "header": { "en": "Scope", "fa": "محدوده" },
-                    "type": "badge",
-                    "tones": { "true": "info", "false": "neutral" },
-                    "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-                  },
-                  { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
-                  { "field": "sortOrder", "width": 80 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "letters",
-                        "url": "/p/letters?folder=All&tagId={id}",
-                        "method": "get",
-                        "icon": "bi-envelope",
-                        "label": { "en": "Letters with this tag", "fa": "نامه‌های این برچسب" }
-                      },
-                      { "key": "edit", "url": "/f/cartable-tag-edit/{id}", "method": "get", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
-                      {
-                        "key": "delete",
-                        "url": "/a/cartable-tag-delete",
-                        "method": "post",
-                        "icon": "bi-trash",
-                        "tone": "danger",
-                        "showWhen": "row.canEdit == true",
-                        "confirm": { "en": "Delete this tag? Letters keep their other tags.", "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند." }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/cartable-tag-list",
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520, "density": null },
+              "idField": "tagId",
+              "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
+              "columns": [
+                { "key": "name", "width": 240, "header": { "en": "Tag", "fa": "برچسب" } },
+                {
+                  "key": "colorText",
+                  "width": 110,
+                  "header": { "en": "Colour", "fa": "رنگ" },
+                  "type": "badge",
+                  "toneField": "color",
+                  "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
+                },
+                {
+                  "key": "isPersonal",
+                  "width": 105,
+                  "header": { "en": "Scope", "fa": "محدوده" },
+                  "type": "badge",
+                  "tones": { "true": "info", "false": "neutral" },
+                  "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
+                },
+                { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
+                { "field": "sortOrder", "width": 80 }
+              ],
+              "buttons": [
+                {
+                  "key": "letters",
+                  "url": "/p/letters?folder=All&tagId={id}",
+                  "icon": "bi-envelope",
+                  "label": { "en": "Letters with this tag", "fa": "نامه‌های این برچسب" }
+                },
+                { "key": "edit", "url": "/f/cartable-tag-edit/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
+                {
+                  "key": "delete",
+                  "url": "/a/cartable-tag-delete",
+                  "icon": "bi-trash",
+                  "tone": "danger",
+                  "showWhen": "row.canEdit == true",
+                  "confirm": { "en": "Delete this tag? Letters keep their other tags.", "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند." }
+                }
+              ],
+              "buttonsWidth": 220
             }
           ]
         },

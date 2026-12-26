@@ -171,37 +171,34 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "productivity-assessment-record",
-                "fields": [
-                  "code",
-                  "period",
-                  "criterion_label",
-                  "working-group",
-                  "scoring-date",
-                  "assessor1",
-                  "assessor2",
-                  "s1",
-                  "e1",
-                  "s2",
-                  "e2",
-                  "s3",
-                  "e3",
-                  "s4",
-                  "e4",
-                  "s5",
-                  "e5",
-                  "s6",
-                  "e6",
-                  "average",
-                  "final-pct",
-                  "criterion-points",
-                  "points",
-                  "status_label"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/productivity.assessment", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/productivity.assessment",
+              "inputs": { "id": "productivity-assessment-record" },
+              "fields": [
+                "code",
+                "period",
+                "criterion_label",
+                "working-group",
+                "scoring-date",
+                "assessor1",
+                "assessor2",
+                "s1",
+                "e1",
+                "s2",
+                "e2",
+                "s3",
+                "e3",
+                "s4",
+                "e4",
+                "s5",
+                "e5",
+                "s6",
+                "e6",
+                "average",
+                "final-pct",
+                "criterion-points",
+                "points",
+                "status_label"
+              ]
             },
             {
               "id": "actions",
@@ -226,21 +223,15 @@
             },
             {
               "id": "productivity-finding",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "productivity-finding",
-                "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌های بهبود" },
-                "url": "/d/productivity.finding?f.assessment={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
-                  { "key": "finding-type_label", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
-                  { "key": "finding", "header": { "en": "Finding", "fa": "یافته" }, "width": 160 },
-                  { "key": "route-choice_label", "header": { "en": "Route", "fa": "مسیر" }, "width": 160 },
-                  { "key": "finding-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/productivity.finding?f.assessment={{params.id|url}}",
+              "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌های بهبود" },
+              "columns": [
+                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                { "key": "finding-type_label", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
+                { "key": "finding", "header": { "en": "Finding", "fa": "یافته" }, "width": 160 },
+                { "key": "route-choice_label", "header": { "en": "Route", "fa": "مسیر" }, "width": 160 },
+                { "key": "finding-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+              ]
             }
           ]
         }

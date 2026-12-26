@@ -125,9 +125,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": { "id": "maturity-assessment-record", "fields": ["code", "process", "period", "assess-date", "assessor", "approver", "overall-level", "status_label"] },
-              "bindings": { "record": { "source": "/d/maturity.assessment", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/maturity.assessment",
+              "inputs": { "id": "maturity-assessment-record" },
+              "fields": ["code", "process", "period", "assess-date", "assessor", "approver", "overall-level", "status_label"]
             },
             {
               "id": "actions",
@@ -180,20 +180,14 @@
             },
             {
               "id": "maturity-row",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "maturity-row",
-                "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
-                "url": "/d/maturity.row?f.assessment={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
-                  { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },
-                  { "key": "target-level", "header": { "en": "Target level", "fa": "سطح هدف" }, "width": 160 },
-                  { "key": "action", "header": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/maturity.row?f.assessment={{params.id|url}}",
+              "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
+              "columns": [
+                { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
+                { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },
+                { "key": "target-level", "header": { "en": "Target level", "fa": "سطح هدف" }, "width": 160 },
+                { "key": "action", "header": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "width": 160 }
+              ]
             }
           ]
         }

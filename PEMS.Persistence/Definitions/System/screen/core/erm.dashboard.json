@@ -97,117 +97,82 @@
             },
             {
               "id": "by-level",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-level",
-                "title": { "fa": "ریسک‌ها به تفکیک سطح", "en": "Risks by level" },
-                "url": "/d/erm-by-level",
-                "idField": "level",
-                "columns": [
-                  { "key": "level", "header": { "fa": "سطح", "en": "Level" }, "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-by-level",
+              "title": { "fa": "ریسک‌ها به تفکیک سطح", "en": "Risks by level" },
+              "idField": "level",
+              "columns": [
+                { "key": "level", "header": { "fa": "سطح", "en": "Level" }, "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "by-type",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-type",
-                "title": { "fa": "ریسک‌ها و فرصت‌ها", "en": "Risks and opportunities" },
-                "url": "/d/erm-by-type",
-                "idField": "entryType",
-                "columns": [
-                  { "key": "entryType", "header": { "fa": "نوع", "en": "Type" }, "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-by-type",
+              "title": { "fa": "ریسک‌ها و فرصت‌ها", "en": "Risks and opportunities" },
+              "idField": "entryType",
+              "columns": [
+                { "key": "entryType", "header": { "fa": "نوع", "en": "Type" }, "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+              ]
             }
           ],
           "middle": [
             {
               "id": "by-strategy",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-strategy",
-                "title": { "fa": "ریسک‌ها به تفکیک راهبرد تیمار", "en": "Risks by treatment strategy" },
-                "url": "/d/erm-by-strategy",
-                "idField": "strategy",
-                "columns": [
-                  { "key": "strategy", "header": { "fa": "راهبرد", "en": "Strategy" }, "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-by-strategy",
+              "title": { "fa": "ریسک‌ها به تفکیک راهبرد تیمار", "en": "Risks by treatment strategy" },
+              "idField": "strategy",
+              "columns": [
+                { "key": "strategy", "header": { "fa": "راهبرد", "en": "Strategy" }, "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "actions-by-state",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "actions-by-state",
-                "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
-                "url": "/d/erm-actions-by-state",
-                "idField": "actionState",
-                "columns": [
-                  { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" }, "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-actions-by-state",
+              "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
+              "idField": "actionState",
+              "columns": [
+                { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" }, "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "by-unit",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-unit",
-                "title": { "fa": "ریسک‌ها به تفکیک واحد", "en": "Risks by unit" },
-                "url": "/d/erm-by-unit",
-                "idField": "unitId",
-                "columns": [
-                  { "field": "unitName", "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-by-unit",
+              "title": { "fa": "ریسک‌ها به تفکیک واحد", "en": "Risks by unit" },
+              "idField": "unitId",
+              "columns": [
+                { "field": "unitName", "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "actions-by-unit",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "actions-by-unit",
-                "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
-                "url": "/d/erm-actions-by-unit",
-                "idField": "unitId",
-                "columns": [
-                  { "field": "unitName", "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-actions-by-unit",
+              "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
+              "idField": "unitId",
+              "columns": [
+                { "field": "unitName", "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "events-by-risk",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "events-by-risk",
-                "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
-                "url": "/d/erm-events-by-risk",
-                "idField": "entryId",
-                "columns": [
-                  { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" }, "width": 200 },
-                  { "key": "count", "width": 90, "type": "number" },
-                  { "key": "loss", "header": { "fa": "زیان", "en": "Loss" }, "width": 140, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/erm-events-by-risk",
+              "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
+              "idField": "entryId",
+              "columns": [
+                { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" }, "width": 200 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "loss", "header": { "fa": "زیان", "en": "Loss" }, "width": 140, "type": "number" }
+              ]
             }
           ],
           "side": [

@@ -137,25 +137,22 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "indicators-indicator-record",
-                "fields": [
-                  "code",
-                  "process",
-                  "name",
-                  "name-fa",
-                  "formula",
-                  "uom",
-                  "direction-choice_label",
-                  "owner",
-                  "period-choice_label",
-                  "target",
-                  "source-choice_label",
-                  "approval-choice_label"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/indicators.indicator", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/indicators.indicator",
+              "inputs": { "id": "indicators-indicator-record" },
+              "fields": [
+                "code",
+                "process",
+                "name",
+                "name-fa",
+                "formula",
+                "uom",
+                "direction-choice_label",
+                "owner",
+                "period-choice_label",
+                "target",
+                "source-choice_label",
+                "approval-choice_label"
+              ]
             },
             {
               "id": "actions",
@@ -183,20 +180,14 @@
             },
             {
               "id": "indicators-value",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "indicators-value",
-                "title": { "en": "Values", "fa": "مقادیر" },
-                "url": "/d/indicators.value?f.indicator={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
-                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
-                  { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
-                  { "key": "note", "header": { "en": "Note", "fa": "توضیح" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/indicators.value?f.indicator={{params.id|url}}",
+              "title": { "en": "Values", "fa": "مقادیر" },
+              "columns": [
+                { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
+                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
+                { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
+                { "key": "note", "header": { "en": "Note", "fa": "توضیح" }, "width": 160 }
+              ]
             }
           ]
         }

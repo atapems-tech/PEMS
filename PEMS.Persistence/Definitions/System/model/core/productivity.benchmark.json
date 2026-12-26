@@ -85,12 +85,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "productivity-benchmark-record",
-                "fields": ["code", "visit-date", "partner", "benchmark-type_label", "subject", "criterion_label", "team", "plan", "findings", "lesson-ref", "status_label"]
-              },
-              "bindings": { "record": { "source": "/d/productivity.benchmark", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/productivity.benchmark",
+              "inputs": { "id": "productivity-benchmark-record" },
+              "fields": ["code", "visit-date", "partner", "benchmark-type_label", "subject", "criterion_label", "team", "plan", "findings", "lesson-ref", "status_label"]
             },
             {
               "id": "actions",

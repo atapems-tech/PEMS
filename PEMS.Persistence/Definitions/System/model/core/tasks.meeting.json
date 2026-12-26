@@ -86,31 +86,21 @@
             { "id": "new", "blocks": [{ "type": "link", "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
             {
               "id": "meetings",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "meetings",
-                "url": "/d/meeting-list",
-                "idField": "id",
-                "columns": [
-                  { "key": "title", "width": 280 },
-                  { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
-                  { "field": "location", "width": 160 },
-                  { "field": "organizerName", "width": 160 },
-                  { "field": "projectName", "width": 160 },
-                  { "key": "status", "width": 110 },
-                  { "key": "attendeeCount", "header": { "en": "Attendees", "fa": "حاضران" }, "width": 90, "type": "number" },
-                  { "key": "actionItemCount", "header": { "en": "Action items", "fa": "اقدام‌ها" }, "width": 90, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}", "method": "get" }]
-                  }
-                ]
-              }
+              "grid": "/d/meeting-list",
+              "settings": { "pageSize": 25, "height": 520 },
+              "idField": "id",
+              "columns": [
+                { "key": "title", "width": 280 },
+                { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
+                { "field": "location", "width": 160 },
+                { "field": "organizerName", "width": 160 },
+                { "field": "projectName", "width": 160 },
+                { "key": "status", "width": 110 },
+                { "key": "attendeeCount", "header": { "en": "Attendees", "fa": "حاضران" }, "width": 90, "type": "number" },
+                { "key": "actionItemCount", "header": { "en": "Action items", "fa": "اقدام‌ها" }, "width": 90, "type": "number" }
+              ],
+              "buttons": [{ "key": "open", "url": "/p/meeting-details?id={id}" }],
+              "buttonsWidth": 120
             }
           ]
         },
@@ -232,21 +222,18 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "meeting-record",
-                "fields": [
-                  "title",
-                  "status",
-                  { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                  "location",
-                  { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
-                  "projectName",
-                  "agenda",
-                  { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/meeting-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/meeting-head",
+              "inputs": { "id": "meeting-record" },
+              "fields": [
+                "title",
+                "status",
+                { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
+                "location",
+                { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
+                "projectName",
+                "agenda",
+                { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
+              ]
             },
             {
               "id": "actions",
@@ -263,53 +250,28 @@
             },
             {
               "id": "attendees",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "attendees",
-                "title": { "en": "Attendees", "fa": "حاضران" },
-                "url": "/d/meeting-attendees?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 240 },
-                  { "key": "isRequired", "header": { "en": "Required", "fa": "الزامی" }, "width": 90, "type": "bool" },
-                  { "key": "attended", "header": { "en": "Attended", "fa": "حاضر" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 160,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "mark",
-                        "label": { "en": "Mark attendance", "fa": "ثبت حضور" },
-                        "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
-                        "method": "get"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/meeting-attendees?f.id={{params.id|url}}",
+              "title": { "en": "Attendees", "fa": "حاضران" },
+              "columns": [
+                { "key": "name", "width": 240 },
+                { "key": "isRequired", "header": { "en": "Required", "fa": "الزامی" }, "width": 90, "type": "bool" },
+                { "key": "attended", "header": { "en": "Attended", "fa": "حاضر" }, "width": 90, "type": "bool" }
+              ],
+              "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
+              "buttonsWidth": 160
             },
             {
               "id": "items",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "items",
-                "title": { "en": "Action items", "fa": "اقدام‌ها" },
-                "url": "/d/meeting-action-items?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "title", "width": 300 },
-                  { "key": "assignedTo", "header": { "en": "Assigned to", "fa": "مسئول" }, "width": 180 },
-                  { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                  { "key": "priority", "width": 100 },
-                  { "key": "status", "width": 100 },
-                  { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/meeting-action-items?f.id={{params.id|url}}",
+              "title": { "en": "Action items", "fa": "اقدام‌ها" },
+              "columns": [
+                { "key": "title", "width": 300 },
+                { "key": "assignedTo", "header": { "en": "Assigned to", "fa": "مسئول" }, "width": 180 },
+                { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "priority", "width": 100 },
+                { "key": "status", "width": 100 },
+                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+              ]
             }
           ]
         },
