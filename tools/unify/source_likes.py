@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""SCRUM-1446: a source that is like another source of the same container, the same rules as PEMS.Application/Definitions/SourceLikes.cs.
+
+    python tools/unify/source_likes.py --write [module ...]    # writes the sources of the containers short (of every module when none is named)
+    python tools/unify/source_likes.py --check [module ...]    # answers 1 when a source could be shorter
+
+`"like": "letter-head"` takes every property of the source `letter-head` that this one does not write itself; null leaves one out. The key, title, description and version are never taken.
+What it writes replaces the whole property, so a filter always reads as it is. The other source is written short, stands before it and is not like a third one.
+Each is kept only when it gives back the same source. Standard library only.
+"""
+from __future__ import annotations
+
+import sys
+
+import model_sections as ms
+from model_sections import size
+
+LIKE = "like"
+NAMED = ("key", "title", "description", "version")   # what a source says of itself, never taken from another
+LEAST = 8   # the values a `like` must save: below, two short sources read better
+
+
+def whole_source(written: dict, sources: dict[str, dict]) -> dict:
+    """The source with what it takes from the one it is like."""
+    if LIKE not in written:
+        return written
+    other = sources.get(written[LIKE]) if isinstance(written[LIKE], str) else None
+    if other is None or LIKE in other:
+        raise ValueError(f"like: '{written[LIKE]}' is no source written here, or is like another one itself.")
+    taken = {k: v for k, v in other.items() if k not in NAMED and k not in written}
+    return taken | {k: v for k, v in written.items() if k != LIKE and (v is not None or k in NAMED)}   # a description of null says there is none
+
+
+def short_source(written: dict, before: dict[str, dict]) -> dict:
+    """The source written like the one of `before` that says most of it, when that is worth it."""
+    best = written
+    for key, other in before.items():
+        mine, others = ({k: v for k, v in s.items() if k not in NAMED} for s in (written, other))
+        less = {k: v for k, v in mine.items() if k not in others or not ms.same(others[k], v)} | {k: None for k in others if k not in mine}
+        new = {k: written[k] for k in NAMED if k in written} | {LIKE: key} | less
+        if size(new) < size(best) and size(written) - size(new) >= LEAST and ms.same(whole_source(new, before), written):
+            best = new
+    return best
+
+
+def short(doc: dict) -> dict:
+    """The container with every source that is like one before it written so."""
+    all_of, before, liked = ms.written_sources(doc["payload"]), {}, {}
+    for key, written in all_of.items():
+        full = whole_source(written, all_of)
+        new = short_source(full, before)
+        if LIKE not in new:
+            before[key] = full
+        if new is not full or LIKE in written:
+            liked[id(written)] = new
+
+    def go(node):
+        if id(node) in liked:
+            return liked[id(node)]
+        return {k: go(v) for k, v in node.items()} if isinstance(node, dict) else [go(x) for x in node] if isinstance(node, list) else node
+    return {**doc, "payload": go(doc["payload"])}
+
+
+if __name__ == "__main__":
+    import shorten
+    sys.exit(shorten.shape_files(short, "a source", __doc__))

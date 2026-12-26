@@ -17,7 +17,9 @@ from pathlib import Path
 import arrangements as ar
 import convert as cv
 import model_sections as ms
+import part_shapes
 import readable as rd
+import source_likes
 import step_shapes
 
 TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
@@ -260,9 +262,14 @@ def shorten(doc: dict, used: dict) -> dict:
             at = {k: v for k, v in adopt.items() if k != "columns"}
             payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
     new = {**doc, "payload": payload}
-    before, after = ({(d["kind"], d["key"]): rd_member(d) for d in cv.unpack(x)} for x in (doc, new))
-    assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))) and ms.same(ar.expand(doc), ar.expand(new)), doc["key"]
+    assert same_documents(doc, new), doc["key"]
     return new
+
+
+def same_documents(doc: dict, new: dict) -> bool:
+    """True when both ways to write a container give the same documents."""
+    before, after = (sorted(ms.norm(rd_member(d)) for d in cv.unpack(x)) for x in (doc, new))
+    return before == after and ms.same(ar.expand(doc), ar.expand(new))
 
 
 def rd_member(d: dict) -> dict:
@@ -280,6 +287,35 @@ def modules(docs: dict) -> dict[str, str]:
     return out
 
 
+def shapes(doc: dict) -> dict:
+    """The container with its steps, its parts and its sources in their short shapes."""
+    return source_likes.short(part_shapes.short(step_shapes.short(doc)))
+
+
+def shape_files(short, what: str, about: str) -> int:
+    """The command line of one short shape: writes it in the files of the modules, or tells which file could be shorter."""
+    ap = argparse.ArgumentParser(description=about, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modules", nargs="*")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    base, docs, long, before, after = cv.ROOT / cv.DEFS, rd.files(), [], 0, 0
+    of = modules(docs)
+    for path, doc in sorted(docs.items()):
+        if a.modules and of[path] not in a.modules:
+            continue
+        new = short(doc)
+        assert same_documents(doc, new), path
+        before, after = before + ms.size(doc["payload"]), after + ms.size(new["payload"])
+        if new != doc:
+            long.append(path)
+            if a.write:
+                (base / path).write_text(rd.as_before((base / path).read_text(encoding="utf-8-sig"), new), encoding="utf-8", newline="\n")
+    print(f"{len(long)} containers with {what} that can be shorter: {before} -> {after} values", *(f"NOT SHORT {p}" for p in long if a.check), sep="\n")
+    return 1 if a.check and long else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("modules", nargs="*")
@@ -292,7 +328,7 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        new = rd.written(step_shapes.short(shorten(docs[path], used))) + "\n"
+        new = rd.written(shapes(shorten(docs[path], used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")

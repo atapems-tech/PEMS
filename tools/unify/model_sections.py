@@ -84,6 +84,11 @@ def same(a, b) -> bool:
     return norm(a) == norm(b)
 
 
+def size(node) -> int:
+    """The number of values: a part, a list and a plain value count one each."""
+    return 1 + sum(map(size, node.values() if isinstance(node, dict) else node)) if isinstance(node, (dict, list)) else 1
+
+
 def over(default: dict, written: dict) -> dict:
     """What is written wins over the default, property by property; null takes a default away."""
     out = {**default, **written}
@@ -122,12 +127,12 @@ class Model:
     @cached_property
     def sources(self) -> dict[str, dict]:
         """What every source of the container asks, by key: a member, or `rows` and `reads` of an entry."""
-        out = {k: e.get("payload") or source(self, e) for k, e in (self.payload.get("sources") or {}).items()}
-        for section in (*SECTIONS, "pages", "forms"):
-            for key, e in (self.payload.get(section) or {}).items():
-                if isinstance(e, dict) and "payload" not in e:
-                    out |= {k: source(self, r) for k, r in [*([(rows_key(key, e), e["rows"])] if "rows" in e else []), *(e.get("reads") or {}).items()]}
-        return {k: p.get("parameters") or {} for k, p in out.items()}
+        held = {k: e["payload"] for k, e in (self.payload.get("sources") or {}).items() if "payload" in e}
+        return {k: p.get("parameters") or {} for k, p in {**held, **{k: source(self, e) for k, e in self.written.items()}}.items()}
+
+    @cached_property
+    def written(self) -> dict[str, dict]:
+        return written_sources(self.payload)
 
     def names_at(self, url) -> dict | None:
         """The names besides the fields that the rows of an address give, when they are rows of the model; else None."""
@@ -225,7 +230,18 @@ def names_of(parameters: dict) -> dict:
     return names
 
 
+def written_sources(payload: dict) -> dict[str, dict]:
+    """Every source the container writes short, by key: an entry of `sources`, or `rows` and `reads` of an entry."""
+    out = {k: e for k, e in (payload.get("sources") or {}).items() if "payload" not in e}
+    for section in (*SECTIONS, "pages", "forms"):
+        for key, e in (payload.get(section) or {}).items():
+            if isinstance(e, dict) and "payload" not in e:
+                out |= ({rows_key(key, e): e["rows"]} if isinstance(e.get("rows"), dict) else {}) | {k: r for k, r in (e.get("reads") or {}).items() if isinstance(r, dict)}
+    return out
+
+
 def source(m: Model, entry: dict) -> dict:
+    entry = source_likes.whole_source(entry, m.written) if "like" in entry else entry
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
     payload = over({"kind": "grid", "provider": "record"}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
@@ -341,7 +357,7 @@ def whole_parts(regions):
     """The regions with their short parts written out: `blocks` is a part of texts and links, `tiles` a row of figures of one source, each tile with the field its `value` shows."""
     def parts(p):
         if not isinstance(p, dict) or "component" in p or not (BLOCKS in p or TILES in p):
-            return [p]
+            return [part_shapes.whole_part(p)]
         if BLOCKS in p:
             return [{**{k: v for k, v in p.items() if k != BLOCKS}, "component": "content-blocks", "inputs": {"id": p["id"], BLOCKS: p[BLOCKS]}}]
         all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
@@ -489,3 +505,8 @@ def own_page(kind: str, payload: dict) -> str | None:
     pages = pages_of(kind, payload)
     own = [p for p in pages if not (p.endswith(DETAILS) and details_of(p) in pages)]
     return own[0] if len(own) == 1 else None
+
+
+# the short parts and the sources that are like another; both read this file, so they come last
+import part_shapes  # noqa: E402
+import source_likes  # noqa: E402

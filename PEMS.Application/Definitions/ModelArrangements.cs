@@ -119,7 +119,7 @@ public static class ModelArrangements
             var parts = entry["parts"];
             if (entry["page"] is null && parts is null) { Arrange(entry, "columns", "key", screen); return; }
             var page = new JsonObject { ["layout"] = section + "-page" };
-            if (parts is not null) page["regions"] = Regions(parts.DeepClone());
+            if (parts is not null) page["regions"] = Regions(PartShapes.WholeRegions(parts));
             else (page["template"], page["args"]) = ("entity-list", List(entry));
             screen["page"] = Lines.Over(page, entry["page"] as JsonObject ?? []);
         }

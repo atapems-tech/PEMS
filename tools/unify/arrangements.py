@@ -17,6 +17,7 @@ from collections import Counter
 
 import convert as cv
 import model_sections as ms
+import part_shapes
 import readable
 
 PURPOSES = ["list", "form", "detail"]
@@ -82,7 +83,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             return arrange(e, "columns", "key", screen), actions
         page = {"layout": section + "-page"}
         if "parts" in e:
-            page["regions"] = ms.shown_parts(e["parts"], lambda fields: [ms.line(f, x.detail, "key") for f in fields])
+            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields: [ms.line(f, x.detail, "key") for f in fields])
         else:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
