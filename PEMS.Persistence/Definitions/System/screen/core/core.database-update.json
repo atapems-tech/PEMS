@@ -12,7 +12,8 @@
       "order": 25,
       "key": "admin.dbupdate",
       "title": { "en": "Database Update", "fa": "به‌روزرسانی پایگاه داده" },
-      "icon": "bi-database-up"
+      "icon": "bi-database-up",
+      "permission": "Definitions.View"
     },
     "pages": {
       "database-update": {

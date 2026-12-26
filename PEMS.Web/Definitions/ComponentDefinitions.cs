@@ -114,7 +114,9 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
         }
     }
 
-    public IReadOnlyList<DefinitionRef> References(string payloadJson)
+    public IReadOnlyList<DefinitionRef> References(string payloadJson) => ReferencesOf(payloadJson);
+
+    public static IReadOnlyList<DefinitionRef> ReferencesOf(string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root ? Instances(root).SelectMany(PageDefinitionKind.ReferencesOfPart).ToList() : [];
 
     internal static IEnumerable<JsonObject> Instances(JsonObject root)
