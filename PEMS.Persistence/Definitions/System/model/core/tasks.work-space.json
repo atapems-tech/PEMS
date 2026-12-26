@@ -210,8 +210,27 @@
       "task-admin": {
         "title": { "en": "Task manager administration", "fa": "مدیریت فضاهای کاری" },
         "permission": "Task.View",
+        "columns": [
+          { "key": "key", "header": null },
+          { "key": "name", "width": 260, "header": null },
+          { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
+          { "key": "members", "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
+          { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
+          { "key": "active", "width": 90 }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "open", "url": "/p/task-admin-space?id={id}" }],
+        "buttonsWidth": 160,
+        "args": {
+          "id": "task-admin-spaces",
+          "idField": "id",
+          "viewsKey": "task-admin-spaces",
+          "newUrl": "/f/tm-create-space",
+          "newLabel": { "en": "New space", "fa": "فضای جدید" },
+          "texts": { "empty": { "en": "No spaces are available to you yet.", "fa": "هنوز فضایی برای شما در دسترس نیست." } }
+        },
         "parts": {
-          "content": [
+          "header": [
             {
               "id": "links",
               "component": "content-blocks",
@@ -228,60 +247,27 @@
                   }
                 ]
               }
-            },
-            {
-              "id": "spaces",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "task-admin-spaces",
-                "url": "/d/task-admin-spaces",
-                "idField": "id",
-                "viewsKey": "task-admin-spaces",
-                "columns": [
-                  { "key": "key", "width": 100 },
-                  { "key": "name", "width": 260 },
-                  { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
-                  { "key": "members", "width": 100, "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
-                  { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
-                  { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 160,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/task-admin-space?id={id}", "method": "get" }]
-                  }
-                ],
-                "newUrl": "/f/tm-create-space",
-                "newLabel": { "en": "New space", "fa": "فضای جدید" },
-                "texts": { "empty": { "en": "No spaces are available to you yet.", "fa": "هنوز فضایی برای شما در دسترس نیست." } },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
             }
           ]
         },
-        "reads": {
-          "task-admin-spaces": {
-            "title": { "en": "Work spaces (administration)", "fa": "فضاهای کاری (مدیریت)" },
-            "permission": "tasks.work-space.write",
-            "fields": ["key", "name", "owner-department", "is-active"],
-            "sort": ["key"],
-            "lookups": { "department": "owner-department.Name" },
-            "counts": [
-              { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true },
-              {
-                "name": "openItems",
-                "recordType": "tasks.item",
-                "parent": "work-space",
-                "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-                "everyRow": true
-              }
-            ],
-            "as": { "active": "is-active" }
-          }
+        "rows": {
+          "key": "task-admin-spaces",
+          "title": { "en": "Work spaces (administration)", "fa": "فضاهای کاری (مدیریت)" },
+          "permission": "tasks.work-space.write",
+          "fields": ["key", "name", "owner-department", "is-active"],
+          "sort": ["key"],
+          "lookups": { "department": "owner-department.Name" },
+          "counts": [
+            { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true },
+            {
+              "name": "openItems",
+              "recordType": "tasks.item",
+              "parent": "work-space",
+              "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+              "everyRow": true
+            }
+          ],
+          "as": { "active": "is-active" }
         }
       }
     },

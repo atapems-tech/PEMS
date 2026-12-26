@@ -1,0 +1,86 @@
+{
+  "kind": "model",
+  "key": "ai.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات هوش مصنوعی",
+    "en": "AI settings"
+  },
+  "description": {
+    "fa": "وزن‌های برآورد اطمینان یک خواندن هوش مصنوعی: پایه، و آنچه هر یافته به آن می‌افزاید. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مرز «بالا» و «متوسط» در «آستانه‌های اطمینان هوش مصنوعی» است.",
+    "en": "The weights of the estimated confidence of an AI reading: the base, and what each finding adds. One row; until it is saved these defaults apply. The limits of \"high\" and \"medium\" stand in \"AI confidence thresholds\"."
+  },
+  "payload": {
+    "model": { "module": "ai", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 120 },
+    "fields": [
+      {
+        "slug": "confidence-base",
+        "type": "decimal",
+        "title": { "fa": "پایه‌ی اطمینان", "en": "Base of the confidence" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.4
+      },
+      {
+        "slug": "confidence-tags",
+        "type": "decimal",
+        "title": { "fa": "افزوده وقتی تگ تجهیز پیدا شد", "en": "Added when equipment tags are found" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.2
+      },
+      {
+        "slug": "confidence-specifications",
+        "type": "decimal",
+        "title": { "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد", "en": "Added when specifications are found" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.2
+      },
+      {
+        "slug": "confidence-rows",
+        "type": "decimal",
+        "title": { "fa": "افزوده وقتی ردیف جدول پیدا شد", "en": "Added when rows of a table are found" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.3
+      },
+      {
+        "slug": "confidence-text",
+        "type": "decimal",
+        "title": { "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد", "en": "Added when the text is read without OCR" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.1
+      },
+      {
+        "slug": "confidence-no-warnings",
+        "type": "decimal",
+        "title": { "fa": "افزوده وقتی هشداری نبود", "en": "Added when there is no warning" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.1
+      }
+    ]
+  }
+}

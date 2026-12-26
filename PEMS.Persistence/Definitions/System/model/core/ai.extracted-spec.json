@@ -12,17 +12,10 @@
     "fa": "مشخصه‌ای که هوش مصنوعی در یک فایل یافته و منتظر تأیید یا رد انسان است (جدول AIExtractedSpecifications)."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "extracted-spec",
-      "titleField": "field-name"
-    },
+    "model": { "module": "ai", "slug": "extracted-spec", "titleField": "field-name" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "AIExtractedSpecifications",
-          "key": "ExtractedSpecificationId"
-        },
+        "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
         "columns": {
           "file": "AttachmentId",
           "related-tag": "RelatedTagNumber",
@@ -35,129 +28,44 @@
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "file",
-        "type": "lookup",
-        "title": {
-          "en": "File",
-          "fa": "فایل"
-        },
-        "target": "ai.file",
-        "required": true
-      },
-      {
-        "slug": "related-tag",
-        "type": "text",
-        "title": {
-          "en": "Related tag",
-          "fa": "تگ مرتبط"
-        }
-      },
-      {
-        "slug": "field-name",
-        "type": "text",
-        "title": {
-          "en": "Field",
-          "fa": "فیلد"
-        },
-        "required": true
-      },
-      {
-        "slug": "field-value",
-        "type": "text",
-        "title": {
-          "en": "Value",
-          "fa": "مقدار"
-        }
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        }
-      },
-      {
-        "slug": "confidence",
-        "type": "decimal",
-        "title": {
-          "en": "Confidence",
-          "fa": "اطمینان"
-        }
-      },
+      { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
+      { "slug": "related-tag", "type": "text", "title": { "en": "Related tag", "fa": "تگ مرتبط" } },
+      { "slug": "field-name", "type": "text", "title": { "en": "Field", "fa": "فیلد" }, "required": true },
+      { "slug": "field-value", "type": "text", "title": { "en": "Value", "fa": "مقدار" } },
+      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" } },
+      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
       {
         "slug": "review-status",
         "type": "text",
-        "title": {
-          "en": "Review status",
-          "fa": "وضعیت بررسی"
-        },
+        "title": { "en": "Review status", "fa": "وضعیت بررسی" },
         "maxLength": 20,
-        "default": "Draft"
+        "default": "Draft",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
       },
-      {
-        "slug": "review-comment",
-        "type": "text",
-        "title": {
-          "en": "Review comment",
-          "fa": "یادداشت بررسی"
-        }
-      },
+      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
         "type": "lookup",
-        "title": {
-          "en": "Reviewed by",
-          "fa": "بررسی‌کننده"
-        },
+        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "reviewed-at",
-        "type": "datetime",
-        "title": {
-          "en": "Reviewed at",
-          "fa": "زمان بررسی"
-        }
-      }
+      { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "AIExtraction.View"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
     }
   }
 }

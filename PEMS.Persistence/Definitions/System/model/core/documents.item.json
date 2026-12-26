@@ -2111,7 +2111,7 @@
                   { "key": "role", "width": 130, "header": { "en": "Role", "fa": "نقش" } },
                   { "key": "officialText", "width": 90, "header": { "en": "Official", "fa": "رسمی" } },
                   { "key": "size", "width": 90, "header": { "en": "Size", "fa": "اندازه" } },
-                  { "key": "aiStatus", "width": 110, "header": { "en": "Ai Status", "fa": "وضعیت هوش مصنوعی" } },
+                  { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
                   { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
                   { "key": "verified", "width": 140, "header": { "en": "Verified", "fa": "تأییدشده" } },
                   {

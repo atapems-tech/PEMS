@@ -217,7 +217,11 @@
                       }
                     },
                     {
-                      "key": "status",
+                      "key": "statusText",
+                      "header": {
+                        "fa": "وضعیت",
+                        "en": "Status"
+                      },
                       "width": 110
                     },
                     {
@@ -1009,6 +1013,11 @@
               {
                 "name": "hasPurpose",
                 "expression": "isEmpty(row['issue-purpose']) ? '' : 'true'"
+              },
+              {
+                "name": "statusText",
+                "expression": "row['review-status']",
+                "texts": "ai.classification.review-status"
               }
             ],
             "as": {

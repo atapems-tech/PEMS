@@ -12,88 +12,295 @@
     "fa": "یک سطر از گفتگوی کاربر با دستیار؛ فقط خود کاربر آن را می‌بیند (جدول ChatMessages)."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "chat-message"
-    },
+    "model": { "module": "ai", "slug": "chat-message" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "ChatMessages",
-          "key": "ChatMessageId"
-        },
-        "columns": {
-          "owner": "UserId",
-          "role": "Role",
-          "content": "Content"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "ChatMessages", "key": "ChatMessageId" },
+        "columns": { "owner": "UserId", "role": "Role", "content": "Content" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "owner",
-        "type": "number",
-        "title": {
-          "en": "User",
-          "fa": "کاربر"
-        },
-        "required": true
-      },
-      {
-        "slug": "role",
-        "type": "text",
-        "title": {
-          "en": "Role",
-          "fa": "نقش"
-        },
-        "required": true,
-        "maxLength": 20,
-        "default": "User"
-      },
-      {
-        "slug": "content",
-        "type": "text",
-        "title": {
-          "en": "Text",
-          "fa": "متن"
-        },
-        "required": true
-      }
+      { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
+      { "slug": "role", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "required": true, "maxLength": 20, "default": "User" },
+      { "slug": "content", "type": "text", "title": { "en": "Text", "fa": "متن" }, "required": true }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "delete"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "everyone": true,
-            "where": {
-              "owner": "$userId"
+      "everyone": ["read", "create", "edit", "delete"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
+    },
+    "form": {
+      "chat-ask": {
+        "title": { "en": "Ask a question about the system...", "fa": "درباره سیستم بپرسید..." },
+        "name": { "en": "Ask the assistant", "fa": "پرسش از دستیار" },
+        "description": { "en": "Ask a question about the system data", "fa": "پرسش درباره داده‌های سیستم" },
+        "submitLabel": { "en": "Ask", "fa": "بپرس" },
+        "save": {
+          "success": { "en": "Answered.", "fa": "پاسخ داده شد." },
+          "redirect": "/p/chat-assistant",
+          "steps": [
+            {
+              "as": "c",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [{ "when": "isEmpty(values.message)", "message": { "en": "Write your question.", "fa": "پرسش خود را بنویسید." } }],
+                "values": { "q": "trim(values.message)" }
+              },
+              "values": { "message": "field:message" }
+            },
+            {
+              "handler": "record.create",
+              "parameters": { "recordType": "ai.chat-message", "map": { "content": "content" }, "defaults": { "owner": "$userId", "role": "User" } },
+              "values": { "content": "step:c.q" }
+            },
+            {
+              "as": "foc",
+              "handler": "rows.read",
+              "parameters": {
+                "source": "relationship-context",
+                "args": { "q": "param:q" },
+                "maxRows": 5000,
+                "optional": true,
+                "first": { "rootType": "rootType", "rootId": "rootId", "root": "label" },
+                "texts": {
+                  "documents": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'documents'", "limit": 200, "more": " | and {more} more" },
+                  "vendorDocuments": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'vendorDocuments'", "limit": 200, "more": " | and {more} more" },
+                  "equipment": { "row": "{label} ({subLabel})", "separator": " | ", "where": "row.list == 'equipment'", "limit": 200, "more": " | and {more} more" },
+                  "vendors": { "row": "{label} (risk: {subLabel})", "separator": " | ", "where": "row.list == 'vendors'", "limit": 200, "more": " | and {more} more" },
+                  "contracts": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'contracts'", "limit": 200, "more": " | and {more} more" },
+                  "orders": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'orders'", "limit": 200, "more": " | and {more} more" },
+                  "requisitions": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'requisitions'", "limit": 200, "more": " | and {more} more" },
+                  "quotations": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'quotations'", "limit": 200, "more": " | and {more} more" },
+                  "workOrders": { "row": "{label} [{subLabel}]", "separator": " | ", "where": "row.list == 'workOrders'", "limit": 200, "more": " | and {more} more" }
+                }
+              },
+              "values": { "q": "step:c.q" }
+            },
+            {
+              "as": "near",
+              "handler": "rows.read",
+              "when": "steps.foc.count == '0'",
+              "parameters": {
+                "source": "chat-alike",
+                "args": { "q": "param:q" },
+                "optional": true,
+                "texts": { "lines": { "row": "- [{sourceType} #{sourceId}, relevance {percent} %] {content}", "separator": "\n" } }
+              },
+              "values": { "q": "step:c.q" }
+            },
+            {
+              "as": "states",
+              "handler": "rows.read",
+              "when": "steps.foc.count == '0' and steps.near.count == '0'",
+              "parameters": { "source": "chat-documents-by-status", "optional": true, "texts": { "line": { "row": "{status}: {count}", "separator": ", " } } }
+            },
+            {
+              "as": "projects",
+              "handler": "rows.read",
+              "when": "steps.foc.count == '0' and steps.near.count == '0'",
+              "parameters": { "source": "chat-active-projects", "optional": true, "texts": { "line": { "row": "{project-code} - {project-name} ({status})", "separator": " | " } } }
+            },
+            {
+              "as": "newest",
+              "handler": "rows.read",
+              "when": "steps.foc.count == '0' and steps.near.count == '0'",
+              "parameters": {
+                "source": "chat-newest-documents",
+                "optional": true,
+                "texts": { "line": { "row": "{document-no} - {title} ({status}, Rev {revision-no})", "separator": " | " } }
+              }
+            },
+            {
+              "as": "open",
+              "handler": "record.measure",
+              "when": "steps.foc.count == '0' and steps.near.count == '0'",
+              "parameters": {
+                "measures": [
+                  { "name": "mrs", "recordType": "supply.material-requisition", "where": { "state": { "notIn": ["closed", "cancelled"] } } },
+                  { "name": "orders", "recordType": "work.work-order", "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } } },
+                  {
+                    "name": "files",
+                    "recordType": "ai.file",
+                    "where": { "$all": [{ "intake-stage": { "null": false } }, { "intake-stage": { "notIn": ["Routed", "Rejected"] } }] }
+                  }
+                ]
+              }
+            },
+            {
+              "as": "focused",
+              "handler": "values.compute",
+              "when": "steps.foc.count != '0'",
+              "parameters": {
+                "values": {
+                  "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
+                  "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
+                  "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
+                  "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
+                  "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
+                  "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
+                  "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
+                  "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
+                  "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
+                  "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
+                }
+              },
+              "values": {
+                "rootType": "step:foc.rootType",
+                "root": "step:foc.root",
+                "rootId": "step:foc.rootId",
+                "documents": "step:foc.documents",
+                "vendorDocuments": "step:foc.vendorDocuments",
+                "equipment": "step:foc.equipment",
+                "vendors": "step:foc.vendors",
+                "contracts": "step:foc.contracts",
+                "orders": "step:foc.orders",
+                "requisitions": "step:foc.requisitions",
+                "quotations": "step:foc.quotations",
+                "workOrders": "step:foc.workOrders"
+              }
+            },
+            {
+              "as": "general",
+              "handler": "values.compute",
+              "when": "steps.foc.count == '0' and steps.near.count == '0'",
+              "parameters": {
+                "values": {
+                  "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
+                }
+              },
+              "values": {
+                "states": "step:states.line",
+                "projects": "step:projects.line",
+                "newest": "step:newest.line",
+                "mrs": "step:open.mrs",
+                "orders": "step:open.orders",
+                "files": "step:open.files"
+              }
+            },
+            {
+              "as": "d",
+              "handler": "values.compute",
+              "parameters": { "values": { "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused" } },
+              "values": { "focused": "step:focused.data", "general": "step:general.data" }
+            },
+            {
+              "as": "ai",
+              "handler": "text.generate",
+              "parameters": {
+                "part": "grounded-answer",
+                "prompt": "You are the PEMS Engineering Assistant for a petrochemical engineering management system.\nAnswer the user's question using ONLY the data below. If the answer is not in the data, say\nclearly that you don't have that information yet in the system rather than guessing. Be concise\n(max 6 sentences) and professional. Answer in the same language as the question.\n\nDATA:\n{data}{documentsTitle}{documents}{vendorDocumentsTitle}{vendorDocuments}{equipmentTitle}{equipment}{vendorsTitle}{vendors}{contractsTitle}{contracts}{ordersTitle}{orders}{requisitionsTitle}{requisitions}{quotationsTitle}{quotations}{workOrdersTitle}{workOrders}{near}\n\nQUESTION:\n{question}\n",
+                "temperature": 0.3,
+                "maxTokens": 300,
+                "optional": true,
+                "noAnswer": { "en": "No response was received from the AI engine. Please try again.", "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید." },
+                "failure": {
+                  "en": "The local AI engine (Ollama) is currently unreachable or an error occurred. Technical detail: {detail}",
+                  "fa": "متاسفانه در حال حاضر امکان ارتباط با موتور هوش مصنوعی محلی (Ollama) وجود ندارد یا خطایی رخ داد. جزئیات فنی: {detail}"
+                }
+              },
+              "values": {
+                "data": "step:d.data",
+                "near": "step:near.lines",
+                "question": "step:c.q",
+                "documentsTitle": "step:focused.documentsTitle",
+                "documents": "step:foc.documents",
+                "vendorDocumentsTitle": "step:focused.vendorDocumentsTitle",
+                "vendorDocuments": "step:foc.vendorDocuments",
+                "equipmentTitle": "step:focused.equipmentTitle",
+                "equipment": "step:foc.equipment",
+                "vendorsTitle": "step:focused.vendorsTitle",
+                "vendors": "step:foc.vendors",
+                "contractsTitle": "step:focused.contractsTitle",
+                "contracts": "step:foc.contracts",
+                "ordersTitle": "step:focused.ordersTitle",
+                "orders": "step:foc.orders",
+                "requisitionsTitle": "step:focused.requisitionsTitle",
+                "requisitions": "step:foc.requisitions",
+                "quotationsTitle": "step:focused.quotationsTitle",
+                "quotations": "step:foc.quotations",
+                "workOrdersTitle": "step:focused.workOrdersTitle",
+                "workOrders": "step:foc.workOrders"
+              }
+            },
+            {
+              "handler": "record.create",
+              "parameters": { "recordType": "ai.chat-message", "map": { "content": "content" }, "defaults": { "owner": "$userId", "role": "Assistant" } },
+              "values": { "content": "step:ai.text" }
             }
+          ],
+          "transaction": false
+        },
+        "fields": [
+          {
+            "name": "message",
+            "label": { "en": "Question", "fa": "پرسش" },
+            "kind": "textArea",
+            "maxLength": 2000,
+            "required": true,
+            "messages": { "required": { "en": "Type a question.", "fa": "یک پرسش بنویسید." } }
           }
-        ]
+        ],
+        "columns": 1,
+        "reads": {
+          "chat-documents-by-status": {
+            "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
+            "provider": "record-aggregate",
+            "recordType": "documents.item",
+            "groupBy": "status",
+            "measures": [{ "name": "count", "fn": "count" }],
+            "limit": 100
+          },
+          "chat-active-projects": {
+            "title": { "en": "Ten active projects", "fa": "ده پروژه فعال" },
+            "recordType": "core.project",
+            "fields": ["id", "project-code", "project-name", "status"],
+            "where": { "is-active": true },
+            "sort": ["id"],
+            "limit": 10
+          },
+          "chat-newest-documents": {
+            "title": { "en": "The five newest documents", "fa": "پنج مدرک جدیدتر" },
+            "recordType": "documents.item",
+            "fields": ["id", "document-no", "title", "status", "revision-no", { "name": "created-at", "hidden": true }],
+            "sort": ["-created-at"],
+            "limit": 5
+          },
+          "chat-alike": { "title": { "en": "Records near in meaning to a question", "fa": "رکوردهای هم‌معنا با یک پرسش" }, "provider": "semantic-search", "text": "q", "top": 3 }
+        }
+      }
+    },
+    "sources": {
+      "chat-history-grid": {
+        "version": 1,
+        "title": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
+        "description": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.chat-message",
+            "fields": ["id", "role", "content", "created-at"],
+            "where": { "owner": "$userId" },
+            "sort": ["id"],
+            "computed": [{ "name": "createdDate", "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')" }]
+          }
+        }
+      }
+    },
+    "actions": {
+      "chat-clear": {
+        "version": 1,
+        "title": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
+        "description": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update-where",
+          "parameters": { "recordType": "ai.chat-message", "where": { "owner": "$userId" }, "delete": true, "maxRows": 5000 },
+          "success": { "en": "The chat was cleared.", "fa": "گفتگو پاک شد." },
+          "redirect": "/p/chat-assistant"
+        }
       }
     }
   }

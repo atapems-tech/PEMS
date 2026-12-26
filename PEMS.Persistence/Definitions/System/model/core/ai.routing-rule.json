@@ -12,258 +12,196 @@
     "fa": "ماژولی که هر دسته از فایل‌ها به آن می‌رود و این‌که بدون انسان انجام شود یا نه (جدول RoutingRules)."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "routing-rule",
-      "titleField": "category"
+    "model": { "module": "ai", "slug": "routing-rule", "titleField": "category" },
+    "menu": {
+      "in": "admin.sub.ai",
+      "order": 60,
+      "key": "admin.routing",
+      "title": { "en": "AI Routing Rules", "fa": "قواعد مسیریابی هوشمند" },
+      "icon": "bi-signpost-split",
+      "roles": ["SystemAdmin"]
     },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "RoutingRules",
-          "key": "RoutingRuleId"
-        },
-        "columns": {
-          "category": "DocumentCategory",
-          "target-module": "TargetModule",
-          "auto-route": "AllowAutoRouting",
-          "description": "Description"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "RoutingRules", "key": "RoutingRuleId" },
+        "columns": { "category": "DocumentCategory", "target-module": "TargetModule", "auto-route": "AllowAutoRouting", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "category",
-        "type": "text",
-        "title": {
-          "en": "Category",
-          "fa": "دسته"
-        },
-        "required": true,
-        "maxLength": 200
-      },
+      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "required": true, "maxLength": 200 },
       {
         "slug": "target-module",
         "type": "text",
-        "title": {
-          "en": "Target module",
-          "fa": "ماژول مقصد"
-        },
+        "title": { "en": "Target module", "fa": "ماژول مقصد" },
         "choices": [
           { "slug": "mdr", "value": "MDR", "title": { "fa": "MDR", "en": "MDR" } },
           { "slug": "vdr", "value": "VDR", "title": { "fa": "VDR", "en": "VDR" } },
           { "slug": "mr", "value": "MR", "title": { "fa": "MR", "en": "MR" } },
           { "slug": "mrq", "value": "MRQ", "title": { "fa": "MRQ", "en": "MRQ" } },
-          { "slug": "contract", "value": "Contract", "title": { "fa": "Contract", "en": "Contract" } },
+          { "slug": "contract", "value": "Contract", "title": { "fa": "قرارداد", "en": "Contract" } },
           { "slug": "cmms", "value": "CMMS", "title": { "fa": "CMMS", "en": "CMMS" } },
-          { "slug": "unrouted", "value": "Unrouted", "title": { "fa": "Unrouted", "en": "Unrouted" } }
+          { "slug": "unrouted", "value": "Unrouted", "title": { "fa": "مسیریابی‌نشده", "en": "Unrouted" } }
         ],
         "required": true,
         "maxLength": 50
       },
-      {
-        "slug": "auto-route",
-        "type": "bool",
-        "title": {
-          "en": "Automatic routing",
-          "fa": "مسیریابی خودکار"
-        },
-        "default": false
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "توضیحات"
-        },
-        "maxLength": 500
-      }
+      { "slug": "auto-route", "type": "bool", "title": { "en": "Automatic routing", "fa": "مسیریابی خودکار" }, "default": false },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500 }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
+      "everyone": ["read"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
+    },
+    "list": {
+      "routing-rules": {
+        "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
+        "description": { "en": "AI routing rules list (page definition)", "fa": "فهرست قواعد مسیریابی هوش مصنوعی (تعریف صفحه)" },
+        "columns": [
+          { "key": "documentCategory", "width": 220 },
+          { "key": "targetModuleText", "width": 160, "header": { "fa": "ماژول مقصد", "en": "Target module" } },
+          { "key": "allowAutoRouting", "header": { "en": "Auto route", "fa": "مسیریابی خودکار" }, "width": 130 },
+          { "key": "description", "width": 320, "header": null }
+        ],
+        "buttons": [{ "key": "edit", "url": "/f/routing-rules-edit/{id}" }],
+        "buttonsWidth": 280,
+        "args": {
+          "idField": "routingRuleId",
+          "texts": {
+            "search": { "en": "Search", "fa": "جستجو" },
+            "columns": { "en": "Columns", "fa": "ستون‌ها" },
+            "density": { "en": "Density", "fa": "تراکم" },
+            "compact": { "en": "Compact", "fa": "فشرده" },
+            "comfortable": { "en": "Comfortable", "fa": "راحت" },
+            "export": { "en": "Export", "fa": "خروجی" },
+            "views": { "en": "Views", "fa": "نماها" },
+            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
+            "viewName": { "en": "View name", "fa": "نام نما" },
+            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+            "empty": { "en": "No routing rules configured.", "fa": "قاعده‌ی مسیریابی تعریف نشده است." },
+            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
+            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
+            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
+            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
+            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
+            "filter": { "en": "Filter", "fa": "فیلتر" },
+            "delete": { "en": "Delete", "fa": "حذف" }
           }
+        },
+        "parts": {
+          "header": [
+            {
+              "id": "routing-rules-intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "routing-rules-intro",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "css": "text-muted small",
+                    "text": {
+                      "en": "Category to target module, and automatic routing when the AI confidence is high.",
+                      "fa": "گروه سند به ماژول مقصد، و مسیریابی خودکار وقتی اطمینان هوش مصنوعی بالاست."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "rows": {
+          "title": { "en": "AI routing rules rows", "fa": "ردیف‌های قواعد مسیریابی هوش مصنوعی" },
+          "description": { "en": "The rows of the ai routing rules grid", "fa": "ردیف‌های جدول قواعد مسیریابی هوش مصنوعی" },
+          "fields": ["id", "category", "target-module", "auto-route", "description"],
+          "where": { "is-active": true },
+          "search": ["category", "target-module", "description"],
+          "sort": ["category"],
+          "as": { "routingRuleId": "id", "documentCategory": "category", "targetModule": "target-module", "allowAutoRouting": "auto-route" },
+          "computed": [{ "name": "targetModuleText", "expression": "row['target-module']", "texts": "ai.routing-rule.target-module" }]
+        }
+      }
+    },
+    "form": {
+      "routing-rules-edit": {
+        "title": { "en": "Edit routing rule", "fa": "ویرایش قاعده‌ی مسیریابی" },
+        "warnOnLeave": true,
+        "save": {
+          "roles": ["SystemAdmin"],
+          "success": { "en": "Routing rule saved.", "fa": "قاعده‌ی مسیریابی ذخیره شد." },
+          "redirect": "/p/routing-rules",
+          "handler": "record.save",
+          "map": { "documentCategory": "category", "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" },
+          "update": { "map": { "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" } },
+          "create": false
+        },
+        "fields": [
+          { "name": "documentCategory", "label": { "en": "Category", "fa": "دسته" }, "readOnly": true },
+          {
+            "name": "targetModule",
+            "label": { "en": "Target module", "fa": "ماژول مقصد" },
+            "kind": "select",
+            "optionsFrom": "ai.routing-rule.target-module.options",
+            "required": true,
+            "messages": { "required": { "en": "Target module is required.", "fa": "ماژول مقصد الزامی است." } }
+          },
+          { "name": "allowAutoRouting", "label": { "en": "Allow automatic routing", "fa": "مسیریابی خودکار مجاز باشد" }, "kind": "switch" },
+          { "name": "description", "kind": "textArea", "span": 2 }
         ]
+      }
+    },
+    "detail": {
+      "routing-rules-details": {
+        "title": { "en": "AI routing rules details", "fa": "جزئیات قواعد مسیریابی هوش مصنوعی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "routing-rules-record",
+          "url": "/d/routing-rules-grid",
+          "idField": "routingRuleId",
+          "fields": [
+            { "key": "documentCategory", "label": { "en": "Category", "fa": "دسته" } },
+            { "key": "targetModuleText", "label": { "en": "Target module", "fa": "ماژول مقصد" } },
+            { "key": "allowAutoRouting", "label": { "en": "Auto route", "fa": "مسیریابی خودکار" }, "type": "bool" },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+          ],
+          "backUrl": "/p/routing-rules",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/routing-rules-edit",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
       }
     },
     "seed": {
       "ai-routing-rules": {
         "version": 1,
-        "title": {
-          "en": "AI routing rules",
-          "fa": "قواعد مسیریابی هوش مصنوعی"
-        },
+        "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
         "payload": {
           "list": "ai-routing-rules",
           "owner": "platform",
           "recordType": "ai.routing-rule",
-          "addMissing": [
-            "category"
-          ],
+          "addMissing": ["category"],
           "onlyEmpty": true,
           "rows": [
-            {
-              "key": "Engineering-Drawing",
-              "values": {
-                "category": "Engineering Drawing",
-                "target-module": "MDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Calculation",
-              "values": {
-                "category": "Calculation",
-                "target-module": "MDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Specification",
-              "values": {
-                "category": "Specification",
-                "target-module": "MDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Vendor-Drawing",
-              "values": {
-                "category": "Vendor Drawing",
-                "target-module": "VDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Vendor-Datasheet",
-              "values": {
-                "category": "Vendor Datasheet",
-                "target-module": "VDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Vendor-Manual",
-              "values": {
-                "category": "Vendor Manual",
-                "target-module": "VDR",
-                "auto-route": true
-              }
-            },
-            {
-              "key": "Material-Requisition",
-              "values": {
-                "category": "Material Requisition",
-                "target-module": "MR",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Material-Requisition-Query",
-              "values": {
-                "category": "Material Requisition Query",
-                "target-module": "MRQ",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Technical-Bid",
-              "values": {
-                "category": "Technical Bid",
-                "target-module": "MRQ",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Purchase-Order",
-              "values": {
-                "category": "Purchase Order",
-                "target-module": "MR",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Contract",
-              "values": {
-                "category": "Contract",
-                "target-module": "Contract",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Inspection-Report",
-              "values": {
-                "category": "Inspection Report",
-                "target-module": "CMMS",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Commissioning-Report",
-              "values": {
-                "category": "Commissioning Report",
-                "target-module": "CMMS",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Construction-Package",
-              "values": {
-                "category": "Construction Package",
-                "target-module": "CMMS",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Correspondence",
-              "values": {
-                "category": "Correspondence",
-                "target-module": "Unrouted",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Meeting-Minutes",
-              "values": {
-                "category": "Meeting Minutes",
-                "target-module": "Unrouted",
-                "auto-route": false
-              }
-            },
-            {
-              "key": "Other",
-              "values": {
-                "category": "Other",
-                "target-module": "Unrouted",
-                "auto-route": false
-              }
-            }
+            { "key": "Engineering-Drawing", "values": { "category": "Engineering Drawing", "target-module": "MDR", "auto-route": true } },
+            { "key": "Calculation", "values": { "category": "Calculation", "target-module": "MDR", "auto-route": true } },
+            { "key": "Specification", "values": { "category": "Specification", "target-module": "MDR", "auto-route": true } },
+            { "key": "Vendor-Drawing", "values": { "category": "Vendor Drawing", "target-module": "VDR", "auto-route": true } },
+            { "key": "Vendor-Datasheet", "values": { "category": "Vendor Datasheet", "target-module": "VDR", "auto-route": true } },
+            { "key": "Vendor-Manual", "values": { "category": "Vendor Manual", "target-module": "VDR", "auto-route": true } },
+            { "key": "Material-Requisition", "values": { "category": "Material Requisition", "target-module": "MR", "auto-route": false } },
+            { "key": "Material-Requisition-Query", "values": { "category": "Material Requisition Query", "target-module": "MRQ", "auto-route": false } },
+            { "key": "Technical-Bid", "values": { "category": "Technical Bid", "target-module": "MRQ", "auto-route": false } },
+            { "key": "Purchase-Order", "values": { "category": "Purchase Order", "target-module": "MR", "auto-route": false } },
+            { "key": "Contract", "values": { "category": "Contract", "target-module": "Contract", "auto-route": false } },
+            { "key": "Inspection-Report", "values": { "category": "Inspection Report", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Commissioning-Report", "values": { "category": "Commissioning Report", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Construction-Package", "values": { "category": "Construction Package", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Correspondence", "values": { "category": "Correspondence", "target-module": "Unrouted", "auto-route": false } },
+            { "key": "Meeting-Minutes", "values": { "category": "Meeting Minutes", "target-module": "Unrouted", "auto-route": false } },
+            { "key": "Other", "values": { "category": "Other", "target-module": "Unrouted", "auto-route": false } }
           ]
         }
       }

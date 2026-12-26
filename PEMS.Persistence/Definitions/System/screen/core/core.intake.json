@@ -12,34 +12,19 @@
     "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "intake",
-      "origin": {
-        "kind": "page",
-        "key": "intake"
-      }
-    },
+    "screen": { "module": "core", "slug": "intake", "origin": { "kind": "page", "key": "intake" } },
     "menu": {
       "in": "admin.sub.ai",
       "order": 10,
       "key": "admin.intake",
-      "title": {
-        "en": "AI Intake Queue",
-        "fa": "صف دریافت هوش مصنوعی"
-      },
+      "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوش مصنوعی" },
       "icon": "bi-inboxes",
-      "roles": [
-        "SystemAdmin"
-      ]
+      "roles": ["SystemAdmin"]
     },
     "pages": {
       "intake": {
         "version": 1,
-        "title": {
-          "en": "AI Intake Queue",
-          "fa": "صف دریافت هوشمند"
-        },
+        "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
         "description": {
           "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
           "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
@@ -56,120 +41,35 @@
                 "inputs": {
                   "id": "intake-filters",
                   "resetUrl": "/p/intake",
-                  "fields": [
-                    {
-                      "name": "stage",
-                      "label": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      },
-                      "kind": "select",
-                      "value": "{{params.stage}}"
-                    }
-                  ]
+                  "fields": [{ "name": "stage", "label": { "en": "Stage", "fa": "مرحله" }, "kind": "select", "value": "{{params.stage}}" }]
                 },
                 "bindings": { "filterOptions": [{ "field": "stage", "source": "/d/ai.file.intake-stage.options", "valueField": "value" }] }
               },
               {
                 "id": "queue",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "height": 560,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" },
                 "inputs": {
                   "id": "queue",
                   "url": "/d/intake-queue?f.stage={{params.stage|url}}",
                   "idField": "attachmentId",
                   "columns": [
-                    {
-                      "key": "fileName",
-                      "header": {
-                        "en": "File",
-                        "fa": "فایل"
-                      },
-                      "width": 300
-                    },
-                    {
-                      "key": "project",
-                      "width": 180
-                    },
-                    {
-                      "key": "aiStatus",
-                      "header": {
-                        "en": "AI status",
-                        "fa": "وضعیت هوش مصنوعی"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "stage",
-                      "header": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "routedModule",
-                      "header": {
-                        "en": "Routed to",
-                        "fa": "مسیریابی به"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "confidence",
-                      "header": {
-                        "en": "Confidence",
-                        "fa": "اطمینان"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "predictedCategory",
-                      "header": {
-                        "en": "Category",
-                        "fa": "دسته"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "suggestedModule",
-                      "header": {
-                        "en": "Suggested module",
-                        "fa": "ماژول پیشنهادی"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "uploadDate",
-                      "header": {
-                        "en": "Uploaded",
-                        "fa": "بارگذاری"
-                      },
-                      "width": 150,
-                      "type": "date"
-                    },
+                    { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
+                    { "key": "project", "width": 180 },
+                    { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "width": 140 },
+                    { "key": "stageText", "header": { "en": "Stage", "fa": "مرحله" }, "width": 200 },
+                    { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
+                    { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 110 },
+                    { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
+                    { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
+                    { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },
                     {
                       "key": "_actions",
                       "type": "actions",
                       "width": 120,
                       "sortable": false,
                       "filterable": false,
-                      "actions": [
-                        {
-                          "key": "review",
-                          "label": {
-                            "en": "Review",
-                            "fa": "بررسی"
-                          },
-                          "url": "/p/intake-review?id={id}",
-                          "method": "get"
-                        }
-                      ]
+                      "actions": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}", "method": "get" }]
                     }
                   ]
                 }
@@ -182,101 +82,37 @@
     "sources": {
       "intake-queue": {
         "version": 1,
-        "title": {
-          "en": "AI intake queue",
-          "fa": "صف دریافت هوشمند"
-        },
-        "description": {
-          "en": "AI intake queue",
-          "fa": "صف دریافت هوشمند"
-        },
+        "title": { "en": "AI intake queue", "fa": "صف دریافت هوشمند" },
+        "description": { "en": "AI intake queue", "fa": "صف دریافت هوشمند" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "parameters": {
-            "source": "intake-queue-read",
-            "args": {
-              "stage": "param:stage?"
-            },
-            "stages": [
-              {
-                "sort": [
-                  "-uploadDate"
-                ]
-              }
-            ]
-          }
+          "parameters": { "source": "intake-queue-read", "args": { "stage": "param:stage?" }, "stages": [{ "sort": ["-uploadDate"] }] }
         }
       },
       "intake-queue-read": {
         "version": 1,
-        "title": {
-          "en": "AI intake queue (read)",
-          "fa": "صف دریافت هوشمند (خواندن)"
-        },
-        "description": {
-          "en": "AI intake queue (read)",
-          "fa": "صف دریافت هوشمند (خواندن)"
-        },
+        "title": { "en": "AI intake queue (read)", "fa": "صف دریافت هوشمند (خواندن)" },
+        "description": { "en": "AI intake queue (read)", "fa": "صف دریافت هوشمند (خواندن)" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "ai.file",
-            "fields": [
-              "id",
-              "file-name",
-              "project",
-              "ai-status",
-              "intake-stage",
-              "routed-module",
-              "ai-confidence",
-              "created-at"
-            ],
-            "where": {
-              "intake-stage": "param:stage?",
-              "$all": [
-                {
-                  "intake-stage": {
-                    "null": false
-                  }
-                }
-              ]
-            },
-            "sort": [
-              "-created-at"
-            ],
-            "lookups": [
-              {
-                "name": "projectName",
-                "field": "project",
-                "label": "ProjectName",
-                "labelAccess": "grid"
-              }
-            ],
+            "fields": ["id", "file-name", "project", "ai-status", "intake-stage", "routed-module", "ai-confidence", "created-at"],
+            "where": { "intake-stage": "param:stage?", "$all": [{ "intake-stage": { "null": false } }] },
+            "sort": ["-created-at"],
+            "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }],
             "counts": [
-              {
-                "name": "predictedCategory",
-                "recordType": "ai.classification",
-                "parent": "file",
-                "measure": "latest",
-                "field": "category",
-                "everyRow": true
-              },
-              {
-                "name": "suggestedModule",
-                "recordType": "ai.classification",
-                "parent": "file",
-                "measure": "latest",
-                "field": "target-module",
-                "everyRow": true
-              }
+              { "name": "predictedCategory", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
+              { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
             ],
             "computed": [
-              {
-                "name": "confidence",
-                "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'"
-              }
+              { "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" },
+              { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" },
+              { "name": "stageText", "expression": "row['intake-stage']", "texts": "ai.file.intake-stage" },
+              { "name": "routedModuleText", "expression": "row['routed-module']", "texts": "ai.routing-rule.target-module" },
+              { "name": "suggestedModuleText", "expression": "row.suggestedModule", "texts": "ai.routing-rule.target-module" }
             ],
             "as": {
               "attachmentId": "id",

@@ -1921,6 +1921,7 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
   takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
   A name may stand for the choices of a field: `"result": { "texts": "shop.order.result" }`, then `step.texts.result[record.result]` is the title of the value the record holds.
   In an action the same is `texts` of `values.compute`.
+- **A `file-analysis` source that takes its `setup` from another** reads the settings and named texts that setup names, too (SCRUM-1427).
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
 - **`choices` on a `number` or `decimal` field** (SCRUM-1425) are the levels a form offers, each with a number as its `value`; offered and not enforced, `min` and `max` still hold.
 - **A formula writes the title of a choice** with `choices.kind.fa` or `choices['source-kind'].en` (SCRUM-1425); a word that is none of the choices gives an empty text. No formula repeats the titles.

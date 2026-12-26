@@ -106,7 +106,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         if (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", setup, "core", ct) is not { } published
             || JsonNode.Parse(published.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
         foreach (var (name, value) in shared) if (name != RecordAccess.Permission && !own.ContainsKey(name)) own[name] = value?.DeepClone();
-        return own;
+        return await new ParameterSettings(services).FilledAsync(own, ct) as JsonObject;   // SCRUM-1427: the settings the shared setup names, as those of a source of its own
     }
 
     /// <summary>A part of a reading as rows with an id from 1: the head, the warnings or a list. Pure.</summary>

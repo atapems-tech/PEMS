@@ -297,8 +297,26 @@
       "task-followup": {
         "title": { "en": "Follow-up of tasks", "fa": "پیگیری وظایف" },
         "permission": "Task.View",
+        "columns": [
+          { "key": "key", "header": null },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
+          { "key": "due", "width": 120, "header": { "en": "Due", "fa": "سررسید" } },
+          { "key": "priority", "header": null },
+          { "key": "status", "width": 130, "header": null },
+          { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+          { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
+          { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } }
+        ],
+        "width": 100,
+        "buttons": [
+          { "key": "open", "url": "/Task/Details/{id}" },
+          { "key": "move", "url": "/f/task-update-status?taskItemId={id}", "showWhen": "row.canMove == true", "label": { "en": "Move", "fa": "انتقال" } }
+        ],
+        "buttonsWidth": 300,
+        "args": { "idField": "id" },
         "parts": {
-          "content": [
+          "header": [
             {
               "id": "links",
               "component": "content-blocks",
@@ -309,96 +327,54 @@
                   { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
                 ]
               }
-            },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "task-followup",
-                "url": "/d/task-followup-items",
-                "idField": "id",
-                "viewsKey": "task-followup",
-                "columns": [
-                  { "key": "key", "width": 100 },
-                  { "key": "title", "width": 260 },
-                  { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
-                  { "key": "due", "width": 120, "type": "date", "header": { "en": "Due", "fa": "سررسید" } },
-                  { "key": "priority", "width": 100 },
-                  { "key": "status", "width": 130 },
-                  { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
-                  { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
-                  { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 300,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "open", "url": "/Task/Details/{id}", "method": "get" },
-                      {
-                        "key": "move",
-                        "url": "/f/task-update-status?taskItemId={id}",
-                        "method": "get",
-                        "showWhen": "row.canMove == true",
-                        "label": { "en": "Move", "fa": "انتقال" }
-                      }
-                    ]
-                  }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
             }
           ]
         },
-        "reads": {
-          "task-followup-items": {
-            "title": { "en": "Tasks I assigned", "fa": "پیگیری وظایف" },
-            "permission": "Task.View",
-            "sort": ["due-date"],
-            "fields": [
-              "item-key",
-              "title",
-              "description",
-              "work-space",
-              "work-item-status",
-              "status",
-              "priority",
-              { "name": "assigned-to", "hidden": true },
-              "due-date",
-              "related-type",
-              "related-id",
-              "completion-note",
-              "is-active"
-            ],
-            "where": { "assigned-by-user": "$userId", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-            "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
-            "computed": [
-              { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
-              { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-              {
-                "name": "overdue",
-                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
-              },
-              { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
-              { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
-              { "name": "canTransition", "gate": "transition" },
-              { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
-            ],
-            "as": {
-              "key": "item-key",
-              "assignedTo": "assigneeName",
-              "due": "due-date",
-              "priorityCode": "priority",
-              "priority": "priorityText",
-              "status": "statusText",
-              "related": "relatedText",
-              "completionNote": "completion-note",
-              "statusCode": "status"
-            }
+        "rows": {
+          "key": "task-followup-items",
+          "title": { "en": "Tasks I assigned", "fa": "پیگیری وظایف" },
+          "permission": "Task.View",
+          "fields": [
+            "item-key",
+            "title",
+            "description",
+            "work-space",
+            "work-item-status",
+            "status",
+            "priority",
+            { "name": "assigned-to", "hidden": true },
+            "due-date",
+            "related-type",
+            "related-id",
+            "completion-note",
+            "is-active"
+          ],
+          "sort": ["due-date"],
+          "where": { "assigned-by-user": "$userId", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+          "computed": [
+            { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
+            { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
+            { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
+            {
+              "name": "overdue",
+              "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            },
+            { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
+            { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
+            { "name": "canTransition", "gate": "transition" },
+            { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
+          ],
+          "as": {
+            "key": "item-key",
+            "assignedTo": "assigneeName",
+            "due": "due-date",
+            "priorityCode": "priority",
+            "priority": "priorityText",
+            "status": "statusText",
+            "related": "relatedText",
+            "completionNote": "completion-note",
+            "statusCode": "status"
           }
         }
       },
@@ -596,8 +572,31 @@
       "task-actions": {
         "title": { "en": "Tasks to do", "fa": "اقدام وظایف" },
         "permission": "Task.View",
+        "columns": [
+          { "key": "key", "header": null },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
+          { "key": "due", "width": 120, "header": { "en": "Due", "fa": "سررسید" } },
+          { "key": "priority", "header": null },
+          { "key": "status", "width": 130, "header": null },
+          { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+          { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
+          { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } }
+        ],
+        "width": 100,
+        "buttons": [
+          { "key": "open", "url": "/p/task-details?id={id}" },
+          { "key": "move", "url": "/f/task-update-status?taskItemId={id}", "showWhen": "row.canMove == true", "label": { "en": "Move", "fa": "انتقال" } }
+        ],
+        "buttonsWidth": 300,
+        "args": {
+          "idField": "id",
+          "newUrl": "/f/task-create",
+          "newLabel": { "en": "New personal task", "fa": "وظیفه‌ی شخصی جدید" },
+          "texts": { "empty": { "en": "No tasks here.", "fa": "وظیفه‌ای وجود ندارد." } }
+        },
         "parts": {
-          "content": [
+          "header": [
             {
               "id": "links",
               "component": "content-blocks",
@@ -608,99 +607,54 @@
                   { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
                 ]
               }
-            },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "task-actions",
-                "url": "/d/task-action-items",
-                "idField": "id",
-                "viewsKey": "task-actions",
-                "columns": [
-                  { "key": "key", "width": 100 },
-                  { "key": "title", "width": 260 },
-                  { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
-                  { "key": "due", "width": 120, "type": "date", "header": { "en": "Due", "fa": "سررسید" } },
-                  { "key": "priority", "width": 100 },
-                  { "key": "status", "width": 130 },
-                  { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
-                  { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
-                  { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 300,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "open", "url": "/p/task-details?id={id}", "method": "get" },
-                      {
-                        "key": "move",
-                        "url": "/f/task-update-status?taskItemId={id}",
-                        "method": "get",
-                        "showWhen": "row.canMove == true",
-                        "label": { "en": "Move", "fa": "انتقال" }
-                      }
-                    ]
-                  }
-                ],
-                "newUrl": "/f/task-create",
-                "newLabel": { "en": "New personal task", "fa": "وظیفه‌ی شخصی جدید" },
-                "texts": { "empty": { "en": "No tasks here.", "fa": "وظیفه‌ای وجود ندارد." } },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
             }
           ]
         },
-        "reads": {
-          "task-action-items": {
-            "title": { "en": "Tasks assigned to me", "fa": "وظایف اقدام" },
-            "permission": "Task.View",
-            "sort": ["due-date"],
-            "fields": [
-              "item-key",
-              "title",
-              "description",
-              "work-space",
-              "work-item-status",
-              "status",
-              "priority",
-              { "name": "assigned-to", "hidden": true },
-              "due-date",
-              "related-type",
-              "related-id",
-              "completion-note",
-              "is-active"
-            ],
-            "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-            "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
-            "computed": [
-              { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
-              { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-              {
-                "name": "overdue",
-                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
-              },
-              { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
-              { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
-              { "name": "canTransition", "gate": "transition" },
-              { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
-            ],
-            "as": {
-              "key": "item-key",
-              "assignedTo": "assigneeName",
-              "due": "due-date",
-              "priorityCode": "priority",
-              "priority": "priorityText",
-              "status": "statusText",
-              "related": "relatedText",
-              "completionNote": "completion-note",
-              "statusCode": "status"
-            }
+        "rows": {
+          "key": "task-action-items",
+          "title": { "en": "Tasks assigned to me", "fa": "وظایف اقدام" },
+          "permission": "Task.View",
+          "fields": [
+            "item-key",
+            "title",
+            "description",
+            "work-space",
+            "work-item-status",
+            "status",
+            "priority",
+            { "name": "assigned-to", "hidden": true },
+            "due-date",
+            "related-type",
+            "related-id",
+            "completion-note",
+            "is-active"
+          ],
+          "sort": ["due-date"],
+          "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+          "computed": [
+            { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
+            { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
+            { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
+            {
+              "name": "overdue",
+              "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            },
+            { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
+            { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
+            { "name": "canTransition", "gate": "transition" },
+            { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
+          ],
+          "as": {
+            "key": "item-key",
+            "assignedTo": "assigneeName",
+            "due": "due-date",
+            "priorityCode": "priority",
+            "priority": "priorityText",
+            "status": "statusText",
+            "related": "relatedText",
+            "completionNote": "completion-note",
+            "statusCode": "status"
           }
         }
       }
