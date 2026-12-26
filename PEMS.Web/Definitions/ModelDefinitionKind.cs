@@ -62,7 +62,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         var slug = Str(f["slug"]);
         if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", SlugRule));
         else if (Slug.IsReserved(SlugKinds.Field, slug!)) errors.Add(new(at + "/slug", "reserved", "Def_Err_Type", $"'{slug}' is a system column of every table."));
-        else if (!slugs.Add(slug!)) errors.Add(new(at + "/slug", "duplicate", "Def_Err_Type", $"Two fields have the slug '{slug}'."));
+        else if (!slugs.Add(slug!)) errors.Duplicate(at + "/slug", $"Two fields have the slug '{slug}'.", "Def_Err_Type");
         var type = Str(f["type"]);
         if (type is null || !Types.Contains(type))
             errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
@@ -308,7 +308,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             KindChecks.UnknownProperties(choice, here, ChoiceProperties, errors);
             var own = Str(choice["slug"]);
             if (!Slug.IsValid(own)) errors.Add(new(here + "/slug", "slug", "Def_Err_Type", SlugRule));
-            else if (!slugs.Add(own!)) errors.Add(new(here + "/slug", "duplicate", "Def_Err_Type", $"Two choices have the slug '{own}'."));
+            else if (!slugs.Add(own!)) errors.Duplicate(here + "/slug", $"Two choices have the slug '{own}'.", "Def_Err_Type");
             ValidateChoiceValue(choice["value"], own, type, mapped, values, here + "/value", errors);
             if (!KindChecks.IsText(choice["title"])) errors.Required(here + "/title", "title is a text in fa and en.");
         }
@@ -323,7 +323,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         else if (type is "number" or "decimal" && !decimal.TryParse(word, NumberStyles.Number, CultureInfo.InvariantCulture, out _))
             errors.WrongType(at, Both("A choice of a number field has the number as its value.", "گزینهٔ یک فیلد عددی، عدد را در value دارد."));
         else if ((word ?? slug) is { } kept && !taken.Add(kept))
-            errors.Add(new(at, "duplicate", "Def_Err_Type", Both($"Two choices hold '{kept}'.", $"دو گزینه مقدار '{kept}' دارند.")));
+            errors.Duplicate(at, Both($"Two choices hold '{kept}'.", $"دو گزینه مقدار '{kept}' دارند."), "Def_Err_Type");
     }
 
     /// <summary>

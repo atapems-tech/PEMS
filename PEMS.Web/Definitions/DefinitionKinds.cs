@@ -97,7 +97,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < form.Fields.Count; i++)
             if (!seen.Add(form.Fields[i].Name))
-                errors.Add(new($"/fields/{i}/name", "duplicate", "Def_Err_FormFieldDuplicate", $"The field name '{form.Fields[i].Name}' is used twice."));
+                errors.Duplicate($"/fields/{i}/name", $"The field name '{form.Fields[i].Name}' is used twice.", "Def_Err_FormFieldDuplicate");
         if (form.Variant is not null && !ComponentLook.IsValid(form.Variant)) errors.WrongPattern("/variant", ComponentLook.NameRule);   // SCRUM-936, Typed Baseline: the same name check as a component's variant (SCRUM-1024)
         if (form.Size is not null && !ComponentLook.IsValid(form.Size)) errors.WrongPattern("/size", ComponentLook.NameRule);
         errors.AddRange(FormEngine.CheckDefinition(form));   // SCRUM-578: conditions, rules, messages and options are checked when the definition is loaded
@@ -230,7 +230,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
         var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
         if (string.IsNullOrWhiteSpace(id)) errors.Required(at + "/id", "An instance needs an id.");
-        else if (!ids.Add(id)) errors.Add(new(at + "/id", "duplicate", "Def_Err_Duplicate", $"The instance id '{id}' is used twice on this page."));
+        else if (!ids.Add(id)) errors.Duplicate(at + "/id", $"The instance id '{id}' is used twice on this page.");
 
         if (inst["permission"] is { } instPermission && !(instPermission is JsonValue ipv && ipv.GetValueKind() == JsonValueKind.String))
             errors.WrongType(at + "/permission", "The permission of an instance must be text.");   // SCRUM-1270

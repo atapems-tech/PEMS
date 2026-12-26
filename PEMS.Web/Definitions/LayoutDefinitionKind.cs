@@ -44,7 +44,7 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
             foreach (var p in node) if (!RegionProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a region.");
             var name = node["region"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
             if (name is null || !RegionName.IsMatch(name)) errors.Add(new(at + "/region", "invalid-name", "Def_Err_RegionName", "A region name is lower-case letters, digits and hyphens."));
-            else if (!regions.Add(name)) errors.Add(new(at + "/region", "duplicate", "Def_Err_Duplicate", $"The region \"{name}\" is used twice."));
+            else if (!regions.Add(name)) errors.Duplicate(at + "/region", $"The region \"{name}\" is used twice.");
             if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/required", "required is true or false.");
             return;
         }

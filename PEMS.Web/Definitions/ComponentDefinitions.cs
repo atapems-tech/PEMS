@@ -75,7 +75,7 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
             errors.ExpectOnly(inst, AllowedInstance, path, "a property of a component instance");
             var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
             if (string.IsNullOrWhiteSpace(id)) errors.Required(path + "/id", "An instance needs an id.");
-            else if (!ids.Add(id)) errors.Add(new(path + "/id", "duplicate", "Def_Err_Duplicate", $"The instance id '{id}' is used twice."));
+            else if (!ids.Add(id)) errors.Duplicate(path + "/id", $"The instance id '{id}' is used twice.");
             var component = inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? (string?)cv : null;
             if (string.IsNullOrWhiteSpace(component)) errors.Required(path + "/component", "An instance needs a component key.");
             else if (!ComponentTemplate.IsDefinitionRef(component) && !registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))

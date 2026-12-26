@@ -71,7 +71,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
                     var at = "/legacy/columns/" + old;
                     if (!RecordSql.FieldName.IsMatch(old) || RecordSql.IsReserved(old)) errors.InvalidName(at, $"'{old}' is not a field name of a record type (system columns are renamed by themselves).");
                     if (KindChecks.Str(slug) is not { } s || !fieldTypes.ContainsKey(s)) errors.UnknownField(at, "A column is renamed to a field slug of the model.");
-                    else if (!targets.Add(s)) errors.Add(new(at, "duplicate", "Def_Err_Duplicate", $"Two columns are renamed to '{s}'."));
+                    else if (!targets.Add(s)) errors.Duplicate(at, $"Two columns are renamed to '{s}'.");
                 }
             }
         }

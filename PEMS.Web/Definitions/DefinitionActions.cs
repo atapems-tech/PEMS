@@ -168,7 +168,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
                 {
                     var value = items[i] is JsonObject o ? Str(o["value"]) : null;
                     if (string.IsNullOrEmpty(value)) errors.Required($"/items/{i}/value", "An item needs a value.");
-                    else if (!seen.Add(value)) errors.Add(new($"/items/{i}/value", "duplicate", "Def_Err_Duplicate", $"The value '{value}' is used twice."));
+                    else if (!seen.Add(value)) errors.Duplicate($"/items/{i}/value", $"The value '{value}' is used twice.");
                     if (items[i] is JsonObject lo) CheckLabel(lo["label"], $"/items/{i}/label", errors);
                 }
                 if (root["provider"] is not null) errors.Overlap("/provider", "A static data source has no provider.");

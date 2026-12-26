@@ -347,7 +347,7 @@ public static partial class SlugWorkflowShape
     {
         var slug = KindChecks.Str(item["slug"]);
         if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
-        else if (!seen.Add(slug!)) errors.Add(new(at + "/slug", "duplicate", "Def_Err_Type", $"Two {what} of the workflow have the slug '{slug}'."));
+        else if (!seen.Add(slug!)) errors.Duplicate(at + "/slug", $"Two {what} of the workflow have the slug '{slug}'.", "Def_Err_Type");
         if (!KindChecks.IsText(item["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
     }
 

@@ -64,6 +64,12 @@ internal static class DefinitionChecks
 
     public static void WrongPattern(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "pattern", "Def_Err_Pattern", message));
 
+    /// <summary>A value that must be unique is there twice; <paramref name="key"/> is the text of the resources that tells it.</summary>
+    public static void Duplicate(this List<DefinitionFieldError> errors, string at, string message, string key = "Def_Err_Duplicate") => errors.Add(new(at, "duplicate", key, message));
+
+    /// <summary>A setting that does not belong to a field of this kind.</summary>
+    public static void Misplaced(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "field-not-allowed", "Def_Err_Type", message));
+
     public static void Overlap(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "overlap", "Def_Err_Overlap", message));
 
     /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property of a page").</summary>

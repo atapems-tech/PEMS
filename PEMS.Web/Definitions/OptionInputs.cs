@@ -44,7 +44,7 @@ public static class OptionInputs
             || list.Any(o => o is not JsonObject option || option.Count != 2 || option["value"] is not JsonValue value || !value.TryGetValue<string>(out var text) || text.Length > 200 || !KindChecks.IsText(option["label"])))
             errors.WrongType("/first", $"first is a list of 1 to {MaxFirst} options {{ value (a text, may be empty), label (a text in fa and en) }}, put before the rows.");
         else if (list.Select(o => EntityJson.Str(o!["value"])).Distinct(StringComparer.Ordinal).Count() != list.Count)
-            errors.Add(new("/first", "duplicate", "Def_Err_Type", "Two first options have the same value."));
+            errors.Duplicate("/first", "Two first options have the same value.", "Def_Err_Type");
     }
 
     /// <summary>The fixed options of <c>first</c> (its JSON text), in order; none for a missing or malformed list.</summary>
