@@ -1245,7 +1245,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split" }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "h-sub",
@@ -1318,7 +1318,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history" }
+              "tab": { "key": "submissions" }
             },
             {
               "id": "h-files",
@@ -1352,7 +1352,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+              "tab": { "key": "files" }
             },
             {
               "id": "viewer",
@@ -1366,7 +1366,7 @@
                 "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
                 "saveUrl": "/a/vdr-comment-pin"
               },
-              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+              "tab": { "key": "files" }
             },
             {
               "id": "h-comments",
@@ -1426,19 +1426,15 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text" }
+              "tab": { "key": "comments" }
             },
-            {
-              "id": "h-history",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split" },
-              "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }]
-            },
+            { "id": "h-history", "tab": { "key": "workflow" }, "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }] },
             {
               "id": "workflow-timeline",
               "component": "workflow-history",
               "inputs": { "id": "vdr-workflow-timeline", "empty": { "en": "No workflow history recorded yet.", "fa": "هنوز سابقه‌ای در گردش کار ثبت نشده است." } },
               "bindings": { "workflowHistory": { "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history" } },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split" }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "history",
@@ -1455,7 +1451,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split" }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "h-letters",
@@ -1478,7 +1474,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper" }
+              "tab": { "key": "letters" }
             }
           ]
         },

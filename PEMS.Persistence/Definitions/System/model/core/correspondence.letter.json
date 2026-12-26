@@ -3113,7 +3113,7 @@
             {
               "id": "timeline",
               "component": "def:related-table",
-              "tab": { "key": "timeline", "label": { "en": "Activity", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true },
+              "tab": { "key": "timeline" },
               "inputs": {
                 "id": "timeline",
                 "url": "/d/letter-timeline?f.id={{params.id|url}}&f.role={{params.historyRole|url}}&f.order={{params.historyOrder|url}}",

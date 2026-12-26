@@ -25,21 +25,13 @@
               "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true, "showCount": true },
               "blocks": [{ "href": "/f/material-categories", "text": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" } }]
             },
-            {
-              "id": "g-categories",
-              "component": "def:material-categories-grid",
-              "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true }
-            },
+            { "id": "g-categories", "component": "def:material-categories-grid", "tab": { "key": "categories" } },
             {
               "id": "new-uoms",
               "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers", "showCount": true },
               "blocks": [{ "href": "/f/uoms", "text": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" } }]
             },
-            {
-              "id": "g-uoms",
-              "component": "def:uoms-grid",
-              "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers" }
-            },
+            { "id": "g-uoms", "component": "def:uoms-grid", "tab": { "key": "uoms" } },
             {
               "id": "new-warehouses",
               "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building", "showCount": true },
@@ -48,11 +40,7 @@
                 { "href": "/p/storage-locations", "text": { "en": "Storage locations", "fa": "محل‌های نگهداری" } }
               ]
             },
-            {
-              "id": "g-warehouses",
-              "component": "def:warehouses-grid",
-              "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" }
-            }
+            { "id": "g-warehouses", "component": "def:warehouses-grid", "tab": { "key": "warehouses" } }
           ]
         },
         "layout": "detail-page",

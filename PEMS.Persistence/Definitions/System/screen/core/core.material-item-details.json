@@ -108,7 +108,7 @@
             },
             {
               "id": "barcode-tab",
-              "tab": { "key": "barcode", "label": { "en": "Barcode", "fa": "بارکد" }, "icon": "bi-upc-scan" },
+              "tab": { "key": "barcode" },
               "blocks": [
                 {
                   "href": "/f/barcode-generate?targetType=MaterialItem&targetId={{params.id}}",

@@ -80,7 +80,7 @@
             {
               "id": "tasks",
               "component": "def:dw-tasks",
-              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" },
+              "tab": { "key": "tasks" },
               "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {

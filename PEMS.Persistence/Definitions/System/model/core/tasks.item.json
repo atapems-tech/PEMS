@@ -1387,7 +1387,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }
+              "tab": { "key": "subtasks" }
             },
             {
               "id": "h-links",
@@ -1415,7 +1415,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } }
+              "tab": { "key": "links" }
             },
             {
               "id": "h-comments",
@@ -1439,7 +1439,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } }
+              "tab": { "key": "comments" }
             },
             {
               "id": "h-history",
@@ -1460,7 +1460,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } }
+              "tab": { "key": "history" }
             }
           ],
           "header": [

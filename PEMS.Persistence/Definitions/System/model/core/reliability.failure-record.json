@@ -773,7 +773,7 @@
                   { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 }
                 ]
               },
-              "tab": { "key": "type", "label": { "en": "Maintenance Type", "fa": "نوع نگهداری" }, "icon": "bi-tags" }
+              "tab": { "key": "type" }
             },
             {
               "id": "repeat",
@@ -1120,7 +1120,7 @@
                   { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
                 ]
               },
-              "tab": { "key": "pareto", "label": { "en": "Failure Pareto", "fa": "پارتوی خرابی" }, "icon": "bi-bar-chart-steps" }
+              "tab": { "key": "pareto" }
             },
             {
               "id": "bad-actors",

@@ -129,17 +129,13 @@
               },
               {
                 "id": "roles-note",
-                "tab": { "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "icon": "bi-people" },
+                "tab": { "key": "roles" },
                 "blocks": [
                   { "text": { "en": "Role assignment itself is changed from the Edit page.", "fa": "تخصیص نقش از صفحه ویرایش تغییر می‌کند." } },
                   { "href": "/f/users/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }
                 ]
               },
-              {
-                "id": "assignments-title",
-                "tab": { "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "icon": "bi-people" },
-                "blocks": [{ "level": 6, "text": { "en": "Role assignments", "fa": "انتساب نقش‌ها" } }]
-              },
+              { "id": "assignments-title", "tab": { "key": "roles" }, "blocks": [{ "level": 6, "text": { "en": "Role assignments", "fa": "انتساب نقش‌ها" } }] },
               {
                 "id": "assignments",
                 "component": "data-grid",
@@ -160,7 +156,7 @@
                     }
                   ]
                 },
-                "tab": { "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "icon": "bi-people" },
+                "tab": { "key": "roles" },
                 "settings": { "variant": "embedded", "density": "compact" }
               },
               {
@@ -173,7 +169,7 @@
               },
               {
                 "id": "access-note",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "blocks": [
                   {
                     "type": "alert",
@@ -187,7 +183,7 @@
               },
               {
                 "id": "effective-permissions-title",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "blocks": [{ "level": 6, "text": { "en": "Effective permissions", "fa": "مجوزهای مؤثر" } }]
               },
               {
@@ -205,12 +201,12 @@
                     { "key": "detail", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 360 }
                   ]
                 },
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "settings": { "variant": "embedded", "density": "compact" }
               },
               {
                 "id": "simulator-title",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "blocks": [
                   { "level": 6, "text": { "en": "Simulator", "fa": "شبیه‌ساز" } },
                   {
@@ -235,7 +231,7 @@
                     { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text", "value": "{{params.resourceId}}" }
                   ]
                 },
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" }
+                "tab": { "key": "access" }
               },
               {
                 "id": "simulator",
@@ -253,13 +249,9 @@
                     { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
                   ]
                 },
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" }
+                "tab": { "key": "access" }
               },
-              {
-                "id": "sod-title",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
-                "blocks": [{ "level": 6, "text": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }]
-              },
+              { "id": "sod-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }] },
               {
                 "id": "sod",
                 "component": "data-grid",
@@ -274,19 +266,15 @@
                     { "key": "userHoldsBoth", "header": { "en": "User holds both", "fa": "کاربر هر دو را دارد" }, "type": "bool" }
                   ]
                 },
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "settings": { "variant": "embedded", "density": "compact" }
               },
               {
                 "id": "sod-link",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "blocks": [{ "href": "/p/sod-policies", "text": { "en": "Manage separation of duties policies", "fa": "مدیریت سیاست‌های تفکیک وظایف" } }]
               },
-              {
-                "id": "navigation-title",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
-                "blocks": [{ "level": 6, "text": { "en": "Navigation", "fa": "ناوبری" } }]
-              },
+              { "id": "navigation-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Navigation", "fa": "ناوبری" } }] },
               {
                 "id": "navigation",
                 "component": "data-grid",
@@ -302,12 +290,12 @@
                     { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 300, "filterable": false }
                   ]
                 },
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "settings": { "variant": "embedded", "density": "compact" }
               },
               {
                 "id": "navigation-link",
-                "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+                "tab": { "key": "access" },
                 "blocks": [{ "href": "/p/navigation-visibility", "text": { "en": "Manage navigation visibility by role", "fa": "مدیریت نمایش ناوبری بر اساس نقش" } }]
               },
               {

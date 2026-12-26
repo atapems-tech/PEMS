@@ -1824,7 +1824,7 @@
             },
             {
               "id": "summary-quick-actions",
-              "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-card-text" },
+              "tab": { "key": "summary" },
               "blocks": [
                 {
                   "type": "cards",
@@ -1906,7 +1906,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+              "tab": { "key": "files" }
             },
             {
               "id": "h-revisions",
@@ -1936,7 +1936,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "ویرایش‌ها" }, "icon": "bi-clock-history" }
+              "tab": { "key": "revisions" }
             },
             {
               "id": "h-transmittals",
@@ -1959,7 +1959,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "transmittals", "label": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" }, "icon": "bi-truck" }
+              "tab": { "key": "transmittals" }
             },
             {
               "id": "h-comments",
@@ -2006,7 +2006,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text" }
+              "tab": { "key": "comments" }
             },
             {
               "id": "h-history",
@@ -2018,7 +2018,7 @@
               "component": "workflow-history",
               "inputs": { "id": "eng-doc-workflow-timeline", "empty": { "en": "No workflow history yet.", "fa": "هنوز سابقه گردش کاری ثبت نشده است." } },
               "bindings": { "workflowHistory": { "source": "/d/eng-doc-history?f.id={{params.id|url}}" } },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3" }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "history",
@@ -2037,13 +2037,9 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3" }
+              "tab": { "key": "workflow" }
             },
-            {
-              "id": "h-holds",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3" },
-              "blocks": [{ "level": 6, "text": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" } }]
-            },
+            { "id": "h-holds", "tab": { "key": "workflow" }, "blocks": [{ "level": 6, "text": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" } }] },
             {
               "id": "holds",
               "component": "def:related-table",
@@ -2061,7 +2057,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3" }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "h-idc",
@@ -2083,7 +2079,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "idc", "label": { "en": "IDC Review", "fa": "بازبینی IDC" }, "icon": "bi-people", "hideWhenEmpty": true }
+              "tab": { "key": "idc" }
             },
             {
               "id": "h-letters",
@@ -2106,7 +2102,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "correspondence", "label": { "en": "Correspondence & Transmittals", "fa": "مکاتبات و ترنسمیتال‌ها" }, "icon": "bi-envelope" }
+              "tab": { "key": "correspondence" }
             }
           ],
           "header": [

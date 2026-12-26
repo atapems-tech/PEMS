@@ -126,7 +126,7 @@
             },
             {
               "id": "h-chart-trend",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
+              "tab": { "key": "summary" },
               "blocks": [{ "text": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" }, "level": 6 }]
             },
             {
@@ -139,13 +139,9 @@
                 "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
-            {
-              "id": "h-chart-status",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
-              "blocks": [{ "text": { "en": "By status", "fa": "بر اساس وضعیت" }, "level": 6 }]
-            },
+            { "id": "h-chart-status", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By status", "fa": "بر اساس وضعیت" }, "level": 6 }] },
             {
               "id": "chart-status",
               "component": "def:entity-chart",
@@ -157,11 +153,11 @@
                 "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
             {
               "id": "h-chart-people",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
+              "tab": { "key": "summary" },
               "blocks": [{ "text": { "en": "Part numbers registered by person", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک شخص" }, "level": 6 }]
             },
             {
@@ -177,11 +173,11 @@
                 "top": 10,
                 "sort": "-partNumbersRegistered"
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
             {
               "id": "h-chart-equipment",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
+              "tab": { "key": "summary" },
               "blocks": [{ "text": { "en": "Registered part numbers by equipment", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک تجهیز" }, "level": 6 }]
             },
             {
@@ -197,13 +193,9 @@
                 "top": 10,
                 "sort": "-registeredPartNumbers"
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
-            {
-              "id": "h-status",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
-              "blocks": [{ "text": { "en": "By status", "fa": "به تفکیک وضعیت" }, "level": 3 }]
-            },
+            { "id": "h-status", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By status", "fa": "به تفکیک وضعیت" }, "level": 3 }] },
             {
               "id": "by-status",
               "component": "data-grid",
@@ -214,7 +206,7 @@
                 "idField": "key",
                 "columns": [{ "key": "label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }]
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
             {
               "id": "h-step",
@@ -231,13 +223,9 @@
                 "idField": "key",
                 "columns": [{ "key": "label", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }]
               },
-              "tab": { "key": "stages", "label": { "en": "Stages", "fa": "مراحل" }, "icon": "bi-signpost-split" }
+              "tab": { "key": "stages" }
             },
-            {
-              "id": "h-age",
-              "tab": { "key": "stages", "label": { "en": "Stages", "fa": "مراحل" }, "icon": "bi-signpost-split" },
-              "blocks": [{ "text": { "en": "Age of open requests", "fa": "سن درخواست‌های باز" }, "level": 3 }]
-            },
+            { "id": "h-age", "tab": { "key": "stages" }, "blocks": [{ "text": { "en": "Age of open requests", "fa": "سن درخواست‌های باز" }, "level": 3 }] },
             {
               "id": "open-age",
               "component": "data-grid",
@@ -248,13 +236,9 @@
                 "idField": "key",
                 "columns": [{ "key": "label", "header": { "en": "Age", "fa": "سن" }, "width": 200 }, { "key": "count", "width": 100, "type": "number" }]
               },
-              "tab": { "key": "stages", "label": { "en": "Stages", "fa": "مراحل" }, "icon": "bi-signpost-split" }
+              "tab": { "key": "stages" }
             },
-            {
-              "id": "h-months",
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
-              "blocks": [{ "text": { "en": "By month", "fa": "به تفکیک ماه" }, "level": 3 }]
-            },
+            { "id": "h-months", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By month", "fa": "به تفکیک ماه" }, "level": 3 }] },
             {
               "id": "months",
               "component": "data-grid",
@@ -269,7 +253,7 @@
                   { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل" }, "width": 100, "type": "number" }
                 ]
               },
-              "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true }
+              "tab": { "key": "summary" }
             },
             {
               "id": "h-people",
@@ -295,7 +279,7 @@
                   { "key": "total", "header": { "en": "Total", "fa": "جمع" }, "width": 90, "type": "number" }
                 ]
               },
-              "tab": { "key": "people", "label": { "en": "By person", "fa": "به تفکیک شخص" }, "icon": "bi-people" }
+              "tab": { "key": "people" }
             },
             {
               "id": "h-activity",
@@ -323,7 +307,7 @@
                   { "key": "status", "width": 120 }
                 ]
               },
-              "tab": { "key": "activity", "label": { "en": "Activity", "fa": "فعالیت‌ها" }, "icon": "bi-activity" }
+              "tab": { "key": "activity" }
             },
             {
               "id": "h-equipment",
@@ -348,7 +332,7 @@
                   { "key": "critical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 90, "type": "number" }
                 ]
               },
-              "tab": { "key": "equipment", "label": { "en": "By equipment", "fa": "به تفکیک تجهیز" }, "icon": "bi-gear" }
+              "tab": { "key": "equipment" }
             },
             {
               "id": "h-parts",
@@ -376,7 +360,7 @@
                   { "key": "isRegistered", "header": { "en": "Registered", "fa": "ثبت‌شده" }, "width": 100, "type": "bool" }
                 ]
               },
-              "tab": { "key": "parts", "label": { "en": "Parts per equipment", "fa": "قطعات هر تجهیز" }, "icon": "bi-puzzle" }
+              "tab": { "key": "parts" }
             }
           ]
         },
