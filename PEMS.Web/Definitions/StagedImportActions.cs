@@ -38,7 +38,12 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
         CheckGiven(parameters, errors);
     }
 
-    protected abstract void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors);
+    protected virtual void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
+    {
+        RecordFields.CheckKey(parameters, errors);
+        StagedImportProfile.CheckProfileKey(parameters, errors);
+        errors.ExpectRedirect(parameters);
+    }
 
     public abstract Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct);
 
@@ -169,13 +174,6 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
 {
     public const string HandlerKey = "record.import.discard";
 
-    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
-    {
-        RecordFields.CheckKey(parameters, errors);
-        StagedImportProfile.CheckProfileKey(parameters, errors);
-        errors.ExpectRedirect(parameters);
-    }
-
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The discard action is not set up.", "کنش لغو درست تنظیم نشده است."));
@@ -201,13 +199,6 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
 {
     public const string HandlerKey = "record.import.reject";
     public const int MaxRows = 1000;
-
-    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
-    {
-        RecordFields.CheckKey(parameters, errors);
-        StagedImportProfile.CheckProfileKey(parameters, errors);
-        errors.ExpectRedirect(parameters);
-    }
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

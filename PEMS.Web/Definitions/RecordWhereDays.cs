@@ -14,8 +14,7 @@ public static class RecordWhereDays
         => WhereDays.Is(op) && EntityJson.Str(operand) is { Length: > 0 } text && (text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) || WhereDays.Day(text, DateTime.Today) is not null);
 
     private static bool IsEntry(JsonNode? value) => value is JsonObject entry && entry.Any(p => WhereDays.Is(p.Key));
-    private static IEnumerable<JsonObject> Groups(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
-    public static bool Has(JsonObject where) => where.Any(e => IsEntry(e.Value) || e.Key.StartsWith('$') && Groups(e.Value).Any(Has));
+    public static bool Has(JsonObject where) => where.Any(e => IsEntry(e.Value) || e.Key.StartsWith('$') && Objects(e.Value).Any(Has));
 
     /// <summary>The where with its bound day operators as comparisons; null when a value is no day. Pure.</summary>
     public static JsonObject? Resolve(JsonObject where, DateTime today)
@@ -25,7 +24,7 @@ public static class RecordWhereDays
         {
             if (name.StartsWith('$') && value is JsonArray groups)
             {
-                var inner = Groups(groups).Select(g => Resolve(g, today)).ToList();
+                var inner = Objects(groups).Select(g => Resolve(g, today)).ToList();
                 if (inner.Contains(null)) return null;
                 resolved[name] = new JsonArray(inner.ToArray<JsonNode?>());
             }

@@ -20,13 +20,12 @@ public static class RecordWhereWhen
     public const int Max = 30;
     private const string DefaultValue = "true";
 
-    private static IEnumerable<JsonObject> Entries(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
 
     /// <summary>The shape of the entry: see the head of the file.</summary>
     public static bool Shape(JsonNode? node)
     {
         if (node is not JsonArray { Count: >= 1 and <= Max } list || list.Any(e => e is not JsonObject)) return false;
-        foreach (var entry in Entries(list))
+        foreach (var entry in Objects(list))
         {
             if (entry.Any(p => !PEMS.Application.Definitions.CatalogInputs.Of("where.when").Contains(p.Key))) return false;
             if (new[] { Without, With }.Any(k => entry[k] is { } right && !RecordSql.Permission.IsMatch(EntityJson.Str(right) ?? ""))) return false;
@@ -45,13 +44,13 @@ public static class RecordWhereWhen
     }
 
     /// <summary>The own fields the inner wheres read (for the start-up check of a where's names).</summary>
-    public static IEnumerable<string> FieldNames(JsonNode? node) => Entries(node).SelectMany(e => RecordWhere.FieldNames(e["where"] as JsonObject));
+    public static IEnumerable<string> FieldNames(JsonNode? node) => Objects(node).SelectMany(e => RecordWhere.FieldNames(e["where"] as JsonObject));
 
     /// <summary>The permissions of the <c>without</c> and <c>with</c> entries that the signed-in user holds (none without a user: the read stays narrow).</summary>
     public static async Task<IReadOnlySet<string>> HeldAsync(IServiceProvider services, JsonObject? where)
     {
         var held = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var asked in Entries(where?[Key]).SelectMany(e => new[] { EntityJson.Str(e[Without]), EntityJson.Str(e[With]) }).OfType<string>().Distinct(StringComparer.Ordinal))
+        foreach (var asked in Objects(where?[Key]).SelectMany(e => new[] { EntityJson.Str(e[Without]), EntityJson.Str(e[With]) }).OfType<string>().Distinct(StringComparer.Ordinal))
             if (services.GetService(typeof(ICurrentUserContext)) is ICurrentUserContext { Roles.Count: > 0 } user && services.GetService(typeof(IPermissionService)) is IPermissionService permissions
                 && asked.Split('.') is [var module, var action] && await permissions.HasPermissionAsync(user.Roles, module, action)) held.Add(asked);
         return held;
@@ -70,7 +69,7 @@ public static class RecordWhereWhen
         var applied = new JsonObject();
         var joined = new List<JsonNode?>();   // SCRUM-1082: a group whose names the where holds already stands beside it
         foreach (var (name, value) in where) if (name != Key) applied[name] = value?.DeepClone();
-        foreach (var entry in Entries(where[Key]))
+        foreach (var entry in Objects(where[Key]))
         {
             if (EntityJson.Str(entry[Without]) is { } without && held?.Contains(without) == true || EntityJson.Str(entry[With]) is { } needed && held?.Contains(needed) != true) continue;
             if (entry["param"] is not null && !Asked(entry, parameter?.Invoke(EntityJson.Str(entry["param"]) ?? "")?.Trim())) continue;
@@ -85,7 +84,7 @@ public static class RecordWhereWhen
         }
         if (joined.Count > 0)
         {
-            foreach (var group in RecordWhereGroups.Groups(applied[RecordWhereGroups.AllKey])) joined.Add(group.DeepClone());
+            foreach (var group in Objects(applied[RecordWhereGroups.AllKey])) joined.Add(group.DeepClone());
             applied[RecordWhereGroups.AllKey] = new JsonArray(joined.ToArray());
         }
         return applied;
