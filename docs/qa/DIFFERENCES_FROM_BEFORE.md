@@ -615,6 +615,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NC23 | Improvement | The colours on the top of a transmittal and of a vendor document followed the English word, so a Persian page had no colour | The colour follows the stored status in both languages | Transmittals, vendor documents |
 | NC24 | Improvement | The priority, confidentiality and party type choices of the incoming letter form of the document control centre and the action status of the document intelligence review were English on the Persian form | They are Persian there | Document control centre, document intelligence review |
 | NC25 | Improvement | The 28 days of a data book index, the weights of the health score and the limits of the quality list stood inside the queries | They stand in "Engineering document settings" with the same values | Data books, engineering dashboard |
+| NC26 | Improvement | The example text of a field on a vendor document form carried a company code and was English on the Persian form | It names departments, in both languages | Vendor documents |
 
 ## Changes, tasks, meetings, AI and reliability edited in the model (SCRUM-1427)
 
