@@ -156,7 +156,7 @@
         "width": 110,
         "buttons": [{ "key": "details", "url": "/p/replenishment-details?id={id}" }],
         "buttonsWidth": 140,
-        "args": { "id": "recommendations", "idField": "id", "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } } }
+        "args": { "id": "recommendations", "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } } }
       },
       "replenishment-sources": {
         "title": { "en": "Sources of the demand", "fa": "منابع تقاضا" },

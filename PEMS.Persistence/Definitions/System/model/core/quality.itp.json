@@ -113,7 +113,7 @@
         "title": { "en": "Linked ITPs", "fa": "ITPهای مرتبط" },
         "table": "def:related-table",
         "columns": [{ "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" }, "width": 160 }, { "key": "status", "width": 110 }],
-        "args": { "id": "itps", "idField": "id" },
+        "args": { "id": "itps" },
         "rows": {
           "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
           "version": 2,
@@ -153,7 +153,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
-        "args": { "id": "recent-itps", "idField": "id" },
+        "args": { "id": "recent-itps" },
         "rows": {
           "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
           "permission": "Inspection.View",

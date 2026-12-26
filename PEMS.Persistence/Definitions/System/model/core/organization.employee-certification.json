@@ -62,7 +62,7 @@
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-certification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
         "buttonsWidth": 110,
-        "args": { "id": "certifications", "idField": "id" },
+        "args": { "id": "certifications" },
         "rows": {
           "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },

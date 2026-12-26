@@ -104,7 +104,7 @@
           }
         ],
         "buttonsWidth": 360,
-        "args": { "id": "bids", "idField": "id" },
+        "args": { "id": "bids" },
         "rows": {
           "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
           "permission": "Tender.View",

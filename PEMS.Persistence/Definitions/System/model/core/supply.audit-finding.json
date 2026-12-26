@@ -56,7 +56,7 @@
           "closed"
         ],
         "width": 160,
-        "args": { "id": "supply-findings", "idField": "id" }
+        "args": { "id": "supply-findings" }
       }
     },
     "form": {

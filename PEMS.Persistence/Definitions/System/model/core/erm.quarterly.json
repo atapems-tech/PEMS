@@ -32,7 +32,6 @@
         "title": { "fa": "گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports" },
         "description": { "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.", "en": "High risks, open actions and events of a specialist area per quarter." },
         "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", { "key": "status" }],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: گزارش‌های فصلی تخصصی", "en": "New: Specialist quarterly reports" },
         "rows": {

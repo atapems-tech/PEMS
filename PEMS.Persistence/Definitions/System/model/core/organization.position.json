@@ -190,7 +190,6 @@
         "args": { "viewsKey": null },
         "rows": {
           "key": "organization-readiness-rows",
-          "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
           "roles": ["SystemAdmin"],
           "provider": "rows-pipeline",
           "parameters": {
@@ -227,7 +226,7 @@
           { "key": "assignmentTo", "header": { "en": "To", "fa": "تا" }, "width": 120 }
         ],
         "width": 110,
-        "args": { "id": "organization-chart", "idField": "id", "viewsKey": null },
+        "args": { "id": "organization-chart", "viewsKey": null },
         "parts": {
           "content": [
             {

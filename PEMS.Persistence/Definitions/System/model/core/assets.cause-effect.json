@@ -54,7 +54,7 @@
           }
         ],
         "buttonsWidth": 180,
-        "args": { "id": "cause-effects", "idField": "id" },
+        "args": { "id": "cause-effects" },
         "rows": {
           "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
           "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],

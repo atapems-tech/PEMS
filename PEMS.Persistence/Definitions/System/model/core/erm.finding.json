@@ -33,7 +33,6 @@
           "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
         },
         "columns": ["auditCode", "findingClass", { "key": "text", "width": 280 }, "dueOn"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" },
         "rows": {

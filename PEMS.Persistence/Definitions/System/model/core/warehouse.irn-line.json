@@ -175,7 +175,7 @@
       "irn-osd-osd": {
         "title": { "en": "Over, short and damaged report of a receipt", "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید" },
         "table": "data-grid",
-        "settings": { "pageSize": 50, "height": 480 },
+        "settings": { "pageSize": 50 },
         "columns": [
           { "key": "poLineNo", "header": { "en": "PO line", "fa": "ردیف سفارش" }, "width": 100, "type": "number" },
           { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 140 },

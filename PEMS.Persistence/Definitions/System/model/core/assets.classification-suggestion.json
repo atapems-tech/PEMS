@@ -112,7 +112,7 @@
           { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
         ],
-        "args": { "id": "queue", "url": "/d/classification-review-queue", "idField": "id" }
+        "args": { "id": "queue", "url": "/d/classification-review-queue" }
       }
     },
     "detail": {

@@ -44,7 +44,6 @@
         "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
         "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
         "rows": {

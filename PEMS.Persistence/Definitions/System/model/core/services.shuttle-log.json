@@ -42,7 +42,6 @@
         "new": { "fa": "گزارش سرویس جدید", "en": "New shuttle log" },
         "buttons": ["edit"],
         "buttonsWidth": 160,
-        "width": 140,
         "columns": [
           { "key": "log-date", "width": 120 },
           { "key": "route", "width": 180 },

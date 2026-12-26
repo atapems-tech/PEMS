@@ -34,7 +34,6 @@
         "title": { "fa": "اشتهای ریسک", "en": "Risk appetite" },
         "description": { "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.", "en": "Appetite statement per area with level and acceptance indicator." },
         "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
         "rows": {

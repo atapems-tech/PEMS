@@ -64,7 +64,7 @@
           { "key": "description", "width": 220 }
         ],
         "width": 120,
-        "args": { "id": "static", "idField": "id" },
+        "args": { "id": "static" },
         "rows": {
           "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
           "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],

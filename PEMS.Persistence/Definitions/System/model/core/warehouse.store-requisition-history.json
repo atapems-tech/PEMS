@@ -58,7 +58,7 @@
           { "key": "reason", "width": 300 }
         ],
         "width": 130,
-        "args": { "id": "history", "idField": "id" },
+        "args": { "id": "history" },
         "rows": {
           "title": { "fa": "تاریخچه‌ی وضعیت درخواست کالا", "en": "Store requisition status history" },
           "permission": "StoreRequisition.View",

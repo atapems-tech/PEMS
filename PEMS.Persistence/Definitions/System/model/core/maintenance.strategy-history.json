@@ -60,7 +60,7 @@
           { "key": "comment", "width": 240 }
         ],
         "width": 160,
-        "args": { "id": "strategy-history", "idField": "id", "title": null },
+        "args": { "id": "strategy-history", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["timestamp", "actor-name", "action", "from-status", "to-status", "changes-summary", "comment", { "name": "strategy", "hidden": true }],

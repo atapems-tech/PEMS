@@ -52,7 +52,7 @@
           { "key": "reason", "width": 260 }
         ],
         "width": 130,
-        "args": { "id": "irnHistory", "idField": "id" },
+        "args": { "id": "irnHistory" },
         "rows": {
           "title": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
           "permission": "IRN.View",

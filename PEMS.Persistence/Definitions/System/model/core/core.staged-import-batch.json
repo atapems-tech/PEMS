@@ -73,7 +73,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/avl-import-review?batchId={id}" }],
         "buttonsWidth": 120,
-        "args": { "id": "avl-import-batches", "idField": "id", "viewsKey": "avl-import-batches" },
+        "args": { "id": "avl-import-batches", "viewsKey": "avl-import-batches" },
         "parts": {
           "content": [
             {
@@ -141,7 +141,7 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "id": "equipment-import-batches", "idField": "id", "viewsKey": "equipment-import-batches" },
+        "args": { "id": "equipment-import-batches", "viewsKey": "equipment-import-batches" },
         "parts": {
           "content": [
             {
@@ -204,7 +204,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=history-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "history-import-batches", "idField": "id", "viewsKey": "history-import-batches" },
+        "args": { "id": "history-import-batches", "viewsKey": "history-import-batches" },
         "parts": {
           "content": [
             {
@@ -271,7 +271,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=mdr-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "mdr-import-batches", "idField": "id", "viewsKey": "mdr-import-batches" },
+        "args": { "id": "mdr-import-batches", "viewsKey": "mdr-import-batches" },
         "parts": {
           "content": [
             {
@@ -342,7 +342,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=reading-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "reading-import-batches", "idField": "id", "viewsKey": "reading-import-batches" },
+        "args": { "id": "reading-import-batches", "viewsKey": "reading-import-batches" },
         "parts": {
           "content": [
             {
@@ -409,7 +409,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=vdr-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "vdr-import-batches", "idField": "id", "viewsKey": "vdr-import-batches" },
+        "args": { "id": "vdr-import-batches", "viewsKey": "vdr-import-batches" },
         "parts": {
           "content": [
             {
@@ -477,7 +477,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "strategy-import-batches", "idField": "id", "viewsKey": "strategy-import-batches" }
+        "args": { "id": "strategy-import-batches", "viewsKey": "strategy-import-batches" }
       },
       "strategy-assignment-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی", "en": "Strategy assignment staged import history" },
@@ -496,12 +496,12 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "strategy-assignment-import-batches", "idField": "id", "viewsKey": "strategy-assignment-import-batches" }
+        "args": { "id": "strategy-assignment-import-batches", "viewsKey": "strategy-assignment-import-batches" }
       },
       "efla-batches": {
         "title": { "en": "Equipment functional location assignment batches", "fa": "دسته‌های تخصیص مکان عملیاتی به تجهیز" },
         "table": "data-grid",
-        "settings": { "pageSize": 25, "height": 480 },
+        "settings": { "pageSize": 25 },
         "columns": [
           { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
           { "key": "createdAtUtc", "width": 140, "type": "date", "header": { "en": "Imported", "fa": "تاریخ" } },
@@ -517,7 +517,7 @@
         "width": 80,
         "buttons": [{ "key": "open", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/staged-import-review?batchId={id}&import=efla" }],
         "buttonsWidth": 120,
-        "args": { "id": "batches", "idField": "id" },
+        "args": { "id": "batches" },
         "rows": {
           "description": { "en": "The staged assignment batches, newest first.", "fa": "دسته‌های مرحله‌ای تخصیص، جدیدترین اول." },
           "fields": [
@@ -559,7 +559,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "label": { "fa": "بررسی", "en": "Review" }, "url": "/p/staged-import-review?batchId={id}&import=mrs-import" }],
         "buttonsWidth": 120,
-        "args": { "id": "mrs-import-batches", "idField": "id", "viewsKey": "mrs-import-batches" },
+        "args": { "id": "mrs-import-batches", "viewsKey": "mrs-import-batches" },
         "rows": {
           "description": { "fa": "دسته‌های ورود مرحله‌ای MRS با تعداد ردیف‌ها و وضعیت ثبت نهایی.", "en": "Staged MRS import batches with row counts and commit status." },
           "fields": [
@@ -599,7 +599,7 @@
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/organization-import-review?batchId={id}" }],
         "buttonsWidth": 120,
-        "args": { "id": "organization-import-batches", "idField": "id", "viewsKey": "organization-import-batches" },
+        "args": { "id": "organization-import-batches", "viewsKey": "organization-import-batches" },
         "rows": {
           "description": { "en": "The staged imports of the organization structure, newest first.", "fa": "ایمپورت‌های مرحله‌ای ساختار سازمانی، جدیدترین اول." },
           "roles": ["SystemAdmin"],

@@ -833,7 +833,6 @@
         "args": {
           "id": "work-orders",
           "url": "/d/work-order-list?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}",
-          "idField": "id",
           "newUrl": "/f/work-order-create",
           "newLabel": { "en": "New work order", "fa": "دستورکار جدید" }
         },
@@ -915,7 +914,7 @@
           { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
         ],
         "width": 130,
-        "args": { "id": "work-orders-counts", "idField": "id" },
+        "args": { "id": "work-orders-counts" },
         "rows": {
           "permission": "WorkOrder.View",
           "provider": "record-aggregate",
@@ -940,7 +939,7 @@
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
         ],
         "width": 110,
-        "args": { "id": "work-orders", "idField": "id" }
+        "args": { "id": "work-orders" }
       },
       "cmms-ops-wo-status": {
         "title": { "en": "Work orders by status", "fa": "دستورکارها به تفکیک وضعیت" },
@@ -1024,7 +1023,7 @@
           { "key": "completionDate", "header": { "en": "Completion", "fa": "پایان" }, "sortable": false, "filterable": false, "type": "datetime" }
         ],
         "width": 170,
-        "args": { "id": "candidate-work-orders", "idField": "id" }
+        "args": { "id": "candidate-work-orders" }
       },
       "report-cmms-top-equipment": {
         "title": { "en": "Top equipment", "fa": "تجهیزات برتر" },
@@ -1056,7 +1055,7 @@
         "columns": [{ "key": "workOrderNumber", "width": 150 }, { "key": "status", "width": 130 }, { "key": "priority", "width": 110 }],
         "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "id": "strategy-tag-work-orders", "idField": "id", "title": null },
+        "args": { "id": "strategy-tag-work-orders", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["work-order-number", "status", "priority", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
@@ -1135,7 +1134,7 @@
           }
         ],
         "buttonsWidth": 1500,
-        "args": { "id": "work-order-actions", "idField": "id" },
+        "args": { "id": "work-order-actions" },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": [
@@ -1327,7 +1326,7 @@
           { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
         ],
         "width": 130,
-        "args": { "id": "work-orders-mine-counts", "url": "/d/work-order-counts", "idField": "id" }
+        "args": { "id": "work-orders-mine-counts", "url": "/d/work-order-counts" }
       },
       "work-order-mine": {
         "title": { "en": "My work orders", "fa": "دستورکارهای من" },
@@ -1346,13 +1345,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "url": "/WorkOrder/Details/{id}" }],
         "buttonsWidth": 120,
-        "args": {
-          "id": "work-orders-mine",
-          "idField": "id",
-          "viewsKey": "work-orders-mine",
-          "newUrl": "/f/work-order-create",
-          "newLabel": { "en": "New work order", "fa": "دستورکار جدید" }
-        },
+        "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستورکار جدید" } },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": [

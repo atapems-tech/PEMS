@@ -35,7 +35,6 @@
           "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
         },
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" },
         "rows": {

@@ -64,7 +64,7 @@
           }
         ],
         "buttonsWidth": 360,
-        "args": { "id": "invitation-log", "idField": "id" },
+        "args": { "id": "invitation-log" },
         "rows": {
           "permission": "Tender.View",
           "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],

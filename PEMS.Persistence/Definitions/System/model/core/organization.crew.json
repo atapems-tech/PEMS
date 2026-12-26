@@ -51,7 +51,7 @@
         ],
         "buttons": [{ "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }],
         "buttonsWidth": 160,
-        "args": { "id": "crews", "idField": "id" },
+        "args": { "id": "crews" },
         "rows": {
           "permission": "Crew.View",
           "fields": ["code", "name", "work-order"],
@@ -77,7 +77,7 @@
         "title": { "en": "Work order crews", "fa": "خدمه‌ی دستورکار" },
         "table": "def:related-table",
         "columns": [{ "key": "code", "width": 120 }, { "key": "name", "width": 220 }, { "key": "members", "width": 400, "header": { "en": "Members", "fa": "اعضا" } }],
-        "args": { "id": "crews", "idField": "id", "title": null },
+        "args": { "id": "crews", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "parameters": {

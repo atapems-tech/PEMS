@@ -117,12 +117,10 @@
           { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
           { "key": "contractId", "width": 90 }
         ],
-        "width": 140,
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
         "args": {
           "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
-          "idField": "id",
           "pageSize": 25,
           "height": 520,
           "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
@@ -186,8 +184,7 @@
           { "key": "ntpStatus", "header": { "en": "NTP", "fa": "ابلاغ" }, "width": 110 },
           { "key": "kickoffStatus", "header": { "en": "Kickoff", "fa": "شروع" }, "width": 110 }
         ],
-        "width": 140,
-        "args": { "id": "report-procurement-pipeline", "idField": "id" },
+        "args": { "id": "report-procurement-pipeline" },
         "rows": {
           "description": {
             "en": "A row for each tender: its package, winner, evaluations, contract, purchase orders, notice to proceed and kick-off meeting",

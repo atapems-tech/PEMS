@@ -48,7 +48,6 @@
           "loss",
           { "key": "status" }
         ],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
         "rows": {

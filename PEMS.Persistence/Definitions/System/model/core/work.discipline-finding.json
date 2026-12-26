@@ -79,8 +79,7 @@
           { "key": "failureCauseCode", "header": { "en": "Failure Cause", "fa": "علت خرابی" } },
           { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
         ],
-        "width": 140,
-        "args": { "id": "findings", "idField": "id", "title": null },
+        "args": { "id": "findings", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": ["cycle", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-date", { "name": "discipline", "hidden": true }],

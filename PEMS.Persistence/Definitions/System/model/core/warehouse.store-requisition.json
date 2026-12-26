@@ -202,7 +202,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/store-requisition-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/store-requisitions-grid?f.status={{params.status|url}}", "idField": "id" },
+        "args": { "url": "/d/store-requisitions-grid?f.status={{params.status|url}}" },
         "parts": {
           "content": [
             {
@@ -263,7 +263,7 @@
       "warehouse-intake-lines": {
         "title": { "fa": "اقلام دریافت انبار", "en": "Warehouse intake lines" },
         "table": "data-grid",
-        "settings": { "pageSize": 25, "height": 480 },
+        "settings": { "pageSize": 25 },
         "columns": [
           { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 300 },
           { "key": "supply", "header": { "en": "Supply", "fa": "نوع تأمین" }, "type": "badge", "tones": { "Stock": "neutral", "DirectPurchase": "warning" } },

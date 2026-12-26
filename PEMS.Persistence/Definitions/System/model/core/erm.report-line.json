@@ -43,7 +43,6 @@
           "en": "The register as it stood when a report was created: one row per active register row, kept unchanged for the monthly report."
         },
         "columns": ["code", "unitName", "entryType", { "key": "description", "width": 280 }, "rpn", "level", "strategy", "entryStatus"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
         "rows": {

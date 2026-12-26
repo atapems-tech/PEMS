@@ -128,7 +128,6 @@
         "args": {
           "id": "avl-entries",
           "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}",
-          "idField": "id",
           "viewsKey": "avl-entries"
         },
         "parts": {

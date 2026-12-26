@@ -106,7 +106,6 @@
           { "key": "employee", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
           { "key": "transactionDate", "width": 130, "type": "date" }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "post",

@@ -64,7 +64,7 @@
           { "key": "status_label", "sortable": false, "filterable": false },
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "maturity.assessment", "idField": "id", "newPermission": "maturity.assessment.write" },
+        "args": { "id": "maturity.assessment", "newPermission": "maturity.assessment.write" },
         "page": { "permission": "maturity.assessment.read" }
       }
     },

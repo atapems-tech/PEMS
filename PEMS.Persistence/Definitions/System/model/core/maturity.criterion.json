@@ -37,7 +37,7 @@
         "buttonsWidth": 260,
         "width": 180,
         "columns": ["process", "sub-process", { "key": "level", "width": 120 }, "criterion", { "key": "is-active", "width": 90 }],
-        "args": { "id": "maturity.criterion", "idField": "id", "newPermission": "maturity.criterion.write" },
+        "args": { "id": "maturity.criterion", "newPermission": "maturity.criterion.write" },
         "page": { "permission": "maturity.criterion.read" }
       }
     },

@@ -127,7 +127,7 @@
           }
         ],
         "buttonsWidth": 240,
-        "args": { "id": "responsibilities", "idField": "id" },
+        "args": { "id": "responsibilities" },
         "rows": {
           "description": { "en": "The responsibilities that own the approval steps, with their positions", "fa": "مسئولیت‌هایی که مالک گام‌های تأییدند، با سمت‌هایشان" },
           "permission": "PartCatalogue.Admin",

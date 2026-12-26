@@ -148,7 +148,7 @@
           { "key": "toggle", "url": "/a/instrument-toggle-active" }
         ],
         "buttonsWidth": 300,
-        "args": { "id": "instruments", "idField": "id", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
+        "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
         "parts": {
           "content": [
             {

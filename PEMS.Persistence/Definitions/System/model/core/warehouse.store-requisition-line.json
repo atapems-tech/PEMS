@@ -99,7 +99,7 @@
           }
         ],
         "buttonsWidth": 320,
-        "args": { "id": "lines", "idField": "id" },
+        "args": { "id": "lines" },
         "rows": {
           "title": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
           "permission": "StoreRequisition.View",

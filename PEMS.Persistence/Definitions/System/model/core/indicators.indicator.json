@@ -115,7 +115,7 @@
           { "key": "approval-choice_label", "sortable": false, "filterable": false },
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "indicators.indicator", "idField": "id", "newPermission": "indicators.indicator.write" },
+        "args": { "id": "indicators.indicator", "newPermission": "indicators.indicator.write" },
         "page": { "permission": "indicators.indicator.read" }
       }
     },

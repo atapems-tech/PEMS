@@ -86,7 +86,7 @@
           }
         ],
         "buttonsWidth": 140,
-        "args": { "id": "attachments", "idField": "id", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
+        "args": { "id": "attachments", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "fields": ["file-name", "kind", "file-size", "created-at", "storage-key", { "name": "uploaded-by", "hidden": true }],

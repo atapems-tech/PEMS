@@ -86,7 +86,6 @@
           "immediateAction",
           { "key": "status" }
         ],
-        "width": 140,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
         "rows": {

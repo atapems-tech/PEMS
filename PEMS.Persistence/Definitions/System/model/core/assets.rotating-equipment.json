@@ -67,7 +67,7 @@
           { "key": "description", "width": 220 }
         ],
         "width": 120,
-        "args": { "id": "rotating", "idField": "id" },
+        "args": { "id": "rotating" },
         "rows": {
           "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
           "fields": ["id", "equipment-type", "flow-rate", "head", "speed-rpm", "power-kw", "driver-type", "bearing-type", "lubrication-type", "description"],

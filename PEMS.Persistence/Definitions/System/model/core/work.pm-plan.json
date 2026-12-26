@@ -226,8 +226,7 @@
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
           { "key": "outOfSync", "width": 110, "type": "bool", "header": { "en": "Out Of Sync", "fa": "ناهمگام" }, "sortable": false, "filterable": false }
         ],
-        "width": 140,
-        "args": { "id": "strategy-plans", "idField": "id", "title": null },
+        "args": { "id": "strategy-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["plan-number", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
@@ -262,7 +261,7 @@
           },
           { "key": "nextDueDate", "width": 120, "type": "date", "header": { "en": "Next Due Date", "fa": "سررسید بعدی" } }
         ],
-        "args": { "id": "strategy-tag-plans", "idField": "id", "title": null },
+        "args": { "id": "strategy-tag-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["plan-number", "title", "next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],

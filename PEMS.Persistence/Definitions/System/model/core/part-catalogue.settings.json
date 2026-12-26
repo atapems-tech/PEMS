@@ -80,7 +80,6 @@
           { "key": "modifiedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "isPersisted", "header": { "en": "Saved", "fa": "ذخیره‌شده" }, "width": 100, "type": "bool" }
         ],
-        "width": 140,
         "args": { "id": "settings", "idField": "partNoGenerationMethod" },
         "rows": {
           "permission": "PartCatalogue.Admin",

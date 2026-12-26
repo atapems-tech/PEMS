@@ -310,7 +310,7 @@
           { "key": "move", "url": "/f/task-update-status?taskItemId={id}", "showWhen": "row.canMove == true", "label": { "en": "Move", "fa": "انتقال" } }
         ],
         "buttonsWidth": 300,
-        "args": { "idField": "id" },
+        "args": {},
         "parts": {
           "header": [
             {
@@ -578,7 +578,6 @@
         ],
         "buttonsWidth": 300,
         "args": {
-          "idField": "id",
           "newUrl": "/f/task-create",
           "newLabel": { "en": "New personal task", "fa": "وظیفه‌ی شخصی جدید" },
           "texts": { "empty": { "en": "No tasks here.", "fa": "وظیفه‌ای وجود ندارد." } }

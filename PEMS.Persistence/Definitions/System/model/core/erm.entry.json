@@ -84,7 +84,6 @@
           "strategy",
           { "key": "status" }
         ],
-        "width": 140,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها", "en": "New: Risk and opportunity register" },
         "args": {

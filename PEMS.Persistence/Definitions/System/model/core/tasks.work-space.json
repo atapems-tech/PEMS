@@ -207,7 +207,6 @@
         "buttonsWidth": 160,
         "args": {
           "id": "task-admin-spaces",
-          "idField": "id",
           "viewsKey": "task-admin-spaces",
           "newUrl": "/f/tm-create-space",
           "newLabel": { "en": "New space", "fa": "فضای جدید" },

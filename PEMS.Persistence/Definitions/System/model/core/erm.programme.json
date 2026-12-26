@@ -51,7 +51,6 @@
           "en": "Main programmes declared by the strategy office and the result of their risk assessment."
         },
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" },
         "rows": {

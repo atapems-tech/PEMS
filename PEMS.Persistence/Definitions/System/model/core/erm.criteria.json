@@ -37,7 +37,6 @@
           "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
         },
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status" }],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
         "rows": {

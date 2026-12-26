@@ -41,7 +41,6 @@
           { "key": "employees", "header": { "en": "Active employees", "fa": "کارکنان فعال" }, "type": "number", "href": "/p/employees?departmentId={id}" },
           { "key": "isActive", "width": 100 }
         ],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
         "new": { "en": "New department", "fa": "دپارتمان جدید" },

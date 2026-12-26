@@ -281,7 +281,7 @@
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
         "buttonsWidth": 100,
-        "args": { "id": "recent-ncrs", "idField": "id" },
+        "args": { "id": "recent-ncrs" },
         "rows": {
           "description": { "fa": "ده گزارش فعال تازه.", "en": "The ten newest active reports." },
           "permission": "Inspection.View",

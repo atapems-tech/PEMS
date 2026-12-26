@@ -82,7 +82,7 @@
           { "key": "remarks", "width": 200 }
         ],
         "width": 100,
-        "args": { "id": "calibrations", "idField": "id" },
+        "args": { "id": "calibrations" },
         "rows": {
           "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
           "fields": [

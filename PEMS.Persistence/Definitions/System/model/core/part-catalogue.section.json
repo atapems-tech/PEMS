@@ -39,7 +39,6 @@
           { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "set",

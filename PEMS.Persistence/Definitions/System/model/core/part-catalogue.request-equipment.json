@@ -87,7 +87,7 @@
           }
         ],
         "buttonsWidth": 100,
-        "args": { "id": "equipment", "idField": "id", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
+        "args": { "id": "equipment", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],

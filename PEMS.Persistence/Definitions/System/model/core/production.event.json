@@ -54,7 +54,6 @@
           { "key": "employee", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
           { "key": "details", "width": 320 }
         ],
-        "width": 140,
         "args": { "id": "events", "idField": "productionEventId" },
         "rows": {
           "title": { "en": "Production: Run events", "fa": "تولید: Run events" },

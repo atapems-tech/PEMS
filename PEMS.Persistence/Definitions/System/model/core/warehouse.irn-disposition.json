@@ -53,7 +53,7 @@
           "workflowOutcome"
         ],
         "width": 150,
-        "args": { "id": "irnDispositions", "idField": "id" },
+        "args": { "id": "irnDispositions" },
         "rows": {
           "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
           "permission": "IRN.View",

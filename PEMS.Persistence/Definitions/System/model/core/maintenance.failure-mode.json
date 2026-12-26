@@ -174,7 +174,6 @@
           { "key": "failureConsequence", "header": { "en": "Consequence", "fa": "پیامد" } },
           { "key": "isActive", "width": 80 }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "toggle",

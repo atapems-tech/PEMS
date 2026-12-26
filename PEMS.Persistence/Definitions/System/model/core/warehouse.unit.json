@@ -31,7 +31,6 @@
         "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
         "description": { "en": "Units of measure list (page definition)", "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)" },
         "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, "conversionFactor", { "key": "isActive", "width": 100 }],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
         "new": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
@@ -54,7 +53,6 @@
           { "key": "conversionFactor", "header": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
           { "key": "isActive", "width": 100 }
         ],
-        "width": 140,
         "buttons": [{ "key": "edit", "url": "/f/uoms/{id}" }, { "key": "toggle", "url": "/a/uoms-toggle" }],
         "buttonsWidth": 280,
         "args": { "id": "imd-uoms", "idField": "materialUOMId" }

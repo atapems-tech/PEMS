@@ -91,7 +91,7 @@
           { "key": "packageIdName", "header": { "fa": "بسته‌ی برنامه", "en": "Plan package" } }
         ],
         "width": 160,
-        "args": { "id": "supply-demand", "idField": "id" }
+        "args": { "id": "supply-demand" }
       }
     },
     "form": {

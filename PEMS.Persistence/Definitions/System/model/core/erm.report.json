@@ -46,7 +46,6 @@
         "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register" },
         "description": { "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.", "en": "Risk and crisis reports with validity status." },
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
-        "width": 140,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {

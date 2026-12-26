@@ -54,7 +54,6 @@
           "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."
         },
         "columns": [{ "key": "code" }, "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },
         "rows": {

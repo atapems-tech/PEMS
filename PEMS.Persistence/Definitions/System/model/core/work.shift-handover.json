@@ -118,7 +118,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
         "buttonsWidth": 360,
-        "args": { "id": "handovers", "idField": "id" }
+        "args": { "id": "handovers" }
       }
     },
     "form": {

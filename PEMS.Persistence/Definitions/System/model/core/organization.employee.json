@@ -183,7 +183,6 @@
           { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
           { "key": "status", "width": 160 }
         ],
-        "width": 140,
         "args": { "idField": "employeeId", "viewsKey": null },
         "rows": {
           "key": "organization-legacy-positions-rows",

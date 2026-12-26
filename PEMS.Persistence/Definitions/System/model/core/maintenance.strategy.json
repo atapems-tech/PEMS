@@ -501,7 +501,7 @@
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }, { "key": "edit", "url": "/f/strategy/{id}", "showWhen": "row.status != 'Retired'" }],
         "buttonsWidth": 180,
-        "args": { "id": "strategy-list", "idField": "id", "newUrl": "/f/strategy", "newLabel": { "en": "New strategy", "fa": "استراتژی جدید" } },
+        "args": { "id": "strategy-list", "newUrl": "/f/strategy", "newLabel": { "en": "New strategy", "fa": "استراتژی جدید" } },
         "parts": {
           "content": [
             {
@@ -646,7 +646,7 @@
           }
         ],
         "buttonsWidth": 900,
-        "args": { "id": "strategy-actions", "idField": "id" },
+        "args": { "id": "strategy-actions" },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": [
@@ -861,10 +861,9 @@
           { "key": "status" },
           { "key": "approvedAt", "type": "date", "header": { "en": "Approved At", "fa": "زمان تأیید" } }
         ],
-        "width": 140,
         "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }],
         "buttonsWidth": 100,
-        "args": { "id": "strategy-versions", "idField": "id", "title": null },
+        "args": { "id": "strategy-versions", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["status", "version-number", "approved-at", { "name": "family-id", "hidden": true }],

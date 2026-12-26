@@ -31,7 +31,6 @@
           "level",
           "isActive"
         ],
-        "width": 140,
         "buttons": ["edit", { "key": "add-under", "label": { "fa": "افزودن زیرمجموعه", "en": "Add under" }, "url": "/f/erm-rbs?parentId={id}" }, "toggle"],
         "new": { "fa": "جدید: ساختار شکست ریسک", "en": "New: Risk breakdown structure" },
         "rows": {

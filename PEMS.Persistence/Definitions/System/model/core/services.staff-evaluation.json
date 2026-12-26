@@ -39,7 +39,6 @@
         "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
         "new": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "width": 140,
         "columns": [
           { "key": "number", "width": 130 },
           { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },

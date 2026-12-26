@@ -187,7 +187,6 @@
           { "key": "status", "width": 160 },
           { "key": "createdAtUtc", "header": { "fa": "تاریخ ثبت", "en": "Submitted" }, "type": "date" }
         ],
-        "width": 140,
         "args": { "newUrl": "/f/km-suggestion", "newLabel": { "fa": "پیشنهاد جدید", "en": "New suggestion" } },
         "rows": {
           "description": { "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.", "en": "Suggestions the signed-in user submitted." },

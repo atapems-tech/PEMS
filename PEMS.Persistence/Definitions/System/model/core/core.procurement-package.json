@@ -115,7 +115,6 @@
           { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "type": "number" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" }
         ],
-        "width": 140,
         "buttons": [{ "key": "details", "url": "/p/procurement-package-details?id={id}" }],
         "buttonsWidth": 120,
         "args": {

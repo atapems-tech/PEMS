@@ -61,7 +61,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "review", "idField": "id", "title": null },
+        "args": { "id": "review", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": [{ "name": "discipline", "hidden": true }],

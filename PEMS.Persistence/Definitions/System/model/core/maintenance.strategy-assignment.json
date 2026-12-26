@@ -184,7 +184,7 @@
           }
         ],
         "buttonsWidth": 420,
-        "args": { "id": "strategy-assignments", "idField": "id", "title": null },
+        "args": { "id": "strategy-assignments", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": [
@@ -240,7 +240,7 @@
           { "key": "create-plan", "url": "/f/maintenance-plan-create/{id}", "label": { "en": "Create maintenance plan", "fa": "ایجاد برنامه نگهداری" } }
         ],
         "buttonsWidth": 120,
-        "args": { "id": "strategy-tag-assignments", "idField": "id", "title": null },
+        "args": { "id": "strategy-tag-assignments", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["strategy", "override-status", { "name": "equipment", "hidden": true }],

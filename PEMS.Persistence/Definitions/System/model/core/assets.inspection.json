@@ -178,7 +178,7 @@
           { "key": "inspector", "width": 150 },
           { "key": "result", "width": 120 }
         ],
-        "args": { "id": "inspections", "idField": "id" }
+        "args": { "id": "inspections" }
       },
       "equipment-inspections": {
         "title": { "en": "Inspections", "fa": "بازرسی‌ها" },

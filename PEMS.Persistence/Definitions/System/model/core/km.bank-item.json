@@ -116,7 +116,6 @@
         "title": { "fa": "بازنگری بانک دانش", "en": "Knowledge bank review" },
         "description": { "fa": "اقلام بانک دانش به ترتیب تاریخ بازنگری بعدی.", "en": "Bank items ordered by their next review date." },
         "columns": [{ "key": "code", "width": 120 }, { "key": "title", "width": 320 }, "itemStatus", "accessLevel", "nextReviewDate"],
-        "width": 140,
         "buttons": [{ "key": "edit", "url": "/f/km-bank-item/{id}" }],
         "buttonsWidth": 160,
         "rows": {

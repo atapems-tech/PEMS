@@ -86,7 +86,7 @@
         "width": 110,
         "buttons": [{ "key": "approve", "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}" }],
         "buttonsWidth": 120,
-        "args": { "id": "revisions", "idField": "id" },
+        "args": { "id": "revisions" },
         "rows": {
           "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
           "permission": "Contracts.View",

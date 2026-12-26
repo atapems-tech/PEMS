@@ -453,7 +453,7 @@
         "buttons": [{ "key": "open", "url": "/p/help-article-view?code={code}" }],
         "buttonsWidth": 120,
         "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type" }],
-        "args": { "id": "related", "idField": "id", "title": null }
+        "args": { "id": "related", "title": null }
       }
     },
     "form": {

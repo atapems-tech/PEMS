@@ -82,7 +82,6 @@
           { "key": "status", "width": 100 },
           { "key": "notifiedDate", "header": { "en": "Notified", "fa": "اعلان" }, "width": 110, "type": "date" }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "notify",
@@ -100,7 +99,7 @@
             "permission": "Inspection.Create"
           }
         ],
-        "args": { "id": "lines", "idField": "id" },
+        "args": { "id": "lines" },
         "rows": {
           "title": { "fa": "ردیف‌های ITP", "en": "ITP line items" },
           "description": { "fa": "ردیف‌های یک ITP به ترتیب شماره‌ی ردیف.", "en": "The line items of one ITP in the order of their sequence number." },

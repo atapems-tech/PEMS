@@ -51,7 +51,7 @@
           { "key": "reason", "width": 320, "sortable": false, "filterable": false }
         ],
         "width": 120,
-        "args": { "id": "status-history", "idField": "id" },
+        "args": { "id": "status-history" },
         "rows": {
           "permission": "WorkRequest.View",
           "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],

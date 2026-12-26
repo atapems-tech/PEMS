@@ -41,7 +41,6 @@
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
         "new": { "fa": "هزینه‌ی ایاب‌وذهاب جدید", "en": "New travel cost claim" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and total" } }, "edit"],
-        "width": 140,
         "columns": [
           "number",
           { "key": "claim-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },

@@ -114,7 +114,7 @@
           { "key": "safetyMarginDays", "header": { "fa": "حاشیه‌ی اطمینان (روز)", "en": "Safety margin (days)" }, "type": "number" }
         ],
         "width": 160,
-        "args": { "id": "supply-packages", "idField": "id" }
+        "args": { "id": "supply-packages" }
       }
     },
     "form": {

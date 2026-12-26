@@ -38,7 +38,7 @@
           "entered-by",
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "indicators.value", "idField": "id", "newPermission": "indicators.value.write" },
+        "args": { "id": "indicators.value", "newPermission": "indicators.value.write" },
         "page": { "permission": "indicators.value.read" }
       }
     },

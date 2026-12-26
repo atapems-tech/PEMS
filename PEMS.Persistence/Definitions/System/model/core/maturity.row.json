@@ -38,7 +38,7 @@
           "target-level",
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "maturity.row", "idField": "id", "newPermission": "maturity.row.write" },
+        "args": { "id": "maturity.row", "newPermission": "maturity.row.write" },
         "page": { "permission": "maturity.row.read" }
       }
     },

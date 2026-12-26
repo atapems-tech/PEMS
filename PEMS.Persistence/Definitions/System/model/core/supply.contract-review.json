@@ -63,7 +63,7 @@
           { "key": "reviewDate", "width": 120, "type": "date" }
         ],
         "width": 180,
-        "args": { "id": "reviews", "idField": "id" },
+        "args": { "id": "reviews" },
         "rows": {
           "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
           "permission": "Contracts.View",

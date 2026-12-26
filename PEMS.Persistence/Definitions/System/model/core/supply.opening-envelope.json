@@ -85,7 +85,7 @@
           "note"
         ],
         "width": 160,
-        "args": { "id": "supply-offers", "idField": "id" }
+        "args": { "id": "supply-offers" }
       }
     },
     "form": {

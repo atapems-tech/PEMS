@@ -60,7 +60,7 @@
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
         "buttonsWidth": 110,
-        "args": { "id": "qualifications", "idField": "id" },
+        "args": { "id": "qualifications" },
         "rows": {
           "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },

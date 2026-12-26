@@ -86,7 +86,7 @@
         "width": 130,
         "buttons": [{ "key": "entries", "label": { "fa": "ردیف‌ها", "en": "Entries" }, "url": "/p/avl?listVersionId={id}" }, { "key": "edit", "url": "/f/avl-version/{id}" }],
         "buttonsWidth": 170,
-        "args": { "id": "avl-versions", "idField": "id", "viewsKey": "avl-versions" },
+        "args": { "id": "avl-versions", "viewsKey": "avl-versions" },
         "parts": {
           "content": [
             {

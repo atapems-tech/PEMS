@@ -60,7 +60,6 @@
           { "key": "supplier", "width": 160 },
           { "key": "poNo", "header": { "en": "PO no", "fa": "شماره PO" } }
         ],
-        "width": 140,
         "args": { "id": "imports", "idField": "mrsImportBatchId" },
         "rows": {
           "title": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },

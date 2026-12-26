@@ -243,7 +243,7 @@
       "production-schedule-schedule": {
         "title": { "en": "Master production schedule", "fa": "برنامه زمان‌بندی تولید (MPS)" },
         "table": "data-grid",
-        "settings": { "pageSize": 25, "height": 480 },
+        "settings": { "pageSize": 25 },
         "columns": [
           { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 130 },
           { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
@@ -275,7 +275,6 @@
           { "key": "workCenter", "width": 120 },
           { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
         ],
-        "width": 140,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "orders", "idField": "productionOrderId" },

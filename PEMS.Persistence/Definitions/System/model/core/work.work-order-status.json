@@ -53,7 +53,7 @@
           { "key": "by", "header": { "en": "By", "fa": "توسط" } }
         ],
         "width": 160,
-        "args": { "id": "status-history", "idField": "id", "title": null },
+        "args": { "id": "status-history", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": ["reason", { "name": "from-status", "hidden": true }, { "name": "to-status", "hidden": true }, "changed-date", { "name": "changed-by", "hidden": true }],
