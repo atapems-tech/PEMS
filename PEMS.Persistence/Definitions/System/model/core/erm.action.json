@@ -66,6 +66,67 @@
         }
       }
     },
+    "form": {
+      "erm-action": {
+        "description": {
+          "en": "New: Treatment actions / Edit: Treatment actions (one form, create and edit modes)",
+          "fa": "جدید: اقدام‌های تیمار / ویرایش: اقدام‌های تیمار (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
+          "save": {
+            "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" },
+            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
+            "success": { "fa": "ذخیره شد.", "en": "Saved." },
+            "redirect": "/p/erm-action",
+            "steps": [
+              { "handler": "file.upload", "as": "evidence", "parameters": { "field": "evidence", "profile": "attachment", "folder": "erm" } },
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "erm-action",
+                  "map": {
+                    "code": "code",
+                    "entryId": "entryId",
+                    "description": "description",
+                    "descriptionFa": "descriptionFa",
+                    "unitId": "unitId",
+                    "doer": "doer",
+                    "followUpOwner": "followUpOwner",
+                    "startOn": "startOn",
+                    "dueOn": "dueOn",
+                    "progress": "progress",
+                    "actionState": "actionState",
+                    "evidenceKey": "evidence"
+                  },
+                  "required": ["entryId", "dueOn"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
+                },
+                "values": { "evidenceKey": "step:evidence.key" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: اقدام‌های تیمار", "en": "Edit: Treatment actions" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
+        "fields": [
+          "code",
+          "entryId",
+          "description",
+          "descriptionFa",
+          "unitId",
+          { "name": "doer", "optionsFrom": "erm-user-options" },
+          { "name": "followUpOwner", "optionsFrom": "erm-user-options" },
+          "startOn",
+          "dueOn",
+          "progress",
+          "actionState",
+          { "name": "evidence", "kind": "file", "span": 2 }
+        ]
+      }
+    },
     "reminders": [
       {
         "name": "overdue",

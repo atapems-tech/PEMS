@@ -69,6 +69,63 @@
         }
       }
     },
+    "form": {
+      "erm-event": {
+        "description": {
+          "en": "New: Risk events and losses / Edit: Risk events and losses (one form, create and edit modes)",
+          "fa": "جدید: رخدادها و زیان‌ها / ویرایش: رخدادها و زیان‌ها (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
+          "save": {
+            "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
+            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
+            "success": { "fa": "ذخیره شد.", "en": "Saved." },
+            "redirect": "/p/erm-event",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "erm-event",
+                  "map": {
+                    "code": "code",
+                    "occurredOn": "occurredOn",
+                    "entryId": "entryId",
+                    "description": "description",
+                    "descriptionFa": "descriptionFa",
+                    "consequence": "consequence",
+                    "consequenceFa": "consequenceFa",
+                    "loss": "loss",
+                    "reporter": "reporter",
+                    "lesson": "lesson",
+                    "lessonFa": "lessonFa"
+                  },
+                  "required": ["occurredOn"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: رخدادها و زیان‌ها", "en": "Edit: Risk events and losses" }, "actionKey": "erm-event-update" },
+        "fields": [
+          "code",
+          "occurredOn",
+          "entryId",
+          "description",
+          "descriptionFa",
+          { "name": "consequence", "kind": "textArea" },
+          { "name": "consequenceFa", "kind": "textArea" },
+          "loss",
+          { "name": "reporter", "optionsFrom": "erm-user-options" },
+          { "name": "lesson", "kind": "textArea" },
+          { "name": "lessonFa", "kind": "textArea" }
+        ]
+      }
+    },
     "sources": {
       "erm-events-by-risk": {
         "version": 1,

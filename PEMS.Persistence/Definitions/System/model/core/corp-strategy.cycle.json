@@ -19,6 +19,7 @@
       "legacy": { "recordType": "corp-strategy-cycle" },
       "origin": { "kind": "record-type", "key": "corp-strategy-cycle", "props": ["titleField", "fields", "permissions", "unique"] }
     },
+    "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
       { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
       { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
@@ -104,6 +105,32 @@
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "list": {
+      "corp-strategy-cycle": {
+        "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
+        "description": { "fa": "فهرست دوره‌ی برنامه‌ریزی (تعریف صفحه)", "en": "Planning cycle list (page definition)" },
+        "columns": [
+          { "key": "code", "header": null },
+          "title",
+          { "key": "titleFa", "header": null },
+          "startYear",
+          "endYear",
+          "ife",
+          "efe",
+          "ieCell",
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" },
+        "rows": {
+          "title": { "fa": "ردیف‌های دوره‌ی برنامه‌ریزی", "en": "Planning cycle rows" },
+          "description": { "fa": "خواندن جدول دوره‌ی برنامه‌ریزی", "en": "Reads the planning cycle table" },
+          "search": ["code", "title", "titleFa"],
+          "sort": ["code"]
+        }
+      }
+    },
     "form": {
       "corp-strategy-cycle": {
         "description": {
@@ -116,38 +143,80 @@
         "fields": ["code", "title", "titleFa", "startYear", "endYear"]
       }
     },
-    "sources": {
-      "corp-strategy-cycle-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های دوره‌ی برنامه‌ریزی", "en": "Planning cycle rows" },
-        "description": { "fa": "خواندن جدول دوره‌ی برنامه‌ریزی", "en": "Reads the planning cycle table" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-cycle",
-            "fields": [
-              "code",
-              "title",
-              "titleFa",
-              "startYear",
-              "endYear",
-              "internalScore",
-              "internalConfirmations",
-              "externalScore",
-              "externalConfirmations",
-              "ife",
-              "efe",
-              "ieColumn",
-              "ieRow",
-              "ieCell",
-              "zone",
-              "zoneFa",
-              "isActive"
-            ],
-            "search": ["code", "title", "titleFa"],
-            "sort": ["code"]
-          }
+    "detail": {
+      "corp-strategy-cycle-details": {
+        "title": { "fa": "جزئیات دوره‌ی برنامه‌ریزی", "en": "Planning cycle: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-cycle-record",
+                "fields": [
+                  "code",
+                  "title",
+                  "titleFa",
+                  "startYear",
+                  "endYear",
+                  "internalScore",
+                  "internalConfirmations",
+                  "externalScore",
+                  "externalConfirmations",
+                  "ife",
+                  "efe",
+                  "ieColumn",
+                  "ieRow",
+                  "ieCell",
+                  "zone",
+                  "zoneFa",
+                  "isActive"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/corp-strategy-cycle-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/corp-strategy-cycle/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "factor",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-cycle-factor",
+                "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
+                "url": "/d/corp-strategy-factor-grid?f.cycleId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
+                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "key": "titleFa", "width": 160 },
+                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
+                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "factor-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "factor-new",
+                "blocks": [{ "type": "link", "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
+              }
+            }
+          ]
         }
       }
     }

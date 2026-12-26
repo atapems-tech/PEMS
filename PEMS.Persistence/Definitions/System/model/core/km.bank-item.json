@@ -162,6 +162,103 @@
         }
       }
     },
+    "form": {
+      "km-bank-item": {
+        "description": {
+          "en": "New knowledge bank item / Edit knowledge bank item (one form, create and edit modes)",
+          "fa": "ثبت قلم بانک دانش / ویرایش قلم بانک دانش (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "ثبت قلم بانک دانش", "en": "New knowledge bank item" },
+          "save": {
+            "description": { "fa": "یک قلم بانک دانش ثبت می‌کند.", "en": "Creates a knowledge bank item." },
+            "success": { "fa": "قلم بانک دانش ثبت شد.", "en": "Knowledge bank item saved." },
+            "redirect": "/p/km-bank",
+            "steps": [
+              { "handler": "file.upload", "as": "document", "parameters": { "field": "document", "profile": "attachment", "folder": "knowledge" } },
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "km-bank-item",
+                  "map": {
+                    "code": "code",
+                    "title": "title",
+                    "titleFa": "titleFa",
+                    "categoryId": "categoryId",
+                    "itemKind": "itemKind",
+                    "unit": "unit",
+                    "unitFa": "unitFa",
+                    "itemDate": "itemDate",
+                    "itemVersion": "itemVersion",
+                    "accessLevel": "accessLevel",
+                    "origin": "origin",
+                    "keywords": "keywords",
+                    "nextReviewDate": "nextReviewDate",
+                    "itemStatus": "itemStatus",
+                    "documentKey": "document"
+                  },
+                  "required": ["title", "titleFa", "categoryId", "itemKind", "unit", "unitFa", "accessLevel", "itemStatus"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }]
+                },
+                "values": { "documentKey": "step:document.key" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش قلم بانک دانش", "en": "Edit knowledge bank item" }, "fields": { "code": null, "document": null } },
+        "fields": [
+          "code",
+          "title",
+          "titleFa",
+          "categoryId",
+          {
+            "name": "itemKind",
+            "kind": "select",
+            "options": [
+              { "value": "Lesson", "label": { "fa": "درس‌آموخته", "en": "Lesson" } },
+              { "value": "Interview", "label": { "fa": "مصاحبه", "en": "Interview" } },
+              { "value": "VisitReport", "label": { "fa": "گزارش بازدید", "en": "Visit report" } },
+              { "value": "Study", "label": { "fa": "مطالعه", "en": "Study" } },
+              { "value": "Presentation", "label": { "fa": "ارائه", "en": "Presentation" } },
+              { "value": "ExternalReference", "label": { "fa": "مرجع بیرونی", "en": "External reference" } }
+            ],
+            "maxLength": null
+          },
+          "unit",
+          "unitFa",
+          "itemDate",
+          "itemVersion",
+          {
+            "name": "accessLevel",
+            "kind": "select",
+            "options": [
+              { "value": "Public", "label": { "fa": "عمومی", "en": "Public" } },
+              { "value": "Internal", "label": { "fa": "داخلی", "en": "Internal" } },
+              { "value": "Confidential", "label": { "fa": "محرمانه", "en": "Confidential" } }
+            ],
+            "maxLength": null
+          },
+          { "name": "document", "kind": "file" },
+          "origin",
+          "keywords",
+          "nextReviewDate",
+          {
+            "name": "itemStatus",
+            "kind": "select",
+            "options": [
+              { "value": "Draft", "label": { "fa": "پیش‌نویس", "en": "Draft" } },
+              { "value": "Published", "label": { "fa": "منتشرشده", "en": "Published" } },
+              { "value": "UnderReview", "label": { "fa": "در بازنگری", "en": "Under review" } },
+              { "value": "Archived", "label": { "fa": "بایگانی‌شده", "en": "Archived" } }
+            ],
+            "maxLength": null
+          }
+        ]
+      }
+    },
     "detail": {
       "km-bank-view": {
         "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },

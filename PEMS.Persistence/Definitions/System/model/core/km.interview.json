@@ -19,7 +19,7 @@
       "legacy": { "recordType": "km-interview" },
       "origin": { "kind": "record-type", "key": "km-interview", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
     },
-    "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic" },
+    "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic", "page": "km-interviews" },
     "fields": [
       {
         "name": "code",
@@ -80,28 +80,147 @@
         }
       }
     },
-    "sources": {
-      "km-interview-workflow": {
-        "version": 1,
-        "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" },
-        "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.", "en": "Stages, waiting actions and history of the workflow of one interview." },
-        "payload": { "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "km-interview" } }
-      }
-    },
-    "actions": {
-      "km-interview-edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش مصاحبه‌ی دانش ضمنی", "en": "Edit tacit knowledge interview" },
-        "description": { "fa": "مصاحبه‌ی دانش ضمنی را ذخیره می‌کند.", "en": "Saves a tacit knowledge interview." },
-        "payload": {
-          "kind": "convention",
-          "parameters": {
+    "form": {
+      "km-interview": {
+        "description": {
+          "en": "New tacit knowledge interview / Edit tacit knowledge interview (one form, create and edit modes)",
+          "fa": "ثبت مصاحبه‌ی دانش ضمنی / ویرایش مصاحبه‌ی دانش ضمنی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "ثبت مصاحبه‌ی دانش ضمنی", "en": "New tacit knowledge interview" },
+          "save": {
+            "description": { "fa": "یک مصاحبه‌ی دانش ضمنی ثبت می‌کند.", "en": "Creates a tacit knowledge interview." },
+            "success": { "fa": "مصاحبه‌ی دانش ضمنی ثبت شد.", "en": "Tacit knowledge interview saved." },
+            "redirect": "/p/km-interviews",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "km-interview",
+                  "map": {
+                    "code": "code",
+                    "keyEmployeeId": "keyEmployeeId",
+                    "criticalItemId": "criticalItemId",
+                    "interviewer": "interviewer",
+                    "interviewDate": "interviewDate",
+                    "recordingConsent": "recordingConsent",
+                    "outputs": "outputs"
+                  },
+                  "required": ["keyEmployeeId", "interviewer", "interviewDate"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }]
+                }
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "fa": "ویرایش مصاحبه‌ی دانش ضمنی", "en": "Edit tacit knowledge interview" },
+          "fields": { "code": null },
+          "save": {
+            "title": { "fa": "ویرایش مصاحبه‌ی دانش ضمنی", "en": "Edit tacit knowledge interview" },
+            "description": { "fa": "مصاحبه‌ی دانش ضمنی را ذخیره می‌کند.", "en": "Saves a tacit knowledge interview." },
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
                 "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
               }
             ]
+          }
+        },
+        "fields": [
+          "code",
+          "keyEmployeeId",
+          "criticalItemId",
+          { "name": "interviewer", "label": { "fa": "مصاحبه‌کننده", "en": "Interviewer" }, "optionsFrom": "erm-user-options" },
+          "interviewDate",
+          { "name": "recordingConsent", "kind": "switch" },
+          { "name": "outputs", "kind": "textArea" }
+        ]
+      }
+    },
+    "detail": {
+      "km-interview-view": {
+        "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
+        "description": { "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.", "en": "Details of a tacit knowledge interview with its rows." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "km-interview-record",
+                "fields": [
+                  "code",
+                  { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
+                  { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
+                  "interviewer",
+                  { "key": "interviewDate", "type": null },
+                  "recordingConsent",
+                  { "key": "outputs", "wide": null },
+                  "status"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/km-interview-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "km-interview-workflow", "url": "/d/km-interview-workflow?f.id={{params.id|url}}", "action": "/a/km-interview-workflow-execute", "history": true }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
+                  { "type": "link", "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "km-interview-answer",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "km-interview-answer",
+                "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+                "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "questionLabel", "header": { "fa": "پرسش", "en": "Question" }, "width": 200 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 140,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        },
+        "reads": {
+          "km-interview-workflow": {
+            "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" },
+            "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.", "en": "Stages, waiting actions and history of the workflow of one interview." },
+            "provider": "model-workflow",
+            "recordType": "km-interview"
+          }
+        },
+        "actions": {
+          "km-interview-workflow-execute": {
+            "title": { "fa": "اقدام گردش‌کار مصاحبه", "en": "Workflow action on the interview" },
+            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
+            "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
+            "handler": "workflow.transition",
+            "recordType": "km-interview"
           }
         }
       }

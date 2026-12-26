@@ -19,6 +19,7 @@
       "legacy": { "recordType": "erm-body" },
       "origin": { "kind": "record-type", "key": "erm-body", "props": ["titleField", "fields", "permissions", "unique"] }
     },
+    "menu": { "in": "erm", "order": 13, "key": "erm-body-link" },
     "fields": [
       { "name": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true, "searchable": true, "sortable": "asc" },
       { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "searchable": true },
@@ -30,6 +31,22 @@
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "list": {
+      "erm-body": {
+        "title": { "fa": "ارکان حاکمیتی", "en": "Governance bodies" },
+        "description": { "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.", "en": "Risk committee and working groups; their meetings use the Meeting record." },
+        "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
+        "width": 140,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" },
+        "rows": {
+          "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": ["code", "title", "chairRole", "titleFa"],
+          "sort": ["code"]
+        }
+      }
+    },
     "form": {
       "erm-body": {
         "description": {
@@ -43,20 +60,54 @@
         "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", "meetingsPerYear", "documentRef"]
       }
     },
-    "sources": {
-      "erm-body-grid": {
-        "version": 1,
-        "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
-        "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-body",
-            "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", "meetingsPerYear", "documentRef", "isActive"],
-            "search": ["code", "title", "chairRole", "titleFa"],
-            "sort": ["code"]
-          }
+    "detail": {
+      "erm-body-details": {
+        "title": { "fa": "جزئیات ارکان حاکمیتی", "en": "Governance bodies: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": { "id": "erm-body-record", "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", { "key": "meetingsPerYear", "type": null }, "documentRef"] },
+              "bindings": { "record": { "source": "/d/erm-body-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/erm-body/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/erm-body", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "body-meeting",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "erm-body-body-meeting",
+                "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
+                "url": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" }, "width": 140 },
+                  { "key": "decisions", "header": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" }, "width": 140 },
+                  { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" }, "width": 140 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "body-meeting-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "body-meeting-new",
+                "blocks": [{ "type": "link", "href": "/f/erm-body-meeting?bodyId={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
+              }
+            }
+          ]
         }
       }
     }

@@ -92,6 +92,75 @@
         }
       }
     },
+    "form": {
+      "corp-strategy-corrective-action": {
+        "description": {
+          "en": "New corrective action / Edit: Corrective action (one form, create and edit modes)",
+          "fa": "اقدام اصلاحی جدید / ویرایش: اقدام اصلاحی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "اقدام اصلاحی جدید", "en": "New corrective action" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "title": { "fa": "ثبت اقدام اصلاحی", "en": "Add corrective action" },
+            "description": { "fa": "ذخیره‌ی اقدام اصلاحی جدید", "en": "Saves a new corrective action" },
+            "success": { "fa": "اقدام اصلاحی ثبت شد.", "en": "Corrective action saved." },
+            "redirect": "/p/corp-strategy-corrective-action",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "corp-strategy-corrective-action",
+                  "map": {
+                    "code": "code",
+                    "level": "level",
+                    "objectiveId": "objectiveId",
+                    "microObjectiveId": "microObjectiveId",
+                    "measurementId": "measurementId",
+                    "unitCode": "unitCode",
+                    "unitId": "unitId",
+                    "periodYear": "periodYear",
+                    "quarter": "quarter",
+                    "deviation": "deviation",
+                    "deviationFa": "deviationFa",
+                    "rootCause": "rootCause",
+                    "rootCauseFa": "rootCauseFa",
+                    "remedy": "remedy",
+                    "remedyFa": "remedyFa",
+                    "caOwner": "caOwner",
+                    "dueDate": "dueDate"
+                  },
+                  "required": ["level", "deviation", "deviationFa"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: اقدام اصلاحی", "en": "Edit: Corrective action" }, "actionKey": "corp-strategy-corrective-action-update", "warnOnLeave": true },
+        "fields": [
+          "code",
+          "level",
+          "objectiveId",
+          "microObjectiveId",
+          "measurementId",
+          "unitCode",
+          { "name": "unitId", "optionsFrom": "corp-strategy-department-options" },
+          "periodYear",
+          "quarter",
+          "deviation",
+          "deviationFa",
+          "rootCause",
+          "rootCauseFa",
+          "remedy",
+          "remedyFa",
+          { "name": "caOwner", "optionsFrom": "erm-user-options" },
+          "dueDate"
+        ]
+      }
+    },
     "detail": {
       "corp-strategy-corrective-action-details": {
         "title": { "fa": "جزئیات اقدام اصلاحی", "en": "Corrective action: details" },

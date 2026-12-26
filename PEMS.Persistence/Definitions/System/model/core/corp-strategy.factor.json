@@ -22,7 +22,8 @@
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 27, "key": "corp-strategy-swot-link", "page": "corp-strategy-swot" },
-        { "in": "corp-strategy", "order": 28, "key": "corp-strategy-ife-efe-link", "page": "corp-strategy-ife-efe" }
+        { "in": "corp-strategy", "order": 28, "key": "corp-strategy-ife-efe-link", "page": "corp-strategy-ife-efe" },
+        { "in": "corp-strategy", "order": 25, "key": "corp-strategy-factor-link", "page": "corp-strategy-factor" }
       ]
     },
     "fields": [
@@ -98,6 +99,33 @@
       "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
     },
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "list": {
+      "corp-strategy-factor": {
+        "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
+        "description": { "fa": "فهرست عامل SWOT (تعریف صفحه)", "en": "SWOT factor list (page definition)" },
+        "columns": [
+          { "key": "code", "header": null },
+          "swotTypeName",
+          "sideName",
+          "perspectiveName",
+          "title",
+          { "key": "titleFa", "header": null },
+          "confirmations",
+          "rating",
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "عامل SWOT جدید", "en": "New swot factor" },
+        "rows": {
+          "title": { "fa": "ردیف‌های عامل SWOT", "en": "SWOT factor rows" },
+          "description": { "fa": "خواندن جدول عامل SWOT", "en": "Reads the swot factor table" },
+          "search": ["code", "title", "titleFa"],
+          "sort": ["code"],
+          "lookups": { "swotTypeName": "swotType.title", "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+        }
+      }
+    },
     "form": {
       "corp-strategy-factor": {
         "description": { "en": "New swot factor / Edit: SWOT factor (one form, create and edit modes)", "fa": "عامل SWOT جدید / ویرایش: عامل SWOT (یک فرم، حالت ایجاد و ویرایش)" },
@@ -120,6 +148,223 @@
           "confirmations",
           "rating"
         ]
+      }
+    },
+    "detail": {
+      "corp-strategy-factor-details": {
+        "title": { "fa": "جزئیات عامل SWOT", "en": "SWOT factor: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-factor-record",
+                "fields": [
+                  "code",
+                  "swotTypeName",
+                  "sideName",
+                  "cycleName",
+                  "perspectiveName",
+                  "factorGroup",
+                  "factorGroupFa",
+                  "title",
+                  "titleFa",
+                  "source",
+                  "evidence",
+                  "evidenceFa",
+                  "confirmations",
+                  "rating",
+                  "weightedBase",
+                  "surveyResponses",
+                  "surveyAgree",
+                  "surveyMean",
+                  "isActive"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/corp-strategy-factor-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/corp-strategy-factor/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "survey-response",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-factor-survey-response",
+                "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
+                "url": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" }, "width": 160 },
+                  { "key": "respondent", "header": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "width": 160 },
+                  { "key": "agree", "header": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "width": 160, "type": "bool" },
+                  { "key": "rating", "header": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "width": 160, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "survey-response-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "survey-response-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}",
+                    "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "macro-strategy-internalFactorId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-factor-macro-strategy-internalFactorId",
+                "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
+                "url": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "key": "titleFa", "width": 160 },
+                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "macro-strategy-internalFactorId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "macro-strategy-internalFactorId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-macro-strategy?internalFactorId={{params.id|url}}",
+                    "text": { "fa": "جدید: استراتژی کلان (عامل داخلی)", "en": "New: Macro strategy (Internal factor)" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "macro-strategy-externalFactorId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-factor-macro-strategy-externalFactorId",
+                "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
+                "url": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "key": "titleFa", "width": 160 },
+                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "macro-strategy-externalFactorId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "macro-strategy-externalFactorId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-macro-strategy?externalFactorId={{params.id|url}}",
+                    "text": { "fa": "جدید: استراتژی کلان (عامل خارجی)", "en": "New: Macro strategy (External factor)" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "unit-strategy-internalFactorId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-factor-unit-strategy-internalFactorId",
+                "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
+                "url": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "key": "titleFa", "width": 160 },
+                  { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
+                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "unit-strategy-internalFactorId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "unit-strategy-internalFactorId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-unit-strategy?internalFactorId={{params.id|url}}",
+                    "text": { "fa": "جدید: استراتژی واحد (عامل داخلی)", "en": "New: Unit strategy (Internal factor)" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "unit-strategy-externalFactorId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-factor-unit-strategy-externalFactorId",
+                "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
+                "url": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "key": "titleFa", "width": 160 },
+                  { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" }, "width": 160 },
+                  { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "unit-strategy-externalFactorId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "unit-strategy-externalFactorId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-unit-strategy?externalFactorId={{params.id|url}}",
+                    "text": { "fa": "جدید: استراتژی واحد (عامل خارجی)", "en": "New: Unit strategy (External factor)" }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     },
     "views": {
@@ -369,49 +614,6 @@
             "sort": ["code"],
             "where": { "isActive": true, "swotType": "W" },
             "lookups": { "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
-          }
-        }
-      }
-    },
-    "sources": {
-      "corp-strategy-factor-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های عامل SWOT", "en": "SWOT factor rows" },
-        "description": { "fa": "خواندن جدول عامل SWOT", "en": "Reads the swot factor table" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-factor",
-            "fields": [
-              "code",
-              "swotType",
-              "side",
-              "cycleId",
-              "perspective",
-              "factorGroup",
-              "factorGroupFa",
-              "title",
-              "titleFa",
-              "source",
-              "evidence",
-              "evidenceFa",
-              "confirmations",
-              "rating",
-              "weightedBase",
-              "surveyResponses",
-              "surveyAgree",
-              "surveyMean",
-              "isActive"
-            ],
-            "search": ["code", "title", "titleFa"],
-            "sort": ["code"],
-            "lookups": [
-              { "name": "swotTypeName", "field": "swotType", "label": "title" },
-              { "name": "sideName", "field": "side", "label": "title" },
-              { "name": "cycleName", "field": "cycleId", "label": "title" },
-              { "name": "perspectiveName", "field": "perspective", "label": "title" }
-            ]
           }
         }
       }

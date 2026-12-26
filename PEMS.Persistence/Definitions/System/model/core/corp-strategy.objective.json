@@ -19,7 +19,12 @@
       "legacy": { "recordType": "corp-strategy-objective" },
       "origin": { "kind": "record-type", "key": "corp-strategy-objective", "props": ["titleField", "fields", "permissions", "unique"] }
     },
-    "menu": { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link" },
+    "menu": {
+      "links": [
+        { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link", "page": "corp-strategy-weights" },
+        { "in": "corp-strategy", "order": 31, "key": "corp-strategy-objective-link", "page": "corp-strategy-objective" }
+      ]
+    },
     "fields": [
       { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
       { "name": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy-perspective", "required": true },
@@ -52,6 +57,404 @@
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "list": {
+      "corp-strategy-objective": {
+        "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
+        "description": { "fa": "فهرست هدف راهبردی (تعریف صفحه)", "en": "Strategic objective list (page definition)" },
+        "columns": [
+          { "key": "code", "header": null },
+          "perspectiveName",
+          "title",
+          { "key": "titleFa", "header": null },
+          "indicatorCode",
+          "approvedWeight",
+          "unitImportance",
+          "status",
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
+        "rows": {
+          "title": { "fa": "ردیف‌های هدف راهبردی", "en": "Strategic objective rows" },
+          "description": { "fa": "خواندن جدول هدف راهبردی", "en": "Reads the strategic objective table" },
+          "search": ["code", "title", "titleFa", "indicatorCode"],
+          "sort": ["code"],
+          "lookups": {
+            "perspectiveName": "perspective.title",
+            "macroStrategyName": "macroStrategyId.title",
+            "indicatorName": "indicatorId.name",
+            "directionName": "direction.title"
+          }
+        }
+      }
+    },
+    "form": {
+      "corp-strategy-objective": {
+        "description": {
+          "en": "New strategic objective / Edit: Strategic objective (one form, create and edit modes)",
+          "fa": "هدف راهبردی جدید / ویرایش: هدف راهبردی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "title": { "fa": "ثبت هدف راهبردی", "en": "Add strategic objective" },
+            "description": { "fa": "ذخیره‌ی هدف راهبردی جدید", "en": "Saves a new strategic objective" },
+            "success": { "fa": "هدف راهبردی ثبت شد.", "en": "Strategic objective saved." },
+            "redirect": "/p/corp-strategy-objective",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "corp-strategy-objective",
+                  "map": {
+                    "code": "code",
+                    "perspective": "perspective",
+                    "title": "title",
+                    "titleFa": "titleFa",
+                    "macroStrategyId": "macroStrategyId",
+                    "indicatorCode": "indicatorCode",
+                    "indicatorId": "indicatorId",
+                    "unitOfMeasure": "unitOfMeasure",
+                    "direction": "direction",
+                    "baseline": "baseline",
+                    "approvedWeight": "approvedWeight",
+                    "swotImportance": "swotImportance"
+                  },
+                  "required": ["code", "perspective", "title", "titleFa", "direction"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: هدف راهبردی", "en": "Edit: Strategic objective" }, "actionKey": "corp-strategy-objective-update", "warnOnLeave": true },
+        "fields": [
+          "code",
+          "perspective",
+          "title",
+          "titleFa",
+          "macroStrategyId",
+          "indicatorCode",
+          "indicatorId",
+          "unitOfMeasure",
+          "direction",
+          "baseline",
+          "approvedWeight",
+          "swotImportance"
+        ]
+      }
+    },
+    "detail": {
+      "corp-strategy-objective-details": {
+        "title": { "fa": "جزئیات هدف راهبردی", "en": "Strategic objective: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-objective-record",
+                "fields": [
+                  "code",
+                  "perspectiveName",
+                  "title",
+                  "titleFa",
+                  "macroStrategyName",
+                  "indicatorCode",
+                  "indicatorName",
+                  "unitOfMeasure",
+                  "directionName",
+                  "baseline",
+                  "approvedWeight",
+                  "swotImportance",
+                  "unitImportance",
+                  { "key": "status", "type": "badge" },
+                  "isActive"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/corp-strategy-objective-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "corp-strategy-objective-workflow",
+                "url": "/d/corp-strategy-objective-workflow?f.id={{params.id|url}}",
+                "action": "/a/corp-strategy-objective-workflow-execute",
+                "history": true
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/corp-strategy-objective/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/corp-strategy-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "objective-goal",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-objective-goal",
+                "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
+                "url": "/d/corp-strategy-objective-goal-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [{ "key": "macroGoalName", "header": { "fa": "هدف کلان", "en": "Macro goal" }, "width": 160 }],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "objective-goal-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "objective-goal-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-objective-goal?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: پیوند هدف راهبردی و هدف کلان", "en": "New: Objective and macro goal link" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "objective-strategy",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-objective-strategy",
+                "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
+                "url": "/d/corp-strategy-objective-strategy-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "objective-strategy-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "objective-strategy-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-objective-strategy?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "objective-target",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-objective-target",
+                "title": { "fa": "هدف سالانه", "en": "Yearly target" },
+                "url": "/d/corp-strategy-objective-target-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "planYear", "header": { "fa": "سال برنامه", "en": "Plan year" }, "width": 160, "type": "number" },
+                  { "key": "target", "header": { "fa": "مقدار هدف", "en": "Target" }, "width": 160, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "objective-target-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "objective-target-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-objective-target?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: هدف سالانه", "en": "New: Yearly target" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "unit-importance",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-unit-importance",
+                "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
+                "url": "/d/corp-strategy-unit-importance-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "key": "unitName", "header": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "width": 160 },
+                  { "key": "score", "header": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "width": 160, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "unit-importance-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "unit-importance-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-unit-importance?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: اهمیت هدف از دید واحد", "en": "New: Objective importance by unit" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "map-link-fromObjectiveId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-map-link-fromObjectiveId",
+                "title": { "fa": "پیوند نقشه‌ی استراتژی (از هدف)", "en": "Strategy map link (From objective)" },
+                "url": "/d/corp-strategy-map-link-grid?f.fromObjectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [{ "key": "toObjectiveName", "header": { "fa": "به هدف", "en": "To objective" }, "width": 160 }],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "map-link-fromObjectiveId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "map-link-fromObjectiveId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-map-link?fromObjectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (از هدف)", "en": "New: Strategy map link (From objective)" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "map-link-toObjectiveId",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-map-link-toObjectiveId",
+                "title": { "fa": "پیوند نقشه‌ی استراتژی (به هدف)", "en": "Strategy map link (To objective)" },
+                "url": "/d/corp-strategy-map-link-grid?f.toObjectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [{ "key": "fromObjectiveName", "header": { "fa": "از هدف", "en": "From objective" }, "width": 160 }],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "map-link-toObjectiveId-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "map-link-toObjectiveId-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-map-link?toObjectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: پیوند نقشه‌ی استراتژی (به هدف)", "en": "New: Strategy map link (To objective)" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "measurement",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-measurement",
+                "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
+                "url": "/d/corp-strategy-measurement-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "indicatorCode", "header": { "fa": "کد شاخص", "en": "Indicator code" }, "width": 160 },
+                  { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "width": 160, "type": "number" },
+                  { "key": "quarter", "header": { "fa": "فصل", "en": "Quarter" }, "width": 160, "type": "number" },
+                  { "key": "achievement", "header": { "fa": "درصد تحقق", "en": "Achievement (%)" }, "width": 160, "type": "number" },
+                  {
+                    "key": "weightedScore",
+                    "header": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  { "key": "result", "header": { "fa": "نتیجه (انگلیسی)", "en": "Result (English)" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "measurement-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "measurement-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-measurement?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-objective-corrective-action",
+                "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
+                "url": "/d/corp-strategy-corrective-action-grid?f.objectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "levelName", "header": { "fa": "سطح", "en": "Level" }, "width": 160 },
+                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" }, "width": 160 },
+                  { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "width": 160, "type": "date" },
+                  { "key": "status", "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "corrective-action-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "corrective-action-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-corrective-action?objectiveId={{params.id|url}}",
+                    "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "corp-strategy-objective-workflow": {
+            "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" },
+            "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
+            "provider": "model-workflow",
+            "recordType": "corp-strategy-objective"
+          }
+        },
+        "actions": {
+          "corp-strategy-objective-workflow-execute": {
+            "title": { "fa": "اقدام گردش کار: هدف راهبردی", "en": "Workflow action: Strategic objective" },
+            "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
+            "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
+            "handler": "workflow.transition",
+            "recordType": "corp-strategy-objective"
+          }
+        }
+      }
+    },
     "views": {
       "corp-strategy-weights": {
         "title": { "fa": "وزن اهداف راهبردی", "en": "Strategic objective weights" },
@@ -139,49 +542,6 @@
             "lookups": [{ "name": "perspectiveCode", "field": "perspective", "label": "code" }]
           }
         }
-      },
-      "corp-strategy-objective-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های هدف راهبردی", "en": "Strategic objective rows" },
-        "description": { "fa": "خواندن جدول هدف راهبردی", "en": "Reads the strategic objective table" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-objective",
-            "fields": [
-              "code",
-              "perspective",
-              "title",
-              "titleFa",
-              "macroStrategyId",
-              "indicatorCode",
-              "indicatorId",
-              "unitOfMeasure",
-              "direction",
-              "baseline",
-              "approvedWeight",
-              "swotImportance",
-              "unitImportance",
-              "status",
-              "isActive"
-            ],
-            "search": ["code", "title", "titleFa", "indicatorCode"],
-            "sort": ["code"],
-            "lookups": [
-              { "name": "perspectiveName", "field": "perspective", "label": "title" },
-              { "name": "macroStrategyName", "field": "macroStrategyId", "label": "title" },
-              { "name": "indicatorName", "field": "indicatorId", "label": "name" },
-              { "name": "directionName", "field": "direction", "label": "title" }
-            ]
-          }
-        }
-      },
-      "corp-strategy-objective-workflow": {
-        "version": 1,
-        "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" },
-        "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
-        "payload": { "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "corp-strategy-objective" } }
       },
       "corp-strategy-total-objectives": {
         "version": 1,

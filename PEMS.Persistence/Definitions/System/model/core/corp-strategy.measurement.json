@@ -22,7 +22,8 @@
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 52, "key": "corp-strategy-scorecard-link", "page": "corp-strategy-scorecard" },
-        { "in": "corp-strategy", "order": 53, "key": "corp-strategy-unit-scorecard-link", "page": "corp-strategy-unit-scorecard" }
+        { "in": "corp-strategy", "order": 53, "key": "corp-strategy-unit-scorecard-link", "page": "corp-strategy-unit-scorecard" },
+        { "in": "corp-strategy", "order": 54, "key": "corp-strategy-measurement-link", "page": "corp-strategy-measurement" }
       ]
     },
     "fields": [
@@ -104,6 +105,23 @@
         ]
       }
     },
+    "list": {
+      "corp-strategy-measurement": {
+        "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
+        "description": { "fa": "فهرست مقدار شاخص (تعریف صفحه)", "en": "Indicator value list (page definition)" },
+        "columns": ["indicatorCode", "objectiveName", "periodYear", "quarter", "achievement", "weightedScore", "result", { "key": "isActive", "width": 90 }],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "مقدار شاخص جدید", "en": "New indicator value" },
+        "rows": {
+          "title": { "fa": "ردیف‌های مقدار شاخص", "en": "Indicator value rows" },
+          "description": { "fa": "خواندن جدول مقدار شاخص", "en": "Reads the indicator value table" },
+          "search": ["indicatorCode"],
+          "sort": ["indicatorCode"],
+          "lookups": { "indicatorName": "indicatorId.name", "objectiveName": "objectiveId.title", "microObjectiveName": "microObjectiveId.code", "unitName": "unitId.Name" }
+        }
+      }
+    },
     "form": {
       "corp-strategy-measurement": {
         "description": {
@@ -127,6 +145,89 @@
           "weight",
           { "name": "recordedBy", "optionsFrom": "erm-user-options" }
         ]
+      }
+    },
+    "detail": {
+      "corp-strategy-measurement-details": {
+        "title": { "fa": "جزئیات مقدار شاخص", "en": "Indicator value: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-measurement-record",
+                "fields": [
+                  "indicatorCode",
+                  "indicatorName",
+                  "objectiveName",
+                  "microObjectiveName",
+                  "periodYear",
+                  "quarter",
+                  "actual",
+                  "target",
+                  "decreasing",
+                  "achievement",
+                  "unitName",
+                  "weight",
+                  "weightedScore",
+                  "result",
+                  "resultFa",
+                  "needsAction",
+                  "recordedBy",
+                  "isActive"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/corp-strategy-measurement-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/corp-strategy-measurement/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/corp-strategy-measurement", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-measurement-corrective-action",
+                "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
+                "url": "/d/corp-strategy-corrective-action-grid?f.measurementId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "width": 160 },
+                  { "key": "levelName", "header": { "fa": "سطح", "en": "Level" }, "width": 160 },
+                  { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 },
+                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" }, "width": 160 },
+                  { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "width": 160, "type": "date" },
+                  { "key": "status", "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "corrective-action-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "corrective-action-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}",
+                    "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     },
     "views": {
@@ -340,46 +441,6 @@
             "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
             "where": { "isActive": true },
             "groupBy": ["indicatorCode"]
-          }
-        }
-      },
-      "corp-strategy-measurement-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های مقدار شاخص", "en": "Indicator value rows" },
-        "description": { "fa": "خواندن جدول مقدار شاخص", "en": "Reads the indicator value table" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-measurement",
-            "fields": [
-              "indicatorCode",
-              "indicatorId",
-              "objectiveId",
-              "microObjectiveId",
-              "periodYear",
-              "quarter",
-              "actual",
-              "target",
-              "decreasing",
-              "achievement",
-              "unitId",
-              "weight",
-              "weightedScore",
-              "result",
-              "resultFa",
-              "needsAction",
-              "recordedBy",
-              "isActive"
-            ],
-            "search": ["indicatorCode"],
-            "sort": ["indicatorCode"],
-            "lookups": [
-              { "name": "indicatorName", "field": "indicatorId", "label": "name" },
-              { "name": "objectiveName", "field": "objectiveId", "label": "title" },
-              { "name": "microObjectiveName", "field": "microObjectiveId", "label": "code" },
-              { "name": "unitName", "field": "unitId", "label": "Name" }
-            ]
           }
         }
       }
