@@ -64,7 +64,7 @@
       { "slug": "driver", "type": "text", "title": { "fa": "راننده", "en": "Driver" }, "maxLength": 100 },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
+    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "sources": {
       "services.vehicle-request.total-vehicle-requests": {
         "version": 1,

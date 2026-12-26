@@ -1854,3 +1854,8 @@ A model says that its rows name responsible persons; the actor resolver reads ev
 - **`storage.persons` for a scope** - `{ "scope": "Crew", "group": "crew", "employee": "employee" }`: a responsibility with that scope keeps only the persons of the chosen groups. Without `group` the chosen rows count themselves, with all rows below them when a field of the model is a `tree`. `discipline` in place of `employee` keeps the employees of that discipline.
 - One model per kind and per scope. A kind or scope no published model names finds nobody. `Department` and `Discipline` are fields of the employee and need no source.
 - Tests: `EnterpriseActorResolverTests`, `PersonSourcesTests`, `PersonSourcesSqlTests`.
+
+## Who approves also reads, and the font of a PDF (SCRUM-1416)
+
+- **A row rule of own records names the approver as well** - `"where": { "$or": [ { "requester": "$user" }, { "candidate": true } ] }`: a role that sees only its own requests also opens the request it has to decide, as long as its step is open. Write it in every model whose flow has a `responsible` status and whose `rowAccess` limits a role to its own rows. Test: `ServicesRowAccessShippedTests.cs` finds a model that forgets it.
+- **The fonts of a PDF** (`PdfLayoutRenderer.cs`): a page from right to left is drawn with Vazirmatn, any other with Arial; each one draws the letters the other has not. Vazirmatn (OFL 1.1, the licence beside it) stands in `PEMS.Web/Definitions/Fonts` and travels inside the program; a `.ttf` file put there is known to every layout by its family name (`page.fontFamily`, `fontFamily` of a block).

@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
+using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -23,6 +24,14 @@ public static class PdfLayoutRenderer
 {
     private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
     private static readonly Regex Merge = new(@"\{\{([A-Za-z0-9_.]{1,80})\}\}", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1416: the fonts that travel inside the program (Definitions/Fonts, the licence beside them), so a PDF does not depend on the fonts of the server.</summary>
+    static PdfLayoutRenderer()
+    {
+        var program = typeof(PdfLayoutRenderer).Assembly;
+        foreach (var name in program.GetManifestResourceNames().Where(n => n.StartsWith("fonts/", StringComparison.Ordinal) && n.EndsWith(".ttf", StringComparison.Ordinal)))
+            using (var font = program.GetManifestResourceStream(name)!) FontManager.RegisterFont(font);
+    }
 
     /// <summary>What is wrong with a layout as a definition: the shape, the block types, the datasets a block names.</summary>
     public static IReadOnlyList<DefinitionFieldError> Validate(JsonObject? layout, IReadOnlyCollection<string> datasets)
@@ -118,9 +127,10 @@ public static class PdfLayoutRenderer
         if (Str(page["orientation"]) == "landscape") size = size.Landscape();
         var margin = Num(page["margin"], 2f);
         var fontSize = Num(page["fontSize"], 10f);
-        var family = Str(page["fontFamily"]) ?? "Arial";
         var direction = Str(layout["direction"]) ?? "auto";
         var rtl = direction == "rtl" || direction == "auto" && culture.TextInfo.IsRightToLeft;
+        string[] fonts = rtl ? ["Vazirmatn", "Arial"] : ["Arial", "Vazirmatn"];   // the second one draws the letters the first has not
+        if (Str(page["fontFamily"]) is { } named) fonts = [named, .. fonts];
         var context = new Context(data, culture);
 
         // a layout with pagePerRecord (a dataset name) draws the header, body and footer once for every row of that dataset, each row on its own page (labels, certificates)
@@ -133,7 +143,7 @@ public static class PdfLayoutRenderer
                 {
                     p.Size(size);
                     p.Margin(margin, Unit.Centimetre);
-                    p.DefaultTextStyle(x => x.FontSize(fontSize).FontFamily(family));
+                    p.DefaultTextStyle(x => x.FontSize(fontSize).FontFamily(fonts));
                     if (rtl) p.ContentFromRightToLeft();
                     if (layout["header"] is JsonArray header && header.Count > 0) p.Header().Column(col => Blocks(col, header, ctx));
                     p.Content().PaddingVertical(Num(page["contentPadding"], 8f)).Column(col => Blocks(col, (JsonArray)layout["body"]!, ctx));

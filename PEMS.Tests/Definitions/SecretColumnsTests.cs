@@ -51,6 +51,15 @@ public sealed class SecretColumnsTests
         Assert.Empty(unmarked.Select(p => $"{p.DeclaringType.ClrType.Name}.{p.Name}"));
     }
 
+    [Fact]
+    public void The_upgrade_of_the_audit_log_clears_every_secret_text_of_the_model()   // SCRUM-1416: what a new row does not hold, an old row loses
+    {
+        var sql = Assert.IsType<Microsoft.EntityFrameworkCore.Migrations.Operations.SqlOperation>(Assert.Single(new PEMS.Persistence.Migrations.Scrum1416AuditLogWithoutSecrets().UpOperations)).Sql;
+        var secrets = Database.GetEntityTypes().SelectMany(t => t.GetProperties()).Where(p => p.IsSecret() && p.ClrType == typeof(string)).Select(p => $"(N'{p.DeclaringType.ClrType.Name}', N'{p.Name}')").ToList();
+        Assert.NotEmpty(secrets);
+        Assert.All(secrets, row => Assert.Contains(row, sql));
+    }
+
     // ---------------------------------------------------------------- a model cannot adopt one
 
     /// <summary>A model over the users with <paramref name="column"/> as its field "note".</summary>

@@ -37,6 +37,16 @@ public class PdfLayoutRendererTests
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
     }
 
+    [Theory]
+    [InlineData("fa", "auto")]
+    [InlineData("en", "rtl")]
+    public void APageFromRightToLeftIsDrawnWithTheFontInsideTheProgram(string culture, string direction)
+    {
+        var layout = Layout();
+        layout["direction"] = direction;
+        Assert.Contains("Vazirmatn", System.Text.Encoding.Latin1.GetString(PdfLayoutRenderer.Render(layout, Data(), new CultureInfo(culture))));
+    }
+
     [Fact]
     public void ATableMustNameADatasetOfTheLayout_AndAnUnknownBlockTypeIsRefused()
     {
