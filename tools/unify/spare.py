@@ -80,7 +80,15 @@ def spare(doc: dict, short: bool = False):
                 if name == "content-blocks" and not short:
                     yield from blocks(given.get("blocks"))
 
+    def tabs(parts):   # PageRenderer.cs: WriteRegionInstancesAsync reads the button of a tab from its first part, before it asks who may see a part
+        first = {}
+        for tab in (p["tab"] for p in parts if isinstance(p, dict) and isinstance(p.get("tab"), dict)):
+            if isinstance(tab.get("key"), str) and first.setdefault(tab["key"], tab) is not tab:
+                yield from equal("later tab", tab, {k: v for k, v in first[tab["key"]].items() if k in ("label", "icon", "default", "hideWhenEmpty") or k == "showCount" and v})
+
     def walk(node):
+        if isinstance(node, list):
+            yield from tabs(node)
         if isinstance(node, dict):
             yield from part(node)
             if isinstance(node.get("tab"), dict):

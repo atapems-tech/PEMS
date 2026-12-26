@@ -196,6 +196,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
 - **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
 - **The column of the buttons of a row** among the `columns` of a part is `{ "actions": [...] }`: without a `key` it is neither sorted nor filtered. A block of `blocks` without a `type` is a link when it has an `href`, a heading when it has a `level`, else a text.
+- **A tab** says its label, icon and flags on its first part; the later parts of the same tab write `"tab": { "key": "files" }`, and `countInTab` where they need it.
 - **Nothing spare**: a property that holds what the engine takes without it is left out. `python tools/unify/spare.py --write` does so; its table names each default and where the engine gives it, and `--check` finds what came back.
 - **One layout of a file**: what fits in 170 characters stands on one line. `python tools/unify/shorten.py <module>` writes a module short and in this layout; it keeps a short version only when it gives back the same definition. `--check` says which files of the modules in `shortened.json` are not.
 

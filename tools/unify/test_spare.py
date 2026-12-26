@@ -51,6 +51,11 @@ class SpareTests(unittest.TestCase):
         new, saved = spare.without_spare(model)
         self.assertEqual((new, saved), (model, {}))
 
+    def test_a_tab_says_what_it_is_on_its_first_part(self):
+        tab = {"key": "files", "label": T, "icon": "bi-file"}
+        new, _ = spare.without_spare(screen(*({"id": i, "component": "alert", "tab": {**tab, **more}, "inputs": {}} for i, more in (("a", {}), ("b", {"countInTab": False}), ("c", {"label": {"en": "Other", "fa": "دیگر"}})))))
+        self.assertEqual([p["tab"] for p in parts(new)], [tab, {"key": "files", "countInTab": False}, {"key": "files", "label": {"en": "Other", "fa": "دیگر"}}])
+
     def test_a_list_other_containers_show_keeps_what_it_says(self):
         model = {"kind": "model", "key": "shop.order", "appKey": "core", "version": 1, "title": T, "payload": {
             "model": {"module": "shop", "slug": "order"}, "fields": [{"slug": "code", "title": T}],
