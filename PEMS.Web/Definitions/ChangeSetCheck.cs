@@ -253,20 +253,6 @@ public sealed partial class ChangeSetService
     /// <summary>SCRUM-1418: a message of the schema (<c>en | fa</c>, or one text for both) in both languages.</summary>
     private static ChangeSetText Told(string message) => message.Split(" | ", 2) is [var en, var fa] ? new(en, fa) : new(message, message);
 
-    public static ChangeSetText SqlNote(string change) => change switch
-    {
-        "create-schema" => new("Creates the schema of the module.", "شِمای ماژول را می‌سازد."),
-        "create-table" => new("Creates the table of the model.", "جدول مدل را می‌سازد."),
-        "add-column" => new("Adds a column (empty for the rows there are).", "ستونی می‌افزاید (برای ردیف‌های موجود خالی)."),
-        "add-index" => new("Adds an index.", "نمایه‌ای می‌افزاید."),
-        "widen-column" => new("Widens a column; no value is lost.", "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود."),
-        "drop-index" => new("Takes an index off a column whose type changes; it is made again on the new column.", "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."),
-        "rename-column" => new("Keeps the old column with all its values under an archive name.", "ستون پیشین را با همه مقدارهایش با نام بایگانی نگه می‌دارد."),
-        "add-default" => new("Gives an old column that must have a value a default, so new rows can be saved.", "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."),
-        "fill-column" => new("Fills the new column with the values that fit the new type; the others stay in the old column.", "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."),
-        _ => new(change, change),
-    };
-
     /// <summary>The fields of the published model that its draft no longer has (a removal waits for a release; the design retires a field instead).</summary>
     private async Task<IReadOnlyList<string>> RemovedFieldsAsync(ChangeSetItem d, string payload, CancellationToken ct)
     {

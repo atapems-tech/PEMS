@@ -24,9 +24,9 @@ public static class ModelSingletons
     /// <summary>The definition check: <c>singleton</c> is true or false, and a singleton has no workflow.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        var on = errors.ExpectFlag(root[Property], "/" + Property, "singleton is true or false. | singleton مقدار true یا false است.");
+        var on = errors.ExpectFlag(root[Property], "/" + Property, Both("singleton is true or false.", "singleton مقدار true یا false است."));
         if (on && root["workflow"] is not null)
-            errors.Overlap("/" + Property, "A singleton settings model has no workflow. | مدل تنظیماتِ تک‌ردیفی گردش کار ندارد.");
+            errors.Overlap("/" + Property, Both("A singleton settings model has no workflow.", "مدل تنظیماتِ تک‌ردیفی گردش کار ندارد."));
     }
 
     /// <summary>The counts rule the engine adds to a singleton <paramref name="key"/>: a save refused while another active row exists.</summary>

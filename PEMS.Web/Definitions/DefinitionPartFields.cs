@@ -97,8 +97,8 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
 
     private static readonly IReadOnlyList<FieldOption> YesNo =
     [
-        new() { Value = "true", Label = Msg("Yes", "بله") },
-        new() { Value = "false", Label = Msg("No", "خیر") },
+        new() { Value = "true", Label = TranslatableText.Of(("en", "Yes"), ("fa", "بله")) },
+        new() { Value = "false", Label = TranslatableText.Of(("en", "No"), ("fa", "خیر")) },
     ];
 
     private static readonly TranslatableText EntryName = Msg("Name of the new part", "نام بخش تازه");

@@ -24,6 +24,15 @@ public static class DefinitionRoles
             errors.Unknown("/" + Property, "An action of kind convention takes its rights from its record type, not from roles.");
     }
 
+    /// <summary>What a data source and an action (<paramref name="what"/>) are checked for first: the settings as they are read, the property names and the roles. Returns the payload as it is read.</summary>
+    internal static JsonObject CheckHead(JsonObject root, CatalogInputs allowed, string what, List<DefinitionFieldError> errors)
+    {
+        root = ParameterSettings.Checked(root);
+        errors.ExpectOnly(root, allowed, "", "a property of " + what);
+        Check(root, errors);
+        return root;
+    }
+
     /// <summary>Whether a user with these roles may use the part: it names no role, or the user has one of them.</summary>
     public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles) => HasOne(Of(root), roles);
 

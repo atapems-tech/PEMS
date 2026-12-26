@@ -452,7 +452,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     {
         var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
         var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
-        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, Msg("Choose a file.", "یک فایل انتخاب کنید.")));
+        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
         if (chosen.Count == 0) return (type == typeof(OperationFile) ? null : new List<OperationFile>(), null);
         var upload = invocation.Parameters?["upload"] as JsonObject;
         var uploadGuard = services.GetService<IUploadGuard>();

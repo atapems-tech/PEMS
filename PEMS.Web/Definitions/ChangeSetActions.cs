@@ -172,8 +172,7 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : I
 
         if (key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
             && !await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, "Definitions", "Approve"))
-            return ActionOutcome.Refused(Msg($"Only {set.Owner}, who owns the change set, or an administrator may do this.",
-                $"این کار را فقط {set.Owner}، صاحب بسته، یا مدیر می‌تواند انجام دهد."));
+            return ActionOutcome.Refused(Msg($"Only {set.Owner}, who owns the change set, or an administrator may do this.", $"این کار را فقط {set.Owner}، صاحب بسته، یا مدیر می‌تواند انجام دهد."));
 
         switch (key)
         {

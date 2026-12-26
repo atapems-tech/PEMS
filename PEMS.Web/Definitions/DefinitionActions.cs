@@ -156,9 +156,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
-        root = ParameterSettings.Checked(root);
-        errors.ExpectOnly(root, Allowed, "", "a property of a data source");
-        DefinitionRoles.Check(root, errors);
+        root = DefinitionRoles.CheckHead(root, Allowed, "a data source", errors);
         var kind = Str(root["kind"]);
         if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Overlap("/opened", "Only a grid data source has opened.");   // SCRUM-1082
         switch (kind)
@@ -227,9 +225,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
-        root = ParameterSettings.Checked(root);
-        errors.ExpectOnly(root, Allowed, "", "a property of an action");
-        DefinitionRoles.Check(root, errors);
+        root = DefinitionRoles.CheckHead(root, Allowed, "an action", errors);
         var kind = Str(root["kind"]);
         var handler = Str(root["handler"]);
         if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key

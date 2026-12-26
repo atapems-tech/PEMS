@@ -133,12 +133,12 @@ public static class StagedImportFiles
         var withSheet = reported.Any(r => !string.IsNullOrEmpty(r.Sheet));
 
         using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet(Msg("Errors", "خطاها").Resolve(culture));
+        var ws = wb.AddWorksheet(TranslatableText.Of(("en", "Errors"), ("fa", "خطاها")).Resolve(culture));
         ws.RightToLeft = culture.TextInfo.IsRightToLeft || culture.TwoLetterISOLanguageName is "fa" or "ar";
 
         var headers = new List<TranslatableText> { Msg("Row", "ردیف") };
-        if (withSheet) headers.Add(Msg("Sheet", "برگه"));
-        headers.AddRange([Msg("Reference", "مرجع"), Msg("Status", "وضعیت"), Msg("Message", "پیام")]);
+        if (withSheet) headers.Add(TranslatableText.Of(("en", "Sheet"), ("fa", "برگه")));
+        headers.AddRange([TranslatableText.Of(("en", "Reference"), ("fa", "مرجع")), TranslatableText.Of(("en", "Status"), ("fa", "وضعیت")), TranslatableText.Of(("en", "Message"), ("fa", "پیام"))]);
         for (var i = 0; i < headers.Count; i++) ws.Cell(1, i + 1).Value = headers[i].Resolve(culture);
         ws.Row(1).Style.Font.Bold = true;
 
@@ -163,11 +163,11 @@ public static class StagedImportFiles
 
     private static readonly Dictionary<string, TranslatableText> Statuses = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Valid"] = Msg("Valid", "معتبر"),
-        ["Invalid"] = Msg("Invalid", "نامعتبر"),
+        ["Valid"] = TranslatableText.Of(("en", "Valid"), ("fa", "معتبر")),
+        ["Invalid"] = TranslatableText.Of(("en", "Invalid"), ("fa", "نامعتبر")),
         ["DuplicateInFile"] = Msg("Duplicate in the file", "تکراری در فایل"),
         ["DuplicateExisting"] = Msg("Already exists", "از قبل موجود"),
-        ["Committed"] = Msg("Committed", "ثبت‌شده"),
+        ["Committed"] = TranslatableText.Of(("en", "Committed"), ("fa", "ثبت‌شده")),
     };
 
     /// <summary>The fa+en text of a staged row status of the stage action; any other status (a profile's own) is shown as given.</summary>
@@ -180,9 +180,9 @@ public static class StagedImportFiles
     public static TranslatableText StageMessage(string message)
     {
         if (Required.Match(message) is { Success: true } r)
-            return Msg(message, r.Groups["field"].Value + ": الزامی است");
+            return TranslatableText.Of(("en", message), ("fa", r.Groups["field"].Value + ": الزامی است"));
         if (InvalidValue.Match(message) is { Success: true } v)
-            return Msg(message, v.Groups["field"].Value + ": مقدار نامعتبر " + v.Groups["value"].Value);
+            return TranslatableText.Of(("en", message), ("fa", v.Groups["field"].Value + ": مقدار نامعتبر " + v.Groups["value"].Value));
         return TranslatableText.Literal(message);
     }
 
