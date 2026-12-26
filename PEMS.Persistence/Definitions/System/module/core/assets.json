@@ -31,13 +31,7 @@
         "assets.settings",
         "assets.static-equipment"
       ],
-      "screens": [
-        "core.asset-details",
-        "core.efla",
-        "core.equipment-passport",
-        "core.instrument-passport",
-        "core.mechanical-equipment-passport"
-      ]
+      "screens": ["core.asset-details", "core.efla", "core.equipment-passport", "core.instrument-passport", "core.mechanical-equipment-passport"]
     },
     "permissions": {
       "assets-defaults": {
