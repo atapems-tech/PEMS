@@ -32,7 +32,18 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
-      { "slug": "type", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "required": true, "maxLength": 10 },
+      {
+        "slug": "type",
+        "type": "text",
+        "title": { "fa": "نقش", "en": "Role" },
+        "required": true,
+        "maxLength": 10,
+        "choices": [
+          { "slug": "to", "value": "To", "title": { "fa": "گیرنده اصلی", "en": "To" } },
+          { "slug": "cc", "value": "Cc", "title": { "fa": "رونوشت", "en": "Cc" } },
+          { "slug": "bcc", "value": "Bcc", "title": { "fa": "رونوشت مخفی", "en": "Bcc" } }
+        ]
+      },
       {
         "slug": "employee",
         "type": "lookup",
@@ -86,7 +97,9 @@
                 "name": "name",
                 "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, coalesce(row['external-name'], '-')))"
               },
-              { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), 'Read', left(row['read-date'], 10)), '')" }
+              { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
+              { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
+              { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
             ],
             "as": { "letterId": "letter", "isRead": "is-read" }
           },

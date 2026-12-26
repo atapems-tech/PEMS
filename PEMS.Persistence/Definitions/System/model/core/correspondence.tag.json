@@ -31,12 +31,12 @@
         "default": "secondary",
         "choices": [
           { "slug": "primary", "title": { "fa": "آبی", "en": "Blue" } },
-          { "slug": "secondary", "title": { "fa": "خاکستری", "en": "Grey" } },
+          { "slug": "secondary", "title": { "fa": "خاکستری", "en": "Gray" } },
           { "slug": "success", "title": { "fa": "سبز", "en": "Green" } },
           { "slug": "danger", "title": { "fa": "قرمز", "en": "Red" } },
-          { "slug": "warning", "title": { "fa": "زرد", "en": "Yellow" } },
+          { "slug": "warning", "title": { "fa": "نارنجی", "en": "Amber" } },
           { "slug": "info", "title": { "fa": "فیروزه‌ای", "en": "Cyan" } },
-          { "slug": "dark", "title": { "fa": "مشکی", "en": "Black" } }
+          { "slug": "dark", "title": { "fa": "تیره", "en": "Dark" } }
         ],
         "defaultInsteadOfRefuse": true
       },
@@ -132,6 +132,115 @@
             "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "برچسب پیدا نشد یا قبلاً حذف شده است.", "en": "The tag was not found or is already deleted." } }]
           }
         }
+      },
+      "letter-tags": {
+        "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
+        "description": { "en": "Manage the tags of the correspondence cartable (SCRUM-845)", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
+        "layout": "mailbox-page",
+        "permission": "Correspondence.View",
+        "parts": {
+          "side": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral", "css": "w-100" },
+              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
+            },
+            {
+              "id": "settings",
+              "component": "side-panel-nav",
+              "settings": { "variant": "rail" },
+              "inputs": {
+                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+                "showHeading": true,
+                "current": "tags",
+                "items": [
+                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
+                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
+                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
+                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
+                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
+                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
+                ]
+              }
+            }
+          ],
+          "content": [
+            {
+              "id": "new",
+              "component": "content-blocks",
+              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] }
+            },
+            {
+              "id": "tags",
+              "component": "data-grid",
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520 },
+              "inputs": {
+                "id": "tags",
+                "url": "/d/cartable-tag-list",
+                "idField": "tagId",
+                "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
+                "columns": [
+                  { "key": "name", "width": 240, "header": { "en": "Tag", "fa": "برچسب" } },
+                  {
+                    "key": "colorText",
+                    "width": 110,
+                    "header": { "en": "Colour", "fa": "رنگ" },
+                    "type": "badge",
+                    "toneField": "color",
+                    "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
+                  },
+                  {
+                    "key": "isPersonal",
+                    "width": 105,
+                    "header": { "en": "Scope", "fa": "محدوده" },
+                    "type": "badge",
+                    "tones": { "true": "info", "false": "neutral" },
+                    "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
+                  },
+                  { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
+                  { "key": "sortOrder", "width": 80, "header": { "en": "Order", "fa": "ترتیب" }, "type": "number" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 220,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "letters",
+                        "url": "/p/letters?folder=All&tagId={id}",
+                        "method": "get",
+                        "icon": "bi-envelope",
+                        "label": { "en": "Letters with this tag", "fa": "نامه‌های این برچسب" }
+                      },
+                      { "key": "edit", "url": "/f/cartable-tag-edit/{id}", "method": "get", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
+                      {
+                        "key": "delete",
+                        "url": "/a/cartable-tag-delete",
+                        "method": "post",
+                        "icon": "bi-trash",
+                        "tone": "danger",
+                        "showWhen": "row.canEdit == true",
+                        "confirm": { "en": "Delete this tag? Letters keep their other tags.", "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند." }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "actions": {
+          "cartable-tag-delete": {
+            "title": { "en": "Delete a tag", "fa": "حذف برچسب" },
+            "success": { "en": "Saved.", "fa": "ذخیره شد." },
+            "handler": "record.delete",
+            "deactivate": true,
+            "gate": "edit",
+            "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "برچسب پیدا نشد.", "en": "The tag was not found." } }]
+          }
+        }
       }
     },
     "form": {
@@ -183,11 +292,7 @@
         "fields": [
           "name",
           { "name": "parentTagId", "label": { "en": "Parent tag", "fa": "برچسب والد" }, "kind": "select", "optionsFrom": "cartable-tag-options" },
-          {
-            "name": "color",
-            "required": true,
-            "default": "secondary"
-          },
+          { "name": "color", "required": true, "default": "secondary" },
           { "name": "sortOrder", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "default": "0" },
           {
             "name": "personal",
@@ -230,19 +335,7 @@
         },
         "fields": [
           { "name": "name", "label": { "en": "Name", "fa": "نام" }, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          {
-            "name": "color",
-            "options": [
-              { "value": "secondary", "label": { "en": "secondary", "fa": "secondary" } },
-              { "value": "primary", "label": { "en": "primary", "fa": "primary" } },
-              { "value": "success", "label": { "en": "success", "fa": "success" } },
-              { "value": "danger", "label": { "en": "danger", "fa": "danger" } },
-              { "value": "warning", "label": { "en": "warning", "fa": "warning" } },
-              { "value": "info", "label": { "en": "info", "fa": "info" } },
-              { "value": "dark", "label": { "en": "dark", "fa": "dark" } }
-            ],
-            "optionsFrom": null
-          }
+          { "name": "color", "optionsFrom": "correspondence.tag.color.options" }
         ],
         "columns": 1
       }
@@ -272,7 +365,11 @@
                 "where": { "letter.is-active": true }
               }
             ],
-            "computed": [{ "name": "isPersonal", "expression": "row.owner != null" }, { "name": "canEdit", "gate": "edit" }],
+            "computed": [
+              { "name": "isPersonal", "expression": "row.owner != null" },
+              { "name": "canEdit", "gate": "edit" },
+              { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
+            ],
             "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
           },
           "permission": "Correspondence.View"
@@ -287,24 +384,6 @@
           "provider": "record-options",
           "parameters": { "recordType": "correspondence.tag", "value": "id", "label": "name", "order": "owner" },
           "permission": "Correspondence.View"
-        }
-      }
-    },
-    "actions": {
-      "cartable-tag-delete": {
-        "version": 1,
-        "title": { "en": "Delete a tag", "fa": "حذف برچسب" },
-        "description": { "en": "Delete a tag", "fa": "حذف برچسب" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.delete",
-          "parameters": {
-            "recordType": "correspondence.tag",
-            "deactivate": true,
-            "gate": "edit",
-            "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "برچسب پیدا نشد.", "en": "The tag was not found." } }]
-          },
-          "success": { "en": "Saved.", "fa": "ذخیره شد." }
         }
       }
     }

@@ -55,7 +55,16 @@
       },
       { "slug": "instructions", "type": "text", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 20 },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "انجام‌شده", "en": "Completed" } }
+        ]
+      },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
       { "slug": "read-date", "type": "datetime", "title": { "fa": "تاریخ خواندن", "en": "Read on" } },
       { "slug": "referred-by", "type": "text", "title": { "fa": "ارجاع‌دهنده", "en": "Referred by" } },
@@ -78,10 +87,10 @@
           "exists": { "model": "correspondence.letter", "match": { "id": "letter" }, "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected"] } } }
         },
         "to": ["employee", "letter.registered-by"],
-        "title": { "fa": "Reminder: referral overdue", "en": "Reminder: referral overdue" },
+        "title": { "fa": "یادآوری: ارجاع عقب‌افتاده", "en": "Reminder: referral overdue" },
         "show": { "days": "max(1, diffDays(today(), values['due-date']))" },
         "message": {
-          "fa": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}",
+          "fa": "{letter.letter-number} - {letter.subject}: {days} روز تأخیر از {due-date}",
           "en": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}"
         },
         "url": "/p/letter-details?id={letter}",
@@ -117,7 +126,8 @@
             "computed": [
               { "name": "to", "expression": "if(not isEmpty(row.employeeName), row.employeeName, coalesce(row.departmentName, ''))" },
               { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()" },
-              { "name": "canComplete", "expression": "row.status != 'Completed'" }
+              { "name": "canComplete", "expression": "row.status != 'Completed'" },
+              { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-referral.status" }
             ],
             "as": { "letterId": "letter", "due": "due-date", "isRead": "is-read", "referredBy": "referred-by", "responseNote": "response-note", "referred": "created-at" }
           },

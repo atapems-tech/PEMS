@@ -118,7 +118,7 @@ public sealed class LetterModelShippedTests
         Assert.Null(Type().CreatePermission);
         Assert.Null(Type().ReadPermission);
         Assert.Subset(Flat()["derivedOff"]!.AsArray().Select(n => n!.GetValue<string>()).ToHashSet(), new HashSet<string> { "create", "read" });   // no address of the model gives rows without that right
-        Assert.DoesNotContain("RegisterIncoming", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.letters.json")));   // the old operation no longer has a caller
+        Assert.DoesNotContain("RegisterIncoming", ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["list"]!["letters"]!.ToJsonString());   // the old operation no longer has a caller
     }
 
     [Fact]

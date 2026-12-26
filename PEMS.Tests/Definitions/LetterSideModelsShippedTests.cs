@@ -27,7 +27,7 @@ public sealed class LetterSideModelsShippedTests
             r => (IReadOnlyDictionary<string, object?>)r.Counts.ToDictionary(c => c.Name, c => (object?)(c.Name == counted ? count : 0), StringComparer.Ordinal));
         var lookups = rules.Where(r => r.Lookups.Count > 0).ToDictionary(r => r, _ => (IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>)(parent is null
             ? new Dictionary<string, IReadOnlyDictionary<string, object?>>() : new Dictionary<string, IReadOnlyDictionary<string, object?>> { [lookup] = parent }));
-        var broken = RecordRules.Broken(rules, row, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), counts, Now, lookups, on == "update" ? row : null);
+        var broken = RecordRules.Broken(rules, row, ShippedSettings.Of("correspondence.settings"), counts, Now, lookups, on == "update" ? row : null);
         return broken is null ? null : RecordRules.MessageOf(broken).Resolve(CultureInfo.GetCultureInfo("en"));
     }
 

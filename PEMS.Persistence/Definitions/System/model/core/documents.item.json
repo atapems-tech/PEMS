@@ -2366,11 +2366,11 @@
                 "url": "/d/eng-doc-letters?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "type", "width": 100 },
+                  { "key": "typeText", "header": { "fa": "نوع", "en": "Type" }, "width": 100 },
                   { "key": "number", "width": 150 },
                   { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
                   { "key": "date", "width": 110, "type": "date" },
-                  { "key": "status", "width": 110 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -3033,7 +3033,11 @@
                 ]
               },
               "sort": ["-letter-date"],
-              "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
+              "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" },
+              "computed": [
+                { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+                { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+              ]
             }
           },
           "eng-doc-pins": {

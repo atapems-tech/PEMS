@@ -1,0 +1,24 @@
+{
+  "kind": "model",
+  "key": "correspondence.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات مکاتبات", "en": "Correspondence settings" },
+  "description": {
+    "fa": "حدهای نامه و کارتابل: طول موضوع، تعداد گیرندگان، گروه‌ها، قانون‌ها، یادآورها و مدت تفویض. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The limits of letters and of the cartable: length of a subject, number of recipients, groups, rules, reminders and the length of a delegation. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "correspondence", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 100 },
+    "fields": [
+      { "slug": "subject-length-max", "type": "number", "title": { "fa": "بیشترین طول موضوع نامه (نویسه)", "en": "Longest subject of a letter (characters)" }, "required": true, "min": 10, "max": 500, "default": 80 },
+      { "slug": "recipients-max", "type": "number", "title": { "fa": "بیشترین تعداد گیرندگان یک نامه", "en": "Most recipients of one letter" }, "required": true, "min": 1, "max": 5000, "default": 500 },
+      { "slug": "recipients-note-from", "type": "number", "title": { "fa": "یادآوری تعداد گیرندگان از چند نفر", "en": "Note about many recipients from" }, "required": true, "min": 2, "max": 5000, "default": 50 },
+      { "slug": "personal-groups-max", "type": "number", "title": { "fa": "بیشترین تعداد گروه‌های شخصی هر کاربر", "en": "Most personal groups of a user" }, "required": true, "min": 1, "max": 1000, "default": 50 },
+      { "slug": "personal-rules-max", "type": "number", "title": { "fa": "بیشترین تعداد قانون‌های کارتابل هر کاربر", "en": "Most cartable rules of a user" }, "required": true, "min": 1, "max": 500, "default": 30 },
+      { "slug": "delegation-days-max", "type": "number", "title": { "fa": "بیشترین مدت یک تفویض (روز)", "en": "Longest delegation (days)" }, "required": true, "min": 1, "max": 3660, "default": 180 },
+      { "slug": "open-reminders-max", "type": "number", "title": { "fa": "بیشترین تعداد یادآورهای باز هر کاربر", "en": "Most open reminders of a user" }, "required": true, "min": 1, "max": 5000, "default": 200 }
+    ]
+  }
+}

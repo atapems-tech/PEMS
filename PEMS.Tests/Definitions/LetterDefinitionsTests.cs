@@ -39,7 +39,7 @@ public sealed class LetterDefinitionsTests
     {
         var list = ReadPage("letter-my-referrals")["payload"]!["regions"]!["content"]![0]!.Opts().AsObject();
         var columns = list["columns"]!.AsArray().Select(x => (string)x!["key"]!).ToArray();
-        Assert.Equal(["type", "number", "subject", "date", "status", "_actions"], columns);
+        Assert.Equal(["typeText", "number", "subject", "date", "statusText", "_actions"], columns);   // SCRUM-1426: the names of the model; the raw words stay in the rows
         Assert.NotNull(list["texts"]?["empty"]);
     }
 

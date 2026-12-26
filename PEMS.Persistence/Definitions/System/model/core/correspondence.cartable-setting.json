@@ -49,7 +49,7 @@
         "choices": [
           { "slug": "normal", "title": { "fa": "راحت", "en": "Comfortable" } },
           { "slug": "compact", "title": { "fa": "فشرده", "en": "Compact" } },
-          { "slug": "dense", "title": { "fa": "فشرده", "en": "Dense" } }
+          { "slug": "dense", "title": { "fa": "خیلی فشرده", "en": "Dense" } }
         ]
       },
       { "slug": "hidden-columns", "type": "text", "title": { "fa": "ستون‌های پنهان", "en": "Hidden columns" }, "maxLength": 200 },
@@ -138,10 +138,7 @@
           ]
         },
         "fields": [
-          {
-            "name": "view",
-            "default": "flat"
-          },
+          { "name": "view", "default": "flat" },
           {
             "name": "density",
             "default": "normal",

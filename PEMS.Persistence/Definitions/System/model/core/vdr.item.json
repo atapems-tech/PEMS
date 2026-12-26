@@ -1345,18 +1345,7 @@
                   "titleKey": "documentNumber",
                   "metaTemplate": "{{vendor}} · {{project}} · {{discipline}}",
                   "badges": [
-                    {
-                      "key": "status",
-                      "tone": "info",
-                      "tones": {
-                        "Approved": "success",
-                        "Approved with comments": "success",
-                        "Closed": "success",
-                        "Rejected": "danger",
-                        "Returned": "warning",
-                        "Overdue": "danger"
-                      }
-                    },
+                    { "key": "status", "tone": "info", "toneField": "workflow-status", "tones": { "Closed": "success" } },
                     { "key": "revision", "tone": "neutral", "prefix": { "en": "Rev", "fa": "ویرایش" } }
                   ],
                   "notices": [{ "key": "holdReason", "tone": "warning", "icon": "bi-pause-circle", "prefix": { "en": "On hold:", "fa": "در انتظار:" } }]
@@ -1832,11 +1821,11 @@
                 "url": "/d/vdr-letters?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "letter-type", "width": 100, "header": { "en": "Type", "fa": "نوع" } },
+                  { "key": "typeText", "width": 100, "header": { "en": "Type", "fa": "نوع" } },
                   { "key": "letter-number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
                   { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
                   { "key": "letter-date", "width": 110, "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                  { "key": "status", "width": 110 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -1958,7 +1947,11 @@
               "permission": "VDR.View",
               "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
               "where": { "related-document": "param:id", "is-active": true },
-              "sort": ["-letter-date"]
+              "sort": ["-letter-date"],
+              "computed": [
+                { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+                { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+              ]
             }
           }
         }

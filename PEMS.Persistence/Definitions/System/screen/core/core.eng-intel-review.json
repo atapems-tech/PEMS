@@ -757,36 +757,36 @@
                 {
                   "value": "OpenComment",
                   "label": {
-                    "en": "OpenComment",
-                    "fa": "OpenComment"
+                    "fa": "باز",
+                    "en": "Open"
                   }
                 },
                 {
                   "value": "ResponsePending",
                   "label": {
-                    "en": "ResponsePending",
-                    "fa": "ResponsePending"
+                    "fa": "در انتظار پاسخ",
+                    "en": "Response pending"
                   }
                 },
                 {
                   "value": "Verified",
                   "label": {
-                    "en": "Verified",
-                    "fa": "Verified"
+                    "fa": "تاییدشده",
+                    "en": "Verified"
                   }
                 },
                 {
                   "value": "Closed",
                   "label": {
-                    "en": "Closed",
-                    "fa": "Closed"
+                    "fa": "بسته‌شده",
+                    "en": "Closed"
                   }
                 },
                 {
                   "value": "NoActionRequired",
                   "label": {
-                    "en": "NoActionRequired",
-                    "fa": "NoActionRequired"
+                    "fa": "نیازی به اقدام نیست",
+                    "en": "No action required"
                   }
                 }
               ]

@@ -28,7 +28,7 @@ public sealed class CartableModelsShippedTests
             r => (IReadOnlyDictionary<string, object?>)r.Counts.ToDictionary(c => c.Name, c => (object?)(c.Subordinate is not null ? (below ? 1d : 0d) : (double)mine), StringComparer.Ordinal));
         var lookups = rules.Where(r => r.Lookups.Count > 0).ToDictionary(r => r, _ => (IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>)(tag is null
             ? new Dictionary<string, IReadOnlyDictionary<string, object?>>() : new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["tag"] = tag }));
-        var broken = RecordRules.Broken(rules, row, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), counts, Now, lookups, stored);
+        var broken = RecordRules.Broken(rules, row, ShippedSettings.Of("correspondence.settings"), counts, Now, lookups, stored);
         return broken is null ? null : RecordRules.MessageOf(broken).Resolve(CultureInfo.GetCultureInfo("en"));
     }
 

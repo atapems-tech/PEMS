@@ -550,15 +550,8 @@
                     {
                       "key": "status",
                       "tone": "info",
-                      "tones": {
-                        "Draft": "neutral",
-                        "Sent": "success",
-                        "Acknowledged": "success",
-                        "Responded": "success",
-                        "Closed": "success",
-                        "Cancelled": "danger",
-                        "Overdue": "danger"
-                      }
+                      "toneField": "state",
+                      "tones": { "draft": "neutral", "sent": "success", "acknowledged": "success", "cancelled": "danger" }
                     }
                   ]
                 }

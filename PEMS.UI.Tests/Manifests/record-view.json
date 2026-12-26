@@ -275,6 +275,12 @@
                   "additionalProperties": {
                     "type": "string"
                   }
+                },
+                "toneField": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
