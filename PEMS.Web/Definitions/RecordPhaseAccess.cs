@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -143,34 +144,47 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public static RecordPhaseAccess? Parse(JsonNode? node)
     {
         if (node is not JsonObject o || KindChecks.Str(o["status"]) is not { } status) return null;
-        var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(KindChecks.Str(p["key"])))
-            .Select(p => new RecordPhase(KindChecks.Str(p["key"])!, PhaseText.Parse(p["title"]), KindChecks.Str(p["status"]), KindChecks.Str(p["stage"]), KindChecks.Str(p["stageStartsWith"]), On(p["final"]), On(p["default"])))
-            .ToList();
+        RecordPhase PhaseOf(JsonObject p) => new(KindChecks.Str(p["key"])!, PhaseText.Parse(p["title"]),
+            KindChecks.Str(p["status"]), KindChecks.Str(p["stage"]), KindChecks.Str(p["stageStartsWith"]), On(p["final"]), On(p["default"]));
+        var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(KindChecks.Str(p["key"]))).Select(PhaseOf).ToList();
         if (phases.Count(p => p.Default) != 1) return null;
         var parts = new Dictionary<string, PhasePart>(StringComparer.Ordinal);
         foreach (var (key, value) in o["parts"] as JsonObject ?? [])
             if (value is JsonObject p && KindChecks.Str(p["permission"]) is { } permission && Level(KindChecks.Str(p["default"])) is { } other)
-                parts[key] = new PhasePart(key, PhaseText.Parse(p["title"]), permission, (p["access"] as JsonObject ?? []).Where(a => Level(KindChecks.Str(a.Value)) is not null)
-                    .ToDictionary(a => a.Key, a => Level(KindChecks.Str(a.Value))!.Value, StringComparer.Ordinal), other);
+            {
+                var levels = new Dictionary<string, PhaseLevel>(StringComparer.Ordinal);
+                foreach (var (phase, word) in p["access"] as JsonObject ?? [])
+                    if (Level(KindChecks.Str(word)) is { } level) levels[phase] = level;
+                parts[key] = new PhasePart(key, PhaseText.Parse(p["title"]), permission, levels, other);
+            }
         var flags = new Dictionary<string, PhaseFlag>(StringComparer.Ordinal);
         foreach (var (name, value) in o["flags"] as JsonObject ?? [])
-            if (value is JsonObject f && KindChecks.Str(f["permission"]) is { } permission) flags[name] = new PhaseFlag(EntityJson.Names(f["phases"]).ToHashSet(StringComparer.Ordinal), permission);
+            if (value is JsonObject f && KindChecks.Str(f["permission"]) is { } permission)
+                flags[name] = new PhaseFlag(EntityJson.Names(f["phases"]).ToHashSet(StringComparer.Ordinal), permission);
         var messages = (o["messages"] as JsonObject ?? []).Where(m => m.Value is JsonObject && KindChecks.Str(m.Value["code"]) is not null)
             .ToDictionary(m => m.Key, m => new PhaseMessage(KindChecks.Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
         if (Cases.Any(c => !messages.ContainsKey(c))) return null;
-        var log = o["log"] is JsonObject l && Tables.Value.TryGetValue(KindChecks.Str(l["entity"]) ?? "", out var entity)
-            ? new PhaseLog(entity, (l["map"] as JsonObject ?? []).Where(m => entity.GetProperty(m.Key)?.IsSecret() == false && LogValues.ContainsKey(KindChecks.Str(m.Value) ?? ""))
-                .ToDictionary(m => m.Key, m => KindChecks.Str(m.Value)!, StringComparer.Ordinal)) : null;
-        var denial = o["denial"] is JsonObject d && KindChecks.Str(d["resource"]) is { } resource && KindChecks.Str(d["action"]) is { } action && KindChecks.Str(d["reason"]) is { } reason
-            ? new PhaseDenial(resource, action, reason) : null;
-        return new RecordPhaseAccess(status, phases, parts, KindChecks.Str((o["correct"] as JsonObject)?["permission"]), flags, messages, log, denial);
+        return new RecordPhaseAccess(status, phases, parts, KindChecks.Str((o["correct"] as JsonObject)?["permission"]), flags, messages, ParseLog(o["log"]), ParseDenial(o["denial"]));
     }
+
+    private static PhaseLog? ParseLog(JsonNode? node)
+    {
+        if (node is not JsonObject o || !Tables.Value.TryGetValue(KindChecks.Str(o["entity"]) ?? "", out var entity)) return null;
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (property, value) in o["map"] as JsonObject ?? [])
+            if (entity.GetProperty(property)?.IsSecret() == false && KindChecks.Str(value) is { } source && LogValues.ContainsKey(source)) map[property] = source;
+        return new PhaseLog(entity, map);
+    }
+
+    private static PhaseDenial? ParseDenial(JsonNode? node)
+        => node is JsonObject o && KindChecks.Str(o["resource"]) is { } resource && KindChecks.Str(o["action"]) is { } action && KindChecks.Str(o["reason"]) is { } reason
+            ? new PhaseDenial(resource, action, reason) : null;
 
     /// <summary>The phase of a record with this status and this workflow stage (null when it has no running one).</summary>
     public RecordPhase Resolve(string? status, string? stage)
         => Phases.FirstOrDefault(p => p.Final && p.Status is not null && p.Status == status)
            ?? Phases.FirstOrDefault(p => p.Stage is not null && p.Stage == stage)
-           ?? (string.IsNullOrEmpty(stage) ? null : Phases.FirstOrDefault(p => p.StageStartsWith is not null && stage.StartsWith(p.StageStartsWith, StringComparison.OrdinalIgnoreCase)))
+           ?? Phases.FirstOrDefault(p => p.StageStartsWith is not null && !string.IsNullOrEmpty(stage) && stage.StartsWith(p.StageStartsWith, StringComparison.OrdinalIgnoreCase))
            ?? Phases.FirstOrDefault(p => !p.Final && p.Status is not null && p.Status == status)
            ?? Phases.First(p => p.Default);
 
@@ -197,8 +211,15 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public PhaseDecision Refuse(string name, PhasePart? part = null, RecordPhase? phase = null, string? permission = null)
     {
         var message = Messages[name];
-        string Text(bool persian) => Fill(message.Text.In(persian), token => token switch { "part" => part?.Title.In(persian), "phase" => phase?.Title.In(persian), "permission" => permission, _ => null });
-        return new PhaseDecision(false, message.Code, new PhaseText(Text(false), Text(true)), phase?.Key, name is "permission" or "correctPermission" ? 403 : name is "missing" or "noRecord" ? 404 : 400);
+        string Text(bool persian) => Fill(message.Text.In(persian), token => token switch
+        {
+            "part" => part?.Title.In(persian),
+            "phase" => phase?.Title.In(persian),
+            "permission" => permission,
+            _ => null,
+        });
+        var status = name switch { "permission" or "correctPermission" => 403, "missing" or "noRecord" => 404, _ => 400 };
+        return new PhaseDecision(false, message.Code, new PhaseText(Text(false), Text(true)), phase?.Key, status);
     }
 
     /// <summary>A template with its {tokens} filled once (a filled value is not read again).</summary>
@@ -296,21 +317,32 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         if (await StateAsync(model.Type, phaseAccess, id) is not { } state) return phaseAccess.Refuse("missing");
 
         var phase = phaseAccess.Resolve(state.Status, state.Stage);
-        var decision = phaseAccess.Decide(named, phase, await HasAsync(caller.Roles, named.Permission), await HasAsync(caller.Roles, phaseAccess.CorrectPermission), reason);
+        var hasPermission = await HasAsync(caller.Roles, named.Permission);
+        var hasCorrection = await HasAsync(caller.Roles, phaseAccess.CorrectPermission);
+        var decision = phaseAccess.Decide(named, phase, hasPermission, hasCorrection, reason);
         if (!decision.Allowed) await LogDeniedAsync(phaseAccess, id, part, action, caller, state, phase, decision, reason, recordRef);
         return decision with { Stage = state.Running ? state.Stage : null };
     }
 
     private async Task LogDeniedAsync(RecordPhaseAccess phaseAccess, int id, string part, string action, PhaseCaller caller, State state, RecordPhase phase, PhaseDecision decision, string? reason, string? recordRef)
     {
-        try { await WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null, null, phase.Final || decision.HttpStatus == 403); }
+        var security = phase.Final || decision.HttpStatus == 403;
+        try { await WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null, null, security); }
         catch (Exception) { db.ChangeTracker.Clear(); /* the log is best effort: the change stays refused */ }
 
         if (!phase.Final || phaseAccess.Denial is not { } denial) return;
-        string Text(string template) => RecordPhaseAccess.Fill(template, token => token switch { "part" => part, "action" => action, "phase" => phase.Key, "code" => decision.Code, _ => null });
+        string Text(string template) => RecordPhaseAccess.Fill(template, token => token switch
+        {
+            "part" => part,
+            "action" => action,
+            "phase" => phase.Key,
+            "code" => decision.Code,
+            _ => null,
+        });
         try
         {
-            await access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture), caller.IpAddress, AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason));
+            await access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture), caller.IpAddress,
+                AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason));
         }
         catch (Exception) { db.ChangeTracker.Clear(); }
     }
@@ -329,15 +361,17 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         if (log is null) return;
         var values = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["recordId"] = id, ["part"] = part, ["action"] = action, ["recordRef"] = recordRef, ["outcome"] = outcome, ["code"] = code, ["status"] = state?.Stored, ["stage"] = state?.Stage,
-            ["employeeId"] = caller.EmployeeId, ["userId"] = caller.UserId, ["userName"] = caller.UserName, ["now"] = DateTime.Now, ["reason"] = reason, ["before"] = before, ["after"] = after,
-            ["security"] = security, ["ip"] = caller.IpAddress,
+            ["recordId"] = id, ["part"] = part, ["action"] = action, ["recordRef"] = recordRef,
+            ["outcome"] = outcome, ["code"] = code, ["status"] = state?.Stored, ["stage"] = state?.Stage,
+            ["employeeId"] = caller.EmployeeId, ["userId"] = caller.UserId, ["userName"] = caller.UserName, ["ip"] = caller.IpAddress, ["now"] = DateTime.Now,
+            ["reason"] = reason, ["before"] = before, ["after"] = after, ["security"] = security,
         };
         var row = Activator.CreateInstance(log.Entity)!;
         foreach (var (property, source) in log.Map)
         {
             if (values[source] is not { } value) continue;
-            if (source == "reason" && value is string text && db.Model.FindEntityType(log.Entity)?.FindProperty(property)?.GetMaxLength() is { } max && text.Length > max) value = text[..max];
+            var most = source == "reason" ? db.Model.FindEntityType(log.Entity)?.FindProperty(property)?.GetMaxLength() : null;
+            if (most is { } max && value is string text && text.Length > max) value = text[..max];
             log.Entity.GetProperty(property)!.SetValue(row, value);
         }
         db.Add(row);
@@ -445,7 +479,8 @@ public static partial class PhaseGuard
         => template is null ? null : Placeholder().Replace(template, m =>
         {
             arguments.TryGetValue(m.Groups[1].Value, out var value);
-            return value is IFormattable f && m.Groups[2].Success ? f.ToString(m.Groups[2].Value, CultureInfo.InvariantCulture) : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+            if (value is IFormattable f && m.Groups[2].Success) return f.ToString(m.Groups[2].Value, CultureInfo.InvariantCulture);
+            return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
         });
 
     /// <summary>Writes the log row of the change; never throws (the change is already saved). <paramref name="was"/> is the text of the row as it was, when the caller knows it (a step).</summary>
@@ -453,11 +488,12 @@ public static partial class PhaseGuard
     {
         if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess) return;
         var after = Fill(plan.Audit, arguments);
-        var recordRef = plan.RecordRef;
-        if (plan.RecordRefFromResult)       // the id of the row the call made: the last item of a tuple answer, or a number
-            recordRef = answer switch { System.Runtime.CompilerServices.ITuple t when t.Length > 2 => Convert.ToString(t[t.Length - 1], CultureInfo.InvariantCulture), int or long => Convert.ToString(answer, CultureInfo.InvariantCulture), _ => recordRef };
+        var items = answer is ITuple { Length: > 2 } tuple ? tuple : null;
+        // the id of the row the call made: the last item of a tuple answer, or a number
+        var made = items is not null ? items[items.Length - 1] : answer is int or long ? answer : null;
+        var recordRef = plan.RecordRefFromResult && (items is not null || made is not null) ? Convert.ToString(made, CultureInfo.InvariantCulture) : plan.RecordRef;
         // the text of the row as it was, for a removal: the third item of a tuple answer (Success, Error, Before)
-        var before = was ?? (plan.BeforeFromResult && answer is System.Runtime.CompilerServices.ITuple b && b.Length > 2 ? b[2] as string : null);
+        var before = was ?? (plan.BeforeFromResult ? items?[2] as string : null);
         try { await phaseAccess.RecordChangeAsync(plan.RecordType, plan.RecordId, plan.Part, plan.Action, caller, recordRef, plan.Reason, before, after, plan.Status); }
         catch (Exception) { /* the log is best effort: the change is already saved */ }
     }

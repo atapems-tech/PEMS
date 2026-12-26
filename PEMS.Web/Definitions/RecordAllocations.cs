@@ -184,13 +184,20 @@ public static class RecordAllocations
 
     private static readonly ActionOutcome NotSetUp = ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
 
-    private static string? Shown(object? value) => value switch { null => null, decimal d => d.ToString("0.####", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => value.ToString() };
+    private static string? Shown(object? value) => value switch
+    {
+        null => null,
+        decimal d => d.ToString("0.####", CultureInfo.InvariantCulture),
+        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+        _ => value.ToString(),
+    };
 
     private static decimal Number(object? value) => value is null or DBNull ? 0m : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
 
     private static int? Whole(object? value) => value is null or DBNull ? null : Convert.ToInt32(value, CultureInfo.InvariantCulture);
 
-    private static object? Evaluate(string expression, Dictionary<string, object?> roots) => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, DateTime.Now));
+    private static object? Evaluate(string expression, Dictionary<string, object?> roots)
+        => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, DateTime.Now));
 
     /// <summary>One effect of these kinds inside the step's transaction; null when it is done, else the refusal (the step is undone).</summary>
     public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField, JsonObject effect,
@@ -294,7 +301,7 @@ public static class RecordAllocations
     private static async Task<bool> MoveAsync(Run run, RecordType model, Dictionary<string, object?> balance, decimal onHandDelta, decimal reservedDelta, bool floor)
     {
         var spec = (JsonObject)run.Effect["balance"]!;
-        if (EntityJson.Str(spec["onHand"]) is not { } onHandName || EntityJson.Str(spec["reserved"]) is not { } reservedName || model.Field(onHandName) is null || model.Field(reservedName) is null)
+        if (FieldOf(model, spec, "onHand") is not { } onHandName || FieldOf(model, spec, "reserved") is not { } reservedName)
             throw new GridQueryException("The balance fields are not fields of " + model.Key + ".");
         var onHand = Number(balance.GetValueOrDefault(onHandName));
         var reserved = Number(balance.GetValueOrDefault(reservedName));
@@ -334,8 +341,16 @@ public static class RecordAllocations
         }
         if (set.Count == 0) return true;
         var user = P(PEMS.Application.Common.ActorName.Resolve(run.Invocation.UserName));
-        return await RecordAudit.UpdateAsync(run.Db, model, string.Join(", ", set) + ModelAdoptions.Stamp(model, user), string.Join(" AND ", where), parameters, changes, run.Invocation.UserName, run.Ct) > 0;
+        var assignments = string.Join(", ", set) + ModelAdoptions.Stamp(model, user);
+        return await RecordAudit.UpdateAsync(run.Db, model, assignments, string.Join(" AND ", where), parameters, changes, run.Invocation.UserName, run.Ct) > 0;
     }
+
+    /// <summary>The field of the model that a property of a definition names; null when it names none.</summary>
+    private static string? FieldOf(RecordType model, JsonObject? spec, string property) => EntityJson.Str(spec?[property]) is { } name && model.Field(name) is not null ? name : null;
+
+    /// <summary>Changes a row that was read by the step; null when it is written, else the refusal.</summary>
+    private static Task<ActionOutcome?> ChangeAsync(Run run, RecordType model, Dictionary<string, object?> row, Dictionary<string, object?> changes)
+        => RecordWrites.UpdateAsync(run.Services, run.Db, model, Whole(row["id"]) ?? 0, new Dictionary<string, object?>(row, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct);
 
     /// <summary>The values of a written row: the target's defaults, then each expression of <paramref name="values"/>; null when one does not fit its field.</summary>
     private static Dictionary<string, object?>? Written(Run run, RecordType target, JsonObject? values, Dictionary<string, object?> context)
@@ -350,7 +365,13 @@ public static class RecordAllocations
         {
             if (target.Field(slug) is not { } field || EntityJson.Str(node) is not { } expression) return null;
             var result = Evaluate(expression, context);
-            var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
+            var text = result switch
+            {
+                null => null,
+                DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
+                IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+                _ => result.ToString(),
+            };
             var converted = RecordValues.Convert(field, text, run.Invocation.UserName);
             if (converted is EntityJson.NotConvertible) return null;
             row[slug] = converted;
@@ -400,19 +421,20 @@ public static class RecordAllocations
     private static async Task<ActionOutcome?> ConsumeAsync(Run run)
     {
         var linesSpec = run.Effect["lines"] as JsonObject;
-        if (await LinesAsync(run, linesSpec) is not { } lines || await LinesAsync(run, linesSpec, false) is not { } every || await AllocationAsync(run) is not { } spec
-            || EntityJson.Str(linesSpec?["quantity"]) is not { } quantity || EntityJson.Str(linesSpec?["issued"]) is not { } issuedName || lines.Model.Field(issuedName) is null) return NotSetUp;
+        if (await LinesAsync(run, linesSpec) is not { } lines || await LinesAsync(run, linesSpec, false) is not { } every || await AllocationAsync(run) is not { } spec) return NotSetUp;
+        if (EntityJson.Str(linesSpec?["quantity"]) is not { } quantity || FieldOf(lines.Model, linesSpec, "issued") is not { } issuedName) return NotSetUp;
         var live = await AllocationsAsync(run, spec, every.Rows.Select(l => Whole(l["id"]) ?? 0).ToList(), true, [spec.Statuses["active"], spec.Statuses["partial"]], false);
 
         // an allocation from before the lines were tracked goes to the one line with the same values; none or several: refused, never guessed
         if (run.Effect["orphans"] is JsonObject orphans)
             foreach (var orphan in live.Where(a => a.GetValueOrDefault(spec.Line) is null))
             {
-                var fits = lines.Rows.Where(l => orphans.All(o => Equals(Shown(orphan.GetValueOrDefault(o.Key)), Shown(l.GetValueOrDefault(EntityJson.Str(o.Value) ?? ""))))).ToList();
+                bool Fits(Dictionary<string, object?> line)
+                    => orphans.All(o => Shown(orphan.GetValueOrDefault(o.Key)) == Shown(line.GetValueOrDefault(EntityJson.Str(o.Value) ?? "")));
+                var fits = lines.Rows.Where(Fits).ToList();
                 if (fits.Count != 1) return run.Refuse("orphan", ("item", orphan.GetValueOrDefault(orphans.First().Key)));
                 var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Line] = Whole(fits[0]["id"]) };
-                if (await RecordWrites.UpdateAsync(run.Services, run.Db, spec.Model, Whole(orphan["id"]) ?? 0, new Dictionary<string, object?>(orphan, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct) is { } notLinked)
-                    return notLinked;
+                if (await ChangeAsync(run, spec.Model, orphan, changes) is { } notLinked) return notLinked;
                 orphan[spec.Line] = changes[spec.Line];
             }
 
@@ -447,15 +469,17 @@ public static class RecordAllocations
                 if (balance is null) return run.Refuse("noBalance", ("line", lineId));
                 if (!await MoveAsync(run, balanceModel!, balance, -take, -take, false)) return run.Refuse("insufficient", ("line", lineId), ("quantity", take));
                 var consumed = taken.Consumed + take;
-                var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Consumed] = consumed, [spec.Status] = spec.Statuses[StatusKey(taken.Quantity, consumed, false)] };
-                if (await RecordWrites.UpdateAsync(run.Services, run.Db, spec.Model, taken.Id, new Dictionary<string, object?>(allocation, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct) is { } notCounted)
-                    return notCounted;
+                var changes = new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    [spec.Consumed] = consumed,
+                    [spec.Status] = spec.Statuses[StatusKey(taken.Quantity, consumed, false)],
+                };
+                if (await ChangeAsync(run, spec.Model, allocation, changes) is { } notCounted) return notCounted;
                 foreach (var (name, value) in changes) allocation[name] = value;
                 if (await LedgerAsync(run, run.Context(line, allocation, balance, take)) is { } notWritten) return notWritten;
             }
             var lineChanges = new Dictionary<string, object?>(StringComparer.Ordinal) { [issuedName] = issued + asked };
-            if (await RecordWrites.UpdateAsync(run.Services, run.Db, lines.Model, lineId, new Dictionary<string, object?>(line, StringComparer.Ordinal), lineChanges, run.Invocation.UserName, run.Ct) is { } notIssued)
-                return notIssued;
+            if (await ChangeAsync(run, lines.Model, line, lineChanges) is { } notIssued) return notIssued;
             any = true;
         }
         return any ? null : run.Refuse("nothing");
@@ -469,7 +493,8 @@ public static class RecordAllocations
     private static async Task<ActionOutcome?> ReleaseAsync(Run run)
     {
         if (await AllocationAsync(run) is not { } spec) return NotSetUp;
-        var lineIds = run.Effect["lines"] is JsonObject linesSpec && await LinesAsync(run, linesSpec, false) is { } lines ? lines.Rows.Select(l => Whole(l["id"]) ?? 0).ToList() : [];
+        var lines = run.Effect["lines"] is JsonObject linesSpec ? await LinesAsync(run, linesSpec, false) : null;
+        var lineIds = lines?.Rows.Select(l => Whole(l["id"]) ?? 0).ToList() ?? [];
         foreach (var allocation in await AllocationsAsync(run, spec, lineIds, true, [spec.Statuses["active"], spec.Statuses["partial"]], false))
         {
             var held = spec.Of(allocation);
@@ -481,8 +506,7 @@ public static class RecordAllocations
                 if (await LedgerAsync(run, run.Context(null, allocation, balance, held.Left)) is { } notWritten) return notWritten;
             }
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Status] = spec.Statuses[StatusKey(held.Quantity, held.Consumed, true)] };
-            if (await RecordWrites.UpdateAsync(run.Services, run.Db, spec.Model, held.Id, new Dictionary<string, object?>(allocation, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct) is { } notEnded)
-                return notEnded;
+            if (await ChangeAsync(run, spec.Model, allocation, changes) is { } notEnded) return notEnded;
         }
         return null;
     }

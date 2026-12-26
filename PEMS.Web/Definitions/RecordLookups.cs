@@ -110,7 +110,8 @@ public static class RecordLookups
                         errors.UnknownField($"/lookups/{i}/from", "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is the id of the row to label; it is given in place of field.");
                     if (l["label"] is null) errors.Required($"/lookups/{i}/label", "A lookup with from names its label.");
                 }
-                if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
+                var namesTarget = EntityJson.Str(l["target"]) is { } target && (RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target));
+                if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : !namesTarget)
                     errors.WrongType($"/lookups/{i}/target", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of; with field only next to path: the model of the tree.");
                 if (l["labelAccess"] is { } access && EntityJson.Str(access) != GridAccess)
                     errors.WrongType($"/lookups/{i}/labelAccess", "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
@@ -200,12 +201,7 @@ public static class RecordLookups
             }
             if (source is { Type: "choice" or "status" })
             {
-                // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
-                var texts = source.Type == "choice" && source.Choices is { } own
-                    ? own.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal)   // SCRUM-1258: a model's choice field holds its own choices
-                    : source.Type == "choice"
-                    ? await ChoiceLabelsAsync(services, db, source, label, rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct)
-                    : StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);   // SCRUM-1258: the statuses of the flow of the record
+                var texts = await TitlesAsync(services, db, type, source, label, rows, roles, culture, ct);
                 foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
                 continue;
             }
@@ -232,7 +228,11 @@ public static class RecordLookups
                 continue;
             }
             // SCRUM-1080: the names of the ids of a link list that names its target
-            if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList) { await RecordLinkTargets.FillAsync(services, linkList, source.Name, column, rows, roles, ct); continue; }
+            if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList)
+            {
+                await RecordLinkTargets.FillAsync(services, linkList, source.Name, column, rows, roles, ct);
+                continue;
+            }
             if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
             // SCRUM-1250 (wave 2, P6): a template label, more columns or the visible flag read the target rows once, by their own rule; a plain label reads as before
@@ -243,19 +243,38 @@ public static class RecordLookups
             }
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
+            {
                 // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
                 // SCRUM-1250 (E6b): or the model's; SCRUM-1364: or the lookup's permission
-                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: underGrid || ModelLabelWith.Covers(source, entityName, label) || await NamedAsync(services, l, roles, ct));
+                var byModel = underGrid || ModelLabelWith.Covers(source, entityName, label) || await NamedAsync(services, l, roles, ct);
+                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel);
+            }
             else
             {
                 var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
                 if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
                 // SCRUM-1310: the row grant of the reader; SCRUM-1364: or the permission the lookup names
                 // SCRUM-1263: a label field of the target the reader may not read gives no label
-                labels = await SeenAsync(services, target, l, underGrid, roles, ct) is { } seen && seen.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, seen, label, ids, roles, userName, culture, ct) : null;
+                var seen = await SeenAsync(services, target, l, underGrid, roles, ct);
+                labels = seen is null || seen.Field(label)?.CanRead(roles) == false ? null : await LabelsAsync(db, seen, label, ids, roles, userName, culture, ct);
             }
             foreach (var row in rows) row[column] = labels is not null && Id(row.GetValueOrDefault(source.Name)) is { } id ? labels.GetValueOrDefault(id) : null;
         }
+    }
+
+    /// <summary>SCRUM-1203: the text of each value: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language.</summary>
+    private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordField source, string label,
+        IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
+    {
+        if (source.Type == "status")   // SCRUM-1258: the statuses of the flow of the record
+        {
+            var flow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+            return StatusLabels(flow?.PayloadJson, culture);
+        }
+        if (source.Choices is { } own)   // SCRUM-1258: a model's choice field holds its own choices
+            return own.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
+        var values = rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0);
+        return await ChoiceLabelsAsync(services, db, source, label, values.Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct);
     }
 
     /// <summary>SCRUM-1364: whether the lookup names a <c>permission</c> and the reader holds it: the named label and columns of a platform entity are then read without the entity's own right.</summary>
@@ -312,8 +331,10 @@ public static class RecordLookups
         {
             // the label under the entity's rights, or the model's when the lookup's own targetLabel covers what it reads; the columns under the entity's rights (both under the source's with labelAccess)
             var named = await NamedAsync(services, lookup, roles, ct);   // SCRUM-1364
-            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: underGrid || named || ModelLabelWith.Covers(source, entityName, labelNames));
-            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct, byModel: underGrid || named);
+            var granted = underGrid || named;
+            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, granted || ModelLabelWith.Covers(source, entityName, labelNames));
+            var columnNames = columns.Values.Distinct(StringComparer.Ordinal).ToList();
+            columnRows = columnNames.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columnNames, ids, roles, ct, granted);
             // an entity has no row rule here: what the reader may not read is not visible
             if (visibleAs is not null) existing = labelRows is null ? [.. ids] : [.. labelRows.Keys];
         }
@@ -326,7 +347,8 @@ public static class RecordLookups
             var readable = seen is not null;
             target = seen ?? target;
             bool Can(string name) => target.Field(name)?.CanRead(roles) != false;
-            var all = readable ? await ValuesAsync(db, target, labelNames.Concat(columns.Values).Where(Can).Distinct(StringComparer.Ordinal).ToList(), ids, roles, userName, culture, ct) : null;
+            var names = labelNames.Concat(columns.Values).Where(Can).Distinct(StringComparer.Ordinal).ToList();
+            var all = readable ? await ValuesAsync(db, target, names, ids, roles, userName, culture, ct) : null;
             labelRows = all is not null && labelNames.All(Can) ? all : null;
             columnRows = all;
             if (visibleAs is not null) existing = await ExistingAsync(db, target, ids, ct);
