@@ -41,7 +41,6 @@
     },
     "list": {
       "corp-strategy-stakeholder-review": {
-        "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
         "description": { "fa": "فهرست پایش ذی‌نفع (تعریف صفحه)", "en": "Stakeholder review list (page definition)" },
         "columns": ["stakeholderName", "reviewYear", "half", "satisfaction", "trendName", { "key": "isActive", "width": 90 }],
         "width": 160,

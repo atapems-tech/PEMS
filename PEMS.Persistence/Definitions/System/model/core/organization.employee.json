@@ -42,7 +42,6 @@
       {
         "slug": "department",
         "type": "lookup",
-        "title": { "en": "Department", "fa": "دپارتمان" },
         "target": "entity:Department",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -52,7 +51,6 @@
       {
         "slug": "discipline",
         "type": "lookup",
-        "title": { "en": "Discipline", "fa": "دیسیپلین" },
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -73,14 +71,7 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      {
-        "slug": "email",
-        "type": "text",
-        "title": { "en": "Email", "fa": "ایمیل" },
-        "maxLength": 200,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
+      { "slug": "email", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "phone",
         "type": "text",
@@ -107,7 +98,6 @@
       {
         "slug": "vendor",
         "type": "lookup",
-        "title": { "en": "Vendor", "fa": "فروشنده" },
         "target": "entity:Vendor",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -122,22 +112,8 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      {
-        "slug": "location",
-        "type": "text",
-        "title": { "en": "Location", "fa": "مکان" },
-        "maxLength": 200,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
-      {
-        "slug": "shift",
-        "type": "text",
-        "title": { "en": "Shift", "fa": "شیفت" },
-        "maxLength": 100,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
+      { "slug": "location", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
+      { "slug": "shift", "type": "text", "maxLength": 100, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "home-address",
         "type": "text",
@@ -250,29 +226,28 @@
               {
                 "as": "post",
                 "handler": "record.read",
-                "parameters": { "recordType": "organization.position", "gate": "administrators" },
-                "values": { "id": "field:positionId" },
-                "when": "!isEmpty(values.positionId)"
+                "when": "!isEmpty(values.positionId)",
+                "recordType": "organization.position",
+                "id": "field:positionId",
+                "gate": "administrators"
               },
               {
                 "as": "m",
                 "handler": "record.measure",
-                "parameters": { "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } }] }
+                "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } }]
               },
               {
                 "as": "v",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.createUser == 'true' and isEmpty(trim(values.userName))",
-                      "message": { "en": "A user name is required for an account.", "fa": "برای ساخت یوزر، نام کاربری الزامی است." }
-                    }
-                  ],
-                  "values": {
-                    "personnelType": "isEmpty(values.personnelType) ? 'Internal' : values.personnelType",
-                    "fullName": "trim(values.firstName) + ' ' + trim(values.lastName)"
+                "refuse": [
+                  {
+                    "when": "values.createUser == 'true' and isEmpty(trim(values.userName))",
+                    "message": { "en": "A user name is required for an account.", "fa": "برای ساخت یوزر، نام کاربری الزامی است." }
                   }
+                ],
+                "compute": {
+                  "personnelType": "isEmpty(values.personnelType) ? 'Internal' : values.personnelType",
+                  "fullName": "trim(values.firstName) + ' ' + trim(values.lastName)"
                 }
               },
               {
@@ -354,20 +329,18 @@
               {
                 "as": "account",
                 "handler": "account.create",
-                "parameters": {
-                  "secret": {
-                    "title": { "en": "Employee and account created", "fa": "کارمند و حساب کاربری ساخته شد" },
-                    "label": { "en": "One-time password", "fa": "گذرواژه یک‌بارمصرف" },
-                    "note": {
-                      "en": "This password is shown only now and must be changed at the first sign-in.",
-                      "fa": "این گذرواژه فقط همین حالا نشان داده می‌شود و در اولین ورود باید عوض شود."
-                    },
-                    "backUrl": "/p/employees",
-                    "backLabel": { "en": "Back to employees", "fa": "بازگشت به کارکنان" }
-                  }
+                "when": "values.createUser == 'true'",
+                "secret": {
+                  "title": { "en": "Employee and account created", "fa": "کارمند و حساب کاربری ساخته شد" },
+                  "label": { "en": "One-time password", "fa": "گذرواژه یک‌بارمصرف" },
+                  "note": {
+                    "en": "This password is shown only now and must be changed at the first sign-in.",
+                    "fa": "این گذرواژه فقط همین حالا نشان داده می‌شود و در اولین ورود باید عوض شود."
+                  },
+                  "backUrl": "/p/employees",
+                  "backLabel": { "en": "Back to employees", "fa": "بازگشت به کارکنان" }
                 },
-                "values": { "userName": "field:userName", "email": "field:email", "fullName": "step:v.fullName", "employeeId": "step:person.id" },
-                "when": "values.createUser == 'true'"
+                "values": { "userName": "field:userName", "email": "field:email", "fullName": "step:v.fullName", "employeeId": "step:person.id" }
               }
             ]
           }
@@ -444,8 +417,8 @@
           { "field": "home-address", "span": 2 },
           {
             "name": "positionId",
-            "kind": "select",
             "label": { "en": "Organizational position (SystemAdmin only)", "fa": "سمت سازمانی (فقط SystemAdmin)" },
+            "kind": "select",
             "optionsFrom": "employee-vacant-positions",
             "searched": true,
             "span": 2
@@ -464,44 +437,34 @@
           "success": { "en": "Position updated.", "fa": "سمت سازمانی به‌روز شد." },
           "redirect": "/p/employee-details?id={employeeId}",
           "steps": [
-            { "as": "person", "handler": "record.read", "parameters": { "gate": "administrators" }, "values": { "id": "field:employeeId" } },
-            {
-              "as": "post",
-              "handler": "record.read",
-              "parameters": { "recordType": "organization.position" },
-              "values": { "id": "field:positionId" },
-              "when": "!isEmpty(values.positionId)"
-            },
+            { "as": "person", "handler": "record.read", "id": "field:employeeId", "gate": "administrators" },
+            { "as": "post", "handler": "record.read", "when": "!isEmpty(values.positionId)", "recordType": "organization.position", "id": "field:positionId" },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } },
-                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
-                  {
-                    "name": "same",
-                    "recordType": "organization.assignment",
-                    "where": { "employee": "param:employeeId", "position": "param:positionId", "is-active": true, "is-primary": true }
-                  }
-                ]
-              }
+              "measures": [
+                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } },
+                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
+                {
+                  "name": "same",
+                  "recordType": "organization.assignment",
+                  "where": { "employee": "param:employeeId", "position": "param:positionId", "is-active": true, "is-primary": true }
+                }
+              ]
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": { "values": { "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)" } },
+              "compute": { "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)" },
               "values": { "primaries": "step:m.primaries", "same": "step:m.same" }
             },
             {
               "as": "ended",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.assignment",
-                "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true },
-                "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
-              },
-              "when": "steps.v.change == 'true'"
+              "when": "steps.v.change == 'true'",
+              "recordType": "organization.assignment",
+              "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true },
+              "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
             },
             {
               "as": "assignment",
@@ -542,8 +505,8 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "employeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "required": true },
-          { "name": "positionId", "kind": "select", "label": { "en": "Position", "fa": "سمت" }, "optionsFrom": "employee-vacant-positions", "searched": true }
+          { "name": "employeeId", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number", "required": true },
+          { "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }
         ]
       },
       "employee-import": {
@@ -793,19 +756,14 @@
         "roles": ["SystemAdmin", "EngineeringManager"],
         "success": { "en": "Employee status changed.", "fa": "وضعیت کارمند تغییر کرد." },
         "steps": [
-          { "as": "person", "handler": "record.read", "values": { "id": "field:id" } },
+          { "as": "person", "handler": "record.read" },
           {
             "as": "v",
             "handler": "values.compute",
-            "parameters": { "values": { "isActive": "values.wasActive == 'true' ? 'false' : 'true'" } },
+            "compute": { "isActive": "values.wasActive == 'true' ? 'false' : 'true'" },
             "values": { "wasActive": "step:person.is-active" }
           },
-          {
-            "as": "changed",
-            "handler": "record.update",
-            "parameters": { "map": { "isActive": "is-active" } },
-            "values": { "id": "field:id", "isActive": "step:v.isActive" }
-          }
+          { "as": "changed", "handler": "record.update", "map": { "isActive": "is-active" }, "values": { "isActive": "step:v.isActive" } }
         ]
       },
       "employee-export": {

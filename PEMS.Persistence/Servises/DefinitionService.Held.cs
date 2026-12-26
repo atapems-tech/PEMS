@@ -60,7 +60,8 @@ public sealed partial class DefinitionService
         if (v == null || Located(held, v) is not { } own)
             return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict, version != null ? "not-found" : "not-published");
         var document = Canonical(own.PayloadJson);
-        var item = new DefinitionPackageItem(own.Kind, own.Key, own.AppKey ?? def.AppKey, own.TitleJson ?? def.TitleJson, own.Own ? def.DescriptionJson : own.DescriptionJson, document, Hash(document), v.VersionNumber);
+        var (title, description) = own.TextsIn(def.TitleJson, def.DescriptionJson);
+        var item = new DefinitionPackageItem(own.Kind, own.Key, own.AppKey ?? def.AppKey, title!, description, document, Hash(document), v.VersionNumber);
         return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, new[] { item }));
     }
 

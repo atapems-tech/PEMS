@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key" },
     "pages": {
       "license": {
-        "title": { "en": "Licence", "fa": "مجوز" },
-        "description": { "en": "Licence status, request file and licence upload (page definition)", "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)" },
         "buttons": [
           { "key": "request", "label": { "en": "Download a request file", "fa": "دریافت فایل درخواست" }, "url": "/f/license-request" },
           { "key": "upload", "label": { "en": "Upload a licence", "fa": "بارگذاری مجوز" }, "url": "/f/license-upload" }
@@ -61,17 +59,11 @@
             "kind": "select",
             "label": { "en": "Request type", "fa": "نوع درخواست" },
             "required": true,
-            "options": [
-              { "value": "activation", "label": { "en": "activation", "fa": "activation" } },
-              { "value": "renewal", "label": { "en": "renewal", "fa": "renewal" } },
-              { "value": "refresh", "label": { "en": "refresh", "fa": "refresh" } },
-              { "value": "transfer", "label": { "en": "transfer", "fa": "transfer" } },
-              { "value": "restore", "label": { "en": "restore", "fa": "restore" } }
-            ]
+            "options": [{ "value": "activation" }, { "value": "renewal" }, { "value": "refresh" }, { "value": "transfer" }, { "value": "restore" }]
           },
           { "name": "customerRef", "label": { "en": "Customer reference", "fa": "مرجع مشتری" }, "required": true, "maxLength": 64, "kind": null },
           { "name": "orderRef", "label": { "en": "Order reference", "fa": "مرجع سفارش" }, "maxLength": 64, "kind": null },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "kind": null }
+          { "name": "reason", "maxLength": 500, "kind": null }
         ]
       },
       "license-upload": {
@@ -90,7 +82,7 @@
           "args": { "file": "file:file" },
           "upload": { "profile": "licenceFile", "maxFileMb": 1 }
         },
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Licence file", "fa": "فایل مجوز" }, "required": true }]
+        "fields": [{ "name": "file", "label": { "en": "Licence file", "fa": "فایل مجوز" }, "kind": "file", "required": true }]
       }
     },
     "sources": {

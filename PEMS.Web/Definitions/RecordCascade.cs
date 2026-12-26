@@ -26,10 +26,11 @@ public static class RecordCascade
     /// <summary>The definition check of <c>cascade</c> and <c>missing</c>.</summary>
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["missing"] is { } missing && EntityJson.Str(missing) != "ok") errors.Add(new("/missing", "wrong-type", "Def_Err_Type", "missing is \"ok\": an id that does not exist answers success."));
+        if (parameters?["missing"] is { } missing && EntityJson.Str(missing) != "ok")
+            errors.WrongType("/missing", "missing is \"ok\": an id that does not exist answers success.");
         if (parameters?["cascade"] is not { } node) return;
-        if (node is not JsonArray list || list.Count is 0 or > MaxParts) { errors.Add(new("/cascade", "wrong-type", "Def_Err_Type", $"cascade is a list of 1 to {MaxParts} parts.")); return; }
-        if (parameters["deactivate"] is JsonValue d && d.TryGetValue<bool>(out var deactivate) && deactivate) errors.Add(new("/cascade", "overlap", "Def_Err_Type", "A delete that deactivates removes no row, so it has no cascade."));
+        if (node is not JsonArray list || list.Count is 0 or > MaxParts) { errors.WrongType("/cascade", $"cascade is a list of 1 to {MaxParts} parts."); return; }
+        if (On(parameters["deactivate"])) errors.Add(new("/cascade", "overlap", "Def_Err_Type", "A delete that deactivates removes no row, so it has no cascade."));
         for (var i = 0; i < list.Count; i++)
         {
             var at = $"/cascade/{i}";
@@ -40,7 +41,7 @@ public static class RecordCascade
                 (2, _) => RecordSql.IsTypeKey(EntityJson.Str(part["recordType"])) && RecordSql.IsName(EntityJson.Str(part["parent"])),
                 _ => false,
             };
-            if (!ok) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A part is { links: field }, { linksTo: field }, { children: entity }, { recordType, parent } or { lookup: field }."));
+            if (!ok) errors.WrongType(at, "A part is { links: field }, { linksTo: field }, { children: entity }, { recordType, parent } or { lookup: field }.");
         }
     }
 
@@ -81,10 +82,11 @@ public static class RecordCascade
     internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));   // SCRUM-1302 (G-LK): a record type may point to a model, and a model to a record type
+        // SCRUM-1302 (G-LK): a record type may point to a model, and a model to a record type
+        var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
-                if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;", [id], ct), CultureInfo.InvariantCulture) == 1)
+                if (await RecordDb.CountAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;", [id], ct) == 1)
                     return true;
         return false;
     }
@@ -100,7 +102,8 @@ public static class RecordCascade
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var part in cascade.OfType<JsonObject>().Where(p => p["recordType"] is not null))
         {
-            if (await registry.GetAsync(EntityJson.Str(part["recordType"]), ct) is not { } child || child.Field(EntityJson.Str(part["parent"])) is not { Type: "lookup" } parent || parent.Target != type.Key) return false;
+            if (await registry.GetAsync(EntityJson.Str(part["recordType"]), ct) is not { } child || child.Field(EntityJson.Str(part["parent"])) is not { Type: "lookup" } parent || parent.Target != type.Key)
+                return false;
             var rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({(MaxChildRows + 1).ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(child, "id")} FROM {RecordSql.Quoted(child.Key)} WHERE {RecordSql.Column(child, parent.Name)} = @p0;", [id], ["id"], ct);
             if (rows.Count > MaxChildRows) return false;
             foreach (var row in rows)
@@ -119,7 +122,8 @@ public static class RecordCascade
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var name in cascade.OfType<JsonObject>().Select(p => EntityJson.Str(p["lookup"])).OfType<string>())
         {
-            if (type.Field(name) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target || RecordWrites.ReadOnly(target) is not null) return false;
+            if (type.Field(name) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target || RecordWrites.ReadOnly(target) is not null)
+                return false;
             if (RecordLookups.Id(deleted.GetValueOrDefault(name)) is not { } targetId) continue;
             if (await InUseAsync(services, db, target, targetId, new HashSet<(string, string)>(), ct)) return false;
             await RecordAudit.DeleteAsync(db, target, targetId, userName, ct);

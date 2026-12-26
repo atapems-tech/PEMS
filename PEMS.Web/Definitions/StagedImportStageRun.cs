@@ -54,10 +54,10 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).ToHashSet(StringComparer.Ordinal);
         foreach (var (posted, name) in p["contextMap"] as JsonObject ?? [])
         {
-            if (RecordFields.Of(target, EntityJson.Str(name)) is not { } field) continue;
+            if (RecordFields.Of(target, Str(name)) is not { } field) continue;
             var value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(posted), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(posted, Msg("The selected value is not valid.", "مقدار انتخاب‌شده معتبر نیست."));
-            if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, Msg("This field is required.", "این فیلد الزامی است."));
+            if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, RefusalTexts.Required);
             _context[field.Name] = value;
         }
         return null;
@@ -100,7 +100,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
     private async Task<ActionOutcome> WriteAsync(byte[] bytes, string fileName)
     {
         using var stream = new MemoryStream(bytes, writable: false);
-        var fileKey = await services.GetRequiredService<IFileStorageService>().SaveAsync(EntityJson.Str(p["folder"]) ?? "staged-imports", fileName, stream);
+        var fileKey = await services.GetRequiredService<IFileStorageService>().SaveAsync(Str(p["folder"]) ?? "staged-imports", fileName, stream);
         var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var counts = StagedImportCommit.Counts.Of(_rows);
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
@@ -108,8 +108,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         {
             ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),   // SCRUM-1305: the profile (the stage action's own key) when given, else the target as before
             ["targetRecordType"] = target.KeptKey,
-            ["mappingVersion"] = EntityJson.Str(p["mappingVersion"]) ?? "v1",
-            ["parentRecordId"] = EntityJson.Str(p["parentField"]) is { } parent && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
+            ["mappingVersion"] = Str(p["mappingVersion"]) ?? "v1",
+            ["parentRecordId"] = Str(p["parentField"]) is { } parent && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
             ["fileName"] = fileName,
             ["fileKey"] = fileKey,
             ["fileSha256"] = sha256,
@@ -124,7 +124,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             ["committedRows"] = 0,
             ["sheetName"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
             ["headerWarnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
-            ["notes"] = invocation.Values.GetValueOrDefault(EntityJson.Str(p["notesField"]) ?? "notes"),
+            ["notes"] = invocation.Values.GetValueOrDefault(Str(p["notesField"]) ?? "notes"),
         };
         await RecordWrites.InsertAsync(_db, (await _registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
@@ -135,7 +135,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         {
             ["id"] = Text(batchId), ["totalRows"] = Text(_rows.Count), ["validRows"] = Text(counts.Valid), ["invalidRows"] = Text(counts.Invalid), ["duplicateRows"] = Text(counts.Duplicate), ["sha256"] = sha256,
         };
-        var redirect = EntityJson.Str(p["redirect"]);
+        var redirect = Str(p["redirect"]);
         foreach (var (name, value) in returned) redirect = redirect?.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
         if (!_options.Auto) return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // SCRUM-1279: the texts are in default-texts.json
         // SCRUM-1305: a direct import (Import Center): the staged rows are committed at once, and the answer counts them (ImportCenterOperations)
@@ -147,7 +147,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
 
     private List<Dictionary<string, object?>> StagedRows(int batchId)
     {
-        var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
+        var splitField = Str((p["split"] as JsonObject)?["field"]);
         var english = CultureInfo.GetCultureInfo("en");
         var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, _read);   // SCRUM-1250 (ERP round 1): the filled cells of each line, when the profile keeps them
         var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // SCRUM-1350: the texts of the file for {field:text} of a preview
@@ -166,8 +166,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["decision"] = row.Include && textRows is not { Include: false } ? StagedImportCommit.Include : "Exclude",
                 ["validationErrors"] = row.ErrorText(english),
                 ["payloadJson"] = JsonSerializer.Serialize(payload, PemsJson.Options),
-                ["previewTitle"] = StagedImportRuns.Preview(EntityJson.Str(p["previewTitle"]), p, row.Values, texts),
-                ["previewSubtitle"] = StagedImportRuns.Preview(EntityJson.Str(p["previewSubtitle"]), p, row.Values, texts),
+                ["previewTitle"] = StagedImportRuns.Preview(Str(p["previewTitle"]), p, row.Values, texts),
+                ["previewSubtitle"] = StagedImportRuns.Preview(Str(p["previewSubtitle"]), p, row.Values, texts),
                 // SCRUM-1305: the v2 row fields (the review shows and filters by them)
                 ["level"] = row.Level,
                 ["rowStatus"] = Cut(row.Status, 40),

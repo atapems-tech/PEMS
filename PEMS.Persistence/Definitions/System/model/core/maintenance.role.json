@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline", "required": true },
-      { "slug": "level", "type": "text", "title": { "en": "Level", "fa": "سطح" }, "maxLength": 20, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
+      { "slug": "level", "type": "text", "maxLength": 20, "required": true },
       { "slug": "is-crew-lead-role", "type": "bool", "title": { "en": "Leads a crew", "fa": "سرپرست گروه کاری" } }
     ],
     "access": {

@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "definition-editor", "origin": { "kind": "page", "key": "definition-editor" } },
     "pages": {
       "definition-editor": {
-        "title": { "en": "Definition editor", "fa": "ویرایشگر تعریف" },
-        "description": {
-          "en": "Edit any definition part by part: schema, problems, English and Persian side by side, publish and reset to shipped",
-          "fa": "ویرایش هر تعریف بخش به بخش: طرح، مشکلات، انگلیسی و فارسی کنار هم، انتشار و بازگشت به نسخه عرضه‌شده"
-        },
         "parts": {
           "header": [
             {
@@ -187,7 +182,7 @@
                   { "key": "seen", "header": { "en": "Seen in", "fa": "دیده‌شده در" }, "width": 90, "type": "number" },
                   { "key": "examples", "header": { "en": "Examples", "fa": "نمونه‌ها" }, "width": 240 },
                   { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 280 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 110 },
+                  { "field": "source", "width": 110 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -225,9 +220,9 @@
                 "url": "/d/definition-problems-grid?f.ref=eq:{{params.ref|url}}",
                 "idField": "rowId",
                 "columns": [
-                  { "key": "pointer", "header": { "en": "Pointer", "fa": "نشانی" }, "width": 240 },
+                  { "field": "pointer", "width": 240 },
                   { "key": "code", "width": 140, "type": "badge" },
-                  { "key": "message", "header": { "en": "Message", "fa": "پیام" }, "width": 420 },
+                  { "field": "message", "width": 420 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -265,9 +260,9 @@
                 "url": "/d/definition-upstream-grid?f.ref=eq:{{params.ref|url}}",
                 "idField": "rowId",
                 "columns": [
-                  { "key": "pointer", "header": { "en": "Pointer", "fa": "نشانی" }, "width": 240 },
+                  { "field": "pointer", "width": 240 },
                   { "key": "change", "header": { "en": "Change", "fa": "تغییر" }, "width": 110, "type": "badge" },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 280 },
+                  { "field": "published", "width": 280 },
                   { "key": "shipped", "header": { "en": "Shipped", "fa": "عرضه‌شده" }, "width": 280 },
                   { "key": "upstreamChanged", "header": { "en": "Newer shipped", "fa": "عرضه تازه‌تر" }, "width": 110, "type": "bool" },
                   {
@@ -313,8 +308,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "kind", "label": { "en": "Kind", "fa": "نوع" }, "hidden": true, "maxLength": 300 },
-          { "name": "key", "label": { "en": "Key", "fa": "کلید" }, "hidden": true, "maxLength": 300 },
+          { "name": "kind", "hidden": true, "maxLength": 300 },
+          { "name": "key", "hidden": true, "maxLength": 300 },
           { "name": "appKey", "label": { "en": "App", "fa": "برنامه" }, "hidden": true, "maxLength": 300 },
           {
             "name": "payload",

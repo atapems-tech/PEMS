@@ -10,8 +10,6 @@
     "menu": { "in": "corp-strategy", "order": 37, "key": "corp-strategy-map-link" },
     "pages": {
       "corp-strategy-map": {
-        "title": { "fa": "نقشه‌ی استراتژی", "en": "Strategy map" },
-        "description": { "fa": "اهداف راهبردی در لایه‌های منظر با پیوندهای علت و معلولی", "en": "Strategic objectives in perspective layers with their cause-and-effect links" },
         "parts": {
           "main": [
             {

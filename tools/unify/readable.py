@@ -18,6 +18,7 @@ from collections import Counter
 
 import convert as cv
 import model_sections as ms
+import step_shapes
 
 
 def without(default: dict, full: dict) -> dict:
@@ -577,7 +578,8 @@ def without_members(text: str, gone: set[tuple[str, str]]) -> str:
 
 def lengthened(doc: dict) -> dict:
     """The container with its short members (shorten.py) written out as members."""
-    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole_storage(doc["payload"]).items()}
+    doc = ms.titled(doc)
+    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member
     return {**doc, "payload": {s: {k: v[k] for k in dict.fromkeys([*(doc["payload"].get(s) or {}), *v]) if k in v} if s in ms.HELD else v for s, v in payload.items()}}
@@ -585,7 +587,7 @@ def lengthened(doc: dict) -> dict:
 
 def load(ref: str | None = None) -> dict[str, dict]:
     """The containers on disk, or at a git revision, each member written out."""
-    return {path: lengthened(doc) for path, doc in files(ref).items()}
+    return {path: lengthened(step_shapes.whole(doc)) for path, doc in files(ref).items()}
 
 
 def files(ref: str | None = None) -> dict[str, dict]:

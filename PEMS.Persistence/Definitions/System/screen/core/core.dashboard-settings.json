@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "dashboard-settings", "origin": { "kind": "page", "key": "dashboard-settings" } },
     "pages": {
       "dashboard-settings": {
-        "title": { "en": "Customize dashboard", "fa": "سفارشی‌سازی داشبورد" },
-        "description": { "en": "Choose which widgets appear on your dashboard, their order and size (page definition)", "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -37,8 +35,8 @@
                 "columns": [
                   { "key": "name", "header": { "en": "Widget", "fa": "ابزارک" }, "width": 320 },
                   { "key": "visible", "header": { "en": "Shown", "fa": "نمایش" }, "width": 100 },
-                  { "key": "displayOrder", "header": { "en": "Order", "fa": "ترتیب" }, "width": 100, "type": "number" },
-                  { "key": "size", "header": { "en": "Size", "fa": "اندازه" }, "width": 120 }
+                  { "field": "displayOrder", "width": 100, "type": "number" },
+                  { "field": "size", "width": 120 }
                 ]
               }
             }

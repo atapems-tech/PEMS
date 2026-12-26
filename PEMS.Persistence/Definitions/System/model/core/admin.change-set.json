@@ -14,13 +14,12 @@
     },
     "storage": { "indexes": [{ "fields": ["status"] }] },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000 },
       { "slug": "owner", "type": "user", "title": { "fa": "مالک", "en": "Owner" }, "required": true },
       {
         "slug": "status",
         "type": "choice",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "required": true,
         "choices": [
           { "slug": "open", "title": { "fa": "باز", "en": "Open" } },
@@ -29,7 +28,7 @@
           { "slug": "undone", "title": { "fa": "برگشت‌خورده", "en": "Undone" } }
         ]
       },
-      { "slug": "published-by", "type": "user", "title": { "fa": "منتشرکننده", "en": "Published by" } },
+      { "slug": "published-by", "type": "user" },
       { "slug": "published-at", "type": "datetime", "title": { "fa": "زمان انتشار", "en": "Published at" } }
     ]
   }

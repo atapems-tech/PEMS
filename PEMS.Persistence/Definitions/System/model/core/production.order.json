@@ -80,7 +80,7 @@
       { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان برنامه", "en": "Planned finish" } },
       { "slug": "actual-start", "type": "datetime", "title": { "fa": "شروع واقعی", "en": "Actual start" } },
       { "slug": "actual-finish", "type": "datetime", "title": { "fa": "پایان واقعی", "en": "Actual finish" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
+      { "slug": "status", "type": "status" },
       {
         "slug": "pre-hold-status",
         "type": "choice",
@@ -90,21 +90,13 @@
       {
         "slug": "work-center",
         "type": "lookup",
-        "title": { "fa": "مرکز کار", "en": "Work center" },
         "target": "entity:ProductionWorkCenter",
         "targetLabel": "Code",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "IsActive": true } }
       },
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model"
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       {
         "slug": "responsible",
         "type": "lookup",
@@ -113,8 +105,8 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true },
-      { "slug": "cancellation-reason", "type": "text", "title": { "fa": "دلیل لغو", "en": "Cancellation reason" }, "maxLength": 1000 },
+      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true },
+      { "slug": "cancellation-reason", "type": "text", "maxLength": 1000 },
       { "slug": "hold-reason", "type": "text", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 }
     ],
     "rules": {
@@ -185,10 +177,7 @@
               "inputs": {
                 "id": "production-order-filters",
                 "resetUrl": "/p/production-orders",
-                "fields": [
-                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" },
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
-                ]
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }, { "name": "search", "kind": "text", "value": "{{params.search}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/production.order.status.options", "valueField": "value" }] }
             },
@@ -430,6 +419,7 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "gate": "create",
                 "map": {
@@ -444,8 +434,7 @@
                   "responsibleEmployeeId": "responsible",
                   "notes": "notes"
                 }
-              },
-              "values": { "id": "literal:" }
+              }
             },
             {
               "as": "log",
@@ -494,14 +483,7 @@
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Edit",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:plan" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:plan" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -515,18 +497,8 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            {
-              "as": "sod",
-              "handler": "access.check",
-              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
-              "values": { "resourceId": "field:id" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:release" }
-            }
+            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -550,20 +522,15 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
                 "map": { "reason": "hold-reason" }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:hold,hold-running" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:hold,hold-running" } }
           ]
         },
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
+          { "name": "reason", "required": true, "maxLength": 500 }
         ]
       },
       "production-order-resume": {
@@ -574,14 +541,7 @@
           "success": { "en": "The order was resumed.", "fa": "سفارش ازسرگیری شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.ReleaseHold",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:resume,resume-running" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume,resume-running" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -604,20 +564,15 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
                 "map": { "reason": "cancellation-reason" }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:cancel" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
           ]
         },
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
+          { "name": "reason", "required": true, "maxLength": 500 }
         ]
       },
       "production-order-complete": {
@@ -629,18 +584,8 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            {
-              "as": "sod",
-              "handler": "access.check",
-              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
-              "values": { "resourceId": "field:id" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:complete" }
-            }
+            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:complete" } }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -655,18 +600,8 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            {
-              "as": "sod",
-              "handler": "access.check",
-              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
-              "values": { "resourceId": "field:id" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.order" },
-              "values": { "id": "field:id", "transition": "literal:close" }
-            }
+            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],

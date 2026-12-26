@@ -32,11 +32,11 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     public static void Check(JsonNode? node, string at, IEnumerable<string?> fields, List<DefinitionFieldError> errors)
     {
         if (node is JsonObject o)
-            foreach (var name in Properties.Unknown(o)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of the settings of a computed field."));
+            errors.ExpectOnly(o, Properties, at, "a property of the settings of a computed field");
         if (Parse(node) is not { } settings || !RecordSql.IsTypeKey(settings.RecordType))
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a table of steps."));
+            errors.WrongType(at, "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a table of steps.");
         else if (settings.Of is { } value && !fields.Contains(value))
-            errors.Add(new(at + "/of", "unknown-field", "Def_Err_UnknownField", "of names the field of this record that is compared with the limits."));
+            errors.UnknownField(at + "/of", "of names the field of this record that is compared with the limits.");
     }
 
     /// <summary>The rows the computed fields of <paramref name="type"/> read for this <paramref name="row"/>, by <see cref="Key"/>; a missing row has no entry.</summary>

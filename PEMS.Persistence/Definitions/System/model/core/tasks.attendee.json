@@ -21,14 +21,7 @@
     },
     "fields": [
       { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "external-name", "type": "text", "title": { "fa": "نام بیرونی", "en": "Outside name" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "is-required", "type": "bool", "title": { "fa": "الزامی", "en": "Required" }, "default": true },
       { "slug": "attended", "type": "bool", "title": { "fa": "حاضر", "en": "Attended" }, "default": false }

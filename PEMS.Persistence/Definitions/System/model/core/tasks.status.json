@@ -21,12 +21,11 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name", "type": "text", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name-fa", "type": "text", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "category",
         "type": "text",
-        "title": { "fa": "دسته", "en": "Category" },
         "maxLength": 20,
         "choices": [
           { "slug": "to-do", "value": "ToDo", "title": { "fa": "برای انجام", "en": "To do" } },
@@ -34,15 +33,7 @@
           { "slug": "done", "value": "Done", "title": { "fa": "انجام‌شده", "en": "Done" } }
         ]
       },
-      {
-        "slug": "sort-order",
-        "type": "number",
-        "title": { "fa": "ترتیب", "en": "Order" },
-        "default": { "next": { "scope": ["work-space"] } },
-        "min": 0,
-        "max": 999,
-        "clampInsteadOfRefuse": true
-      }
+      { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["work-space"] } }, "min": 0, "max": 999, "clampInsteadOfRefuse": true }
     ],
     "rules": {
       "validation": [
@@ -121,6 +112,7 @@
             {
               "as": "status",
               "handler": "record.update",
+              "id": "field:statusId",
               "writes": ["name", "name-fa", "category", "sort-order", "is-active"],
               "parameters": {
                 "deny": [
@@ -135,19 +127,18 @@
                   }
                 ],
                 "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
-              },
-              "values": { "id": "field:statusId" }
+              }
             }
           ]
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
-          { "name": "statusId", "kind": "number", "label": { "en": "Status id", "fa": "شناسه وضعیت" }, "required": true },
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "name": "statusId", "label": { "en": "Status id", "fa": "شناسه وضعیت" }, "kind": "number", "required": true },
           { "field": "name", "required": true },
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "required": true, "maxLength": null },
           { "field": "sort-order" },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
+          { "name": "isActive", "kind": "checkbox" }
         ]
       }
     },

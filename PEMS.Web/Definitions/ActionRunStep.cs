@@ -17,7 +17,6 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler,
     public const string HandlerKey = "action.run", AskWhenRun = "askWhenRun";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:action.run");
     private static readonly AsyncLocal<bool> Inside = new();
-    private static readonly TranslatableText NotSetUp = TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."));
 
     /// <summary>SCRUM-1374: an action judged from here on is not run by this step but starts on its own (action.queue); it holds for the calling async method only.</summary>
     internal static void StartFresh() => Inside.Value = false;
@@ -46,11 +45,11 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler,
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (Inside.Value || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.Refused(NotSetUp);
+        if (Inside.Value || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var actions = scope.ServiceProvider.GetRequiredService<ActionExecutor>();
         var key = EntityJson.Str(invocation.Parameters!["action"])!;
-        if ((await actions.ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.Refused(NotSetUp);
+        if ((await actions.ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.NotSetUp;
         Inside.Value = true;
         try
         {
@@ -58,7 +57,7 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler,
             return result.Status switch
             {
                 ActionStatus.Ok => ActionOutcome.Done(null, null, result.Outcome?.Returned),
-                _ => result.Outcome is { Ok: false } refused ? refused : ActionOutcome.Refused(NotSetUp),
+                _ => result.Outcome is { Ok: false } refused ? refused : ActionOutcome.NotSetUp,
             };
         }
         finally { Inside.Value = false; }

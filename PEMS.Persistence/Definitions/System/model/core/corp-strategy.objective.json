@@ -33,12 +33,12 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
-      { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "perspective", "type": "lookup", "target": "corp-strategy.perspective", "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
-      { "slug": "macro-strategy", "type": "lookup", "title": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "target": "corp-strategy.macro-strategy" },
-      { "slug": "indicator-code", "type": "text", "title": { "fa": "کد شاخص", "en": "Indicator code" }, "maxLength": 40 },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "macro-strategy", "type": "lookup", "target": "corp-strategy.macro-strategy" },
+      { "slug": "indicator-code", "type": "text", "maxLength": 40 },
       { "slug": "indicator", "type": "lookup", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "target": "indicators.indicator" },
       { "slug": "unit-of-measure", "type": "text", "title": { "fa": "واحد اندازه‌گیری", "en": "Unit of measure" }, "maxLength": 20 },
       { "slug": "direction", "type": "lookup", "title": { "fa": "جهت", "en": "Direction" }, "target": "corp-strategy.direction", "required": true },
@@ -69,7 +69,6 @@
     },
     "list": {
       "corp-strategy-objective": {
-        "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
         "description": { "fa": "فهرست هدف راهبردی (تعریف صفحه)", "en": "Strategic objective list (page definition)" },
         "columns": [
           { "key": "code", "header": null },
@@ -194,7 +193,7 @@
                 "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
                 "url": "/d/corp-strategy-objective-goal-grid?f.objectiveId={{params.id|url}}",
                 "idField": "id",
-                "columns": [{ "key": "macroGoalName", "header": { "fa": "هدف کلان", "en": "Macro goal" }, "width": 160 }],
+                "columns": [{ "field": "macroGoalName", "width": 160 }],
                 "density": "compact"
               }
             },
@@ -216,7 +215,7 @@
                 "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
                 "url": "/d/corp-strategy-objective-strategy-grid?f.objectiveId={{params.id|url}}",
                 "idField": "id",
-                "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }],
+                "columns": [{ "field": "macroStrategyName", "width": 160 }],
                 "density": "compact"
               }
             },
@@ -264,7 +263,7 @@
                 "url": "/d/corp-strategy-unit-importance-grid?f.objectiveId={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "field": "unitCode", "width": 160 },
                   { "key": "unitName", "header": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "width": 160 },
                   { "key": "score", "header": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "width": 160, "type": "number" }
                 ],
@@ -334,9 +333,9 @@
                 "url": "/d/corp-strategy-measurement-grid?f.objectiveId={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "indicatorCode", "header": { "fa": "کد شاخص", "en": "Indicator code" }, "width": 160 },
+                  { "field": "indicatorCode", "width": 160 },
                   { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "width": 160, "type": "number" },
-                  { "key": "quarter", "header": { "fa": "فصل", "en": "Quarter" }, "width": 160, "type": "number" },
+                  { "field": "quarter", "width": 160, "type": "number" },
                   { "key": "achievement", "header": { "fa": "درصد تحقق", "en": "Achievement (%)" }, "width": 160, "type": "number" },
                   {
                     "key": "weightedScore",
@@ -369,8 +368,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "levelName", "header": { "fa": "سطح", "en": "Level" }, "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "field": "levelName", "width": 160 },
+                  { "field": "unitCode", "width": 160 },
                   { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" }, "width": 160 },
                   { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "width": 160, "type": "date" },
                   { "key": "status", "width": 160 }

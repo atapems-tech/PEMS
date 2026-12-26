@@ -95,8 +95,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     private static readonly string[] Reserved = [ "source", "id", "code", "matchedOn", "match", "holder" ];
 
     private static bool IsParameter(JsonNode? node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
-    private static bool IsType(JsonNode? node) => EntityJson.Str(node) is { } key && (RecordSql.TypeKey.IsMatch(key) || RecordSql.IsModelKey(key, out _, out _));
-    private static bool IsBool(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
+    private static bool IsType(JsonNode? node) => RecordSql.IsTypeKey(EntityJson.Str(node));
 
     /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
     /// <summary>SCRUM-1067: the names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
@@ -113,60 +112,68 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        if (parameters is null) { errors.Add(new("/sources", "required", "Def_Err_Required", "record-code-match needs probes and sources.")); return errors; }
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-code-match."));
+        if (parameters is null) { errors.Required("/sources", "record-code-match needs probes and sources."); return errors; }
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-code-match");
         var probes = parameters["probes"] as JsonObject;
         if (probes is null || probes.Count is 0 or > 5 || probes.Any(p => !RecordLookups.ColumnName.IsMatch(p.Key) || !IsParameter(p.Value)))
-            Wrong("/probes", "probes is { name: the request parameter that carries a typed code }, 1 to 5.");
-        if (parameters["mode"] is { } mode && EntityJson.Str(mode) is not ("is" or "has")) Wrong("/mode", "mode is \"is\" or \"has\".");
-        if (parameters["min"] is { } min && !(min is JsonValue nv && nv.TryGetValue<int>(out var least) && least is >= 1 and <= 20)) errors.Add(new("/min", "range", "Def_Err_Range", "min is a whole number from 1 to 20."));
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= 200)) errors.Add(new("/max", "range", "Def_Err_Range", "max is a whole number from 1 to 200."));
-        if (parameters["ignore"] is { } ignore && !(ignore is JsonArray ignored && ignored.Count <= 50 && ignored.All(i => EntityJson.Str(i) is { Length: > 0 } form && form == SimilarNames.Key(form))))
-            Wrong("/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
-        if (parameters["anyOf"] is { } anyOf && !(anyOf is JsonArray held && held.Count is >= 1 and <= 10 && held.All(h => EntityJson.Str(h) is { } permission && RecordSql.Permission.IsMatch(permission))))
-            Wrong("/anyOf", "anyOf lists 1 to 10 permission names (Module.Action).");
-        if (parameters["except"] is { } except && !IsParameter(except)) Wrong("/except", "except names the request parameter that carries the id of a row to leave out.");
+            errors.WrongType("/probes", "probes is { name: the request parameter that carries a typed code }, 1 to 5.");
+        if (parameters["mode"] is { } mode && EntityJson.Str(mode) is not ("is" or "has")) errors.WrongType("/mode", "mode is \"is\" or \"has\".");
+        errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
+        errors.ExpectRange(parameters["max"], 1, 200, "/max", "max is a whole number from 1 to 200.");
+        bool IsForm(JsonNode? n) => EntityJson.Str(n) is { Length: > 0 } form && form == SimilarNames.Key(form);
+        errors.Expect(parameters["ignore"], n => n is JsonArray { Count: <= 50 } forms && forms.All(IsForm), "/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
+        bool IsPermission(JsonNode? n) => EntityJson.Str(n) is { } permission && RecordSql.Permission.IsMatch(permission);
+        errors.Expect(parameters["anyOf"], n => n is JsonArray { Count: >= 1 and <= 10 } held && held.All(IsPermission), "/anyOf", "anyOf lists 1 to 10 permission names (Module.Action).");
+        if (parameters["except"] is { } except && !IsParameter(except))
+            errors.WrongType("/except", "except names the request parameter that carries the id of a row to leave out.");
         if (parameters["holder"] is { } holderNode)
         {
-            if (holderNode is not JsonObject holder || holder.Any(h => !HolderProperties.Contains(h.Key)) || (holder["text"] is null && holder["id"] is null)
+            if (HolderProperties.Fit(holderNode) is not { } holder || (holder["text"] is null && holder["id"] is null)
                 || (holder["text"] is { } text && !IsParameter(text)) || (holder["id"] is { } id && !IsParameter(id))
                 || (holder["id"] is not null) != (holder["recordType"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
                 || (holder["recordType"] is { } holderType && !IsType(holderType)) || (holder["field"] is { } holderField && !RecordSql.IsName(EntityJson.Str(holderField))))
-                Wrong("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, recordType and field: the model and its name field }.");
+                errors.WrongType("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, recordType and field: the model and its name field }.");
         }
-        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5) { Wrong("/sources", "sources lists 1 to 5 sources."); return errors; }
+        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5) { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return errors; }
         for (var i = 0; i < sources.Count; i++)
         {
             var at = $"/sources/{i}";
-            if (sources[i] is not JsonObject s) { Wrong(at, "A source is an object."); continue; }
-            foreach (var p in s) if (!SourceProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source of record-code-match."));
-            if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(s["name"]) ?? "")) Wrong(at + "/name", "name is the word the rows of the source carry in the column source.");
-            if (!IsType(s["recordType"])) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "recordType names the model of the source."));
-            if (s["where"] is { } where && !RecordFilter.IsWhere(where)) Wrong(at + "/where", RecordFilter.WhereShape);
-            foreach (var flag in new[] { "allRows", "except", "descending" }) if (s[flag] is { } node && !IsBool(node)) Wrong($"{at}/{flag}", flag + " is true or false.");
-            if (s["except"] is not null && parameters["except"] is null) Wrong(at + "/except", "A source leaves a row out only when the parameters name except.");
-            if (!RecordSql.IsName(EntityJson.Str(s["code"]))) errors.Add(new(at + "/code", "required", "Def_Err_Required", "code names the field that holds the row's own code."));
+            if (sources[i] is not JsonObject s) { errors.WrongType(at, "A source is an object."); continue; }
+            errors.ExpectOnly(s, SourceProperties, at, "a property of a source of record-code-match");
+            if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(s["name"]) ?? ""))
+                errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
+            if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
+            errors.ExpectWhere(s["where"], at + "/where");
+            foreach (var flag in new[] { "allRows", "except", "descending" }) if (s[flag] is { } node && !IsYesNo(node)) errors.WrongType($"{at}/{flag}", flag + " is true or false.");
+            if (s["except"] is not null && parameters["except"] is null)
+                errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
+            if (!RecordSql.IsName(EntityJson.Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
             var codes = s["codes"] as JsonObject;
-            if (codes is null || codes.Count is 0 or > 8 || codes.Any(c => !RecordLookups.ColumnName.IsMatch(c.Key) || !RecordSql.IsName(EntityJson.Str(c.Value))))
-                Wrong(at + "/codes", "codes is { name of the hit: a code field }, 1 to 8.");
+            if (!IsFieldMap(codes, 8))
+                errors.WrongType(at + "/codes", "codes is { name of the hit: a code field }, 1 to 8.");
             if (s["compare"] is { } compare && !(compare is JsonObject byProbe && byProbe.All(c => probes?.ContainsKey(c.Key) == true && c.Value is JsonArray names
                     && names.All(n => codes?.ContainsKey(EntityJson.Str(n) ?? "") == true))))
-                Wrong(at + "/compare", "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
-            if (s["texts"] is { } texts && !(texts is JsonObject searched && searched.Count is >= 1 and <= 5 && searched.All(t => RecordLookups.ColumnName.IsMatch(t.Key) && RecordSql.IsName(EntityJson.Str(t.Value)))))
-                Wrong(at + "/texts", "texts is { name of the hit: a text field }, 1 to 5.");
+                errors.WrongType(at + "/compare", "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
+            errors.Expect(s["texts"], n => IsFieldMap(n, 5), at + "/texts", "texts is { name of the hit: a text field }, 1 to 5.");
             var read = new List<string?> { EntityJson.Str(s["code"]) };
             read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => EntityJson.Str(l["field"])));
             RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
-            if (s["holder"] is { } rowHolder && Names(rowHolder) is null) Wrong(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
-            if (s["columns"] is { } columns && !(columns is JsonObject map && map.Count <= 20 && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && ColumnNames(c.Value) is not null)))
-                Wrong(at + "/columns", "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; source, id, code, matchedOn, match and holder are taken.");
-            if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) Wrong(at + "/order", "order names the field the rows of the source are read by.");
+            if (s["holder"] is { } rowHolder && Names(rowHolder) is null)
+                errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
+            bool IsColumn(KeyValuePair<string, JsonNode?> c) => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && ColumnNames(c.Value) is not null;
+            errors.Expect(s["columns"], n => n is JsonObject { Count: <= 20 } map && map.All(IsColumn), at + "/columns",
+                "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; source, id, code, matchedOn, match and holder are taken.");
+            if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order)))
+                errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
         }
         return errors;
     }
 
     private static JsonNode? Json(GridDataRequest request, string name) => request.Parameters.GetValueOrDefault(name) is { Length: > 0 } text ? JsonNode.Parse(text) : null;
+
+    /// <summary>Whether the node is an object of column names, each with a field name.</summary>
+    private static bool IsFieldMap(JsonNode? node, int most)
+        => node is JsonObject map && map.Count >= 1 && map.Count <= most && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && RecordSql.IsName(EntityJson.Str(c.Value)));
 
     private static async Task<bool> HoldsAsync(IServiceProvider services, GridDataRequest request, CancellationToken ct)
     {
@@ -188,100 +195,140 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         var services = scope.ServiceProvider;
         if (!await HoldsAsync(services, request, ct)) throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
+        int Number(string name, int fallback) => RecordLookups.Id(request.Parameters.GetValueOrDefault(name)) ?? fallback;
 
         var has = request.Parameters.GetValueOrDefault("mode") == "has";
         var (min, max) = (Number("min", 2), Number("max", 20));
         var ignore = (Json(request, "ignore") as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var typed = (Json(request, "probes") as JsonObject ?? []).ToDictionary(p => p.Key, p => (Asked(EntityJson.Str(p.Value) ?? "") ?? "").Trim(), StringComparer.Ordinal);
-        var probes = typed.Select(p => (p.Key, Form: SimilarNames.Key(p.Value))).Where(p => CodeMatches.Usable(p.Form, min, ignore)).ToDictionary(p => p.Key, p => p.Form, StringComparer.Ordinal);
+        var typed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var probes = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, parameter) in Json(request, "probes") as JsonObject ?? [])
+        {
+            typed[name] = (request.Asked(EntityJson.Str(parameter) ?? "") ?? "").Trim();
+            var form = SimilarNames.Key(typed[name]);
+            if (CodeMatches.Usable(form, min, ignore)) probes[name] = form;
+        }
         // mode has: the one typed text is also searched in the texts of a row, when it is long enough
         var typedText = has ? typed.Values.FirstOrDefault(v => v.Length >= min)?.ToUpperInvariant() : null;
         if (probes.Count == 0 && typedText is null) return ([], 0);
 
         var holder = Json(request, "holder") as JsonObject;
-        string? typedHolder = null;
-        if (holder is not null)
-        {
-            typedHolder = EntityJson.Str(holder["text"]) is { } textParameter ? Asked(textParameter) : null;
-            if (EntityJson.Str(holder["id"]) is { } idParameter && int.TryParse(Asked(idParameter), NumberStyles.None, CultureInfo.InvariantCulture, out var holderId)
-                && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(holder["recordType"]), ct) is { } holderType
-                && EntityJson.Str(holder["field"]) is { } nameField && RecordFields.Of(holderType, nameField) is not null && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
-            {
-                var holderParameters = new List<object?> { holderId };
-                var found = await RecordDb.RowsAsync(db, $"SELECT TOP (1) {RecordSql.Column(holderType, nameField)} FROM {RecordSql.Quoted(holderType.Key)} WHERE {RecordSql.Sys(holderType, "id")} = @p0;", holderParameters, ["name"], ct);
-                if (found.Count > 0) typedHolder = EntityJson.Show(RecordValues.Shown(found[0]["name"]));
-            }
-        }
+        var typedHolder = holder is null ? null : await HolderAsync(services, db, request, holder, ct);
         var exceptId = request.Parameters.GetValueOrDefault("except") is { Length: > 0 } exceptParameter
-            && int.TryParse(Asked(exceptParameter), NumberStyles.None, CultureInfo.InvariantCulture, out var left) ? left : (int?)null;
+            && RecordLookups.Id(request.Asked(exceptParameter)) is { } left ? left : (int?)null;
 
+        var look = new Look(has, max, probes, typedText, holder is not null, typedHolder, exceptId);
         var rows = new List<Dictionary<string, object?>>();
         var seen = new HashSet<string>(StringComparer.Ordinal);   // the own codes of the rows read so far: a later source does not repeat the same thing
-        foreach (var s in (Json(request, "sources") as JsonArray ?? []).OfType<JsonObject>())
-        {
-            var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = EntityJson.Str(s["recordType"]), ["allRows"] = IsBool(s["allRows"]) && s["allRows"]!.GetValue<bool>() ? "true" : null };
-            var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);
-            if (type is null) throw new GridQueryException("unknown record type");
-            if (!may) continue;   // a source the reader may not read gives no row; the others still answer
-            var hidden = type.HiddenFrom(request.Roles);
-            var codes = (s["codes"] as JsonObject ?? []).Select(c => (Name: c.Key, Field: EntityJson.Str(c.Value)!)).Where(c => !hidden.Contains(c.Field)).ToList();
-            var texts = has ? (s["texts"] as JsonObject ?? []).Select(t => (Name: t.Key, Field: EntityJson.Str(t.Value)!)).Where(t => !hidden.Contains(t.Field)).ToList() : [];
-            var compare = (s["compare"] as JsonObject)?.ToDictionary(c => c.Key, c => (IReadOnlyCollection<string>)(c.Value as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
-            var codeField = EntityJson.Str(s["code"])!;
-            var lookups = (s["lookups"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-            var lookupNames = lookups.Select(l => EntityJson.Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            var rowHolder = Names(s["holder"]) ?? [];
-            var columns = (s["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
-            var joined = (s["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject).ToDictionary(c => c.Key, c => EntityJson.Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);   // SCRUM-1067
-            // the fields read: the codes, the texts, the lookup fields and every field a column or the holder names
-            var fields = new[] { codeField }.Concat(codes.Select(c => c.Field)).Concat(texts.Select(t => t.Field)).Concat(lookups.Select(l => EntityJson.Str(l["field"])).OfType<string>())
-                .Concat(rowHolder.Concat(columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n))).Distinct(StringComparer.Ordinal).ToList();
-            if (fields.FirstOrDefault(f => RecordFields.Of(type, f) is null) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
-            if (hidden.Contains(codeField)) continue;
-
-            var parameters = new List<object?>();
-            var filter = new RecordFilter(type, parameters);
-            if (gateParameters["allRows"] is null) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-            filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, s["where"] as JsonObject, Asked, ct), request.UserName);
-            var narrow = new List<string>();
-            foreach (var (name, field) in codes)
-                foreach (var (probe, form) in probes)
-                    if (compare is null || !compare.TryGetValue(probe, out var compared) || compared.Contains(name))
-                        narrow.Add($"{CodeMatches.Stored(RecordSql.Column(type, field))} {(has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
-            if (typedText is not null) foreach (var (_, field) in texts) narrow.Add($"UPPER({RecordSql.Column(type, field)}) LIKE {filter.Param(RecordSql.Like(typedText, true, true))} ESCAPE '\\'");
-            if (narrow.Count == 0) continue;
-            filter.Add("(" + string.Join(" OR ", narrow) + ")");
-            if (exceptId is { } except && IsBool(s["except"]) && s["except"]!.GetValue<bool>()) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
-            var order = EntityJson.Str(s["order"]) is { } orderField && RecordFields.Of(type, orderField) is not null && !hidden.Contains(orderField)
-                ? RecordSql.Column(type, orderField) + (IsBool(s["descending"]) && s["descending"]!.GetValue<bool>() ? " DESC" : "") + ", " : "";
-            var top = has ? max * 3 : Math.Max(max, 100);
-            var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {string.Join(", ", fields.Select(f => hidden.Contains(f) ? "NULL" : RecordSql.Column(type, f)))} "
-                + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order}{RecordSql.Sys(type, "id")};";
-            var read = (await RecordDb.RowsAsync(db, sql, parameters, ["id", .. fields], ct)).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
-            if (lookups.Count > 0) await RecordLookups.ApplyAsync(services, db, type, read, new JsonArray(lookups.Select(l => l.DeepClone()).ToArray()).ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
-
-            static string? Text(Dictionary<string, object?> row, string name) => row.GetValueOrDefault(name) is { } value && EntityJson.Show(RecordValues.Shown(value)) is { Length: > 0 } text ? text : null;
-            static string? First(Dictionary<string, object?> row, IEnumerable<string> names) => names.Select(n => Text(row, n)).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
-            var own = new List<string>();
-            foreach (var row in read)
-            {
-                var code = Text(row, codeField) ?? "";
-                var ownCode = code.Trim().ToUpperInvariant();
-                own.Add(ownCode);
-                if (ownCode.Length > 0 && seen.Contains(ownCode)) continue;
-                if (CodeMatches.Classify(has, codes.Select(c => (c.Name, Text(row, c.Field))).ToList(), probes, compare, texts.Select(t => (t.Name, Text(row, t.Field))).ToList(), typedText) is not { } hit) continue;
-                var answer = new Dictionary<string, object?>(StringComparer.Ordinal)
-                    { ["source"] = EntityJson.Str(s["name"]), ["id"] = RecordLookups.Id(row["id"]), ["code"] = code, ["matchedOn"] = hit.On, ["match"] = hit.Match };
-                static string Joined(Dictionary<string, object?> row, IEnumerable<string> names, string separator) => string.Join(separator, names.Select(n => Text(row, n)?.Trim()).Where(t => !string.IsNullOrEmpty(t)));
-                if (holder is not null) answer["holder"] = CodeMatches.Holder(typedHolder, First(row, rowHolder));
-                foreach (var (column, names) in columns) answer[column] = joined.TryGetValue(column, out var separator) ? Joined(row, names, separator) : First(row, names)?.Trim() ?? "";
-                rows.Add(answer);
-            }
-            seen.UnionWith(own.Where(c => c.Length > 0));
-        }
+        foreach (var s in (Json(request, "sources") as JsonArray ?? []).OfType<JsonObject>()) await SourceAsync(services, db, request, s, look, rows, seen, ct);
         var ordered = CodeMatches.Ordered(rows, has, holder is not null, max);
         return (ordered.Cast<object>().ToList(), ordered.Count);
     }
+
+    /// <summary>What is looked for: the normalized forms of the typed codes, the typed text (mode has), the typed holder and the record left out.</summary>
+    private sealed record Look(bool Has, int Max, IReadOnlyDictionary<string, string> Forms, string? Text, bool Holds, string? Holder, int? Except);
+
+    /// <summary>The holder the reader typed: a text, or the name of the record that was picked, when the reader may read it.</summary>
+    private static async Task<string?> HolderAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject holder, CancellationToken ct)
+    {
+        var typedHolder = EntityJson.Str(holder["text"]) is { } textParameter ? request.Asked(textParameter) : null;
+        if (EntityJson.Str(holder["id"]) is { } idParameter && RecordLookups.Id(request.Asked(idParameter)) is { } holderId
+            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(holder["recordType"]), ct) is { } holderType
+            && EntityJson.Str(holder["field"]) is { } nameField && RecordFields.Of(holderType, nameField) is not null
+            && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
+        {
+            var sql = $"SELECT TOP (1) {RecordSql.Column(holderType, nameField)} FROM {RecordSql.Quoted(holderType.Key)} WHERE {RecordSql.Sys(holderType, "id")} = @p0;";
+            var found = await RecordDb.RowsAsync(db, sql, new List<object?> { holderId }, ["name"], ct);
+            if (found.Count > 0) typedHolder = EntityJson.Show(RecordValues.Shown(found[0]["name"]));
+        }
+        return typedHolder;
+    }
+
+    /// <summary>The rows of one source that match; a source the reader may not read gives none, the others still answer.</summary>
+    private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
+        List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
+    {
+        var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = EntityJson.Str(s["recordType"]), ["allRows"] = On(s["allRows"]) ? "true" : null };
+        var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);
+        if (type is null) throw new GridQueryException("unknown record type");
+        if (!may) return;   // a source the reader may not read gives no row; the others still answer
+        var hidden = type.HiddenFrom(request.Roles);
+        List<(string Name, string Field)> Shown(string map)
+            => (s[map] as JsonObject ?? []).Select(c => (Name: c.Key, Field: EntityJson.Str(c.Value)!)).Where(c => !hidden.Contains(c.Field)).ToList();
+        IReadOnlyCollection<string> NamesOf(JsonNode? list) => (list as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var codes = Shown("codes");
+        var texts = look.Has ? Shown("texts") : [];
+        var compare = (s["compare"] as JsonObject)?.ToDictionary(c => c.Key, c => NamesOf(c.Value), StringComparer.Ordinal);
+        var codeField = EntityJson.Str(s["code"])!;
+        var lookups = (s["lookups"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var lookupNames = lookups.Select(l => EntityJson.Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var rowHolder = Names(s["holder"]) ?? [];
+        var columns = (s["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
+        // SCRUM-1067: the columns that join their names, with their separator
+        var joined = (s["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject)
+            .ToDictionary(c => c.Key, c => EntityJson.Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);
+        // the fields read: the codes, the texts, the lookup fields and every field a column or the holder names
+        var lookupFields = lookups.Select(l => EntityJson.Str(l["field"])).OfType<string>();
+        var shownFields = rowHolder.Concat(columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n));
+        var fields = codes.Concat(texts).Select(c => c.Field).Prepend(codeField).Concat(lookupFields).Concat(shownFields).Distinct(StringComparer.Ordinal).ToList();
+        if (fields.FirstOrDefault(f => RecordFields.Of(type, f) is null) is { } unknown)
+            throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        if (hidden.Contains(codeField)) return;
+
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        if (gateParameters["allRows"] is null) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
+        await filter.WhereAsync(services, s["where"] as JsonObject, request.Asked, request.UserName, ct);
+        var narrow = Narrow(filter, type, codes, texts, compare, look);
+        if (narrow.Count == 0) return;
+        filter.Add("(" + string.Join(" OR ", narrow) + ")");
+        if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
+        var order = EntityJson.Str(s["order"]) is { } orderField && RecordFields.Of(type, orderField) is not null && !hidden.Contains(orderField)
+            ? RecordSql.Column(type, orderField) + (On(s["descending"]) ? " DESC" : "") + ", " : "";
+        var top = look.Has ? look.Max * 3 : Math.Max(look.Max, 100);
+        var selected = string.Join(", ", fields.Select(f => hidden.Contains(f) ? "NULL" : RecordSql.Column(type, f)));
+        var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {selected} "
+            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order}{RecordSql.Sys(type, "id")};";
+        var read = (await RecordDb.RowsAsync(db, sql, parameters, ["id", .. fields], ct)).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
+        if (lookups.Count > 0) await RecordLookups.ApplyAsync(services, db, type, read, s["lookups"]!.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
+        var own = new List<string>();
+        foreach (var row in read)
+        {
+            var code = Text(row, codeField) ?? "";
+            var ownCode = code.Trim().ToUpperInvariant();
+            own.Add(ownCode);
+            if (ownCode.Length > 0 && seen.Contains(ownCode)) continue;
+            var rowCodes = codes.Select(c => (c.Name, Text(row, c.Field))).ToList();
+            var rowTexts = texts.Select(t => (t.Name, Text(row, t.Field))).ToList();
+            if (CodeMatches.Classify(look.Has, rowCodes, look.Forms, compare, rowTexts, look.Text) is not { } hit) continue;
+            var answer = new Dictionary<string, object?>(StringComparer.Ordinal)
+                { ["source"] = EntityJson.Str(s["name"]), ["id"] = RecordLookups.Id(row["id"]), ["code"] = code, ["matchedOn"] = hit.On, ["match"] = hit.Match };
+            if (look.Holds) answer["holder"] = CodeMatches.Holder(look.Holder, First(row, rowHolder));
+            foreach (var (column, names) in columns)
+                answer[column] = joined.TryGetValue(column, out var separator) ? Joined(row, names, separator) : First(row, names)?.Trim() ?? "";
+            rows.Add(answer);
+        }
+        seen.UnionWith(own.Where(c => c.Length > 0));
+    }
+
+    /// <summary>The conditions that find a row by one of its codes or, for a typed text, by one of its texts.</summary>
+    private static List<string> Narrow(RecordFilter filter, RecordType type, List<(string Name, string Field)> codes, List<(string Name, string Field)> texts, Dictionary<string, IReadOnlyCollection<string>>? compare, Look look)
+    {
+        var narrow = new List<string>();
+        foreach (var (name, field) in codes)
+            foreach (var (probe, form) in look.Forms)
+                if (compare is null || !compare.TryGetValue(probe, out var compared) || compared.Contains(name))
+                    narrow.Add($"{CodeMatches.Stored(RecordSql.Column(type, field))} {(look.Has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
+        if (look.Text is not null) foreach (var (_, field) in texts) narrow.Add($"UPPER({RecordSql.Column(type, field)}) LIKE {filter.Param(RecordSql.Like(look.Text, true, true))} ESCAPE '\\'");
+        return narrow;
+    }
+
+    private static string? Text(Dictionary<string, object?> row, string name)
+        => row.GetValueOrDefault(name) is { } value && EntityJson.Show(RecordValues.Shown(value)) is { Length: > 0 } text ? text : null;
+
+    private static string? First(Dictionary<string, object?> row, IEnumerable<string> names)
+        => names.Select(n => Text(row, n)).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
+
+    private static string Joined(Dictionary<string, object?> row, IEnumerable<string> names, string separator)
+        => string.Join(separator, names.Select(n => Text(row, n)?.Trim()).Where(t => !string.IsNullOrEmpty(t)));
 }

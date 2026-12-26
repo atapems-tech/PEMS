@@ -27,7 +27,6 @@ public static class ModelFlowRows
     private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.rows");
     private static readonly CatalogInputs StatusProperties = CatalogInputs.Of("flow.rows.statuses");
     private static readonly CatalogInputs TransitionProperties = CatalogInputs.Of("flow.rows.transitions");
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     public static readonly TranslatableText NoInitial = Msg("The scope has no active initial status.", "این دامنه وضعیت آغازین فعال ندارد.");
 
     public static string StatusSlug(int id) => "s" + id.ToString(CultureInfo.InvariantCulture);
@@ -40,47 +39,47 @@ public static class ModelFlowRows
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root["rows"] is not { } node) return;
-        void Bad(string at, string message) => errors.Add(new("/rows" + at, "wrong-type", "Def_Err_Type", message));
+        void Bad(string at, string message) => errors.WrongType("/rows" + at, message);
         if (node is not JsonObject rows) { Bad("", "rows is { scope, statuses, transitions, field, mirror, onFinal, onReopen, gate }."); return; }
-        foreach (var p in rows) if (!Properties.Contains(p.Key)) errors.Add(new("/rows/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rows."));
-        foreach (var name in new[] { "scope", "field" }) if (!RecordSql.IsName(EntityJson.Str(rows[name]))) Bad("/" + name, name + " is the slug of a field of the model.");
-        static bool Match(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && RecordSql.IsName(EntityJson.Str(e.Value)));
+        errors.ExpectOnly(rows, Properties, "/rows", "a property of rows");
+        foreach (var name in new[] { "scope", "field" }) if (!RecordSql.IsName(Str(rows[name]))) Bad("/" + name, name + " is the slug of a field of the model.");
+        static bool Match(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && RecordSql.IsName(Str(e.Value)));
         static bool Pick(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && e.Value is JsonValue);
         if (rows["statuses"] is not JsonObject st) Bad("/statuses", "statuses is { model, match, title, active, order, initial, final }.");
         else
         {
-            foreach (var p in st) if (!StatusProperties.Contains(p.Key)) errors.Add(new("/rows/statuses/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of statuses."));
-            if (!RecordSql.IsModelKey(EntityJson.Str(st["model"]), out _, out _)) Bad("/statuses/model", "model is the address of the model of the status rows.");
+            errors.ExpectOnly(st, StatusProperties, "/rows/statuses", "a property of statuses");
+            if (!RecordSql.IsModelKey(Str(st["model"]), out _, out _)) Bad("/statuses/model", "model is the address of the model of the status rows.");
             if (!Match(st["match"])) Bad("/statuses/match", "match is { field of the status row: field of the record }.");
-            if (!RecordSql.IsName(EntityJson.Str(st["title"]))) Bad("/statuses/title", "title is the field with the title of a status row.");
-            foreach (var name in new[] { "active", "order" }) if (st[name] is { } f && !RecordSql.IsName(EntityJson.Str(f))) Bad("/statuses/" + name, name + " is the slug of a field of the status row.");
+            if (!RecordSql.IsName(Str(st["title"]))) Bad("/statuses/title", "title is the field with the title of a status row.");
+            foreach (var name in new[] { "active", "order" }) if (st[name] is { } f && !RecordSql.IsName(Str(f))) Bad("/statuses/" + name, name + " is the slug of a field of the status row.");
             if (!Pick(st["initial"])) Bad("/statuses/initial", "initial is { field: value }: the rows a new record may start in (the first active one by order).");
             if (st["final"] is { } final && !Pick(final)) Bad("/statuses/final", "final is { field: value }: the rows that close a record.");
         }
         if (rows["transitions"] is not JsonObject tr) Bad("/transitions", "transitions is { model, match, from, to }.");
         else
         {
-            foreach (var p in tr) if (!TransitionProperties.Contains(p.Key)) errors.Add(new("/rows/transitions/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of transitions."));
-            if (!RecordSql.IsModelKey(EntityJson.Str(tr["model"]), out _, out _)) Bad("/transitions/model", "model is the address of the model of the transition rows.");
+            errors.ExpectOnly(tr, TransitionProperties, "/rows/transitions", "a property of transitions");
+            if (!RecordSql.IsModelKey(Str(tr["model"]), out _, out _)) Bad("/transitions/model", "model is the address of the model of the transition rows.");
             if (!Match(tr["match"])) Bad("/transitions/match", "match is { field of the transition row: field of the record }.");
-            foreach (var name in new[] { "from", "to" }) if (!RecordSql.IsName(EntityJson.Str(tr[name]))) Bad("/transitions/" + name, name + " is the lookup of the transition row to a status row.");
+            foreach (var name in new[] { "from", "to" }) if (!RecordSql.IsName(Str(tr[name]))) Bad("/transitions/" + name, name + " is the lookup of the transition row to a status row.");
         }
-        if (rows["mirror"] is { } mirror && (mirror is not JsonObject mo || mo.Count != 3 || !RecordSql.IsName(EntityJson.Str(mo["field"])) || !RecordSql.IsName(EntityJson.Str(mo["by"]))
-            || mo["values"] is not JsonObject { Count: > 0 } mv || mv.Any(e => EntityJson.Str(e.Value) is not { Length: > 0 })))
+        if (rows["mirror"] is { } mirror && (mirror is not JsonObject mo || mo.Count != 3 || !RecordSql.IsName(Str(mo["field"])) || !RecordSql.IsName(Str(mo["by"]))
+            || mo["values"] is not JsonObject { Count: > 0 } mv || mv.Any(e => Str(e.Value) is not { Length: > 0 })))
             Bad("/mirror", "mirror is { field, by, values }: the record's text field, the status row's field and the text for each of its values.");
-        if (rows["notify"] is { } told && (told is not JsonArray { Count: > 0 and <= 5 } toldList || toldList.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "notify")))
+        if (rows["notify"] is { } told && (told is not JsonArray { Count: > 0 and <= 5 } toldList || toldList.Any(e => e is not JsonObject o || Str(o["kind"]) != "notify")))
             Bad("/notify", "notify lists notify effects (to, exceptActor, when, title, text, link) told after each step.");
-        if (rows["resolve"] is { } resolve && !RecordNotify.CheckTypes(resolve)) Bad("/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
+        errors.Expect(rows["resolve"], RecordNotify.CheckTypes, "/rows/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
         foreach (var name in new[] { "onFinal", "onReopen" })
-            if (rows[name] is { } list && (list is not JsonArray effects || effects.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "set-field" || !RecordSql.IsName(EntityJson.Str(o["field"]))
+            if (rows[name] is { } list && (list is not JsonArray effects || effects.Any(e => e is not JsonObject o || Str(o["kind"]) != "set-field" || !RecordSql.IsName(Str(o["field"]))
                 || o.Any(p => !CatalogInputs.Of("flow.rows.effect").Contains(p.Key)) || (o["value"] is not null && o["value"] is not JsonValue))))
                 Bad("/" + name, name + " lists set-field effects: { kind: set-field, field, value } (now, user, a value, or null to clear).");
-        if (rows["gate"] is { } gate && !RecordSql.IsName(EntityJson.Str(gate))) Bad("/gate", "gate is the name of a row gate of the model.");
+        if (rows["gate"] is { } gate && !RecordSql.IsName(Str(gate))) Bad("/gate", "gate is the name of a row gate of the model.");
         // a rows-driven flow is plain: no vote, responsible status, timer or cut-over
         if (root["timers"] is not null) errors.Add(new("/timers", "not-allowed", "Def_Err_NotAllowed", "A flow with rows has no timers."));
         if (root["legacy"] is not null) errors.Add(new("/legacy", "not-allowed", "Def_Err_NotAllowed", "A flow with rows has no legacy cut-over."));
         var i = 0;
-        foreach (var s in (root["statuses"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var s in Objects(root["statuses"]))
         {
             foreach (var name in new[] { "vote", "responsible" })
                 if (s[name] is not null) errors.Add(new($"/statuses/{i}/{name}", "not-allowed", "Def_Err_NotAllowed", $"A flow with rows has no {name}."));
@@ -90,10 +89,10 @@ public static class ModelFlowRows
 
     /// <summary>The rows part that drives <paramref name="row"/>: the flow has one and the record's scope field is not empty; null = the flow's fixed statuses.</summary>
     public static JsonObject? Of(ModelFlow flow, IReadOnlyDictionary<string, object?> row)
-        => flow.Rows is { } rows && RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(rows["scope"]) ?? "")) is not (null or "") ? rows : null;
+        => flow.Rows is { } rows && RecordValues.Shown(row.GetValueOrDefault(Str(rows["scope"]) ?? "")) is not (null or "") ? rows : null;
 
     private static bool Matches(JsonObject? pick, IReadOnlyDictionary<string, object?> values)
-        => pick is { Count: > 0 } && pick.All(e => string.Equals(EntityJson.Show(RecordValues.Shown(values.GetValueOrDefault(e.Key))), EntityJson.Str(e.Value) ?? e.Value?.ToJsonString(), StringComparison.OrdinalIgnoreCase));
+        => pick is { Count: > 0 } && pick.All(e => string.Equals(EntityJson.Show(RecordValues.Shown(values.GetValueOrDefault(e.Key))), Str(e.Value) ?? e.Value?.ToJsonString(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The flow of one scope from its rows (given in order): one status per row (<c>s&lt;id&gt;</c>; initial = the first active row that matches <c>initial</c>; final = matches
@@ -112,7 +111,7 @@ public static class ModelFlowRows
 
     /// <summary>The status a rows-driven record is in, as its flow names it: the stored status row, else the initial one.</summary>
     public static string? Current(ModelFlow resolved, JsonObject rows, IReadOnlyDictionary<string, object?> row)
-        => RecordLookups.Id(row.GetValueOrDefault(EntityJson.Str(rows["field"]) ?? "")) is { } id ? StatusSlug(id) : resolved.Initial?.Slug;
+        => RecordLookups.Id(row.GetValueOrDefault(Str(rows["field"]) ?? "")) is { } id ? StatusSlug(id) : resolved.Initial?.Slug;
 
     /// <summary>
     /// What a move from <paramref name="from"/> to <paramref name="to"/> writes on the record: the status row, the mirror text of its <c>by</c> value (when one is mapped), the
@@ -121,20 +120,20 @@ public static class ModelFlowRows
     public static Dictionary<string, object?>? Changes(RecordType type, JsonObject rows, ModelFlow resolved, FlowStatusRow? from, FlowStatusRow to, string? userName)
     {
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (type.Field(EntityJson.Str(rows["field"])) is not { } field) return null;
+        if (type.Field(Str(rows["field"])) is not { } field) return null;
         changes[field.Name] = to.Id;
         if (rows["mirror"] is JsonObject mirror)
         {
-            if (type.Field(EntityJson.Str(mirror["field"])) is not { } mirrored) return null;
-            var by = EntityJson.Show(RecordValues.Shown(to.Values.GetValueOrDefault(EntityJson.Str(mirror["by"]) ?? "")));
-            if ((mirror["values"] as JsonObject)?.FirstOrDefault(v => string.Equals(v.Key, by, StringComparison.OrdinalIgnoreCase)).Value is { } text) changes[mirrored.Name] = EntityJson.Str(text);
+            if (type.Field(Str(mirror["field"])) is not { } mirrored) return null;
+            var by = EntityJson.Show(RecordValues.Shown(to.Values.GetValueOrDefault(Str(mirror["by"]) ?? "")));
+            if ((mirror["values"] as JsonObject)?.FirstOrDefault(v => string.Equals(v.Key, by, StringComparison.OrdinalIgnoreCase)).Value is { } text) changes[mirrored.Name] = Str(text);
         }
         bool Final(FlowStatusRow? s) => s is not null && resolved.Status(StatusSlug(s.Id)) is { Final: true };
         var effects = Final(to) && !Final(from) ? rows["onFinal"] : !Final(to) && Final(from) ? rows["onReopen"] : null;
-        foreach (var effect in (effects as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var effect in Objects(effects))
         {
-            if (type.Field(EntityJson.Str(effect["field"])) is not { } target || target.Name == field.Name || target.Rollup is not null) return null;
-            var text = effect["value"] is null ? null : EntityJson.Str(effect["value"]) ?? effect["value"]!.ToJsonString();
+            if (type.Field(Str(effect["field"])) is not { } target || target.Name == field.Name || target.Rollup is not null) return null;
+            var text = effect["value"] is null ? null : Str(effect["value"]) ?? effect["value"]!.ToJsonString();
             text = (text, target.Type) switch { ("now", "date" or "datetime") => "$now", ("user", "user" or "text") => "$user", _ => text };
             var value = RecordValues.Convert(target, text, userName);
             if (value is EntityJson.NotConvertible) return null;
@@ -151,7 +150,7 @@ public static class ModelFlowRows
         var filter = new RecordFilter(model, parameters);
         foreach (var (theirs, own) in match ?? [])
         {
-            if (RecordFields.Of(model, theirs) is null || RecordValues.Shown(record.GetValueOrDefault(EntityJson.Str(own) ?? "")) is not { } value || value is "") return null;
+            if (RecordFields.Of(model, theirs) is null || RecordValues.Shown(record.GetValueOrDefault(Str(own) ?? "")) is not { } value || value is "") return null;
             filter.Add($"{RecordSql.Column(model, theirs)} = {filter.Param(value)}");
         }
         var key = RecordSql.Sys(model, "id");
@@ -164,14 +163,14 @@ public static class ModelFlowRows
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (rows["statuses"] is not JsonObject st || rows["transitions"] is not JsonObject tr || await registry.GetAsync(EntityJson.Str(st["model"]), ct) is not { } statusModel
-            || await registry.GetAsync(EntityJson.Str(tr["model"]), ct) is not { } transitionModel) return null;
-        var title = EntityJson.Str(st["title"]) ?? "";
-        var active = EntityJson.Str(st["active"]);
+        if (rows["statuses"] is not JsonObject st || rows["transitions"] is not JsonObject tr || await registry.GetAsync(Str(st["model"]), ct) is not { } statusModel
+            || await registry.GetAsync(Str(tr["model"]), ct) is not { } transitionModel) return null;
+        var title = Str(st["title"]) ?? "";
+        var active = Str(st["active"]);
         var names = new[] { title, active }.Concat((st["initial"] as JsonObject ?? []).Select(e => e.Key)).Concat((st["final"] as JsonObject ?? []).Select(e => e.Key))
-            .Append(EntityJson.Str(rows["mirror"]?["by"])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-        if (ScopeSql(statusModel, st["match"] as JsonObject, row, names, EntityJson.Str(st["order"])) is not { } statusSql
-            || ScopeSql(transitionModel, tr["match"] as JsonObject, row, [EntityJson.Str(tr["from"]) ?? "", EntityJson.Str(tr["to"]) ?? ""], null) is not { } transitionSql) return null;
+            .Append(Str(rows["mirror"]?["by"])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        if (ScopeSql(statusModel, st["match"] as JsonObject, row, names, Str(st["order"])) is not { } statusSql
+            || ScopeSql(transitionModel, tr["match"] as JsonObject, row, [Str(tr["from"]) ?? "", Str(tr["to"]) ?? ""], null) is not { } transitionSql) return null;
         var statusRows = new List<FlowStatusRow>();
         foreach (var r in await RecordDb.RowsAsync(db, statusSql.Sql, statusSql.Parameters, ["id", .. names], ct))
             if (RecordLookups.Id(r["id"]) is { } id)
@@ -201,9 +200,9 @@ public static class ModelFlowRows
         string? target, string? comment, ActionInvocation invocation, CancellationToken ct)
     {
         var notSetUp = ActionOutcome.Refused(ModelFlows.NotSetUpText);
-        if (EntityJson.Str(rows["gate"]) is { } gate && !await RecordGates.AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct))
+        if (Str(rows["gate"]) is { } gate && !await RecordGates.AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct))
             return ActionOutcome.Refused(RecordGates.MessageOf(type, gate));
-        if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved || type.Field(EntityJson.Str(rows["field"])) is not { } field) return notSetUp;
+        if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved || type.Field(Str(rows["field"])) is not { } field) return notSetUp;
         var current = Current(resolved.Flow, rows, row);
         var toId = StatusId(target is not null && target.Contains('-') ? target[(target.LastIndexOf('-') + 1)..] : target);
         if (toId is null || current is null || resolved.Flow.Leaving(current, TransitionSlug(StatusId(current) ?? 0, toId.Value)) is not { } transition)
@@ -221,11 +220,11 @@ public static class ModelFlowRows
         return await RecordTransaction.RunAsync(db, async () =>
         {
             var parameters = new List<object?>();
-            string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+            string Param(object? v) => RecordDb.Param(parameters, v);
             var set = string.Join(", ", changes.Select(c => { var (column, value) = ModelAdoptions.WriteColumn(type, c.Key, c.Value); return $"{column} = {Param(value)}"; }));
             var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = {Param(stored)}";
             var moved = await RecordAudit.UpdateAsync(db, type, set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))), $"{RecordSql.Sys(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
-            if (moved == 0) return ActionOutcome.Refused(Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
+            if (moved == 0) return ActionOutcome.Refused(RefusalTexts.Stale);
             var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
             foreach (var (name, value) in changes) row[name] = value;
             if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
@@ -233,7 +232,7 @@ public static class ModelFlowRows
             // SCRUM-1250 (Tasks): the notifications linked to a record that is closed are resolved; the effects of "notify" tell the people the step concerns
             if (rows["resolve"] is JsonArray && changes.Count > 0 && resolved.Flow.Status(transition.To) is { Final: true } && !(resolved.Flow.Status(current) is { Final: true }))
                 await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
-            foreach (var told in (rows["notify"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var told in Objects(rows["notify"]))
                 if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct) is { } untold) return untold;
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = toId.Value.ToString(CultureInfo.InvariantCulture) });
         }, ct);

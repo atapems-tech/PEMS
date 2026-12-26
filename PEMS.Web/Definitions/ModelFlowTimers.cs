@@ -73,7 +73,7 @@ public static class ModelFlowTimers
         var prefix = RelatedPrefix(type, index);
         var fa = culture.TwoLetterISOLanguageName == "fa";
         var title = fa ? $"زمان مرحله‌ی «{timer.Status}» گذشته است" : $"The time of the step '{timer.Status}' has passed";
-        var text = timer.Text is { } own ? KindChecks.Str(own[fa ? "fa" : "en"]) ?? KindChecks.Str(own[fa ? "en" : "fa"]) : null;
+        var text = timer.Text is { } own ? Str(own[fa ? "fa" : "en"]) ?? Str(own[fa ? "en" : "fa"]) : null;
         var notifications = services.GetRequiredService<INotificationService>();
         var sent = 0;
         foreach (var some in due.Keys.Chunk(ScheduledRuns.Batch))
@@ -107,7 +107,7 @@ public static class ModelFlowTimers
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, timer.Where, name => name == "cutoff" ? cutoff.ToString("s", CultureInfo.InvariantCulture) : null, ct), null);
+        await filter.WhereAsync(services, timer.Where, name => name == "cutoff" ? cutoff.ToString("s", CultureInfo.InvariantCulture) : null, null, ct);
         var id = RecordSql.Sys(type, "id");
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), $"SELECT {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
         return await StepAsync(services, type, rows.Select(r => RecordLookups.Id(r["id"])).OfType<int>(), timer.Transition!, ct);

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Application.DTOs;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
@@ -25,10 +26,10 @@ public static class RefusalTexts
     public static void Check(JsonNode? message, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
         DataSourceDefinitionKind.CheckLabel(message, at, errors);
-        foreach (var slot in (message as JsonObject ?? []).Select(t => EntityJson.Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
+        foreach (var slot in (message as JsonObject ?? []).Select(t => Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
             if (slot.Groups["expression"] is { Success: true } expression)
             {
-                if (!ExpressionCompiler.TryCompile(expression.Value, out _, out var problem, roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+                errors.CheckExpression(expression.Value, roots, at);
             }
             else if (slot.Groups["root"] is { Success: true } root && !roots.Contains(root.Value))
                 errors.Add(new(at, "unknown-variable", "Def_Err_Expression", $"'{root.Value}' is not a root of this text; it has {string.Join(", ", roots)}."));
@@ -124,11 +125,28 @@ public static class RefusalTexts
     public static ActionOutcome NotFound(this RecordType type)
     {
         string Of(string language) => type.Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
-        return ActionOutcome.Refused(TranslatableText.Of(("en", Of("en") + "The record no longer exists."), ("fa", Of("fa") + "رکورد دیگر وجود ندارد.")));
+        return ActionOutcome.Refused(Msg(Of("en") + "The record no longer exists.", Of("fa") + "رکورد دیگر وجود ندارد."));
     }
 
+    /// <summary>The record is not as it was when it was read: another user or a second click came first.</summary>
+    public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
+
+    public static readonly TranslatableText NotSetUp = Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
+    public static readonly TranslatableText NotPermitted = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
+    public static readonly TranslatableText Gone = Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.");
+    public static readonly TranslatableText Missing = Msg("The record is missing.", "رکورد مشخص نیست.");
+    public static readonly TranslatableText NotValid = Msg("The value is not valid.", "مقدار معتبر نیست.");
+    public static readonly TranslatableText Required = Msg("This field is required.", "این فیلد الزامی است.");
+    public static readonly TranslatableText Exists = Msg("This already exists.", "این مورد از قبل وجود دارد.");
+    public static readonly TranslatableText InUse = Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود.");
+
+    /// <summary>The refusal under the separation of duties: the reason the decision gives, else the standard one.</summary>
+    public static TranslatableText Sod(AccessDecision decision) => string.IsNullOrWhiteSpace(decision.Detail)
+        ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
+        : TranslatableText.Literal(decision.Detail);
+
     /// <summary>The refusal of a step that does not leave the record's status, for a caller that has no record.</summary>
-    public static TranslatableText NotAvailable { get; } = TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
+    public static TranslatableText NotAvailable { get; } = Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست.");
 
     /// <summary>
     /// The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles. Without them for a user who
@@ -141,8 +159,8 @@ public static class RefusalTexts
         if (from.Count == 0 || ModelFlow.StatusField(type) is not { } field || (await HiddenAsync(services, type, ct)).Contains(field.Name)) return NotAvailable;
         string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
         string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
-        return TranslatableText.Of(("en", $"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}."),
-            ("fa", $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود."));
+        return Msg($"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}.",
+            $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود.");
     }
 
     /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>

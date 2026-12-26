@@ -22,7 +22,7 @@
       { "slug": "secretary", "type": "user", "title": { "fa": "دبیر", "en": "Secretary" }, "default": "$user" },
       { "slug": "members", "type": "text", "title": { "fa": "اعضای حاضر", "en": "Members present" }, "multiline": true, "required": true },
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },

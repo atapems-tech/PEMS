@@ -35,7 +35,8 @@ public static class RecordReferenceDataApplier
     /// </summary>
     public static bool IsForeign(string listKey, string recordTypeKey)
     {
-        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);   // SCRUM-1303: a model's module
+        // SCRUM-1303: a model's module
+        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
         var dash = recordTypeKey.IndexOf('-');
         var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
@@ -68,21 +69,17 @@ public static class RecordReferenceDataApplier
             if (options.OnlyEmpty && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) 1 FROM {RecordSql.Quoted(type.Key)};", [], ct) is not null) continue;   // SCRUM-1070
             var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataKind.Rows(definition.PayloadJson);
             if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
-            var isActive = RecordSql.SystemName(type, "isActive");
-            var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
-            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
-            { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}."); continue; }
-            if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
-            { problems.Add($"reference-data {definition.Key}: '{notLinks}' is not a link-list field of {type.Key}."); continue; }
-            // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
-            if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
-            { problems.Add($"reference-data {definition.Key}: {untranslated} (fa and en are both required)."); continue; }
+            if (Unfit(type, key, rows, options) is { } unfit) { problems.Add($"reference-data {definition.Key}: {unfit}"); continue; }
             try
             {
                 foreach (var ensure in options.Ensure) await EnsureAsync(db, registry, ensure, problems, definition.Key, ct);
                 var shipped = new List<ShippedRow>();
-                foreach (var r in rows) shipped.Add(r with { Values = Clean(type, sanitizer, await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct)), Fill = await CanonicalFillAsync(db, registry, type, r.Fill, r.Key, problems, definition.Key, ct) });
-                var defaults = options.Defaults.Count == 0 ? new Dictionary<string, string?>() : (await CanonicalAsync(db, registry, type, new ShippedRow("defaults", DataOwners.Platform, options.Defaults), problems, definition.Key, ct)).ToDictionary(v => v.Key, v => v.Value);
+                foreach (var r in rows)
+                {
+                    var values = Clean(type, sanitizer, await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct));
+                    shipped.Add(r with { Values = values, Fill = await CanonicalFillAsync(db, registry, type, r.Fill, r.Key, problems, definition.Key, ct) });
+                }
+                var defaults = (await CanonicalFillAsync(db, registry, type, options.Defaults, "defaults", problems, definition.Key, ct)).ToDictionary(v => v.Key, v => v.Value);
                 if (options.AddMissing is { } identity)
                 {
                     added += await AddMissingAsync(db, type, identity, shipped, defaults, ct);
@@ -94,29 +91,10 @@ public static class RecordReferenceDataApplier
                 foreach (var step in ReferenceDataSync.Plan(shipped, stored))
                 {
                     var row = shipped.FirstOrDefault(r => r.Key == step.Key);
-                    switch (step.Action)
-                    {
-                        case RowAction.Insert:
-                            await InsertAsync(db, type, key!, row!, defaults.Concat(row!.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
-                            ReferenceDataApplier.Remember(db, states, definition.Key, row!);
-                            inserted++;
-                            break;
-                        case RowAction.Update:
-                            await UpdateAsync(db, type, key!, row!.Key, row.Values, ct);
-                            ReferenceDataApplier.Remember(db, states, definition.Key, row);
-                            updated++;
-                            break;
-                        case RowAction.Unchanged:
-                            if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, definition.Key, row!);
-                            break;
-                        case RowAction.UpstreamChanged:
-                            problems.Add(InstallNote.Kept($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
-                            break;
-                        case RowAction.Retire:
-                            await RetireAsync(db, type, key!, step.Key, options, ct);
-                            retired++;
-                            break;
-                    }
+                    await StepAsync(db, type, key!, definition.Key, step, row, defaults, options, states, problems, ct);
+                    if (step.Action == RowAction.Insert) inserted++;
+                    if (step.Action == RowAction.Update) updated++;
+                    if (step.Action == RowAction.Retire) retired++;
                     // fill: the fields of an existing row that are still empty (a row just inserted got them with its insert)
                     if (row is { Fill.Count: > 0 } && step.Action != RowAction.Insert && await FillAsync(db, type, key!, row, ct) > 0) filled++;
                     if (row is { Links.Count: > 0 }) pending.Add(new PendingLinks(type, key!, row.Key, definition.Key, row.Links));
@@ -135,6 +113,49 @@ public static class RecordReferenceDataApplier
         return problems;
     }
 
+    /// <summary>What keeps the rows of a list from being written to the type: a field it does not have, or a text without its Persian twin; null when nothing does.</summary>
+    private static string? Unfit(RecordType type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
+    {
+        var isActive = RecordSql.SystemName(type, "isActive");
+        var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
+        if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
+            return $"'{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}.";
+        if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
+            return $"'{notLinks}' is not a link-list field of {type.Key}.";
+        // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
+        foreach (var r in rows)
+            foreach (var (name, value) in r.Values)
+                if (!string.IsNullOrWhiteSpace(value) && type.Twin(name) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name)))
+                    return $"row {r.Key}: '{name}' has no Persian '{name}Fa' (fa and en are both required).";
+        return null;
+    }
+
+    /// <summary>One step of the plan for a list whose rows have a key.</summary>
+    private static async Task StepAsync(PEMSDbContext db, RecordType type, string key, string list, RowPlan step, ShippedRow? row, IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
+        Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, CancellationToken ct)
+    {
+        switch (step.Action)
+        {
+            case RowAction.Insert:
+                await InsertAsync(db, type, key, row!, defaults.Concat(row!.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
+                ReferenceDataApplier.Remember(db, states, list, row!);
+                break;
+            case RowAction.Update:
+                await UpdateAsync(db, type, key, row!.Key, row.Values, ct);
+                ReferenceDataApplier.Remember(db, states, list, row);
+                break;
+            case RowAction.Unchanged:
+                if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, list, row!);
+                break;
+            case RowAction.UpstreamChanged:
+                problems.Add(InstallNote.Kept($"reference-data {list}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
+                break;
+            case RowAction.Retire:
+                await RetireAsync(db, type, key, step.Key, options, ct);
+                break;
+        }
+    }
+
     /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against "1.0".</summary>
     private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, ShippedRow row, List<string> problems, string list, CancellationToken ct)
     {
@@ -142,18 +163,21 @@ public static class RecordReferenceDataApplier
         foreach (var (name, shipped) in row.Values)
         {
             var field = RecordFields.Of(type, name)!;
-            var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;   // SCRUM-1070: a key that is a number itself
+            // SCRUM-1070: a key that is a number itself
+            var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;
             var text = named ? shipped![KeyPrefix.Length..] : shipped;
-            if (field.Type == "lookup" && text is not null && (named || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _)))
+            if (field.Type == "lookup" && text is not null && (named || RecordLookups.Id(text) is null))
             {
                 var target = await registry.GetAsync(field.Target, ct);
-                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));   // a model with no unique field: its record-key
+                // a model with no unique field: its record-key
+                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));
                 var id = targetKey is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;", [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
                 continue;
             }
-            if (!RecordValues.TryConvert(field, text, "system", out var value)) throw new ArgumentException($"row {row.Key}: the value of '{name}' does not fit its field.");
+            if (!RecordValues.TryConvert(field, text, "system", out var value))
+                throw new ArgumentException($"row {row.Key}: the value of '{name}' does not fit its field.");
             values[name] = Canon(value);
         }
         return values;
@@ -163,7 +187,7 @@ public static class RecordReferenceDataApplier
     private static IReadOnlyDictionary<string, string?> Clean(RecordType type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer, IReadOnlyDictionary<string, string?> values)
     {
         if (sanitizer is null || !type.Fields.Any(f => f.Sanitize == "rich-text")) return values;
-        var bag = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var bag = values.AsRoot();
         FieldNormalize.Sanitize(sanitizer, type, bag);
         return new SortedDictionary<string, string?>(bag.ToDictionary(v => v.Key, v => v.Value as string, StringComparer.Ordinal), StringComparer.Ordinal);
     }
@@ -184,7 +208,8 @@ public static class RecordReferenceDataApplier
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
             var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
-            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);   // SCRUM-1420: a converted record type kept its rows and got slugs
+            // SCRUM-1420: a converted record type kept its rows and got slugs
+            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);
             return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
     }
@@ -197,7 +222,8 @@ public static class RecordReferenceDataApplier
     private static async Task RebaseAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string list, SeedLegacy legacy, IReadOnlyList<string> names, List<Dictionary<string, object?>> rows, string keyName,
         IReadOnlySet<string> shippedKeys, Dictionary<string, ReferenceDataRowState> states, CancellationToken ct)
     {
-        var old = (await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct)).Where(s => !states.ContainsKey(s.RowKey)).ToList();
+        var held = await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct);
+        var old = held.Where(s => !states.ContainsKey(s.RowKey)).ToList();
         if (old.Count == 0) return;
         var keyOf = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
         foreach (var lookup in legacy.Keys)
@@ -215,7 +241,14 @@ public static class RecordReferenceDataApplier
             var shape = LegacyShape(legacy, slug => Canon(row[slug]), keyOf);
             var unedited = ReferenceDataSync.Fingerprint(shape) == o.ShippedHash;
             var now = names.ToDictionary(n => n, n => Canon(row[n]), StringComparer.Ordinal);
-            var moved = new ReferenceDataRowState { ListKey = list, RowKey = o.RowKey, Owner = o.Owner, ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash, UpdatedAtUtc = DateTime.UtcNow };
+            var moved = new ReferenceDataRowState
+            {
+                ListKey = list,
+                RowKey = o.RowKey,
+                Owner = o.Owner,
+                ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash,
+                UpdatedAtUtc = DateTime.UtcNow,
+            };
             db.ReferenceDataRowStates.Add(moved);
             db.ReferenceDataRowStates.Remove(o);
             states[o.RowKey] = moved;
@@ -290,7 +323,7 @@ public static class RecordReferenceDataApplier
         var type = pending[0].Type;
         if (ModelAdoptions.TableOf(type.Key) is not { } table) return 0;
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, pending[0].KeyName)} IS NOT NULL;", [], ["id", "key"], ct))
-            .ToDictionary(r => Canon(r["key"])!, r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            .ToDictionary(r => Canon(r["key"])!, r => RecordDb.IdOf(r), StringComparer.Ordinal);
         var changed = 0;
         foreach (var item in pending)
         {
@@ -330,7 +363,8 @@ public static class RecordReferenceDataApplier
             var data = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (keyName is not null) data[keyName] = KeyValue(type, keyName, row.Key);
             foreach (var (name, text) in all) data[name] = Value(type, name, text);
-            if (await RecordWrites.InsertAsync(db, type, data, "system", ct) is { } refused) throw new ArgumentException($"row {row.Key}: {refused.Message?.Resolve(CultureInfo.InvariantCulture, "en") ?? "refused"}");
+            if (await RecordWrites.InsertAsync(db, type, data, "system", ct) is { } refused)
+                throw new ArgumentException($"row {row.Key}: {refused.Message?.Resolve(CultureInfo.InvariantCulture, "en") ?? "refused"}");
             return;
         }
         var parameters = new List<object?> { KeyValue(type, keyName!, row.Key) };
@@ -356,7 +390,8 @@ public static class RecordReferenceDataApplier
         if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // SCRUM-1323 (G-WA): an adopted table may have no stamp columns
         foreach (var (name, text) in values)
         {
-            if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }   // SCRUM-1250 (P3, P4): written after the record's own row
+            // SCRUM-1250 (P3, P4): written after the record's own row
+            if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }
             if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
@@ -376,7 +411,8 @@ public static class RecordReferenceDataApplier
     {
         if (!type.IsModel) return "recordKey";
         if (keyField == RecordSql.SystemName(type, "recordKey")) return keyField;
-        var unique = type.Fields.Where(f => f.Unique || (type.UniqueRules ?? []).Any(r => r["fields"] is JsonArray { Count: 1 } one && (string?)one[0] == f.Name)).Select(f => f.Name).ToList();
+        var alone = (type.UniqueRules ?? []).Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
+        var unique = type.Fields.Where(f => f.Unique || alone.Contains(f.Name)).Select(f => f.Name).ToList();
         if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;
         return unique.Count == 1 ? unique[0] : null;
     }
@@ -384,7 +420,8 @@ public static class RecordReferenceDataApplier
     /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
     private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
-    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');   // SCRUM-1323 (G-WA): only the stamp columns the table has
+    // SCRUM-1323 (G-WA): only the stamp columns the table has
+    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');
 
     private static object? Value(RecordType type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;

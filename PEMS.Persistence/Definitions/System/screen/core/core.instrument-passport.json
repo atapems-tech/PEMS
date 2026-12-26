@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "instrument-passport", "origin": { "kind": "page", "key": "instrument-passport" } },
     "pages": {
       "instrument-passport": {
-        "title": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
         "parts": {
           "content": [
             {
@@ -23,12 +22,12 @@
                   { "key": "currentStatus", "label": { "en": "Status", "fa": "وضعیت" } },
                   "isActive",
                   { "key": "loopNumber", "label": { "en": "Loop", "fa": "حلقه" } },
-                  { "key": "system", "label": { "en": "System", "fa": "سیستم" } },
+                  "system",
                   { "key": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" } },
                   { "key": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" } },
                   { "key": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" } },
                   { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
-                  { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
+                  "unit",
                   { "key": "accuracy", "label": { "en": "Accuracy", "fa": "دقت" } },
                   { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
                   { "key": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } },
@@ -37,8 +36,8 @@
                   { "key": "latestMaintenanceDate", "label": { "en": "Latest maintenance", "fa": "آخرین نگهداری" }, "type": "date" },
                   { "key": "latestMaintenance", "label": { "en": "Latest maintenance work", "fa": "آخرین کار نگهداری" }, "wide": true },
                   { "key": "equipmentName", "label": { "en": "Equipment name", "fa": "نام تجهیز" } },
-                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
-                  { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
+                  "manufacturer",
+                  "model",
                   { "key": "outputSignal", "label": { "en": "Output signal", "fa": "سیگنال خروجی" } },
                   { "key": "powerSupply", "label": { "en": "Power supply", "fa": "تغذیه" } },
                   { "key": "communication", "label": { "en": "Communication", "fa": "ارتباط" } },
@@ -59,7 +58,7 @@
                   { "key": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" } },
                   { "key": "ioCardChannel", "label": { "en": "I/O card / channel", "fa": "کارت / کانال I/O" } },
                   { "key": "systemCabinet", "label": { "en": "System cabinet", "fa": "تابلو سیستم" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                  "description"
                 ]
               },
               "bindings": { "record": { "source": "/d/instrument-head", "idField": "id", "id": "{{params.id}}" } }

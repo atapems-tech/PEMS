@@ -24,16 +24,15 @@
           { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
         ]
       },
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
+      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "model", "type": "text", "maxLength": 60 },
       { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "version", "type": "number", "title": { "fa": "نسخه", "en": "Version" }, "required": true },
+      { "slug": "version", "type": "number", "required": true },
       { "slug": "payload", "type": "text", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
       { "slug": "hash", "type": "text", "title": { "fa": "چکیده", "en": "Hash" }, "maxLength": 64 },
       {
         "slug": "status",
         "type": "choice",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "required": true,
         "choices": [
           { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
@@ -44,7 +43,7 @@
       { "slug": "change-set", "type": "lookup", "title": { "fa": "بستهٔ تغییر", "en": "Change set" }, "target": "admin.change-set" },
       { "slug": "summary", "type": "text", "title": { "fa": "شرح تغییر", "en": "Change summary" }, "maxLength": 500 },
       { "slug": "published-at", "type": "datetime", "title": { "fa": "زمان انتشار", "en": "Published at" } },
-      { "slug": "published-by", "type": "user", "title": { "fa": "منتشرکننده", "en": "Published by" } }
+      { "slug": "published-by", "type": "user" }
     ]
   }
 }

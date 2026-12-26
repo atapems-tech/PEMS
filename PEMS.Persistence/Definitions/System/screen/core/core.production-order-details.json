@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "production-order-details", "origin": { "kind": "page", "key": "production-order-details" } },
     "pages": {
       "production-order-details": {
-        "title": { "en": "Production order", "fa": "سفارش تولید" },
-        "description": { "en": "One order with its runs and the lifecycle commands (page definition)", "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -20,21 +18,21 @@
                 "id": "production-order-record",
                 "fields": [
                   { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
+                  "status",
+                  "material",
                   { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
                   { "key": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
                   { "key": "uom", "label": { "en": "Unit", "fa": "واحد" } },
-                  { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  "workCenter",
+                  "equipment",
                   { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
                   { "key": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه" }, "type": "date" },
                   { "key": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه" }, "type": "date" },
                   { "key": "actualStartDate", "label": { "en": "Actual start", "fa": "شروع واقعی" }, "type": "date" },
                   { "key": "actualFinishDate", "label": { "en": "Actual finish", "fa": "پایان واقعی" }, "type": "date" },
                   { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
-                  { "key": "cancellationReason", "label": { "en": "Cancellation reason", "fa": "دلیل لغو" } },
-                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  "cancellationReason",
+                  "notes",
                   { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجاد توسط" } },
                   { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
                 ]

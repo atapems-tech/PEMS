@@ -19,7 +19,7 @@
     },
     "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic", "page": "km-interviews" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
       {
         "slug": "key-employee",
         "type": "lookup",
@@ -32,7 +32,7 @@
       { "slug": "interview-date", "type": "date", "title": { "fa": "تاریخ مصاحبه", "en": "Interview date" }, "required": true },
       { "slug": "recording-consent", "type": "bool", "title": { "fa": "رضایت به ضبط", "en": "Consent to record" } },
       { "slug": "outputs", "type": "text", "title": { "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)", "en": "Outputs (lessons, bank items)" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -115,7 +115,6 @@
     },
     "detail": {
       "km-interview-view": {
-        "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
         "description": { "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.", "en": "Details of a tacit knowledge interview with its rows." },
         "parts": {
           "content": [
@@ -159,7 +158,7 @@
                 "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "questionLabel", "header": { "fa": "پرسش", "en": "Question" }, "width": 200 },
+                  { "field": "questionLabel", "width": 200 },
                   {
                     "key": "_actions",
                     "type": "actions",

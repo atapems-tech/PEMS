@@ -93,7 +93,7 @@ public static class LegacyFlowChanges
         private IEnumerable<JsonObject> Steps => LegacyFlowStages.Items(_flow, "transitions");
         private static string? Slug(JsonObject item) => LegacyFlowStages.Slug(item);
         private static bool Leaves(JsonObject step, string status) => LegacyFlowStages.Leaves(step, status) && LegacyFlowStages.OfPeople(step);
-        private static string? Act(JsonObject step) => EntityJson.Str(step["action"]);
+        private static string? Act(JsonObject step) => Str(step["action"]);
 
         public void Lay(WorkflowVersion version)
         {
@@ -108,7 +108,7 @@ public static class LegacyFlowChanges
         }
 
         private IEnumerable<string?> Votes(string status)
-            => Statuses.First(s => Slug(s) == status)["vote"] is JsonObject vote ? [EntityJson.Str(vote["approve"]), EntityJson.Str(vote["reject"])] : [];
+            => Statuses.First(s => Slug(s) == status)["vote"] is JsonObject vote ? [Str(vote["approve"]), Str(vote["reject"])] : [];
 
         /// <summary>The status of a stage with what the version says of it; a new one for a stage the flow does not have.</summary>
         private string StatusOf(WorkflowStage stage)
@@ -159,7 +159,7 @@ public static class LegacyFlowChanges
             }
             var to = t.ToStageId is { } next && _stages.TryGetValue(next, out var into) ? into.Slug : End(t.ActionType);
             var leaving = Steps.Where(x => Leaves(x, stage.Slug)).ToList();
-            var step = leaving.FirstOrDefault(x => Act(x) == t.ActionType) ?? leaving.FirstOrDefault(x => Act(x) is null && EntityJson.Str(x["to"]) == to);
+            var step = leaving.FirstOrDefault(x => Act(x) == t.ActionType) ?? leaving.FirstOrDefault(x => Act(x) is null && Str(x["to"]) == to);
             if (!string.IsNullOrWhiteSpace(t.ConditionExpression))
             {
                 Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' has a condition ({t.ConditionExpression})");
@@ -213,7 +213,7 @@ public static class LegacyFlowChanges
         private static JsonObject Text(string en, string fa) => new() { ["fa"] = fa, ["en"] = en };
 
         private static void Title(JsonObject item, string en, string? fa)
-            => item["title"] = Text(en, !string.IsNullOrWhiteSpace(fa) ? fa : item["title"] is { } now && EntityJson.Str(now["en"]) == en ? EntityJson.Str(now["fa"]) ?? en : en);
+            => item["title"] = Text(en, !string.IsNullOrWhiteSpace(fa) ? fa : item["title"] is { } now && Str(now["en"]) == en ? Str(now["fa"]) ?? en : en);
 
         /// <summary>Writes a property, or takes it away for null.</summary>
         private static void Set(JsonObject item, string name, JsonNode? value)

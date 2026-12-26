@@ -25,12 +25,11 @@
     },
     "menu": { "in": "services", "order": 61, "key": "services-sport-activity-plan" },
     "fields": [
-      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },
+      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },
       { "slug": "activity-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
       {
         "slug": "activity",
         "type": "choice",
-        "title": { "fa": "فعالیت", "en": "Activity" },
         "required": true,
         "choices": [
           { "slug": "morning", "title": { "fa": "ورزش صبحگاهی", "en": "Morning exercise" } },
@@ -73,8 +72,8 @@
       { "slug": "participants", "type": "number", "title": { "fa": "شرکت‌کننده (واقعی)", "en": "Participants (actual)" }, "min": 0 },
       { "slug": "cost", "type": "decimal", "title": { "fa": "هزینه (واقعی)", "en": "Cost (actual)" }, "precision": 18, "scale": 0, "min": 0 },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول ورزش", "en": "Sport officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "services.sport-activity-plan.list": {
@@ -114,10 +113,9 @@
             "redirect": "/services/sport-activity-plan",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "row",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.sport-activity-plan",
                   "map": {
                     "activity-date": "activity-date",
                     "activity": "activity",

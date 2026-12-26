@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "material-item-details", "origin": { "kind": "page", "key": "material-item-details" } },
     "pages": {
       "material-item-details": {
-        "title": { "en": "Material", "fa": "ماده" },
-        "description": {
-          "en": "One material with its stock lines, recent transactions and import sources (page definition)",
-          "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -30,17 +25,17 @@
                   { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true },
                   { "key": "longDescription", "label": { "en": "Long description", "fa": "شرح کامل" }, "wide": true },
                   { "key": "categoryName", "label": { "en": "Category", "fa": "دسته‌بندی" } },
-                  { "key": "disciplineName", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+                  "disciplineName",
                   { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
-                  { "key": "vendorName", "label": { "en": "Vendor", "fa": "فروشنده" } },
-                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
+                  "vendorName",
+                  "manufacturer",
                   { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" } },
-                  { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
-                  { "key": "size", "label": { "en": "Size", "fa": "اندازه" } },
+                  "model",
+                  "size",
                   { "key": "materialGrade", "label": { "en": "Grade", "fa": "گرید" } },
                   { "key": "specification", "label": { "en": "Specification", "fa": "مشخصات" }, "wide": true },
                   { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "type": "bool" },
-                  { "key": "isCritical", "label": { "en": "Critical", "fa": "بحرانی" }, "type": "bool" },
+                  { "key": "isCritical", "type": "bool" },
                   "isActive"
                 ]
               },

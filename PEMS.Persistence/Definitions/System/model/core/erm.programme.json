@@ -28,7 +28,7 @@
     },
     "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "برنامه (انگلیسی)", "en": "Programme (English)" }, "maxLength": 300, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "title": { "fa": "برنامه (فارسی)", "en": "Programme (Persian)" }, "maxLength": 300, "required": true },
       { "slug": "perspective", "type": "text", "title": { "fa": "منظر (انگلیسی)", "en": "Perspective (English)" }, "maxLength": 100, "twin": "perspective-fa" },
@@ -46,11 +46,6 @@
     },
     "list": {
       "erm-programme": {
-        "title": { "fa": "اعلام ریسک برنامه‌ها", "en": "Programme risk declarations" },
-        "description": {
-          "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
-          "en": "Main programmes declared by the strategy office and the result of their risk assessment."
-        },
         "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
         "width": 140,
         "buttons": ["edit", "toggle"],

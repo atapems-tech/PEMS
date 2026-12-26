@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "module", "type": "text", "title": { "en": "Module", "fa": "ماژول" } },
-      { "slug": "subject", "type": "text", "title": { "en": "Subject", "fa": "موضوع" } },
+      { "slug": "module", "type": "text" },
+      { "slug": "subject", "type": "text" },
       { "slug": "context", "type": "text", "title": { "en": "Context", "fa": "زمینه" } },
       { "slug": "live-since", "type": "datetime", "title": { "en": "Live since", "fa": "فعال از" } }
     ],

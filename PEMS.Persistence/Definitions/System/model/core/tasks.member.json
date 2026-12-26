@@ -27,14 +27,12 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "employee",
-        "title": { "fa": "کارمند", "en": "Employee" },
         "required": true,
         "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
       },
       {
         "slug": "role",
         "type": "text",
-        "title": { "fa": "نقش", "en": "Role" },
         "maxLength": 20,
         "choices": [
           { "slug": "member", "value": "Member", "title": { "fa": "عضو", "en": "Member" } },
@@ -72,15 +70,15 @@
             {
               "as": "member",
               "handler": "record.save",
+              "id": "literal:",
               "writes": ["work-space", "employee", "role"],
               "parameters": {
-                "recordType": "tasks.member",
                 "key": ["work-space", "employee"],
                 "onExisting": "update",
                 "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }],
                 "map": { "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "isActive": "literal:true" }
+              "values": { "isActive": "literal:true" }
             }
           ]
         },
@@ -116,17 +114,17 @@
             {
               "as": "member",
               "handler": "record.update",
+              "id": "field:memberId",
               "writes": ["role", "is-active"],
-              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] },
-              "values": { "id": "field:memberId" }
+              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] }
             }
           ]
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
           { "field": "role", "required": true, "maxLength": null },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
+          { "name": "isActive", "kind": "checkbox" }
         ]
       }
     },

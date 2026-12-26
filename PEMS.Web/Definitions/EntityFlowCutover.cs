@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
@@ -92,7 +92,7 @@ public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType,
     public EntityUnstarted? Unstarted { get; init; }
 }
 
-public static class EntityFlowCutover
+public static partial class EntityFlowCutover
 {
     private const string Root = "/legacy";
 
@@ -104,12 +104,14 @@ public static class EntityFlowCutover
     {
         if (!IsEntityBlock(legacy)) return null;
         var o = (JsonObject)legacy!;
-        var histories = new List<EntityHistoryMap>();
-        if (o["histories"] is JsonArray list)
-            foreach (var h in list.OfType<JsonObject>())
-                histories.Add(new EntityHistoryMap(Text(h, "table") ?? "", Text(h, "key") ?? "", Text(h, "from"), Text(h, "to") ?? "", Text(h, "by"), Text(h, "at") ?? "", Text(h, "comment")));
-        return new EntityFlowLegacy(Text(o, "entity") ?? "", Text(o, "businessObjectType"), Text(o, "workflow"), Map(o["values"]), Map(o["stages"]), histories) { Cases = CasesOf(o["cases"]), Unstarted = EntityUnstarted.Parse(o["unstarted"]) };
+        return new EntityFlowLegacy(Str(o["entity"]) ?? "", Str(o["businessObjectType"]), Str(o["workflow"]), Map(o["values"]), Map(o["stages"]), Objects(o["histories"]).Select(HistoryMap).ToList())
+        {
+            Cases = CasesOf(o["cases"]), Unstarted = EntityUnstarted.Parse(o["unstarted"])
+        };
     }
+
+    private static EntityHistoryMap HistoryMap(JsonObject h)
+        => new(Str(h["table"]) ?? "", Str(h["key"]) ?? "", Str(h["from"]), Str(h["to"]) ?? "", Str(h["by"]), Str(h["at"]) ?? "", Str(h["comment"]));
 
     /// <summary>SCRUM-1069: whether the row is taken up by <see cref="EntityFlowLegacy.Unstarted"/>: no running instance, a mapped status, and that status waits for a responsible.</summary>
     public static bool TakesUp(EntityFlowLegacy legacy, ModelFlow flow, EntityDecision decision, bool running)
@@ -117,10 +119,9 @@ public static class EntityFlowCutover
 
     /// <summary>SCRUM-1250 (E9): the cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
     private static IReadOnlyList<EntityCase> CasesOf(JsonNode? node)
-        => (node as JsonArray ?? []).OfType<JsonObject>()
-            .Where(c => Slug(c["status"]) is not null)
-            .Select(c => new EntityCase(Text(c, "value"), !c.ContainsKey("value"), Text(c, "stage"), !c.ContainsKey("stage"),
-                c["open"] is JsonArray open ? open.Select(r => r is JsonValue v && v.TryGetValue<string>(out var role) ? role : "").ToList() : null, Slug(c["status"])!))
+        => Objects(node).Where(c => Slug(c["status"]) is not null)
+            .Select(c => new EntityCase(Str(c["value"]), !c.ContainsKey("value"), Str(c["stage"]), !c.ContainsKey("stage"),
+                (c["open"] as JsonArray)?.Select(role => Str(role) ?? "").ToList(), Slug(c["status"])!))
             .ToList();
 
     /// <summary>SCRUM-1250 (E9): the first case that holds for a row (its stored value, its running instance's stage or null, the roles of that stage's open lines); null when none does.</summary>
@@ -194,111 +195,10 @@ public static class EntityFlowCutover
         return new EntityHistoryResult(merged.OrderBy(r => r.At).ToList(), unknownUsers, unmapped);
     }
 
-    /// <summary>
-    /// The keyed check of an EF block against the statuses of the flow it names. A block without <c>entity</c> is not checked here (C2's), unless it has <c>businessObjectType</c>, which needs
-    /// <c>entity</c>. No four ends are demanded: the column is the truth (G12).
-    /// </summary>
-    public static IReadOnlyList<DefinitionFieldError> Check(JsonNode? legacy, IReadOnlyCollection<string> flowStatuses)
-    {
-        var errors = new List<DefinitionFieldError>();
-        if (legacy is not JsonObject o) return errors;
-        var hasType = o["businessObjectType"] is not null;
-        if (!IsEntityBlock(o))
-        {
-            if (hasType) errors.Add(Error(Root + "/entity", "required", "Def_Err_Required", "legacy.businessObjectType needs legacy.entity, the adopted entity whose status column is cut over."));
-            return errors;
-        }
-        if (string.IsNullOrWhiteSpace(Text(o, "entity"))) errors.Add(Error(Root + "/entity", "required", "Def_Err_Required", "legacy.entity is a non-empty entity name."));
-        if (hasType && string.IsNullOrWhiteSpace(Text(o, "businessObjectType")))
-            errors.Add(Error(Root + "/businessObjectType", "wrong-type", "Def_Err_Type", "legacy.businessObjectType is a non-empty string."));
-        if (!hasType && (o["stages"] is not null || o["workflow"] is not null))
-            errors.Add(Error(Root + "/businessObjectType", "required", "Def_Err_Required", "legacy.stages and legacy.workflow need legacy.businessObjectType: only an entity on WorkflowPlatform has an instance."));
-
-        var flow = new HashSet<string>(flowStatuses, StringComparer.Ordinal);
-        var hasCases = o["cases"] is JsonArray;
-        if (o["values"] is not JsonObject values)
-        {
-            if (!hasCases) errors.Add(Error(Root + "/values", "required", "Def_Err_Required", "legacy.values maps every stored value of the status column to a flow status."));
-        }
-        else
-        {
-            var covered = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var (stored, node) in values)
-            {
-                var at = Root + "/values/" + JsonPointer.Escape(stored);
-                if (Slug(node) is not { } slug) { errors.Add(Error(at, "wrong-type", "Def_Err_Type", $"legacy.values '{stored}' maps to a status slug.")); continue; }
-                covered.Add(slug);
-                if (!flow.Contains(slug)) errors.Add(Error(at, "unknown-status", "Def_Err_UnknownStatus", $"legacy.values '{stored}' maps to '{slug}', which is not a status of the flow."));
-            }
-            if (!hasCases)   // SCRUM-1250 (E9): with cases, they decide every row strictly, so a status no stored value names is no gap
-                foreach (var status in flowStatuses.Where(s => !covered.Contains(s)))
-                    errors.Add(Error(Root + "/values", "uncovered-status", "Def_Err_UncoveredStatus", $"No stored value maps to the flow status '{status}'."));
-        }
-        CheckCases(o, flow, hasType, errors);
-        EntityUnstarted.Check(o["unstarted"], flow, errors);
-
-        if (o["stages"] is JsonObject stages)
-        {
-            foreach (var (stage, node) in stages)
-                if (Slug(node) is not { } slug || !flow.Contains(slug))
-                    errors.Add(Error(Root + "/stages/" + JsonPointer.Escape(stage), "unknown-status", "Def_Err_UnknownStatus", $"legacy.stages '{stage}' maps to a status that is not in the flow."));
-        }
-        else if (o["stages"] is not null) errors.Add(Error(Root + "/stages", "wrong-type", "Def_Err_Type", "legacy.stages is an object: old stage to flow status."));
-
-        if (o["histories"] is JsonArray histories)
-        {
-            for (var i = 0; i < histories.Count; i++)
-            {
-                var at = Root + "/histories/" + i.ToString(CultureInfo.InvariantCulture);
-                if (histories[i] is not JsonObject h) { errors.Add(Error(at, "wrong-type", "Def_Err_Type", "A legacy.histories entry is an object.")); continue; }
-                foreach (var name in new[] { "table", "key", "to", "at" })
-                    if (string.IsNullOrWhiteSpace(Text(h, name))) errors.Add(Error(at + "/" + name, "required", "Def_Err_Required", $"A legacy.histories entry names its '{name}' column."));
-                foreach (var name in new[] { "from", "by", "comment" })
-                    if (h[name] is not null && string.IsNullOrWhiteSpace(Text(h, name))) errors.Add(Error(at + "/" + name, "wrong-type", "Def_Err_Type", $"'{name}' is a column name."));
-            }
-        }
-        else if (o["histories"] is not null) errors.Add(Error(Root + "/histories", "wrong-type", "Def_Err_Type", "legacy.histories is a list."));
-        return errors;
-    }
-
-    /// <summary>SCRUM-1250 (E9): each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts <c>open</c>.</summary>
-    private static void CheckCases(JsonObject o, IReadOnlySet<string> flow, bool hasType, List<DefinitionFieldError> errors)
-    {
-        if (o["cases"] is null) return;
-        if (o["cases"] is not JsonArray cases) { errors.Add(Error(Root + "/cases", "wrong-type", "Def_Err_Type", "legacy.cases is a list of { value, stage, open, status }.")); return; }
-        if (cases.Count == 0) errors.Add(Error(Root + "/cases", "required", "Def_Err_Required", "legacy.cases lists at least one case."));
-        for (var i = 0; i < cases.Count; i++)
-        {
-            var at = Root + "/cases/" + i.ToString(CultureInfo.InvariantCulture);
-            if (cases[i] is not JsonObject c) { errors.Add(Error(at, "wrong-type", "Def_Err_Type", "A case is an object.")); continue; }
-            foreach (var (name, _) in c)
-                if (name is not ("value" or "stage" or "open" or "status")) errors.Add(Error(at + "/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a case."));
-            if (Slug(c["status"]) is not { } status || !flow.Contains(status))
-                errors.Add(Error(at + "/status", "unknown-status", "Def_Err_UnknownStatus", "A case names the flow status the row gets."));
-            foreach (var name in new[] { "value", "stage" })
-                if (c[name] is not null && Text(c, name) is null) errors.Add(Error(at + "/" + name, "wrong-type", "Def_Err_Type", $"'{name}' is a text, or null."));
-            if (c.ContainsKey("stage") && !hasType)
-                errors.Add(Error(at + "/stage", "required", "Def_Err_Required", "A case with stage needs legacy.businessObjectType: only an entity on WorkflowPlatform has an instance."));
-            if (c["open"] is { } open && !(open is JsonArray roles && roles.All(r => r is JsonValue rv && rv.TryGetValue<string>(out var role) && role.Length > 0)))
-                errors.Add(Error(at + "/open", "wrong-type", "Def_Err_Type", "open lists the roles of the open lines, one text per line."));
-        }
-    }
-
-    private static DefinitionFieldError Error(string pointer, string code, string key, string message) => new(pointer, code, key, message);
-
-    private static string? Text(JsonObject o, string name)
-        => o[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-
-    private static string? Slug(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
+    private static string? Slug(JsonNode? node) => Str(node) is { } s && !string.IsNullOrWhiteSpace(s) ? s : null;
 
     private static IReadOnlyDictionary<string, string> Map(JsonNode? node)
-    {
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (node is JsonObject o)
-            foreach (var (k, v) in o)
-                if (Slug(v) is { } s) map[k] = s;
-        return map;
-    }
+        => (node as JsonObject ?? []).Where(entry => Slug(entry.Value) is not null).ToDictionary(entry => entry.Key, entry => Slug(entry.Value)!, StringComparer.Ordinal);
 
     private static object? Cell(IReadOnlyDictionary<string, object?> row, string column) => row.TryGetValue(column, out var v) && v is not DBNull ? v : null;
 
@@ -326,7 +226,7 @@ public static class EntityFlowCutover
     /// <c>legacy.stages</c> (<paramref name="statuses"/>: stage id to its status); only a Start row is a start row (the initiator as its employee), every other row keeps its old
     /// action and is legacy. An EF block has no ends, so a row with no next stage has no <c>to</c>.
     /// </summary>
-    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, PEMS.Domain.Entities.WorkflowHistory h, PEMS.Domain.Entities.WorkflowInstance owner,
+    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, WorkflowHistory h, WorkflowInstance owner,
         IReadOnlyDictionary<int, string> statuses, IReadOnlyDictionary<int, string> userNames)
     {
         var row = ModelFlowCutover.HistoryRow(h, owner, statuses, new CutoverLegacy([], legacy.Stages, null, null, null, null), flow, userNames);
@@ -350,20 +250,28 @@ public static class EntityFlowCutover
     /// as a comment counts as an approval in the old outcome) and its time. Who decided is not known from the line, so a carried decided vote blocks nobody from the votes still open.
     /// </summary>
     public static IReadOnlyList<CarriedVote> Votes(IEnumerable<OldLine> lines, string? legacyRole = null)
-        => lines.Select(l => (Line: l, Participant: !string.IsNullOrWhiteSpace(l.Role) && EachValue(legacyRole, l.Role) is { } each ? FlowVoteEach.Prefix + each   // SCRUM-1250 (G1): a line of a voter group
-            : !string.IsNullOrWhiteSpace(l.Role) ? "role:" + l.Role : l.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null))
-            .Where(x => x.Participant is not null)
-            .Select(x => x.Line.Status == "Pending"
-                ? new CarriedVote(x.Participant!, "Pending", null)
-                : new CarriedVote(x.Participant!, (x.Line.Decision ?? x.Line.Status).StartsWith("Reject", StringComparison.OrdinalIgnoreCase) ? "Reject" : "Approve", x.Line.ActionDate))
-            .ToList();
+        => lines.Select(l => (Line: l, Participant: ParticipantOf(l, legacyRole))).Where(x => x.Participant is not null).Select(x => VoteOf(x.Line, x.Participant!)).ToList();
+
+    private static string? ParticipantOf(OldLine line, string? legacyRole)
+    {
+        if (string.IsNullOrWhiteSpace(line.Role)) return line.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null;
+        return EachValue(legacyRole, line.Role) is { } each ? FlowVoteEach.Prefix + each : "role:" + line.Role;   // SCRUM-1250 (G1): a line of a voter group
+    }
+
+    private static CarriedVote VoteOf(OldLine line, string participant)
+    {
+        if (line.Status == "Pending") return new CarriedVote(participant, "Pending", null);
+        var rejected = (line.Decision ?? line.Status).StartsWith("Reject", StringComparison.OrdinalIgnoreCase);
+        return new CarriedVote(participant, rejected ? "Reject" : "Approve", line.ActionDate);
+    }
 
     /// <summary>SCRUM-1250 (G1): the value of an old line's role by the <c>legacyRole</c> pattern (<c>Discipline:{value}</c>); null when there is no pattern or the role does not fit it.</summary>
     public static string? EachValue(string? legacyRole, string? role)
     {
         if (legacyRole is null || role is null || legacyRole.IndexOf("{value}", StringComparison.Ordinal) is not (>= 0 and var at)) return null;
         var (before, after) = (legacyRole[..at], legacyRole[(at + 7)..]);
-        return role.Length > before.Length + after.Length && role.StartsWith(before, StringComparison.Ordinal) && role.EndsWith(after, StringComparison.Ordinal) ? role[before.Length..^after.Length] : null;
+        var fits = role.Length > before.Length + after.Length && role.StartsWith(before, StringComparison.Ordinal) && role.EndsWith(after, StringComparison.Ordinal);
+        return fits ? role[before.Length..^after.Length] : null;
     }
 
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
@@ -393,273 +301,4 @@ public static class EntityFlowCutover
         null => DateTime.MinValue,
         _ => Time(Convert.ToDateTime(raw, CultureInfo.InvariantCulture)),
     };
-}
-
-/// <summary>
-/// SCRUM-1300 (E2-IC1b): the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind <c>workflow</c>. A block
-/// without <c>entity</c> is C2's (its four ends), except one with <c>businessObjectType</c>, which needs <c>entity</c> and is refused here. The flow's own statuses are those of its payload.
-/// </summary>
-public sealed class EntityFlowCheck : IDefinitionKeyedCheck
-{
-    public string Kind => SlugKinds.Workflow;
-
-    public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
-    {
-        JsonObject? root;
-        try { root = JsonNode.Parse(payloadJson) as JsonObject; }
-        catch (System.Text.Json.JsonException) { return Task.FromResult<IReadOnlyList<DefinitionFieldError>>([]); }
-        if (root?["legacy"] is not JsonObject legacy || !SlugWorkflowShape.IsSlugShape(root)) return Task.FromResult<IReadOnlyList<DefinitionFieldError>>([]);
-        var statuses = (root["statuses"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(s => s["slug"] is JsonValue v && v.TryGetValue<string>(out var slug) ? slug : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-        return Task.FromResult(EntityFlowCutover.Check(legacy, statuses));
-    }
-}
-
-/// <summary>
-/// SCRUM-1300 (E2-IC1b): the cut-over of the EF entity flows, once per model whose published flow has an EF <c>legacy</c> block, at start after the module-data appliers (the admin tables exist then).
-/// In one transaction per model: the status column is mapped through <c>legacy.values</c> (the column decides first; an unmapped value or a disagreeing instance is reported and the column wins);
-/// an agreeing running instance carries its open task and candidates over unchanged; the old instance history (Map 2) and every <c>legacy.histories</c> table become model history rows, merged in
-/// time order and not de-duplicated; the running instances of that business-object type are closed as <c>Migrated</c>; a ledger row makes it run once. SQL Server only: an in-memory world skips it.
-/// </summary>
-public static class EntityFlowCutoverRun
-{
-    /// <summary>The ledger change of a model's cut-over, and the actor of the rows it writes.</summary>
-    public const string Change = "entity-cutover";
-
-    public const string DoneSelect = """
-        SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;
-        """;
-
-    /// <summary>A carried-over history row keeps its own time, its legacy mark and its old action name.</summary>
-    public const string HistoryInsert = """
-        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role], [created-by], [employee], [legacy], [action], [created-at])
-        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12);
-        """;
-
-    /// <summary>A carried-over task keeps the time its stage was entered.</summary>
-    public const string TaskInsert = """
-        INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
-        """;
-
-    /// <summary>SCRUM-1250 (E9): a carried vote of a vote status, with its decision and time as the old line holds them.</summary>
-    public const string VoteCarry = """
-        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [when], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
-        """;
-
-    /// <summary>
-    /// SCRUM-1250 (E9): a task carried into a status with a vote gets the votes of the old stage's lines (<see cref="EntityFlowCutover.Votes"/>), so its participants vote on, and a vote already
-    /// given counts; a status without a vote gets none.
-    /// </summary>
-    private static async Task CarryVotesAsync(PEMSDbContext db, ModelFlow flow, string status, int task, int instance, int stage, string module, string model, int record, CancellationToken ct)
-    {
-        if (flow.Status(status)?.Vote is null) return;
-        var lines = await db.WorkflowInstanceStages.AsNoTracking().Where(s => s.WorkflowInstanceId == instance && s.WorkflowStageId == stage)
-            .OrderBy(s => s.WorkflowInstanceStageId).Select(s => new OldLine(s.AssignedToRole, s.AssignedToEmployeeId, s.Status, s.Decision, s.ActionDate)).ToListAsync(ct);
-        foreach (var vote in EntityFlowCutover.Votes(lines, flow.Status(status)!.Vote!.Each?.LegacyRole))
-            await RecordDb.ExecuteAsync(db, VoteCarry, [task, module, model, record, status, vote.Participant, vote.Decision, vote.When, Change], ct);
-    }
-
-    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct)
-    {
-        var db = services.GetRequiredService<PEMSDbContext>();
-        if (!db.Database.IsSqlServer()) return [];
-        var store = services.GetRequiredService<IDefinitionStore>();
-        var registry = new RecordTypeRegistry(store);
-        var problems = new List<string>();
-        foreach (var published in await store.ListPublishedAsync(SlugKinds.Workflow, "core", ct))
-        {
-            JsonObject? root;
-            try { root = JsonNode.Parse(published.PayloadJson) as JsonObject; } catch (System.Text.Json.JsonException) { continue; }
-            if (EntityFlowCutover.Parse(root?["legacy"]) is not { } legacy) continue;
-            if (ModelFlow.Parse(published.Key, published.PayloadJson) is not { } flow || await registry.GetAsync(published.Key, ct) is not { } type || ModelFlow.StatusField(type) is null)
-            {
-                problems.Add($"{published.Key}: the flow, its model or the model's status field is not published; the entity cut-over waits.");
-                continue;
-            }
-            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is null)
-            {
-                problems.Add($"{type.Key}: the adopted table is not resolved (see the adoption problems); the entity cut-over waits.");
-                continue;
-            }
-            RecordSql.IsModelKey(type.Key, out var module, out var model);
-            try
-            {
-                if (Convert.ToInt32(await RecordDb.ScalarAsync(db, DoneSelect, [module, model, Change], ct), CultureInfo.InvariantCulture) > 0) continue;
-            }
-            catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return problems; }   // the admin tables are not made yet: the next start runs it
-
-            // one transaction per model, inside the context's execution strategy (a retry runs the whole body again, after the rollback)
-            var report = new List<string>();
-            var held = false;
-            await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
-            {
-                db.ChangeTracker.Clear();
-                await using var tx = await db.Database.BeginTransactionAsync(ct);
-                (report, held) = await CutOverAsync(services, db, type, flow, legacy, ct);
-                // SCRUM-1250 (E9): a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
-                if (held) { await tx.RollbackAsync(ct); return; }
-                await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
-                    [module, model, null, Change, legacy.Entity, null, report.Count == 0 ? "applied" : "failed", report.Count == 0 ? null : string.Join(Environment.NewLine, report), Change, null], ct);
-                await tx.CommitAsync(ct);
-            });
-            db.ChangeTracker.Clear();
-            problems.AddRange(report.Select(r => $"{type.Key}: {r}"));
-            if (held) problems.Add($"{type.Key}: the entity cut-over was rolled back (a row no legacy.cases entry holds for); it runs again at the next start.");
-        }
-        return problems;
-    }
-
-    private static Task WriteStatusAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
-    {
-        var (column, value) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
-        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [value, id], ct);
-    }
-
-    /// <summary>The open lines of the stage a running instance stands on, with their people.</summary>
-    private static Task<List<PEMS.Domain.Entities.WorkflowInstanceStage>> OpenLinesAsync(PEMSDbContext db, PEMS.Domain.Entities.WorkflowInstance instance, CancellationToken ct)
-        => db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
-            .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == instance.CurrentStageId && s.Status == "Pending").ToListAsync(ct);
-
-    /// <summary>The open lines become the open task of <paramref name="status"/>, with their people and votes; none for a final status or without a line.</summary>
-    private static async Task CarryAsync(PEMSDbContext db, ModelFlow flow, string module, string model, int id, string status, PEMS.Domain.Entities.WorkflowInstance instance,
-        List<PEMS.Domain.Entities.WorkflowInstanceStage> lines, CancellationToken ct)
-    {
-        if (flow.Status(status) is not { Final: false } || EntityFlowCutover.Carry(lines.Select(l => new PendingStage(l.AssignedDate, l.ResolutionState, l.ResolutionDetails,
-                l.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList())).ToList()) is not { } carried) return;
-        var task = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, status, carried.EnteredAt, carried.State, carried.Details, Change], ct), CultureInfo.InvariantCulture);
-        foreach (var c in carried.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, c.Employee, c.Selected, c.Reason, Change], ct);
-        await CarryVotesAsync(db, flow, status, task, instance.WorkflowInstanceId, instance.CurrentStageId!.Value, module, model, id, ct);   // SCRUM-1250 (E9)
-    }
-
-    private static async Task<(List<string> Report, bool Held)> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, EntityFlowLegacy legacy, CancellationToken ct)
-    {
-        var report = new List<string>();
-        var held = false;
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        var statusColumn = RecordSql.Column(type, ModelFlow.StatusField(type)!.Name);
-        // SCRUM-1250 (E9): the cases read the stored value as the table holds it (the raw column, before an adopted model's value map)
-        var rawColumn = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, null).Column;
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {statusColumn}, {rawColumn} FROM {RecordSql.Quoted(type.Key)};", [], ["id", "status", "raw"], ct);
-        var userNames = (await db.Users.AsNoTracking().Where(u => u.EmployeeId != null && u.UserName != null).Select(u => new { Employee = u.EmployeeId!.Value, u.UserName }).ToListAsync(ct))
-            .GroupBy(u => u.Employee).ToDictionary(g => g.Key, g => g.First().UserName!);
-        string? UserOf(object? employee) => ModelFlowActors.Employee(employee) is { } e && userNames.TryGetValue(e, out var name) ? name : null;
-
-        // the old instances of this business-object type only (an entity with no platform flow has none); the newest one of a record supplies its open task
-        var instances = legacy.HasInstanceStep
-            ? await db.WorkflowInstances.Where(i => i.BusinessObjectType == legacy.BusinessObjectType).Include(i => i.CurrentStage).ToListAsync(ct)
-            : new List<PEMS.Domain.Entities.WorkflowInstance>();
-        var newest = instances.GroupBy(i => i.BusinessObjectId).ToDictionary(g => g.Key, g => g.OrderByDescending(i => i.WorkflowInstanceId).First());
-        var ids = instances.Select(i => i.WorkflowInstanceId).ToList();
-        var versions = instances.Select(i => i.WorkflowVersionId).Distinct().ToList();
-        var steps = await db.WorkflowHistories.AsNoTracking().Where(h => ids.Contains(h.WorkflowInstanceId)).OrderBy(h => h.WorkflowHistoryId).ToListAsync(ct);
-        var stages = await db.WorkflowStages.AsNoTracking().Where(s => versions.Contains(s.WorkflowVersionId)).ToListAsync(ct);
-        var stageKeys = stages.ToDictionary(s => s.WorkflowStageId, s => EntityFlowCutover.StageKey(legacy, s.BusinessStatus, s.Name));
-        var known = stageKeys.Where(s => legacy.Stages.ContainsKey(s.Value)).ToDictionary();
-        var statuses = known.ToDictionary(s => s.Key, s => legacy.Stages[s.Value]);
-        var history = new Dictionary<int, List<EntityHistoryInsert>>();
-        void Add(EntityHistoryInsert row) { if (!history.TryGetValue(row.Record, out var list)) history[row.Record] = list = []; list.Add(row); }
-
-        foreach (var row in rows)
-        {
-            if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id) continue;
-            var stored = row.GetValueOrDefault("status") as string;
-            newest.TryGetValue(id, out var instance);
-            var running = instance is { Status: "Running" };
-            var stage = running && instance!.CurrentStage is { } current ? EntityFlowCutover.StageKey(legacy, current.BusinessStatus, current.Name) : null;
-            // SCRUM-1386: a row on a stage an administrator added goes on from the step before it; the open lines of the added stage are not those of that step
-            var before = instance is null ? null : LegacyStages.Before(instance, known, steps, stages);
-            if (before is not null)
-            {
-                report.Add(LegacyStages.Line(id, instance!, stages, before));
-                (stage, running) = (before, false);
-            }
-            async Task EnterAsync(string entered)
-            {
-                if (before is not null && flow.Status(entered) is { Final: false } && await LegacyStages.EnterAsync(services, db, type, flow, id, entered, instance!.InitiatedById, null, ct) is not null)
-                    report.Add($"{id}: nobody can take the step '{entered}'.");
-            }
-            if (legacy.Cases.Count > 0)
-            {
-                // SCRUM-1250 (E9): strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
-                var raw = row.GetValueOrDefault("raw") is { } rawValue ? Convert.ToString(rawValue, CultureInfo.InvariantCulture) : null;
-                var lines = running ? await OpenLinesAsync(db, instance!, ct) : [];
-                var matched = EntityFlowCutover.CaseOf(legacy, raw, stage, lines.Select(l => l.AssignedToRole).ToList()) ?? (before is null ? null : EntityFlowCutover.CaseOf(legacy, raw, null, []));
-                if (matched is null)
-                {
-                    held = true;
-                    report.Add($"{id}: no legacy.cases entry holds for the value '{raw}', the stage '{stage ?? "(no running instance)"}' and the open lines [{string.Join(", ", lines.Select(l => l.AssignedToRole))}].");
-                    continue;
-                }
-                if (!string.Equals(matched.Status, stored, StringComparison.Ordinal)) await WriteStatusAsync(db, type, id, matched.Status, ct);
-                // the open lines become the open task of the status the case names (a final status has none)
-                if (running) await CarryAsync(db, flow, module, model, id, matched.Status, instance!, lines, ct);
-                await EnterAsync(matched.Status);
-                continue;
-            }
-            var decision = before is null ? EntityFlowCutover.Decide(legacy, stored, instance?.BusinessObjectType, stage) : EntityFlowCutover.DecideAdded(legacy, stored, before);
-            if (decision.Report is { } line) report.Add($"{id}: {line}");
-            if (decision.Status is { } status && !string.Equals(status, stored, StringComparison.Ordinal)) await WriteStatusAsync(db, type, id, status, ct);
-
-            // the open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not resolved for)
-            if (running && decision is { InstanceStep: true, Report: null, Status: { } open }) await CarryAsync(db, flow, module, model, id, open, instance!, await OpenLinesAsync(db, instance!, ct), ct);
-            if (EntityFlowCutover.TakesUp(legacy, flow, decision, running)) await legacy.Unstarted!.TakeUpAsync(services, db, type, flow, id, decision.Status!, ct);   // SCRUM-1069
-            else if (decision is { Report: null, Status: { } entered }) await EnterAsync(entered);
-        }
-
-        // Map 2: the old instance history of this type
-        var byId = instances.ToDictionary(i => i.WorkflowInstanceId);
-        foreach (var h in steps) Add(EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames));
-
-        // the *StatusHistory tables, through the EF model
-        foreach (var map in legacy.Histories)
-        {
-            var (sql, problem) = EntityFlowCutover.HistorySelect(db.Model, map);
-            if (sql is null) { report.Add(problem!); continue; }
-            var names = new[] { map.Key, map.From ?? "", map.To, map.By ?? "", map.At, map.Comment ?? "" };
-            var read = (await RecordDb.RowsAsync(db, sql, [], names.Select((n, i) => n.Length == 0 ? "#" + i.ToString(CultureInfo.InvariantCulture) : n).ToList(), ct))
-                .Select(r => (IReadOnlyDictionary<string, object?>)r).ToList();
-            var result = EntityFlowCutover.HistoryOf(legacy, map, read, [], UserOf);
-            if (result.UnknownUsers > 0) report.Add($"{map.Table}: {result.UnknownUsers} row(s) name an employee with no user; their created-by is empty.");
-            if (result.UnmappedValues > 0) report.Add($"{map.Table}: {result.UnmappedValues} status value(s) are not in legacy.values; kept as stored.");
-            foreach (var r in result.Rows)
-                if (int.TryParse(r.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var record)) Add(EntityFlowCutover.FromStatusHistory(flow, record, r));
-        }
-
-        // every record's carried history in time order (stable: the old order within one time), not de-duplicated (G13)
-        foreach (var (record, list) in history)
-            foreach (var h in list.OrderBy(x => x.At))
-                await RecordDb.ExecuteAsync(db, HistoryInsert,
-                    [module, model, record, h.Transition, h.From, h.To, h.Comment is { Length: > ModelFlows.MaxComment } c ? c[..ModelFlows.MaxComment] : h.Comment, h.Role, h.CreatedBy, h.Employee, h.Legacy, h.Action, h.At], ct);
-
-        // close the running instances of this type, so MyWork (Running and Pending only) drops them in the same transaction
-        foreach (var instance in instances.Where(i => i.Status == "Running"))
-        {
-            instance.Status = "Migrated";
-            foreach (var pending in await db.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.Status == "Pending").ToListAsync(ct))
-                pending.Status = "Migrated";
-            db.WorkflowHistories.Add(new PEMS.Domain.Entities.WorkflowHistory
-            {
-                WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
-                Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,   // the same row as C2's
-            });
-        }
-        await db.SaveChangesAsync(ct);
-        return (report, held);
-    }
-}
-
-/// <summary>SCRUM-1300 (E2-IC1b): runs <see cref="EntityFlowCutoverRun"/> once at start (after the module-data appliers, which run before the host starts); problems are logged.</summary>
-public sealed class EntityFlowCutoverStart(IServiceScopeFactory scopes, ILogger<EntityFlowCutoverStart> log) : IHostedService
-{
-    public async Task StartAsync(CancellationToken cancellationToken)
-    {
-        using var scope = scopes.CreateScope();
-        // SCRUM-1359: under the start lock, so two instances that start together never both carry a model over (the ledger row is read before the transaction)
-        await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(),
-            scope.ServiceProvider.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), log, cancellationToken);
-        foreach (var problem in await EntityFlowCutoverRun.ApplyAsync(scope.ServiceProvider, cancellationToken))
-            log.LogWarning("Entity flow cut-over: {Problem}", problem);
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

@@ -16,7 +16,7 @@
     "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
-      { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
+      { "slug": "unit-code", "type": "text", "maxLength": 30 },
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
@@ -33,7 +33,6 @@
     },
     "list": {
       "corp-strategy-unit-importance": {
-        "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
         "description": { "fa": "فهرست اهمیت هدف از دید واحد (تعریف صفحه)", "en": "Objective importance by unit list (page definition)" },
         "columns": ["objectiveName", "unitCode", "unitName", "score", { "key": "isActive", "width": 90 }],
         "width": 160,

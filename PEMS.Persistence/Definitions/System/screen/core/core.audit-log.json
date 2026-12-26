@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.monitoring", "order": 10, "key": "admin.auditlog", "title": { "en": "Audit Log", "fa": "گزارش رخدادها" }, "icon": "bi-clock-history" },
     "pages": {
       "audit-log": {
-        "title": { "en": "Audit log", "fa": "گزارش ممیزی" },
-        "description": { "en": "Audit log list (page definition)", "fa": "فهرست گزارش ممیزی (تعریف صفحه)" },
         "width": 170,
         "columns": [
           { "key": "auditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
@@ -71,11 +69,11 @@
             "fields": [
               { "key": "auditLogId", "label": { "en": "Id", "fa": "شناسه" }, "type": "number" },
               { "key": "timestamp", "label": { "en": "When", "fa": "زمان" }, "type": "datetime" },
-              { "key": "entityName", "label": { "en": "Entity", "fa": "موجودیت" } },
+              "entityName",
               { "key": "entityKeyValue", "label": { "en": "Key", "fa": "کلید" } },
               { "key": "action", "label": { "en": "Action", "fa": "عملیات" } },
               { "key": "changedFieldsSummary", "label": { "en": "Changed fields", "fa": "فیلدهای تغییریافته" } },
-              { "key": "userName", "label": { "en": "User", "fa": "کاربر" } },
+              "userName",
               { "key": "isAIAssisted", "label": { "en": "AI assisted", "fa": "با کمک هوش مصنوعی" }, "type": "bool" }
             ],
             "backUrl": "/p/audit-log",

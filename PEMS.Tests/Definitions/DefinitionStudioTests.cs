@@ -295,6 +295,19 @@ public sealed class DefinitionStudioTests
     }
 
     [Fact]
+    public async Task A_field_and_a_line_without_a_text_show_the_one_their_name_gives()   // SCRUM-1443
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "status", "type": "text" } ],
+              "form": { "order": { "title": { "en": "Order", "fa": "سفارش" }, "fields": [ "status", "projectId", { "field": "status", "name": "reason" } ] } } }
+            """));
+        var cards = await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), new() { ["url"] = "/f/field?slug={slug}" }, ("ref", Model), ("list", "fields"));
+        Assert.Equal("Status", (string?)Assert.Single(cards)["title"]);
+        var form = await world.RowsAsync(new DefinitionLinesProvider(world.Scopes), new(), ("ref", Stored), ("section", "form"), ("show", "lines"));
+        Assert.Equal(["Status", "Project", "Status"], form.Select(c => (string)c["title"]!));
+    }
+
+    [Fact]
     public async Task The_bar_counts_changes_and_leads_to_the_page_of_the_users_after_a_publish()
     {
         var world = await NewAsync(("model", Order));

@@ -18,10 +18,10 @@
     },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
-      { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },
+      { "slug": "start-date", "type": "date", "required": true },
       {
         "slug": "plan-status",
         "type": "text",
@@ -101,7 +101,6 @@
     },
     "detail": {
       "km-transfer-plan-view": {
-        "title": { "fa": "برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan" },
         "description": { "fa": "جزئیات برنامه‌ی انتقال دانش همراه با ردیف‌های آن.", "en": "Details of a knowledge transfer plan with its rows." },
         "parts": {
           "content": [
@@ -138,8 +137,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "topic", "header": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "width": 220 },
-                  { "key": "method", "header": { "fa": "روش", "en": "Method" }, "width": 150 },
-                  { "key": "dueDate", "header": { "fa": "سررسید", "en": "Due date" }, "width": 130, "type": "date" },
+                  { "field": "method", "width": 150 },
+                  { "field": "dueDate", "width": 130, "type": "date" },
                   { "key": "learningCheck", "header": { "fa": "سنجش یادگیری", "en": "Learning check" }, "width": 150 },
                   { "key": "progress", "header": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "width": 120, "type": "number" },
                   { "key": "evidenceNote", "header": { "fa": "شواهد", "en": "Evidence" }, "width": 150 },

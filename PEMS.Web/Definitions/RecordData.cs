@@ -47,13 +47,15 @@ public static class RecordAccess
     /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one (SCRUM-1374).</summary>
     public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
     {
-        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p)))) errors.Add(new(at, "invalid-name", "Def_Err_Key", "permission is Module.Action, or several with | between them."));
+        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p))))
+            errors.InvalidName(at, "permission is Module.Action, or several with | between them.");
     }
 
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>
     public static async Task<RecordType?> RowsForAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (type.Fixed && !await CanReadAsync(scope, type, roles, ct)) return null;   // SCRUM-1398: a named permission opens nothing of a model with fixed access
+        // SCRUM-1398: a named permission opens nothing of a model with fixed access
+        if (type.Fixed && !await CanReadAsync(scope, type, roles, ct)) return null;
         if (string.IsNullOrEmpty(permission) || type.Fixed) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
         if (!await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(type), type.Key, permission, roles, ct)) return null;
         return EveryRow(await RecordRowAccess.BindAsync(scope, type, roles, ct));
@@ -89,6 +91,15 @@ public static class RecordAccess
         return (await ReadGateAsync(scope.ServiceProvider, parameters, roles, ct)).May;
     }
 
+    /// <summary>Whether the caller of an action may read the type it names; an action that names none is open here, its run refuses it.</summary>
+    public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (EntityJson.Str(invocation.Parameters?["recordType"]) is not { } key) return true;
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
+        return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
+    }
+
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or (SCRUM-1258) <c>model</c> for a model of the redesign.</summary>
     internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
 }
@@ -102,6 +113,12 @@ internal static class RecordDb
         parameters.Add(value);
         return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
     }
+
+    /// <summary>The condition that a column holds a value, added to <paramref name="parameters"/>; an empty text counts as no value.</summary>
+    public static string Holds(string column, object? value, List<object?> parameters) => column + (value is null or "" ? " IS NULL" : " = " + Param(parameters, value));
+
+    /// <summary>The names of the parameters of a statement whose parameters are <paramref name="values"/>, for an IN list.</summary>
+    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
 
     public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
     {
@@ -131,6 +148,13 @@ internal static class RecordDb
     public static Task<object?> ScalarAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, async c => { var v = await c.ExecuteScalarAsync(ct); return v is DBNull ? null : v; }, ct);
 
+    /// <summary>The whole number a statement answers: a count, or 1 and 0.</summary>
+    public static async Task<int> CountAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => Convert.ToInt32(await ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture);
+
+    /// <summary>The id of a read row, which always carries one.</summary>
+    public static int IdOf(IReadOnlyDictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
+
     /// <summary>The rows of a query as name to value; the names are the ones given in <paramref name="names"/>, in column order.</summary>
     public static Task<List<Dictionary<string, object?>>> RowsAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, IReadOnlyList<string> names, CancellationToken ct)
         => RunAsync(db, sql, parameters, async c =>
@@ -158,6 +182,22 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     public void Add(string condition) => _conditions.Add(condition);
 
+    /// <summary>Keeps the rows whose field holds the value; without a value the rows where it is empty.</summary>
+    public void Equal(string name, object? value) => Add(RecordSql.Column(type, name) + (value is null ? " IS NULL" : " = " + Param(value)));
+
+    /// <summary>Keeps the rows that hold the posted values <paramref name="match"/> names (field to value name); false when a field is unknown or a value does not fit it.</summary>
+    public bool Match(JsonObject? match, IReadOnlyDictionary<string, string?> values, string? userName)
+    {
+        foreach (var (name, valueName) in match ?? [])
+        {
+            if (RecordFields.Of(type, name) is not { } field) return false;
+            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
+            if (value is EntityJson.NotConvertible) return false;
+            Equal(name, value);
+        }
+        return true;
+    }
+
     /// <summary>SCRUM-1384: the column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
     public void Among(string column, IReadOnlyCollection<object?> values)
     {
@@ -167,6 +207,10 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     /// <summary>SCRUM-1250 (P8): the target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
+
+    /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it names.</summary>
+    public async Task WhereAsync(IServiceProvider services, JsonObject? where, Func<string, string?>? parameter, string? userName, CancellationToken ct)
+        => Fixed(await RecordWhere.PrepareAsync(services, this, type, where, parameter, ct), userName);
 
     /// <summary>SCRUM-1250 (P8): a filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
     internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
@@ -183,21 +227,23 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         if (where is null) return;
         foreach (var (name, given) in where)
         {
-            if (RecordWhere.Special(this, type, name, given, userName)) continue;   // SCRUM-1250 (P8, P4): $or, exists, notExists, a path, a user word, linked ids
+            // SCRUM-1250 (P8, P4): $or, exists, notExists, a path, a user word, linked ids
+            if (RecordWhere.Special(this, type, name, given, userName)) continue;
             var v = RecordWhere.Dated(given);   // SCRUM-1250 (P8): "$today"
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
             if (v is JsonObject operators) { Operators(name, operators); continue; }   // SCRUM-1250 (E13)
             if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && EntityJson.Str(v) is { } rowKey
-                && !int.TryParse(rowKey, NumberStyles.None, CultureInfo.InvariantCulture, out _) && rowKey != "$user")
+                && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
-                var (id, key) = RecordSql.IsModelKey(target, out _, out _) ? ("id", "record-key") : ("Id", "RecordKey");   // SCRUM-1425: a model has the same two columns under its own names
+                // SCRUM-1425: a model has the same two columns under its own names
+                var (id, key) = RecordSql.IsModel(target) ? ("id", "record-key") : ("Id", "RecordKey");
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
             }
             var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
             if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
-            Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + Param(value));
+            Equal(name, value);
         }
     }
 
@@ -205,7 +251,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// SCRUM-1250 (E13): the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c> and <c>notIn</c> a
     /// list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value). <paramref name="requireEntry"/>: at least one entry. The names are checked against the record type when it runs.
     /// </summary>
-    public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);   // SCRUM-1250 (P8): one grammar, with the parts of RecordWhere
+    // SCRUM-1250 (P8): one grammar, with the parts of RecordWhere
+    public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);
 
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
@@ -215,7 +262,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape : "where is an object: field to value.");
 
     /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user values).</summary>
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
+    // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };
 
     /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
     public const int MaxListed = 1000;
@@ -238,7 +286,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add(RecordSql.Column(type, name) + (IsYesNo(value) && !On(value) ? " IS NOT NULL" : " IS NULL"));
                 continue;
             }
-            if (op is RecordCodeKey.Equal or RecordCodeKey.Has)   // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
+            // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
+            if (op is RecordCodeKey.Equal or RecordCodeKey.Has)
             {
                 if (RecordFields.Of(type, name) is not { IsText: true }) throw new GridQueryException($"'{op}' compares a text field.");
                 Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
@@ -302,7 +351,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             return;
         }
         var p = Param(RecordSql.Like(q.Trim(), true, true));
-        Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'")) + ")");   // SCRUM-1250 (G5): expressions = a property of a looked-up row
+        // SCRUM-1250 (G5): expressions = a property of a looked-up row
+        Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'")) + ")");
     }
 }
 
@@ -358,7 +408,7 @@ public static class RecordFields
     public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
     {
         foreach (var n in names)
-            if (!RecordSql.IsName(n)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{n}' is not a field name."));   // SCRUM-1258: a slug names a field of a model
+            if (!RecordSql.IsName(n)) errors.InvalidName(at, $"'{n}' is not a field name.");   // SCRUM-1258: a slug names a field of a model
     }
 }
 
@@ -368,10 +418,23 @@ internal static class RecordRequests
     /// <summary>A parameter of the definition as JSON; null when there is none.</summary>
     public static JsonNode? Json(this IReadOnlyDictionary<string, string?> parameters, string key) => parameters.GetValueOrDefault(key) is { } text ? JsonNode.Parse(text) : null;
 
+    /// <summary>Texts by name as the root of an expression ("values", "posted").</summary>
+    public static Dictionary<string, object?> AsRoot(this IReadOnlyDictionary<string, string?> texts) => texts.ToDictionary(t => t.Key, t => (object?)t.Value, StringComparer.Ordinal);
+
     /// <summary>The value of the url equality filter of that name ("f.id=7").</summary>
     public static string? Filtered(this GridDataRequest request, string name)
         => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value;
 
     /// <summary>The value of that name in the query of the request.</summary>
     public static string? Queried(this GridDataRequest request, string name) => request.Query?.GetValueOrDefault(name);
+
+    /// <summary>The value the page sends by that name: its filter, else its query.</summary>
+    public static string? Asked(this GridDataRequest request, string name) => request.Filtered(name) ?? request.Queried(name);
+
+    /// <summary>The type a gate gives to a read; an unknown type or a reader without the right ends the request.</summary>
+    public static RecordType Readable(this (RecordType? Type, bool May) gate)
+    {
+        var type = gate.Type ?? throw new GridQueryException("unknown record type");
+        return gate.May ? type : throw new UnauthorizedAccessException();
+    }
 }

@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "my-profile", "origin": { "kind": "page", "key": "my-profile" } },
     "pages": {
       "my-profile": {
-        "title": { "en": "My Profile", "fa": "پروفایل من" },
-        "description": { "en": "My photo and my drawn signature (page definition)", "fa": "عکس و امضای ترسیمی من (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -82,8 +80,8 @@
         "fields": [
           {
             "name": "file",
-            "kind": "file",
             "label": { "en": "Photo (jpg, png, webp)", "fa": "عکس (jpg، png، webp)" },
+            "kind": "file",
             "required": true,
             "messages": { "required": { "en": "Choose a photo.", "fa": "یک عکس انتخاب کنید." } }
           }

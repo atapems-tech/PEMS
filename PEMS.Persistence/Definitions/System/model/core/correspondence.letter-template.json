@@ -23,10 +23,10 @@
     "fields": [
       { "slug": "name", "type": "text", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
       { "slug": "letter-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300, "normalize": ["trim"] },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
-      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" }, "required": true, "maxLength": 20 },
-      { "slug": "confidentiality", "type": "text", "title": { "fa": "محرمانگی", "en": "Confidentiality" }, "required": true, "maxLength": 30 }
+      { "slug": "subject", "type": "text", "required": true, "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "body", "type": "text", "multiline": true, "sanitize": "rich-text" },
+      { "slug": "priority", "type": "text", "required": true, "maxLength": 20 },
+      { "slug": "confidentiality", "type": "text", "required": true, "maxLength": 30 }
     ],
     "rules": {
       "validation": [
@@ -98,12 +98,11 @@
                 "columns": [
                   { "key": "name", "header": { "en": "Template", "fa": "قالب" }, "width": 220 },
                   { "key": "letterTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
-                  { "key": "subject", "header": { "en": "Subject", "fa": "موضوع" }, "width": 300 },
+                  { "field": "subject", "width": 300 },
                   {
-                    "key": "priorityText",
+                    "field": "priorityText",
                     "width": 100,
                     "type": "badge",
-                    "header": { "en": "Priority", "fa": "اولویت" },
                     "toneField": "priority",
                     "tones": { "Urgent": "danger", "High": "warning", "Normal": "neutral", "Low": "neutral" }
                   },
@@ -281,11 +280,11 @@
                 "id": "letter-template-preview",
                 "fields": [
                   { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-                  { "key": "type", "label": { "en": "Type", "fa": "نوع" } },
+                  "type",
                   "priority",
                   "confidentiality",
-                  { "key": "subjectText", "label": { "en": "Subject", "fa": "موضوع" }, "wide": true },
-                  { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
+                  { "key": "subjectText", "wide": true },
+                  { "key": "bodyText", "type": "html", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/letter-template-preview", "idField": "id", "id": "{{params.id}}" } }

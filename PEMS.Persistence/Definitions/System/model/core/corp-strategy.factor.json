@@ -35,7 +35,7 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
       { "slug": "swot-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.swot-type", "required": true },
       {
         "slug": "side",
@@ -45,11 +45,11 @@
         "required": true
       },
       { "slug": "cycle", "type": "lookup", "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" }, "target": "corp-strategy.cycle" },
-      { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
+      { "slug": "perspective", "type": "lookup", "target": "corp-strategy.perspective", "required": true },
       { "slug": "factor-group", "type": "text", "title": { "fa": "گروه عامل (انگلیسی)", "en": "Factor group (English)" }, "maxLength": 100, "twin": "factor-group-fa" },
       { "slug": "factor-group-fa", "type": "text", "title": { "fa": "گروه عامل (فارسی)", "en": "Factor group (Persian)" }, "maxLength": 100 },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
       { "slug": "source", "type": "text", "title": { "fa": "منبع شناسایی", "en": "Source" }, "maxLength": 400 },
       {
         "slug": "evidence",
@@ -119,7 +119,6 @@
     },
     "list": {
       "corp-strategy-factor": {
-        "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
         "description": { "fa": "فهرست عامل SWOT (تعریف صفحه)", "en": "SWOT factor list (page definition)" },
         "columns": [
           { "key": "code", "header": null },
@@ -261,10 +260,10 @@
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                  { "field": "changeStatusName", "width": 160 },
                   { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
                 ],
                 "density": "compact"
@@ -291,10 +290,10 @@
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "changeStatusName", "header": { "fa": "وضعیت تغییر", "en": "Change status" }, "width": 160 },
+                  { "field": "changeStatusName", "width": 160 },
                   { "key": "status", "header": { "fa": "وضعیت تصویب", "en": "Approval status" }, "width": 160 }
                 ],
                 "density": "compact"
@@ -320,7 +319,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "field": "unitCode", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                   { "key": "titleFa", "width": 160 },
@@ -350,7 +349,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "field": "unitCode", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                   { "key": "titleFa", "width": 160 },
@@ -404,9 +403,9 @@
                 "idField": "code",
                 "columns": [
                   { "key": "code", "width": 100 },
-                  { "key": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120, "type": "number" },
+                  { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
                   { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100, "type": "number" },
+                  { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
                   { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -422,9 +421,9 @@
                 "idField": "code",
                 "columns": [
                   { "key": "code", "width": 100 },
-                  { "key": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120, "type": "number" },
+                  { "field": "confirmations", "header": { "fa": "تأیید", "en": "Confirmations" }, "width": 120 },
                   { "key": "weight", "header": { "fa": "وزن (سهم از ۱)", "en": "Weight (share of 1)" }, "width": 120, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100, "type": "number" },
+                  { "field": "rating", "header": { "fa": "رتبه", "en": "Rating" }, "width": 100 },
                   { "key": "score", "header": { "fa": "امتیاز وزنی (وزن × رتبه)", "en": "Weighted score (weight × rating)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -513,12 +512,12 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "field": "sideName", "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
+                  { "field": "title", "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+                  { "field": "confirmations", "width": 160 },
+                  { "field": "rating", "width": 160 }
                 ],
                 "density": "compact"
               }
@@ -533,12 +532,12 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "field": "sideName", "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
+                  { "field": "title", "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+                  { "field": "confirmations", "width": 160 },
+                  { "field": "rating", "width": 160 }
                 ],
                 "density": "compact"
               }
@@ -553,12 +552,12 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "field": "sideName", "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
+                  { "field": "title", "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+                  { "field": "confirmations", "width": 160 },
+                  { "field": "rating", "width": 160 }
                 ],
                 "density": "compact"
               }
@@ -573,12 +572,12 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                  { "field": "sideName", "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
+                  { "field": "title", "width": 160 },
                   { "key": "titleFa", "width": 160 },
-                  { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                  { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
+                  { "field": "confirmations", "width": 160 },
+                  { "field": "rating", "width": 160 }
                 ],
                 "density": "compact"
               }

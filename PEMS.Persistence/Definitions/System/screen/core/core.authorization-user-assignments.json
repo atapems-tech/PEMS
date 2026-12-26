@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "authorization-user-assignments", "origin": { "kind": "page", "key": "authorization-user-assignments" } },
     "pages": {
       "authorization-user-assignments": {
-        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
-        "description": { "en": "Role assignments of a user (page definition)", "fa": "تخصیص‌های نقشی یک کاربر (تعریف صفحه)" },
         "width": 200,
         "columns": [
           { "key": "userId", "width": 220, "header": { "en": "User id (type it in the filter)", "fa": "شناسه‌ی کاربر (در فیلتر بنویسید)" }, "type": "number" },

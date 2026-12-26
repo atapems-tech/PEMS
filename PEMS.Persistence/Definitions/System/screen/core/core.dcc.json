@@ -10,7 +10,6 @@
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
-        "title": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
         "parts": {
           "content": [
             {
@@ -60,8 +59,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "sender", "width": 200 },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 120, "type": "date" }
                 ],
                 "density": "compact"
@@ -77,8 +76,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "sender", "width": 200 },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 120, "type": "date" },
                   { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
                 ],
@@ -166,130 +165,132 @@
             {
               "as": "first",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "isEmpty(values.projectId)", "message": { "fa": "پروژه را انتخاب کنید.", "en": "Choose the project." } },
-                  {
-                    "when": "isEmpty(values.correspondentPartyId) and isEmpty(trim(coalesce(values.newPartyName, '')))",
-                    "message": { "fa": "سازمان فرستنده را انتخاب یا اضافه کنید.", "en": "Choose or add the sender organisation." }
-                  },
-                  {
-                    "when": "isEmpty(values.correspondentPartyId) and len(trim(coalesce(values.newPartyName, ''))) > 200",
-                    "message": { "fa": "نام سازمان بیش از حد طولانی است.", "en": "The organisation name is too long." }
-                  },
-                  {
-                    "when": "isEmpty(values.correspondentPartyId) and not (coalesce(values.newPartyType, '') in ['Client', 'Consultant', 'Contractor', 'Vendor'])",
-                    "message": { "fa": "نوع سازمان جدید را انتخاب کنید.", "en": "Choose the type of the new organisation." }
-                  },
-                  { "when": "isEmpty(trim(coalesce(values.subject, '')))", "message": { "fa": "موضوع را وارد کنید.", "en": "Enter the subject." } },
-                  {
-                    "when": "len(trim(coalesce(values.subject, ''))) > 300",
-                    "message": { "fa": "موضوع حداکثر 300 کاراکتر است.", "en": "The subject can be at most 300 characters." }
-                  },
-                  {
-                    "when": "not isEmpty(values.receiptChannel) and not (values.receiptChannel in ['OfficialLetter', 'Email', 'Portal', 'Hand'])",
-                    "message": { "fa": "روش دریافت معتبر نیست.", "en": "The receiving method is not valid." }
-                  },
-                  {
-                    "when": "len(trim(coalesce(values.senderReference, ''))) > 100",
-                    "message": { "fa": "شماره‌ی نامه‌ی فرستنده بیش از حد طولانی است.", "en": "The sender's letter number is too long." }
-                  },
-                  {
-                    "when": "isEmpty(trim(coalesce(values.senderReference, ''))) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')",
-                    "message": { "fa": "شماره‌ی نامه‌ی فرستنده را وارد کنید.", "en": "Enter the sender's letter number." }
-                  },
-                  { "when": "isEmpty(values.documentDate)", "message": { "fa": "تاریخ روی نامه را وارد کنید.", "en": "Enter the date on the letter." } },
-                  {
-                    "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, today()) >= 1",
-                    "message": { "fa": "تاریخ نامه نمی‌تواند در آینده باشد.", "en": "The date on the letter cannot be in the future." }
-                  },
-                  {
-                    "when": "not isEmpty(values.receivedDate) and diffDays(values.receivedDate, today()) >= 1",
-                    "message": { "fa": "تاریخ دریافت نمی‌تواند در آینده باشد.", "en": "The received date cannot be in the future." }
-                  },
-                  {
-                    "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, if(isEmpty(values.receivedDate), today(), values.receivedDate)) >= 1",
-                    "message": { "fa": "تاریخ دریافت نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The received date cannot be before the date on the letter." }
-                  },
-                  {
-                    "when": "not isEmpty(values.priority) and not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
-                    "message": { "fa": "اولویت معتبر نیست.", "en": "The priority is not valid." }
-                  },
-                  {
-                    "when": "not isEmpty(values.category) and not (values.category in ['Information', 'Request', 'Instruction', 'Approval', 'Recommendation', 'Notice', 'StatusReport'])",
-                    "message": { "fa": "نوع نامه معتبر نیست.", "en": "The category is not valid." }
-                  },
-                  {
-                    "when": "not isEmpty(values.confidentialityLevel) and not (values.confidentialityLevel in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
-                    "message": { "fa": "سطح محرمانگی معتبر نیست.", "en": "The confidentiality level is not valid." }
-                  },
-                  {
-                    "when": "len(coalesce(values.summary, '')) > 4000",
-                    "message": { "fa": "خلاصه حداکثر 4000 کاراکتر است.", "en": "The summary can be at most 4000 characters." }
-                  },
-                  {
-                    "when": "values.responseRequired == 'true' and isEmpty(values.responseDueDate)",
-                    "message": { "fa": "مهلت پاسخ را وارد کنید.", "en": "Enter the response deadline." }
-                  },
-                  {
-                    "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) >= 1",
-                    "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ دریافت باشد.", "en": "The deadline cannot be before the received date." }
-                  },
-                  {
-                    "when": "values.responseRequired == 'true' and isEmpty(values.ownerEmployeeId)",
-                    "message": { "fa": "مسئول پیگیری نامه را انتخاب کنید.", "en": "Choose who will follow up on this letter." }
-                  },
-                  {
-                    "when": "len(coalesce(values.instruction, '')) > 1000",
-                    "message": { "fa": "دستور حداکثر 1000 کاراکتر است.", "en": "The instruction can be at most 1000 characters." }
-                  }
-                ],
-                "values": {
-                  "reference": "trim(coalesce(values.senderReference, ''))",
-                  "partyName": "trim(coalesce(values.newPartyName, ''))",
-                  "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))"
+              "refuse": [
+                { "when": "isEmpty(values.projectId)", "message": { "fa": "پروژه را انتخاب کنید.", "en": "Choose the project." } },
+                {
+                  "when": "isEmpty(values.correspondentPartyId) and isEmpty(trim(coalesce(values.newPartyName, '')))",
+                  "message": { "fa": "سازمان فرستنده را انتخاب یا اضافه کنید.", "en": "Choose or add the sender organisation." }
+                },
+                {
+                  "when": "isEmpty(values.correspondentPartyId) and len(trim(coalesce(values.newPartyName, ''))) > 200",
+                  "message": { "fa": "نام سازمان بیش از حد طولانی است.", "en": "The organisation name is too long." }
+                },
+                {
+                  "when": "isEmpty(values.correspondentPartyId) and not (coalesce(values.newPartyType, '') in ['Client', 'Consultant', 'Contractor', 'Vendor'])",
+                  "message": { "fa": "نوع سازمان جدید را انتخاب کنید.", "en": "Choose the type of the new organisation." }
+                },
+                { "when": "isEmpty(trim(coalesce(values.subject, '')))", "message": { "fa": "موضوع را وارد کنید.", "en": "Enter the subject." } },
+                {
+                  "when": "len(trim(coalesce(values.subject, ''))) > 300",
+                  "message": { "fa": "موضوع حداکثر 300 کاراکتر است.", "en": "The subject can be at most 300 characters." }
+                },
+                {
+                  "when": "not isEmpty(values.receiptChannel) and not (values.receiptChannel in ['OfficialLetter', 'Email', 'Portal', 'Hand'])",
+                  "message": { "fa": "روش دریافت معتبر نیست.", "en": "The receiving method is not valid." }
+                },
+                {
+                  "when": "len(trim(coalesce(values.senderReference, ''))) > 100",
+                  "message": { "fa": "شماره‌ی نامه‌ی فرستنده بیش از حد طولانی است.", "en": "The sender's letter number is too long." }
+                },
+                {
+                  "when": "isEmpty(trim(coalesce(values.senderReference, ''))) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')",
+                  "message": { "fa": "شماره‌ی نامه‌ی فرستنده را وارد کنید.", "en": "Enter the sender's letter number." }
+                },
+                { "when": "isEmpty(values.documentDate)", "message": { "fa": "تاریخ روی نامه را وارد کنید.", "en": "Enter the date on the letter." } },
+                {
+                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, today()) >= 1",
+                  "message": { "fa": "تاریخ نامه نمی‌تواند در آینده باشد.", "en": "The date on the letter cannot be in the future." }
+                },
+                {
+                  "when": "not isEmpty(values.receivedDate) and diffDays(values.receivedDate, today()) >= 1",
+                  "message": { "fa": "تاریخ دریافت نمی‌تواند در آینده باشد.", "en": "The received date cannot be in the future." }
+                },
+                {
+                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, if(isEmpty(values.receivedDate), today(), values.receivedDate)) >= 1",
+                  "message": { "fa": "تاریخ دریافت نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The received date cannot be before the date on the letter." }
+                },
+                {
+                  "when": "not isEmpty(values.priority) and not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+                  "message": { "fa": "اولویت معتبر نیست.", "en": "The priority is not valid." }
+                },
+                {
+                  "when": "not isEmpty(values.category) and not (values.category in ['Information', 'Request', 'Instruction', 'Approval', 'Recommendation', 'Notice', 'StatusReport'])",
+                  "message": { "fa": "نوع نامه معتبر نیست.", "en": "The category is not valid." }
+                },
+                {
+                  "when": "not isEmpty(values.confidentialityLevel) and not (values.confidentialityLevel in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+                  "message": { "fa": "سطح محرمانگی معتبر نیست.", "en": "The confidentiality level is not valid." }
+                },
+                {
+                  "when": "len(coalesce(values.summary, '')) > 4000",
+                  "message": { "fa": "خلاصه حداکثر 4000 کاراکتر است.", "en": "The summary can be at most 4000 characters." }
+                },
+                {
+                  "when": "values.responseRequired == 'true' and isEmpty(values.responseDueDate)",
+                  "message": { "fa": "مهلت پاسخ را وارد کنید.", "en": "Enter the response deadline." }
+                },
+                {
+                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) >= 1",
+                  "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ دریافت باشد.", "en": "The deadline cannot be before the received date." }
+                },
+                {
+                  "when": "values.responseRequired == 'true' and isEmpty(values.ownerEmployeeId)",
+                  "message": { "fa": "مسئول پیگیری نامه را انتخاب کنید.", "en": "Choose who will follow up on this letter." }
+                },
+                {
+                  "when": "len(coalesce(values.instruction, '')) > 1000",
+                  "message": { "fa": "دستور حداکثر 1000 کاراکتر است.", "en": "The instruction can be at most 1000 characters." }
                 }
+              ],
+              "compute": {
+                "reference": "trim(coalesce(values.senderReference, ''))",
+                "partyName": "trim(coalesce(values.newPartyName, ''))",
+                "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))"
               }
             },
-            {
-              "as": "owner",
-              "handler": "values.ids",
-              "parameters": { "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["ownerEmployeeId"], "max": 1 }
-            },
+            { "as": "owner", "handler": "values.ids", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["ownerEmployeeId"], "max": 1 },
             {
               "as": "cc",
               "handler": "values.ids",
-              "parameters": { "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["ccEmployeeIds"], "except": ["ownerEmployeeId"], "max": 20 }
+              "target": "entity:Employee",
+              "targetLabel": "{FirstName} {LastName}",
+              "from": ["ccEmployeeIds"],
+              "except": ["ownerEmployeeId"],
+              "max": 20
             },
             {
               "as": "chosen",
               "handler": "record.read",
               "when": "not isEmpty(values.correspondentPartyId)",
-              "parameters": {
-                "recordType": "correspondence.party",
-                "match": { "id": "correspondentPartyId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "سازمان فرستنده پیدا نشد.", "en": "The sender organisation was not found." }
-              }
+              "recordType": "correspondence.party",
+              "match": { "id": "correspondentPartyId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "سازمان فرستنده پیدا نشد.", "en": "The sender organisation was not found." }
             },
             {
               "as": "known",
               "handler": "record.read",
               "when": "isEmpty(values.correspondentPartyId)",
-              "parameters": { "recordType": "correspondence.party", "match": { "name": "partyName" }, "where": { "is-active": true }, "optional": true },
+              "recordType": "correspondence.party",
+              "match": { "name": "partyName" },
+              "where": { "is-active": true },
+              "optional": true,
               "values": { "partyName": "step:first.partyName" }
             },
             {
               "as": "new",
               "handler": "record.create",
               "when": "isEmpty(values.correspondentPartyId) and steps.known.found != 'true'",
-              "parameters": { "recordType": "correspondence.party", "map": { "partyName": "name", "newPartyType": "party-type" }, "defaults": { "is-provisional": true } },
-              "values": { "id": "literal:", "partyName": "step:first.partyName" }
+              "recordType": "correspondence.party",
+              "id": "literal:",
+              "map": { "partyName": "name", "newPartyType": "party-type" },
+              "defaults": { "is-provisional": true },
+              "values": { "partyName": "step:first.partyName" }
             },
             {
               "as": "party",
               "handler": "values.compute",
-              "parameters": { "values": { "id": "coalesce(values.chosenId, values.knownId, values.newId)", "name": "coalesce(values.chosenName, values.knownName, values.partyName)" } },
+              "compute": { "id": "coalesce(values.chosenId, values.knownId, values.newId)", "name": "coalesce(values.chosenName, values.knownName, values.partyName)" },
               "values": {
                 "chosenId": "step:chosen.id",
                 "knownId": "step:known.id",
@@ -303,59 +304,53 @@
               "as": "parent",
               "handler": "record.read",
               "when": "not isEmpty(values.parentLetterId)",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "match": { "id": "parentLetterId" },
-                "where": { "is-active": true, "letter-type": "Outgoing", "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] } },
-                "allRows": true,
-                "missing": { "fa": "به نامه‌ی انتخاب‌شده نمی‌توان پاسخ داد.", "en": "The selected letter cannot be replied to." }
-              }
+              "recordType": "correspondence.letter",
+              "match": { "id": "parentLetterId" },
+              "where": { "is-active": true, "letter-type": "Outgoing", "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] } },
+              "allRows": true,
+              "missing": { "fa": "به نامه‌ی انتخاب‌شده نمی‌توان پاسخ داد.", "en": "The selected letter cannot be replied to." }
             },
             {
               "as": "same",
               "handler": "record.read",
               "when": "values.confirmDuplicate != 'true' and steps.first.reference != ''",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "match": { "party": "partyId", "sender-reference": "reference" },
-                "where": { "is-active": true, "letter-type": "Incoming" },
-                "allRows": true,
-                "order": "id",
-                "optional": true
-              },
+              "recordType": "correspondence.letter",
+              "match": { "party": "partyId", "sender-reference": "reference" },
+              "where": { "is-active": true, "letter-type": "Incoming" },
+              "allRows": true,
+              "order": "id",
+              "optional": true,
               "values": { "partyId": "step:party.id", "reference": "step:first.reference" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not isEmpty(values.parentParty) and text(values.parentParty) != text(values.partyId)",
-                    "message": { "fa": "نامه‌ی انتخاب‌شده برای سازمان دیگری ارسال شده است.", "en": "The selected letter was sent to a different organisation." }
-                  },
-                  {
-                    "when": "values.sameFound == 'true'",
-                    "message": {
-                      "fa": "این شماره‌ی فرستنده قبلاً ثبت شده است. ({sameNumber}: /p/letter-details?id={sameId}؛ برای ثبت دوباره، تأیید تکراری را بزنید.)",
-                      "en": "This sender number was already registered. ({sameNumber}: /p/letter-details?id={sameId}; tick the confirmation to register it anyway.)"
-                    }
+              "refuse": [
+                {
+                  "when": "not isEmpty(values.parentParty) and text(values.parentParty) != text(values.partyId)",
+                  "message": { "fa": "نامه‌ی انتخاب‌شده برای سازمان دیگری ارسال شده است.", "en": "The selected letter was sent to a different organisation." }
+                },
+                {
+                  "when": "values.sameFound == 'true'",
+                  "message": {
+                    "fa": "این شماره‌ی فرستنده قبلاً ثبت شده است. ({sameNumber}: /p/letter-details?id={sameId}؛ برای ثبت دوباره، تأیید تکراری را بزنید.)",
+                    "en": "This sender number was already registered. ({sameNumber}: /p/letter-details?id={sameId}; tick the confirmation to register it anyway.)"
                   }
-                ],
-                "values": {
-                  "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
-                  "letterDate": "if(values.received == today(), now(), values.received)",
-                  "subject": "trim(values.subject)",
-                  "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
-                  "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
-                  "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
-                  "receiptChannel": "if(isEmpty(values.receiptChannel), 'OfficialLetter', values.receiptChannel)",
-                  "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
-                  "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
-                  "referredBy": "coalesce(user.employeeName, 'DCC')",
-                  "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
-                  "requisition": "before(coalesce(values.linkRequisitionIds, '') + ',', ',')"
                 }
+              ],
+              "compute": {
+                "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
+                "letterDate": "if(values.received == today(), now(), values.received)",
+                "subject": "trim(values.subject)",
+                "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
+                "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
+                "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
+                "receiptChannel": "if(isEmpty(values.receiptChannel), 'OfficialLetter', values.receiptChannel)",
+                "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
+                "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+                "referredBy": "coalesce(user.employeeName, 'DCC')",
+                "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
+                "requisition": "before(coalesce(values.linkRequisitionIds, '') + ',', ',')"
               },
               "values": {
                 "parentParty": "step:parent.party",
@@ -370,40 +365,38 @@
             {
               "as": "l",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "map": {
-                  "state": "state",
-                  "letterDate": "letter-date",
-                  "documentDate": "document-date",
-                  "received": "received-date",
-                  "receiptChannel": "receipt-channel",
-                  "reference": "sender-reference",
-                  "partyName": "sender",
-                  "partyId": "party",
-                  "contractId": "contract",
-                  "subject": "subject",
-                  "body": "body",
-                  "priority": "priority",
-                  "category": "category",
-                  "confidentialityLevel": "confidentiality",
-                  "projectId": "project",
-                  "disciplineId": "discipline",
-                  "document": "related-document",
-                  "requisition": "related-mr",
-                  "parentLetterId": "parent-letter",
-                  "responseRequired": "response-required",
-                  "responseDueDate": "response-due-date",
-                  "cc": "cc",
-                  "linkDocumentIds": "linked-documents",
-                  "linkVdrItemIds": "linked-vdr-items",
-                  "linkRequisitionIds": "linked-requisitions",
-                  "linkTransmittalIds": "linked-transmittals"
-                },
-                "defaults": { "letter-type": "Incoming", "registered-by": "$userId" }
+              "recordType": "correspondence.letter",
+              "id": "literal:",
+              "map": {
+                "state": "state",
+                "letterDate": "letter-date",
+                "documentDate": "document-date",
+                "received": "received-date",
+                "receiptChannel": "receipt-channel",
+                "reference": "sender-reference",
+                "partyName": "sender",
+                "partyId": "party",
+                "contractId": "contract",
+                "subject": "subject",
+                "body": "body",
+                "priority": "priority",
+                "category": "category",
+                "confidentialityLevel": "confidentiality",
+                "projectId": "project",
+                "disciplineId": "discipline",
+                "document": "related-document",
+                "requisition": "related-mr",
+                "parentLetterId": "parent-letter",
+                "responseRequired": "response-required",
+                "responseDueDate": "response-due-date",
+                "cc": "cc",
+                "linkDocumentIds": "linked-documents",
+                "linkVdrItemIds": "linked-vdr-items",
+                "linkRequisitionIds": "linked-requisitions",
+                "linkTransmittalIds": "linked-transmittals"
               },
+              "defaults": { "letter-type": "Incoming", "registered-by": "$userId" },
               "values": {
-                "id": "literal:",
                 "partyId": "step:party.id",
                 "partyName": "step:party.name",
                 "cc": "step:cc.ids",
@@ -425,109 +418,105 @@
             {
               "as": "project",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "match": { "id": "letterId" },
-                "where": { "exists": { "entity": "Project", "match": { "ProjectId": "project" }, "where": { "IsActive": true } } },
-                "missing": { "fa": "پروژه پیدا نشد.", "en": "The project was not found." }
-              },
+              "recordType": "correspondence.letter",
+              "match": { "id": "letterId" },
+              "where": { "exists": { "entity": "Project", "match": { "ProjectId": "project" }, "where": { "IsActive": true } } },
+              "missing": { "fa": "پروژه پیدا نشد.", "en": "The project was not found." },
               "values": { "letterId": "step:l.id" }
             },
             {
               "as": "contract",
               "handler": "record.read",
               "when": "not isEmpty(values.contractId)",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "match": { "id": "letterId" },
-                "where": { "exists": { "entity": "Contract", "match": { "ContractId": "contract", "ProjectId": "project" } } },
-                "missing": { "fa": "این قرارداد متعلق به این پروژه نیست.", "en": "The contract does not belong to this project." }
-              },
+              "recordType": "correspondence.letter",
+              "match": { "id": "letterId" },
+              "where": { "exists": { "entity": "Contract", "match": { "ContractId": "contract", "ProjectId": "project" } } },
+              "missing": { "fa": "این قرارداد متعلق به این پروژه نیست.", "en": "The contract does not belong to this project." },
               "values": { "letterId": "step:l.id" }
             },
             {
               "as": "discipline",
               "handler": "record.read",
               "when": "not isEmpty(values.disciplineId)",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "match": { "id": "letterId" },
-                "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
-                "missing": { "fa": "دیسیپلین پیدا نشد.", "en": "The discipline was not found." }
-              },
+              "recordType": "correspondence.letter",
+              "match": { "id": "letterId" },
+              "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+              "missing": { "fa": "دیسیپلین پیدا نشد.", "en": "The discipline was not found." },
               "values": { "letterId": "step:l.id" }
             },
             {
               "as": "referral",
               "handler": "record.create",
               "when": "steps.v.state == 'referred'",
-              "parameters": {
-                "recordType": "correspondence.letter-referral",
-                "map": { "letterId": "letter", "ownerId": "employee", "instruction": "instructions", "responseDueDate": "due-date", "referredBy": "referred-by" },
-                "defaults": { "status": "Pending", "is-read": false }
-              },
-              "values": { "id": "literal:", "letterId": "step:l.id", "ownerId": "step:owner.first", "responseDueDate": "step:v.responseDueDate", "referredBy": "step:v.referredBy" }
+              "recordType": "correspondence.letter-referral",
+              "id": "literal:",
+              "map": { "letterId": "letter", "ownerId": "employee", "instruction": "instructions", "responseDueDate": "due-date", "referredBy": "referred-by" },
+              "defaults": { "status": "Pending", "is-read": false },
+              "values": { "letterId": "step:l.id", "ownerId": "step:owner.first", "responseDueDate": "step:v.responseDueDate", "referredBy": "step:v.referredBy" }
             },
             {
               "as": "closed",
               "handler": "record.update-where",
               "when": "not isEmpty(values.parentLetterId)",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "where": { "id": "param:parentLetterId", "response-required": true, "status": { "in": ["Sent", "Acknowledged", "Issued"] } },
-                "set": { "status": "'Closed'", "closed-date": "now()" }
-              }
+              "recordType": "correspondence.letter",
+              "where": { "id": "param:parentLetterId", "response-required": true, "status": { "in": ["Sent", "Acknowledged", "Issued"] } },
+              "set": { "status": "'Closed'", "closed-date": "now()" }
             },
             {
               "as": "scan",
               "handler": "record.attach",
-              "parameters": { "recordType": "correspondence.letter", "id": "letterId", "file": "original", "role": "Original", "official": true, "hash": true },
+              "recordType": "correspondence.letter",
+              "id": "letterId",
+              "file": "original",
+              "role": "Original",
+              "official": true,
+              "hash": true,
               "values": { "letterId": "step:l.id" }
             },
             {
               "as": "files",
               "handler": "record.attach",
-              "parameters": {
-                "recordType": "correspondence.letter",
-                "id": "letterId",
-                "file": "files",
-                "multiple": true,
-                "optional": true,
-                "maxFiles": 9,
-                "role": "Attachment",
-                "hash": true
-              },
+              "recordType": "correspondence.letter",
+              "id": "letterId",
+              "file": "files",
+              "multiple": true,
+              "optional": true,
+              "maxFiles": 9,
+              "role": "Attachment",
+              "hash": true,
               "values": { "letterId": "step:l.id" }
             },
             {
               "as": "arrived",
               "handler": "workflow.transition",
               "when": "steps.v.state == 'registered'",
-              "parameters": { "recordType": "correspondence.letter" },
-              "values": { "id": "step:l.id", "transition": "literal:arrive" }
+              "recordType": "correspondence.letter",
+              "id": "step:l.id",
+              "values": { "transition": "literal:arrive" }
             },
             {
               "as": "arrivedToOwner",
               "handler": "workflow.transition",
               "when": "steps.v.state == 'referred'",
-              "parameters": { "recordType": "correspondence.letter" },
-              "values": { "id": "step:l.id", "transition": "literal:arrive-referred" }
+              "recordType": "correspondence.letter",
+              "id": "step:l.id",
+              "values": { "transition": "literal:arrive-referred" }
             }
           ]
         },
         "fields": [
           {
             "name": "correspondentPartyId",
-            "label": { "en": "Sender (existing party)", "fa": "فرستنده (طرف موجود)" },
             "kind": "select",
+            "label": { "en": "Sender (existing party)", "fa": "فرستنده (طرف موجود)" },
             "optionsFrom": "letter-compose-parties-opts",
             "searched": true
           },
           { "name": "newPartyName", "label": { "en": "Or a new sender name", "fa": "یا نام فرستنده‌ی جدید" } },
           {
             "name": "newPartyType",
-            "label": { "en": "New sender type", "fa": "نوع فرستنده جدید" },
             "kind": "select",
+            "label": { "en": "New sender type", "fa": "نوع فرستنده جدید" },
             "options": [
               { "value": "Client", "label": { "fa": "کارفرما", "en": "Client" } },
               { "value": "Vendor", "label": { "fa": "فروشنده", "en": "Vendor" } },
@@ -537,13 +526,13 @@
               { "value": "Other", "label": { "fa": "سایر", "en": "Other" } }
             ]
           },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "optionsFrom": "dcc-incoming-projects-opts" },
-          { "name": "contractId", "label": { "en": "Contract", "fa": "قرارداد" }, "kind": "select", "searchSource": "Contract" },
+          { "name": "projectId", "kind": "select", "optionsFrom": "dcc-incoming-projects-opts" },
+          { "name": "contractId", "kind": "select", "searchSource": "Contract" },
           { "name": "senderReference", "label": { "en": "Sender reference number", "fa": "شماره ارجاع فرستنده" } },
           {
             "name": "receiptChannel",
-            "label": { "en": "Receipt channel", "fa": "کانال دریافت" },
             "kind": "select",
+            "label": { "en": "Receipt channel", "fa": "کانال دریافت" },
             "required": true,
             "default": "OfficialLetter",
             "options": [
@@ -553,21 +542,15 @@
               { "value": "Hand", "label": { "en": "Hand delivery", "fa": "تحویل دستی" } }
             ]
           },
-          { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "required": true, "span": 2, "maxLength": 300 },
-          { "name": "documentDate", "label": { "en": "Letter date", "fa": "تاریخ نامه" }, "kind": "date" },
-          { "name": "receivedDate", "label": { "en": "Received date", "fa": "تاریخ دریافت" }, "kind": "date" },
-          {
-            "name": "priority",
-            "label": { "en": "Priority", "fa": "اولویت" },
-            "kind": "select",
-            "default": "Normal",
-            "optionsFrom": "correspondence.letter.priority.options"
-          },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" } },
+          { "name": "subject", "required": true, "span": 2, "maxLength": 300 },
+          { "name": "documentDate", "kind": "date", "label": { "en": "Letter date", "fa": "تاریخ نامه" } },
+          { "name": "receivedDate", "kind": "date", "label": { "en": "Received date", "fa": "تاریخ دریافت" } },
+          { "name": "priority", "kind": "select", "default": "Normal", "optionsFrom": "correspondence.letter.priority.options" },
+          "category",
           {
             "name": "confidentialityLevel",
-            "label": { "en": "Confidentiality", "fa": "محرمانگی" },
             "kind": "select",
+            "label": { "en": "Confidentiality", "fa": "محرمانگی" },
             "default": "Internal",
             "options": [
               { "value": "Public", "label": { "fa": "عمومی", "en": "Public" } },
@@ -575,62 +558,62 @@
               { "value": "Confidential", "label": { "fa": "محرمانه", "en": "Confidential" } }
             ]
           },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "dcc-incoming-disciplines-opts" },
+          { "name": "disciplineId", "kind": "select", "optionsFrom": "dcc-incoming-disciplines-opts" },
           {
             "name": "parentLetterId",
-            "label": { "en": "In reply to (letter id)", "fa": "در پاسخ به (شناسه نامه)" },
             "kind": "select",
+            "label": { "en": "In reply to (letter id)", "fa": "در پاسخ به (شناسه نامه)" },
             "searchSource": "Letter",
             "helpText": { "en": "Search the letter this one answers.", "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید." }
           },
-          { "name": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "kind": "textArea", "span": 2 },
-          { "name": "responseRequired", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" }, "kind": "switch" },
+          { "name": "summary", "kind": "textArea", "span": 2 },
+          { "name": "responseRequired", "kind": "switch", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" } },
           {
             "name": "responseDueDate",
-            "label": { "en": "Response due date", "fa": "سررسید پاسخ" },
             "kind": "date",
+            "label": { "en": "Response due date", "fa": "سررسید پاسخ" },
             "requiredWhen": "values.responseRequired == 'true'",
             "visible": "values.responseRequired == 'true'"
           },
-          { "name": "ownerEmployeeId", "label": { "en": "Owner", "fa": "مسئول" }, "kind": "select", "searchSource": "Employee" },
+          { "name": "ownerEmployeeId", "kind": "select", "label": { "en": "Owner", "fa": "مسئول" }, "searchSource": "Employee" },
           {
             "name": "ccEmployeeIds",
-            "label": { "en": "Copy to", "fa": "رونوشت" },
             "kind": "multiSelect",
+            "label": { "en": "Copy to", "fa": "رونوشت" },
             "optionsFrom": "dcc-incoming-employees-opts",
             "searched": true,
             "span": 2
           },
-          { "name": "instruction", "label": { "en": "Instruction", "fa": "دستور" }, "kind": "textArea", "span": 2 },
-          { "name": "original", "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" }, "kind": "file", "required": true, "span": 2 },
-          { "name": "files", "label": { "fa": "پیوست‌های دیگر", "en": "Other files" }, "kind": "file", "multiple": true, "span": 2 },
+          { "name": "instruction", "kind": "textArea", "label": { "en": "Instruction", "fa": "دستور" }, "span": 2 },
+          { "name": "original", "kind": "file", "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" }, "required": true, "span": 2 },
+          { "name": "files", "kind": "file", "label": { "fa": "پیوست‌های دیگر", "en": "Other files" }, "multiple": true, "span": 2 },
           {
             "name": "linkDocumentIds",
-            "label": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
             "kind": "multiSelect",
+            "label": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
             "span": 2,
             "searchSource": "EngineeringDocument"
           },
-          { "name": "linkVdrItemIds", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "kind": "multiSelect", "span": 2, "optionsFrom": "vdr.item.options" },
+          { "name": "linkVdrItemIds", "kind": "multiSelect", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
           {
             "name": "linkRequisitionIds",
-            "label": { "en": "Material requisitions", "fa": "درخواست‌های خرید" },
             "kind": "multiSelect",
+            "label": { "en": "Material requisitions", "fa": "درخواست‌های خرید" },
             "span": 2,
             "searchSource": "MaterialRequisition"
           },
           {
             "name": "linkTransmittalIds",
-            "label": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" },
             "kind": "multiSelect",
+            "label": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" },
             "span": 2,
             "optionsFrom": "dcc-incoming-transmittals-opts",
             "searched": true
           },
           {
             "name": "confirmDuplicate",
-            "label": { "en": "Register even if the same letter was already registered", "fa": "ثبت حتی اگر همین نامه قبلاً ثبت شده باشد" },
             "kind": "checkbox",
+            "label": { "en": "Register even if the same letter was already registered", "fa": "ثبت حتی اگر همین نامه قبلاً ثبت شده باشد" },
             "span": 2
           }
         ]

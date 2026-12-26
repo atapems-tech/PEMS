@@ -17,8 +17,6 @@
     },
     "pages": {
       "ai-insights": {
-        "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
-        "description": { "en": "Recurring NCR patterns and the root cause of document delays (page definition)", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -89,7 +87,7 @@
                 "url": "/d/ai-insights-delay-discipline",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]
@@ -105,7 +103,7 @@
                 "url": "/d/ai-insights-delay-stage",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]
@@ -121,7 +119,7 @@
                 "url": "/d/ai-insights-delay-vendor",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]
@@ -139,42 +137,29 @@
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "provider": "steps-row",
         "steps": [
-          {
-            "as": "t",
-            "handler": "rows.read",
-            "parameters": { "source": "ai-insights-delay-totals", "first": { "total": "totalDelayedDocuments", "average": "averageDelayDays" } }
-          },
+          { "as": "t", "handler": "rows.read", "source": "ai-insights-delay-totals", "first": { "total": "totalDelayedDocuments", "average": "averageDelayDays" } },
           {
             "as": "d",
             "handler": "rows.read",
-            "parameters": { "source": "ai-insights-delay-discipline", "texts": { "line": { "row": "{groupName} ({count} مورد، میانگین {avgDelayDays} روز)", "limit": 1 } } }
+            "source": "ai-insights-delay-discipline",
+            "texts": { "line": { "row": "{groupName} ({count} مورد، میانگین {avgDelayDays} روز)", "limit": 1 } }
           },
-          {
-            "as": "g",
-            "handler": "rows.read",
-            "parameters": { "source": "ai-insights-delay-stage", "texts": { "line": { "row": "{groupName} ({count} مورد)", "limit": 1 } } }
-          },
-          {
-            "as": "v",
-            "handler": "rows.read",
-            "parameters": { "source": "ai-insights-delay-vendor", "texts": { "line": { "row": "{groupName} ({count} مورد)", "limit": 1 } } }
-          },
+          { "as": "g", "handler": "rows.read", "source": "ai-insights-delay-stage", "texts": { "line": { "row": "{groupName} ({count} مورد)", "limit": 1 } } },
+          { "as": "v", "handler": "rows.read", "source": "ai-insights-delay-vendor", "texts": { "line": { "row": "{groupName} ({count} مورد)", "limit": 1 } } },
           {
             "as": "ai",
             "handler": "text.generate",
             "when": "steps.t.total != '0'",
-            "parameters": {
-              "part": "grounded-answer",
-              "prompt": "طبق داده‌ی واقعی سیستم PEMS، تحلیل کوتاه (حداکثر ۴ جمله، فارسی) از الگوی تاخیر مدارک بنویس. فقط از همین ارقام استفاده کن، هیچ عدد جدیدی نساز:\n- تعداد کل مدارک با تاخیر: {total}\n- میانگین تاخیر: {average} روز\n- بیشترین تاخیر به تفکیک دیسیپلین: {discipline}\n- بیشترین تاخیر به تفکیک وضعیت: {stage}\n- بیشترین تاخیر به تفکیک وندور: {vendor}",
-              "temperature": 0.1,
-              "optional": true
-            },
+            "part": "grounded-answer",
+            "prompt": "طبق داده‌ی واقعی سیستم PEMS، تحلیل کوتاه (حداکثر ۴ جمله، فارسی) از الگوی تاخیر مدارک بنویس. فقط از همین ارقام استفاده کن، هیچ عدد جدیدی نساز:\n- تعداد کل مدارک با تاخیر: {total}\n- میانگین تاخیر: {average} روز\n- بیشترین تاخیر به تفکیک دیسیپلین: {discipline}\n- بیشترین تاخیر به تفکیک وضعیت: {stage}\n- بیشترین تاخیر به تفکیک وندور: {vendor}",
+            "temperature": 0.1,
+            "optional": true,
             "values": { "total": "step:t.total", "average": "step:t.average", "discipline": "step:d.line", "stage": "step:g.line", "vendor": "step:v.line" }
           },
           {
             "as": "n",
             "handler": "values.compute",
-            "parameters": { "values": { "told": "values.answered == 'true' ? values.text : ''" } },
+            "compute": { "told": "values.answered == 'true' ? values.text : ''" },
             "values": { "answered": "step:ai.answered", "text": "step:ai.text" }
           }
         ],

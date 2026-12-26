@@ -29,18 +29,11 @@
         "numbering": "JP-{counter:JobPlan:GLOBAL:4}",
         "numberingScheme": { "type": "JobPlan" }
       },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "required": true, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "title", "type": "text", "required": true, "maxLength": 200, "normalize": ["trim"] },
       { "slug": "scope", "type": "text", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
       { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" }, "precision": 9, "scale": 2 },
       { "slug": "safety-requirements", "type": "text", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
-      {
-        "slug": "equipment-class",
-        "type": "lookup",
-        "title": { "fa": "کلاس تجهیز", "en": "Equipment class" },
-        "target": "entity:EquipmentClass",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "permit-required", "type": "bool", "title": { "fa": "نیازمند مجوز کار", "en": "Permit required" }, "default": false },
       { "slug": "loto-required", "type": "bool", "title": { "fa": "نیازمند LOTO", "en": "LOTO required" }, "default": false }
     ],
@@ -146,6 +139,7 @@
               {
                 "as": "plan",
                 "handler": "record.update",
+                "id": "field:jobPlanId",
                 "parameters": {
                   "gate": "edit",
                   "required": ["title"],
@@ -158,8 +152,7 @@
                     "permitRequired": "permit-required",
                     "lotoRequired": "loto-required"
                   }
-                },
-                "values": { "id": "field:jobPlanId" }
+                }
               }
             ]
           }
@@ -190,7 +183,7 @@
           }
         },
         "fields": [
-          { "name": "jobPlanId", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "required": true },
+          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
           "title",
           { "field": "scope", "kind": "text", "span": null },
           { "field": "estimated-duration-hours" },

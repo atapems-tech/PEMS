@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "work-orders-mine", "origin": { "kind": "page", "key": "work-orders-mine" } },
     "pages": {
       "work-orders-mine": {
-        "title": { "en": "My work orders", "fa": "دستورکارهای من" },
         "parts": {
           "content": [
             {
@@ -40,11 +39,10 @@
                 "id": "work-orders-mine-filters",
                 "resetUrl": "/p/work-orders-mine",
                 "fields": [
-                  { "name": "equipmentId", "kind": "select", "label": { "en": "Equipment", "fa": "تجهیز" }, "value": "{{params.equipmentId}}" },
+                  { "name": "equipmentId", "kind": "select", "value": "{{params.equipmentId}}" },
                   {
                     "name": "status",
                     "kind": "select",
-                    "label": { "en": "Status", "fa": "وضعیت" },
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open", "label": { "en": "Open", "fa": "باز" } },

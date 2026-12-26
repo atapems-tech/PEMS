@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "eng-intel-review", "origin": { "kind": "page", "key": "eng-intel-review" } },
     "pages": {
       "eng-intel-review": {
-        "title": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
         "parts": {
           "content": [
             {
@@ -25,9 +24,9 @@
                 "id": "eng-intel-review-head",
                 "fields": [
                   { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
-                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
-                  { "key": "stage", "label": { "en": "Stage", "fa": "مرحله" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "title",
+                  "stage",
+                  "status",
                   { "key": "aiStatus", "label": { "en": "AI", "fa": "هوش مصنوعی" } }
                 ]
               },
@@ -46,7 +45,7 @@
                 "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "stage", "width": 220, "header": { "en": "Stage", "fa": "مرحله" } },
+                  { "field": "stage", "width": 220 },
                   { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } },
                   {
                     "key": "_actions",
@@ -77,13 +76,13 @@
                 "url": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "confidenceText", "width": 110, "header": { "en": "Confidence", "fa": "اطمینان" } },
-                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
+                  { "field": "confidenceText", "width": 110 },
+                  { "field": "statusText", "width": 110 },
                   { "key": "discipline", "width": 120 },
                   { "key": "vendor", "width": 160 },
                   { "key": "mr", "width": 120, "header": { "en": "Mr", "fa": "MR" } },
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "purpose", "width": 120, "header": { "en": "Purpose", "fa": "هدف" } },
+                  { "field": "revision", "width": 90 },
+                  { "field": "purpose", "width": 120 },
                   { "key": "type", "width": 140 },
                   {
                     "key": "_actions",
@@ -120,10 +119,10 @@
                 "url": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "tagNumber", "width": 160, "header": { "en": "Tag", "fa": "تگ" } },
-                  { "key": "source", "width": 120, "header": { "en": "Source", "fa": "منبع" } },
+                  { "field": "tagNumber", "width": 160 },
+                  { "field": "source", "width": 120 },
                   { "key": "status", "width": 110 },
-                  { "key": "confidenceText", "width": 100, "header": { "en": "Confidence", "fa": "اطمینان" } },
+                  { "field": "confidenceText", "width": 100 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -159,11 +158,11 @@
                 "url": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "field": "comment", "width": 320 },
                   { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                   { "key": "raised", "width": 140, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                   { "key": "status", "width": 140 },
-                  { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
+                  { "field": "response", "width": 260 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -210,27 +209,29 @@
           "steps": [
             {
               "handler": "record.create",
+              "recordType": "vdr.comment",
+              "id": "literal:",
               "writes": ["comment-text"],
-              "parameters": {
-                "recordType": "vdr.comment",
-                "gate": "engCreate",
-                "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-                "required": ["comment-text"],
-                "map": { "documentId": "vdr-item" }
-              },
-              "values": { "id": "literal:", "documentId": "field:documentId" }
+              "gate": "engCreate",
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
+              "required": ["comment-text"],
+              "map": { "documentId": "vdr-item" },
+              "values": { "documentId": "field:documentId" }
             },
-            { "as": "doc", "handler": "record.read", "parameters": { "recordType": "documents.item" }, "values": { "id": "field:documentId" } },
+            { "as": "doc", "handler": "record.read", "recordType": "documents.item", "id": "field:documentId" },
             {
               "handler": "record.update",
               "when": "steps.doc['ai-stage'] != 'CommentOpen'",
-              "parameters": { "recordType": "documents.item", "gate": "aiStage", "map": { "stage": "ai-stage" } },
-              "values": { "id": "field:documentId", "stage": "literal:CommentOpen" }
+              "recordType": "documents.item",
+              "id": "field:documentId",
+              "gate": "aiStage",
+              "map": { "stage": "ai-stage" },
+              "values": { "stage": "literal:CommentOpen" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "commentText", "label": { "en": "New comment", "fa": "نظر جدید" }, "required": true }
         ]
       },
@@ -245,22 +246,21 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": {
-                "recordType": "documents.item",
-                "deny": [
-                  {
-                    "when": "!(values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
-                    "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
-                  }
-                ],
-                "map": { "stage": "ai-stage" }
-              },
-              "values": { "id": "field:documentId", "stage": "field:newStage" }
+              "recordType": "documents.item",
+              "id": "field:documentId",
+              "deny": [
+                {
+                  "when": "!(values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
+                  "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
+                }
+              ],
+              "map": { "stage": "ai-stage" },
+              "values": { "stage": "field:newStage" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "newStage", "label": { "en": "Stage", "fa": "مرحله" }, "required": true, "hidden": true }
         ]
       },
@@ -276,58 +276,61 @@
             {
               "as": "c",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "ai.classification",
-                "permission": "EngineeringDocuments.Approve",
-                "match": { "id": "id" },
-                "missing": { "fa": "رکورد Classification یافت نشد.", "en": "The classification was not found." }
-              },
-              "values": { "id": "field:classificationId" }
+              "recordType": "ai.classification",
+              "id": "field:classificationId",
+              "permission": "EngineeringDocuments.Approve",
+              "match": { "id": "id" },
+              "missing": { "fa": "رکورد Classification یافت نشد.", "en": "The classification was not found." }
             },
             {
               "as": "d",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "documents.item",
-                "permission": "EngineeringDocuments.Approve",
-                "match": { "id": "id" },
-                "missing": { "fa": "مدرک مرتبط یافت نشد.", "en": "The document of this classification was not found." }
-              },
-              "values": { "id": "step:c.document" }
+              "recordType": "documents.item",
+              "id": "step:c.document",
+              "permission": "EngineeringDocuments.Approve",
+              "match": { "id": "id" },
+              "missing": { "fa": "مدرک مرتبط یافت نشد.", "en": "The document of this classification was not found." }
             },
             {
               "as": "byCode",
               "handler": "record.read",
               "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code']))",
-              "parameters": { "recordType": "organization.discipline", "permission": "EngineeringDocuments.Approve", "match": { "code": "code" }, "optional": true },
+              "recordType": "organization.discipline",
+              "permission": "EngineeringDocuments.Approve",
+              "match": { "code": "code" },
+              "optional": true,
               "values": { "code": "step:c.discipline-code", "number": "step:c.mr-number" }
             },
             {
               "as": "byName",
               "handler": "record.read",
               "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code'])) and steps.byCode.found != 'true'",
-              "parameters": { "recordType": "organization.discipline", "permission": "EngineeringDocuments.Approve", "match": { "name": "code" }, "optional": true },
+              "recordType": "organization.discipline",
+              "permission": "EngineeringDocuments.Approve",
+              "match": { "name": "code" },
+              "optional": true,
               "values": { "code": "step:c.discipline-code", "number": "step:c.mr-number" }
             },
             {
               "as": "m",
               "handler": "record.read",
               "when": "values.applyMR == 'true' and !isEmpty(trim(steps.c['mr-number']))",
-              "parameters": { "recordType": "supply.material-requisition", "permission": "EngineeringDocuments.Approve", "match": { "mr-number": "number" }, "optional": true },
+              "recordType": "supply.material-requisition",
+              "permission": "EngineeringDocuments.Approve",
+              "match": { "mr-number": "number" },
+              "optional": true,
               "values": { "code": "step:c.discipline-code", "number": "step:c.mr-number" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "values": {
-                  "now": "now()",
-                  "discipline": "!isEmpty(values.byCode) ? values.byCode : !isEmpty(values.byName) ? values.byName : values.oldDiscipline",
-                  "mr": "!isEmpty(values.foundMr) ? values.foundMr : values.oldMr",
-                  "revision": "values.applyRevision == 'true' and !isEmpty(trim(values.newRevision)) ? values.newRevision : values.oldRevision",
-                  "purpose": "values.applyIssuePurpose == 'true' and !isEmpty(trim(values.newPurpose)) ? values.newPurpose : values.oldPurpose",
-                  "type": "!isEmpty(trim(values.newType)) ? values.newType : values.oldType"
-                }
+              "compute": {
+                "now": "now()",
+                "discipline": "!isEmpty(values.byCode) ? values.byCode : !isEmpty(values.byName) ? values.byName : values.oldDiscipline",
+                "mr": "!isEmpty(values.foundMr) ? values.foundMr : values.oldMr",
+                "revision": "values.applyRevision == 'true' and !isEmpty(trim(values.newRevision)) ? values.newRevision : values.oldRevision",
+                "purpose": "values.applyIssuePurpose == 'true' and !isEmpty(trim(values.newPurpose)) ? values.newPurpose : values.oldPurpose",
+                "type": "!isEmpty(trim(values.newType)) ? values.newType : values.oldType"
               },
               "values": {
                 "byCode": "step:byCode.id",
@@ -345,12 +348,10 @@
             },
             {
               "handler": "record.update",
-              "parameters": {
-                "recordType": "documents.item",
-                "map": { "discipline": "discipline", "mr": "related-mr", "revision": "revision-no", "purpose": "issue-purpose", "type": "document-type", "stage": "ai-stage" }
-              },
+              "recordType": "documents.item",
+              "id": "step:d.id",
+              "map": { "discipline": "discipline", "mr": "related-mr", "revision": "revision-no", "purpose": "issue-purpose", "type": "document-type", "stage": "ai-stage" },
               "values": {
-                "id": "step:d.id",
                 "discipline": "step:v.discipline",
                 "mr": "step:v.mr",
                 "revision": "step:v.revision",
@@ -362,39 +363,37 @@
             {
               "handler": "record.update",
               "when": "values.applyVendor == 'true' and !isEmpty(trim(steps.c['vendor-name']))",
-              "parameters": {
-                "recordType": "documents.item",
-                "resolve": {
-                  "vendorId": {
-                    "from": "vendorName",
-                    "field": "vendor",
-                    "by": "Name",
-                    "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
-                  }
-                },
-                "map": { "vendorId": "vendor" }
+              "recordType": "documents.item",
+              "id": "step:d.id",
+              "resolve": {
+                "vendorId": {
+                  "from": "vendorName",
+                  "field": "vendor",
+                  "by": "Name",
+                  "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
+                }
               },
-              "values": { "id": "step:d.id", "vendorName": "step:c.vendor-name" }
+              "map": { "vendorId": "vendor" },
+              "values": { "vendorName": "step:c.vendor-name" }
             },
             {
               "handler": "record.update",
-              "parameters": {
-                "recordType": "ai.classification",
-                "permission": "EngineeringDocuments.Approve",
-                "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" }
-              },
-              "values": { "id": "step:c.id", "status": "literal:Approved", "by": "context:userId", "at": "step:v.now" }
+              "recordType": "ai.classification",
+              "id": "step:c.id",
+              "permission": "EngineeringDocuments.Approve",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Approved", "by": "context:userId", "at": "step:v.now" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "classificationId", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "applyDiscipline", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" }, "kind": "checkbox" },
-          { "name": "applyVendor", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" }, "kind": "checkbox" },
-          { "name": "applyMR", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" }, "kind": "checkbox" },
-          { "name": "applyRevision", "label": { "en": "Apply the revision", "fa": "اعمال ویرایش" }, "kind": "checkbox" },
-          { "name": "applyIssuePurpose", "label": { "en": "Apply the issue purpose", "fa": "اعمال هدف صدور" }, "kind": "checkbox" }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true },
+          { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
+          { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
+          { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },
+          { "name": "applyRevision", "kind": "checkbox", "label": { "en": "Apply the revision", "fa": "اعمال ویرایش" } },
+          { "name": "applyIssuePurpose", "kind": "checkbox", "label": { "en": "Apply the issue purpose", "fa": "اعمال هدف صدور" } }
         ]
       },
       "eng-intel-approve-tag-link": {
@@ -408,14 +407,16 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": { "recordType": "documents.tag-link", "map": { "status": "review-status" } },
-              "values": { "id": "field:tagLinkId", "status": "literal:Approved" }
+              "recordType": "documents.tag-link",
+              "id": "field:tagLinkId",
+              "map": { "status": "review-status" },
+              "values": { "status": "literal:Approved" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "tagLinkId", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "kind": "number", "required": true, "hidden": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       },
       "eng-intel-comment-action": {
@@ -425,18 +426,11 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [
-            {
-              "handler": "record.update",
-              "writes": ["action-status"],
-              "parameters": { "recordType": "vdr.comment", "gate": "engCreate" },
-              "values": { "id": "field:commentId" }
-            }
-          ]
+          "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"], "gate": "engCreate" }]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "actionStatus",
             "kind": "select",
@@ -460,25 +454,23 @@
           "success": { "en": "Response recorded.", "fa": "پاسخ ثبت شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "parameters": { "recordType": "vdr.comment" }, "values": { "id": "field:commentId" } },
-            {
-              "handler": "record.update",
-              "writes": ["response-text"],
-              "parameters": { "recordType": "vdr.comment", "gate": "engCreate" },
-              "values": { "id": "field:commentId" }
-            },
+            { "as": "c", "handler": "record.read", "recordType": "vdr.comment", "id": "field:commentId" },
+            { "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["response-text"], "gate": "engCreate" },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'ResponsePending'",
-              "parameters": { "recordType": "vdr.comment", "gate": "engCreate", "map": { "actionStatus": "action-status" } },
-              "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
+              "recordType": "vdr.comment",
+              "id": "field:commentId",
+              "gate": "engCreate",
+              "map": { "actionStatus": "action-status" },
+              "values": { "actionStatus": "literal:Verified" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "required": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "responseText", "required": true }
         ]
       },
       "eng-intel-reject-classification": {
@@ -490,21 +482,20 @@
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [
-            { "as": "t", "handler": "values.compute", "parameters": { "values": { "now": "now()" } } },
+            { "as": "t", "handler": "values.compute", "compute": { "now": "now()" } },
             {
               "handler": "record.update",
-              "parameters": {
-                "recordType": "ai.classification",
-                "permission": "EngineeringDocuments.Create",
-                "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" }
-              },
-              "values": { "id": "field:classificationId", "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now" }
+              "recordType": "ai.classification",
+              "id": "field:classificationId",
+              "permission": "EngineeringDocuments.Create",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "classificationId", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "kind": "number", "required": true, "hidden": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true }
         ]
       },
       "eng-intel-reject-tag-link": {
@@ -518,14 +509,16 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": { "recordType": "documents.tag-link", "map": { "status": "review-status" } },
-              "values": { "id": "field:tagLinkId", "status": "literal:Rejected" }
+              "recordType": "documents.tag-link",
+              "id": "field:tagLinkId",
+              "map": { "status": "review-status" },
+              "values": { "status": "literal:Rejected" }
             }
           ]
         },
         "fields": [
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "tagLinkId", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "kind": "number", "required": true, "hidden": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       }
     },

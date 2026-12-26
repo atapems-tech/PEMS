@@ -30,10 +30,10 @@
     },
     "menu": { "in": "erm", "order": 6, "key": "erm-entry-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "RSK-{jyyyy}-{seq:4}" },
-      { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد", "en": "Unit" }, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "RSK-{jyyyy}-{seq:4}" },
+      { "slug": "unit", "type": "lookup", "target": "erm.unit", "required": true },
       { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
-      { "slug": "origin", "type": "choice", "list": "erm-origin", "title": { "fa": "منشأ", "en": "Origin" } },
+      { "slug": "origin", "type": "choice", "list": "erm-origin" },
       { "slug": "rbs", "type": "lookup", "target": "erm.rbs", "title": { "fa": "ساختار شکست ریسک", "en": "RBS" } },
       { "slug": "objective", "type": "lookup", "target": "erm.objective", "title": { "fa": "هدف", "en": "Objective" } },
       { "slug": "identified-on", "type": "date", "title": { "fa": "تاریخ شناسایی", "en": "Identified on" }, "required": true },
@@ -44,7 +44,7 @@
       { "slug": "consequence", "type": "text", "title": { "fa": "پیامد (انگلیسی)", "en": "Consequence (English)" }, "multiline": true, "twin": "consequence-fa" },
       { "slug": "consequence-fa", "type": "text", "title": { "fa": "پیامد (فارسی)", "en": "Consequence (Persian)" }, "multiline": true },
       { "slug": "owner", "type": "user", "title": { "fa": "مالک ریسک", "en": "Risk owner" } },
-      { "slug": "severity", "type": "number", "title": { "fa": "شدت", "en": "Severity" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "severity", "type": "number", "required": true, "min": 1, "max": 5 },
       { "slug": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
         "slug": "rpn",
@@ -56,14 +56,13 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "title": { "fa": "سطح", "en": "Level" },
         "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
         "settings": "erm.criteria"
       },
-      { "slug": "strategy", "type": "choice", "list": "erm-strategy", "title": { "fa": "راهبرد", "en": "Strategy" } },
+      { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
       { "slug": "target-level", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
       { "slug": "same-as", "type": "lookup", "target": "erm.entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
@@ -73,8 +72,6 @@
     },
     "list": {
       "erm-entry": {
-        "title": { "fa": "ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register" },
-        "description": { "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.", "en": "One row per risk or opportunity with its latest score." },
         "columns": [
           { "key": "code", "header": null },
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
@@ -167,7 +164,7 @@
                 "id": "erm-entry-record",
                 "fields": [
                   "code",
-                  { "key": "unitName", "label": { "fa": "واحد", "en": "Unit" } },
+                  "unitName",
                   "entryType",
                   "origin",
                   "identifiedOn",
@@ -206,11 +203,11 @@
                 "idField": "id",
                 "columns": [
                   { "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "width": 140, "type": "date" },
-                  { "key": "kind", "header": { "fa": "نوع", "en": "Kind" }, "width": 140 },
-                  { "key": "severity", "header": { "fa": "شدت", "en": "Severity" }, "width": 140, "type": "number" },
+                  { "field": "kind", "width": 140 },
+                  { "field": "severity", "width": 140, "type": "number" },
                   { "key": "probability", "header": { "fa": "احتمال", "en": "Probability" }, "width": 140, "type": "number" },
                   { "key": "rpn", "header": { "fa": "عدد اولویت (شدت در احتمال)", "en": "RPN (severity x probability)" }, "width": 140, "type": "number" },
-                  { "key": "level", "header": { "fa": "سطح", "en": "Level" }, "width": 140 }
+                  { "field": "level", "width": 140 }
                 ],
                 "density": "compact"
               }
@@ -274,9 +271,9 @@
                 "columns": [
                   { "key": "code", "width": 140 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 280 },
-                  { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" }, "width": 140 },
-                  { "key": "period", "header": { "fa": "دوره", "en": "Period" }, "width": 140 },
-                  { "key": "target", "header": { "fa": "هدف", "en": "Target" }, "width": 140, "type": "number" },
+                  { "field": "unitName", "width": 140 },
+                  { "field": "period", "width": 140 },
+                  { "field": "target", "width": 140, "type": "number" },
                   { "key": "warning", "header": { "fa": "حد هشدار", "en": "Warning limit" }, "width": 140, "type": "number" },
                   { "key": "tolerance", "header": { "fa": "حد تحمل", "en": "Tolerance limit" }, "width": 140, "type": "number" },
                   { "key": "breach", "header": { "fa": "حد نقض", "en": "Breach limit" }, "width": 140, "type": "number" },

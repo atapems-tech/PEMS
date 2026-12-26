@@ -10,8 +10,6 @@
     "menu": { "order": 20, "key": "mywork", "title": { "en": "My Work", "fa": "کارهای من" }, "icon": "bi-list-check", "badge": "mywork.pending" },
     "pages": {
       "my-work": {
-        "title": { "en": "My work", "fa": "کارهای من" },
-        "description": { "en": "The approvals waiting for the user (page definition)", "fa": "تأییدهای منتظر اقدام کاربر (تعریف صفحه)" },
         "buttons": [{ "key": "open", "url": "{raw.recordPath}", "showWhen": "row.recordPath != ''" }],
         "buttonsWidth": 120,
         "width": 100,

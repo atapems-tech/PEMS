@@ -21,10 +21,10 @@
       }
     },
     "fields": [
-      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
+      { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
+      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
       { "slug": "value", "type": "text", "title": { "fa": "مقدار", "en": "Value" }, "multiline": true },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": 0 }
+      { "slug": "sort-order", "type": "number", "default": 0 }
     ],
     "access": {
       "everyone": ["read"],

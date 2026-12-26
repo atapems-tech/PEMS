@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "notifications", "origin": { "kind": "page", "key": "notifications" } },
     "pages": {
       "notifications": {
-        "title": { "en": "Notifications", "fa": "اعلان‌ها" },
-        "description": { "en": "Your notification inbox (page definition)", "fa": "صندوق اعلان‌های شما (تعریف صفحه)" },
         "parts": {
           "toolbar": [
             {
@@ -53,7 +51,7 @@
                 "emphasisField": "isUnread",
                 "columns": [
                   { "key": "title", "width": 260, "href": "/x/notification-open?id={id}" },
-                  { "key": "message", "header": { "en": "Message", "fa": "پیام" }, "width": 420 },
+                  { "field": "message", "width": 420 },
                   { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
                   { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
                   {

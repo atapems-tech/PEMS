@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "efla", "origin": { "kind": "page", "key": "efla" }, "replaces": ["efla-review"] },
     "pages": {
       "efla": {
-        "title": { "en": "Equipment functional location assignment", "fa": "تخصیص مکان عملیاتی به تجهیز" },
         "parts": {
           "content": [
             {

@@ -55,6 +55,19 @@ public sealed class RequestValidator
         else
             items.Add(new("signature", CheckStatus.Pass, "Install-key signature verifies (proves integrity, not the customer's identity)."));
 
+        CheckRequest(p, items, now);
+        CheckCustomer(p, items);
+        CheckInstall(p, items);
+        items.Add(p.Fingerprint.Virtualization != "none"
+            ? new("virtualization", CheckStatus.Warn, $"Virtualisation detected: {p.Fingerprint.Virtualization}. Apply the VM/Docker policy (extra protection, EULA clause).")
+            : new("virtualization", CheckStatus.Pass, "Physical machine."));
+
+        return new ValidationReport(p, file.PayloadBytes, items);
+    }
+
+    // the type, the nonce and the time of the request
+    private void CheckRequest(RequestPayload p, List<CheckItem> items, DateTimeOffset now)
+    {
         if (!RequestTypes.All.Contains(p.RequestType))
             items.Add(new("request_type", CheckStatus.Fail, $"Unknown request type '{p.RequestType}'."));
         if (string.IsNullOrWhiteSpace(p.Nonce) || p.Nonce.Length < 16)
@@ -70,7 +83,11 @@ public sealed class RequestValidator
             items.Add(new("created", CheckStatus.Warn, $"The request is older than {MaxAgeDays} days."));
         else
             items.Add(new("created", CheckStatus.Pass, "Creation time plausible."));
+    }
 
+    // the customer and the licence the request follows
+    private void CheckCustomer(RequestPayload p, List<CheckItem> items)
+    {
         var customer = _ledger.GetCustomer(p.Customer.CustomerRef);
         items.Add(customer is null
             ? new("customer", CheckStatus.Fail, $"Customer reference '{p.Customer.CustomerRef}' is not in the register. Add the customer after verifying identity (procedure #123).")
@@ -88,7 +105,11 @@ public sealed class RequestValidator
             else
                 items.Add(new("previous_licence", CheckStatus.Pass, $"Supersedes {known.LicenceId}."));
         }
+    }
 
+    // the install: its counter, its clones and its transfers
+    private void CheckInstall(RequestPayload p, List<CheckItem> items)
+    {
         var witness = _ledger.WitnessFor(p.Install.InstallId);
         if (witness is not null && p.Seal.Counter < witness.MaxCounter && p.RequestType != RequestTypes.Restore)
             items.Add(new("witness", CheckStatus.Warn, $"Counter {p.Seal.Counter} is behind the highest seen for this install ({witness.MaxCounter}): possible snapshot restore. Ask the customer for a restore request."));
@@ -109,11 +130,5 @@ public sealed class RequestValidator
                 ? new("transfer_cap", CheckStatus.Warn, $"Transfer count {count} has reached the cap {_transferCap}: manual approval required (operator note).")
                 : new("transfer_cap", CheckStatus.Pass, $"Transfers so far {count} of {_transferCap}."));
         }
-
-        items.Add(p.Fingerprint.Virtualization != "none"
-            ? new("virtualization", CheckStatus.Warn, $"Virtualisation detected: {p.Fingerprint.Virtualization}. Apply the VM/Docker policy (extra protection, EULA clause).")
-            : new("virtualization", CheckStatus.Pass, "Physical machine."));
-
-        return new ValidationReport(p, file.PayloadBytes, items);
     }
 }

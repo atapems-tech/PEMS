@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "production-run-details", "origin": { "kind": "page", "key": "production-run-details" } },
     "pages": {
       "production-run-details": {
-        "title": { "en": "Production run", "fa": "اجرای تولید" },
-        "description": {
-          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
-          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -27,15 +22,15 @@
                 "fields": [
                   { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
                   { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
                   { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
-                  { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  "workCenter",
+                  "equipment",
                   { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
-                  { "key": "shift", "label": { "en": "Shift", "fa": "شیفت" } },
+                  "shift",
                   { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
-                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  "notes",
                   { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
                   { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
                   { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },

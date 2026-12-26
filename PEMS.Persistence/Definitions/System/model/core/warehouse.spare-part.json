@@ -28,14 +28,14 @@
     "fields": [
       { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" }, "multiline": true, "required": true },
       { "slug": "part-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
-      { "slug": "manufacturer", "type": "text", "title": { "en": "Manufacturer", "fa": "سازنده" }, "multiline": true },
+      { "slug": "manufacturer", "type": "text", "multiline": true },
       { "slug": "storage-location", "type": "text", "title": { "en": "Storage location", "fa": "محل نگهداری" }, "multiline": true },
       { "slug": "quantity-on-hand", "type": "decimal", "title": { "en": "Quantity on hand", "fa": "موجودی" }, "default": 0 },
       { "slug": "reorder-point", "type": "decimal", "title": { "en": "Reorder point", "fa": "نقطه سفارش" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "description", "type": "text", "multiline": true },
       { "slug": "min-stock-level", "type": "decimal", "title": { "en": "Minimum stock level", "fa": "حداقل موجودی" }, "precision": 18, "scale": 2 },
-      { "slug": "model", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "multiline": true },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "multiline": true }
+      { "slug": "model", "type": "text", "multiline": true },
+      { "slug": "unit", "type": "text", "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
     "list": {
@@ -219,10 +219,10 @@
           "idField": "sparePartId",
           "fields": [
             { "key": "partNumber", "label": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
-            { "key": "partName", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
-            { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
-            { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
+            "partName",
+            "manufacturer",
+            "model",
+            "unit",
             { "key": "quantityOnHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
             { "key": "minStockLevel", "label": { "en": "Minimum", "fa": "حداقل" }, "type": "number" },
             { "key": "reorderPoint", "label": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "type": "number" },

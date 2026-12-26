@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "change-set", "origin": { "kind": "page", "key": "change-set" } },
     "pages": {
       "change-set": {
-        "title": { "en": "Change set", "fa": "بستهٔ تغییر" },
-        "description": {
-          "en": "One change set: its definitions, its check (validation, impact, preview, planned SQL) and its actions",
-          "fa": "یک بستهٔ تغییر: تعریف‌ها، بررسی (اعتبارسنجی، اثر، پیش‌نمایش، SQL برنامه‌ریزی‌شده) و کنش‌های آن"
-        },
         "parts": {
           "content": [
             {
@@ -124,17 +119,10 @@
                 "url": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}",
                 "idField": "itemId",
                 "columns": [
-                  { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 100 },
-                  { "key": "key", "header": { "en": "Key", "fa": "کلید" }, "width": 240 },
-                  { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "type": "number" },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "width": 120,
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "open": "info", "draft": "info" }
-                  },
+                  { "field": "kind", "width": 100 },
+                  { "field": "key", "width": 240 },
+                  { "field": "version", "width": 90, "type": "number" },
+                  { "field": "statusText", "width": 120, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "summary", "header": { "en": "Change", "fa": "تغییر" }, "width": 260 },
                   { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 130 },
                   { "key": "createdAt", "header": { "en": "Saved", "fa": "ذخیره" }, "width": 160, "type": "datetime" },
@@ -172,7 +160,7 @@
                 "url": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}",
                 "idField": "n",
                 "columns": [
-                  { "key": "sectionText", "header": { "en": "Section", "fa": "بخش" }, "width": 130 },
+                  { "field": "sectionText", "width": 130 },
                   { "key": "item", "header": { "en": "Definition", "fa": "تعریف" }, "width": 220 },
                   {
                     "key": "severityText",

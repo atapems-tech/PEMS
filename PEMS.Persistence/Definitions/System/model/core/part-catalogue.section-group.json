@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "section", "type": "lookup", "title": { "fa": "بخش", "en": "Section" }, "required": true, "target": "part-catalogue.section" },
+      { "slug": "section", "type": "lookup", "required": true, "target": "part-catalogue.section" },
       {
         "slug": "commodity-group",
         "type": "lookup",

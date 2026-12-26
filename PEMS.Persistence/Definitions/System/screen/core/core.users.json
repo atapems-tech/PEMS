@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.access", "order": 10, "key": "admin.users", "icon": "bi-people" },
     "pages": {
       "users": {
-        "title": { "en": "Users", "fa": "کاربران" },
-        "description": { "en": "User accounts (page definition)", "fa": "حساب‌های کاربری (تعریف صفحه)" },
         "parts": {
           "header": [
             { "id": "new", "component": "button", "settings": { "tone": "primary" }, "inputs": { "label": { "en": "New user", "fa": "کاربر جدید" }, "href": "/f/users" } },
@@ -34,8 +32,8 @@
                 "columns": [
                   { "key": "userName", "header": { "en": "User name", "fa": "نام کاربری" }, "width": 160 },
                   { "key": "fullName", "header": { "en": "Full name", "fa": "نام کامل" }, "width": 200 },
-                  { "key": "email", "header": { "en": "Email", "fa": "ایمیل" }, "width": 220 },
-                  { "key": "roles", "header": { "en": "Roles", "fa": "نقش‌ها" }, "width": 260 },
+                  { "field": "email", "width": 220 },
+                  { "field": "roles", "width": 260 },
                   { "key": "isActive", "width": 90, "type": "bool" },
                   { "key": "lockedOut", "header": { "en": "Locked out", "fa": "قفل‌شده" }, "width": 100, "type": "bool" },
                   { "key": "lastLoginDate", "header": { "en": "Last sign-in", "fa": "آخرین ورود" }, "width": 160, "type": "datetime" },
@@ -107,7 +105,7 @@
                   "fields": [
                     { "key": "userName", "label": { "en": "User name", "fa": "نام کاربری" } },
                     { "key": "fullName", "label": { "en": "Full name", "fa": "نام کامل" } },
-                    { "key": "email", "label": { "en": "Email", "fa": "ایمیل" } },
+                    "email",
                     "isActive",
                     { "key": "lockedOut", "label": { "en": "Locked out", "fa": "قفل‌شده" }, "type": "bool" },
                     { "key": "lastLoginDate", "label": { "en": "Last sign-in", "fa": "آخرین ورود" }, "type": "datetime" }
@@ -121,12 +119,7 @@
                 "component": "record-view",
                 "inputs": {
                   "id": "user-organization",
-                  "fields": [
-                    { "key": "department", "label": { "en": "Department", "fa": "دپارتمان" } },
-                    { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
-                    { "key": "position", "label": { "en": "Position", "fa": "سمت" } },
-                    { "key": "hasLinkedEmployee", "label": { "en": "Linked employee", "fa": "کارمند مرتبط" }, "type": "bool" }
-                  ]
+                  "fields": ["department", "discipline", "position", { "key": "hasLinkedEmployee", "label": { "en": "Linked employee", "fa": "کارمند مرتبط" }, "type": "bool" }]
                 },
                 "bindings": { "record": { "source": "/d/users-summary", "idField": "id", "id": "{{params.id}}" } },
                 "tab": { "key": "organization", "label": { "en": "Organization", "fa": "سازمان" }, "icon": "bi-building", "showCount": false }
@@ -134,7 +127,7 @@
               {
                 "id": "user-roles",
                 "component": "record-view",
-                "inputs": { "id": "user-roles", "fields": [{ "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "wide": true }] },
+                "inputs": { "id": "user-roles", "fields": [{ "key": "roles", "wide": true }] },
                 "bindings": { "record": { "source": "/d/users-summary", "idField": "id", "id": "{{params.id}}" } },
                 "tab": { "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "icon": "bi-people", "showCount": false }
               },
@@ -159,7 +152,7 @@
                   "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.id|url}}",
                   "idField": "roleName",
                   "columns": [
-                    { "key": "roleName", "header": { "en": "Role", "fa": "نقش" }, "width": 200 },
+                    { "field": "roleName", "width": 200 },
                     { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120 },
                     { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" }, "width": 160 },
                     { "key": "assignmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 200 },
@@ -213,11 +206,11 @@
                   "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.id|url}}",
                   "idField": "resourceName",
                   "columns": [
-                    { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
+                    { "field": "resourceName", "width": 200 },
                     { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
-                    { "key": "allowed", "header": { "en": "Allowed", "fa": "مجاز" }, "width": 100, "type": "bool" },
+                    { "field": "allowed", "width": 100, "type": "bool" },
                     { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
-                    { "key": "detail", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 360 }
+                    { "field": "detail", "width": 360 }
                   ]
                 },
                 "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock", "showCount": false },
@@ -246,7 +239,7 @@
                   "submit": { "en": "Run", "fa": "اجرا" },
                   "fields": [
                     { "name": "id", "label": { "en": "User", "fa": "کاربر" }, "hidden": true, "value": "{{params.id}}" },
-                    { "name": "resourceName", "label": { "en": "Resource", "fa": "منبع" }, "kind": "text", "value": "{{params.resourceName}}" },
+                    { "name": "resourceName", "kind": "text", "value": "{{params.resourceName}}" },
                     { "name": "actionName", "label": { "en": "Action", "fa": "کنش" }, "kind": "text", "value": "{{params.actionName}}" },
                     { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text", "value": "{{params.resourceId}}" }
                   ]
@@ -264,7 +257,7 @@
                   "columns": [
                     { "key": "allowed", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 100, "type": "bool", "filterable": false },
                     { "key": "reason", "width": 160, "filterable": false },
-                    { "key": "detail", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 320, "filterable": false },
+                    { "field": "detail", "width": 320, "filterable": false },
                     { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
                     { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
                   ]
@@ -315,7 +308,7 @@
                     { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "width": 110, "type": "bool", "filterable": false },
                     { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "width": 140, "filterable": false },
                     { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "width": 110, "type": "bool", "filterable": false },
-                    { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 300, "filterable": false }
+                    { "field": "source", "width": 300, "filterable": false }
                   ]
                 },
                 "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock", "showCount": false },
@@ -341,10 +334,10 @@
                   "idField": "timestamp",
                   "columns": [
                     { "key": "timestamp", "header": { "en": "Time", "fa": "زمان" }, "width": 170, "type": "datetime" },
-                    { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 180 },
+                    { "field": "resourceName", "width": 180 },
                     { "key": "actionName", "header": { "en": "Action", "fa": "عملیات" }, "width": 140 },
                     { "key": "resourceId", "header": { "en": "Resource id", "fa": "شناسه منبع" }, "width": 120 },
-                    { "key": "decision", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 110 },
+                    { "field": "decision", "width": 110 },
                     { "key": "reason", "width": 200 }
                   ]
                 },

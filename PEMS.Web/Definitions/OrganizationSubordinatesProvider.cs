@@ -18,7 +18,7 @@ public sealed class OrganizationSubordinatesProvider(IServiceScopeFactory scopes
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of {ProviderKey}: it has none.")).ToList();
+        => NoParameters(parameters, $"{ProviderKey}: it has none");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {

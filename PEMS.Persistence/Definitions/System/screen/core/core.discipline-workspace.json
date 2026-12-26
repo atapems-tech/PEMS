@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "discipline-workspace", "origin": { "kind": "page", "key": "discipline-workspace" } },
     "pages": {
       "discipline-workspace": {
-        "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
-        "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
         "parts": {
           "header": [
             {
@@ -28,7 +26,7 @@
                 "resetUrl": "/p/discipline-workspaces",
                 "fields": [
                   { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.id}}", "options": [] },
-                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] }
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
                 ]
               },
               "bindings": {
@@ -242,8 +240,10 @@
           {
             "as": "task",
             "handler": "record.update",
-            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status", "completedDate": "completed-date" } },
-            "values": { "id": "field:id", "status": "literal:Completed", "completedDate": "literal:$now" }
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status", "completedDate": "completed-date" },
+            "values": { "status": "literal:Completed", "completedDate": "literal:$now" }
           }
         ]
       },
@@ -254,8 +254,10 @@
           {
             "as": "task",
             "handler": "record.update",
-            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
-            "values": { "id": "field:id", "status": "literal:InProgress" }
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status" },
+            "values": { "status": "literal:InProgress" }
           }
         ]
       },
@@ -266,8 +268,10 @@
           {
             "as": "task",
             "handler": "record.update",
-            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
-            "values": { "id": "field:id", "status": "literal:Open" }
+            "recordType": "workspace.discipline-task",
+            "permission": "DisciplineWorkspace.Edit",
+            "map": { "status": "status" },
+            "values": { "status": "literal:Open" }
           }
         ]
       }

@@ -18,9 +18,9 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30 },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true }
+      { "slug": "code", "type": "text", "maxLength": 30 },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "description", "type": "text", "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -187,11 +187,11 @@
           "url": "/d/departments-grid",
           "idField": "departmentId",
           "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            "code",
+            "name",
+            { "key": "description", "wide": true },
             { "key": "employees", "label": { "en": "Active employees", "fa": "کارکنان فعال" }, "type": "number" },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+            { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/departments",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

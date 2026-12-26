@@ -43,7 +43,6 @@
       {
         "slug": "decision",
         "type": "choice",
-        "title": { "fa": "تصمیم", "en": "Decision" },
         "choices": [
           { "slug": "passed", "value": "Passed", "title": { "fa": "قبول", "en": "Passed" } },
           { "slug": "failed", "value": "Failed", "title": { "fa": "رد", "en": "Failed" } }

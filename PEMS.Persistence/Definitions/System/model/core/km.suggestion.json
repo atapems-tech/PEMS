@@ -52,11 +52,10 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "SG-{jyyyy}-{seq:4}" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "SG-{jyyyy}-{seq:4}" },
       {
         "slug": "kind",
         "type": "text",
-        "title": { "fa": "نوع", "en": "Kind" },
         "required": true,
         "maxLength": 40,
         "twin": "kind-fa",
@@ -83,10 +82,10 @@
       { "slug": "channel-fa", "type": "text", "maxLength": 60, "title": { "fa": "مجرا (فارسی)", "en": "Channel (Persian)" }, "formula": "choices.channel.fa" },
       { "slug": "anonymous", "type": "bool", "title": { "fa": "بی‌نام", "en": "Anonymous" } },
       { "slug": "external-name", "type": "text", "title": { "fa": "نام ارائه‌دهنده‌ی بیرونی", "en": "External submitter name" }, "maxLength": 150 },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
       { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       {
         "slug": "current-situation",
         "type": "text",
@@ -171,7 +170,6 @@
       {
         "slug": "decision",
         "type": "text",
-        "title": { "fa": "تصمیم", "en": "Decision" },
         "maxLength": 40,
         "twin": "decision-fa",
         "choices": [
@@ -181,7 +179,7 @@
         ]
       },
       { "slug": "decision-fa", "type": "text", "maxLength": 60, "title": { "fa": "تصمیم (فارسی)", "en": "Decision (Persian)" }, "formula": "choices.decision.fa" },
-      { "slug": "rejection-reason", "type": "lookup", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "target": "km.rejection-reason" },
+      { "slug": "rejection-reason", "type": "lookup", "target": "km.rejection-reason" },
       { "slug": "implementer", "type": "user", "title": { "fa": "مجری (نام کاربری)", "en": "Implementer (user name)" } },
       { "slug": "follow-up-member", "type": "user", "title": { "fa": "عضو پیگیری (نام کاربری)", "en": "Follow-up member (user name)" } },
       { "slug": "due-date", "type": "date", "title": { "fa": "سررسید اجرا", "en": "Implementation due" } },
@@ -195,7 +193,7 @@
       },
       { "slug": "sent-to-hr-on", "type": "date", "title": { "fa": "تاریخ ارسال به منابع انسانی", "en": "Sent to HR on" } },
       { "slug": "hr-answer", "type": "text", "title": { "fa": "پاسخ منابع انسانی (پاداش)", "en": "HR answer (reward)" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -388,7 +386,6 @@
     },
     "detail": {
       "km-suggestion-view": {
-        "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
         "description": { "fa": "جزئیات پیشنهاد یا انتقاد همراه با ردیف‌های آن.", "en": "Details of a suggestion or critique with its rows." },
         "parts": {
           "content": [
@@ -423,7 +420,7 @@
                   { "key": "horizon-saving", "label": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" }, "type": null },
                   { "key": "saving-score", "type": null },
                   "decision",
-                  { "key": "rejectionReasonLabel", "label": { "fa": "دلیل رد", "en": "Rejection reason" } },
+                  "rejectionReasonLabel",
                   "implementer",
                   "follow-up-member",
                   { "key": "due-date", "type": null },
@@ -462,9 +459,9 @@
                 "url": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "criterionLabel", "header": { "fa": "معیار", "en": "Criterion" }, "width": 200 },
+                  { "field": "criterionLabel", "width": 200 },
                   { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 },
+                  { "field": "comment", "width": 150 },
                   {
                     "key": "_actions",
                     "type": "actions",

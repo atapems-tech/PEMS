@@ -92,34 +92,32 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     /// <summary>No picture was posted (the words of <c>LetterCompose.EditorImage</c>).</summary>
-    public static readonly TranslatableText NoPicture = Text("Choose a picture.", "یک تصویر انتخاب کنید.");
+    public static readonly TranslatableText NoPicture = Msg("Choose a picture.", "یک تصویر انتخاب کنید.");
 
     /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
-    public static readonly TranslatableText NotAPicture = Text("This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
+    public static readonly TranslatableText NotAPicture = Msg("This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
 
     /// <summary>The user holds neither the create nor the edit permission of the model.</summary>
-    public static readonly TranslatableText NotAllowed = Text("You may not add pictures to this record.", "اجازه‌ی افزودن تصویر به این رکورد را ندارید.");
+    public static readonly TranslatableText NotAllowed = Msg("You may not add pictures to this record.", "اجازه‌ی افزودن تصویر به این رکورد را ندارید.");
 
     /// <summary>The posted picture is larger than the limit.</summary>
-    public static TranslatableText TooLarge(int mb) => Text($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
+    public static TranslatableText TooLarge(int mb) => Msg($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (name is not ("upload" or "recordType")) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of editor.image; it takes upload and recordType."));
-        if (parameters?["recordType"] is { } recordType && !RecordSql.IsModelKey(EntityJson.Str(recordType), out _, out _))
-            errors.Add(new("/recordType", "wrong-type", "Def_Err_Type", "recordType is the address of the model (m.x) whose create or edit permission adds a picture."));
+            if (name is not ("upload" or "recordType")) errors.Unknown("/" + name, $"'{name}' is not a setting of editor.image; it takes upload and recordType.");
+        if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
+            errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
         if (parameters?["upload"] is not { } upload) return errors;
-        if (upload is not JsonObject u) { errors.Add(new("/upload", "wrong-type", "Def_Err_Type", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }.")); return errors; }
+        if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return errors; }
         foreach (var (name, node) in u)
         {
             if (name == "profile") { if (EntityJson.Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only.")); }
-            else if (name == "maxFileMb") { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.Add(new("/upload/maxFileMb", "range", "Def_Err_Range", $"maxFileMb is a whole number from 1 to {MaxFileMb}.")); }
-            else errors.Add(new("/upload/" + name, "unknown-property", "Def_Err_UnknownProperty", "upload has profile and maxFileMb."));
+            else if (name == "maxFileMb") { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}."); }
+            else errors.Unknown("/upload/" + name, "upload has profile and maxFileMb.");
         }
         return errors;
     }
@@ -142,7 +140,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(NotAllowed);
         var file = invocation.Files?.FirstOrDefault(f => f.Field == Field);
         if (file is null || file.Length == 0) return ActionOutcome.Refused(Field, NoPicture);
-        var limitMb = invocation.Parameters?["upload"]?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : MaxFileMb;
+        var limitMb = WholeNumber(invocation.Parameters?["upload"]?["maxFileMb"]) ?? MaxFileMb;
         if (file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(Field, TooLarge(limitMb));
         var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
         if (!check.Ok) return ActionOutcome.Refused(Field, check.Error == UploadErrors.TooLarge ? TooLarge(limitMb) : NotAPicture);

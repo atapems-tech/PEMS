@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "authorization-simulate", "origin": { "kind": "page", "key": "authorization-simulate" } },
     "pages": {
       "authorization-simulate": {
-        "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
-        "description": { "en": "Permission simulator (page definition)", "fa": "شبیه‌ساز مجوز (تعریف صفحه)" },
         "width": 180,
         "columns": [
           { "key": "userId", "width": 140, "header": { "en": "User id", "fa": "شناسه‌ی کاربر" }, "type": "number" },

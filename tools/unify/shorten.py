@@ -5,7 +5,7 @@
     python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another layout
 
 A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the model it fills, a step the fields it
-writes. Each is kept only when it gives back the same document. Standard library only.
+writes. SCRUM-1443: a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same document. Standard library only.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import arrangements as ar
 import convert as cv
 import model_sections as ms
 import readable as rd
+import step_shapes
 
 TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
 DONE = Path(__file__).with_name("shortened.json")   # the modules whose containers are written short
@@ -36,6 +37,61 @@ def shorter(now, others):
     return min([now, *others], key=size)
 
 
+# ---------------------------------------------------------------------------------------------------------------- the labels a default gives
+def bare(one, whole, *texts: str):
+    """The same without each of the texts that `whole` gives back."""
+    for text in texts:
+        less = {k: v for k, v in one.items() if k != text} if isinstance(one, dict) else one
+        one = less if less != one and ms.same(whole(less), whole(one)) else one
+    return one
+
+
+def bare_options(line):
+    return {**line, "options": [bare(o, lambda x: ms.as_value(x, "label"), "label") for o in line["options"]]} if isinstance(line, dict) and isinstance(line.get("options"), list) else line
+
+
+def bare_field(field: dict) -> dict:
+    """A field of a model without the title its name gives, its choices without the titles their values give."""
+    out = {**field, "choices": [bare(c, lambda x: ms.as_value(x, "title"), "title") for c in field["choices"]]} if isinstance(field.get("choices"), list) else field
+    return bare(out, ms.whole_field, "title")
+
+
+def short_column(m: ms.Model, written, names: dict | None):
+    """The shortest way to write a column of a part."""
+    full = m.part_column(written, names)
+    if not isinstance(full, dict) or "key" not in full:
+        return written
+    rest = {k: v for k, v in rd.without(m.part_column(full["key"], names), full).items() if k != "key"}
+    return shorter(written, [{ms.FIELD: full["key"], **rest} if rest else full["key"]])
+
+
+def short_filter(written):
+    full = ms.filter_line(written)
+    return bare_options(shorter(written, [rd.fold_line(full, ms.filter_line, "name")]))
+
+
+def short_labels(m: ms.Model, e: dict, names: dict) -> dict:
+    """An entry of a page without the labels a default gives in its parts and its arguments."""
+    def lines(default_of):
+        return lambda fields: [shorter(f, [rd.fold_line(ms.line(f, default_of, "key"), default_of, "key")]) for f in fields]
+
+    def part(p):
+        given = p.get("inputs") if isinstance(p, dict) else None
+        if isinstance(given, dict) and isinstance(given.get("columns"), list):
+            given = {**given, "columns": [short_column(m, c, m.names_at(given.get("url"))) for c in given["columns"]]}
+        if isinstance(given, dict) and p.get("component") == ms.FILTERS and isinstance(given.get("fields"), list):
+            given = {**given, "fields": [short_filter(f) for f in given["fields"]]}
+        return {**p, "inputs": given} if isinstance(given, dict) else p
+    if isinstance(e.get("parts"), dict):
+        parts = {name: [part(p) for p in some] if isinstance(some, list) else some for name, some in e["parts"].items()}
+        e = {**e, "parts": ms.shown_parts(parts, lines(lambda n: m.detail_field(n, names)))}
+    if "record" in e:
+        e = {**e, "record": lines(lambda n: m.detail_field(n, names))(e["record"])}
+    if "columns" not in e and isinstance((e.get("args") or {}).get("fields"), list):
+        e = {**e, "args": {**e["args"], "fields": lines(lambda n: m.label(n, names))(e["args"]["fields"])}}
+    return e
+
+
 # ---------------------------------------------------------------------------------------------------------------- the lines of a form and of a step
 def short_line(m: ms.Model, full: dict, required) -> object:
     """The shortest way to write a line of a form; None when `required` would give it a text it does not have."""
@@ -47,7 +103,7 @@ def short_line(m: ms.Model, full: dict, required) -> object:
         for shown in (base, full):
             rest = rd.without(default, shown)
             line = {"name": full.get("name"), **{k: v for k, v in rest.items() if k != "name"}} if slug is None else {"field": slug, **rest}
-            line = full["name"] if slug is None and len(line) == 1 and "name" in full else line
+            line = bare_options(full["name"] if slug is None and len(line) == 1 and "name" in full else line)
             if ms.same(m.form_line(line, required), full):
                 found.append(line)
                 break
@@ -136,11 +192,10 @@ def short_parts(regions):
 
 def short_page(m: ms.Model, key: str, e: dict) -> dict:
     """An entry of a page with short parts, and its details page written as an entry."""
-    out = {**e, "parts": short_parts(e["parts"])} if "parts" in e else e
+    out = short_labels(m, {**e, "parts": short_parts(e["parts"])} if "parts" in e else e, m.names(key, e.get("rows")))
     block = e.get("details")
-    if isinstance(block, dict) and "payload" in block:
-        inner = short_page(m, key + ms.DETAILS, rd.fold_page(m, "pages", key + ms.DETAILS, block, None))
-        out = {**out, "details": inner}
+    if isinstance(block, dict):
+        out = {**out, "details": short_page(m, key + ms.DETAILS, rd.fold_page(m, "pages", key + ms.DETAILS, block, None) if "payload" in block else block)}
     return out
 
 
@@ -161,6 +216,19 @@ def short_member(m: ms.Model, section: str, key: str, old: dict, actions: dict, 
         taken.add(action)
         return rd.fold_member(actions[action], ms.form_title(old["payload"]) if ms.same(old["title"], ms.form_title(old["payload"])) else old["title"]) | entry
     return rd.fold_form(m, key, old, save_of)
+
+
+def untitled(doc: dict) -> dict:
+    """The container without the title and the description a page, a source or an action has from it."""
+    def texts(section, key, e):
+        whole = ms.titled({**doc, "payload": {**doc["payload"], section: {key: e}}})["payload"][section][key]
+        return whole.get("title"), whole.get("description", whole.get("title"))
+
+    def short(section, key, e):
+        less = [{k: v for k, v in e.items() if k not in out} for out in (("title", "description"), ("title",))] if isinstance(e, dict) else []
+        return next((x for x in less if x != e and texts(section, key, x) == texts(section, key, e)), e)
+    payload = doc["payload"]
+    return {**doc, "payload": {**payload, **{s: {k: short(s, k, e) for k, e in payload[s].items()} for s in (*ms.PAGES, *ms.HELD) if isinstance(payload.get(s), dict)}}}
 
 
 def shorten(doc: dict, used: dict) -> dict:
@@ -196,13 +264,15 @@ def shorten(doc: dict, used: dict) -> dict:
                     if e.get("actions"):
                         new = {**new, "actions": {k: short_steps(m, a, {}) for k, a in e["actions"].items()}}
                     payload[section] = {**payload[section], key: new}
+    if isinstance(payload.get("fields"), list):
+        payload["fields"] = [bare_field(f) for f in payload["fields"]]
     if isinstance(adopt := (payload.get("storage") or {}).get("adopt"), dict) and isinstance(adopt.get("columns"), dict):
         same = [k for k, v in adopt["columns"].items() if v == ms.column_of(m.fields.get(k), k)]
         rest = {k: v for k, v in adopt["columns"].items() if k not in same}
         if len(same) > 1:
             at = {k: v for k, v in adopt.items() if k != "columns"}
             payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
-    new = {**doc, "payload": payload}
+    new = untitled({**doc, "payload": payload})
     before, after = ({(d["kind"], d["key"]): rd_member(d) for d in cv.unpack(x)} for x in (doc, new))
     assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))) and ms.same(ar.expand(doc), ar.expand(new)), doc["key"]
     return new
@@ -235,7 +305,7 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        new = rd.written(shorten(docs[path], used)) + "\n"
+        new = rd.written(step_shapes.short(shorten(docs[path], used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")

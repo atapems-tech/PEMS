@@ -13,11 +13,6 @@
     "menu": { "in": "definition-studio", "order": 80, "key": "definition-studio.modules", "title": { "en": "Modules and models", "fa": "ماژول‌ها و مدل‌ها" }, "icon": "bi-boxes" },
     "pages": {
       "designer-modules": {
-        "title": { "en": "Modules", "fa": "ماژول‌ها" },
-        "description": {
-          "en": "Every module with its menu order, enabled flag and licence key, and how many models, workflows and screens it holds",
-          "fa": "همه‌ی ماژول‌ها با ترتیب منو، روشن بودن و کلید مجوز، و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان"
-        },
         "parts": {
           "header": [
             {
@@ -65,7 +60,7 @@
                   { "key": "models", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
                   { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
                   { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
                     "key": "_actions",
@@ -135,8 +130,8 @@
           },
           {
             "name": "order",
-            "kind": "number",
             "label": { "en": "Menu order", "fa": "ترتیب در منو" },
+            "kind": "number",
             "helpText": {
               "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
               "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."

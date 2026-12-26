@@ -18,7 +18,7 @@
       }
     },
     "fields": [
-      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
+      { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "step-order", "type": "number", "title": { "fa": "مرحله", "en": "Step" } },
       {
         "slug": "approver",
@@ -31,7 +31,6 @@
       {
         "slug": "status",
         "type": "text",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "maxLength": 20,
         "choices": [
           { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
@@ -40,7 +39,7 @@
         ]
       },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم‌گیری", "en": "Decided" } },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" } }
+      { "slug": "comment", "type": "text" }
     ],
     "rules": {
       "validation": [

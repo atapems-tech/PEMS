@@ -33,19 +33,19 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
       { "slug": "organization", "type": "text", "title": { "en": "Organization", "fa": "سازمان" }, "maxLength": 50, "required": true },
       { "slug": "standard-number", "type": "text", "title": { "en": "Standard number", "fa": "شماره استاندارد" }, "maxLength": 50, "required": true },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "maxLength": 300 },
-      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
+      { "slug": "title", "type": "text", "maxLength": 300, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 300 },
+      { "slug": "category", "type": "text", "maxLength": 100 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "edition", "type": "text", "title": { "en": "Edition", "fa": "ویرایش" }, "multiline": true },
       { "slug": "published-date", "type": "datetime", "title": { "en": "Published on", "fa": "تاریخ انتشار" } },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "از تاریخ" } },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Current" }
+      { "slug": "status", "type": "text", "maxLength": 30, "default": "Current" }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

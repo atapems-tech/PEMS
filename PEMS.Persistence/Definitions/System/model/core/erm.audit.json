@@ -27,7 +27,7 @@
     },
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "AUD-{jyyyy}-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
       { "slug": "audit-kind", "type": "choice", "list": "erm-audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد ممیزی‌شونده", "en": "Auditee unit" } },
       { "slug": "auditor", "type": "user", "title": { "fa": "ممیز", "en": "Auditor" } },
@@ -38,7 +38,6 @@
         "slug": "result",
         "type": "choice",
         "list": "erm-audit-result",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "formula": "values.score >= settings['audit-very-good-from'] ? 'VERY_GOOD' : (values.score >= settings['audit-good-from'] ? 'GOOD' : (values.score >= settings['audit-acceptable-from'] ? 'ACCEPTABLE' : (values.score >= settings['audit-weak-from'] ? 'WEAK' : 'INEFFECTIVE')))",
         "settings": "erm.limits"
       },
@@ -62,12 +61,12 @@
         "title": { "fa": "میانگین چک‌لیست (۰ تا ۴)", "en": "Checklist average (0-4)" },
         "rollup": { "recordType": "erm.audit-check", "parent": "audit", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
-      { "slug": "summary", "type": "text", "multiline": true, "title": { "fa": "خلاصه", "en": "Summary" } },
+      { "slug": "summary", "type": "text", "multiline": true },
       { "slug": "strengths", "type": "text", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
       { "slug": "weaknesses", "type": "text", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
       { "slug": "recommendations", "type": "text", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
       { "slug": "report-file", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
@@ -76,8 +75,6 @@
     },
     "list": {
       "erm-audit": {
-        "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
-        "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
         "columns": [
           { "key": "code", "header": null },
           "auditKind",
@@ -145,7 +142,7 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
-              { "handler": "file.upload", "as": "reportFile", "parameters": { "field": "report-file", "profile": "attachment", "folder": "erm" } },
+              { "as": "reportFile", "handler": "file.upload", "field": "report-file", "profile": "attachment", "folder": "erm" },
               {
                 "handler": "record.create",
                 "as": "row",

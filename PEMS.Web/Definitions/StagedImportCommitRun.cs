@@ -22,8 +22,8 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     private readonly string? _user = invocation.UserName;
     private readonly StagedImportCommit.Options _options = StagedImportCommit.Options.From(p);
     private readonly JsonObject? _lookups = p["lookups"] as JsonObject, _groups = p["groups"] as JsonObject, _post = p["post"] as JsonObject, _taken = p["taken"] as JsonObject;
-    private readonly List<JsonObject> _links = Objects(p["links"]);   // SCRUM-1250 (wave 2, MDR): rows made (or found) for a row before it is written, their key into one of its fields
-    private readonly string? _splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
+    private readonly List<JsonObject> _links = Objects(p["links"]).ToList();   // SCRUM-1250 (wave 2, MDR): rows made (or found) for a row before it is written, their key into one of its fields
+    private readonly string? _splitField = Str((p["split"] as JsonObject)?["field"]);
     private readonly StagedImportRuns.Run? _action = StagedImportRuns.ActionOf(p);   // SCRUM-1350: the rows are posted to an action in place of written to the target
     private readonly bool _uses = StagedImportUse.Uses(p);   // SCRUM-1250 (ERP round 1): a line is committed against the record that is there
     private readonly StagedImportEntities _entities = new(services.GetRequiredService<PEMSDbContext>(), services.GetRequiredService<EntityCatalog>());
@@ -47,8 +47,6 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     }
 
     private static int Number(object? value) => Convert.ToInt32(value, CultureInfo.InvariantCulture);
-
-    private static List<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().ToList();
 
     private IDbContextTransaction Transaction => _db.Database.CurrentTransaction!;
 
@@ -393,9 +391,9 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         foreach (var (name, node) in _groups ?? [])
         {
             if (node is not JsonObject group) continue;
-            var blocks = Objects((payload[StagedImportGroups.Marker] as JsonObject)?[name]);
+            var blocks = Objects((payload[StagedImportGroups.Marker] as JsonObject)?[name]).ToList();
             var refused = group["recordType"] is null ? await WritePlainAsync(group, blocks, parentId, parent)
-                : _groupTypes.TryGetValue(name, out var type) && EntityJson.Str(group["link"]) is { } link ? await WriteChildrenAsync(group, blocks, type, link, parentId, parent, update) : null;
+                : _groupTypes.TryGetValue(name, out var type) && Str(group["link"]) is { } link ? await WriteChildrenAsync(group, blocks, type, link, parentId, parent, update) : null;
             if (refused is not null) return refused;
         }
         return null;
@@ -414,7 +412,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         {
             var values = Converted(block, type);
             values[link] = parentId;
-            var creates = (block["$creates"] as JsonObject)?.ToDictionary(x => x.Key, x => EntityJson.Str(x.Value) ?? "", StringComparer.Ordinal);
+            var creates = (block["$creates"] as JsonObject)?.ToDictionary(x => x.Key, x => Str(x.Value) ?? "", StringComparer.Ordinal);
             if (await EnsureAsync(type, group["lookups"] as JsonObject, creates, values, Outer) is { } notEnsured) return notEnsured;
             if (saved.Count > 0)
             {
@@ -423,7 +421,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
             }
             foreach (var (name, given) in group["onCreate"] as JsonObject ?? [])
                 if (values.GetValueOrDefault(name) is null or "" && type.Field(name) is { } field
-                    && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(EntityJson.Str(given) ?? given?.ToJsonString() ?? "", Outer))), _user) is var value and not EntityJson.NotConvertible)
+                    && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(Str(given) ?? given?.ToJsonString() ?? "", Outer))), _user) is var value and not EntityJson.NotConvertible)
                     values[field.Name] = value;
             if (await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
             foreach (var made in Objects(group["links"]))
@@ -455,13 +453,13 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         var result = await _entities.LinkAsync(link, n => made.Keys.TryGetValue(n, out var key) ? key : token(n), ct);
         if (result.Refusal is not null) return result.Refusal;
         if (result.Id is not { } id) return null;
-        if (EntityJson.Str(link["name"]) is { } name)
+        if (Str(link["name"]) is { } name)
         {
             made.Keys[name] = id;
             made.New[name] = result.Made;
         }
-        if (result.Made && EntityJson.Str(link["chain"]) is { } chain && made.Before.TryGetValue(at, out var earlier)
-            && await _entities.SetAsync(EntityJson.Str(link["entity"])!, earlier, chain, id, ct) is { } notChained) return notChained;
+        if (result.Made && Str(link["chain"]) is { } chain && made.Before.TryGetValue(at, out var earlier)
+            && await _entities.SetAsync(Str(link["entity"])!, earlier, chain, id, ct) is { } notChained) return notChained;
         made.Before[at] = id;
         return null;
     }
@@ -470,9 +468,9 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     private async Task<TranslatableText?> WritePlainAsync(JsonObject group, List<JsonObject> blocks, int parentId, IReadOnlyDictionary<string, object?> parent)
     {
         var before = new Dictionary<int, int>();
-        var links = Objects(group["links"]);
+        var links = Objects(group["links"]).ToList();
         // a name of the block (a field or a derived value) that the block has no value for is empty: it never falls through to the field of the row of the same name
-        var own = Objects(group["fields"]).Concat(Objects(group["derive"])).Select(x => EntityJson.Str(x["field"])).ToHashSet(StringComparer.Ordinal);
+        var own = Objects(group["fields"]).Concat(Objects(group["derive"])).Select(x => Str(x["field"])).ToHashSet(StringComparer.Ordinal);
         JsonObject? previous = null;
         foreach (var block in blocks)
         {
@@ -480,7 +478,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
             object? Token(string n)
             {
                 if (n == "parent.id") return parentId;
-                if (n.StartsWith("previous.", StringComparison.Ordinal)) return EntityJson.Str(prior?[n["previous.".Length..]]);
+                if (n.StartsWith("previous.", StringComparison.Ordinal)) return Str(prior?[n["previous.".Length..]]);
                 return Text(block, n) ?? (own.Contains(n) ? null : parent.GetValueOrDefault(n));
             }
             var made = Made.Start(before);
@@ -498,7 +496,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         for (var i = 0; i < _links.Count; i++)
         {
             if (await LinkAsync(_links[i], i, n => Filled(row, payload, n), true, made) is { } refused) return refused;
-            if (EntityJson.Str(_links[i]["into"]) is { } field && EntityJson.Str(_links[i]["name"]) is { } name && made.Keys.TryGetValue(name, out var key)) into[field] = key;
+            if (Str(_links[i]["into"]) is { } field && Str(_links[i]["name"]) is { } name && made.Keys.TryGetValue(name, out var key)) into[field] = key;
         }
         return null;
     }

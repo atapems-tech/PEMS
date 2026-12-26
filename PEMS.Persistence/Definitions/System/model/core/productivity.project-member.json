@@ -19,10 +19,10 @@
       "origin": { "kind": "model", "key": "productivity.project-member", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "required": true, "target": "productivity.project" },
+      { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "member", "type": "user", "title": { "en": "Member", "fa": "عضو" }, "required": true },
-      { "slug": "role", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 100 },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100 },
+      { "slug": "role", "type": "text", "maxLength": 100 },
+      { "slug": "unit", "type": "text", "maxLength": 100 },
       {
         "slug": "tool-choice",
         "type": "choice",

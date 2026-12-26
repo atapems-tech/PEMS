@@ -323,22 +323,12 @@ public static class AdminDefinitionSync
             try
             {
                 var admin = (await AdminDefinitionTables.ListAsync(db, kind, ct)).ToDictionary(r => r.Key, StringComparer.Ordinal);
-                var defs = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
-                    .Where(d => d.AppKey == "core" && d.Kind == kind).ToListAsync(ct);
-                var items = new Dictionary<string, AdminDefinitionTables.Published?>(StringComparer.Ordinal);
-                foreach (var def in defs.Where(d => Slug.TryParseKey(kind, d.Key, out _, out _, out _)))
-                    items[def.Key] = def.PublishedVersion is { } own && !DefinitionSections.IsStoredContainer(kind, own.PayloadJson) ? From(def, own, own.PublishedBy ?? "system") : null;
-                foreach (var held in index.All.Where(h => h.Definition.Kind == kind && h.Definition.AppKey == "core" && Slug.TryParseKey(kind, h.Definition.Key, out _, out _, out _)))
-                    if (containers.TryGetValue((held.ContainerKind, held.ContainerKey), out var container) && container.PublishedVersion is { } cv)
-                        items[held.Definition.Key] = FromHeld(held, container, cv, cv.PublishedBy ?? "system");
+                var items = await PublishedAsync(db, kind, index, containers, ct);
                 foreach (var (key, published) in items)
                 {
                     admin.TryGetValue(key, out var row);
-                    if (published is null)
-                    {
-                        if (row is not null) { await AdminDefinitionTables.RetireAsync(db, kind, key, "system", ct); changed = true; }
-                        continue;
-                    }
+                    if (published is null && row is null) continue;
+                    if (published is null) { await AdminDefinitionTables.RetireAsync(db, kind, key, "system", ct); changed = true; continue; }
                     // the newer write wins: a row the admin tables already have at this content, or changed there after this version was published, stays
                     if (row is not null && (AdminDefinitionTables.Hash(row.PayloadJson) == published.ContentHash && row.Version == published.Version || row.ChangedAtUtc > (published.PublishedAtUtc ?? DateTime.MinValue))) continue;
                     if (await AdminDefinitionTables.WriteAsync(db, published, ct)) { copied++; changed = true; }
@@ -350,5 +340,19 @@ public static class AdminDefinitionSync
         if (copied > 0) log?.LogInformation("Admin tables: {Count} definitions of the four kinds copied from the definition tables.", copied);
         foreach (var p in problems) log?.LogError("Admin tables problem: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>What the admin table of a kind lists: every old definition with its published content, from its container or its own row; null for one that is not published.</summary>
+    private static async Task<Dictionary<string, AdminDefinitionTables.Published?>> PublishedAsync(PEMSDbContext db, string kind, DefinitionSectionIndex index, Dictionary<(string Kind, string Key), Definition> containers, CancellationToken ct)
+    {
+        var defs = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
+            .Where(d => d.AppKey == "core" && d.Kind == kind).ToListAsync(ct);
+        var items = new Dictionary<string, AdminDefinitionTables.Published?>(StringComparer.Ordinal);
+        foreach (var def in defs.Where(d => Slug.TryParseKey(kind, d.Key, out _, out _, out _)))
+            items[def.Key] = def.PublishedVersion is { } own && !DefinitionSections.IsStoredContainer(kind, own.PayloadJson) ? From(def, own, own.PublishedBy ?? "system") : null;
+        foreach (var held in index.All.Where(h => h.Definition.Kind == kind && h.Definition.AppKey == "core" && Slug.TryParseKey(kind, h.Definition.Key, out _, out _, out _)))
+            if (containers.TryGetValue((held.ContainerKind, held.ContainerKey), out var container) && container.PublishedVersion is { } cv)
+                items[held.Definition.Key] = FromHeld(held, container, cv, cv.PublishedBy ?? "system");
+        return items;
     }
 }

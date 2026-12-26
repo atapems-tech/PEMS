@@ -17,11 +17,11 @@
     "fields": [
       { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "BL-{jyyyy}-{seq:4}" },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "multiline": true, "required": true },
+      { "slug": "reason", "type": "text", "multiline": true, "required": true },
       { "slug": "from-date", "type": "date", "title": { "fa": "از تاریخ", "en": "From" }, "required": true },
       { "slug": "until-date", "type": "date", "title": { "fa": "تا تاریخ (خالی = نامحدود)", "en": "Until (empty = open)" } },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستندات", "en": "Evidence" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },

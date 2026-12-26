@@ -15,7 +15,7 @@
     },
     "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 20, "required": true, "unique": true },
       {
         "slug": "approach",
         "type": "choice",
@@ -26,9 +26,9 @@
           { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
         ]
       },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 100, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
       { "slug": "name-fa", "type": "text", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
+      { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "list": {

@@ -28,25 +28,25 @@
       }
     },
     "fields": [
-      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "required": true, "maxLength": 200 },
+      { "slug": "category", "type": "text", "required": true, "maxLength": 200 },
       {
         "slug": "target-module",
         "type": "text",
         "title": { "en": "Target module", "fa": "ماژول مقصد" },
         "choices": [
-          { "slug": "mdr", "value": "MDR", "title": { "fa": "MDR", "en": "MDR" } },
-          { "slug": "vdr", "value": "VDR", "title": { "fa": "VDR", "en": "VDR" } },
-          { "slug": "mr", "value": "MR", "title": { "fa": "MR", "en": "MR" } },
-          { "slug": "mrq", "value": "MRQ", "title": { "fa": "MRQ", "en": "MRQ" } },
+          { "slug": "mdr", "value": "MDR" },
+          { "slug": "vdr", "value": "VDR" },
+          { "slug": "mr", "value": "MR" },
+          { "slug": "mrq", "value": "MRQ" },
           { "slug": "contract", "value": "Contract", "title": { "fa": "قرارداد", "en": "Contract" } },
-          { "slug": "cmms", "value": "CMMS", "title": { "fa": "CMMS", "en": "CMMS" } },
+          { "slug": "cmms", "value": "CMMS" },
           { "slug": "unrouted", "value": "Unrouted", "title": { "fa": "مسیریابی‌نشده", "en": "Unrouted" } }
         ],
         "required": true,
         "maxLength": 50
       },
       { "slug": "auto-route", "type": "bool", "title": { "en": "Automatic routing", "fa": "مسیریابی خودکار" }, "default": false },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500 }
+      { "slug": "description", "type": "text", "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read"],
@@ -150,10 +150,10 @@
           "url": "/d/routing-rules-grid",
           "idField": "routingRuleId",
           "fields": [
-            { "key": "documentCategory", "label": { "en": "Category", "fa": "دسته" } },
+            "documentCategory",
             { "key": "targetModuleText", "label": { "en": "Target module", "fa": "ماژول مقصد" } },
             { "key": "allowAutoRouting", "label": { "en": "Auto route", "fa": "مسیریابی خودکار" }, "type": "bool" },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+            { "key": "description", "wide": true }
           ],
           "backUrl": "/p/routing-rules",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

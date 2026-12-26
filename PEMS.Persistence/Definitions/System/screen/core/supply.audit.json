@@ -8,8 +8,6 @@
     "screen": { "module": "supply", "slug": "audit", "origin": { "kind": "page", "key": "supply-audit" } },
     "pages": {
       "supply-audit": {
-        "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
-        "description": null,
         "parts": {
           "content": [
             {

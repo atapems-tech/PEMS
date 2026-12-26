@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "designer", "origin": { "kind": "page", "key": "designer" } },
     "pages": {
       "designer": {
-        "title": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
         "buttons": [
           { "key": "up", "method": "post", "url": "/a/designer-move-up" },
           { "key": "down", "method": "post", "url": "/a/designer-move-down" },
@@ -63,13 +62,7 @@
             "maxLength": 300,
             "placeholder": { "en": "appKey:kind:key, for example core:form:department-create", "fa": "appKey:kind:key" }
           },
-          {
-            "name": "pointer",
-            "label": { "en": "Pointer", "fa": "نشانی" },
-            "required": true,
-            "maxLength": 300,
-            "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" }
-          },
+          { "name": "pointer", "required": true, "maxLength": 300, "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" } },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" },
           { "name": "value", "kind": "textArea", "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" }, "required": true, "maxLength": 100000, "span": 2 }
         ]
@@ -97,7 +90,7 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "required": true, "hidden": true, "maxLength": 300 },
-          { "name": "pointer", "label": { "en": "Pointer", "fa": "نشانی" }, "hidden": true, "maxLength": 300, "default": "/" },
+          { "name": "pointer", "hidden": true, "maxLength": 300, "default": "/" },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" }
         ]
       }

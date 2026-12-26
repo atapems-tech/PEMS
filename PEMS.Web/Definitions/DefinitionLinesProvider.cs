@@ -33,7 +33,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             return ModelSections.IsTable(views[key]) ? [] : [new JsonObject { ["key"] = key, ["icon"] = "bi-box-arrow-up-right", ["title"] = view.Say("Open the page of the users", "باز کردن صفحه کاربران"), ["url"] = view.Address(url, ("view", key)) }];
         var lines = (JsonArray)views[key][property]!;
         var pointer = JsonPointer.Of([section, key, property]);
-        var fields = (view.Current["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => KindChecks.Str(f["slug"]) is not null).DistinctBy(f => KindChecks.Str(f["slug"])).ToDictionary(f => KindChecks.Str(f["slug"])!);
+        var fields = Objects(view.Current["fields"]).Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"])).ToDictionary(f => Str(f["slug"])!);
         return show == "rest" ? Rest(view, fields, lines, pointer, buttons) : lines.Select((line, at) => Line(view, fields, line, $"{pointer}/{at}", url, buttons)).ToList();
     }
 
@@ -42,11 +42,11 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         var name = DefinitionStudio.NameOf(line) ?? "";
         var field = FieldOf(fields, line);
         var row = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}";
-        var actions = line is JsonObject { } o && KindChecks.Str(o["type"]) == "actions";
+        var actions = line is JsonObject { } o && Str(o["type"]) == "actions";
         return new JsonObject
         {
             ["key"] = row,
-            ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"]) ?? (actions ? view.Say("Row buttons", "دکمه‌های ردیف") : view.TextOf(field?["title"]) ?? System(view, name) ?? name),
+            ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"]) ?? (actions ? view.Say("Row buttons", "دکمه‌های ردیف") : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"]) ?? System(view, name) ?? name),
             ["muted"] = DefinitionChecks.On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
             ["url"] = actions ? null : view.Address(url, ("pointer", pointer), ("row", row)), ["buttons"] = actions ? new JsonArray() : DefinitionCardsProvider.Buttons(view, buttons, ("field", name)),
         };
@@ -65,11 +65,16 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     /// <summary>The field a line shows: the one it says it fills (<c>field</c>), by its slug, or by the name a list or form gives its value (<c>vendorId</c> and <c>vendorIdName</c> show <c>vendor</c>).</summary>
     private static JsonObject? FieldOf(Dictionary<string, JsonObject> fields, JsonNode? line)
     {
-        var name = KindChecks.Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionStudio.NameOf(line) ?? "";
+        var name = Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionStudio.NameOf(line) ?? "";
         if (fields.TryGetValue(name, out var same)) return same;
         var slug = Capital().Replace(name, "-$1").ToLowerInvariant();
         return new[] { "", "-name", "-id", "-id-name" }.Where(end => slug.EndsWith(end, StringComparison.Ordinal)).Select(end => fields.GetValueOrDefault(slug[..^end.Length])).FirstOrDefault(f => f is not null);
     }
+
+    /// <summary>SCRUM-1443: the text a line of a form has by its name when it names no field of the model.</summary>
+    private static string? Standard(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer)
+        => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionStudio.NameOf(line) is { } name && !fields.ContainsKey(name)
+            ? view.TextOf(StandardTexts.Of(name)) : null;
 
     private static string? System(StudioView view, string name) => ModelFieldLines.SystemColumns.TryGetValue(name, out var column) ? view.Say(column.En, column.Fa) : null;
 

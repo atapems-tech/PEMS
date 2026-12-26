@@ -106,7 +106,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     internal static async Task<(IReadOnlyList<T> Rows, ActionOutcome? Refused)> GuardedAsync<T>(Func<Task<List<T>>> read)
     {
         try { return (await read(), null); }
-        catch (UnauthorizedAccessException) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")))); }
+        catch (UnauthorizedAccessException) { return ([], ActionOutcome.NotPermitted); }
         catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
     }
 

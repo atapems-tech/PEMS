@@ -27,8 +27,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    private static readonly TranslatableText Denied = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -37,30 +35,30 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the key of a record type or model.")); if (parameters is null) return errors; }
-        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of record.create-rows."));
+        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return errors; }
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
         void Expression(JsonNode? node, string at)
         {
-            if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over row and values is expected."));
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+            errors.ExpectExpression(node, Roots, at, "An expression over row and values is expected.", 4000);
         }
         if (parameters["where"] is { } where) Expression(where, "/where");
-        if (parameters["values"] is not JsonObject { Count: > 0 } values) errors.Add(new("/values", "required", "Def_Err_Required", "values maps a field of the record to an expression over row and values."));
+        if (parameters["values"] is not JsonObject { Count: > 0 } values)
+            errors.Required("/values", "values maps a field of the record to an expression over row and values.");
         else foreach (var (field, node) in values)
         {
-            if (!RecordSql.IsName(field)) errors.Add(new("/values/" + field, "invalid-name", "Def_Err_Key", "values names fields of the record."));
+            if (!RecordSql.IsName(field)) errors.InvalidName("/values/" + field, "values names fields of the record.");
             Expression(node, "/values/" + field);
         }
         if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
         if (parameters[Start] is JsonObject start)
         {
-            foreach (var name in StartProperties.Unknown(start)) errors.Add(new("/start/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a part of start."));
+            errors.ExpectOnly(start, StartProperties, "/start", "a part of start");
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
-        else if (parameters[Start] is not null) errors.Add(new("/start", "wrong-type", "Def_Err_Type", "start is the workflow each new record starts: the parameters of workflow.start without recordType."));
+        else if (parameters[Start] is not null) errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
         return errors;
     }
 
@@ -77,17 +75,17 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         IReadOnlyDictionary<string, string?> values, string? userName, DateTime now)
     {
         var records = new List<Dictionary<string, object?>>();
-        var given = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var given = values.AsRoot();
         foreach (var row in rows)
         {
-            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, now);
+            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row), ["values"] = given }, now);
             try
             {
                 if (EntityJson.Str(parameters["where"]) is { } where && !ExpressionCompiler.Compile(where, Roots).EvaluateCondition(context)) continue;
                 var record = new Dictionary<string, object?>(StringComparer.Ordinal);
                 foreach (var (name, node) in (JsonObject)parameters["values"]!)
                 {
-                    if (type.Field(name) is not { Rollup: null } field) return (null, Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+                    if (type.Field(name) is not { Rollup: null } field) return (null, RefusalTexts.NotSetUp);
                     var value = RecordValues.Convert(field, ExpressionCompiler.Compile(EntityJson.Str(node)!, Roots).Evaluate(context) is { } result ? EntityJson.Show(result) : null, userName);
                     if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
                     record[name] = value;
@@ -108,7 +106,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         var services = scope.ServiceProvider;
         if (await TypeAsync(services, invocation, ct) is not { } type) return true;   // refused by the run as not set up
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return false;
-        if (EntityJson.Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named)) return false;
+        if (EntityJson.Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
+            return false;
         return EntityJson.Str(invocation.Parameters?["source"]) is not { } source
             || await services.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
@@ -118,9 +117,9 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["values"] is not JsonObject || await TypeAsync(services, invocation, ct) is not { } type) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (p?["values"] is not JsonObject || await TypeAsync(services, invocation, ct) is not { } type) return ActionOutcome.NotSetUp;
         if (ModelSystemTables.Refuse(type) is { } kept) return kept;
-        if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.Refused(Denied);
+        if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
 
         var db = services.GetRequiredService<PEMSDbContext>();

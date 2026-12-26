@@ -14,12 +14,12 @@
     },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       { "slug": "documents", "type": "text", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400, "twin": "documents-fa" },
       { "slug": "documents-fa", "type": "text", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "sort-order", "type": "number" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },

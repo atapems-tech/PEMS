@@ -32,13 +32,13 @@
     },
     "menu": { "in": "km", "order": 105, "icon": "bi-people" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true },
       { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
       { "slug": "topic", "type": "text", "title": { "fa": "موضوع", "en": "Topic" }, "maxLength": 200, "required": true, "twin": "topic-fa" },
       { "slug": "topic-fa", "type": "text", "title": { "fa": "موضوع (فارسی)", "en": "Topic (Persian)" }, "maxLength": 200, "required": true },
       { "slug": "presenter", "type": "user", "title": { "fa": "ارائه‌دهنده", "en": "Presenter" }, "required": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "target": "km.category" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "twin": "unit-fa" },
+      { "slug": "unit", "type": "text", "maxLength": 120, "twin": "unit-fa" },
       { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120 },
       { "slug": "program", "type": "text", "title": { "fa": "برنامه‌ی جلسه", "en": "Session programme" }, "multiline": true, "twin": "program-fa" },
       { "slug": "program-fa", "type": "text", "title": { "fa": "برنامه‌ی جلسه (فارسی)", "en": "Session programme (Persian)" }, "multiline": true },
@@ -58,7 +58,6 @@
     "list": {
       "page": "/p/km-sessions",
       "km-sessions": {
-        "title": { "fa": "جلسه‌های تسهیم دانش", "en": "Knowledge-sharing sessions" },
         "description": {
           "fa": "جلسه‌های تسهیم دانش (مدیریت دانش)، هر یک روی یک جلسه‌ی موجود.",
           "en": "Knowledge-sharing sessions (knowledge management), each over an existing meeting."

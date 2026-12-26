@@ -25,14 +25,13 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "code", "type": "text", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
+      { "slug": "name", "type": "text", "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "name-fa", "type": "text", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "description", "type": "text", "multiline": true, "maxLength": 2000 },
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "title": { "en": "Equipment class", "fa": "کلاس تجهیز" },
         "target": "entity:EquipmentClass",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -155,8 +154,9 @@
               {
                 "as": "mode",
                 "handler": "record.update",
-                "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
-                "values": { "id": "field:id", "active": "literal:false" }
+                "permission": "MaintenanceMasterData.Edit",
+                "map": { "active": "is-active" },
+                "values": { "active": "literal:false" }
               }
             ]
           }
@@ -270,7 +270,7 @@
           },
           { "field": "causes", "name": "causeIds", "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options", "maxLength": null },
           { "field": "description", "kind": "textArea", "span": null },
-          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } }
+          { "name": "isActive", "kind": "switch" }
         ]
       },
       "mmd-toggle-failure-mode-active": {

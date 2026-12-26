@@ -309,25 +309,7 @@ public static class ScreenFields
         }
         if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)   // SCRUM-1294 IB8b
             errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
-        if (v["summary"] is { } summary && kind.Allowed.Contains("summary"))
-        {
-            if (summary is not JsonObject so) errors.Add(new("/view/summary", "wrong-type", "Def_Err_Type", "summary is { vacant, active, where }: the staffing summary of the chart."));
-            else
-            {
-                if (Str(so["vacant"]) is null) errors.Add(new("/view/summary/vacant", "required", "Def_Err_Required", "summary needs vacant: the field that is empty on a vacant row (the holder)."));
-                foreach (var (part, node) in so)
-                {
-                    if (part is "vacant") continue;
-                    if (part is "active") { if (Str(node) is null) errors.Add(new("/view/summary/active", "wrong-type", "Def_Err_Type", "active is the slug of the field that is false on an inactive row.")); }
-                    else if (part is "where")
-                    {
-                        if (node is not JsonObject where || where.Any(w => Str(w.Value) is null))
-                            errors.Add(new("/view/summary/where", "wrong-type", "Def_Err_Type", "where is { field: value }: the values a counted row has."));
-                    }
-                    else errors.Add(new("/view/summary/" + part, "unknown-property", "Def_Err_UnknownProperty", "summary has vacant, active and where."));
-                }
-            }
-        }
+        if (v["summary"] is { } summary && kind.Allowed.Contains("summary")) SummaryShape(summary, errors);
         if (kindName == "preview") PreviewShape(v, errors);   // SCRUM-1294 IB6b
         if (kindName == "attachments")   // SCRUM-1294 IB5
         {
@@ -336,26 +318,45 @@ public static class ScreenFields
             foreach (var name in new[] { "owner", "name", "file" })
                 if (v[name] is { } node && !Slug.IsValid(Str(node))) errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug of the file model."));
         }
-        if (v["flags"] is { } flags && kind.Allowed.Contains("flags"))
+        if (v["flags"] is { } flags && kind.Allowed.Contains("flags")) FlagsShape(flags, errors);
+    }
+
+    private static void SummaryShape(JsonNode summary, List<DefinitionFieldError> errors)
+    {
+        if (summary is not JsonObject so) { errors.Add(new("/view/summary", "wrong-type", "Def_Err_Type", "summary is { vacant, active, where }: the staffing summary of the chart.")); return; }
+        if (Str(so["vacant"]) is null) errors.Add(new("/view/summary/vacant", "required", "Def_Err_Required", "summary needs vacant: the field that is empty on a vacant row (the holder)."));
+        foreach (var (part, node) in so)
         {
-            if (flags is not JsonObject flagList) { errors.Add(new("/view/flags", "wrong-type", "Def_Err_Type", "flags is { overdue, conflict }.")); return; }
-            foreach (var (name, flag) in flagList)
+            if (part is "vacant") continue;
+            if (part is "active") { if (Str(node) is null) errors.Add(new("/view/summary/active", "wrong-type", "Def_Err_Type", "active is the slug of the field that is false on an inactive row.")); }
+            else if (part is "where")
             {
-                var at = "/view/flags/" + name;
-                if (!ViewFlags.Contains(name)) { errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", "flags has " + string.Join(" and ", ViewFlags) + ".")); continue; }
-                if (name == "overdue") { if (Str(flag) is null) errors.Add(new(at, "wrong-type", "Def_Err_Type", "overdue is the slug of the field that says a row is overdue.")); continue; }
-                if (flag is not JsonObject conflict) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "conflict is { overlap, start, end, except }.")); continue; }
-                if (Str(conflict["overlap"]) is null) errors.Add(new(at + "/overlap", "required", "Def_Err_Required", "conflict needs overlap: the field whose rows may not overlap in time (the assignee)."));
-                foreach (var (part, node) in conflict)
+                if (node is not JsonObject where || where.Any(w => Str(w.Value) is null))
+                    errors.Add(new("/view/summary/where", "wrong-type", "Def_Err_Type", "where is { field: value }: the values a counted row has."));
+            }
+            else errors.Add(new("/view/summary/" + part, "unknown-property", "Def_Err_UnknownProperty", "summary has vacant, active and where."));
+        }
+    }
+
+    private static void FlagsShape(JsonNode flags, List<DefinitionFieldError> errors)
+    {
+        if (flags is not JsonObject flagList) { errors.Add(new("/view/flags", "wrong-type", "Def_Err_Type", "flags is { overdue, conflict }.")); return; }
+        foreach (var (name, flag) in flagList)
+        {
+            var at = "/view/flags/" + name;
+            if (!ViewFlags.Contains(name)) { errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", "flags has " + string.Join(" and ", ViewFlags) + ".")); continue; }
+            if (name == "overdue") { if (Str(flag) is null) errors.Add(new(at, "wrong-type", "Def_Err_Type", "overdue is the slug of the field that says a row is overdue.")); continue; }
+            if (flag is not JsonObject conflict) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "conflict is { overlap, start, end, except }.")); continue; }
+            if (Str(conflict["overlap"]) is null) errors.Add(new(at + "/overlap", "required", "Def_Err_Required", "conflict needs overlap: the field whose rows may not overlap in time (the assignee)."));
+            foreach (var (part, node) in conflict)
+            {
+                if (part is "overlap" or "start" or "end") { if (Str(node) is null) errors.Add(new($"{at}/{part}", "wrong-type", "Def_Err_Type", part + " is a field slug.")); }
+                else if (part == "except")
                 {
-                    if (part is "overlap" or "start" or "end") { if (Str(node) is null) errors.Add(new($"{at}/{part}", "wrong-type", "Def_Err_Type", part + " is a field slug.")); }
-                    else if (part == "except")
-                    {
-                        if (node is not JsonObject except || except.Any(e => e.Value is not JsonArray))
-                            errors.Add(new(at + "/except", "wrong-type", "Def_Err_Type", "except is { field: [ values ] }: rows with those values neither get nor cause a conflict."));
-                    }
-                    else errors.Add(new($"{at}/{part}", "unknown-property", "Def_Err_UnknownProperty", "conflict has overlap, start, end and except."));
+                    if (node is not JsonObject except || except.Any(e => e.Value is not JsonArray))
+                        errors.Add(new(at + "/except", "wrong-type", "Def_Err_Type", "except is { field: [ values ] }: rows with those values neither get nor cause a conflict."));
                 }
+                else errors.Add(new($"{at}/{part}", "unknown-property", "Def_Err_UnknownProperty", "conflict has overlap, start, end and except."));
             }
         }
     }

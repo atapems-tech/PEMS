@@ -19,7 +19,7 @@ public static class ModelTexts
     {
         string? Own(string language) => title switch
         {
-            JsonObject o => EntityJson.Str(o[language]),
+            JsonObject o => Str(o[language]),
             JsonValue v when v.TryGetValue<string>(out var s) => s,
             _ => null,
         };
@@ -167,7 +167,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         catch (JsonException) { return null; }
         var key = model.Key;
         var fields = new List<ModelFieldInfo>();
-        var nodes = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToLookup(f => EntityJson.Str(f["slug"]));
+        var nodes = Objects(root["fields"]).ToLookup(f => Str(f["slug"]));
         foreach (var field in ModelRecords.Parse(module, slug, root).Fields)
         {
             var node = nodes[field.Name].First();
@@ -185,7 +185,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
-        var titleField = EntityJson.Str(root["titleField"]);
+        var titleField = Str(root["titleField"]);
         var labels = fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())));
         var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
@@ -197,8 +197,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
 
     /// <summary>The default of a field as text; null for none and for a token the engine fills in (SCRUM-1250, E5: the time, the user, the employee, a new id).</summary>
     private static string? DefaultText(JsonNode? value)
-        => value is not JsonValue given || given.GetValueKind() is JsonValueKind.Null || EntityJson.Str(given) is "$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault
-            ? null : EntityJson.Str(given) ?? given.ToJsonString();
+        => value is not JsonValue given || given.GetValueKind() is JsonValueKind.Null || Str(given) is "$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault
+            ? null : Str(given) ?? given.ToJsonString();
 
     /// <summary>The hash of a text, in small letters.</summary>
     internal static string HashOf(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();

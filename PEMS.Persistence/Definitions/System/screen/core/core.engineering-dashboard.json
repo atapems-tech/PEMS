@@ -10,11 +10,6 @@
     "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
-        "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
-        "description": {
-          "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
-          "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -24,8 +19,8 @@
                 "id": "eng-dash-filters",
                 "resetUrl": "/p/engineering-dashboard",
                 "fields": [
-                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] },
-                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
                   {
                     "name": "minRevisionCount",
                     "label": { "en": "Min revision count", "fa": "حداقل تعداد بازنگری" },
@@ -209,7 +204,7 @@
                   { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
                   { "key": "discipline", "width": 160 },
                   { "key": "reason", "width": 200 },
-                  { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 110 },
+                  { "field": "severity", "width": 110 },
                   { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
                   { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
                   {

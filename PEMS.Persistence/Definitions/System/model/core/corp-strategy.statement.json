@@ -26,7 +26,7 @@
     },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
-      { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
+      { "slug": "unit-code", "type": "text", "maxLength": 30 },
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       { "slug": "kpi-prefix", "type": "text", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
       { "slug": "vision", "type": "text", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
@@ -44,7 +44,6 @@
     },
     "list": {
       "corp-strategy-statement": {
-        "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
         "description": { "fa": "فهرست ارکان جهت‌ساز (تعریف صفحه)", "en": "Direction statement list (page definition)" },
         "columns": ["unitCode", "unitName", "kpiPrefix", { "key": "isActive", "width": 90 }],
         "width": 160,

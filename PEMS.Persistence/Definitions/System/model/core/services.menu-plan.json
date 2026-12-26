@@ -47,8 +47,8 @@
           { "slug": "needs-change", "title": { "fa": "نیاز به اصلاح", "en": "Needs change" } }
         ]
       },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
-      { "slug": "prepared-by", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Prepared by" }, "default": "$user" }
+      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "prepared-by", "type": "user", "default": "$user" }
     ],
     "list": {
       "services.menu-plan.list": {

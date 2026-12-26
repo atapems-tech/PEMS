@@ -21,7 +21,7 @@
       { "slug": "handover", "type": "lookup", "title": { "fa": "تحویل شیفت", "en": "Handover" }, "target": "work.shift-handover", "required": true },
       { "slug": "item-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "multiline": true, "required": true },
       { "slug": "reference-type", "type": "text", "title": { "fa": "نوع مرجع", "en": "Reference type" }, "multiline": true },
-      { "slug": "reference", "type": "number", "title": { "fa": "مرجع", "en": "Reference" } },
+      { "slug": "reference", "type": "number" },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true }
     ],
     "access": {

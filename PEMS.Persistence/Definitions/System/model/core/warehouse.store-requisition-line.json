@@ -116,13 +116,13 @@
       "store-requisition-issue-line": {
         "title": { "en": "Issue a line", "fa": "تحویل یک قلم" },
         "submitLabel": { "en": "Issue", "fa": "تحویل" },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
-          { "name": "quantity", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "kind": "number", "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
+          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "name": "quantity", "kind": "number", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "required": true },
+          { "name": "reason", "maxLength": 500 }
+        ]
       },
       "store-requisition-set-approved": {
         "title": { "en": "Set the approved quantity of a line", "fa": "تعیین مقدار تأییدشده‌ی یک قلم" },

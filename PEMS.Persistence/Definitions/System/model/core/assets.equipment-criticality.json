@@ -21,15 +21,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       {
         "slug": "criticality-class",
         "type": "text",
@@ -45,18 +37,13 @@
       {
         "slug": "risk-level",
         "type": "text",
-        "title": { "fa": "سطح ریسک", "en": "Risk level" },
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "Low", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "Medium", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "High", "en": "High" } }
-        ],
+        "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }],
         "maxLength": 50
       },
       { "slug": "safety-impact", "type": "text", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },
       { "slug": "production-impact", "type": "text", "title": { "en": "Production impact", "fa": "اثر تولید" }, "multiline": true, "maxLength": 4000 },
       { "slug": "environment-impact", "type": "text", "title": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true, "maxLength": 4000 }
+      { "slug": "description", "type": "text", "multiline": true, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -77,24 +64,19 @@
             {
               "as": "q",
               "handler": "record.read",
-              "parameters": {
-                "match": { "id": "id" },
-                "where": { "is-active": true },
-                "missing": { "en": "The chosen equipment is not valid or not active.", "fa": "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است." },
-                "permission": "EquipmentCriticality.Create",
-                "recordType": "assets.equipment"
-              },
-              "values": { "id": "field:equipmentId" }
+              "recordType": "assets.equipment",
+              "id": "field:equipmentId",
+              "match": { "id": "id" },
+              "where": { "is-active": true },
+              "missing": { "en": "The chosen equipment is not valid or not active.", "fa": "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است." },
+              "permission": "EquipmentCriticality.Create"
             },
             {
               "as": "old",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "assets.equipment-criticality",
-                "where": { "equipment": "param:equipment", "is-active": true },
-                "set": { "is-active": "false" },
-                "permission": "EquipmentCriticality.Create"
-              },
+              "where": { "equipment": "param:equipment", "is-active": true },
+              "set": { "is-active": "false" },
+              "permission": "EquipmentCriticality.Create",
               "values": { "equipment": "field:equipmentId" }
             },
             {

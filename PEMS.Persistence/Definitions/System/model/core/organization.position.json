@@ -41,12 +41,11 @@
     },
     "fields": [
       { "slug": "position-code", "type": "text", "title": { "en": "Position code", "fa": "کد سمت" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500, "normalize": ["trim", "emptyNull"] },
+      { "slug": "title", "type": "text", "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "description", "type": "text", "maxLength": 500, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "department",
         "type": "lookup",
-        "title": { "en": "Department", "fa": "دپارتمان" },
         "target": "entity:Department",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -61,7 +60,7 @@
         "maxDepth": 50,
         "requireActive": true
       },
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "تیم" }, "target": "organization.team" },
+      { "slug": "team", "type": "lookup", "target": "organization.team" },
       { "slug": "sort-order", "type": "number", "title": { "en": "Sort order", "fa": "ترتیب" }, "default": 0 }
     ],
     "access": {
@@ -464,7 +463,7 @@
             "roles": ["SystemAdmin"],
             "success": { "en": "Position reactivated.", "fa": "سمت دوباره فعال شد." },
             "redirect": "/p/organization-positions",
-            "steps": [{ "as": "on", "handler": "record.update", "parameters": { "map": { "isActive": "is-active" } }, "values": { "isActive": "literal:true" } }]
+            "steps": [{ "as": "on", "handler": "record.update", "map": { "isActive": "is-active" }, "values": { "isActive": "literal:true" } }]
           },
           "organization-position-deactivate": {
             "title": { "en": "Deactivate a position", "fa": "غیرفعال‌سازی سمت" },
@@ -475,20 +474,18 @@
               {
                 "as": "held",
                 "handler": "record.measure",
-                "parameters": { "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } }] }
+                "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } }]
               },
               {
                 "as": "off",
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [
-                    {
-                      "when": "number(values.holders) > 0",
-                      "message": { "en": "The position has an active holder; end the assignment first.", "fa": "سمت دارنده‌ی فعال دارد؛ ابتدا تخصیص را پایان دهید." }
-                    }
-                  ],
-                  "map": { "isActive": "is-active" }
-                },
+                "deny": [
+                  {
+                    "when": "number(values.holders) > 0",
+                    "message": { "en": "The position has an active holder; end the assignment first.", "fa": "سمت دارنده‌ی فعال دارد؛ ابتدا تخصیص را پایان دهید." }
+                  }
+                ],
+                "map": { "isActive": "is-active" },
                 "values": { "isActive": "literal:false", "holders": "step:held.holders" }
               }
             ]
@@ -607,21 +604,21 @@
           "success": { "en": "Position created.", "fa": "سمت ساخته شد." },
           "redirect": "/p/team-details?teamId={teamId}",
           "steps": [
-            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:teamId" } },
+            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
             {
               "as": "position",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
                 "map": { "teamId": "team", "title": "title", "description": "description", "sortOrder": "sort-order" }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true, "optionsFrom": null },
+          { "field": "team", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true, "optionsFrom": null },
           "title",
           { "field": "sort-order", "required": true },
           { "field": "description", "span": 2 }
@@ -636,14 +633,14 @@
           "success": { "en": "Position moved.", "fa": "سمت جابه‌جا شد." },
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
-            { "as": "post", "handler": "record.read", "parameters": { "gate": "scope" }, "values": { "id": "field:positionId" } },
-            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:newTeamId" } },
-            { "as": "position", "handler": "record.update", "parameters": { "gate": "scope", "map": { "newTeamId": "team" } }, "values": { "id": "field:positionId" } }
+            { "as": "post", "handler": "record.read", "id": "field:positionId", "gate": "scope" },
+            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:newTeamId", "gate": "scope" },
+            { "as": "position", "handler": "record.update", "id": "field:positionId", "parameters": { "gate": "scope", "map": { "newTeamId": "team" } } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
           { "name": "returnTeamId", "kind": "number", "label": { "en": "Current team id", "fa": "شناسه تیم فعلی" }, "required": true },
           { "name": "newTeamId", "kind": "select", "label": { "en": "New team", "fa": "تیم جدید" }, "optionsFrom": "team-team-nodes", "required": true }
         ]
@@ -659,18 +656,18 @@
             {
               "as": "position",
               "handler": "record.update",
+              "id": "field:positionId",
               "parameters": {
                 "gate": "scope",
                 "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
                 "map": { "title": "title", "description": "description", "sortOrder": "sort-order" }
-              },
-              "values": { "id": "field:positionId" }
+              }
             }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
           { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
           "title",
           { "field": "sort-order", "required": true },
@@ -1168,23 +1165,16 @@
         "permission": "Team.Edit",
         "success": { "en": "Position deactivated.", "fa": "سمت غیرفعال شد." },
         "steps": [
-          { "as": "post", "handler": "record.read", "parameters": { "gate": "scope" }, "values": { "id": "field:id" } },
+          { "as": "post", "handler": "record.read", "gate": "scope" },
           {
             "as": "ended",
             "handler": "record.update-where",
-            "parameters": {
-              "recordType": "organization.assignment",
-              "where": { "position": "param:heldPosition", "is-active": true },
-              "set": { "is-active": "false", "end-date": "now()" }
-            },
+            "recordType": "organization.assignment",
+            "where": { "position": "param:heldPosition", "is-active": true },
+            "set": { "is-active": "false", "end-date": "now()" },
             "values": { "heldPosition": "field:id" }
           },
-          {
-            "as": "off",
-            "handler": "record.update",
-            "parameters": { "gate": "scope", "map": { "isActive": "is-active" } },
-            "values": { "id": "field:id", "isActive": "literal:false" }
-          }
+          { "as": "off", "handler": "record.update", "gate": "scope", "map": { "isActive": "is-active" }, "values": { "isActive": "literal:false" } }
         ]
       }
     }

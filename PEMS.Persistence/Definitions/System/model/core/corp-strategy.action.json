@@ -40,10 +40,10 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 24, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 24, "required": true, "unique": true },
       { "slug": "micro-objective", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy.micro-objective", "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
       {
         "slug": "aim",
         "type": "text",
@@ -65,7 +65,7 @@
       { "slug": "co-worker", "type": "user", "title": { "fa": "همکار", "en": "Co-worker" } },
       { "slug": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
       { "slug": "budget", "type": "decimal", "title": { "fa": "بودجه", "en": "Budget" }, "precision": 18, "scale": 2 },
-      { "slug": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
+      { "slug": "weight", "type": "number", "min": 0, "max": 100 },
       {
         "slug": "progress",
         "type": "decimal",
@@ -97,7 +97,6 @@
     },
     "list": {
       "corp-strategy-action": {
-        "title": { "fa": "اقدام", "en": "Action" },
         "description": { "fa": "فهرست اقدام (تعریف صفحه)", "en": "Action list (page definition)" },
         "columns": [
           { "key": "code", "header": null },
@@ -212,7 +211,7 @@
                   { "key": "titleFa", "width": 160 },
                   { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
                   { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
-                  { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 160, "type": "number" }
+                  { "field": "weight", "width": 160, "type": "number" }
                 ],
                 "density": "compact"
               }

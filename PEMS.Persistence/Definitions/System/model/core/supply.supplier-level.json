@@ -18,9 +18,9 @@
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "slug": "level", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "supply.code", "required": true },
+      { "slug": "level", "type": "lookup", "target": "supply.code", "required": true },
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
-      { "slug": "reason", "type": "lookup", "title": { "fa": "دلیل", "en": "Reason" }, "target": "supply.code", "required": true },
+      { "slug": "reason", "type": "lookup", "target": "supply.code", "required": true },
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "target": "supply.supplier-evaluation" },
       { "slug": "decided-by", "type": "user", "title": { "fa": "تصمیم‌گیرنده", "en": "Decided by" }, "default": "$user" },
       { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }

@@ -35,15 +35,7 @@
     },
     "fields": [
       { "slug": "step-key", "type": "text", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model",
-        "required": true
-      }
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "required": true }
     ],
     "rules": {
       "validation": [
@@ -92,15 +84,15 @@
             {
               "as": "approver",
               "handler": "record.save",
+              "id": "literal:",
               "writes": ["step-key"],
               "parameters": {
-                "recordType": "part-catalogue.approver",
                 "key": ["step-key", "employee"],
                 "onExisting": "update",
                 "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
                 "map": { "employeeId": "employee", "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
+              "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]
         },

@@ -43,15 +43,7 @@
     },
     "fields": [
       { "slug": "transmittal-no", "type": "text", "title": { "fa": "کد ترنسمیتال", "en": "Transmittal code" }, "required": true, "maxLength": 100 },
-      {
-        "slug": "project-id",
-        "type": "lookup",
-        "title": { "fa": "پروژه", "en": "Project" },
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "project-id", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "from-party", "type": "text", "title": { "fa": "از", "en": "From" }, "required": true, "maxLength": 200 },
       { "slug": "to-party", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 1000 },
       { "slug": "purpose-code", "type": "text", "title": { "fa": "هدف", "en": "Purpose" }, "required": true, "maxLength": 100, "default": "For Information" },
@@ -145,10 +137,10 @@
                 "columns": [
                   { "key": "no", "width": 140, "href": "/p/transmittal-details?id={id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
                   { "key": "project", "width": 140 },
-                  { "key": "from", "width": 110, "header": { "en": "From", "fa": "از" } },
-                  { "key": "to", "width": 140, "header": { "en": "To", "fa": "به" } },
-                  { "key": "purpose", "width": 140, "header": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "items", "width": 80, "type": "number", "header": { "en": "Items", "fa": "اقلام" } },
+                  { "field": "from", "width": 110 },
+                  { "field": "to", "width": 140 },
+                  { "field": "purpose", "width": 140 },
+                  { "field": "items", "width": 80, "type": "number" },
                   { "key": "status", "width": 170 },
                   { "key": "responseOverdue", "hidden": true, "width": 130, "type": "bool", "header": { "en": "Response Overdue", "fa": "پاسخ عقب‌افتاده" } },
                   { "key": "date", "width": 120, "type": "date" },
@@ -219,45 +211,39 @@
             {
               "as": "people",
               "handler": "rows.read",
-              "parameters": {
-                "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
-                "texts": { "names": { "row": "{name}", "separator": "; ", "where": "!isEmpty(row.name)" } }
-              },
+              "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
+              "texts": { "names": { "row": "{name}", "separator": "; ", "where": "!isEmpty(row.name)" } },
               "values": { "recipients": "field:recipients" }
             },
             {
               "as": "chosen",
               "handler": "rows.read",
-              "parameters": {
-                "source": "transmittal-chosen-documents",
-                "args": { "ids": "param:ids" },
-                "all": true,
-                "counts": { "held": "row.isOnHold == true" },
-                "texts": { "heldDocuments": { "row": "{documentNo}", "separator": ", ", "where": "row.isOnHold == true" } }
-              },
+              "source": "transmittal-chosen-documents",
+              "args": { "ids": "param:ids" },
+              "all": true,
+              "counts": { "held": "row.isOnHold == true" },
+              "texts": { "heldDocuments": { "row": "{documentNo}", "separator": ", ", "where": "row.isOnHold == true" } },
               "values": { "ids": "field:documentIds" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "values.documents == '0'", "message": { "en": "Please select at least one document.", "fa": "لطفاً حداقل یک مدرک انتخاب کنید." } },
-                  {
-                    "when": "isEmpty(values.names) and isEmpty(trim(coalesce(values.to, '')))",
-                    "message": { "en": "Please add at least one recipient.", "fa": "لطفاً حداقل یک گیرنده اضافه کنید." }
-                  },
-                  { "when": "isEmpty(trim(coalesce(values.number, '')))", "message": { "en": "Transmittal code is required.", "fa": "کد ترنسمیتال الزامی است." } },
-                  {
-                    "when": "values.held != '0'",
-                    "message": {
-                      "en": "One or more selected documents are on hold and cannot be transmitted: {heldDocuments}. Remove them and try again.",
-                      "fa": "یک یا چند مدرک انتخاب‌شده معلق هستند و قابل ارسال نیستند: {heldDocuments}. آن‌ها را حذف کرده و دوباره تلاش کنید."
-                    }
+              "refuse": [
+                { "when": "values.documents == '0'", "message": { "en": "Please select at least one document.", "fa": "لطفاً حداقل یک مدرک انتخاب کنید." } },
+                {
+                  "when": "isEmpty(values.names) and isEmpty(trim(coalesce(values.to, '')))",
+                  "message": { "en": "Please add at least one recipient.", "fa": "لطفاً حداقل یک گیرنده اضافه کنید." }
+                },
+                { "when": "isEmpty(trim(coalesce(values.number, '')))", "message": { "en": "Transmittal code is required.", "fa": "کد ترنسمیتال الزامی است." } },
+                {
+                  "when": "values.held != '0'",
+                  "message": {
+                    "en": "One or more selected documents are on hold and cannot be transmitted: {heldDocuments}. Remove them and try again.",
+                    "fa": "یک یا چند مدرک انتخاب‌شده معلق هستند و قابل ارسال نیستند: {heldDocuments}. آن‌ها را حذف کرده و دوباره تلاش کنید."
                   }
-                ],
-                "values": { "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names", "date": "now()" }
-              },
+                }
+              ],
+              "compute": { "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names", "date": "now()" },
               "values": {
                 "documents": "step:chosen.count",
                 "held": "step:chosen.held",
@@ -286,38 +272,34 @@
             },
             {
               "handler": "record.create-rows",
-              "parameters": {
-                "recordType": "documents.transmittal-item",
-                "source": "transmittal-chosen-snapshot",
-                "args": { "ids": "param:ids" },
-                "all": true,
-                "values": {
-                  "transmittal": "number(values.transmittal)",
-                  "document": "row.id",
-                  "revision-no": "row.revisionNo",
-                  "revision-id": "row.revision",
-                  "attachment-id": "row.file",
-                  "snapshot-file-name": "row.fileName",
-                  "snapshot-file-hash": "row.fileHash",
-                  "snapshot-file-size": "row.fileSize"
-                },
-                "empty": { "en": "Please select at least one document.", "fa": "لطفاً حداقل یک مدرک انتخاب کنید." }
+              "recordType": "documents.transmittal-item",
+              "source": "transmittal-chosen-snapshot",
+              "args": { "ids": "param:ids" },
+              "all": true,
+              "compute": {
+                "transmittal": "number(values.transmittal)",
+                "document": "row.id",
+                "revision-no": "row.revisionNo",
+                "revision-id": "row.revision",
+                "attachment-id": "row.file",
+                "snapshot-file-name": "row.fileName",
+                "snapshot-file-hash": "row.fileHash",
+                "snapshot-file-size": "row.fileSize"
               },
+              "empty": { "en": "Please select at least one document.", "fa": "لطفاً حداقل یک مدرک انتخاب کنید." },
               "values": { "ids": "field:documentIds", "transmittal": "step:made.id" }
             },
             {
               "handler": "record.create-rows",
-              "parameters": {
-                "recordType": "documents.transmittal-recipient",
-                "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
-                "where": "!isEmpty(row.name)",
-                "values": {
-                  "transmittal": "number(values.transmittal)",
-                  "name": "row.name",
-                  "recipient-type": "row.type in ['External', 'Internal', 'Vendor', 'Client'] ? row.type : 'External'",
-                  "organization": "isEmpty(row.organization) ? null : row.organization",
-                  "response-required": "row.answer in ['yes', 'Yes', 'true', '1']"
-                }
+              "recordType": "documents.transmittal-recipient",
+              "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
+              "where": "!isEmpty(row.name)",
+              "compute": {
+                "transmittal": "number(values.transmittal)",
+                "name": "row.name",
+                "recipient-type": "row.type in ['External', 'Internal', 'Vendor', 'Client'] ? row.type : 'External'",
+                "organization": "isEmpty(row.organization) ? null : row.organization",
+                "response-required": "row.answer in ['yes', 'Yes', 'true', '1']"
               },
               "values": { "recipients": "field:recipients", "transmittal": "step:made.id" }
             }
@@ -414,14 +396,7 @@
           { "field": "project-id", "name": "projectId", "optionsFrom": "transmittal-projects-opts" },
           { "field": "from-party", "name": "from", "maxLength": null },
           { "name": "to", "label": { "en": "To (or add recipients below)", "fa": "به (یا گیرندگان را در پایین بنویسید)" } },
-          {
-            "field": "purpose-code",
-            "name": "purpose",
-            "kind": "select",
-            "default": "For Information",
-            "optionsFrom": "documents.item.issue-purpose.options",
-            "maxLength": null
-          },
+          { "name": "purpose", "kind": "select", "required": true, "default": "For Information", "optionsFrom": "documents.item.issue-purpose.options" },
           { "field": "response-required" },
           { "field": "description", "kind": "textArea" },
           {
@@ -461,19 +436,14 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
                 "map": { "reason": "cancelled-reason" }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "documents.transmittal" },
-              "values": { "id": "field:id", "transition": "literal:cancel" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
           ]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
+          { "name": "reason", "required": true }
         ]
       },
       "transmittal-mark-sent": {
@@ -483,14 +453,7 @@
           "title": { "fa": "علامت ارسال", "en": "Mark as sent" },
           "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
           "redirect": "/p/transmittal-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "documents.transmittal" },
-              "values": { "id": "field:id", "transition": "literal:send", "responseDueWorkingDays": "field:responseDueWorkingDays" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:send", "responseDueWorkingDays": "field:responseDueWorkingDays" } }]
         },
         "fields": [
           { "name": "id", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "kind": "number", "required": true, "hidden": true },
@@ -515,13 +478,13 @@
               "handler": "record.update",
               "writes": ["response-note"],
               "parameters": { "gate": "respond", "map": { "responseReceivedDate": "response-received-date" } },
-              "values": { "id": "field:id", "responseReceivedDate": "literal:$now" }
+              "values": { "responseReceivedDate": "literal:$now" }
             }
           ]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "required": true, "hidden": true },
-          { "field": "response-note", "kind": "text", "label": { "en": "Note", "fa": "یادداشت" }, "span": null }
+          { "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }
         ]
       }
     },
@@ -617,11 +580,11 @@
               "inputs": {
                 "id": "transmittal-head",
                 "fields": [
-                  { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
+                  "project",
                   { "key": "from", "label": { "en": "From", "fa": "از" } },
                   { "key": "to", "label": { "en": "To", "fa": "به" } },
-                  { "key": "purpose", "label": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "created", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" },
+                  "purpose",
+                  { "key": "created", "type": "date" },
                   { "key": "sent", "label": { "en": "Sent", "fa": "ارسال" }, "type": "date" },
                   "description",
                   { "key": "reissuedFrom", "label": { "en": "Reissued from", "fa": "صدور مجدد از" }, "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}" },
@@ -680,9 +643,9 @@
                 "columns": [
                   { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
                   { "key": "title", "width": 300 },
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "file", "width": 260, "header": { "en": "File", "fa": "فایل" } },
-                  { "key": "remarks", "width": 240, "header": { "en": "Remarks", "fa": "ملاحظات" } }
+                  { "field": "revision", "width": 90 },
+                  { "field": "file", "width": 260 },
+                  { "field": "remarks", "width": 240 }
                 ],
                 "density": "compact"
               }
@@ -757,14 +720,7 @@
               "en": "Draft created from cancelled transmittal - update transmittal number and re-send."
             },
             "redirect": "/p/transmittals",
-            "steps": [
-              {
-                "as": "copy",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "documents.transmittal" },
-                "values": { "id": "field:id", "transition": "literal:reissue" }
-              }
-            ]
+            "steps": [{ "as": "copy", "handler": "workflow.transition", "values": { "transition": "literal:reissue" } }]
           }
         }
       }

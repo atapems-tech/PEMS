@@ -17,15 +17,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
       {
         "slug": "qualification",
         "type": "lookup",
@@ -35,7 +27,7 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "issuer", "type": "text", "title": { "fa": "صادرکننده", "en": "Issuer" } },
+      { "slug": "issuer", "type": "text" },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" }, "required": true },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "type": "text", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
@@ -84,16 +76,14 @@
               {
                 "as": "row",
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                    }
-                  ],
-                  "map": { "isActive": "is-active" }
-                },
-                "values": { "id": "field:id", "isActive": "literal:false" }
+                "deny": [
+                  {
+                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                  }
+                ],
+                "map": { "isActive": "is-active" },
+                "values": { "isActive": "literal:false" }
               }
             ]
           }
@@ -128,7 +118,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "employee", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" } },
+          { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },

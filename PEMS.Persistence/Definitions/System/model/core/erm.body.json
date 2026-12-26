@@ -18,9 +18,9 @@
     },
     "menu": { "in": "erm", "order": 13, "key": "erm-body-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       { "slug": "chair-role", "type": "text", "title": { "fa": "نقش رئیس (انگلیسی)", "en": "Chair role (English)" }, "maxLength": 200, "twin": "chair-role-fa" },
       { "slug": "chair-role-fa", "type": "text", "title": { "fa": "نقش رئیس (فارسی)", "en": "Chair role (Persian)" }, "maxLength": 200 },
       { "slug": "meetings-per-year", "type": "number", "title": { "fa": "جلسات در سال", "en": "Meetings per year" }, "min": 0, "max": 52 },
@@ -33,8 +33,6 @@
     },
     "list": {
       "erm-body": {
-        "title": { "fa": "ارکان حاکمیتی", "en": "Governance bodies" },
-        "description": { "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.", "en": "Risk committee and working groups; their meetings use the Meeting record." },
         "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
         "width": 140,
         "buttons": ["open", "edit", "toggle"],

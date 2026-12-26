@@ -17,8 +17,8 @@
     },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       { "slug": "phase", "type": "text", "title": { "fa": "بسته‌ی کاری", "en": "Work package" }, "maxLength": 100, "twin": "phase-fa" },
       { "slug": "phase-fa", "type": "text", "title": { "fa": "بسته‌ی کاری (فارسی)", "en": "Work package (fa)" }, "maxLength": 100 },
@@ -32,7 +32,7 @@
         "min": 0,
         "max": 1
       },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "sort-order", "type": "number" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },

@@ -10,7 +10,6 @@
     "menu": { "in": "sec.cmms", "order": 190, "key": "cmms.reliability", "title": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "icon": "bi-graph-up-arrow" },
     "pages": {
       "reliability-dashboard": {
-        "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
         "parts": {
           "content": [
             {
@@ -147,7 +146,7 @@
                   { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                   { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
                   { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "field": "dataStatus", "width": 120 },
                   { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
                 ]
               }
@@ -161,7 +160,7 @@
                 "url": "/d/rel-maintenance-types",
                 "idField": "typeName",
                 "columns": [
-                  { "key": "typeName", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
+                  { "field": "typeName", "width": 160 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
                   { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
@@ -182,7 +181,7 @@
                   { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
                   { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                   { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 }
+                  { "field": "dataStatus", "width": 120 }
                 ]
               }
             },

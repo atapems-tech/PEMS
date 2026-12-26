@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "store-requisition-details", "origin": { "kind": "page", "key": "store-requisition-details" } },
     "pages": {
       "store-requisition-details": {
-        "title": { "en": "Store requisition", "fa": "درخواست انبار" },
-        "description": { "en": "One requisition: status flow, lines, quantities and history (page definition)", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -20,14 +18,14 @@
                 "id": "sr-record",
                 "fields": [
                   { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
                   { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                  { "key": "requestedBy", "label": { "en": "Requested by", "fa": "درخواست‌کننده" } },
-                  { "key": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
-                  { "key": "workOrder", "label": { "en": "Work order", "fa": "دستور کار" } },
+                  "requestedBy",
+                  "approvedBy",
+                  "workOrder",
                   { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
-                  { "key": "purpose", "label": { "en": "Purpose", "fa": "هدف" }, "wide": true }
+                  { "key": "purpose", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/store-requisition-detail", "idField": "id", "id": "{{params.id}}" } }

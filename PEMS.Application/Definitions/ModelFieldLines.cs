@@ -4,13 +4,14 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>
 /// SCRUM-1328: what the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or of a form, a button, a column of an
-/// export. A line is the name alone, or an object with what differs from the default of that name; a property written as null takes the default away. tools/unify/model_sections.py holds the same rules.
+/// export. A line is the name alone, or an object with what differs from the default of that name; a property written as null takes the default away. A name that is no field of the model has the
+/// standard text of its name (<see cref="StandardTexts"/>). tools/unify/model_sections.py holds the same rules.
 /// </summary>
 public sealed class ModelFieldLines
 {
     public const string DetailsSuffix = PageDetails.Suffix;
 
-    /// <summary>The property of a line of a form: the slug of the field of the model it fills.</summary>
+    /// <summary>The property of a line of a form: the slug of the field of the model it fills; and of a column of a part (<see cref="PartColumn"/>): the name whose title and type it takes.</summary>
     public const string Fills = "field";
 
     private static readonly Dictionary<string, string> ShownAs = new(StringComparer.Ordinal)
@@ -80,6 +81,7 @@ public sealed class ModelFieldLines
             {
                 ["required"] = new JsonObject(requiredText.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)Str(t.Value)?.Replace("{label}", Str(label[t.Key]), StringComparison.Ordinal)))),
             };
+        StandardTexts.WriteValues(line["options"], "label");
         return line;
     }
 
@@ -99,6 +101,20 @@ public sealed class ModelFieldLines
         return asked;
     }
 
+    /// <summary>The names besides the fields that the rows of a source give when they are rows of the model (<see cref="NamesOf"/>); null when they are not.</summary>
+    public IReadOnlyDictionary<string, string>? NamesOfOwn(JsonObject? asked) => asked is not null && _record.Length > 0 && Str(asked["recordType"]) == _record ? NamesOf(asked) : null;
+
+    /// <summary>The names a source gives besides the fields, each with its field: the text of a lookup, a second name of a field.</summary>
+    public static IReadOnlyDictionary<string, string> NamesOf(JsonObject asked)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var lookup in (asked["lookups"] as JsonArray ?? []).OfType<JsonObject>())
+            if (Str(lookup["name"]) is { } name && Str(lookup["field"]) is { } field) names[name] = field;
+        foreach (var (name, field) in asked["as"] as JsonObject ?? new JsonObject())
+            if (Str(field) is { } of) names[name] = of;
+        return names;
+    }
+
     /// <summary>The model as an action names it; nothing in a container that is no model.</summary>
     public JsonObject Named() => _record.Length == 0 ? [] : new() { ["recordType"] = _record };
 
@@ -107,10 +123,32 @@ public sealed class ModelFieldLines
     {
         if (name is null) return default;
         var second = names.GetValueOrDefault(name);
-        if ((_fields.GetValueOrDefault(name) ?? (second is null ? null : _fields.GetValueOrDefault(second))) is { } field)
-            return (field["title"]?.DeepClone(), ShownAs.GetValueOrDefault(Str(field["type"]) ?? ""), IsTrue(field["multiline"]));
+        var slug = second is null || _fields.ContainsKey(name) ? name : second;
+        if (_fields.GetValueOrDefault(slug) is { } field)
+            return (TitleOf(slug, field), ShownAs.GetValueOrDefault(Str(field["type"]) ?? ""), IsTrue(field["multiline"]));
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
+
+    private static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
+
+    /// <summary>
+    /// SCRUM-1443: a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and the type of the field when
+    /// the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the name; an object with its <c>key</c> is a column as it is.
+    /// </summary>
+    public JsonNode? PartColumn(JsonNode? written, IReadOnlyDictionary<string, string>? names)
+    {
+        var line = written as JsonObject;
+        if ((line is null ? Str(written) : line.ContainsKey("key") ? null : Str(line[Fills])) is not { } name) return written?.DeepClone();
+        var column = names is null ? new JsonObject { ["key"] = name } : ListColumn(name, names, null);
+        if (column["header"] is null && !SystemColumns.ContainsKey(name)) column["header"] = StandardTexts.Of(name);
+        return Over(column, line?.Where(p => p.Key != Fills) ?? []);
+    }
+
+    /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
+    public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names) => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? StandardTexts.Of(name) };
+
+    /// <summary>A filter of a page, with the standard text of its name.</summary>
+    public static JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = StandardTexts.Of(name) };
 
     /// <summary>A column of a list; the grid heads a system column itself.</summary>
     public JsonObject ListColumn(string? name, IReadOnlyDictionary<string, string> names, JsonNode? width)
@@ -122,14 +160,14 @@ public sealed class ModelFieldLines
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title, ["type"] = type, ["wide"] = wide ? true : null };
+        return new() { ["key"] = name, ["label"] = title ?? StandardTexts.Of(name), ["type"] = type, ["wide"] = wide ? true : null };
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names) => new() { ["field"] = name, ["header"] = Shown(name, names).Title };
 
     public JsonObject FormField(string? name)
     {
-        if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["kind"] = "text" };
+        if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Str(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 };   // SCRUM-1420: a field with its own choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && IsTrue(f["multiline"]);
@@ -137,7 +175,7 @@ public sealed class ModelFieldLines
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
-            ["name"] = name, ["label"] = f["title"]?.DeepClone(), ["kind"] = listed ? "select" : wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,
+            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = choices is null ? null : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = IsTrue(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };

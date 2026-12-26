@@ -13,11 +13,6 @@
     "menu": { "in": "definition-studio", "order": 72, "key": "definition-studio.change-sets", "icon": "bi-stack" },
     "pages": {
       "change-sets": {
-        "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "description": {
-          "en": "Every draft of a module, model, screen or workflow goes into its author's open change set; a set is checked, published and undone as a whole",
-          "fa": "هر پیش‌نویس ماژول، مدل، صفحه یا گردش کار در بستهٔ باز نویسنده‌اش می‌رود؛ بسته یک‌جا بررسی، منتشر و برگردانده می‌شود"
-        },
         "parts": {
           "content": [
             {
@@ -42,7 +37,6 @@
                 "fields": [
                   {
                     "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
                     "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
@@ -72,19 +66,12 @@
                 "idField": "id",
                 "columns": [
                   { "key": "id", "header": { "en": "No.", "fa": "شماره" }, "width": 80, "type": "number" },
-                  { "key": "name", "header": { "en": "Name", "fa": "نام" }, "width": 240 },
+                  { "field": "name", "width": 240 },
                   { "key": "owner", "header": { "en": "Owner", "fa": "صاحب" }, "width": 140 },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "width": 140,
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "open": "info", "draft": "info" }
-                  },
+                  { "field": "statusText", "width": 140, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
                   { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" },
-                  { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" }, "width": 140 },
+                  { "field": "publishedBy", "width": 140 },
                   { "key": "publishedAt", "header": { "en": "Published", "fa": "انتشار" }, "width": 160, "type": "datetime" },
                   {
                     "key": "_actions",
@@ -166,14 +153,8 @@
         "description": { "en": "Name and description of a change set", "fa": "نام و شرح بستهٔ تغییر" },
         "fields": [
           { "name": "id", "label": { "en": "Change set", "fa": "بستهٔ تغییر" }, "required": true, "maxLength": 12 },
-          {
-            "name": "name",
-            "label": { "en": "Name", "fa": "نام" },
-            "required": true,
-            "maxLength": 200,
-            "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } }
-          },
-          { "name": "description", "kind": "textArea", "label": { "en": "Description", "fa": "شرح" }, "maxLength": 1000 }
+          { "name": "name", "required": true, "maxLength": 200, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          { "name": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "maxLength": 1000 }
         ]
       }
     },

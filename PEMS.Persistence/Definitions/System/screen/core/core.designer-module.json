@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "designer-module", "origin": { "kind": "page", "key": "designer-module" } },
     "pages": {
       "designer-module": {
-        "title": { "en": "Module page", "fa": "صفحه‌ی ماژول" },
-        "description": {
-          "en": "One module (open it with ?module=slug): its models, workflows and screens, its menu order, enabled flag and licence key",
-          "fa": "یک ماژول (با ?module=slug باز کنید): مدل‌ها، گردش‌کارها و صفحه‌هایش، ترتیب منو، روشن بودن و کلید مجوز"
-        },
         "parts": {
           "header": [
             {
@@ -73,7 +68,7 @@
                   { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
                   { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "width": 140, "sortable": false, "filterable": false },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" }
                 ],
                 "texts": { "empty": { "en": "There is no such module", "fa": "چنین ماژولی نیست" } }
@@ -105,7 +100,7 @@
                   { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
                   { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
                   { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
                     "key": "_actions",
@@ -157,7 +152,7 @@
                   { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
                   { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
                   { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
                     "key": "_actions",
@@ -202,11 +197,11 @@
                 "idField": "key",
                 "columns": [
                   { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                  { "key": "model", "header": { "en": "Model", "fa": "مدل" }, "width": 130, "sortable": false, "filterable": false },
+                  { "field": "model", "width": 130, "sortable": false, "filterable": false },
                   { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
                   { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
                   { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
                     "key": "_actions",
@@ -252,7 +247,7 @@
                 "columns": [
                   { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
                   { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
-                  { "key": "roles", "header": { "en": "Roles", "fa": "نقش‌ها" }, "width": 320, "sortable": false, "filterable": false },
+                  { "field": "roles", "width": 320, "sortable": false, "filterable": false },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -374,7 +369,7 @@
           "args": { "module": "field:module", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
         "fields": [
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "models", "label": { "en": "Slugs of the models of the module", "fa": "شناسه‌ی مدل‌های ماژول" }, "hidden": true, "maxLength": 8000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
@@ -418,7 +413,7 @@
           }
         },
         "fields": [
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
           {
@@ -429,8 +424,8 @@
           },
           {
             "name": "order",
-            "kind": "number",
             "label": { "en": "Menu order", "fa": "ترتیب در منو" },
+            "kind": "number",
             "helpText": {
               "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
               "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
@@ -465,14 +460,13 @@
           "args": { "module": "field:module", "permission": "field:permission", "roles": "field:roles", "actor": "context:userName" }
         },
         "fields": [
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "permission", "label": { "en": "Permission", "fa": "مجوز" }, "hidden": true, "maxLength": 200 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "readOnly": true },
           { "name": "right", "label": { "en": "Right", "fa": "حق" }, "readOnly": true },
           {
             "name": "roles",
             "kind": "tags",
-            "label": { "en": "Roles", "fa": "نقش‌ها" },
             "maxLength": 4000,
             "helpText": {
               "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",

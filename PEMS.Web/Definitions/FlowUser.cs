@@ -66,7 +66,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     public static bool NeedsSteps(string? expression) => expression?.Contains("user.steps", StringComparison.Ordinal) == true;
 
     /// <summary>The expressions of a list of rules (<c>[{ when, message }]</c>).</summary>
-    public static IEnumerable<string?> Whens(JsonNode? rules) => (rules as JsonArray ?? []).OfType<JsonObject>().Select(r => EntityJson.Str(r["when"]));
+    public static IEnumerable<string?> Whens(JsonNode? rules) => Objects(rules).Select(r => Str(r["when"]));
 
     /// <summary>Whether a list of rules (<c>[{ when, message }]</c>, the deny shape) reads them.</summary>
     public static bool Needs(JsonNode? rules) => Whens(rules).Any(Needs);
@@ -122,7 +122,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     {
         if (deny is not JsonArray rules) return Of(name, roles);
         var user = await ForAsync(db, name, roles, Whens(deny), ct);
-        var asked = rules.OfType<JsonObject>().Select(r => EntityJson.Str(r["when"])).OfType<string>()
+        var asked = rules.OfType<JsonObject>().Select(r => Str(r["when"])).OfType<string>()
             .SelectMany(w => PEMS.Application.Expressions.ExpressionCompiler.TryCompile(w, out var e, out _, EntityJson.RuleRoots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
         if (asked.Count == 0) return user;
         var access = services.GetRequiredService<IDefinitionAccess>();

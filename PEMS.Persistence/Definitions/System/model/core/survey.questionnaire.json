@@ -15,7 +15,7 @@
     },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
       { "slug": "description-fa", "type": "text", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }

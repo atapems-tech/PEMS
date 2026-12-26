@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "shift-handover-details", "origin": { "kind": "page", "key": "shift-handover-details" } },
     "pages": {
       "shift-handover-details": {
-        "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
-        "description": {
-          "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands (page definition)",
-          "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -25,12 +20,12 @@
               "inputs": {
                 "id": "shift-handover-record",
                 "fields": [
-                  { "key": "shiftLabel", "label": { "en": "Shift", "fa": "شیفت" } },
+                  "shiftLabel",
                   { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                   { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
                   { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  "status",
+                  "notes",
                   { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
                   { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
                   { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }

@@ -71,7 +71,7 @@
           { "slug": "suggestion", "title": { "en": "Staff suggestion", "fa": "پیشنهاد کارکنان" } }
         ]
       },
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "productivity.project" },
+      { "slug": "project", "type": "lookup", "target": "productivity.project" },
       { "slug": "source-ref", "type": "text", "title": { "en": "Suggestion reference", "fa": "ارجاع پیشنهاد" }, "maxLength": 60 },
       { "slug": "baseline-source", "type": "text", "title": { "en": "Baseline source", "fa": "منبع مبنا" }, "maxLength": 300 },
       { "slug": "baseline-period", "type": "text", "title": { "en": "Baseline period", "fa": "دوره‌ی مبنا" }, "maxLength": 60 },
@@ -85,7 +85,6 @@
       {
         "slug": "confidence",
         "type": "choice",
-        "title": { "en": "Confidence", "fa": "اطمینان" },
         "required": true,
         "choices": [
           { "slug": "confirmed", "title": { "en": "Confirmed by finance", "fa": "تأییدشده‌ی مالی" } },
@@ -189,7 +188,7 @@
         "title": { "en": "Finance answer date", "fa": "تاریخ پاسخ مالی" },
         "write": ["Productivity.FinanceReviewer", "SystemAdmin"]
       },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "productivity.saving.list": {

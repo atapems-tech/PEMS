@@ -20,19 +20,11 @@
     },
     "fields": [
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
-      { "slug": "from-status", "type": "text", "title": { "en": "From status", "fa": "از وضعیت" } },
-      { "slug": "to-status", "type": "text", "title": { "en": "To status", "fa": "به وضعیت" } },
-      {
-        "slug": "changed-by",
-        "type": "lookup",
-        "title": { "en": "Changed by", "fa": "تغییردهنده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "from-status", "type": "text" },
+      { "slug": "to-status", "type": "text" },
+      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" } }
+      { "slug": "reason", "type": "text" }
     ],
     "access": {
       "everyone": ["read", "create"],

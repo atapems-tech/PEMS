@@ -23,8 +23,8 @@
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
       { "slug": "widget-key", "type": "text", "title": { "en": "Widget", "fa": "ابزارک" }, "required": true, "maxLength": 50 },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
-      { "slug": "size", "type": "text", "title": { "en": "Size", "fa": "اندازه" }, "default": "Medium", "maxLength": 20 },
+      { "slug": "display-order", "type": "number", "default": 0 },
+      { "slug": "size", "type": "text", "default": "Medium", "maxLength": 20 },
       { "slug": "shown", "type": "bool", "title": { "en": "Shown", "fa": "نمایش" }, "default": true }
     ],
     "access": {
@@ -46,12 +46,20 @@
             {
               "as": "now",
               "handler": "rows.read",
-              "parameters": { "source": "dashboard-layout-grid", "args": { "widgetKey": "param:key" }, "first": { "order": "displayOrder", "size": "size", "shown": "isVisible" } },
+              "source": "dashboard-layout-grid",
+              "args": { "widgetKey": "param:key" },
+              "first": { "order": "displayOrder", "size": "size", "shown": "isVisible" },
               "values": { "key": "field:key" }
             },
             {
               "as": "v",
               "handler": "values.compute",
+              "refuse": [{ "when": "number(values.found) != 1", "message": { "en": "Unknown widget.", "fa": "ابزارک ناشناخته است." } }],
+              "compute": {
+                "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
+                "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)",
+                "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))"
+              },
               "values": {
                 "found": "step:now.count",
                 "order": "step:now.order",
@@ -60,25 +68,12 @@
                 "newOrder": "field:displayOrder",
                 "newSize": "field:size",
                 "newShown": "field:visible"
-              },
-              "parameters": {
-                "refuse": [{ "when": "number(values.found) != 1", "message": { "en": "Unknown widget.", "fa": "ابزارک ناشناخته است." } }],
-                "values": {
-                  "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
-                  "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)",
-                  "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))"
-                }
               }
             },
             {
               "handler": "record.save",
               "writes": ["widget-key"],
-              "parameters": {
-                "recordType": "workspace.dashboard-widget",
-                "key": ["owner", "widget-key"],
-                "onExisting": "update",
-                "map": { "owner": "owner", "order": "display-order", "size": "size", "shown": "shown" }
-              },
+              "parameters": { "key": ["owner", "widget-key"], "onExisting": "update", "map": { "owner": "owner", "order": "display-order", "size": "size", "shown": "shown" } },
               "values": { "owner": "context:userId", "order": "step:v.order", "size": "step:v.size", "shown": "step:v.shown" }
             }
           ]

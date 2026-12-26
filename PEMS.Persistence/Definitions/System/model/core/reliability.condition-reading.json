@@ -47,7 +47,6 @@
       {
         "slug": "source",
         "type": "text",
-        "title": { "fa": "منبع", "en": "Source" },
         "default": "Manual",
         "choices": [
           { "slug": "manual", "value": "Manual", "title": { "fa": "دستی", "en": "Manual" } },
@@ -86,15 +85,8 @@
           { "slug": "not-evaluated", "value": "NotEvaluated", "title": { "fa": "ارزیابی‌نشده", "en": "Not evaluated" } }
         ]
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
-      {
-        "slug": "instrument",
-        "type": "lookup",
-        "title": { "en": "Instrument", "fa": "ابزار" },
-        "target": "entity:Instrument",
-        "targetLabel": "LoopNumber",
-        "labelWith": "model"
-      },
+      { "slug": "notes", "type": "text", "multiline": true },
+      { "slug": "instrument", "type": "lookup", "target": "entity:Instrument", "targetLabel": "LoopNumber", "labelWith": "model" },
       { "slug": "recorded-by", "type": "text", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
     ],
     "access": {

@@ -28,7 +28,6 @@
       {
         "slug": "activity",
         "type": "choice",
-        "title": { "fa": "فعالیت", "en": "Activity" },
         "required": true,
         "choices": [
           { "slug": "irrigation", "title": { "fa": "آبیاری", "en": "Irrigation" } },
@@ -53,7 +52,7 @@
         ]
       },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول فضای سبز", "en": "Grounds officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.grounds-log.list": {

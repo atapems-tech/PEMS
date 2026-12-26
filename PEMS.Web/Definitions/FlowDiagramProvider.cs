@@ -39,11 +39,11 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     }
 
     private static List<(JsonObject Item, int At)> Items(StudioView view, string list)
-        => (view.Current[list] as JsonArray ?? []).Select((item, at) => (Item: item as JsonObject, At: at)).Where(x => KindChecks.Str(x.Item?["slug"]) is not null).Select(x => (x.Item!, x.At)).ToList();
+        => (view.Current[list] as JsonArray ?? []).Select((item, at) => (Item: item as JsonObject, At: at)).Where(x => Str(x.Item?["slug"]) is not null).Select(x => (x.Item!, x.At)).ToList();
 
     private static JsonObject Box(StudioView view, JsonObject status, int at, string? first, IReadOnlyDictionary<string, string?> addresses)
     {
-        var slug = KindChecks.Str(status["slug"])!;
+        var slug = Str(status["slug"])!;
         var (begins, ends, retired) = (slug == first, DefinitionChecks.On(status["final"]), DefinitionChecks.On(status["retired"]));
         return new JsonObject
         {
@@ -56,11 +56,11 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
 
     private static JsonObject Step(StudioView view, JsonObject step, int at, IReadOnlyDictionary<string, string?> addresses)
     {
-        var slug = KindChecks.Str(step["slug"])!;
-        var from = step["from"] is JsonArray many ? many.Select(KindChecks.Str).OfType<string>() : new[] { KindChecks.Str(step["from"]) }.OfType<string>();
+        var slug = Str(step["slug"])!;
+        var from = step["from"] is JsonArray many ? many.Select(Str).OfType<string>() : new[] { Str(step["from"]) }.OfType<string>();
         return new JsonObject
         {
-            ["key"] = slug, ["label"] = view.TextOf(step["title"]) ?? slug, ["from"] = new JsonArray(from.Select(f => (JsonNode?)f).ToArray()), ["to"] = KindChecks.Str(step["to"]) ?? "",
+            ["key"] = slug, ["label"] = view.TextOf(step["title"]) ?? slug, ["from"] = new JsonArray(from.Select(f => (JsonNode?)f).ToArray()), ["to"] = Str(step["to"]) ?? "",
             ["note"] = Note(view, step), ["muted"] = DefinitionChecks.On(step["retired"]), ["url"] = view.Address(addresses.GetValueOrDefault("stepUrl"), ("slug", slug)), ["problem"] = view.ProblemAt("/transitions/" + at),
         };
     }
@@ -69,8 +69,8 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     private static string? Note(StudioView view, JsonObject step)
     {
         var parts = new List<string>();
-        if ((step["roles"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList() is { Count: > 0 } roles) parts.Add(view.Join(roles));
-        if (ConditionRows.Read(KindChecks.Str(step["condition"])) is not { Rows.Count: 0 }) parts.Add(view.Say("with its condition", "با شرط"));
+        if ((step["roles"] as JsonArray ?? []).Select(Str).OfType<string>().ToList() is { Count: > 0 } roles) parts.Add(view.Join(roles));
+        if (ConditionRows.Read(Str(step["condition"])) is not { Rows.Count: 0 }) parts.Add(view.Say("with its condition", "با شرط"));
         if (step["effects"] is JsonArray { Count: > 0 } effects) parts.Add(view.Say("effects after it", "اثر پس از آن") + ": " + effects.Count);
         return parts.Count == 0 ? null : view.Join(parts);
     }

@@ -21,25 +21,9 @@
       "persons": { "scope": "Team", "group": "team", "employee": "employee", "where": { "is-active": true, "left-date": null } }
     },
     "fields": [
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "تیم" }, "target": "organization.team", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "en": "Employee", "fa": "کارمند" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "role",
-        "type": "lookup",
-        "title": { "en": "Role", "fa": "نقش" },
-        "target": "entity:MaintenanceRole",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "team", "type": "lookup", "target": "organization.team", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "خروج" } }
     ],
@@ -87,12 +71,13 @@
             "success": { "en": "Member removed.", "fa": "عضو از تیم خارج شد." },
             "transaction": false,
             "steps": [
-              { "as": "member", "handler": "record.read", "values": { "id": "field:id" } },
-              { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "step:member.team" } },
+              { "as": "member", "handler": "record.read" },
+              { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "step:member.team", "gate": "scope" },
               {
                 "as": "left",
                 "handler": "record.update-where",
-                "parameters": { "recordType": "organization.team-member", "where": { "id": "param:memberId" }, "set": { "is-active": "false", "left-date": "now()" } },
+                "where": { "id": "param:memberId" },
+                "set": { "is-active": "false", "left-date": "now()" },
                 "values": { "memberId": "field:id" }
               }
             ]
@@ -110,22 +95,20 @@
           "redirect": "/p/team-details?teamId={teamId}",
           "transaction": false,
           "steps": [
-            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:teamId" } },
-            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
+            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [{ "name": "active", "recordType": "organization.team-member", "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true } }]
-              },
+              "measures": [{ "name": "active", "recordType": "organization.team-member", "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true } }],
               "values": { "teamId": "field:teamId", "employeeId": "field:employeeId" }
             },
             {
               "as": "member",
               "handler": "record.save",
+              "id": "literal:",
               "writes": ["team", "employee", "role"],
               "parameters": {
-                "recordType": "organization.team-member",
                 "key": ["team", "employee"],
                 "onExisting": "update",
                 "deny": [
@@ -144,16 +127,13 @@
                 ],
                 "map": { "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active", "active": "step:m.active" }
+              "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active", "active": "step:m.active" }
             },
             {
               "as": "joined",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.team-member",
-                "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-                "set": { "joined-date": "now()", "left-date": "null" }
-              },
+              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
+              "set": { "joined-date": "now()", "left-date": "null" },
               "values": { "teamId": "field:teamId", "employeeId": "field:employeeId" }
             }
           ]
@@ -174,33 +154,28 @@
           "redirect": "/p/team-details?teamId={toTeamId}",
           "transaction": false,
           "steps": [
-            { "as": "from", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:fromTeamId" } },
-            { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "field:toTeamId" } },
-            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
+            { "as": "from", "handler": "record.read", "recordType": "organization.team", "id": "field:fromTeamId", "gate": "scope" },
+            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:toTeamId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             {
               "as": "left",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.team-member",
-                "where": { "team": "param:fromTeamId", "employee": "param:employeeId", "is-active": true },
-                "set": { "is-active": "false", "left-date": "now()" }
-              },
+              "where": { "team": "param:fromTeamId", "employee": "param:employeeId", "is-active": true },
+              "set": { "is-active": "false", "left-date": "now()" },
               "values": { "fromTeamId": "field:fromTeamId", "employeeId": "field:employeeId" }
             },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [{ "name": "active", "recordType": "organization.team-member", "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true } }]
-              },
+              "measures": [{ "name": "active", "recordType": "organization.team-member", "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true } }],
               "values": { "teamId": "field:toTeamId", "employeeId": "field:employeeId" }
             },
             {
               "as": "member",
               "handler": "record.save",
+              "id": "literal:",
               "writes": ["employee", "role"],
               "parameters": {
-                "recordType": "organization.team-member",
                 "key": ["team", "employee"],
                 "onExisting": "update",
                 "deny": [
@@ -220,7 +195,6 @@
                 "map": { "teamId": "team", "isActive": "is-active" }
               },
               "values": {
-                "id": "literal:",
                 "teamId": "field:toTeamId",
                 "isActive": "literal:true",
                 "teamActive": "step:team.is-active",
@@ -231,11 +205,8 @@
             {
               "as": "joined",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.team-member",
-                "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-                "set": { "joined-date": "now()", "left-date": "null" }
-              },
+              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
+              "set": { "joined-date": "now()", "left-date": "null" },
               "values": { "teamId": "field:toTeamId", "employeeId": "field:employeeId" }
             }
           ]

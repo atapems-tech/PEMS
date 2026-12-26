@@ -118,16 +118,12 @@ public interface IStepResultKeys
 /// <summary>
 /// <c>action.steps</c>. Parameters: <c>steps</c> (1 to 20 of <c>{ "as": "name", "handler": "key", "parameters": {...}, "values": { "target": "source" } }</c>) and <c>transaction</c> (default true).
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
-/// so the redirect of the action definition can use <c>{as.key}</c>.
+/// so the redirect of the action definition can use <c>{as.key}</c>. A definition may write a step shorter (SCRUM-1444): <see cref="StepShapes"/> writes it out before it comes here.
 /// </summary>
 public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
 {
-    /// <summary>SCRUM-1283: the run's check of a step's handler roles (a step runs only for a user its handler's roles allow).</summary>
-    private static bool StepAllowed(IActionHandler handler, IReadOnlyCollection<string> roles)
-        => handler.AllowedRoles is null || handler.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
-
     /// <summary>
-    /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="StepAllowed"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
+    /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
     /// A step that names no registered handler is refused for the definition, not the user.
     /// </summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -135,8 +131,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         var handlers = Handlers();
         foreach (var node in (invocation.Parameters?["steps"] as JsonArray ?? []).OfType<JsonObject>())
         {
-            if (DataSourceDefinitionKind.Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
-            if (!StepAllowed(handler, invocation.Roles)) return false;
+            if (Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
+            if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles)) return false;
             if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = node["parameters"] as JsonObject }, ct)) return false;
         }
         return true;
@@ -191,7 +187,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             var at = $"/steps/{i}";
             if (steps[i] is not JsonObject step) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A step is an object.")); continue; }
             foreach (var p in step) if (!StepProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a step."));
-            var handlerKey = DataSourceDefinitionKind.Str(step["handler"]);
+            var handlerKey = Str(step["handler"]);
             IReadOnlyCollection<string>? returnedKeys = null;
             if (handlerKey == HandlerKey) errors.Add(new($"{at}/handler", "nested-steps", "Def_Err_Type", "A step cannot be another action.steps."));
             else if (string.IsNullOrEmpty(handlerKey)) errors.Add(new($"{at}/handler", "required", "Def_Err_Required", "A step needs a handler key."));
@@ -203,45 +199,58 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             }
 
             if (step["values"] is JsonObject values)
-                foreach (var (target, source) in values)
-                {
-                    var text = DataSourceDefinitionKind.Str(source) ?? "";
-                    if (text.StartsWith("step:", StringComparison.Ordinal))
-                    {
-                        var from = text[5..];
-                        var name = from.Contains('.') ? from[..from.IndexOf('.')] : from;
-                        if (!from.Contains('.') || from.EndsWith('.')) errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A step source is step:name.key."));
-                        else if (!earlier.TryGetValue(name, out var keys)) errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not an earlier step (a step can only use the result of a step before it)."));
-                        else if (keys is not null && from[(name.Length + 1)..] is var key && (key.StartsWith("before.", StringComparison.Ordinal) || key.StartsWith("after.", StringComparison.Ordinal)) && !keys.Contains(key))
-                            errors.Add(new($"{at}/values/{target}", "not-readable", "Def_Err_UnknownField", $"'{key}' is not returned by step '{name}': before.X and after.X name a readable property X of its entity."));
-                    }
-                    else if (StepTexts.Is(text))   // SCRUM-1250 (ERP round 1): text:..., a line composed from the posted values and the earlier steps
-                    {
-                        if (!StepTexts.Fits(text)) errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", $"A text source is text: and 1 to {StepTexts.MaxLength} characters."));
-                        foreach (var unknown in StepTexts.Steps(text).Where(n => !earlier.ContainsKey(n)))
-                            errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{unknown}' is not an earlier step (a step can only use the result of a step before it)."));
-                    }
-                    else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || text is ContextEmployee or ContextUserId or ContextUserName))   // SCRUM-1250 (wave 2): context:employeeId, context:userId
-                        errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text, text:line, step:name.key, context:employeeId, context:userId or context:userName."));
-                }
+                foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
             else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
-            // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
-            if (step["when"] is { } when)
-            {
-                if (DataSourceDefinitionKind.Str(when) is not { Length: > 0 and <= 2000 } expression) errors.Add(new($"{at}/when", "wrong-type", "Def_Err_Type", "when is an expression over values and steps."));
-                else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots)) errors.Add(new($"{at}/when", whenError!.Code, "Def_Err_Expression", whenError.Message));
-            }
-
-            if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{AfterRefusal}", "wrong-type", "Def_Err_Type", "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone."));
+            if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
+            if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _)))
+                errors.Add(new($"{at}/{AfterRefusal}", "wrong-type", "Def_Err_Type",
+                    "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone."));
 
             if (step["as"] is { } alias)
             {
-                var asName = DataSourceDefinitionKind.Str(alias);
+                var asName = Str(alias);
                 if (asName is null || !Name.IsMatch(asName)) errors.Add(new($"{at}/as", "invalid-name", "Def_Err_Type", "as is a name of letters, digits and _, starting with a letter."));
                 else if (!earlier.TryAdd(asName, returnedKeys)) errors.Add(new($"{at}/as", "duplicate", "Def_Err_Duplicate", $"The step name '{asName}' is used twice."));
             }
         }
         return errors;
+    }
+
+    // one source of the values of a step; earlier: the named steps before it, each with the before. and after. keys it returns (null = not checked)
+    private static void CheckSource(string at, string text, Dictionary<string, IReadOnlyCollection<string>?> earlier, List<DefinitionFieldError> errors)
+    {
+        void Wrong(string message) => errors.Add(new(at, "wrong-source", "Def_Err_Type", message));
+        void Unknown(string name)
+            => errors.Add(new(at, "unknown-step", "Def_Err_UnknownField", $"'{name}' is not an earlier step (a step can only use the result of a step before it)."));
+
+        if (text.StartsWith("step:", StringComparison.Ordinal))
+        {
+            var from = text[5..];
+            var name = from.Contains('.') ? from[..from.IndexOf('.')] : from;
+            if (!from.Contains('.') || from.EndsWith('.')) Wrong("A step source is step:name.key.");
+            else if (!earlier.TryGetValue(name, out var keys)) Unknown(name);
+            else if (keys is not null && from[(name.Length + 1)..] is var key && !keys.Contains(key)
+                && (key.StartsWith("before.", StringComparison.Ordinal) || key.StartsWith("after.", StringComparison.Ordinal)))
+                errors.Add(new(at, "not-readable", "Def_Err_UnknownField",
+                    $"'{key}' is not returned by step '{name}': before.X and after.X name a readable property X of its entity."));
+        }
+        else if (StepTexts.Is(text))   // SCRUM-1250 (ERP round 1): text:..., a line composed from the posted values and the earlier steps
+        {
+            if (!StepTexts.Fits(text)) Wrong($"A text source is text: and 1 to {StepTexts.MaxLength} characters.");
+            foreach (var unknown in StepTexts.Steps(text).Where(n => !earlier.ContainsKey(n))) Unknown(unknown);
+        }
+        else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)
+            || text is ContextEmployee or ContextUserId or ContextUserName))
+            Wrong("A source is field:name, literal:text, text:line, step:name.key, context:employeeId, context:userId or context:userName.");
+    }
+
+    // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
+    private static void CheckWhen(string at, JsonNode when, List<DefinitionFieldError> errors)
+    {
+        if (Str(when) is not { Length: > 0 and <= 2000 } expression)
+            errors.Add(new(at, "wrong-type", "Def_Err_Type", "when is an expression over values and steps."));
+        else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots))
+            errors.Add(new(at, whenError!.Code, "Def_Err_Expression", whenError.Message));
     }
 
     private async Task<string?> ActorAsync(string source, string? userName, CancellationToken ct)
@@ -288,19 +297,19 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
             foreach (var node in steps.OfType<JsonObject>())
             {
-                var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
-                try { if (!Runs(DataSourceDefinitionKind.Str(node["when"]), invocation.Values, returned)) continue; }   // SCRUM-1250 (wave 2, P14): skipped, not refused
+                var handler = handlers[Str(node["handler"])!];
+                try { if (!Runs(Str(node["when"]), invocation.Values, returned)) continue; }   // SCRUM-1250 (wave 2, P14): skipped, not refused
                 catch (PEMS.Application.Expressions.ExpressionException e)
                 {
-                    return BrokenConditions.Refused(services, e, $"the step {DataSourceDefinitionKind.Str(node["as"]) ?? handler.Key} of an action", invocation.Values.GetValueOrDefault("id"));
+                    return BrokenConditions.Refused(services, e, $"the step {Str(node["as"]) ?? handler.Key} of an action", invocation.Values.GetValueOrDefault("id"));
                 }
-                if (!StepAllowed(handler, invocation.Roles))
-                    return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+                if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles))
+                    return ActionOutcome.NotPermitted;
 
                 var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);
                 foreach (var (target, source) in node["values"] as JsonObject ?? [])
                 {
-                    var text = DataSourceDefinitionKind.Str(source) ?? "";
+                    var text = Str(source) ?? "";
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                         : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
@@ -312,7 +321,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 if (node[AfterRefusal] is JsonValue kv && kv.TryGetValue<bool>(out var keep) && keep) { kept.Add(() => handler.ExecuteAsync(call, ct)); continue; }
                 var outcome = await handler.ExecuteAsync(call, ct);
                 if (!outcome.Ok) return outcome;                      // the first refusal stops everything; the transaction is rolled back by the runner
-                var alias = DataSourceDefinitionKind.Str(node["as"]);
+                var alias = Str(node["as"]);
                 if (alias is not null && outcome.Returned is not null)
                     foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
                 last = outcome;

@@ -13,11 +13,6 @@
     "menu": { "order": 10, "icon": "bi-speedometer2" },
     "pages": {
       "home": {
-        "title": { "en": "Dashboard", "fa": "داشبورد" },
-        "description": {
-          "en": "Home dashboard: counts, my work, documents by status, discipline performance and my widgets (page definition)",
-          "fa": "داشبورد اصلی: شمارنده‌ها، کارهای من، مدارک بر اساس وضعیت، عملکرد دیسیپلین‌ها و ویجت‌های من (تعریف صفحه)"
-        },
         "parts": {
           "header": [
             {

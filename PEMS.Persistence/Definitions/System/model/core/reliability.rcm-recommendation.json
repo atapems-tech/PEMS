@@ -26,21 +26,12 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "en": "Equipment", "fa": "تجهیز" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       { "slug": "strategy", "type": "lookup", "title": { "en": "Strategy", "fa": "استراتژی" }, "target": "maintenance.strategy", "required": true },
       { "slug": "decision", "type": "lookup", "title": { "en": "RCM decision", "fa": "تصمیم RCM" }, "target": "reliability.rcm-decision" },
       {
         "slug": "reason",
         "type": "text",
-        "title": { "en": "Reason", "fa": "دلیل" },
         "maxLength": 100,
         "required": true,
         "choices": [
@@ -57,7 +48,6 @@
       {
         "slug": "status",
         "type": "text",
-        "title": { "en": "Status", "fa": "وضعیت" },
         "maxLength": 30,
         "default": "PENDING",
         "choices": [
@@ -67,7 +57,7 @@
         ]
       },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-notes", "type": "text", "title": { "en": "Review notes", "fa": "یادداشت بازبینی" }, "multiline": true, "maxLength": 4000 }
     ],
@@ -87,11 +77,7 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": {
-                "id": "rcm-filters",
-                "resetUrl": "/p/reliability-rcm-feedback",
-                "fields": [{ "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }]
-              },
+              "inputs": { "id": "rcm-filters", "resetUrl": "/p/reliability-rcm-feedback", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.rcm-recommendation.status.options", "valueField": "value" }] }
             },
             {
@@ -123,18 +109,18 @@
                 "url": "/d/rel-recommendations?f.status={{params.status|url}}",
                 "idField": "rcmReviewRecommendationId",
                 "columns": [
-                  { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
+                  { "field": "equipmentTagNumber", "width": 140 },
                   { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
                   { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
                   { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
-                  { "key": "evidence", "header": { "en": "Evidence", "fa": "شواهد" }, "width": 260 },
-                  { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100, "type": "number" },
-                  { "key": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130, "type": "number" },
-                  { "key": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
-                  { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100, "type": "number" },
-                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
+                  { "field": "evidence", "width": 260 },
+                  { "field": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
+                  { "field": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130 },
+                  { "field": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
+                  { "field": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
+                  { "field": "statusText", "width": 110 },
                   { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
-                  { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
+                  { "field": "reviewedBy", "width": 120 },
                   { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
                   { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 },
                   {
@@ -368,32 +354,29 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
-                "values": { "id": "field:id" }
+                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
+                "permission": "Reliability.Approve"
               },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'PENDING'",
-                      "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                    }
-                  ],
-                  "values": { "status": "'ACCEPTED'", "now": "now()" }
-                },
+                "refuse": [
+                  {
+                    "when": "values.status != 'PENDING'",
+                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
+                  }
+                ],
+                "compute": { "status": "'ACCEPTED'", "now": "now()" },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "parameters": {
-                  "gate": "review",
-                  "permission": "Reliability.Approve",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
-                },
-                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "id": "step:r.id",
+                "gate": "review",
+                "permission": "Reliability.Approve",
+                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
+                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           },
@@ -406,32 +389,29 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
-                "values": { "id": "field:id" }
+                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
+                "permission": "Reliability.Approve"
               },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'PENDING'",
-                      "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                    }
-                  ],
-                  "values": { "status": "'REJECTED'", "now": "now()" }
-                },
+                "refuse": [
+                  {
+                    "when": "values.status != 'PENDING'",
+                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
+                  }
+                ],
+                "compute": { "status": "'REJECTED'", "now": "now()" },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "parameters": {
-                  "gate": "review",
-                  "permission": "Reliability.Approve",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
-                },
-                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "id": "step:r.id",
+                "gate": "review",
+                "permission": "Reliability.Approve",
+                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
+                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           }
@@ -442,15 +422,15 @@
       "rcm-strategies-own": {
         "title": { "en": "Active strategies of one equipment", "fa": "استراتژی‌های فعال یک تجهیز" },
         "recordType": "maintenance.strategy",
-        "where": { "is-active": true },
         "fields": ["failure-mode-code", { "name": "equipment", "hidden": true }],
+        "where": { "is-active": true },
         "as": { "equipmentId": "equipment", "code": "failure-mode-code" }
       },
       "rcm-strategies-assigned": {
         "title": { "en": "Active strategies assigned to equipment", "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها" },
         "recordType": "maintenance.strategy-assignment",
-        "where": { "is-active": true, "status": "Active" },
         "fields": ["status", { "name": "strategy", "hidden": true }, { "name": "equipment", "hidden": true }],
+        "where": { "is-active": true, "status": "Active" },
         "as": { "strategyId": "strategy", "equipmentId": "equipment" }
       },
       "rcm-strategy-equipment": {

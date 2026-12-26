@@ -41,7 +41,7 @@ public static class StagedImportUse
 
     /// <summary><c>sheets.nameFrom</c>: the sheet name the form gives, or null when it gives none.</summary>
     public static string? SheetFrom(JsonObject p, IReadOnlyDictionary<string, string?> values)
-        => EntityJson.Str((p["sheets"] as JsonObject)?["nameFrom"]) is { } field && values.GetValueOrDefault(field) is { } name && !string.IsNullOrWhiteSpace(name) ? name.Trim() : null;
+        => Str((p["sheets"] as JsonObject)?["nameFrom"]) is { } field && values.GetValueOrDefault(field) is { } name && !string.IsNullOrWhiteSpace(name) ? name.Trim() : null;
 
     /// <summary>The cells a profile keeps (<c>cells</c>), by sheet and source row, from what the reader read.</summary>
     public sealed class Kept
@@ -68,7 +68,7 @@ public static class StagedImportUse
     public static string Key(object? value) => MultiSpace.Replace((value is null or DBNull ? "" : EntityJson.Show(value)).Trim(), " ").ToLowerInvariant();
 
     /// <summary>Whether the profile commits a line against the record that is already there (<c>existing</c> mode <c>use</c>).</summary>
-    public static bool Uses(JsonObject p) => (p["existing"] is JsonObject o ? EntityJson.Str(o["mode"]) : EntityJson.Str(p["existing"])) == Mode;
+    public static bool Uses(JsonObject p) => (p["existing"] is JsonObject o ? Str(o["mode"]) : Str(p["existing"])) == Mode;
 
     /// <summary>The existing records of a profile's <c>existing.match</c>, prepared once: each rule's text of every record, in the order of the record ids.</summary>
     public sealed class Pool
@@ -79,9 +79,9 @@ public static class StagedImportUse
         public Pool(JsonNode? existing, IEnumerable<StagedImportClassifier.ExistingTarget>? targets)
         {
             var ordered = (targets ?? []).OrderBy(t => t.Id).ToList();
-            foreach (var rule in ((existing as JsonObject)?["match"] as JsonArray ?? []).OfType<JsonObject>())
-                if (EntityJson.Str(rule["field"]) is { } field)
-                    rules.Add((field, EntityJson.Str(rule["how"]) == "near",
+            foreach (var rule in Objects((existing as JsonObject)?["match"]))
+                if (Str(rule["field"]) is { } field)
+                    rules.Add((field, Str(rule["how"]) == "near",
                         ordered.Select(t => new Entry(t, Key(t.Values.GetValueOrDefault(field)))).Where(e => e.Text.Length > 0).ToList()));
         }
 
@@ -142,15 +142,15 @@ public static class StagedImportUse
         if (spec is null || headers is null || cells is null) return null;
         var exact = spec["exact"] as JsonObject;
         var names = spec["names"] as JsonObject;
-        var ignore = EntityJson.Str(spec["ignore"]) ?? "";
+        var ignore = Str(spec["ignore"]) ?? "";
         string Normal(string header) => new(StagedImportReader.NormaliseHeader(header).Where(ch => !ignore.Contains(ch)).ToArray());
         var list = new JsonArray();
         for (var c = 1; c <= headers.Count; c++)
         {
             var header = headers[c - 1];
             if (string.IsNullOrEmpty(header) || !cells.TryGetValue(c.ToString(CultureInfo.InvariantCulture), out var value) || value.Length == 0) continue;
-            var name = (exact is not null && exact.TryGetPropertyValue(header, out var e) ? EntityJson.Str(e) : null)
-                ?? (names is not null && names.TryGetPropertyValue(Normal(header), out var n) ? EntityJson.Str(n) : null);
+            var name = (exact is not null && exact.TryGetPropertyValue(header, out var e) ? Str(e) : null)
+                ?? (names is not null && names.TryGetPropertyValue(Normal(header), out var n) ? Str(n) : null);
             list.Add(new JsonObject { ["column"] = c, ["header"] = header, ["name"] = name, ["value"] = value });
         }
         return list;
@@ -158,7 +158,7 @@ public static class StagedImportUse
 
     /// <summary>The candidates of a lookup with their code normalised by the lookup's <c>codeNormalizer</c>.</summary>
     public static IReadOnlyList<StagedImportClassifier.LookupCandidate> Normalised(IReadOnlyList<StagedImportClassifier.LookupCandidate> candidates, JsonObject spec)
-        => EntityJson.Str(spec["codeNormalizer"]) is { } normalizer
+        => Str(spec["codeNormalizer"]) is { } normalizer
             ? candidates.Select(c => c.Code is null ? c : c with { Code = StagedImportParser.Normalize(c.Code, normalizer) }).ToList()
             : candidates;
 
@@ -171,7 +171,7 @@ public static class StagedImportUse
         if (taken is null) return;
         foreach (var (name, node) in taken)
         {
-            if (RecordFields.Of(target, name) is not { } field || EntityJson.Str(node) is not { } template) continue;
+            if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } template) continue;
             var current = row.GetValueOrDefault(field.Name);
             var free = current is not (null or "") && Convert.ToInt32(await RecordDb.ScalarAsync(db,
                 $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, field.Name)} = @p0;", [current], ct) ?? 0, CultureInfo.InvariantCulture) == 0;
@@ -194,7 +194,7 @@ public static class StagedImportUse
     /// <summary>The check of these properties in a profile, each refused at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
-        static bool TextMap(JsonNode? n) => n is JsonObject o && o.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x.Value)));
+        static bool TextMap(JsonNode? n) => n is JsonObject o && o.All(x => !string.IsNullOrWhiteSpace(Str(x.Value)));
 
         if (p["existing"] is JsonObject existing && existing["match"] is { } match)
         {
@@ -203,9 +203,9 @@ public static class StagedImportUse
                 for (var i = 0; i < rules.Count; i++)
                 {
                     var at = $"/existing/match/{i}";
-                    if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } field) { errors.WrongType(at, "A match rule is { field, how }."); continue; }
+                    if (rules[i] is not JsonObject rule || Str(rule["field"]) is not { } field) { errors.WrongType(at, "A match rule is { field, how }."); continue; }
                     RecordFields.CheckNames([field], at + "/field", errors);
-                    if (rule["how"] is { } how && EntityJson.Str(how) is not ("same" or "near")) errors.WrongType(at + "/how", "how is same or near.");
+                    if (rule["how"] is { } how && Str(how) is not ("same" or "near")) errors.WrongType(at + "/how", "how is same or near.");
                     foreach (var x in rule) if (!CatalogInputs.Of("import.profile.matchRule").Contains(x.Key)) errors.Unknown($"{at}/{x.Key}", $"'{x.Key}' is not a property of a match rule.");
                 }
         }
@@ -215,11 +215,11 @@ public static class StagedImportUse
             if (!TextMap(taken)) errors.WrongType("/taken", "taken maps a field to the template it takes when its value is empty or already held.");
             else RecordFields.CheckNames(((JsonObject)taken).Select(x => x.Key), "/taken", errors);
         }
-        if (p["cells"] is { } cells && (cells is not JsonObject c || c.Any(x => !CatalogInputs.Of("import.profile.cells").Contains(x.Key) || (x.Key == "ignore" ? EntityJson.Str(x.Value) is null : !TextMap(x.Value)))))
+        if (p["cells"] is { } cells && (cells is not JsonObject c || c.Any(x => !CatalogInputs.Of("import.profile.cells").Contains(x.Key) || (x.Key == "ignore" ? Str(x.Value) is null : !TextMap(x.Value)))))
             errors.WrongType("/cells", "cells is { exact: { header: name }, names: { normalised header: name }, ignore: characters }.");
-        if (p["sheets"] is JsonObject sheets && sheets["nameFrom"] is { } nameFrom && string.IsNullOrWhiteSpace(EntityJson.Str(nameFrom))) errors.WrongType("/sheets/nameFrom", "sheets.nameFrom is the form field that names the sheet.");
+        if (p["sheets"] is JsonObject sheets && sheets["nameFrom"] is { } nameFrom && string.IsNullOrWhiteSpace(Str(nameFrom))) errors.WrongType("/sheets/nameFrom", "sheets.nameFrom is the form field that names the sheet.");
         if (p["lookups"] is JsonObject lookups)
             foreach (var (field, spec) in lookups)
-                if (spec is JsonObject l && l["codeNormalizer"] is { } normalizer && string.IsNullOrWhiteSpace(EntityJson.Str(normalizer))) errors.WrongType($"/lookups/{field}/codeNormalizer", "codeNormalizer is a normalizer (trim, upper, capture:...).");
+                if (spec is JsonObject l && l["codeNormalizer"] is { } normalizer && string.IsNullOrWhiteSpace(Str(normalizer))) errors.WrongType($"/lookups/{field}/codeNormalizer", "codeNormalizer is a normalizer (trim, upper, capture:...).");
     }
 }

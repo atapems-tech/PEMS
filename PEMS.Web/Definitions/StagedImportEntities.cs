@@ -31,8 +31,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     /// <summary>SCRUM-1250 (MDR): a lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model when it has one.</summary>
     public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
-        => type.Field(name) ?? (EntityJson.Str(spec?["entity"]) is { Length: > 0 } entity
-            ? new RecordField(name, "lookup", null, false, 0, 0, false, false, "entity:" + entity, null, null, null, null, null) { TargetLabel = EntityJson.Str(spec?["label"]) ?? EntityJson.Str(spec?["name"]) }
+        => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
+            ? new RecordField(name, "lookup", null, false, 0, 0, false, false, "entity:" + entity, null, null, null, null, null) { TargetLabel = Str(spec?["label"]) ?? Str(spec?["name"]) }
             : null);
 
     // ---- stage: the candidates of a lookup field
@@ -41,7 +41,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<IReadOnlyList<StagedImportClassifier.LookupCandidate>?> CandidatesAsync(RecordField field, JsonObject spec, IReadOnlyDictionary<string, object?> context, CancellationToken ct)
     {
         if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return null;
-        string? Named(string key, string? fallback) => (EntityJson.Str(spec[key]) ?? fallback) is { } name && entity.Readable.Contains(name) ? name : null;
+        string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && entity.Readable.Contains(name) ? name : null;
         var code = Named("code", null);
         var title = Named("name", field.TargetLabel);
         var aliases = Named("aliases", null);
@@ -54,8 +54,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         var rows = await RowsAsync(entity, names, scope, ct);
         // SCRUM-1350 (ERP round 1): parentCode { entity, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
         Dictionary<int, string>? parentCodes = null;
-        if (parent is not null && spec["parentCode"] is JsonObject parentCode && catalog.Get(EntityJson.Str(parentCode["entity"])) is { } parentEntity
-            && EntityJson.Str(parentCode["code"]) is { } parentCodeName && parentEntity.Readable.Contains(parentCodeName))
+        if (parent is not null && spec["parentCode"] is JsonObject parentCode && catalog.Get(Str(parentCode["entity"])) is { } parentEntity
+            && Str(parentCode["code"]) is { } parentCodeName && parentEntity.Readable.Contains(parentCodeName))
         {
             var wanted = rows.Where(r => r[parent] is not null).Select(r => Convert.ToInt32(r[parent], CultureInfo.InvariantCulture)).ToHashSet();
             parentCodes = (await RowsAsync(parentEntity, [parentCodeName], new Dictionary<string, object?>(StringComparer.Ordinal), ct))
@@ -99,7 +99,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         if (spec["scope"] is not JsonObject given) return scope;
         foreach (var (property, from) in given)
         {
-            if (!entity.Readable.Contains(property) || EntityJson.Str(from) is not { } fieldName) return null;
+            if (!entity.Readable.Contains(property) || Str(from) is not { } fieldName) return null;
             var v = value(fieldName);
             if (Blank(v)) return null;
             scope[property] = v;
@@ -112,15 +112,15 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     {
         if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return $"'{field.Target}' is not an entity of the catalog.";
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
-            if (EntityJson.Str(spec[key]) is { } n && !entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
+            if (Str(spec[key]) is { } n && !entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
         foreach (var n in StagedImportConfirm.AgreeNames(spec))
             if (!entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
         foreach (var (property, _) in spec["scope"] as JsonObject ?? [])
             if (!entity.Readable.Contains(property)) return $"'{property}' is not a readable property of {entity.Name}.";
         if (spec["parentCode"] is JsonObject parentCode)   // SCRUM-1350 (ERP round 1): the parent entity and its code property
         {
-            if (catalog.Get(EntityJson.Str(parentCode["entity"])) is not { } parentEntity) return $"'{EntityJson.Str(parentCode["entity"])}' is not an entity of the catalog.";
-            if (EntityJson.Str(parentCode["code"]) is not { } parentCodeName || !parentEntity.Readable.Contains(parentCodeName)) return $"'{EntityJson.Str(parentCode["code"])}' is not a readable property of {parentEntity.Name}.";
+            if (catalog.Get(Str(parentCode["entity"])) is not { } parentEntity) return $"'{Str(parentCode["entity"])}' is not an entity of the catalog.";
+            if (Str(parentCode["code"]) is not { } parentCodeName || !parentEntity.Readable.Contains(parentCodeName)) return $"'{Str(parentCode["code"])}' is not a readable property of {parentEntity.Name}.";
         }
         return null;
     }
@@ -146,7 +146,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         var create = (spec as JsonObject)?["create"] as JsonObject;
         var used = EntityJson.Names(create?["requires"]).ToHashSet(StringComparer.Ordinal);
         foreach (var (_, template) in create?["values"] as JsonObject ?? [])
-            if (EntityJson.Str(template) is { } text)
+            if (Str(template) is { } text)
                 foreach (Match m in Token.Matches(text)) used.Add(m.Groups[1].Value);
         return others.Any(used.Contains);
     }
@@ -174,7 +174,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         foreach (var required in EntityJson.Names(create["requires"]))
             if (Blank(token(required))) return (null, null);
         var match = EntityJson.Names(spec["match"]);
-        var keyProperty = (match.Contains("code") ? EntityJson.Str(spec["code"]) : null) ?? EntityJson.Str(spec["name"]) ?? field.TargetLabel;
+        var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? field.TargetLabel;
         if (keyProperty is null || !entity.Readable.Contains(keyProperty)) return (null, Msg($"The lookup {field.Name} has no key property.", $"فیلد {field.Name} ویژگی کلید ندارد."));
         if (ScopeOf(entity, spec, token) is not { } scope) return (null, null);   // a scope field is empty: the field stays empty, as for a blank required field, and no row is searched or made outside the scope
         var cacheKey = entity.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
@@ -205,8 +205,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// </summary>
     public async Task<Linked> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
     {
-        if (catalog.Get(EntityJson.Str(link["entity"])) is not { } entity) return new(Msg("The link names an entity that is not in the catalog.", "پیوند به موجودیتی اشاره دارد که در فهرست نیست."), null, false);
-        var whens = link["when"] is JsonArray ? EntityJson.Names(link["when"]) : EntityJson.Str(link["when"]) is { } single ? [single] : (IReadOnlyList<string>)[];
+        if (catalog.Get(Str(link["entity"])) is not { } entity) return new(Msg("The link names an entity that is not in the catalog.", "پیوند به موجودیتی اشاره دارد که در فهرست نیست."), null, false);
+        var whens = link["when"] is JsonArray ? EntityJson.Names(link["when"]) : Str(link["when"]) is { } single ? [single] : (IReadOnlyList<string>)[];
         if (whens.Count > 0 && whens.All(w => Blank(token(w)))) return new(null, null, false);
         var (row, refusal) = Build(entity, link["values"] as JsonObject ?? [], token);
         if (refusal is not null) return new(refusal, null, false);

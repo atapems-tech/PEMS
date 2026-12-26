@@ -16,15 +16,17 @@ public sealed class BadgeTonesShippedTests
         _ => [],
     };
 
+    private static string? Name(JsonObject column) => (string?)(column["key"] ?? column["field"]);   // SCRUM-1443: a column of a part names the field it takes its title from
+
     private static List<(string Place, JsonObject Column)> Badges()
         => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
             .SelectMany(f => Objects(JsonNode.Parse(File.ReadAllText(f))).Where(o => o["columns"] is JsonArray).SelectMany(o => o["columns"]!.AsArray().OfType<JsonObject>())
                 .Where(c => c["type"] is JsonValue t && t.TryGetValue<string>(out var type) && type == "badge")
-                .Select(c => (Path.GetFileNameWithoutExtension(f) + ": " + (string?)c["key"], c))).ToList();
+                .Select(c => (Path.GetFileNameWithoutExtension(f) + ": " + Name(c), c))).ToList();
 
     [Fact]
     public void A_state_column_says_its_tones()
-        => Assert.Empty(Badges().Where(b => States.Contains((string?)b.Column["key"]) && b.Column["tones"] is not JsonObject { Count: > 0 }).Select(b => b.Place));
+        => Assert.Empty(Badges().Where(b => States.Contains(Name(b.Column)) && b.Column["tones"] is not JsonObject { Count: > 0 }).Select(b => b.Place));
 
     [Fact]
     public void Every_tone_is_one_the_grid_draws()

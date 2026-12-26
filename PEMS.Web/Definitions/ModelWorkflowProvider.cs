@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed record FlowAsk(JsonNode? Deny, string? Permission, bool SkipIdle, bool SkipUnavailable)
 {
-    public static FlowAsk Of(JsonObject? p) => new(p?["deny"], EntityJson.Str(p?[RecordAccess.Permission]), EntityJson.Str(p?["idle"]) == "skip", EntityJson.Str(p?["unavailable"]) == "skip");
+    public static FlowAsk Of(JsonObject? p) => new(p?["deny"], Str(p?[RecordAccess.Permission]), Str(p?["idle"]) == "skip", Str(p?["unavailable"]) == "skip");
 }
 
 /// <summary>
@@ -55,7 +55,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     }
 
     private static Task<RecordType?> NamedAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => FlowPlace.NamedAsync(services, EntityJson.Str(invocation.Parameters?["recordType"]), EntityJson.Str(invocation.Parameters?[FlowStep.Flow]), ct);
+        => FlowPlace.NamedAsync(services, Str(invocation.Parameters?["recordType"]), Str(invocation.Parameters?[FlowStep.Flow]), ct);
 
     /// <summary>The step the request names.</summary>
     private static string? Asked(ActionInvocation invocation)
@@ -70,10 +70,10 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         RecordFields.CheckKey(parameters, errors);
         FlowStep.CheckFlow(parameters, errors);
         foreach (var name in new[] { "idle", "unavailable" })
-            if (parameters?[name] is { } skip && EntityJson.Str(skip) != "skip") errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", name + " is \"skip\"."));
-        if (parameters?[ActAs] is { } actAs && !(EntityJson.Str(actAs) is { Length: > 0 and <= 100 } template && (template.Contains("{employee}", StringComparison.Ordinal) || template.Contains("{discipline}", StringComparison.Ordinal))))
-            errors.Add(new("/" + ActAs, "wrong-type", "Def_Err_Type", "actAs is a participant name with {employee} or {discipline} of the signed-in user."));
-        if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.Add(new("/version", "wrong-type", "Def_Err_Type", "version is the name of the posted row version."));
+            if (parameters?[name] is { } skip && Str(skip) != "skip") errors.WrongType("/" + name, name + " is \"skip\".");
+        if (parameters?[ActAs] is { } actAs && !(Str(actAs) is { Length: > 0 and <= 100 } template && (template.Contains("{employee}", StringComparison.Ordinal) || template.Contains("{discipline}", StringComparison.Ordinal))))
+            errors.WrongType("/" + ActAs, "actAs is a participant name with {employee} or {discipline} of the signed-in user.");
+        if (parameters?["version"] is { } version && !RecordSql.IsName(Str(version))) errors.WrongType("/version", "version is the name of the posted row version.");
         if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
@@ -83,16 +83,16 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     {
         var values = invocation.Values;
         if (!int.TryParse(new[] { "id", "recordId", "instanceId" }.Select(name => values.GetValueOrDefault(name)).FirstOrDefault(v => !string.IsNullOrEmpty(v)), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record is missing."), ("fa", "رکورد مشخص نیست.")));
+            return ActionOutcome.Refused(RefusalTexts.Missing);
         var transition = Asked(invocation);
         if (string.IsNullOrEmpty(transition)) transition = values.GetValueOrDefault("to")?.Trim();   // SCRUM-1250 (wave 2, P17): the status row a record with a scope moves to
         using var scope = ActionScope.Open(scopes);
         var type = await NamedAsync(scope.ServiceProvider, invocation, ct);
-        if (type is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (type is null) return ActionOutcome.NotSetUp;
         // SCRUM-1250 (Tasks): "version" = the posted name of the row version the page was built on, "stale" = the refusal text; a changed row is refused before the move
-        if (EntityJson.Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
+        if (Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
         {
-            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RecordWrites.Stale;
+            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RefusalTexts.Stale;
             var column = ModelViews.VersionColumnOf(type);
             var bytes = RecordWrites.Version(postedVersion);
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -114,7 +114,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     }
 
     private static async Task<ActionInvocation> AsAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => EntityJson.Str(invocation.Parameters?[ActAs]) is { } template
+        => Str(invocation.Parameters?[ActAs]) is { } template
             && Participant(template, await FlowUser.OfAsync(services.GetRequiredService<PEMSDbContext>(), invocation.UserName, invocation.Roles, ct)) is { } participant
             ? invocation with { Roles = [.. invocation.Roles, participant] } : invocation;
 }
@@ -174,7 +174,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
             if (await ModelFlowRows.ResolveAsync(services, db, flow, scoped, row, ct) is not { } resolved) return ([], 0);
             flow = resolved.Flow;
             storedStatus = ModelFlowRows.Current(flow, scoped, row);
-            gateOpen = EntityJson.Str(scoped["gate"]) is not { } gate || await RecordGates.AllowsAsync(services, db, type, gate, id, request.Roles, request.UserName, ct);
+            gateOpen = Str(scoped["gate"]) is not { } gate || await RecordGates.AllowsAsync(services, db, type, gate, id, request.Roles, request.UserName, ct);
         }
         var history = part is null or "stages" or "history" ? await ModelFlows.HistoryAsync(db, type, id, ct) : [];
         var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
@@ -225,8 +225,8 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
     public static IEnumerable<TranslatableText> Warnings(FlowStatus? current, FlowInfo? info, IReadOnlyList<DateTime> openEntries, DateTime now)
     {
         if (current is not { Final: false }) yield break;
-        if (info is { Started: true, WaitingFor.Count: 0 }) yield return TranslatableText.Of(("en", "The current stage has no pending participant."), ("fa", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد."));
-        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return TranslatableText.Of(("en", "The current stage is past its time."), ("fa", "مهلت مرحله‌ی جاری گذشته است."));
+        if (info is { Started: true, WaitingFor.Count: 0 }) yield return Msg("The current stage has no pending participant.", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد.");
+        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return Msg("The current stage is past its time.", "مهلت مرحله‌ی جاری گذشته است.");
     }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>

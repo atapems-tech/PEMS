@@ -33,14 +33,14 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 },
+      { "slug": "code", "type": "text", "maxLength": 50, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "name-fa", "type": "text", "maxLength": 200 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
-      { "slug": "job-plan", "type": "lookup", "title": { "en": "Job plan", "fa": "طرح کار" }, "target": "work.job-plan" },
+      { "slug": "job-plan", "type": "lookup", "target": "work.job-plan" },
       { "slug": "trigger-type", "type": "text", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
       { "slug": "interval-days", "type": "number", "title": { "en": "Interval (days)", "fa": "بازه (روز)" } },
       { "slug": "meter-type", "type": "text", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
@@ -48,7 +48,7 @@
       { "slug": "applicable-criticality-classes", "type": "text", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 }
+      { "slug": "display-order", "type": "number", "default": 0 }
     ],
     "access": {
       "everyone": ["read", "edit"],

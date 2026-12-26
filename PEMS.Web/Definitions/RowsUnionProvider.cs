@@ -24,19 +24,19 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Add(new("/sources", "required", "Def_Err_Required", "sources is required.")); return errors; }
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of rows-union."));
-        if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !Slug.IsValid(EntityJson.Str(s))))
-            errors.Add(new("/sources", "wrong-type", "Def_Err_Type", $"sources is a list of 1 to {MaxSources} grid data source keys."));
-        if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(EntityJson.Str(n)))))
-            errors.Add(new("/pass", "wrong-type", "Def_Err_Type", $"pass is a list of 1 to {MaxPass} request parameter names handed on to every source."));
-        if (parameters["require"] is { } require && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(EntityJson.Str(n)))))
-            errors.Add(new("/require", "wrong-type", "Def_Err_Type", $"require is a list of 1 to {MaxPass} request parameter names that must hold a text."));
+        if (parameters is null) { errors.Required("/sources", "sources is required."); return errors; }
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-union");
+        if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !IsSlug(s)))
+            errors.WrongType("/sources", $"sources is a list of 1 to {MaxSources} grid data source keys.");
+        if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(Str(n)))))
+            errors.WrongType("/pass", $"pass is a list of 1 to {MaxPass} request parameter names handed on to every source.");
+        if (parameters["require"] is { } require && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(Str(n)))))
+            errors.WrongType("/require", $"require is a list of 1 to {MaxPass} request parameter names that must hold a text.");
         if (parameters["min"] is { } min && !(min is JsonValue mv && mv.TryGetValue<int>(out var least) && least is >= 1 and <= 20))
-            errors.Add(new("/min", "wrong-type", "Def_Err_Type", "min is the least number of characters of a required parameter, 1 to 20."));
-        if (parameters["distinct"] is { } distinct && !RecordSql.IsName(EntityJson.Str(distinct))) errors.Add(new("/distinct", "invalid-name", "Def_Err_Key", "distinct is a column of the rows."));
-        if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
+            errors.WrongType("/min", "min is the least number of characters of a required parameter, 1 to 20.");
+        if (parameters["distinct"] is { } distinct && !RecordSql.IsName(Str(distinct))) errors.InvalidName("/distinct", "distinct is a column of the rows.");
+        if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
+            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         RowsUnionList.Check(parameters, errors);   // SCRUM-1111 (ERP finish B3): "sort": the whole list, sorted and paged as a grid
         return errors;
     }

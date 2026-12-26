@@ -187,13 +187,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     /// <summary>Marks a running instance and its open stages as migrated, with a history row that says so.</summary>
     private void Close(WorkflowInstance instance, List<WorkflowInstanceStage> open)
     {
-        foreach (var s in open) s.Status = "Migrated";
-        db.WorkflowHistories.Add(new WorkflowHistory
-        {
-            WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
-            Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,
-        });
-        instance.Status = "Migrated";
+        CutoverWriter.Close(db, flow, instance, open);
         _report.Closed++;
     }
 
@@ -203,24 +197,11 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
 /// <summary>SCRUM-1303 (C2): the cut-over's writes to the model, its history, the task tables and the ledger.</summary>
 public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow) : ICutoverTarget
 {
-    private const string LedgerSelect = "SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;";
-
-    private const string HistoryInsert = """
-        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action])
-        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12);
-        """;
-
-    private const string TaskInsert = """
-        INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
-        """;
-
     private const string Actor = "system";
 
-    private string Module => RecordSql.IsModelKey(type.FlowKey, out var module, out _) ? module : "";
-    private string Model => RecordSql.IsModelKey(type.FlowKey, out _, out var model) ? model : "";
+    private readonly CutoverWriter _write = new(db, type, type.FlowKey, Actor);
 
-    public async Task<bool> DoneAsync(CancellationToken ct)
-        => Convert.ToInt32(await RecordDb.ScalarAsync(db, LedgerSelect, [Module, Model, ModelFlowCutover.LedgerChange], ct), CultureInfo.InvariantCulture) > 0;
+    public Task<bool> DoneAsync(CancellationToken ct) => _write.DoneAsync(ModelFlowCutover.LedgerChange, ct);
 
     public async Task<IReadOnlyList<Dictionary<string, object?>>> RecordsAsync(CancellationToken ct)
     {
@@ -228,17 +209,13 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
         return await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};", [], names, ct);
     }
 
-    public Task SetStatusAsync(int id, string status, CancellationToken ct)
-    {
-        var (column, stored) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
-        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [stored, id], ct);
-    }
+    public Task SetStatusAsync(int id, string status, CancellationToken ct) => _write.SetStatusAsync(id, status, ct);
 
     public Task AddHistoryAsync(int id, CutoverHistoryRow r, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, HistoryInsert, [Module, Model, id, r.Transition, r.From, r.To, r.Comment, r.Role, r.CreatedBy, r.CreatedAtUtc, r.Employee, r.Legacy, r.Action], ct);
+        => _write.AddHistoryAsync(new(id, r.Transition, r.From, r.To, r.Comment, r.Role, r.CreatedBy, r.Employee, r.Legacy, r.Action, r.CreatedAtUtc), ct);
 
-    public async Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct)
-        => ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, TaskInsert, [Module, Model, id, status, enteredAtUtc, state, details, Actor], ct))!.Value;
+    public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct)
+        => _write.OpenTaskAsync(id, status, enteredAtUtc, state, details, ct);
 
     public async Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
     {
@@ -249,11 +226,9 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
 
     public async Task<bool> HasTaskAsync(int id, CancellationToken ct) => await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not null;
 
-    public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, candidate.Employee, candidate.Selected, candidate.Reason, Actor], ct);
+    public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) => _write.AddCandidateAsync(task, candidate, ct);
 
-    public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, EntityFlowCutoverRun.VoteCarry, [task, Module, Model, id, status, vote.Participant, vote.Decision, vote.When, Actor], ct);
+    public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) => _write.AddVoteAsync(task, id, status, vote, ct);
 
     public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct)
         => OrUndoneAsync(row, userName, call => ModelFlows.StartedAsync(services, db, flow, type, row, call, ct), ct);
@@ -273,7 +248,7 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     }
 
     public Task LedgerAsync(CutoverReport report, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, ModelSql.Ledger, [Module, Model, 0, ModelFlowCutover.LedgerChange, flow.ModelKey, report.Summary(), report.Complete ? "applied" : "failed",
+        => RecordDb.ExecuteAsync(db, ModelSql.Ledger, [_write.Module, _write.Model, 0, ModelFlowCutover.LedgerChange, flow.ModelKey, report.Summary(), report.Complete ? "applied" : "failed",
             report.Complete ? null : string.Join("; ", report.Unknown), Actor, null], ct);
 }
 

@@ -27,11 +27,11 @@
     },
     "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },
       { "slug": "person", "type": "user", "title": { "fa": "کارمند (نام کاربری)", "en": "Employee (user name)" }, "required": true },
       { "slug": "job-title", "type": "text", "title": { "fa": "عنوان شغل", "en": "Job title" }, "maxLength": 150, "required": true, "twin": "job-title-fa" },
       { "slug": "job-title-fa", "type": "text", "title": { "fa": "عنوان شغل (فارسی)", "en": "Job title (Persian)" }, "maxLength": 150, "required": true },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
       { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       {
         "slug": "exit-year",
@@ -153,7 +153,6 @@
     },
     "detail": {
       "km-key-employee-view": {
-        "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
         "description": { "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.", "en": "Details of a key employee with its rows." },
         "parts": {
           "content": [

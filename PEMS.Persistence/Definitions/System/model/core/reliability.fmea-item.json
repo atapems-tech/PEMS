@@ -37,7 +37,7 @@
         "targetLabel": "Title",
         "labelWith": "model"
       },
-      { "slug": "failure-mode", "type": "lookup", "title": { "en": "Failure mode", "fa": "حالت خرابی" }, "target": "maintenance.failure-mode", "required": true },
+      { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "required": true },
       { "slug": "cause", "type": "lookup", "title": { "en": "Failure cause", "fa": "علت خرابی" }, "target": "maintenance.failure-cause" },
       { "slug": "mechanism", "type": "number", "title": { "en": "Failure mechanism", "fa": "مکانیزم خرابی" } },
       { "slug": "effect", "type": "lookup", "title": { "en": "Failure effect", "fa": "اثر خرابی" }, "target": "maintenance.failure-effect" },
@@ -45,7 +45,7 @@
       { "slug": "detection-method", "type": "text", "title": { "en": "Detection method", "fa": "روش کشف" }, "multiline": true, "maxLength": 4000 },
       { "slug": "existing-control", "type": "text", "title": { "en": "Existing control", "fa": "کنترل موجود" }, "multiline": true, "maxLength": 4000 },
       { "slug": "recommended-action", "type": "text", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "severity", "type": "number", "title": { "en": "Severity", "fa": "شدت" } },
+      { "slug": "severity", "type": "number" },
       { "slug": "occurrence", "type": "number", "title": { "en": "Occurrence", "fa": "وقوع" } },
       { "slug": "detectability", "type": "number", "title": { "en": "Detectability", "fa": "قابلیت کشف" } },
       { "slug": "strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
@@ -69,24 +69,24 @@
             {
               "as": "mode",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.failure-mode",
-                "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
-                "permission": "RCMFMEA.Edit"
-              },
-              "values": { "id": "field:failureModeId" }
+              "recordType": "maintenance.failure-mode",
+              "id": "field:failureModeId",
+              "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
+              "permission": "RCMFMEA.Edit"
             },
             {
               "as": "analysis",
               "handler": "record.read",
-              "parameters": { "recordType": "reliability.fmea-analysis", "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." }, "permission": "RCMFMEA.Edit" },
-              "values": { "id": "field:fmeaAnalysisId" }
+              "recordType": "reliability.fmea-analysis",
+              "id": "field:fmeaAnalysisId",
+              "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." },
+              "permission": "RCMFMEA.Edit"
             },
             {
               "as": "open",
               "handler": "values.compute",
-              "values": { "state": "step:analysis.state" },
-              "parameters": { "values": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" } }
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "values": { "state": "step:analysis.state" }
             },
             {
               "as": "draft",
@@ -108,21 +108,22 @@
             {
               "as": "first",
               "handler": "values.compute",
-              "values": { "causes": "step:mode.causes" },
-              "parameters": { "values": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" } }
+              "compute": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" },
+              "values": { "causes": "step:mode.causes" }
             },
             {
               "as": "cause",
               "handler": "record.read",
               "when": "not isEmpty(steps.first.cause)",
-              "parameters": { "recordType": "maintenance.failure-cause", "permission": "RCMFMEA.Edit" },
-              "values": { "id": "step:first.cause" }
+              "recordType": "maintenance.failure-cause",
+              "id": "step:first.cause",
+              "permission": "RCMFMEA.Edit"
             },
             {
               "as": "way",
               "handler": "values.compute",
-              "values": { "mechanisms": "step:cause.mechanisms" },
-              "parameters": { "values": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" } }
+              "compute": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" },
+              "values": { "mechanisms": "step:cause.mechanisms" }
             },
             {
               "as": "new",
@@ -162,7 +163,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",
@@ -178,7 +179,7 @@
             "optionsFrom": "rcm-functional-failure-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "detection-method", "kind": "text", "label": { "en": "Detection method", "fa": "روش تشخیص" }, "maxLength": 500, "span": null },
+          { "field": "detection-method", "label": { "en": "Detection method", "fa": "روش تشخیص" }, "kind": "text", "maxLength": 500, "span": null },
           { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
           { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
           { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },

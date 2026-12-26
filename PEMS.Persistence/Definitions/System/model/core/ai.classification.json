@@ -40,22 +40,22 @@
       }
     },
     "fields": [
-      { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
-      { "slug": "document", "type": "number", "title": { "en": "Document", "fa": "مدرک" } },
-      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" } },
+      { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
+      { "slug": "document", "type": "number" },
+      { "slug": "category", "type": "text" },
       { "slug": "document-type", "type": "text", "title": { "en": "Document type", "fa": "نوع مدرک" } },
       { "slug": "discipline-code", "type": "text", "title": { "en": "Discipline", "fa": "دیسیپلین" } },
       { "slug": "project-hint", "type": "text", "title": { "en": "Project hint", "fa": "اشاره‌ی پروژه" } },
       { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "منطقه" } },
       { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "یونیت" } },
-      { "slug": "system", "type": "text", "title": { "en": "System", "fa": "سیستم" } },
+      { "slug": "system", "type": "text" },
       { "slug": "subsystem", "type": "text", "title": { "en": "Subsystem", "fa": "زیرسیستم" } },
       { "slug": "revision-no", "type": "text", "title": { "en": "Revision", "fa": "بازنگری" } },
-      { "slug": "issue-purpose", "type": "text", "title": { "en": "Issue purpose", "fa": "هدف صدور" } },
-      { "slug": "vendor-name", "type": "text", "title": { "en": "Vendor", "fa": "فروشنده" } },
+      { "slug": "issue-purpose", "type": "text" },
+      { "slug": "vendor-name", "type": "text" },
       { "slug": "mr-number", "type": "text", "title": { "en": "MR number", "fa": "شماره MR" } },
       { "slug": "equipment-tag", "type": "text", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
-      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "default": 0 },
+      { "slug": "confidence", "type": "decimal", "default": 0 },
       {
         "slug": "confidence-level",
         "type": "text",
@@ -72,7 +72,6 @@
       {
         "slug": "review-status",
         "type": "text",
-        "title": { "en": "Review status", "fa": "وضعیت بررسی" },
         "maxLength": 20,
         "default": "Draft",
         "choices": [

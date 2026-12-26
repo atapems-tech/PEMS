@@ -33,7 +33,7 @@
       { "name": "fileKey", "type": "file", "title": { "fa": "فایل منبع", "en": "Source file" } },
       { "name": "fileSha256", "type": "text", "title": { "fa": "هش SHA-256", "en": "SHA-256 checksum" }, "maxLength": 64 },
       { "name": "fileSizeBytes", "type": "number", "title": { "fa": "حجم فایل (بایت)", "en": "File size (bytes)" } },
-      { "name": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 30, "required": true, "default": "Staged" },
+      { "name": "status", "type": "text", "maxLength": 30, "required": true, "default": "Staged" },
       { "name": "totalRows", "type": "number", "title": { "fa": "کل ردیف‌ها", "en": "Total rows" } },
       { "name": "validRows", "type": "number", "title": { "fa": "ردیف‌های معتبر", "en": "Valid rows" } },
       { "name": "invalidRows", "type": "number", "title": { "fa": "ردیف‌های نامعتبر", "en": "Invalid rows" } },
@@ -634,10 +634,6 @@
         "title": { "en": "Upload an equipment workbook", "fa": "بارگذاری فایل تجهیزات" },
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
         "actionKey": "equipment-import-stage",
-        "fields": [
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "equipment-import-project-options" },
-          { "name": "file", "label": { "en": "Equipment Excel file (.xlsx)", "fa": "فایل Excel تجهیزات (.xlsx)" }, "kind": "file", "required": true }
-        ],
         "columns": 1,
         "reads": {
           "equipment-import-project-options": {
@@ -649,7 +645,11 @@
             "permission": "EquipmentImport.View",
             "label": "project-name"
           }
-        }
+        },
+        "fields": [
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "equipment-import-project-options" },
+          { "name": "file", "kind": "file", "label": { "en": "Equipment Excel file (.xlsx)", "fa": "فایل Excel تجهیزات (.xlsx)" }, "required": true }
+        ]
       },
       "equipment-scan-pdf": {
         "title": { "en": "Scan a PDF for equipment tags", "fa": "اسکن PDF برای تگ تجهیزات" },
@@ -657,17 +657,6 @@
         "submitLabel": { "en": "Scan", "fa": "اسکن" },
         "permission": "EquipmentImport.Create",
         "actionKey": "equipment-scan-stage",
-        "fields": [
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "equipment-import-project-options" },
-          {
-            "name": "disciplineId",
-            "label": { "en": "Discipline for all created tags", "fa": "دیسیپلین همه‌ی تگ‌های ساخته‌شده" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "equipment-scan-discipline-options"
-          },
-          { "name": "file", "label": { "en": "PDF file", "fa": "فایل PDF" }, "kind": "file", "required": true, "accept": ".pdf,application/pdf" }
-        ],
         "reads": {
           "equipment-scan-discipline-options": {
             "title": { "en": "Disciplines (tag scan)", "fa": "دیسیپلین‌ها (اسکن تگ)" },
@@ -677,7 +666,18 @@
             "permission": "EquipmentImport.Create",
             "label": "name"
           }
-        }
+        },
+        "fields": [
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "equipment-import-project-options" },
+          {
+            "name": "disciplineId",
+            "label": { "en": "Discipline for all created tags", "fa": "دیسیپلین همه‌ی تگ‌های ساخته‌شده" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "equipment-scan-discipline-options"
+          },
+          { "name": "file", "kind": "file", "label": { "en": "PDF file", "fa": "فایل PDF" }, "required": true, "accept": ".pdf,application/pdf" }
+        ]
       },
       "equipment-import-commit": {
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
@@ -797,10 +797,6 @@
         "title": { "en": "Upload a MDR workbook", "fa": "بارگذاری فایل MDR" },
         "submitLabel": { "en": "Upload a MDR workbook", "fa": "بارگذاری فایل MDR" },
         "actionKey": "mdr-import-stage",
-        "fields": [
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "mdr-import-project-options-opts" },
-          { "name": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "kind": "file", "required": true }
-        ],
         "reads": {
           "mdr-import-project-options-opts": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
@@ -810,7 +806,11 @@
             "permission": "MDRImport.View",
             "label": "project-name"
           }
-        }
+        },
+        "fields": [
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "mdr-import-project-options-opts" },
+          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }
+        ]
       },
       "mdr-import-commit": {
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت MDR", "en": "Commit MDR import batch" },
@@ -937,10 +937,6 @@
         "title": { "en": "Upload a VDR workbook", "fa": "بارگذاری فایل VDR" },
         "submitLabel": { "en": "Upload a VDR workbook", "fa": "بارگذاری فایل VDR" },
         "actionKey": "vdr-import-stage",
-        "fields": [
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "vdr-import-project-options-opts" },
-          { "name": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "kind": "file", "required": true }
-        ],
         "reads": {
           "vdr-import-project-options-opts": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
@@ -950,7 +946,11 @@
             "permission": "VDR.View",
             "label": "project-name"
           }
-        }
+        },
+        "fields": [
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "vdr-import-project-options-opts" },
+          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }
+        ]
       },
       "vdr-import-commit": {
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت VDR", "en": "Commit VDR import batch" },
@@ -998,11 +998,11 @@
                   { "key": "createdAtUtc", "width": 140, "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
                   { "key": "status", "width": 110 },
                   { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
-                  { "key": "totalRows", "width": 100, "type": "number", "header": { "en": "Locations", "fa": "محل‌ها" } },
-                  { "key": "validRows", "width": 80, "type": "number", "header": { "en": "New", "fa": "جدید" } },
-                  { "key": "duplicateRows", "width": 90, "type": "number", "header": { "en": "Existing", "fa": "موجود" } },
-                  { "key": "conflictRows", "width": 90, "type": "number", "header": { "en": "Conflict", "fa": "تعارض" } },
-                  { "key": "invalidRows", "width": 90, "type": "number", "header": { "en": "Invalid", "fa": "نامعتبر" } },
+                  { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
+                  { "field": "validRows", "width": 80, "header": { "en": "New", "fa": "جدید" } },
+                  { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
+                  { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
+                  { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -1150,7 +1150,6 @@
     },
     "sources": {
       "staged-import-review-batch": {
-        "title": { "fa": "دسته‌ی ایمپورت مرحله‌ای", "en": "Staged import batch" },
         "description": {
           "fa": "یک دسته‌ی ایمپورت مرحله‌ای با شمارنده‌ها و وضعیت آن، برای صفحه‌ی بازبینی عمومی ایمپورت.",
           "en": "A staged import batch with its counters and status, for the generic import review page."

@@ -21,11 +21,11 @@
     },
     "fields": [
       { "slug": "shift-handover", "type": "lookup", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "target": "work.shift-handover", "required": true },
-      { "slug": "from-status", "type": "text", "title": { "en": "From status", "fa": "از وضعیت" }, "multiline": true },
-      { "slug": "to-status", "type": "text", "title": { "en": "To status", "fa": "به وضعیت" }, "multiline": true, "required": true },
-      { "slug": "changed-by", "type": "lookup", "title": { "en": "Changed by", "fa": "تغییردهنده" }, "target": "organization.employee" },
+      { "slug": "from-status", "type": "text", "multiline": true },
+      { "slug": "to-status", "type": "text", "multiline": true, "required": true },
+      { "slug": "changed-by", "type": "lookup", "target": "organization.employee" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "multiline": true }
+      { "slug": "reason", "type": "text", "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create"],

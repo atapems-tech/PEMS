@@ -55,7 +55,7 @@ class Lines:
         return self.m.list_column(name, self.names(name), width)
 
     def detail(self, name) -> dict:
-        return ms.over({"key": name, "label": self.m.shown(name, self.names(name)).get("title")}, {})
+        return self.m.label(name, self.names(name))
 
     def field(self, name) -> dict:
         out, field = self.m.form_field(name), self.m.fields.get(name) or {}

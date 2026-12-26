@@ -20,7 +20,7 @@
     },
     "fields": [
       { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
-      { "slug": "priority", "type": "text", "title": { "en": "Priority", "fa": "اولویت" }, "maxLength": 20, "default": "Medium" },
+      { "slug": "priority", "type": "text", "maxLength": 20, "default": "Medium" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "access": {

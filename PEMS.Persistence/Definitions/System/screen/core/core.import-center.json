@@ -16,8 +16,6 @@
     },
     "pages": {
       "import-center": {
-        "title": { "en": "Import Center", "fa": "مرکز ایمپورت" },
-        "description": { "en": "All data-import operations in one place (page definition)", "fa": "همه عملیات ایمپورت داده در یک‌جا (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -42,7 +40,7 @@
                 "url": "/d/import-center-grid",
                 "idField": "key",
                 "columns": [
-                  { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 180 },
+                  { "field": "category", "width": 180 },
                   { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
                   { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
                   { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },

@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 /// Runs at start and after a migrator package (<see cref="ModuleDataAppliers"/>), and when a module or a model is published (<see cref="ModelSchemaOnPublish"/>). Every change, applied or
 /// failed, is written to <c>[admin].[schema-ledger]</c>; a failed statement is a problem, never a drop.
 /// </summary>
-public static class ModelSchemaApplier
+public static partial class ModelSchemaApplier
 {
     /// <summary>The admin module's own models, read from the shipped files before anything else (the bootstrap, design §3.4c, <see cref="AdminModule"/>); a test may replace it.</summary>
     public static Func<IServiceProvider, IReadOnlyList<PublishedDefinition>> Bootstrap { get; set; } = _ => AdminModule.ShippedModels();
@@ -51,12 +51,9 @@ public static class ModelSchemaApplier
         bool dryRun, CancellationToken ct)
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("ModelSchemaApplier");
-        var problems = new List<string>();
-        var planned = new List<SchemaChange>();
-        var done = new List<SchemaResult>();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return new SchemaRun(planned, done, problems); }
-        if (onlyModules is { Count: 0 }) return new SchemaRun(planned, done, problems);
+        if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return new SchemaRun([], [], []); }
+        if (onlyModules is { Count: 0 }) return new SchemaRun([], [], []);
 
         // the bootstrap first: the admin module's own models from the shipped files win over a stored copy of the same key, so the ledger exists before anything else is written;
         // SCRUM-1257: a draft model (the plan of a change set) stands in for the published model of its key
@@ -71,122 +68,7 @@ public static class ModelSchemaApplier
             .ToList();
         var modules = models.Select(g => g.Key).ToList();
         if (onlyModules is not null) modules.AddRange(onlyModules.Where(m => !modules.Contains(m)).OrderBy(m => m, StringComparer.Ordinal));
-        var ledger = new List<SchemaResult>();
-        int applied = 0;
-        bool? canCreateSchema = null;   // SCRUM-1256: asked once, only when a schema is missing
-        foreach (var module in modules)
-        {
-            var schema = new SchemaChange("create-schema", module, null, ModelSql.Name(module), ModelSql.EnsureSchema(module));
-            var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT CASE WHEN SCHEMA_ID(@p0) IS NULL THEN 0 ELSE 1 END;", [module], ct), CultureInfo.InvariantCulture) == 1;
-            if (!exists)
-            {
-                canCreateSchema ??= await CanCreateSchemaAsync(db, ct);
-                if (canCreateSchema == false)
-                {
-                    problems.Add($"create-schema {ModelSql.Name(module)}: {ModelSql.NoSchemaRight}");
-                    continue;
-                }
-                planned.Add(schema);
-                if (!dryRun && !await RunAsync(db, schema, 0, ledger, problems, ct)) continue;
-                if (!dryRun) applied++;
-            }
-            foreach (var read in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
-            {
-                if (read.Adopted && read.Fields.Count == 0) continue;   // SCRUM-1302 (A7): no table of its own; SCRUM-1418: and no column of its own in the old one
-                var model = read;
-                ExistingTable? existing;
-                try
-                {
-                    model = await PlacedAsync(services, db, read, ct);
-                    if (model.Adopted && model.Store is null && services.GetService<EntityCatalog>() is not null)
-                    {
-                        problems.Add($"model {model.Module}.{model.Slug}: its table or an old column it names is not found, so its new fields have no column." + $" | مدل {model.Module}.{model.Slug}: جدول یا ستون پیشینی که نام می‌برد پیدا نشد، پس فیلدهای تازه‌اش ستونی ندارند.");
-                        continue;
-                    }
-                    existing = exists || model.Adopted ? await ReadAsync(db, model, ct) : null;
-                }
-                catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
-                // SCRUM-1270: a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
-                // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the move runs as one transaction (all or nothing);
-                // a move that stopped halfway before that (the table transferred but not renamed, an empty model table made over it, a column not renamed, a choice not filled) is finished
-                if (model.Legacy is { } legacy)
-                {
-                    var where = $"model {model.Module}.{model.Slug}";
-                    LegacySource? source;
-                    try { source = await LegacySourceAsync(db, model, legacy, existing is not null, ct); }
-                    catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
-                    if (source is { Blocked: true }) { problems.Add($"{where}: both its table and the record table of {legacy.RecordType} have rows; the record table is not moved over it, merge them by hand."); source = null; }
-                    if (source is not null)
-                    {
-                        var move = ModelSchemaPlanner.Move(model, source.Columns, source.Transferred, replaceEmpty: existing is not null);
-                        planned.AddRange(move);
-                        if (dryRun) { planned.AddRange(ModelSchemaPlanner.FillChoices(model)); continue; }
-                        var (ok, count) = await RunAllAsync(db, move, model.Version, ledger, problems, ct);
-                        applied += count;
-                        if (!ok) { problems.Add($"{where}: the table of {legacy.RecordType} was not moved (the move was rolled back as a whole); the model's table waits, the move runs again at the next start."); continue; }
-                        try { existing = await ReadAsync(db, model, ct); }
-                        catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
-                        if (existing is null) { problems.Add($"{where}: the moved table of {legacy.RecordType} is not found; the model's table waits."); continue; }
-                    }
-                    if (existing is not null && ModelSchemaPlanner.Resume(model, existing) is { Count: > 0 } resume)
-                    {
-                        planned.AddRange(resume);
-                        if (!dryRun)
-                        {
-                            var (ok, count) = await RunAllAsync(db, resume, model.Version, ledger, problems, ct);
-                            applied += count;
-                            // the slugs are not added empty next to the columns that hold their data
-                            if (!ok) { problems.Add($"{where}: the columns of the moved table were not renamed; the columns the model adds wait for the next start."); continue; }
-                            try { existing = await ReadAsync(db, model, ct); }
-                            catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
-                        }
-                    }
-                }
-                var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
-                problems.AddRange(refused);
-                // SCRUM-1418: without the right to alter the old table a new field waits and the model works on without it; a type change is refused with its publish
-                if (model.Adopted && changes.Count > 0 && !await MayAlterAsync(db, model.Table, ct))
-                {
-                    if (changes.All(c => c.Change == "add-column" && c.Refusal is null)) { problems.Add($"model {model.Module}.{model.Slug}: {ModelSql.NoAlterRight(model.Table)}"); continue; }
-                    changes = [changes[0] with { Refusal = ModelSql.NoAlterRight(model.Table) }];
-                }
-                planned.AddRange(changes);
-                if (!dryRun && changes.Any(c => c.Change == "rename-column" || c.Change == "fill-column" || c.Change == "add-default" || c.Refusal is not null))   // SCRUM-1418: a type change is done whole or not at all
-                    applied += (await RunAllAsync(db, changes, model.Version, ledger, problems, ct)).Applied;
-                else if (!dryRun)
-                    foreach (var change in changes)
-                        if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
-                        else if (change.Change == "create-table") break;
-                // SCRUM-1270 (recovery): a choice fill runs while a row waits for it, not only right after the move, so a fill that failed is done at the next start
-                if (existing is not null)
-                    foreach (var choice in ModelSchemaPlanner.Fills(model, existing))
-                    {
-                        var fill = ModelSchemaPlanner.FillChoice(model, choice);
-                        bool pending;
-                        try { pending = await ChoicePendingAsync(db, model, choice, existing, ct); }
-                        catch (DbException ex) { problems.Add($"{fill.Change} {fill.Target}: {ex.Message}"); continue; }
-                        if (!pending) continue;
-                        planned.Add(fill);
-                        if (!dryRun && await RunAsync(db, fill, model.Version, ledger, problems, ct)) applied++;
-                    }
-                // SCRUM-1270: a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's choices
-                if (existing is not null && !dryRun)
-                    foreach (var choice in ModelSchemaPlanner.Fills(model, existing))
-                    {
-                        List<string> held;
-                        try { held = (await RecordDb.RowsAsync(db, ModelSchemaPlanner.HeldChoices(model, choice), [], ["value"], ct)).Select(r => Convert.ToString(r["value"], CultureInfo.InvariantCulture) ?? "").ToList(); }
-                        catch (DbException) { continue; }   // the choice column is not there yet: the next start tells
-                        var choices = model.Fields.First(f => f.Slug == choice.Field).Choices;
-                        if (held.Where(v => v.Length > 0 && !choices.Contains(v, StringComparer.Ordinal)).ToList() is { Count: > 0 } extra)
-                            problems.Add($"model {model.Module}.{model.Slug}: the field '{choice.Field}' holds values that are not among its choices: {string.Join(", ", extra)} (rows of the value list {choice.RecordType}, whose titles stay in {RecordSql.Quoted(choice.RecordType)}). The rows keep them; add them as choices of the model in the model designer.");
-                    }
-            }
-            done.AddRange(ledger);
-            if (!dryRun) await WriteLedgerAsync(db, ledger, actor, changeSet, problems, ct);   // per module: the admin module's ledger table exists after its own first pass
-        }
-        if (applied > 0) log?.LogInformation("Models: {Modules} modules, {Changes} schema changes applied.", modules.Count, applied);
-        if (!dryRun) foreach (var p in problems) log?.LogError("Model schema problem: {Problem}", p);
-        return new SchemaRun(planned, done, problems);
+        return await new Work(services, db, dryRun, ct).RunAsync(modules, models, actor, changeSet, log);
     }
 
     /// <summary>SCRUM-1256: whether the login of the application may create a schema in this database (HAS_PERMS_BY_NAME; db_owner, or CREATE SCHEMA granted). An unknown answer counts as yes, so the statement itself reports its error.</summary>

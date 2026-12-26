@@ -31,7 +31,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
     public const string HandlerKey = "account.create";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:account.create"), SecretProperties = CatalogInputs.Of("action:account.create.secret");
     private static readonly string[] Texts = ["title", "label", "note", "backLabel"];
-    private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(TranslatableText.Of(("en", en), ("fa", fa)));
+    private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(Msg(en, fa));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
@@ -40,24 +40,24 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of account.create."));
-        if (parameters?["secret"] is not JsonObject secret) { errors.Add(new("/secret", "required", "Def_Err_Required", "secret holds the texts of the page that shows the one-time password.")); return errors; }
-        foreach (var name in SecretProperties.Unknown(secret)) errors.Add(new("/secret/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a part of secret."));
-        foreach (var name in Texts) if (Text(secret, name) is null) errors.Add(new("/secret/" + name, "required", "Def_Err_Required", $"{name} is a text in fa and en."));
-        if (secret["backUrl"] is { } back && EntityJson.Str(back)?.StartsWith('/') != true) errors.Add(new("/secret/backUrl", "wrong-type", "Def_Err_Type", "backUrl is an address of this site."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of account.create");
+        if (parameters?["secret"] is not JsonObject secret) { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return errors; }
+        errors.ExpectOnly(secret, SecretProperties, "/secret", "a part of secret");
+        foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
+        if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
         return errors;
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)
-        => secret[name] is JsonObject text && EntityJson.Str(text["en"]) is { Length: > 0 } en && EntityJson.Str(text["fa"]) is { Length: > 0 } fa ? TranslatableText.Of(("en", en), ("fa", fa)) : null;
+        => secret[name] is JsonObject text && Str(text["en"]) is { Length: > 0 } en && Str(text["fa"]) is { Length: > 0 } fa ? Msg(en, fa) : null;
 
     /// <summary>The page that shows <paramref name="password"/> once. Pure.</summary>
     public static ActionSecret Secret(JsonObject secret, string password)
-        => new(Text(secret, "title")!, Text(secret, "note"), [new SecretItem(Text(secret, "label")!, password)], EntityJson.Str(secret["backUrl"]), Text(secret, "backLabel")!);
+        => new(Text(secret, "title")!, Text(secret, "note"), [new SecretItem(Text(secret, "label")!, password)], Str(secret["backUrl"]), Text(secret, "backLabel")!);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return Refuse("The action is not set up.", "کنش درست تنظیم نشده است.");
+        if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         string? Value(string name) => invocation.Values.GetValueOrDefault(name)?.Trim() is { Length: > 0 } text ? text : null;
         if (Value("userName") is not { } userName) return Refuse("A user name is required for an account.", "برای ساخت یوزر، نام کاربری الزامی است.");
         if (!int.TryParse(Value("employeeId"), out var employeeId) || employeeId <= 0) return Refuse("The account needs a person.", "حساب کاربری به یک فرد نیاز دارد.");
@@ -98,9 +98,9 @@ public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : IGri
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of accounts."));
-        if (EntityJson.Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
-            errors.Add(new("/employeeId", "required", "Def_Err_Required", "employeeId is param:name, the request parameter that names the person: the accounts are never listed."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of accounts");
+        if (Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
+            errors.Required("/employeeId", "employeeId is param:name, the request parameter that names the person: the accounts are never listed.");
         return errors;
     }
 

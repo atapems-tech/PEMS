@@ -28,11 +28,6 @@
     },
     "list": {
       "erm-finding": {
-        "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
-        "description": {
-          "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.",
-          "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
-        },
         "columns": ["auditCode", "findingClass", { "key": "text", "width": 280 }, "dueOn"],
         "width": 140,
         "buttons": ["edit", "toggle"],

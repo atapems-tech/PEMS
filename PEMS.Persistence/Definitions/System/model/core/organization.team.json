@@ -22,8 +22,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "code", "type": "text", "required": true, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "name", "type": "text", "required": true, "maxLength": 150, "normalize": ["trim"] },
       {
         "slug": "maintenance-group",
         "type": "lookup",
@@ -46,7 +46,7 @@
         "maxLength": 50,
         "normalize": ["trim"]
       },
-      { "slug": "shift", "type": "text", "title": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
+      { "slug": "shift", "type": "text", "maxLength": 100 },
       {
         "slug": "supervisor",
         "type": "lookup",
@@ -129,15 +129,11 @@
           "success": { "en": "Team created.", "fa": "تیم ساخته شد." },
           "redirect": "/p/teams",
           "steps": [
-            {
-              "as": "group",
-              "handler": "record.read",
-              "parameters": { "recordType": "organization.maintenance-group", "gate": "scope" },
-              "values": { "id": "field:maintenanceGroupId" }
-            },
+            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
             {
               "as": "team",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "unique": [
                   { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
@@ -150,8 +146,7 @@
                   }
                 ],
                 "map": { "code": "code", "name": "name", "maintenanceGroupId": "maintenance-group", "shift": "shift", "supervisorEmployeeId": "supervisor" }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },
@@ -171,34 +166,27 @@
           "success": { "en": "Moved.", "fa": "جابه‌جا شد." },
           "redirect": "/p/team-details?teamId={teamId}",
           "steps": [
-            { "as": "team", "handler": "record.read", "parameters": { "gate": "scope" }, "values": { "id": "field:teamId" } },
-            {
-              "as": "parent",
-              "handler": "record.read",
-              "when": "!isEmpty(values.newParentTeamId)",
-              "parameters": { "gate": "scope" },
-              "values": { "id": "field:newParentTeamId" }
-            },
+            { "as": "team", "handler": "record.read", "id": "field:teamId", "gate": "scope" },
+            { "as": "parent", "handler": "record.read", "when": "!isEmpty(values.newParentTeamId)", "id": "field:newParentTeamId", "gate": "scope" },
             {
               "as": "group",
               "handler": "record.read",
-              "parameters": { "recordType": "organization.maintenance-group", "gate": "scope" },
-              "values": { "id": "field:newMaintenanceGroupId" },
-              "when": "!isEmpty(values.newMaintenanceGroupId)"
+              "when": "!isEmpty(values.newMaintenanceGroupId)",
+              "recordType": "organization.maintenance-group",
+              "id": "field:newMaintenanceGroupId",
+              "gate": "scope"
             },
             {
               "as": "to",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!isEmpty(values.newParentTeamId) and !isEmpty(values.newMaintenanceGroupId) and values.parentGroup != values.newMaintenanceGroupId",
-                    "message": { "en": "The maintenance group is not the group of the new parent team.", "fa": "گروه تعمیراتی داده‌شده با گروه تیم والد جدید سازگار نیست." }
-                  }
-                ],
-                "values": {
-                  "group": "!isEmpty(values.parentGroup) ? values.parentGroup : !isEmpty(values.newMaintenanceGroupId) ? values.newMaintenanceGroupId : values.currentGroup"
+              "refuse": [
+                {
+                  "when": "!isEmpty(values.newParentTeamId) and !isEmpty(values.newMaintenanceGroupId) and values.parentGroup != values.newMaintenanceGroupId",
+                  "message": { "en": "The maintenance group is not the group of the new parent team.", "fa": "گروه تعمیراتی داده‌شده با گروه تیم والد جدید سازگار نیست." }
                 }
+              ],
+              "compute": {
+                "group": "!isEmpty(values.parentGroup) ? values.parentGroup : !isEmpty(values.newMaintenanceGroupId) ? values.newMaintenanceGroupId : values.currentGroup"
               },
               "values": { "parentGroup": "step:parent.maintenance-group", "currentGroup": "step:team.maintenance-group" }
             },
@@ -212,7 +200,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "teamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "name": "teamId", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           {
             "name": "newParentTeamId",
             "kind": "select",
@@ -236,13 +224,8 @@
           "success": { "en": "Created.", "fa": "ساخته شد." },
           "redirect": "/p/team-details?teamId={parentTeamId}",
           "steps": [
-            {
-              "as": "group",
-              "handler": "record.read",
-              "parameters": { "recordType": "organization.maintenance-group", "gate": "scope" },
-              "values": { "id": "field:maintenanceGroupId" }
-            },
-            { "as": "parent", "handler": "record.read", "when": "!isEmpty(values.parentTeamId)", "values": { "id": "field:parentTeamId" } },
+            { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" },
+            { "as": "parent", "handler": "record.read", "when": "!isEmpty(values.parentTeamId)", "id": "field:parentTeamId" },
             {
               "as": "team",
               "handler": "record.create",
@@ -276,7 +259,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "parent-team", "kind": "number", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "required": true, "optionsFrom": null },
+          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true, "optionsFrom": null },
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "code",
           "name",
@@ -287,7 +270,6 @@
     },
     "sources": {
       "team-profile": {
-        "title": { "en": "Team", "fa": "تیم" },
         "permission": "Team.View",
         "fields": ["code", "name", "node-kind", "maintenance-group", "supervisor"],
         "where": { "id": "param:teamId" },
@@ -358,7 +340,7 @@
         "title": { "en": "Deactivate a team node", "fa": "غیرفعال‌سازی گره تیم" },
         "permission": "Team.Edit",
         "success": { "en": "Deactivated.", "fa": "غیرفعال شد." },
-        "steps": [{ "as": "off", "handler": "record.update", "parameters": { "gate": "scope", "map": { "isActive": "is-active" } }, "values": { "isActive": "literal:false" } }]
+        "steps": [{ "as": "off", "handler": "record.update", "gate": "scope", "map": { "isActive": "is-active" }, "values": { "isActive": "literal:false" } }]
       }
     }
   }

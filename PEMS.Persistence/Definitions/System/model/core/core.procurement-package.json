@@ -42,29 +42,14 @@
         "maxLength": 50,
         "numberingScheme": { "type": "ProcurementPackage", "project": "project", "discipline": "discipline" }
       },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": { "fa": "پروژه", "en": "Project" },
-        "required": true,
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model"
-      },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "fa": "دیسیپلین", "en": "Discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "required": true, "maxLength": 300 },
+      { "slug": "project", "type": "lookup", "required": true, "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "title", "type": "text", "required": true, "maxLength": 300 },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 1000 },
-      { "slug": "stage", "type": "text", "title": { "fa": "مرحله", "en": "Stage" }, "maxLength": 50, "default": "MR" },
+      { "slug": "stage", "type": "text", "maxLength": 50, "default": "MR" },
       { "slug": "package-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
       { "slug": "criticality-class", "type": "text", "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" } },
-      { "slug": "risk-level", "type": "text", "title": { "fa": "سطح ریسک", "en": "Risk level" } },
+      { "slug": "risk-level", "type": "text" },
       { "slug": "requires-inspection", "type": "bool", "title": { "fa": "نیازمند بازرسی", "en": "Requires inspection" }, "default": false },
       { "slug": "inspection-notes", "type": "text", "title": { "fa": "یادداشت بازرسی", "en": "Inspection notes" }, "multiline": true },
       { "slug": "closed-date", "type": "datetime", "title": { "fa": "تاریخ بستن", "en": "Closed" } }
@@ -200,7 +185,9 @@
             },
             {
               "handler": "access.record",
-              "parameters": { "resource": "ProcurementPackage", "action": "Create", "reason": "Created the procurement package" },
+              "resource": "ProcurementPackage",
+              "action": "Create",
+              "reason": "Created the procurement package",
               "values": { "resourceId": "step:package.id" }
             }
           ]
@@ -242,7 +229,8 @@
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -277,10 +265,10 @@
         },
         "fields": [
           { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
-          { "name": "type", "label": { "en": "Type", "fa": "نوع" }, "required": true, "maxLength": 60 },
-          { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "required": true, "maxLength": 300 },
-          { "name": "body", "kind": "textArea", "label": { "en": "Body", "fa": "متن" }, "required": true, "maxLength": 2000, "span": 2 },
-          { "name": "vendorId", "kind": "select", "label": { "en": "Vendor", "fa": "فروشنده" }, "optionsFrom": "procurement-package-vendors", "searched": true }
+          { "name": "type", "required": true, "maxLength": 60 },
+          { "name": "subject", "required": true, "maxLength": 300 },
+          { "name": "body", "kind": "textArea", "required": true, "maxLength": 2000, "span": 2 },
+          { "name": "vendorId", "kind": "select", "optionsFrom": "procurement-package-vendors", "searched": true }
         ]
       },
       "procurement-package-advance": {
@@ -338,15 +326,12 @@
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
-            {
-              "handler": "access.check",
-              "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
-              "values": { "resourceId": "field:packageId" }
-            },
+            { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -365,7 +350,7 @@
         "fields": [
           { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
           { "name": "decision", "label": { "en": "Decision (Approved, Rejected)", "fa": "تصمیم (Approved, Rejected)" }, "required": true },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "maxLength": 1000 }
         ]
       },
       "procurement-package-closeout": {
@@ -377,11 +362,7 @@
           "success": { "fa": "بسته بسته شد.", "en": "The package was closed out." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
-            {
-              "handler": "access.check",
-              "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
-              "values": { "resourceId": "field:packageId" }
-            },
+            { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
             {
               "as": "package",
               "handler": "record.update",
@@ -418,7 +399,8 @@
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -436,7 +418,6 @@
     },
     "sources": {
       "procurement-package-detail": {
-        "title": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
         "permission": "ProcurementPackage.View",
         "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
         "as": {
@@ -548,28 +529,27 @@
           {
             "as": "communication",
             "handler": "record.read",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "match": { "id": "communicationId", "package": "packageId" },
-              "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-            },
+            "recordType": "core.procurement-communication",
+            "match": { "id": "communicationId", "package": "packageId" },
+            "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
             "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
           },
           {
             "as": "response",
             "handler": "record.create",
-            "parameters": { "recordType": "core.procurement-communication-response", "gate": "edit", "map": { "communicationId": "communication", "responseText": "response-text" } },
+            "recordType": "core.procurement-communication-response",
+            "gate": "edit",
+            "map": { "communicationId": "communication", "responseText": "response-text" },
             "values": { "communicationId": "field:communicationId" }
           },
           {
             "as": "answered",
             "handler": "record.update",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "gate": "edit",
-              "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" }
-            },
-            "values": { "id": "field:communicationId", "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
+            "recordType": "core.procurement-communication",
+            "id": "field:communicationId",
+            "gate": "edit",
+            "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" },
+            "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
           }
         ]
       },
@@ -582,17 +562,17 @@
           {
             "as": "communication",
             "handler": "record.read",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "match": { "id": "communicationId", "package": "packageId" },
-              "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-            },
+            "recordType": "core.procurement-communication",
+            "match": { "id": "communicationId", "package": "packageId" },
+            "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
             "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
           },
           {
             "handler": "record.update",
-            "parameters": { "recordType": "core.procurement-communication", "gate": "edit", "map": { "actionStatus": "action-status" } },
-            "values": { "id": "field:communicationId" }
+            "recordType": "core.procurement-communication",
+            "id": "field:communicationId",
+            "gate": "edit",
+            "map": { "actionStatus": "action-status" }
           }
         ]
       }

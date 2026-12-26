@@ -35,7 +35,7 @@
       { "slug": "driver-type", "type": "text", "title": { "fa": "نوع محرک", "en": "Driver type" }, "maxLength": 100 },
       { "slug": "bearing-type", "type": "text", "title": { "fa": "نوع یاتاقان", "en": "Bearing type" }, "maxLength": 100 },
       { "slug": "lubrication-type", "type": "text", "title": { "fa": "نوع روانکاری", "en": "Lubrication type" }, "maxLength": 100 },
-      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "rules": {
       "validation": [

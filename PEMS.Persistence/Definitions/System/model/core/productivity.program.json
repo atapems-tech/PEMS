@@ -43,7 +43,7 @@
       { "slug": "need-goal", "type": "text", "title": { "en": "Need and goal (steps 1-3)", "fa": "ضرورت و هدف (گام ۱ تا ۳)" }, "multiline": true, "required": true },
       { "slug": "risks", "type": "text", "title": { "en": "Risks and links to projects and changes", "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها" }, "multiline": true },
       { "slug": "progress", "type": "decimal", "title": { "en": "Progress (%)", "fa": "پیشرفت (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "productivity.program.list": {

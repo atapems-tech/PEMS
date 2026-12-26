@@ -44,17 +44,10 @@
       { "slug": "commercial-changes", "type": "text", "title": { "fa": "تغییرات تجاری", "en": "Commercial changes" }, "multiline": true },
       { "slug": "technical-changes", "type": "text", "title": { "fa": "تغییرات فنی", "en": "Technical changes" }, "multiline": true },
       { "slug": "contractual-changes", "type": "text", "title": { "fa": "تغییرات قراردادی", "en": "Contractual changes" }, "multiline": true },
-      { "slug": "justification", "type": "text", "title": { "fa": "توجیه", "en": "Justification" }, "multiline": true },
+      { "slug": "justification", "type": "text", "multiline": true },
       { "slug": "supporting-document-reference", "type": "text", "title": { "fa": "مرجع مدرک پشتیبان", "en": "Supporting document reference" } },
       { "slug": "negotiation-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Proposed" },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved" } }
     ],
     "access": {

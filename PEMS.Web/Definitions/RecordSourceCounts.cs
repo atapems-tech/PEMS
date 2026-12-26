@@ -23,15 +23,16 @@ public static class RecordSourceCounts
     /// <summary>The definition check of one entry; <paramref name="fields"/> are the columns the rows have (its name is checked with the other added columns).</summary>
     public static void Check(JsonObject count, string at, IReadOnlySet<string> fields, List<DefinitionFieldError> errors)
     {
-        foreach (var name in Properties.Unknown(count)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a source count."));
-        if (!Slug.IsValid(EntityJson.Str(count["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "A source count names the grid data source whose rows it counts (source)."));
+        errors.ExpectOnly(count, Properties, at, "a property of a source count");
+        if (!Slug.IsValid(EntityJson.Str(count["source"]))) errors.Required(at + "/source", "A source count names the grid data source whose rows it counts (source).");
         if (count["match"] is { } asked)
         {
             if (asked is not JsonObject { Count: > 0 } map || count["column"] is not null || count["on"] is not null || map.Any(m => !RecordLookups.ColumnName.IsMatch(m.Key) || !fields.Contains(EntityJson.Str(m.Value) ?? "")))
-                errors.Add(new(at + "/match", "wrong-type", "Def_Err_Type", "match maps a request parameter of the source to one of the fields of the rows; it stands instead of column and on."));
+                errors.WrongType(at + "/match", "match maps a request parameter of the source to one of the fields of the rows; it stands instead of column and on.");
         }
-        else if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(count["column"]) ?? "")) errors.Add(new(at + "/column", "required", "Def_Err_Required", "A source count names the column of the counted rows that holds the id of the row (column)."));
-        if (count["on"] is { } on && !fields.Contains(EntityJson.Str(on) ?? "")) errors.Add(new(at + "/on", "not-exposed", "Def_Err_NotReadable", "on is one of the fields of the rows."));
+        else if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(count["column"]) ?? ""))
+            errors.Required(at + "/column", "A source count names the column of the counted rows that holds the id of the row (column).");
+        if (count["on"] is { } on && !fields.Contains(EntityJson.Str(on) ?? "")) errors.NotExposed(at + "/on", "on is one of the fields of the rows.");
         if (count["where"] is { } where && !RowsUnionList.IsWhere(where))
             errors.Add(new(at + "/where", "expression", "Def_Err_Type", "where is an expression over row, a row of the counted source."));
     }

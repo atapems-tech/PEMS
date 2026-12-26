@@ -39,7 +39,7 @@ public static class RecordFindable
     {
         if (!open) RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, finder.Roles, ct), finder.Roles, finder.UserName);
         filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, type.Search?.Where, null, ct), finder.UserName);
+        await filter.WhereAsync(services, type.Search?.Where, null, finder.UserName, ct);
     }
 
     /// <summary>The condition of the rows the reader may find, its values added to those of <paramref name="over"/>.</summary>

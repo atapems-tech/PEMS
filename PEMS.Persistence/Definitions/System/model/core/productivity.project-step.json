@@ -19,9 +19,9 @@
       "origin": { "kind": "model", "key": "productivity.project-step", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "required": true, "target": "productivity.project" },
+      { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "activity", "type": "text", "title": { "en": "Stage or activity", "fa": "مرحله یا فعالیت" }, "maxLength": 300, "required": true },
-      { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مسئول" } },
+      { "slug": "owner", "type": "user" },
       { "slug": "start-date", "type": "date", "title": { "en": "Start", "fa": "شروع" } },
       { "slug": "end-date", "type": "date", "title": { "en": "End", "fa": "پایان" } },
       {

@@ -33,10 +33,12 @@ public static class RecordWhereWhen
             if (entry["param"] is { } param ? !RecordLookups.Label.IsMatch(EntityJson.Str(param) ?? "")
                 : entry[Without] is null && entry[With] is null || entry["equals"] is not null || entry["not"] is not null || entry["given"] is not null) return false;
             if (new[] { "equals", "not", "given" }.Count(k => entry[k] is not null) > 1) return false;
-            if (entry["not"] is { } not && !(not is JsonArray { Count: >= 1 and <= 20 } values && values.All(v => EntityJson.Str(v) is { Length: > 0 and <= 100 }))) return false;
-            if (entry["given"] is { } given && !(given is JsonValue gv && gv.TryGetValue<bool>(out _))) return false;
+            if (entry["not"] is { } not && !(not is JsonArray { Count: >= 1 and <= 20 } values && values.All(v => EntityJson.Str(v) is { Length: > 0 and <= 100 })))
+                return false;
+            if (entry["given"] is { } given && !IsYesNo(given)) return false;
             if (entry["equals"] is { } equals && !(equals is JsonValue && EntityJson.Str(equals) is { Length: > 0 and <= 100 })) return false;
-            if (entry["where"] is not JsonObject inner || inner.ContainsKey(Key) || inner.Any(p => p.Value is JsonObject o && o.ContainsKey(RecordWhere.ByParam))) return false;
+            if (entry["where"] is not JsonObject inner || inner.ContainsKey(Key) || inner.Any(p => p.Value is JsonObject o && o.ContainsKey(RecordWhere.ByParam)))
+                return false;
             if (!RecordWhere.IsWhere(inner, requireEntry: true)) return false;
         }
         return true;

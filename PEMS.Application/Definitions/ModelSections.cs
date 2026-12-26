@@ -14,7 +14,7 @@ namespace PEMS.Application.Definitions;
 /// <item>both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
 /// </list>
 /// SCRUM-1429: an entry of <c>pages</c>, <c>forms</c>, <c>sources</c> or <c>actions</c> of any container without a <c>payload</c> is written the same short way (<see cref="IsShort"/>); a page then names
-/// its layout itself. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the same name.
+/// its layout itself. SCRUM-1443: a column of a part that is only a name, a filter without a label and a field of the arguments take the label their name gives. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the same name.
 /// <see cref="Read"/> gives the page, form, sources and actions the engines ask for, so every address stays. An edit by an old key first writes what the entry gives as members
 /// (<see cref="Unfold"/>), so a definition always stands in one place. Pure; tools/unify/model_sections.py is the same rule and the converter.
 /// </summary>
@@ -126,7 +126,7 @@ public static class ModelSections
     private sealed class Entry(Lines fields, JsonObject payload, string key, string at)
     {
         private readonly List<SectionedDefinition> _given = [];
-        private readonly string _own = key.Length > Lines.DetailsSuffix.Length && key.EndsWith(Lines.DetailsSuffix, StringComparison.Ordinal) ? key[..^Lines.DetailsSuffix.Length] : key;
+        private readonly string _own = OwnOf(key);
         private readonly Dictionary<string, string> _filled = new(StringComparer.Ordinal);   // the fields of the model a form fills, each with the name of its form field
         private IReadOnlyDictionary<string, string> _names = new Dictionary<string, string>();
 
@@ -137,23 +137,29 @@ public static class ModelSections
             var saves = new List<(string Key, JsonObject Written)>();
             var document = section == Sources ? Source(entry) : section == Actions ? Action(entry) : !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts.GetValueOrDefault(section), entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"] ?? (document["modes"] as JsonObject)?.Select(m => (m.Value as JsonObject)?["title"]).FirstOrDefault(t => t is not null);
-            if (title is not JsonObject) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
+            // SCRUM-1443: a page, a source and an action without a title have that of the container
+            if (title is not JsonObject && (title is not null || !page || IsTable(entry))) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
             Add(KindOf(section, entry), key, entry, document, title);
             if (section is Sources or Actions) return _given;
             foreach (var (action, written) in saves) Add("action", action, written, Action(written, _filled), title);
-            if (entry["rows"] is JsonObject rows) Add("data-source", Lines.Str(rows["key"]) ?? (IsTable(entry) ? key : _own + "-grid"), rows, Source(rows), title);
+            if (entry["rows"] is JsonObject rows) Add("data-source", RowsKey(key, entry), rows, Source(rows), title);
             foreach (var (name, read) in Entries(entry["reads"])) Add("data-source", name, read, Source(read), title);
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
             return _given;
         }
 
+        // the key of the source of the rows: its own, else that of the table, or of the page with -grid
+        private static string RowsKey(string key, JsonObject entry) => Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : OwnOf(key) + "-grid");
+
+        private static string OwnOf(string key) => key.Length > Lines.DetailsSuffix.Length && key.EndsWith(Lines.DetailsSuffix, StringComparison.Ordinal) ? key[..^Lines.DetailsSuffix.Length] : key;
+
         // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it out
-        private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode fallback)
+        private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode? fallback)
         {
             var title = (kind is "page" or "form" or TableKind ? null : written["title"]) ?? fallback;
             var description = written.ContainsKey("description") ? written["description"] : title;
             var version = written["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
-            _given.Add(new(kind, name, document.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at));
+            _given.Add(new(kind, name, document.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at));
         }
 
         private JsonObject Page(string? layout, JsonObject entry)
@@ -165,6 +171,7 @@ public static class ModelSections
             else if (PartsOf(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
             else (page["template"], page["args"]) = ("entity-list", ListArgs(entry, columns, null));
             if (page["args"] is null) page.Remove("args");
+            else if (page["args"] is JsonObject args && args["fields"] is JsonArray labelled) args["fields"] = Lines.Lines(labelled, n => fields.Labelled(n, _names), "key");
             if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
             else if (parts is not null) page["regions"] = Shown(parts);
             return page;
@@ -221,13 +228,38 @@ public static class ModelSections
             place.Remove(List);
         }
 
-        // the regions of a page; the fields of a record-view are lines too
+        // the regions of a page; the fields of a record-view, the filters and the columns of a table are lines too
         private JsonNode Shown(JsonNode regions)
         {
             foreach (var part in PartsOf(regions))
-                if (Lines.Str(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
-                    inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, _names), "key");
+                if (part["inputs"] is JsonObject inputs) WriteLines(Lines.Str(part["component"]), inputs);
             return regions;
+        }
+
+        private void WriteLines(string? component, JsonObject inputs)
+        {
+            if (inputs["columns"] is JsonArray columns)
+            {
+                var names = fields.NamesOfOwn(AskedAt(Lines.Str(inputs["url"])));
+                inputs["columns"] = new JsonArray(columns.Select(c => fields.PartColumn(c, names)).ToArray());
+            }
+            if (inputs["fields"] is not JsonArray shown) return;
+            if (component == "record-view") inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, _names), "key");
+            if (component != "page-filters") return;
+            var filters = Lines.Lines(shown, Lines.Filter, "name");
+            foreach (var filter in filters) StandardTexts.WriteValues(filter?["options"], "label");
+            inputs["fields"] = filters;
+        }
+
+        // what the source of an address asks when the container holds it: a member, or the rows and reads of an entry
+        private JsonObject? AskedAt(string? url)
+        {
+            if (url?.StartsWith("/d/", StringComparison.Ordinal) != true) return null;
+            var source = url[3..].Split('?', '$', '/')[0];
+            if ((payload[Sources] as JsonObject)?[source] is JsonObject member) return (member["payload"] as JsonObject ?? Source(member))["parameters"] as JsonObject;
+            var written = Layouts.Keys.Concat([Form, PageSection, Forms]).SelectMany(s => Entries(payload[s])).Where(e => !e.Value.ContainsKey("payload"))
+                .Select(e => e.Value["rows"] is JsonObject rows && RowsKey(e.Key, e.Value) == source ? rows : (e.Value["reads"] as JsonObject)?[source] as JsonObject).FirstOrDefault(s => s is not null);
+            return written is null ? null : Source(written)["parameters"] as JsonObject;
         }
 
         private JsonObject ListArgs(JsonObject entry, JsonNode written, JsonObject? place)
@@ -291,16 +323,9 @@ public static class ModelSections
         }
 
         // the names a page may show besides the fields: those its own rows give, else the rows of its list
-        private Dictionary<string, string> Names(JsonObject entry)
-        {
-            var names = new Dictionary<string, string>(StringComparer.Ordinal);
-            if ((entry["rows"] ?? ((payload[List] as JsonObject)?[_own] as JsonObject)?["rows"]) is not JsonObject rows || Source(rows)["parameters"] is not JsonObject asked) return names;
-            foreach (var lookup in (asked["lookups"] as JsonArray ?? []).OfType<JsonObject>())
-                if (Lines.Str(lookup["name"]) is { } name && Lines.Str(lookup["field"]) is { } field) names[name] = field;
-            foreach (var (name, field) in asked["as"] as JsonObject ?? new JsonObject())
-                if (Lines.Str(field) is { } of) names[name] = of;
-            return names;
-        }
+        private IReadOnlyDictionary<string, string> Names(JsonObject entry)
+            => (entry["rows"] ?? ((payload[List] as JsonObject)?[_own] as JsonObject)?["rows"]) is JsonObject rows && Source(rows)["parameters"] is JsonObject asked ? Lines.NamesOf(asked)
+                : new Dictionary<string, string>();
 
         private JsonObject Source(JsonObject written)
         {

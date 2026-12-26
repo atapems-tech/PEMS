@@ -49,7 +49,7 @@
       { "slug": "kind", "type": "text", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "required": true },
       { "slug": "required-module", "type": "text", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
       { "slug": "required-action", "type": "text", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
-      { "slug": "role-name", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "role-name", "type": "text", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "scope-type", "type": "text", "title": { "fa": "نوع محدوده", "en": "Scope type" }, "maxLength": 30, "required": true },
       { "slug": "scope-value", "type": "text", "title": { "fa": "شناسه‌های محدوده", "en": "Scope ids" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "manager-level", "type": "number", "title": { "fa": "سطح مدیر", "en": "Manager level" } },
@@ -184,31 +184,26 @@
               "handler": "record.update",
               "writes": ["kind", "required-action", "role-name", "scope-type", "scope-value", "manager-level", "selection-strategy", "is-active"],
               "parameters": { "map": { "positionIds": "positions" } },
-              "values": { "id": "field:id", "positionIds": "field:positionIds" }
+              "values": { "positionIds": "field:positionIds" }
             },
             {
               "handler": "record.update",
               "when": "isEmpty(trim(values.requiredAction))",
               "parameters": { "map": { "module": "required-module" } },
-              "values": { "id": "field:id", "module": "literal:" }
+              "values": { "module": "literal:" }
             },
             {
               "handler": "record.update",
               "when": "!isEmpty(trim(values.requiredAction))",
               "parameters": { "map": { "module": "required-module" } },
-              "values": { "id": "field:id", "module": "literal:PartCatalogue" }
+              "values": { "module": "literal:PartCatalogue" }
             },
-            {
-              "handler": "record.update",
-              "when": "values.scopeType == 'None'",
-              "parameters": { "map": { "scope": "scope-value" } },
-              "values": { "id": "field:id", "scope": "literal:" }
-            },
+            { "handler": "record.update", "when": "values.scopeType == 'None'", "parameters": { "map": { "scope": "scope-value" } }, "values": { "scope": "literal:" } },
             {
               "handler": "record.update",
               "when": "values.kind != 'RequesterManager'",
               "parameters": { "map": { "level": "manager-level" } },
-              "values": { "id": "field:id", "level": "literal:" }
+              "values": { "level": "literal:" }
             }
           ]
         },
@@ -222,7 +217,7 @@
           { "field": "scope-value", "maxLength": 100, "placeholder": { "en": "comma separated ids", "fa": "شناسه‌ها با کاما" } },
           { "field": "manager-level" },
           { "field": "selection-strategy", "maxLength": 50 },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "checkbox" },
           {
             "name": "positionIds",
             "label": { "en": "Position ids (comma separated, first = highest priority)", "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)" },

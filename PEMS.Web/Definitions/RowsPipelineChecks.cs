@@ -36,7 +36,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "sort": Columns(node, at, descending: true); return;
             case "limit": if (!IsRowCount(node)) errors.WrongType(at, $"limit is a whole number from 1 to {MaxRows}."); return;
             case "select": Renames(node, at); return;
-            case "stages": errors.Expect(node, n => Slug.IsValid(EntityJson.Str(n)), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
+            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
             case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
         }
@@ -69,7 +69,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         if (value is not JsonObject text) { errors.WrongType(at, "A text column is { of, texts }."); return; }
         Known(text, CatalogInputs.Of("pipeline.texts"), at);
         ColumnAt(text["of"], at + "/of");
-        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null || EntityJson.Str(o["en"]) is null))
+        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || Str(o["fa"]) is null || Str(o["en"]) is null))
             errors.WrongType(at + "/texts", "texts maps 1 to 40 values to a text in fa and en.");
     }
 
@@ -86,7 +86,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         Known(body, CatalogInputs.Of("pipeline.split"), at);
         ColumnAt(body["column"], at + "/column");
         ColumnAt(body["as"], at + "/as");
-        errors.Expect(body["separator"], s => EntityJson.Str(s) is { Length: > 0 and <= 5 }, at + "/separator", "separator is a short text.");
+        errors.Expect(body["separator"], s => Str(s) is { Length: > 0 and <= 5 }, at + "/separator", "separator is a short text.");
     }
 
     private void Join(JsonObject body, string at)
@@ -115,7 +115,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             return;
         }
         Known(measure, CatalogInputs.Of("pipeline.measure"), at);
-        errors.Expect(measure["separator"], s => fn == "join" && EntityJson.Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
+        errors.Expect(measure["separator"], s => fn == "join" && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
         if (fn != "count") ColumnAt(measure["of"], at + "/of");
         if (fn is "slope" or "intercept") ColumnAt(measure["over"], at + "/over");
         if (measure["when"] is { } when) Expression(when, at + "/when");
@@ -142,11 +142,10 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     /// <summary>The source a pipeline or a stage reads and the filters handed to it; a stage may also hand on a value of its rows.</summary>
     private void Source(JsonObject node, string at, bool stage)
     {
-        if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
+        if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
-        bool Handed(JsonNode? value) => EntityJson.Str(value) is { } text
-            && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6
-                || text.StartsWith("literal:", StringComparison.Ordinal)
+        bool Handed(JsonNode? value) => Str(value) is { } text
+            && (IsSourceArg(text)
                 || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])
                 || ofAllRows && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all));
         errors.Expect(node["args"], args => args is JsonObject map && map.All(a => Handed(a.Value)), at + "/args",
@@ -155,23 +154,23 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Known(JsonObject node, CatalogInputs inputs, string at)
     {
-        foreach (var name in inputs.Unknown(node)) errors.Unknown($"{at}/{name}", $"'{name}' is not an input here.");
+        errors.ExpectOnly(node, inputs, at, "an input here");
     }
 
     private void Expression(JsonNode? node, string at)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and param is expected.");
-        else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, RowsPipelineStages.Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        if (Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and param is expected.");
+        else errors.CheckExpression(source, RowsPipelineStages.Roots, at);
     }
 
     private void ColumnAt(JsonNode? node, string at)
     {
-        if (EntityJson.Str(node) is not { } name || !Column.IsMatch(name)) errors.WrongType(at, "The name of a column is expected.");
+        if (Str(node) is not { } name || !Column.IsMatch(name)) errors.WrongType(at, "The name of a column is expected.");
     }
 
     private void Columns(JsonNode? node, string at, bool descending = false)
     {
-        if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => EntityJson.Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
+        if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
             errors.WrongType(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
     }
 
@@ -189,9 +188,9 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     }
 
     /// <summary>The calc of a column when it is one of <paramref name="functions"/>, else null.</summary>
-    private static string? Calc(JsonObject node, IReadOnlySet<string> functions) => EntityJson.Str(node["calc"]) is { } fn && functions.Contains(fn) ? fn : null;
+    private static string? Calc(JsonObject node, IReadOnlySet<string> functions) => Str(node["calc"]) is { } fn && functions.Contains(fn) ? fn : null;
 
-    private static bool IsNames(JsonNode node) => node is JsonArray names && names.All(n => RecordSql.IsName(EntityJson.Str(n)));
+    private static bool IsNames(JsonNode node) => node is JsonArray names && names.All(n => RecordSql.IsName(Str(n)));
 
     private static bool IsRowCount(JsonNode? node) => WholeNumber(node) is >= 1 and <= MaxRows;
 }

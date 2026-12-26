@@ -29,10 +29,10 @@
     },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
-      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },
+      { "slug": "number", "type": "text", "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },
       { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "default": "$now" },
       { "slug": "for-person", "type": "text", "title": { "fa": "برای شخص", "en": "For person" }, "maxLength": 100, "required": true },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
       { "slug": "out-origin", "type": "text", "title": { "fa": "مبدأ رفت", "en": "Outbound origin" }, "maxLength": 200, "required": true },
       { "slug": "out-destination", "type": "text", "title": { "fa": "مقصد رفت", "en": "Outbound destination" }, "maxLength": 200, "required": true },
@@ -41,7 +41,7 @@
       { "slug": "return-destination", "type": "text", "title": { "fa": "مقصد برگشت", "en": "Return destination" }, "maxLength": 200 },
       { "slug": "return-at", "type": "datetime", "title": { "fa": "زمان برگشت", "en": "Return time" } },
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
@@ -76,10 +76,9 @@
             "redirect": "/services/taxi-request",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "row",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.taxi-request",
                   "map": {
                     "for-person": "for-person",
                     "unit": "unit",

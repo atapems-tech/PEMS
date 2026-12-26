@@ -21,8 +21,8 @@
       }
     },
     "fields": [
-      { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item", "required": true },
-      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "required": true, "maxLength": 1000 },
+      { "slug": "document", "type": "lookup", "target": "vdr.item", "required": true },
+      { "slug": "reason", "type": "text", "required": true, "maxLength": 1000 },
       {
         "slug": "hold-by",
         "type": "lookup",

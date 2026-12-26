@@ -33,7 +33,7 @@
       { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
       { "slug": "orientation", "type": "text", "title": { "fa": "جهت", "en": "Orientation" }, "maxLength": 100 },
       { "slug": "code-standard", "type": "text", "title": { "fa": "کد / استاندارد", "en": "Code / standard" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "rules": {
       "validation": [

@@ -20,13 +20,13 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 100, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
       { "slug": "plant", "type": "text", "title": { "en": "Plant", "fa": "کارخانه" }, "maxLength": 100 },
-      { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" }, "maxLength": 100 },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100 },
+      { "slug": "area", "type": "text", "maxLength": 100 },
+      { "slug": "unit", "type": "text", "maxLength": 100 },
       { "slug": "parent", "type": "lookup", "title": { "en": "Parent", "fa": "والد" }, "target": "assets.functional-location", "tree": true, "maxDepth": 20 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "rules": {
       "unique": [{ "fields": ["code"], "where": { "is-active": true }, "message": { "en": "The code «{code}» is already used.", "fa": "کد «{code}» قبلاً استفاده شده است." } }],

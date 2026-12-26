@@ -27,8 +27,8 @@
     },
     "fields": [
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
-      { "slug": "equipment", "type": "lookup", "title": { "fa": "تجهیز", "en": "Equipment" }, "target": "entity:Equipment", "targetLabel": "TagNumber", "required": true },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Active" },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "required": true },
+      { "slug": "status", "type": "text", "required": true, "maxLength": 20, "default": "Active" },
       {
         "slug": "override-status",
         "type": "text",
@@ -272,82 +272,71 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.ids) or isEmpty(replace(replace(values.ids, ',', ''), ' ', ''))",
-                    "message": { "en": "Select at least one tag.", "fa": "حداقل یک تگ را انتخاب کنید." }
-                  }
-                ],
-                "values": { "times": "len(values.ids) - len(replace(values.ids, ',', '')) + 1" }
-              }
+              "refuse": [
+                {
+                  "when": "isEmpty(values.ids) or isEmpty(replace(replace(values.ids, ',', ''), ' ', ''))",
+                  "message": { "en": "Select at least one tag.", "fa": "حداقل یک تگ را انتخاب کنید." }
+                }
+              ],
+              "compute": { "times": "len(values.ids) - len(replace(values.ids, ',', '')) + 1" }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "strategyId" },
-                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
-              }
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "strategyId" },
+              "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
             },
             {
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'",
-                    "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است." }
-                  },
-                  {
-                    "when": "number(values.times) > 2000",
-                    "message": { "en": "At most 2000 tags can be assigned in one operation.", "fa": "در هر عملیات حداکثر 2000 تگ قابل تخصیص است." }
-                  }
-                ]
-              },
+              "refuse": [
+                {
+                  "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'",
+                  "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است." }
+                },
+                {
+                  "when": "number(values.times) > 2000",
+                  "message": { "en": "At most 2000 tags can be assigned in one operation.", "fa": "در هر عملیات حداکثر 2000 تگ قابل تخصیص است." }
+                }
+              ],
               "values": { "status": "step:s.status", "active": "step:s.is-active", "times": "step:v.times" }
             },
             {
               "as": "r",
               "handler": "rows.read",
-              "parameters": {
-                "source": "strategy-assign-plan",
-                "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
-                "maxRows": 2000,
-                "counts": {
-                  "receive": "row.reason == 'None'",
-                  "already": "row.reason == 'AlreadyAssigned'",
-                  "conflict": "row.reason == 'ConflictingStrategy'",
-                  "critical": "row.reason == 'CriticalityBlocks'",
-                  "missing": "row.reason == 'NotFound'",
-                  "mismatch": "row.reason == 'TagClassMismatch'"
-                },
-                "texts": {
-                  "tags": { "row": "{shown}", "separator": ", ", "where": "row.reason == 'None'", "limit": 50, "more": " … (+{more})" },
-                  "skipped": { "row": "{shown} ({reason})", "separator": ", ", "where": "not (row.reason in ['None', 'TagClassMismatch'])", "limit": 20, "more": " ..." },
-                  "outsideEn": { "row": "Tag {shown} is outside the equipment class of this strategy.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" },
-                  "outsideFa": { "row": "تگ {shown} خارج از کلاس تجهیز این استراتژی است.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" }
-                }
+              "source": "strategy-assign-plan",
+              "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
+              "maxRows": 2000,
+              "counts": {
+                "receive": "row.reason == 'None'",
+                "already": "row.reason == 'AlreadyAssigned'",
+                "conflict": "row.reason == 'ConflictingStrategy'",
+                "critical": "row.reason == 'CriticalityBlocks'",
+                "missing": "row.reason == 'NotFound'",
+                "mismatch": "row.reason == 'TagClassMismatch'"
+              },
+              "texts": {
+                "tags": { "row": "{shown}", "separator": ", ", "where": "row.reason == 'None'", "limit": 50, "more": " … (+{more})" },
+                "skipped": { "row": "{shown} ({reason})", "separator": ", ", "where": "not (row.reason in ['None', 'TagClassMismatch'])", "limit": 20, "more": " ..." },
+                "outsideEn": { "row": "Tag {shown} is outside the equipment class of this strategy.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" },
+                "outsideFa": { "row": "تگ {shown} خارج از کلاس تجهیز این استراتژی است.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" }
               }
             },
             {
               "handler": "values.compute",
-              "parameters": { "refuse": [{ "when": "values.mismatch != '0'", "message": { "en": "{en}", "fa": "{fa}" } }] },
+              "refuse": [{ "when": "values.mismatch != '0'", "message": { "en": "{en}", "fa": "{fa}" } }],
               "values": { "mismatch": "step:r.mismatch", "en": "step:r.outsideEn", "fa": "step:r.outsideFa" }
             },
             {
               "handler": "record.create-rows",
               "when": "steps.r.receive != '0'",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "gate": "assign",
-                "source": "strategy-assign-plan",
-                "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
-                "maxRows": 2000,
-                "where": "row.reason == 'None'",
-                "values": { "strategy": "values.strategyId", "equipment": "row.equipmentId", "status": "'Active'", "assigned-by": "values.actor" }
-              },
+              "gate": "assign",
+              "source": "strategy-assign-plan",
+              "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
+              "maxRows": 2000,
+              "where": "row.reason == 'None'",
+              "compute": { "strategy": "values.strategyId", "equipment": "row.equipmentId", "status": "'Active'", "assigned-by": "values.actor" },
               "values": { "actor": "context:employeeId" }
             },
             {

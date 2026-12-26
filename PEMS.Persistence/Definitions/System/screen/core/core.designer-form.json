@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "designer-form", "origin": { "kind": "page", "key": "designer-form" } },
     "pages": {
       "designer-form": {
-        "title": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
         "buttons": [
           { "key": "up", "method": "post", "url": "/a/designer-move-up" },
           { "key": "down", "method": "post", "url": "/a/designer-move-down" },
@@ -70,7 +69,7 @@
             "maxLength": 300,
             "placeholder": { "en": "appKey:kind:key, for example core:form:department-create", "fa": "appKey:kind:key" }
           },
-          { "name": "name", "label": { "en": "Name", "fa": "نام" }, "required": true, "maxLength": 100 },
+          { "name": "name", "required": true, "maxLength": 100 },
           {
             "name": "kind",
             "label": { "en": "Type", "fa": "نوع" },

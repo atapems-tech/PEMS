@@ -20,18 +20,10 @@
       }
     },
     "fields": [
-      { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "documents.item", "required": true },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "fa": "دیسیپلین", "en": "Discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "status", "type": "text", "title": { "fa": "پاسخ", "en": "Answer" }, "maxLength": 20 },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 2000 },
+      { "slug": "comment", "type": "text", "maxLength": 2000 },
       {
         "slug": "responded-by",
         "type": "lookup",
@@ -52,7 +44,6 @@
         "title": { "fa": "پاسخ دیسیپلین‌ها (IDC)", "en": "The answers of the disciplines (IDC)" },
         "permission": "EngineeringDocuments.View",
         "parameters": {
-          "permission": "EngineeringDocuments.View",
           "fields": [
             "id",
             "status",
@@ -61,6 +52,7 @@
             { "name": "responded-by", "hidden": true },
             { "name": "responded-date", "hidden": true }
           ],
+          "permission": "EngineeringDocuments.View",
           "where": {
             "document": "param:id",
             "document.is-active": true,

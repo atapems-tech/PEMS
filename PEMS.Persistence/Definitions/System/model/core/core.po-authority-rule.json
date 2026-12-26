@@ -20,12 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "level", "type": "number", "title": { "en": "Level", "fa": "سطح" }, "required": true },
-      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "normalize": ["trim", "upper"] },
+      { "slug": "level", "type": "number", "required": true },
+      { "slug": "currency", "type": "text", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "min-amount", "type": "decimal", "title": { "en": "From", "fa": "از مبلغ" }, "precision": 18, "scale": 2, "required": true },
       { "slug": "max-amount", "type": "decimal", "title": { "en": "To", "fa": "تا مبلغ" }, "precision": 18, "scale": 2 },
       { "slug": "approver-role", "type": "text", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "maxLength": 100, "normalize": ["trim"] },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500, "normalize": ["trim", { "cut": 500 }, "emptyNull"] }
+      { "slug": "description", "type": "text", "maxLength": 500, "normalize": ["trim", { "cut": 500 }, "emptyNull"] }
     ],
     "rules": {
       "validation": [
@@ -174,7 +174,7 @@
           { "field": "max-amount", "label": { "en": "To (blank = no limit)", "fa": "تا مبلغ (خالی = بدون سقف)" }, "min": 0 },
           { "field": "approver-role", "kind": "select", "required": true, "optionsFrom": "po-authority-approver-role-options", "maxLength": null },
           "description",
-          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } }
+          { "name": "isActive", "kind": "switch" }
         ]
       }
     },
@@ -189,13 +189,13 @@
           "url": "/d/po-authority-grid",
           "idField": "purchaseOrderAuthorityRuleId",
           "fields": [
-            { "key": "level", "label": { "en": "Level", "fa": "سطح" }, "type": "number" },
-            { "key": "currency", "label": { "en": "Currency", "fa": "ارز" } },
-            { "key": "minAmount", "label": { "en": "From", "fa": "از مبلغ" }, "type": "number" },
-            { "key": "maxAmount", "label": { "en": "To", "fa": "تا مبلغ" }, "type": "number" },
-            { "key": "approverRole", "label": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+            { "key": "level", "type": "number" },
+            "currency",
+            { "key": "minAmount", "type": "number" },
+            { "key": "maxAmount", "type": "number" },
+            "approverRole",
+            { "key": "description", "wide": true },
+            { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/po-authority",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

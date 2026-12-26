@@ -44,8 +44,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
@@ -90,8 +90,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "list", "label": { "en": "List", "fa": "فهرست" }, "hidden": true, "maxLength": 60 },
           { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Item", "fa": "مورد" }, "hidden": true, "maxLength": 60 },
@@ -124,12 +124,11 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "pointer", "label": { "en": "Pointer", "fa": "نشانی" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
           {
             "name": "type",
             "kind": "select",
-            "label": { "en": "Type", "fa": "نوع" },
             "required": true,
             "options": [
               { "value": "text", "label": { "en": "Text", "fa": "متن" } },
@@ -162,7 +161,7 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "pointer", "label": { "en": "Pointer", "fa": "نشانی" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
           {
             "name": "textEn",
@@ -201,7 +200,7 @@
           "args": { "package": "file:file", "actor": "context:userName" },
           "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
         },
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "required": true }]
+        "fields": [{ "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true }]
       },
       "migrator-run": {
         "columns": 1,
@@ -226,7 +225,7 @@
           "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
         },
         "fields": [
-          { "name": "file", "kind": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "required": true },
+          { "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true },
           {
             "name": "confirm",
             "kind": "switch",
@@ -280,7 +279,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "label": { "en": "Entity", "fa": "موجودیت" }, "required": true, "maxLength": 100 },
+          { "name": "entity", "required": true, "maxLength": 100 },
           { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
           {
             "name": "keyFields",
@@ -320,7 +319,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "label": { "en": "Entity", "fa": "موجودیت" }, "required": true, "maxLength": 100 },
+          { "name": "entity", "required": true, "maxLength": 100 },
           { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
           {
             "name": "keyFields",

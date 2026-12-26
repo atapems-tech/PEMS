@@ -17,31 +17,23 @@
       }
     },
     "fields": [
-      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "en": "Discipline", "fa": "دیسیپلین" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
-      { "slug": "decision", "type": "text", "title": { "en": "Decision", "fa": "تصمیم" }, "required": true, "maxLength": 20 },
+      { "slug": "decision", "type": "text", "required": true, "maxLength": 20 },
       { "slug": "findings", "type": "text", "title": { "en": "Findings", "fa": "یافته‌ها" } },
       {
         "slug": "failure-mode-code",
         "type": "choice",
         "title": { "en": "Failure mode", "fa": "حالت خرابی" },
         "choices": [
-          { "slug": "leakage", "value": "Leakage", "title": { "fa": "Leakage", "en": "Leakage" } },
-          { "slug": "fracture", "value": "Fracture", "title": { "fa": "Fracture", "en": "Fracture" } },
-          { "slug": "vibration", "value": "Vibration", "title": { "fa": "Vibration", "en": "Vibration" } },
-          { "slug": "overheating", "value": "Overheating", "title": { "fa": "Overheating", "en": "Overheating" } },
-          { "slug": "blockage", "value": "Blockage", "title": { "fa": "Blockage", "en": "Blockage" } },
-          { "slug": "electrical-fault", "value": "ElectricalFault", "title": { "fa": "ElectricalFault", "en": "ElectricalFault" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "Other", "en": "Other" } }
+          { "slug": "leakage", "value": "Leakage" },
+          { "slug": "fracture", "value": "Fracture" },
+          { "slug": "vibration", "value": "Vibration" },
+          { "slug": "overheating", "value": "Overheating" },
+          { "slug": "blockage", "value": "Blockage" },
+          { "slug": "electrical-fault", "value": "ElectricalFault" },
+          { "slug": "other", "value": "Other" }
         ]
       },
       {
@@ -49,13 +41,13 @@
         "type": "choice",
         "title": { "en": "Failure cause", "fa": "علت خرابی" },
         "choices": [
-          { "slug": "corrosion", "value": "Corrosion", "title": { "fa": "Corrosion", "en": "Corrosion" } },
-          { "slug": "fatigue", "value": "Fatigue", "title": { "fa": "Fatigue", "en": "Fatigue" } },
-          { "slug": "wear", "value": "Wear", "title": { "fa": "Wear", "en": "Wear" } },
-          { "slug": "operator-error", "value": "OperatorError", "title": { "fa": "OperatorError", "en": "OperatorError" } },
-          { "slug": "design-deficiency", "value": "DesignDeficiency", "title": { "fa": "DesignDeficiency", "en": "DesignDeficiency" } },
-          { "slug": "material-defect", "value": "MaterialDefect", "title": { "fa": "MaterialDefect", "en": "MaterialDefect" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "Other", "en": "Other" } }
+          { "slug": "corrosion", "value": "Corrosion" },
+          { "slug": "fatigue", "value": "Fatigue" },
+          { "slug": "wear", "value": "Wear" },
+          { "slug": "operator-error", "value": "OperatorError" },
+          { "slug": "design-deficiency", "value": "DesignDeficiency" },
+          { "slug": "material-defect", "value": "MaterialDefect" },
+          { "slug": "other", "value": "Other" }
         ]
       },
       {
@@ -120,43 +112,41 @@
             {
               "as": "review",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
-                  { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
-                  { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
-                ]
-              },
+              "measures": [
+                { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
+                { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
+                { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
+              ],
               "values": { "workOrderId": "field:workOrderId", "discipline": "step:me.discipline" }
             },
             {
               "as": "answer",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.decision != 'Approve' and values.decision != 'Comment' and values.decision != 'Reject'",
-                    "message": { "en": "The decision is not valid.", "fa": "تصمیم نامعتبر است." }
-                  },
-                  {
-                    "when": "number(values.mine) == 0",
-                    "message": {
-                      "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                      "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
-                    }
-                  },
-                  {
-                    "when": "number(values.referred) <= number(values.answered)",
-                    "message": { "en": "This work order has no active multi-discipline review.", "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+              "refuse": [
+                {
+                  "when": "values.decision != 'Approve' and values.decision != 'Comment' and values.decision != 'Reject'",
+                  "message": { "en": "The decision is not valid.", "fa": "تصمیم نامعتبر است." }
+                },
+                {
+                  "when": "number(values.mine) == 0",
+                  "message": {
+                    "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
+                    "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
                   }
-                ],
-                "values": { "decision": "values.decision" }
-              },
+                },
+                {
+                  "when": "number(values.referred) <= number(values.answered)",
+                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+                }
+              ],
+              "compute": { "decision": "values.decision" },
               "values": { "decision": "field:decision", "mine": "step:review.mine", "referred": "step:review.referred", "answered": "step:review.answered" }
             },
             {
               "handler": "workflow.transition",
-              "parameters": { "recordType": "work.work-order", "flow": "work.work-order-review", "actAs": "Discipline:{discipline}" },
+              "recordType": "work.work-order",
+              "flow": "work.work-order-review",
+              "actAs": "Discipline:{discipline}",
               "values": { "recordId": "field:workOrderId", "actionType": "step:answer.decision", "comment": "field:findings" }
             },
             {
@@ -174,7 +164,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           {
             "field": "decision",
             "kind": "select",

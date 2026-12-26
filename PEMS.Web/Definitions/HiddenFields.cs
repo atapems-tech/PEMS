@@ -14,10 +14,10 @@ public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry type
     public async Task<IReadOnlySet<string>> OfAsync(string key, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (await store.GetPublishedAsync("data-source", key, ct: ct) is not { } source || JsonNode.Parse(source.PayloadJson)?["parameters"] is not JsonObject parameters
-            || EntityJson.Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
-        bool Hides(JsonNode? field) => EntityJson.Str(field) is { } name && hidden.Contains(name);
+            || Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
+        bool Hides(JsonNode? field) => Str(field) is { } name && hidden.Contains(name);
         var aliases = (parameters[RecordGridProvider.AliasParameter] as JsonObject ?? []).Where(a => Hides(a.Value)).Select(a => a.Key);
-        var labels = (parameters["lookups"] as JsonArray ?? []).OfType<JsonObject>().Where(l => Hides(l["field"])).Select(l => EntityJson.Str(l["name"])).OfType<string>();
+        var labels = Objects(parameters["lookups"]).Where(l => Hides(l["field"])).Select(l => Str(l["name"])).OfType<string>();
         return hidden.Concat(aliases).Concat(labels).ToHashSet(StringComparer.Ordinal);
     }
 }
@@ -43,7 +43,7 @@ public sealed partial class HiddenFieldsHydrator(HiddenFields hidden) : IDefinit
             if (names.Count == 0) continue;
             foreach (var (_, items) in bySource)
                 for (var i = items.Count - 1; i >= 0; i--)
-                    if (EntityJson.Str((items[i] as JsonObject)?["key"]) is { } name && names.Contains(name)) items.RemoveAt(i);
+                    if (Str((items[i] as JsonObject)?["key"]) is { } name && names.Contains(name)) items.RemoveAt(i);
         }
     }
 
@@ -63,5 +63,5 @@ public sealed partial class HiddenFieldsHydrator(HiddenFields hidden) : IDefinit
         }
     }
 
-    private static string? KeyOf(JsonNode? url) => EntityJson.Str(url) is { } text && Source().Match(text) is { Success: true } m ? m.Groups[1].Value : null;
+    private static string? KeyOf(JsonNode? url) => Str(url) is { } text && Source().Match(text) is { Success: true } m ? m.Groups[1].Value : null;
 }

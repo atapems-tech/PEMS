@@ -200,17 +200,17 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-text-match."));
-        if (parameters["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
+        errors.ExpectWhere(parameters["where"], "/where");
         foreach (var k in new[] { "code", "name" })
-            if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Add(new("/" + k, "required", "Def_Err_Required", $"{k} names the field that holds the {k} of a row."));
+            if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
         if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
-            errors.Add(new("/text", "wrong-type", "Def_Err_Type", "text names the request parameter that carries the typed text (letters and digits)."));
+            errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
         if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(EntityJson.Str(pattern)))
-            errors.Add(new("/codePattern", "wrong-type", "Def_Err_Type", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text."));
+            errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
         if (parameters["label"] is { } label && EntityJson.Str(label) is not { Length: > 0 and <= 100 })
-            errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is a template over {code} and {name}."));
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 50)) errors.Add(new("/max", "range", "Def_Err_Range", "max is a whole number from 1 to 50."));
+            errors.WrongType("/label", "label is a template over {code} and {name}.");
+        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
         return errors;
     }
 
@@ -232,11 +232,8 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        var typed = Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
+        var typed = request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
         if (string.IsNullOrWhiteSpace(typed)) return ([], 0);
         if (typed.Length > TextRowMatcher.MaxTextLength) typed = typed[..TextRowMatcher.MaxTextLength];
         var code = request.Parameters.GetValueOrDefault("code") ?? "";
@@ -248,13 +245,13 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.GetValueOrDefault("where") is { } whereText ? JsonNode.Parse(whereText) as JsonObject : null;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
+        var where = request.Parameters.Json("where") as JsonObject;
+        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))
             .Select(r => (Id: RecordLookups.Id(r["id"]), Code: EntityJson.Show(RecordValues.Shown(r["code"])), Name: EntityJson.Show(RecordValues.Shown(r["name"]))))
             .Where(r => r.Id is not null).Select(r => new TextRow(r.Id!.Value, r.Code, r.Name));
-        var max = int.TryParse(request.Parameters.GetValueOrDefault("max"), NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? m : TextRowMatcher.MaxCandidates;
+        var max = RecordLookups.Id(request.Parameters.GetValueOrDefault("max")) ?? TextRowMatcher.MaxCandidates;
         var rows = Rows(new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), max).Resolve(typed), request.Parameters.GetValueOrDefault("label"));
         return (rows.Cast<object>().ToList(), rows.Count);
     }

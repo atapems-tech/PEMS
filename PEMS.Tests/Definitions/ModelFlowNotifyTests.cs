@@ -44,7 +44,8 @@ public sealed class ModelFlowNotifyTests
         var effect = new FlowEffect("notify", null, null, null, roles.Length == 0 ? [Reviewer] : roles, text);
         var invocation = new ActionInvocation(new Dictionary<string, string?> { ["id"] = "7" }, culture, [Reviewer], "user1");
         var method = typeof(ModelFlows).GetMethod("NotifyAsync", BindingFlags.NonPublic | BindingFlags.Static)!;
-        await (Task)method.Invoke(null, [services, db, Ticket, 7, Approve, effect, invocation, CancellationToken.None])!;
+        var on = Activator.CreateInstance(method.GetParameters()[0].ParameterType, services, db, Ticket, 7, new Dictionary<string, object?>(), null, invocation);
+        await (Task)method.Invoke(null, [on, Approve, effect, CancellationToken.None])!;
         return notifications;
     }
 

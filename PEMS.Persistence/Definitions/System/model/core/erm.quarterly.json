@@ -22,7 +22,7 @@
       { "slug": "high-risks", "type": "text", "multiline": true, "title": { "fa": "ریسک‌های بالا", "en": "High risks" } },
       { "slug": "open-actions", "type": "text", "multiline": true, "title": { "fa": "اقدام‌های باز", "en": "Open actions" } },
       { "slug": "notes", "type": "text", "multiline": true, "title": { "fa": "رخدادها و نکات", "en": "Events and notes" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
@@ -30,8 +30,6 @@
     },
     "list": {
       "erm-quarterly": {
-        "title": { "fa": "گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports" },
-        "description": { "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.", "en": "High risks, open actions and events of a specialist area per quarter." },
         "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", { "key": "status", "header": null }],
         "width": 140,
         "buttons": ["edit", "toggle"],

@@ -31,7 +31,7 @@
     "fields": [
       { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BP-{seq:3}" },
       { "slug": "project-title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
       { "slug": "leader", "type": "user", "title": { "en": "Project leader", "fa": "رهبر پروژه" }, "default": "$user" },
       { "slug": "input", "type": "lookup", "title": { "en": "Source input", "fa": "ورودی منبع" }, "target": "productivity.input" },
       {
@@ -88,7 +88,7 @@
       },
       { "slug": "change-needed", "type": "bool", "title": { "en": "Organizational change needed", "fa": "نیاز به تغییر سازمانی" } },
       { "slug": "lessons", "type": "text", "title": { "en": "Lessons learned", "fa": "درس‌آموخته‌ها" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "productivity.project.list": {

@@ -11,14 +11,15 @@ namespace PEMS.Web.Definitions;
 public static class RecordLookupTree
 {
     /// <summary>Whether the lookup asks for a path and names the model of the tree.</summary>
-    public static bool Names(JsonObject lookup) => RecordLookupPaths.IsPath(lookup[RecordLookupPaths.Property]) && RecordSql.IsModelKey(EntityJson.Str(lookup["target"]), out _, out _);
+    public static bool Names(JsonObject lookup) => RecordLookupPaths.IsPath(lookup[RecordLookupPaths.Property]) && IsModelName(lookup["target"]);
 
     /// <summary>The record type and the lookup as <see cref="RecordLookupPaths"/> reads them: the field points to the model the lookup names. Unchanged without a target.</summary>
     public static (RecordType Type, JsonObject Lookup) Over(RecordType type, JsonObject lookup)
     {
         if (EntityJson.Str(lookup["target"]) is not { } target) return (type, lookup);
         var chained = lookup["from"] is not null;
-        if (RecordLookups.SourceOf(type, lookup) is not { Type: "lookup" } source || !chained && !SameRows(source.Target, target)) throw new GridQueryException($"The lookup '{EntityJson.Str(lookup["name"])}' is not set up.");
+        if (RecordLookups.SourceOf(type, lookup) is not { Type: "lookup" } source || !chained && !SameRows(source.Target, target))
+            throw new GridQueryException($"The lookup '{EntityJson.Str(lookup["name"])}' is not set up.");
         var over = (JsonObject)lookup.DeepClone();
         over.Remove("from");
         over["field"] = source.Name;

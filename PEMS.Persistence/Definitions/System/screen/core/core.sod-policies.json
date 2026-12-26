@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "sod-policies", "origin": { "kind": "page", "key": "sod-policies" } },
     "pages": {
       "sod-policies": {
-        "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
-        "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
         "buttons": ["toggle"],
         "buttonsWidth": 280,
         "width": 260,
@@ -73,8 +71,8 @@
             "fields": [
               { "key": "permissionA", "label": { "en": "Permission A", "fa": "مجوز اول" } },
               { "key": "permissionB", "label": { "en": "Permission B", "fa": "مجوز دوم" } },
-              { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-              { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+              { "key": "description", "wide": true },
+              { "key": "isActive", "type": "bool" }
             ],
             "backUrl": "/p/sod-policies",
             "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }

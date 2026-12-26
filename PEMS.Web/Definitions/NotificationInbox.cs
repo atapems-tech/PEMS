@@ -23,8 +23,9 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : IGridDa
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var errors = Properties.Unknown(parameters ?? []).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of notifications.")).ToList();
-        if (parameters?["count"] is { } count && !(count is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/count", "wrong-type", "Def_Err_Type", "count is true or false."));
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of notifications");
+        errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
         return errors;
     }
 
@@ -72,9 +73,10 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var errors = Properties.Unknown(parameters ?? []).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of notification.mark.")).ToList();
-        if (EntityJson.Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Add(new("/mark", "required", "Def_Err_Required", "mark is read or dismissed."));
-        if (parameters?["all"] is { } all && !(all is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/all", "wrong-type", "Def_Err_Type", "all is true or false."));
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.mark");
+        if (Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
+        errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
         return errors;
     }
 
@@ -82,9 +84,9 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
     {
         using var scope = ActionScope.Open(scopes);
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
-        var dismiss = EntityJson.Str(invocation.Parameters?["mark"]) == "dismissed";
-        var all = invocation.Parameters?["all"] is JsonValue v && v.TryGetValue<bool>(out var every) && every;
-        var missing = ActionOutcome.Refused(TranslatableText.Of(("en", "Notification not found."), ("fa", "اعلان پیدا نشد.")));
+        var dismiss = Str(invocation.Parameters?["mark"]) == "dismissed";
+        var all = On(invocation.Parameters?["all"]);
+        var missing = ActionOutcome.Refused(Msg("Notification not found.", "اعلان پیدا نشد."));
         if (SignedInUser.From(scope.ServiceProvider, invocation.UserName).Id is not { } user) return missing;
         if (all) { await (dismiss ? service.DismissAllAsync(user) : service.MarkAllAsReadAsync(user)); return ActionOutcome.Done(); }
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return missing;

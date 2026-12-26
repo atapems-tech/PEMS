@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "tender-details", "origin": { "kind": "page", "key": "tender-details" } },
     "pages": {
       "tender-details": {
-        "title": { "en": "Tender", "fa": "مناقصه" },
-        "description": {
-          "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
-          "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
-        },
         "version": 2,
         "parts": {
           "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/tenders" } }],
@@ -28,9 +23,9 @@
                 "id": "head",
                 "fields": [
                   { "key": "tenderNumber", "label": { "en": "Tender No", "fa": "شماره مناقصه" } },
-                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
+                  "title",
                   { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "type": "badge" },
+                  { "key": "status", "type": "badge" },
                   { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "datetime" },
                   { "key": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "type": "bool" },
                   { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }

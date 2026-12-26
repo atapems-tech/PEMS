@@ -43,14 +43,14 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
     public static CutoverLegacy? Of(JsonNode? root)
     {
         if (root?["legacy"] is not JsonObject legacy || legacy.ContainsKey("entity")) return null;
-        var stages = (legacy["stages"] as JsonObject ?? new JsonObject()).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
+        var stages = (legacy["stages"] as JsonObject ?? new JsonObject()).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         var types = legacy["objectTypes"] as JsonArray ?? [legacy["recordType"]?.DeepClone()];
-        return new(types.Select(EntityJson.Str).OfType<string>().ToList(), stages, EntityJson.Str(legacy["completed"]), EntityJson.Str(legacy["rejected"]), EntityJson.Str(legacy["returned"]),
-            EntityJson.Str(legacy["cancelled"]))
+        return new(types.Select(EntityJson.Str).OfType<string>().ToList(), stages, Str(legacy["completed"]), Str(legacy["rejected"]), Str(legacy["returned"]),
+            Str(legacy["cancelled"]))
         {
-            Workflow = EntityJson.Str(legacy["module"]) is { } module && EntityJson.Str(legacy["context"]) is { } context ? (module, context) : null,
+            Workflow = Str(legacy["module"]) is { } module && Str(legacy["context"]) is { } context ? (module, context) : null,
             Permissions = (legacy["permissions"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(),
-            KeepsStatus = legacy["keepsStatus"] is JsonValue keeps && keeps.TryGetValue<bool>(out var on) && on,
+            KeepsStatus = On(legacy["keepsStatus"]),
             Follows = CutoverFollows.Parse(legacy["follows"]),
         };
     }
@@ -195,7 +195,7 @@ public static class ModelFlowCutover
         if (CutoverLegacy.Of(root) is not { } legacy) return [];
         var errors = new List<DefinitionFieldError>();
         bool Known(string? slug) => slug is not null && flow.Status(slug) is { Retired: false };
-        if (legacy.ObjectTypes.Count == 0) errors.Add(new("/legacy/recordType", "required", "Def_Err_Required", "legacy.recordType (or objectTypes) is what the old instances are bound to."));
+        if (legacy.ObjectTypes.Count == 0) errors.Required("/legacy/recordType", "legacy.recordType (or objectTypes) is what the old instances are bound to.");
         foreach (var (stage, status) in legacy.Stages)
             if (!Known(status)) errors.Add(new($"/legacy/stages/{stage}", "unmapped", "Def_Err_UnknownField", $"The old stage '{stage}' is not mapped to a status of the flow."));
         foreach (var (name, slug) in new[] { ("completed", legacy.Completed), ("rejected", legacy.Rejected), ("returned", legacy.Returned), ("cancelled", legacy.Cancelled) })

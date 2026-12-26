@@ -29,18 +29,11 @@
       }
     },
     "fields": [
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 300, "required": true, "normalize": ["trim"] },
+      { "slug": "title", "type": "text", "maxLength": 300, "required": true, "normalize": ["trim"] },
       { "slug": "meeting-date", "type": "datetime", "title": { "fa": "تاریخ و ساعت", "en": "Date and time" }, "required": true },
       { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "organizer-name", "type": "text", "title": { "fa": "برگزارکننده", "en": "Organizer" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": { "fa": "پروژه", "en": "Project" },
-        "target": "entity:Project",
-        "targetLabel": "{ProjectName}",
-        "labelWith": "model"
-      },
+      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "{ProjectName}", "labelWith": "model" },
       {
         "slug": "meeting-type",
         "type": "text",
@@ -52,14 +45,7 @@
           { "slug": "kick-off", "value": "KickOff", "title": { "fa": "آغاز به کار", "en": "Kick-off" } }
         ]
       },
-      {
-        "slug": "contract",
-        "type": "lookup",
-        "title": { "fa": "قرارداد", "en": "Contract" },
-        "target": "entity:Contract",
-        "targetLabel": "{ContractNo}",
-        "labelWith": "model"
-      },
+      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "{ContractNo}", "labelWith": "model" },
       {
         "slug": "package",
         "type": "lookup",
@@ -73,7 +59,6 @@
       {
         "slug": "status",
         "type": "text",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "maxLength": 30,
         "default": "Scheduled",
         "choices": [
@@ -103,9 +88,9 @@
                 "columns": [
                   { "key": "title", "width": 280 },
                   { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
-                  { "key": "location", "header": { "en": "Location", "fa": "محل" }, "width": 160 },
-                  { "key": "organizerName", "header": { "en": "Organizer", "fa": "برگزارکننده" }, "width": 160 },
-                  { "key": "projectName", "header": { "en": "Project", "fa": "پروژه" }, "width": 160 },
+                  { "field": "location", "width": 160 },
+                  { "field": "organizerName", "width": 160 },
+                  { "field": "projectName", "width": 160 },
                   { "key": "status", "width": 110 },
                   { "key": "attendeeCount", "header": { "en": "Attendees", "fa": "حاضران" }, "width": 90, "type": "number" },
                   { "key": "actionItemCount", "header": { "en": "Action items", "fa": "اقدام‌ها" }, "width": 90, "type": "number" },
@@ -191,13 +176,13 @@
         "title": { "en": "Add an action item", "fa": "افزودن اقدام" },
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "actionKey": "task-add-meeting-item",
+        "columns": 1,
         "fields": [
-          { "name": "relatedId", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
+          { "name": "relatedId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
           "title",
-          { "name": "assignedToEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number" },
-          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" }
-        ],
-        "columns": 1
+          { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
+          { "name": "dueDate", "kind": "date" }
+        ]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },
@@ -234,7 +219,6 @@
     },
     "detail": {
       "meeting-details": {
-        "title": { "en": "Meeting", "fa": "جلسه" },
         "description": { "en": "One meeting: agenda, minutes, attendees and action items (page definition)", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)" },
         "parts": {
           "content": [
@@ -249,7 +233,7 @@
                   { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                   "location",
                   { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
-                  { "key": "projectName", "label": { "en": "Project", "fa": "پروژه" } },
+                  "projectName",
                   "agenda",
                   { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
                 ]

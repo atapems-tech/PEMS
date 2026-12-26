@@ -28,7 +28,7 @@ public static class ModelReferences
     /// <summary>The definition check of a reference field's <c>targets</c>: 1 to 10 distinct model keys or entity:Name; <c>targets</c> belongs to a reference field only.</summary>
     public static void Validate(JsonObject field, string at, List<DefinitionFieldError> errors)
     {
-        var isReference = EntityJson.Str(field["type"]) == Type;
+        var isReference = Str(field["type"]) == Type;
         if (!isReference)
         {
             if (field["targets"] is not null) errors.Add(new(at + "/targets", "not-applicable", "Def_Err_Type", "targets belongs to a reference field. | targets متعلق به فیلد ارجاع چندگانه است."));
@@ -36,18 +36,18 @@ public static class ModelReferences
         }
         if (field["targets"] is not JsonArray targets || targets.Count is 0 or > MaxTargets)
         {
-            errors.Add(new(at + "/targets", "required", "Def_Err_Required", $"A reference names 1 to {MaxTargets} targets (module.model or entity:Name). | فیلد ارجاع چندگانه 1 تا {MaxTargets} مقصد نام می‌برد."));
+            errors.Required(at + "/targets", Both($"A reference names 1 to {MaxTargets} targets (module.model or entity:Name).", $"فیلد ارجاع چندگانه 1 تا {MaxTargets} مقصد نام می‌برد."));
             return;
         }
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < targets.Count; i++)
-            if (EntityJson.Str(targets[i]) is not { } target || !IsTarget(target) || !seen.Add(target))
+            if (Str(targets[i]) is not { } target || !IsTarget(target) || !seen.Add(target))
                 errors.Add(new($"{at}/targets/{i}", "unknown-target", "Def_Err_Type", "A target is a model (module.model) or a platform entity (entity:Name), named once. | مقصد یک مدل یا موجودیت سامانه است و یک بار نام برده می‌شود."));
     }
 
     /// <summary>The targets of a valid reference field node.</summary>
     public static IReadOnlyList<string>? TargetsOf(JsonObject field)
-        => EntityJson.Str(field["type"]) == Type && field["targets"] is JsonArray targets ? targets.Select(EntityJson.Str).OfType<string>().Where(IsTarget).Distinct(StringComparer.Ordinal).ToList() : null;
+        => Str(field["type"]) == Type && field["targets"] is JsonArray targets ? targets.Select(EntityJson.Str).OfType<string>().Where(IsTarget).Distinct(StringComparer.Ordinal).ToList() : null;
 
     /// <summary>The value <c>target/id</c> read from text; null when it is not one (no slash, a target that is not one, an id that is not a positive whole number).</summary>
     public static ReferenceValue? Parse(string? text)

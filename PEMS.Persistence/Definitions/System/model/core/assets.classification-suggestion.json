@@ -21,15 +21,14 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
-      { "slug": "confidence", "type": "text", "title": { "en": "Confidence", "fa": "اطمینان" }, "maxLength": 20, "required": true },
-      { "slug": "source", "type": "text", "title": { "en": "Source", "fa": "منبع" }, "maxLength": 20, "required": true },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true },
+      { "slug": "confidence", "type": "text", "maxLength": 20, "required": true },
+      { "slug": "source", "type": "text", "maxLength": 20, "required": true },
+      { "slug": "reason", "type": "text", "maxLength": 1000, "required": true },
       {
         "slug": "status",
         "type": "text",
-        "title": { "en": "Status", "fa": "وضعیت" },
         "choices": [
           { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
           { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
@@ -38,7 +37,7 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed", "fa": "بازبینی" } },
       { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
     ],
@@ -129,7 +128,7 @@
               "inputs": {
                 "id": "classification-filters",
                 "resetUrl": "/p/classification-review-queue",
-                "fields": [{ "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }]
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
             },
@@ -169,22 +168,18 @@
               {
                 "as": "s",
                 "handler": "record.read",
-                "parameters": {
-                  "match": { "id": "id" },
-                  "where": { "status": "PENDING" },
-                  "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
-                },
-                "values": { "id": "field:id" }
+                "id": "field:id",
+                "match": { "id": "id" },
+                "where": { "status": "PENDING" },
+                "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
               },
               {
                 "as": "done",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "assets.classification-suggestion",
-                  "where": { "id": "param:id", "status": "PENDING" },
-                  "set": { "status": "'REJECTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
-                },
-                "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
+                "id": "field:id",
+                "where": { "id": "param:id", "status": "PENDING" },
+                "set": { "status": "'REJECTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
+                "values": { "comment": "field:comment", "reviewer": "context:userName" }
               }
             ]
           }
@@ -219,32 +214,26 @@
           {
             "as": "s",
             "handler": "record.read",
-            "parameters": {
-              "match": { "id": "id" },
-              "where": { "status": "PENDING" },
-              "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
-            },
-            "values": { "id": "field:id" }
+            "id": "field:id",
+            "match": { "id": "id" },
+            "where": { "status": "PENDING" },
+            "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
           },
           {
             "as": "equipment",
             "handler": "record.update-where",
-            "parameters": {
-              "recordType": "assets.equipment",
-              "where": { "id": "param:equipment", "equipment-class": null },
-              "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" }
-            },
+            "recordType": "assets.equipment",
+            "where": { "id": "param:equipment", "equipment-class": null },
+            "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" },
             "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
           },
           {
             "as": "done",
             "handler": "record.update-where",
-            "parameters": {
-              "recordType": "assets.classification-suggestion",
-              "where": { "id": "param:id", "status": "PENDING" },
-              "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
-            },
-            "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
+            "id": "field:id",
+            "where": { "id": "param:id", "status": "PENDING" },
+            "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
+            "values": { "comment": "field:comment", "reviewer": "context:userName" }
           }
         ]
       }

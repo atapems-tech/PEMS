@@ -21,14 +21,14 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
         if (parameters["answer"] is { } given) Answer(given, answer);
         if (parameters["ask"] is { } asked && Known(asked, "/ask", AskInputs) is { } ask)
         {
-            if (EntityJson.Str(ask["prompt"])?.Contains("{text}") != true) Wrong("/ask/prompt", "prompt is the text for the AI, with the place {text}.");
+            if (Str(ask["prompt"])?.Contains("{text}") != true) Wrong("/ask/prompt", "prompt is the text for the AI, with the place {text}.");
             if (!Positive(ask["chars"])) Wrong("/ask/chars", "chars is the number of characters one question holds.");
         }
         if (parameters["table"] is { } read && Known(read, "/table", TableInputs) is { } table) Table(table, answer);
         if (parameters["head"] is not { } own) return;
         if (own is not JsonObject columns) { Wrong("/head", "head maps a column to an expression over row."); return; }
         foreach (var (name, value) in columns)
-            if (!(value is JsonObject { Count: > 0 } texts ? texts.All(t => FileReading.IsExpression(EntityJson.Str(t.Value))) : FileReading.IsExpression(EntityJson.Str(value)))) Wrong("/head/" + name, "An expression over row is expected, or one for each language.");
+            if (!(value is JsonObject { Count: > 0 } texts ? texts.All(t => FileReading.IsExpression(Str(t.Value))) : FileReading.IsExpression(Str(value)))) Wrong("/head/" + name, "An expression over row is expected, or one for each language.");
     }
 
     private void Answer(JsonNode given, FileAnswer answer)
@@ -48,19 +48,19 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
 
     private void Table(JsonObject table, FileAnswer answer)
     {
-        if (answer.List(EntityJson.Str(table["list"])) is not { } list) { Wrong("/table/list", "list is one of the lists of the input answer."); return; }
+        if (answer.List(Str(table["list"])) is not { } list) { Wrong("/table/list", "list is one of the lists of the input answer."); return; }
         if (table["heading"] is not { } first || Known(first, "/table/heading", HeadingInputs) is not { } heading || EntityJson.Names(heading["words"]).Count == 0 || !Positive(heading["least"])) Wrong("/table/heading", "heading has words, and least: how many of them a line of the heading holds.");
         var (columns, flags, overlap) = (table["columns"] as JsonObject ?? [], table["flags"] as JsonObject ?? [], table["overlap"] as JsonObject ?? []);
         if (columns.Count == 0) Wrong("/table/columns", "columns maps a field to the pattern of its heading.");
         foreach (var (field, pattern) in columns) Pattern(pattern, "/table/columns/" + field);
-        foreach (var (field, word) in flags.Concat(overlap)) if (EntityJson.Str(word) is not { Length: > 0 }) Wrong("/table/" + field, "A word, or the name of a field, is expected.");
-        Fields(columns.Concat(flags).Concat(overlap).Select(f => (string?)f.Key).Concat(overlap.Select(o => EntityJson.Str(o.Value))).Append(EntityJson.Str(table["anchor"])), list, "/table");
+        foreach (var (field, word) in flags.Concat(overlap)) if (Str(word) is not { Length: > 0 }) Wrong("/table/" + field, "A word, or the name of a field, is expected.");
+        Fields(columns.Concat(flags).Concat(overlap).Select(f => (string?)f.Key).Concat(overlap.Select(o => Str(o.Value))).Append(Str(table["anchor"])), list, "/table");
         foreach (var node in table["moves"] as JsonArray ?? [])
         {
             if (Known(node, "/table/moves", MoveInputs) is not { } move) continue;
             Pattern(move["pattern"], "/table/moves/pattern");
-            if (EntityJson.Str(move["to"]) is null) Wrong("/table/moves/to", "to is the field the parts are moved to.");
-            Fields(EntityJson.Names(move["from"]).Append(EntityJson.Str(move["to"])), list, "/table/moves");
+            if (Str(move["to"]) is null) Wrong("/table/moves/to", "to is the field the parts are moved to.");
+            Fields(EntityJson.Names(move["from"]).Append(Str(move["to"])), list, "/table/moves");
         }
         foreach (var (field, _) in table["about"] as JsonObject ?? []) if (!answer.AboutFields.ContainsKey(field)) Wrong("/table/about/" + field, $"'{field}' is not a field of about.");
     }
@@ -72,7 +72,7 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
 
     private void Pattern(JsonNode? node, string at)
     {
-        try { if (EntityJson.Str(node) is { Length: > 0 } pattern) { _ = new Regex(pattern); return; } }
+        try { if (Str(node) is { Length: > 0 } pattern) { _ = new Regex(pattern); return; } }
         catch (ArgumentException) { /* told below */ }
         Wrong(at, "A regular expression is expected.");
     }
@@ -80,11 +80,11 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
     private JsonObject? Known(JsonNode? node, string at, CatalogInputs inputs)
     {
         if (node is not JsonObject given) { Wrong(at, "An object is expected."); return null; }
-        foreach (var name in inputs.Unknown(given)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property here."));
+        errors.ExpectOnly(given, inputs, at, "a property here");
         return given;
     }
 
     private static bool Positive(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var n) && n > 0;
 
-    private void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
+    private void Wrong(string at, string message) => errors.WrongType(at, message);
 }

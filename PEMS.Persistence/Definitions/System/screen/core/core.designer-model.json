@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "designer-model", "origin": { "kind": "page", "key": "designer-model" } },
     "pages": {
       "designer-model": {
-        "title": { "en": "Model designer", "fa": "طراح مدل" },
-        "description": {
-          "en": "The fields of a model (open it with ?key=module.model): slug, names, type, size, required, default, choices, lookup, formula and roles",
-          "fa": "فیلدهای یک مدل (با ?key=module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
-        },
         "parts": {
           "header": [
             {
@@ -364,7 +359,7 @@
                 "columns": [
                   { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
                   { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
-                  { "key": "roles", "header": { "en": "Roles", "fa": "نقش‌ها" }, "width": 320, "sortable": false, "filterable": false },
+                  { "field": "roles", "width": 320, "sortable": false, "filterable": false },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -401,7 +396,7 @@
                 "columns": [
                   { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" }, "width": 140 },
                   { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
-                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 140 }
+                  { "field": "role", "width": 140 }
                 ],
                 "texts": {
                   "search": { "en": "Search", "fa": "جستجو" },
@@ -561,18 +556,17 @@
         "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
           { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
           {
             "name": "type",
             "kind": "select",
-            "label": { "en": "Type", "fa": "نوع" },
             "required": true,
             "options": [
               { "value": "text", "label": { "en": "Text (a name, a note)", "fa": "متن (نام، یادداشت)" } },
@@ -613,8 +607,8 @@
           },
           {
             "name": "target",
-            "kind": "select",
             "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+            "kind": "select",
             "optionsFrom": "designer-model-options",
             "visible": "values.type == 'lookup'",
             "requiredWhen": "values.type == 'lookup'"
@@ -703,8 +697,8 @@
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
           { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 120 },
           {
@@ -774,8 +768,8 @@
           },
           {
             "name": "target",
-            "kind": "select",
             "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+            "kind": "select",
             "optionsFrom": "designer-model-options",
             "visible": "values.to == 'lookup'",
             "requiredWhen": "values.to == 'lookup'"
@@ -806,8 +800,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
           { "name": "to", "label": { "en": "New type", "fa": "نوع تازه" }, "hidden": true, "maxLength": 20 },
           { "name": "target", "label": { "en": "Points to the model", "fa": "ارجاع به مدل" }, "hidden": true, "maxLength": 200 },

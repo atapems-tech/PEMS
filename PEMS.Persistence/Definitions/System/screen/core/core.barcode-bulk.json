@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "barcode-bulk", "origin": { "kind": "page", "key": "barcode-bulk" } },
     "pages": {
       "barcode-bulk": {
-        "title": { "en": "Bulk generate equipment barcodes", "fa": "ساخت گروهی بارکد تجهیزات" },
-        "description": {
-          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
-          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -26,7 +21,7 @@
                 "id": "bulk-filters",
                 "resetUrl": "/p/barcode-bulk",
                 "fields": [
-                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
                   {
                     "name": "equipmentType",
                     "label": { "en": "Equipment type", "fa": "نوع تجهیز" },

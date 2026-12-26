@@ -23,8 +23,8 @@
       { "slug": "step-key", "type": "text", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true, "unique": true },
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "required": true },
       { "slug": "name-en", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
-      { "slug": "kind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "maxLength": 20 },
+      { "slug": "name-fa", "type": "text", "maxLength": 100 },
+      { "slug": "kind", "type": "text", "maxLength": 20 },
       { "slug": "approver-source", "type": "text", "title": { "fa": "منبع تأییدکننده", "en": "Approver source" }, "maxLength": 20 },
       { "slug": "condition-key", "type": "text", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
@@ -96,7 +96,7 @@
                 ],
                 "map": { "confirm": "needs-confirmation" }
               },
-              "values": { "id": "field:id", "confirm": "literal:false" }
+              "values": { "confirm": "literal:false" }
             }
           ]
         },
@@ -104,7 +104,7 @@
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
           { "field": "step-order", "name": "order" },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "checkbox" },
           { "field": "condition-key", "maxLength": 100 }
         ]
       }

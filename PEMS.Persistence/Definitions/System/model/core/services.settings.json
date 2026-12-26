@@ -19,7 +19,7 @@
     },
     "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       {
         "slug": "flight-quota-per-year",
@@ -27,7 +27,7 @@
         "title": { "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)", "en": "Flights per person per year (default for the groups)" },
         "min": 0
       },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.settings.list": {

@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "job-plan", "type": "lookup", "title": { "en": "Job plan", "fa": "طرح کار" }, "target": "work.job-plan", "required": true },
+      { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "multiline": true, "required": true },
+      { "slug": "title", "type": "text", "multiline": true, "required": true },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "estimated-duration-minutes", "type": "number", "title": { "en": "Minutes", "fa": "دقیقه" } }
     ],

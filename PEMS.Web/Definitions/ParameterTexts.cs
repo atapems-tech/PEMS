@@ -68,8 +68,8 @@ public sealed partial class ParameterSettings
     {
         if (field.Type != "status") return Map((field.Choices ?? []).Select(c => (c.Value, c.En, c.Fa)));
         var words = type.Adopt?.Values.GetValueOrDefault(field.Name)?.Values;
-        var statuses = (JsonNode.Parse(flowJson ?? "{}")?["statuses"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(s => (Slug: EntityJson.Str(s["slug"]) ?? "", En: EntityJson.Str(s["title"]?["en"]), Fa: EntityJson.Str(s["title"]?["fa"]))).ToList();
+        var statuses = Objects(JsonNode.Parse(flowJson ?? "{}")?["statuses"])
+            .Select(s => (Slug: Str(s["slug"]) ?? "", En: Str(s["title"]?["en"]), Fa: Str(s["title"]?["fa"]))).ToList();
         if (stored) return Map(statuses.Select(s => (s.Slug, words?.GetValueOrDefault(s.Slug), (string?)null)));
         return Map(statuses.Concat(statuses.Where(s => words?.ContainsKey(s.Slug) == true).Select(s => (words![s.Slug], s.En, s.Fa))));
     }

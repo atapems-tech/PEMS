@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
       { "slug": "approver-name", "type": "text", "title": { "fa": "تأییدکننده", "en": "Approver" }, "default": "$user" },
-      { "slug": "decision", "type": "text", "title": { "fa": "تصمیم", "en": "Decision" }, "required": true, "maxLength": 50 },
+      { "slug": "decision", "type": "text", "required": true, "maxLength": 50 },
       { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "multiline": true, "maxLength": 1000 },
       { "slug": "approval-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" }
     ],

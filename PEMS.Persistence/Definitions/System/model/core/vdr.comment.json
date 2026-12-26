@@ -53,7 +53,7 @@
       { "slug": "comment-no", "type": "text", "title": { "fa": "شماره", "en": "No" }, "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["vdr-item"] },
       { "slug": "sheet", "type": "text", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
       { "slug": "zone", "type": "text", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
-      { "slug": "reference", "type": "text", "title": { "fa": "مرجع", "en": "Reference" }, "maxLength": 200 },
+      { "slug": "reference", "type": "text", "maxLength": 200 },
       {
         "slug": "comment-category",
         "type": "text",
@@ -84,7 +84,7 @@
       },
       { "slug": "required-action", "type": "text", "title": { "fa": "اقدام لازم", "en": "Required action" }, "maxLength": 1000 },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "مهلت", "en": "Due" } },
-      { "slug": "comment-text", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "required": true, "maxLength": 4000 },
+      { "slug": "comment-text", "type": "text", "required": true, "maxLength": 4000 },
       { "slug": "raised-by", "type": "text", "title": { "fa": "مطرح‌کننده", "en": "Raised by" }, "maxLength": 200 },
       {
         "slug": "action-status",
@@ -107,7 +107,7 @@
         "targetLabel": "FileName",
         "labelWith": "model"
       },
-      { "slug": "response-text", "type": "text", "title": { "fa": "پاسخ", "en": "Response" }, "maxLength": 4000 },
+      { "slug": "response-text", "type": "text", "maxLength": 4000 },
       {
         "slug": "response-date",
         "type": "datetime",
@@ -156,10 +156,10 @@
           "title": { "fa": "وضعیت اقدام نظر", "en": "Set the action status of a comment" },
           "success": { "fa": "نظر به‌روز شد.", "en": "The comment was updated." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [{ "handler": "record.update", "writes": ["action-status"], "values": { "id": "field:commentId" } }]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"] }]
         },
         "fields": [
-          { "field": "vdr-item", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "hidden": true, "optionsFrom": null },
+          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
           { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
           { "field": "action-status", "required": true, "maxLength": null }
         ]
@@ -172,7 +172,7 @@
           "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "up", "handler": "file.upload", "parameters": { "field": "attachment", "profile": "attachment", "folder": "vdr/comments", "maxFileMb": 25 } },
+            { "as": "up", "handler": "file.upload", "field": "attachment", "profile": "attachment", "folder": "vdr/comments", "maxFileMb": 25 },
             {
               "as": "att",
               "handler": "record.create",
@@ -219,12 +219,12 @@
           ]
         },
         "fields": [
-          { "field": "vdr-item", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "hidden": true, "optionsFrom": null },
+          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
           { "field": "page-number", "hidden": true },
           { "field": "pin-x", "kind": "text", "hidden": true },
           { "field": "pin-y", "kind": "text", "hidden": true },
           { "field": "submission", "name": "vdrSubmissionId", "optionsFrom": "vdr-submission-options-opts", "optionsArgs": { "id": "vdrItemId" } },
-          { "name": "raisedByName", "label": { "en": "Raised by", "fa": "ثبت‌کننده" } },
+          "raisedByName",
           { "field": "comment-category", "name": "category", "maxLength": null },
           { "field": "comment-severity", "name": "severity", "maxLength": null },
           { "field": "sheet", "label": { "en": "Sheet", "fa": "برگه" }, "maxLength": null },
@@ -232,7 +232,7 @@
           { "field": "reference", "maxLength": null },
           { "field": "comment-text", "kind": "textArea", "span": 2, "maxLength": null },
           { "field": "required-action", "maxLength": null },
-          { "field": "due-date", "kind": "date", "label": { "en": "Due date", "fa": "سررسید" } },
+          { "field": "due-date", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" },
           { "name": "attachment", "label": { "en": "Attachment (optional)", "fa": "پیوست (اختیاری)" }, "kind": "file", "span": 2 }
         ]
       },
@@ -245,7 +245,7 @@
           "success": { "fa": "پاسخ ثبت شد.", "en": "Response recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "rup", "handler": "file.upload", "parameters": { "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 } },
+            { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 },
             {
               "as": "ratt",
               "handler": "record.create",
@@ -264,8 +264,8 @@
                 "mimeType": "step:rup.contentType"
               }
             },
-            { "as": "c", "handler": "record.read", "values": { "id": "field:commentId" } },
-            { "handler": "record.update", "writes": ["response-text"], "values": { "id": "field:commentId" } },
+            { "as": "c", "handler": "record.read", "id": "field:commentId" },
+            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
               "when": "!isEmpty(steps.ratt.id)",
@@ -281,12 +281,12 @@
           ]
         },
         "fields": [
-          { "field": "vdr-item", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "hidden": true, "optionsFrom": null },
+          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
           { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
           {
             "name": "responseText",
-            "kind": "textArea",
             "label": { "en": "Vendor reply (optional if a file is attached)", "fa": "پاسخ فروشنده (اختیاری اگر فایل پیوست شود)" },
+            "kind": "textArea",
             "span": 2
           },
           { "name": "replyAttachment", "kind": "file", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "span": 2 }
@@ -357,31 +357,20 @@
           {
             "as": "sub",
             "handler": "record.read",
-            "parameters": {
-              "recordType": "vdr.submission",
-              "match": { "main-file": "fileId" },
-              "missing": { "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.", "en": "The file is not the main file of a submission." }
-            },
+            "recordType": "vdr.submission",
+            "match": { "main-file": "fileId" },
+            "missing": { "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.", "en": "The file is not the main file of a submission." },
             "values": { "fileId": "field:fileId" }
           },
           {
             "as": "pin",
             "handler": "record.create",
-            "parameters": {
-              "gate": "pin",
-              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-              "required": ["comment-text"],
-              "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" }
-            },
-            "values": {
-              "id": "literal:",
-              "vdrItemId": "step:sub.vdr-item",
-              "vdrSubmissionId": "step:sub.id",
-              "note": "field:note",
-              "page": "field:page",
-              "x": "field:x",
-              "y": "field:y"
-            }
+            "id": "literal:",
+            "gate": "pin",
+            "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
+            "required": ["comment-text"],
+            "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
+            "values": { "vdrItemId": "step:sub.vdr-item", "vdrSubmissionId": "step:sub.id", "note": "field:note", "page": "field:page", "x": "field:x", "y": "field:y" }
           }
         ]
       }

@@ -19,12 +19,12 @@
     },
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
       { "slug": "name", "type": "text", "title": { "en": "Value", "fa": "ارزش" }, "maxLength": 200, "required": true },
       { "slug": "name-fa", "type": "text", "title": { "en": "Value (Persian)", "fa": "ارزش (فارسی)" }, "maxLength": 200 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "description-fa", "type": "text", "title": { "en": "Description (Persian)", "fa": "شرح (فارسی)" }, "multiline": true },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
+      { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "list": {

@@ -14,10 +14,10 @@
       "origin": { "kind": "model", "key": "services.work-time", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+      { "slug": "display-order", "type": "number" },
       { "slug": "rate", "type": "decimal", "title": { "fa": "نرخ مصوب روزانه", "en": "Approved daily rate" }, "precision": 18, "scale": 0, "min": 0 }
     ]
   }

@@ -20,8 +20,8 @@
       { "slug": "gas-test", "type": "lookup", "title": { "fa": "تست گاز", "en": "Gas test" }, "target": "permits.gas-test", "required": true },
       { "slug": "parameter", "type": "text", "title": { "fa": "پارامتر", "en": "Parameter" }, "required": true },
       { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "precision": 18, "scale": 2, "required": true },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "required": true },
-      { "slug": "result", "type": "text", "title": { "fa": "نتیجه", "en": "Result" } }
+      { "slug": "unit", "type": "text", "required": true },
+      { "slug": "result", "type": "text" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

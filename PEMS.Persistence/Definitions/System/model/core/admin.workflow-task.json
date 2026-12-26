@@ -12,10 +12,10 @@
     "model": { "module": "admin", "slug": "workflow-task", "system": true, "origin": { "kind": "model", "key": "admin.workflow-task", "props": ["system", "fields", "indexes"] } },
     "storage": { "indexes": [{ "fields": ["module", "model", "record"] }] },
     "fields": [
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60, "required": true },
+      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "model", "type": "text", "maxLength": 60, "required": true },
       { "slug": "record", "type": "number", "title": { "fa": "رکورد", "en": "Record" }, "required": true },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 60, "required": true },
+      { "slug": "status", "type": "text", "maxLength": 60, "required": true },
       { "slug": "entered-at", "type": "datetime", "title": { "fa": "زمان ورود", "en": "Entered at" }, "required": true },
       { "slug": "state", "type": "text", "title": { "fa": "وضعیت حل مسئول", "en": "Resolution state" }, "maxLength": 60 },
       { "slug": "details", "type": "text", "title": { "fa": "جزئیات حل مسئول", "en": "Resolution details" }, "multiline": true },

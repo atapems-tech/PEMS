@@ -19,9 +19,9 @@
       }
     },
     "fields": [
-      { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
+      { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
       { "slug": "file-name", "type": "text", "title": { "en": "File name", "fa": "نام فایل" } },
-      { "slug": "method", "type": "text", "title": { "en": "Method", "fa": "روش" }, "default": "Deterministic" },
+      { "slug": "method", "type": "text", "default": "Deterministic" },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" }, "default": 0 },
       {
         "slug": "staged-by",
@@ -79,24 +79,18 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "ai.table-row",
-                  "permission": "TableExtraction.Approve",
-                  "match": { "id": "id" },
-                  "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-                },
-                "values": { "id": "field:id" }
+                "recordType": "ai.table-row",
+                "id": "field:id",
+                "permission": "TableExtraction.Approve",
+                "match": { "id": "id" },
+                "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
               },
               {
                 "handler": "values.compute",
-                "parameters": { "refuse": [{ "when": "isEmpty(values.equipment)", "message": { "en": "The row has no matched equipment.", "fa": "ردیف تجهیز تطبیق‌یافته ندارد." } }] },
+                "refuse": [{ "when": "isEmpty(values.equipment)", "message": { "en": "The row has no matched equipment.", "fa": "ردیف تجهیز تطبیق‌یافته ندارد." } }],
                 "values": { "equipment": "step:r.equipment" }
               },
-              {
-                "handler": "action.run",
-                "parameters": { "action": "table-extraction-confirm-row" },
-                "values": { "rowId": "field:id", "equipmentId": "step:r.equipment" }
-              }
+              { "handler": "action.run", "action": "table-extraction-confirm-row", "values": { "rowId": "field:id", "equipmentId": "step:r.equipment" } }
             ]
           }
         },
@@ -117,33 +111,27 @@
             {
               "as": "r",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "ai.table-row",
-                "permission": "TableExtraction.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-              },
-              "values": { "id": "field:rowId" }
+              "recordType": "ai.table-row",
+              "id": "field:rowId",
+              "permission": "TableExtraction.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "values.status == 'Confirmed'", "message": { "en": "This row was already confirmed.", "fa": "این ردیف قبلاً تأیید شده است." } }],
-                "values": { "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass" }
-              },
+              "refuse": [{ "when": "values.status == 'Confirmed'", "message": { "en": "This row was already confirmed.", "fa": "این ردیف قبلاً تأیید شده است." } }],
+              "compute": { "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass" },
               "values": { "status": "step:r.match-status", "signalClass": "step:r.signal-class" }
             },
             {
               "as": "e",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "assets.equipment",
-                "permission": "TableExtraction.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
-              },
-              "values": { "id": "field:equipmentId" }
+              "recordType": "assets.equipment",
+              "id": "field:equipmentId",
+              "permission": "TableExtraction.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
             },
             {
               "as": "i",
@@ -153,22 +141,20 @@
             },
             {
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "assets.instrument",
-                "permission": "TableExtraction.Approve",
-                "where": { "id": "param:id" },
-                "set": {
-                  "junction-box": "coalesce(row['junction-box'], values.junctionBox)",
-                  "marshalling-cabinet": "coalesce(row['marshalling-cabinet'], values.marshallingCabinet)",
-                  "cable-number": "coalesce(row['cable-number'], values.cable)",
-                  "system-cabinet": "coalesce(row['system-cabinet'], values.systemCabinet)",
-                  "loop-number": "coalesce(row['loop-number'], values.loop)",
-                  "system": "coalesce(row['system'], values.system)",
-                  "signal-class": "coalesce(row['signal-class'], values.signalClass)"
-                }
+              "recordType": "assets.instrument",
+              "id": "step:i.id",
+              "permission": "TableExtraction.Approve",
+              "where": { "id": "param:id" },
+              "set": {
+                "junction-box": "coalesce(row['junction-box'], values.junctionBox)",
+                "marshalling-cabinet": "coalesce(row['marshalling-cabinet'], values.marshallingCabinet)",
+                "cable-number": "coalesce(row['cable-number'], values.cable)",
+                "system-cabinet": "coalesce(row['system-cabinet'], values.systemCabinet)",
+                "loop-number": "coalesce(row['loop-number'], values.loop)",
+                "system": "coalesce(row['system'], values.system)",
+                "signal-class": "coalesce(row['signal-class'], values.signalClass)"
               },
               "values": {
-                "id": "step:i.id",
                 "junctionBox": "step:r.junction-box",
                 "marshallingCabinet": "step:r.marshalling-cabinet",
                 "cable": "step:r.cable-no",
@@ -196,20 +182,19 @@
             },
             {
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "ai.table-row",
-                "permission": "TableExtraction.Approve",
-                "where": { "id": "param:id" },
-                "set": { "match-status": "'Confirmed'", "instrument": "values.instrument", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-              },
-              "values": { "id": "field:rowId", "instrument": "step:i.id", "actor": "context:employeeId" }
+              "recordType": "ai.table-row",
+              "id": "field:rowId",
+              "permission": "TableExtraction.Approve",
+              "where": { "id": "param:id" },
+              "set": { "match-status": "'Confirmed'", "instrument": "values.instrument", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+              "values": { "instrument": "step:i.id", "actor": "context:employeeId" }
             }
           ]
         },
         "fields": [
-          { "name": "rowId", "label": { "en": "Row", "fa": "ردیف" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "batchId", "label": { "en": "Batch", "fa": "بسته" }, "kind": "number", "required": true, "hidden": true }
+          { "name": "rowId", "kind": "number", "label": { "en": "Row", "fa": "ردیف" }, "required": true, "hidden": true },
+          { "name": "equipmentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "batchId", "kind": "number", "label": { "en": "Batch", "fa": "بسته" }, "required": true, "hidden": true }
         ]
       },
       "table-extraction-confirm-row-manual": {
@@ -224,15 +209,13 @@
             {
               "as": "e",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "assets.equipment",
-                "permission": "TableExtraction.Approve",
-                "match": { "tag-number": "tag" },
-                "missing": { "en": "No equipment has this tag.", "fa": "هیچ تجهیزی با این تگ پیدا نشد." }
-              },
+              "recordType": "assets.equipment",
+              "permission": "TableExtraction.Approve",
+              "match": { "tag-number": "tag" },
+              "missing": { "en": "No equipment has this tag.", "fa": "هیچ تجهیزی با این تگ پیدا نشد." },
               "values": { "tag": "field:equipmentTagNumber" }
             },
-            { "handler": "action.run", "parameters": { "action": "table-extraction-confirm-row" }, "values": { "rowId": "field:rowId", "equipmentId": "step:e.id" } }
+            { "handler": "action.run", "action": "table-extraction-confirm-row", "values": { "rowId": "field:rowId", "equipmentId": "step:e.id" } }
           ]
         },
         "fields": [
@@ -253,23 +236,20 @@
             {
               "as": "r",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "ai.table-row",
-                "permission": "TableExtraction.Create",
-                "match": { "id": "id" },
-                "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-              },
-              "values": { "id": "field:rowId" }
+              "recordType": "ai.table-row",
+              "id": "field:rowId",
+              "permission": "TableExtraction.Create",
+              "match": { "id": "id" },
+              "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
             },
             {
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "ai.table-row",
-                "permission": "TableExtraction.Create",
-                "where": { "id": "param:id" },
-                "set": { "match-status": "'Rejected'", "review-comment": "values.comment", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-              },
-              "values": { "id": "field:rowId", "comment": "field:comment", "actor": "context:employeeId" }
+              "recordType": "ai.table-row",
+              "id": "field:rowId",
+              "permission": "TableExtraction.Create",
+              "where": { "id": "param:id" },
+              "set": { "match-status": "'Rejected'", "review-comment": "values.comment", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+              "values": { "comment": "field:comment", "actor": "context:employeeId" }
             }
           ]
         },
@@ -321,7 +301,7 @@
                 "idField": "tableExtractionRowId",
                 "selectable": true,
                 "columns": [
-                  { "key": "tag", "width": 140, "header": { "en": "Tag", "fa": "تگ" } },
+                  { "field": "tag", "width": 140 },
                   { "key": "description", "width": 260, "header": { "en": "Description", "fa": "شرح" } },
                   { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
                   { "key": "cableNo", "width": 110, "header": { "en": "Cable No", "fa": "شماره کابل" } },

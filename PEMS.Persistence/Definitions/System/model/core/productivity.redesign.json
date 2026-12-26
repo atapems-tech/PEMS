@@ -23,7 +23,7 @@
     },
     "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": { "en": "Redesign priority", "fa": "اولویت بازطراحی" } },
     "fields": [
-      { "slug": "process-name", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 200, "required": true },
+      { "slug": "process-name", "type": "text", "maxLength": 200, "required": true },
       {
         "slug": "strategy",
         "type": "number",
@@ -60,7 +60,7 @@
           { "slug": "no", "title": { "en": "Not needed", "fa": "لازم نیست" } }
         ]
       },
-      { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "توضیح" }, "multiline": true }
+      { "slug": "note", "type": "text", "multiline": true }
     ],
     "list": {
       "productivity.redesign.list": {

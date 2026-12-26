@@ -26,7 +26,7 @@ public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store
     }
 
     private static int Place(ModelTable model, string field)
-        => (model.Payload!["fields"] as JsonArray ?? []).TakeWhile(f => KindChecks.Str((f as JsonObject)?["slug"]) != field).Count();
+        => (model.Payload!["fields"] as JsonArray ?? []).TakeWhile(f => Str((f as JsonObject)?["slug"]) != field).Count();
 
     /// <summary>The model with its own columns and the table they stand in; null for a model without any.</summary>
     private ModelTable? Own(PublishedDefinition definition)

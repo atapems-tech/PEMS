@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "pc-request-details", "origin": { "kind": "page", "key": "pc-request-details" } },
     "pages": {
       "pc-request-details": {
-        "title": { "en": "Part catalogue request", "fa": "درخواست کاتالوگ قطعه" },
-        "description": {
-          "en": "One request: the part information, the route, the history, the notes, the equipment and the attachments, with the workflow commands (page definition)",
-          "fa": "یک درخواست: اطلاعات قطعه، مسیر، تاریخچه، یادداشت‌ها، تجهیزات و پیوست‌ها، با دستورهای گردش کار (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -42,8 +37,8 @@
                     "sectionIcon": "bi-card-checklist"
                   },
                   { "key": "requestType", "label": { "en": "Type", "fa": "نوع" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                  { "key": "requester", "label": { "en": "Requester", "fa": "درخواست‌دهنده" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "status", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "requester", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "assignedPartNumber",
                     "label": { "en": "Part number", "fa": "شماره‌ی قطعه" },
@@ -62,8 +57,8 @@
                     "type": "date",
                     "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                   },
-                  { "key": "section", "label": { "en": "Section", "fa": "بخش" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                  { "key": "technicalClass", "label": { "en": "Technical class", "fa": "کلاس فنی" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "section", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "technicalClass", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "technicalClassDefinition",
                     "label": { "en": "Definition (draft only)", "fa": "تعریف (فقط پیش‌نویس)" },
@@ -90,8 +85,8 @@
                     "label": { "en": "Product family", "fa": "خانواده‌ی محصول" },
                     "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                   },
-                  { "key": "unit", "label": { "en": "Unit", "fa": "واحد" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "unit", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "manufacturer", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "manufacturerPartNumber",
                     "label": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" },
@@ -109,7 +104,7 @@
                     "label": { "en": "Type designation", "fa": "نوع تعیین" },
                     "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                   },
-                  { "key": "isCritical", "label": { "en": "Critical", "fa": "بحرانی" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "isCritical", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   { "key": "isCapital", "label": { "en": "Capital", "fa": "سرمایه‌ای" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "sparePartSerialNo",
@@ -253,7 +248,7 @@
                 "columns": [
                   { "key": "order", "width": 80, "type": "number" },
                   { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 160 },
-                  { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 110 },
+                  { "field": "kind", "width": 110 },
                   {
                     "key": "status",
                     "width": 110,

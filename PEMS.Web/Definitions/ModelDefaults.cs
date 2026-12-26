@@ -276,6 +276,23 @@ public static class ModelDefaults
     {
         if (f.Type is "status") return null;
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
+        FieldKind(field, f, model);
+        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;   // SCRUM-1284: a numbered field is given on save; SCRUM-1302: a file is required by its upload on create only
+        if (f.Min is { } min) field["min"] = min;
+        if (f.Max is { } max) field["max"] = max;
+        if (f.Help is { } help) field["helpText"] = help.DeepClone();
+        else if (f.Numbering is not null) field["helpText"] = T("Given on save", "هنگام ذخیره داده می‌شود");   // SCRUM-1284
+        if (f.Default is { } d) field["default"] = d;
+        // SCRUM-1263: a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record engine refuses either way)
+        if (f.ByEngine || f.Numbering is not null) field["readOnly"] = true;   // SCRUM-1260: a rollup too; SCRUM-1284: a numbered field, given on save
+        if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
+        if (!f.ByEngine && f.Numbering is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
+        return field;
+    }
+
+    /// <summary>The kind of the input of a field, with what that kind needs: its choices, its size, its step or where its options come from.</summary>
+    private static void FieldKind(JsonObject field, ModelFieldInfo f, string? model)
+    {
         switch (f.Type)
         {
             case RecordFiles.FileType:
@@ -334,17 +351,6 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;   // SCRUM-1284: a numbered field is given on save; SCRUM-1302: a file is required by its upload on create only
-        if (f.Min is { } min) field["min"] = min;
-        if (f.Max is { } max) field["max"] = max;
-        if (f.Help is { } help) field["helpText"] = help.DeepClone();
-        else if (f.Numbering is not null) field["helpText"] = T("Given on save", "هنگام ذخیره داده می‌شود");   // SCRUM-1284
-        if (f.Default is { } d) field["default"] = d;
-        // SCRUM-1263: a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record engine refuses either way)
-        if (f.ByEngine || f.Numbering is not null) field["readOnly"] = true;   // SCRUM-1260: a rollup too; SCRUM-1284: a numbered field, given on save
-        if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
-        if (!f.ByEngine && f.Numbering is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
-        return field;
     }
 
     /// <summary>SCRUM-1258: the options of a field with choices, in the model's order (value what the field holds, label the choice's title in fa and en).</summary>

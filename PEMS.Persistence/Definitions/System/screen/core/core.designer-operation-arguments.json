@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "designer-operation-arguments", "origin": { "kind": "page", "key": "designer-operation-arguments" } },
     "pages": {
       "designer-operation-arguments": {
-        "title": { "en": "Arguments of an operation", "fa": "آرگومان‌های یک عملیات" },
-        "description": { "en": "Choose an operation and see one row per argument with the source to use in the action", "fa": "یک عملیات را انتخاب کنید" },
         "parts": {
           "content": [
             {
@@ -56,7 +54,6 @@
     "sources": {
       "operation-arguments-grid": {
         "version": 1,
-        "title": { "en": "Arguments of an operation", "fa": "آرگومان‌های یک عملیات" },
         "description": { "en": "One row per argument of an operation with the source the designer suggests", "fa": "هر آرگومان با منبع پیشنهادی" },
         "payload": { "kind": "grid", "provider": "operation-arguments", "permission": "Definitions.View", "parameters": {} }
       }

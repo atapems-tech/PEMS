@@ -21,15 +21,8 @@
     },
     "fields": [
       { "slug": "request-number", "type": "text", "title": { "en": "Request number", "fa": "شماره درخواست" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" } },
-      {
-        "slug": "requester",
-        "type": "lookup",
-        "title": { "en": "Requester", "fa": "درخواست‌دهنده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "status", "type": "text" },
+      { "slug": "requester", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "علت" } },
       { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],

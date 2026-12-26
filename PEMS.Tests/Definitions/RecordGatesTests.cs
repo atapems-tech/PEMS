@@ -136,7 +136,7 @@ public sealed class RecordGatesTests
     {
         var type = Bound();
         Assert.Equal("Not authorized", RecordGates.MessageOf(type, "edit").Texts["en"]);
-        Assert.Equal(RecordGates.Forbidden, RecordGates.MessageOf(type, "assign"));
+        Assert.Equal(RefusalTexts.NotPermitted, RecordGates.MessageOf(type, "assign"));
     }
 
     [Fact]

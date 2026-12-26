@@ -23,10 +23,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50 },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200 },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } },
+      { "slug": "code", "type": "text", "maxLength": 50 },
+      { "slug": "name", "type": "text", "maxLength": 200 },
+      { "slug": "name-fa", "type": "text", "maxLength": 200 },
+      { "slug": "display-order", "type": "number" },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" } },
       { "slug": "mechanisms", "type": "text", "title": { "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" }, "maxLength": 2000 }
     ],

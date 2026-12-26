@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "team-details", "origin": { "kind": "page", "key": "team-details" } },
     "pages": {
       "team-details": {
-        "title": { "en": "Team", "fa": "تیم" },
-        "description": {
-          "en": "One team: members, sub-teams and shifts, positions and the assignment history (page definition)",
-          "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -62,9 +57,9 @@
                 "columns": [
                   { "key": "code", "width": 110 },
                   { "key": "name", "width": 200 },
-                  { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 100 },
+                  { "field": "kind", "width": 100 },
                   { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
-                  { "key": "members", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
+                  { "field": "members", "width": 90, "type": "number" },
                   { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
                   { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
                   {
@@ -167,11 +162,11 @@
                 "url": "/d/team-assignment-history?f.teamId={{params.teamId|url}}",
                 "idField": "started",
                 "columns": [
-                  { "key": "position", "header": { "en": "Position", "fa": "سمت" }, "width": 200 },
-                  { "key": "employee", "header": { "en": "Employee", "fa": "کارمند" }, "width": 200 },
+                  { "field": "position", "width": 200 },
+                  { "field": "employee", "width": 200 },
                   { "key": "started", "header": { "en": "From", "fa": "از" }, "width": 120 },
                   { "key": "ended", "header": { "en": "To", "fa": "تا" }, "width": 120 },
-                  { "key": "notes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 280 }
+                  { "field": "notes", "width": 280 }
                 ]
               }
             }

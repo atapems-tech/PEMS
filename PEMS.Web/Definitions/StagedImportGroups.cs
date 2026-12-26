@@ -50,22 +50,22 @@ public static class StagedImportGroups
         {
             if (node is not JsonObject g || g["start"] is not JsonObject start) continue;
             var startWords = start["header"] is JsonArray ? Words(start["header"]) : [];
-            if (startWords.Count == 0 && EntityJson.Str(start["header"]) is not { Length: > 0 }) continue;
-            var word = startWords.Count > 0 ? startWords[0] : EntityJson.Str(start["header"])!;
+            if (startWords.Count == 0 && Str(start["header"]) is not { Length: > 0 }) continue;
+            var word = startWords.Count > 0 ? startWords[0] : Str(start["header"])!;
             var dropWhen = (g["dropWhen"] as JsonObject ?? []).ToDictionary(x => x.Key, x => (IReadOnlyList<string>)EntityJson.Names(x.Value).ToList(), StringComparer.Ordinal);
-            var fields = (g["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(f =>
+            var fields = Objects(g["fields"]).Select(f =>
             {
                 var header = f["header"] as JsonObject ?? [];
-                return new Field(EntityJson.Str(f["field"]) ?? "", EntityJson.Str(f["type"]) ?? "text",
+                return new Field(Str(f["field"]) ?? "", Str(f["type"]) ?? "text",
                     Words(header["is"]), Words(header["startsWith"]), Words(header["contains"]), Words(header["all"]), Words(header["not"]),
-                    EntityJson.Str(f["normalize"]), EntityJson.Names(f["also"]));
+                    Str(f["normalize"]), EntityJson.Names(f["also"]));
             }).Where(f => f.Name.Length > 0).ToList();
-            var fallback = (g["fallback"] as JsonObject ?? []).Where(x => EntityJson.Str(x.Value) is not null).ToDictionary(x => x.Key, x => EntityJson.Str(x.Value)!, StringComparer.Ordinal);
+            var fallback = (g["fallback"] as JsonObject ?? []).Where(x => Str(x.Value) is not null).ToDictionary(x => x.Key, x => Str(x.Value)!, StringComparer.Ordinal);
             var unique = g["unique"] as JsonObject;
-            list.Add(new Spec(name, StagedImportReader.NormaliseHeader(word), EntityJson.Str(start["match"]) ?? "starts-with",
-                WholeNumber(start["skip"]) ?? 0, fields, EntityJson.Names(g["emptyWhen"]), EntityJson.Str(g["indexField"]), fallback,
-                EntityJson.Str(unique?["field"]), EntityJson.Names(unique?["prefer"]), EntityJson.Str(g["lead"]),
-                startWords, EntityJson.Str(g["bounds"]), EntityJson.Str(g["pick"]), dropWhen));
+            list.Add(new Spec(name, StagedImportReader.NormaliseHeader(word), Str(start["match"]) ?? "starts-with",
+                WholeNumber(start["skip"]) ?? 0, fields, EntityJson.Names(g["emptyWhen"]), Str(g["indexField"]), fallback,
+                Str(unique?["field"]), EntityJson.Names(unique?["prefer"]), Str(g["lead"]),
+                startWords, Str(g["bounds"]), Str(g["pick"]), dropWhen));
         }
         return list;
     }
@@ -153,21 +153,21 @@ public static class StagedImportGroups
         foreach (var (name, spec) in groups)
         {
             var at = "/groups/" + name;
-            if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A group name is lower-case letters, digits and hyphens."));
+            if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.InvalidName(at, "A group name is lower-case letters, digits and hyphens.");
             if (spec is not JsonObject g) { errors.WrongType(at, "A group is an object."); continue; }
-            if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.WrongType(at + "/bounds", "bounds is midpoint.");
-            if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.WrongType(at + "/pick", "pick is nearest.");
+            if (g["bounds"] is { } bounds && Str(bounds) is not "midpoint") errors.WrongType(at + "/bounds", "bounds is midpoint.");
+            if (g["pick"] is { } pick && Str(pick) is not "nearest") errors.WrongType(at + "/pick", "pick is nearest.");
             if (g["cells"] is not null) continue;   // SCRUM-1111: a child of the line's own cells has no block (StagedImportRelations.Validate)
-            if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(EntityJson.Str(start["header"]))))
+            if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(Str(start["header"]))))
                 errors.Required(at + "/start/header", "start.header is the word the header of the first column of a block starts with.");
-            else if (start["match"] is { } match && EntityJson.Str(match) is not ("starts-with" or "equals" or "contains"))
+            else if (start["match"] is { } match && Str(match) is not ("starts-with" or "equals" or "contains"))
                 errors.WrongType(at + "/start/match", "start.match is starts-with, equals or contains.");
             if (g["fields"] is not JsonArray { Count: > 0 } fields) { errors.Required(at + "/fields", "A group lists the fields of its block."); continue; }
             for (var i = 0; i < fields.Count; i++)
             {
-                if (fields[i] is not JsonObject f || string.IsNullOrWhiteSpace(EntityJson.Str(f["field"])) || f["header"] is not JsonObject)
+                if (fields[i] is not JsonObject f || string.IsNullOrWhiteSpace(Str(f["field"])) || f["header"] is not JsonObject)
                 { errors.WrongType($"{at}/fields/{i}", "A group field is { field, header: { is | startsWith | contains | all, not }, type, normalize, also }."); continue; }
-                if (f["type"] is { } type && EntityJson.Str(type) is not ("text" or "date" or "int")) errors.WrongType($"{at}/fields/{i}/type", "type is text, date or int.");
+                if (f["type"] is { } type && Str(type) is not ("text" or "date" or "int")) errors.WrongType($"{at}/fields/{i}/type", "type is text, date or int.");
             }
         }
     }

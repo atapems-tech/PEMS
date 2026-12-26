@@ -52,23 +52,8 @@
         "numbering": "SR-{yyyy}-{counter:StoreRequisition:{yyyy}:4}"
       },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-      {
-        "slug": "warehouse",
-        "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
-        "required": true,
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": { "fa": "دستور کار", "en": "Work order" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
-        "labelWith": "model"
-      },
+      { "slug": "warehouse", "type": "lookup", "required": true, "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
       {
         "slug": "requested-by",
         "type": "lookup",
@@ -80,15 +65,8 @@
         "labelWith": "model"
       },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
-      { "slug": "purpose", "type": "text", "title": { "fa": "هدف", "en": "Purpose" }, "maxLength": 500 },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "purpose", "type": "text", "maxLength": 500 },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved date" } }
     ],
     "access": {
@@ -213,15 +191,7 @@
               "inputs": {
                 "id": "sr-filters",
                 "resetUrl": "/p/store-requisitions",
-                "fields": [
-                  {
-                    "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
-                  }
-                ]
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/warehouse.store-requisition.state.options", "valueField": "value" }] }
             },
@@ -308,146 +278,142 @@
             {
               "as": "raise",
               "handler": "record.merge",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "sets": {
-                  "orders": {
-                    "entity": "WorkOrder",
-                    "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
-                    "where": { "WorkOrderId": "param:workOrderId", "IsActive": true }
+              "sets": {
+                "orders": {
+                  "entity": "WorkOrder",
+                  "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
+                  "where": { "WorkOrderId": "param:workOrderId", "IsActive": true }
+                },
+                "needs": {
+                  "model": "work.work-order-material",
+                  "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
+                  "by": { "field": "work-order", "set": "orders", "column": "id" },
+                  "sort": ["id"]
+                },
+                "materials": {
+                  "model": "warehouse.material-item",
+                  "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+                  "by": { "field": "id", "set": "needs", "column": "item" }
+                },
+                "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
+                "linked": {
+                  "model": "warehouse.store-requisition-line",
+                  "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
+                  "where": { "is-active": true },
+                  "by": { "field": "work-order-material", "set": "needs", "column": "id" }
+                },
+                "requisitions": {
+                  "model": "warehouse.store-requisition",
+                  "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
+                  "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
+                  "by": { "field": "id", "set": "linked", "column": "requisition" }
+                },
+                "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
+                "supplies": {
+                  "from": "linked",
+                  "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+                  "when": "not isEmpty(head)",
+                  "add": {
+                    "quantity": "coalesce(row.approved, row.requested)",
+                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+                    "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
                   },
-                  "needs": {
-                    "model": "work.work-order-material",
-                    "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
-                    "by": { "field": "work-order", "set": "orders", "column": "id" },
-                    "sort": ["id"]
-                  },
-                  "materials": {
-                    "model": "warehouse.material-item",
-                    "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-                    "by": { "field": "id", "set": "needs", "column": "item" }
-                  },
-                  "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
-                  "linked": {
-                    "model": "warehouse.store-requisition-line",
-                    "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
-                    "where": { "is-active": true },
-                    "by": { "field": "work-order-material", "set": "needs", "column": "id" }
-                  },
-                  "requisitions": {
-                    "model": "warehouse.store-requisition",
-                    "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
-                    "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
-                    "by": { "field": "id", "set": "linked", "column": "requisition" }
-                  },
-                  "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
-                  "supplies": {
-                    "from": "linked",
-                    "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
-                    "when": "not isEmpty(head)",
-                    "add": {
-                      "quantity": "coalesce(row.approved, row.requested)",
-                      "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
-                      "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
-                    },
-                    "sort": ["id"],
-                    "group": {
-                      "by": ["need"],
-                      "measures": {
-                        "quantity": { "fn": "sum", "expr": "row.quantity" },
-                        "full": { "fn": "join", "expr": "row.full", "separator": "; " },
-                        "short": { "fn": "join", "expr": "row.short", "separator": ", " }
-                      }
+                  "sort": ["id"],
+                  "group": {
+                    "by": ["need"],
+                    "measures": {
+                      "quantity": { "fn": "sum", "expr": "row.quantity" },
+                      "full": { "fn": "join", "expr": "row.full", "separator": "; " },
+                      "short": { "fn": "join", "expr": "row.short", "separator": ", " }
                     }
-                  },
-                  "intake": {
-                    "model": "admin.workflow-task",
-                    "fields": { "id": "id", "status": "status" },
-                    "where": {
-                      "module": "warehouse",
-                      "model": "warehouse-intake",
-                      "record": "param:workOrderId",
-                      "status": { "notIn": ["completed", "cancelled"] },
-                      "closed-at": { "null": true }
-                    },
-                    "limit": 1
-                  },
-                  "lines": {
-                    "from": "needs",
-                    "join": {
-                      "item": { "set": "materials", "on": "row.item" },
-                      "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
-                      "got": { "set": "supplies", "on": { "need": "row.id" } }
-                    },
-                    "add": {
-                      "workOrderMaterialId": "row.id",
-                      "stock": "row.supply == 'Stock'",
-                      "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
-                      "sourcedQuantity": "coalesce(got.quantity, 0)",
-                      "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
-                      "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
-                      "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
-                      "requisitions": "coalesce(got.full, '')",
-                      "requisitionNumbers": "coalesce(got.short, '')",
-                      "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                      "intakeOpen": "sets.intake.size > 0"
-                    }
-                  },
-                  "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
-                  "picked": { "from": "lines", "add": { "pick": "row.unsourced" }, "when": "row.unsourced > 0" },
-                  "left": {
-                    "from": "lines",
-                    "join": { "picked": { "set": "picked", "on": "row.id" } },
-                    "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.unsourced - coalesce(picked.pick, 0)" } } }
                   }
                 },
-                "rows": "orders",
-                "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
-                "refuse": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." }
+                "intake": {
+                  "model": "admin.workflow-task",
+                  "fields": { "id": "id", "status": "status" },
+                  "where": {
+                    "module": "warehouse",
+                    "model": "warehouse-intake",
+                    "record": "param:workOrderId",
+                    "status": { "notIn": ["completed", "cancelled"] },
+                    "closed-at": { "null": true }
                   },
-                  { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-                  { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-                  {
-                    "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-                    "message": {
-                      "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-                      "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-                    }
+                  "limit": 1
+                },
+                "lines": {
+                  "from": "needs",
+                  "join": {
+                    "item": { "set": "materials", "on": "row.item" },
+                    "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
+                    "got": { "set": "supplies", "on": { "need": "row.id" } }
                   },
-                  { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
-                ],
-                "cases": [
-                  {
-                    "write": "create",
-                    "set": {
-                      "warehouse": "sets.site.first.id",
-                      "work-order": "row.id",
-                      "requested-by": "user.employee",
-                      "requested-date": "now()",
-                      "purpose": "'Warehouse intake of work order ' + row.number"
-                    },
-                    "children": [
-                      {
-                        "model": "warehouse.store-requisition-line",
-                        "link": "store-requisition",
-                        "from": "picked",
-                        "values": { "material-item": "child.item", "requested-quantity": "child.pick", "uom": "child.uom", "work-order-material": "child.id" }
-                      }
-                    ]
+                  "add": {
+                    "workOrderMaterialId": "row.id",
+                    "stock": "row.supply == 'Stock'",
+                    "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+                    "sourcedQuantity": "coalesce(got.quantity, 0)",
+                    "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
+                    "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
+                    "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
+                    "requisitions": "coalesce(got.full, '')",
+                    "requisitionNumbers": "coalesce(got.short, '')",
+                    "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
+                    "intakeOpen": "sets.intake.size > 0"
                   }
-                ],
-                "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" }
+                },
+                "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
+                "picked": { "from": "lines", "add": { "pick": "row.unsourced" }, "when": "row.unsourced > 0" },
+                "left": {
+                  "from": "lines",
+                  "join": { "picked": { "set": "picked", "on": "row.id" } },
+                  "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.unsourced - coalesce(picked.pick, 0)" } } }
+                }
               },
+              "rows": "orders",
+              "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
+              "refuse": [
+                { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
+                { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
+                { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                {
+                  "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
+                  "message": {
+                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+                    "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
+                  }
+                },
+                { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
+              ],
+              "cases": [
+                {
+                  "write": "create",
+                  "set": {
+                    "warehouse": "sets.site.first.id",
+                    "work-order": "row.id",
+                    "requested-by": "user.employee",
+                    "requested-date": "now()",
+                    "purpose": "'Warehouse intake of work order ' + row.number"
+                  },
+                  "children": [
+                    {
+                      "model": "warehouse.store-requisition-line",
+                      "link": "store-requisition",
+                      "from": "picked",
+                      "values": { "material-item": "child.item", "requested-quantity": "child.pick", "uom": "child.uom", "work-order-material": "child.id" }
+                    }
+                  ]
+                }
+              ],
+              "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" },
               "values": { "workOrderId": "field:workOrderId", "warehouseId": "field:warehouseId" }
             },
             {
               "as": "finish",
               "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
+              "recordType": "work.work-order",
+              "flow": "warehouse.warehouse-intake",
+              "idle": "skip",
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]
@@ -486,158 +452,154 @@
             {
               "as": "raise",
               "handler": "record.merge",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "sets": {
-                  "orders": {
-                    "entity": "WorkOrder",
-                    "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
-                    "where": { "WorkOrderId": "param:workOrderId", "IsActive": true }
+              "sets": {
+                "orders": {
+                  "entity": "WorkOrder",
+                  "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
+                  "where": { "WorkOrderId": "param:workOrderId", "IsActive": true }
+                },
+                "needs": {
+                  "model": "work.work-order-material",
+                  "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
+                  "by": { "field": "work-order", "set": "orders", "column": "id" },
+                  "sort": ["id"]
+                },
+                "materials": {
+                  "model": "warehouse.material-item",
+                  "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+                  "by": { "field": "id", "set": "needs", "column": "item" }
+                },
+                "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
+                "linked": {
+                  "model": "warehouse.store-requisition-line",
+                  "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
+                  "where": { "is-active": true },
+                  "by": { "field": "work-order-material", "set": "needs", "column": "id" }
+                },
+                "requisitions": {
+                  "model": "warehouse.store-requisition",
+                  "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
+                  "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
+                  "by": { "field": "id", "set": "linked", "column": "requisition" }
+                },
+                "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
+                "supplies": {
+                  "from": "linked",
+                  "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+                  "when": "not isEmpty(head)",
+                  "add": {
+                    "quantity": "coalesce(row.approved, row.requested)",
+                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+                    "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
                   },
-                  "needs": {
-                    "model": "work.work-order-material",
-                    "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
-                    "by": { "field": "work-order", "set": "orders", "column": "id" },
-                    "sort": ["id"]
-                  },
-                  "materials": {
-                    "model": "warehouse.material-item",
-                    "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-                    "by": { "field": "id", "set": "needs", "column": "item" }
-                  },
-                  "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
-                  "linked": {
-                    "model": "warehouse.store-requisition-line",
-                    "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
-                    "where": { "is-active": true },
-                    "by": { "field": "work-order-material", "set": "needs", "column": "id" }
-                  },
-                  "requisitions": {
-                    "model": "warehouse.store-requisition",
-                    "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
-                    "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
-                    "by": { "field": "id", "set": "linked", "column": "requisition" }
-                  },
-                  "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
-                  "supplies": {
-                    "from": "linked",
-                    "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
-                    "when": "not isEmpty(head)",
-                    "add": {
-                      "quantity": "coalesce(row.approved, row.requested)",
-                      "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
-                      "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
-                    },
-                    "sort": ["id"],
-                    "group": {
-                      "by": ["need"],
-                      "measures": {
-                        "quantity": { "fn": "sum", "expr": "row.quantity" },
-                        "full": { "fn": "join", "expr": "row.full", "separator": "; " },
-                        "short": { "fn": "join", "expr": "row.short", "separator": ", " }
-                      }
+                  "sort": ["id"],
+                  "group": {
+                    "by": ["need"],
+                    "measures": {
+                      "quantity": { "fn": "sum", "expr": "row.quantity" },
+                      "full": { "fn": "join", "expr": "row.full", "separator": "; " },
+                      "short": { "fn": "join", "expr": "row.short", "separator": ", " }
                     }
-                  },
-                  "intake": {
-                    "model": "admin.workflow-task",
-                    "fields": { "id": "id", "status": "status" },
-                    "where": {
-                      "module": "warehouse",
-                      "model": "warehouse-intake",
-                      "record": "param:workOrderId",
-                      "status": { "notIn": ["completed", "cancelled"] },
-                      "closed-at": { "null": true }
-                    },
-                    "limit": 1
-                  },
-                  "lines": {
-                    "from": "needs",
-                    "join": {
-                      "item": { "set": "materials", "on": "row.item" },
-                      "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
-                      "got": { "set": "supplies", "on": { "need": "row.id" } }
-                    },
-                    "add": {
-                      "workOrderMaterialId": "row.id",
-                      "stock": "row.supply == 'Stock'",
-                      "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
-                      "sourcedQuantity": "coalesce(got.quantity, 0)",
-                      "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
-                      "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
-                      "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
-                      "requisitions": "coalesce(got.full, '')",
-                      "requisitionNumbers": "coalesce(got.short, '')",
-                      "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                      "intakeOpen": "sets.intake.size > 0"
-                    }
-                  },
-                  "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
-                  "picked": { "from": "lines", "add": { "pick": "coalesce(number(posted.quantity), 0)" }, "when": "text(row.id) == posted.workOrderMaterialId" },
-                  "left": {
-                    "from": "lines",
-                    "join": { "picked": { "set": "picked", "on": "row.id" } },
-                    "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.unsourced - coalesce(picked.pick, 0)" } } }
                   }
                 },
-                "rows": "orders",
-                "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
-                "refuse": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." }
+                "intake": {
+                  "model": "admin.workflow-task",
+                  "fields": { "id": "id", "status": "status" },
+                  "where": {
+                    "module": "warehouse",
+                    "model": "warehouse-intake",
+                    "record": "param:workOrderId",
+                    "status": { "notIn": ["completed", "cancelled"] },
+                    "closed-at": { "null": true }
                   },
-                  { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-                  { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-                  {
-                    "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-                    "message": {
-                      "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-                      "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-                    }
+                  "limit": 1
+                },
+                "lines": {
+                  "from": "needs",
+                  "join": {
+                    "item": { "set": "materials", "on": "row.item" },
+                    "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
+                    "got": { "set": "supplies", "on": { "need": "row.id" } }
                   },
-                  {
-                    "when": "coalesce(number(posted.quantity), 0) == 0",
-                    "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
-                  },
-                  { "when": "sets.picked.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-                  {
-                    "when": "not sets.picked.first.stock",
-                    "message": { "fa": "فقط ردیف‌های انباری از انبار تأمین می‌شوند.", "en": "Only stock lines are sourced from a warehouse." }
-                  },
-                  {
-                    "when": "sets.picked.first.pick < 0 or sets.picked.first.pick > sets.picked.first.unsourced",
-                    "message": { "fa": "یک مقدار منفی است یا از باقی‌مانده‌ی تأمین بیشتر است.", "en": "A quantity is negative or larger than what is left to source." }
+                  "add": {
+                    "workOrderMaterialId": "row.id",
+                    "stock": "row.supply == 'Stock'",
+                    "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+                    "sourcedQuantity": "coalesce(got.quantity, 0)",
+                    "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
+                    "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
+                    "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
+                    "requisitions": "coalesce(got.full, '')",
+                    "requisitionNumbers": "coalesce(got.short, '')",
+                    "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
+                    "intakeOpen": "sets.intake.size > 0"
                   }
-                ],
-                "cases": [
-                  {
-                    "write": "create",
-                    "set": {
-                      "warehouse": "sets.site.first.id",
-                      "work-order": "row.id",
-                      "requested-by": "user.employee",
-                      "requested-date": "now()",
-                      "purpose": "'Warehouse intake of work order ' + row.number"
-                    },
-                    "children": [
-                      {
-                        "model": "warehouse.store-requisition-line",
-                        "link": "store-requisition",
-                        "from": "picked",
-                        "values": { "material-item": "child.item", "requested-quantity": "child.pick", "uom": "child.uom", "work-order-material": "child.id" }
-                      }
-                    ]
-                  }
-                ],
-                "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" }
+                },
+                "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
+                "picked": { "from": "lines", "add": { "pick": "coalesce(number(posted.quantity), 0)" }, "when": "text(row.id) == posted.workOrderMaterialId" },
+                "left": {
+                  "from": "lines",
+                  "join": { "picked": { "set": "picked", "on": "row.id" } },
+                  "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.unsourced - coalesce(picked.pick, 0)" } } }
+                }
               },
+              "rows": "orders",
+              "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
+              "refuse": [
+                { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
+                { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
+                { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                {
+                  "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
+                  "message": {
+                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+                    "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
+                  }
+                },
+                {
+                  "when": "coalesce(number(posted.quantity), 0) == 0",
+                  "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
+                },
+                { "when": "sets.picked.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                {
+                  "when": "not sets.picked.first.stock",
+                  "message": { "fa": "فقط ردیف‌های انباری از انبار تأمین می‌شوند.", "en": "Only stock lines are sourced from a warehouse." }
+                },
+                {
+                  "when": "sets.picked.first.pick < 0 or sets.picked.first.pick > sets.picked.first.unsourced",
+                  "message": { "fa": "یک مقدار منفی است یا از باقی‌مانده‌ی تأمین بیشتر است.", "en": "A quantity is negative or larger than what is left to source." }
+                }
+              ],
+              "cases": [
+                {
+                  "write": "create",
+                  "set": {
+                    "warehouse": "sets.site.first.id",
+                    "work-order": "row.id",
+                    "requested-by": "user.employee",
+                    "requested-date": "now()",
+                    "purpose": "'Warehouse intake of work order ' + row.number"
+                  },
+                  "children": [
+                    {
+                      "model": "warehouse.store-requisition-line",
+                      "link": "store-requisition",
+                      "from": "picked",
+                      "values": { "material-item": "child.item", "requested-quantity": "child.pick", "uom": "child.uom", "work-order-material": "child.id" }
+                    }
+                  ]
+                }
+              ],
+              "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" },
               "values": { "workOrderId": "field:workOrderId", "warehouseId": "field:warehouseId", "workOrderMaterialId": "field:workOrderMaterialId", "quantity": "field:quantity" }
             },
             {
               "as": "finish",
               "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
+              "recordType": "work.work-order",
+              "flow": "warehouse.warehouse-intake",
+              "idle": "skip",
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]
@@ -705,40 +667,34 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "deny": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": {
-                      "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                      "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                    }
-                  },
-                  {
-                    "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
-                    "message": {
-                      "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند درخواست خودش را تأیید کند.",
-                      "en": "Separation of duties: the requester cannot approve their own requisition."
-                    }
-                  },
-                  {
-                    "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-                    "message": {
-                      "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-                      "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-                    }
+              "deny": [
+                {
+                  "when": "isEmpty(user.employee)",
+                  "message": {
+                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                   }
-                ]
-              },
-              "values": { "id": "field:id", "transition": "literal:submit,approve,reserve,issue,close", "reason": "field:reason", "comment": "field:reason" }
+                },
+                {
+                  "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
+                  "message": {
+                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند درخواست خودش را تأیید کند.",
+                    "en": "Separation of duties: the requester cannot approve their own requisition."
+                  }
+                },
+                {
+                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
+                  "message": {
+                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
+                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
+                  }
+                }
+              ],
+              "values": { "transition": "literal:submit,approve,reserve,issue,close", "reason": "field:reason", "comment": "field:reason" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-cancel": {
         "columns": 1,
@@ -753,26 +709,20 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "deny": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": {
-                      "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                      "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                    }
+              "deny": [
+                {
+                  "when": "isEmpty(user.employee)",
+                  "message": {
+                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                   }
-                ]
-              },
-              "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" }
+                }
+              ],
+              "values": { "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-close-short": {
         "columns": 1,
@@ -787,26 +737,20 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "deny": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": {
-                      "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                      "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                    }
+              "deny": [
+                {
+                  "when": "isEmpty(user.employee)",
+                  "message": {
+                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                   }
-                ]
-              },
-              "values": { "id": "field:id", "transition": "literal:close-short", "reason": "field:reason", "comment": "field:reason" }
+                }
+              ],
+              "values": { "transition": "literal:close-short", "reason": "field:reason", "comment": "field:reason" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-issue-all": {
         "columns": 1,
@@ -821,33 +765,27 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "deny": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": {
-                      "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                      "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                    }
-                  },
-                  {
-                    "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-                    "message": {
-                      "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-                      "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-                    }
+              "deny": [
+                {
+                  "when": "isEmpty(user.employee)",
+                  "message": {
+                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                   }
-                ]
-              },
-              "values": { "id": "field:id", "transition": "literal:issue", "reason": "field:reason", "comment": "field:reason" }
+                },
+                {
+                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
+                  "message": {
+                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
+                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
+                  }
+                }
+              ],
+              "values": { "transition": "literal:issue", "reason": "field:reason", "comment": "field:reason" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-reject": {
         "columns": 1,
@@ -862,26 +800,20 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "warehouse.store-requisition",
-                "deny": [
-                  {
-                    "when": "isEmpty(user.employee)",
-                    "message": {
-                      "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                      "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                    }
+              "deny": [
+                {
+                  "when": "isEmpty(user.employee)",
+                  "message": {
+                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                   }
-                ]
-              },
-              "values": { "id": "field:id", "transition": "literal:reject", "reason": "field:reason", "comment": "field:reason" }
+                }
+              ],
+              "values": { "transition": "literal:reject", "reason": "field:reason", "comment": "field:reason" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ]
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       }
     },
     "detail": {
@@ -1257,26 +1189,23 @@
           {
             "as": "move",
             "handler": "workflow.transition",
-            "parameters": {
-              "recordType": "warehouse.store-requisition",
-              "deny": [
-                {
-                  "when": "isEmpty(user.employee)",
-                  "message": {
-                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                  }
-                },
-                {
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-                  }
+            "deny": [
+              {
+                "when": "isEmpty(user.employee)",
+                "message": {
+                  "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                  "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                 }
-              ]
-            },
-            "values": { "id": "field:id", "transition": "literal:issue", "reason": "field:reason", "comment": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
+              },
+              {
+                "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
+                "message": {
+                  "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
+                  "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
+                }
+              }
+            ],
+            "values": { "transition": "literal:issue", "reason": "field:reason", "comment": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
           }
         ]
       },
@@ -1289,33 +1218,30 @@
           {
             "as": "move",
             "handler": "workflow.transition",
-            "parameters": {
-              "recordType": "warehouse.store-requisition",
-              "deny": [
-                {
-                  "when": "isEmpty(user.employee)",
-                  "message": {
-                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                  }
-                },
-                {
-                  "when": "row.state != 'submitted'",
-                  "message": {
-                    "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
-                    "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
-                  }
-                },
-                {
-                  "when": "user.employee == row['requested-by']",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
-                    "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
-                  }
+            "deny": [
+              {
+                "when": "isEmpty(user.employee)",
+                "message": {
+                  "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                  "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
                 }
-              ]
-            },
-            "values": { "id": "field:id", "transition": "literal:set-approved", "line": "field:lineId", "approved": "field:approved" }
+              },
+              {
+                "when": "row.state != 'submitted'",
+                "message": {
+                  "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
+                  "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
+                }
+              },
+              {
+                "when": "user.employee == row['requested-by']",
+                "message": {
+                  "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
+                  "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
+                }
+              }
+            ],
+            "values": { "transition": "literal:set-approved", "line": "field:lineId", "approved": "field:approved" }
           }
         ]
       }

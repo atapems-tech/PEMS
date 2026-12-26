@@ -22,17 +22,9 @@
       "persons": { "scope": "MaintenanceGroup", "discipline": "discipline" }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 30 },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true, "maxLength": 150 },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "en": "Discipline", "fa": "دیسیپلین" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "code", "type": "text", "required": true, "maxLength": 30 },
+      { "slug": "name", "type": "text", "required": true, "maxLength": 150 },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group", "tree": true },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
@@ -283,11 +275,11 @@
           "url": "/d/maintenance-groups-grid",
           "idField": "maintenanceGroupId",
           "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+            "code",
+            "name",
+            "discipline",
             { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+            { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/maintenance-groups",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
