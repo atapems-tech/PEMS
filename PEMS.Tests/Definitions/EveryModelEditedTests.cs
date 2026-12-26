@@ -156,7 +156,7 @@ public sealed class EveryModelEditedTests
             var key = Path.GetFileNameWithoutExtension(file);
             var db = new DefinitionTestWorld().NewContext();
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())));
-            var payload = ShippedDefinitions.ContainerPayload(kind, key);
+            var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
             if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (kind == "flow" ? "workflow" : kind)) is not { } shown) continue;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
             if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }

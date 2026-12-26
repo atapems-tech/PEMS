@@ -22,7 +22,7 @@ The other names the engines still know (page, form, data-source, action, route, 
 1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
 2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
 3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
-4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access` (section 2a says how an entry is written). SCRUM-1328 turned every old page and form of a model into such an entry. A `sources` or `actions` member stays only when a page or form outside the model also uses it, or when code asks for it by name; `tools/unify/old-members.md` lists each one with its reason. A page or form that comes back as a member (an edit by its old key) is turned again by `python tools/unify/readable.py --convert <module>`.
+4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module (one that has to stand there is written short, section 2a). It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access` (section 2a says how an entry is written). SCRUM-1328 turned every old page and form of a model into such an entry. A `sources` or `actions` member stays only when a page or form outside the model also uses it, or when code asks for it by name; `tools/unify/old-members.md` lists each one with its reason. A page or form that comes back as a member (an edit by its old key) is turned again by `python tools/unify/readable.py --convert <module>`.
 5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
 6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
 7. **Behaviour stays.** A conversion keeps today's access, steps and texts. A behaviour change is a backlog issue, not part of the conversion.
@@ -174,6 +174,27 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A list with a filter, tiles or links beside it** keeps its `columns`, `buttons` and `rows` like any list; the part `{ "id": "orders", "list": "data-grid" }` says where it stands and which component shows it (`def:entity-list` or `data-grid`). The List tab of the designer edits both kinds alike. A list never hides its columns inside a part.
 - **One home (rules 1 to 3 of section 7).** `tools/unify/readable.py --convert <module>` moves a page into the model its list shows, a form into the one model it saves, and a source or action into the only model that names it; `--compare <revision>` proves that no address, page, form, source or action changed.
 - **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
+
+### The short form everywhere (SCRUM-1429)
+
+```json
+"form": {
+  "employee-certification-add": {
+    "title": { "fa": "افزودن گواهینامه", "en": "Add a certification" },
+    "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+    "fields": [{ "field": "employee" }, { "field": "issue-date" }],
+    "save": { "steps": [{ "handler": "record.create", "writes": ["employee", "issue-date"] }] }
+  }
+}
+```
+
+- **A short member.** An entry of `pages`, `forms`, `sources` or `actions` of any container without a `payload` is written like an entry of the model: its properties stand beside `title`; `version` is 1 and the description is the title when they say nothing else. A page names its `layout` itself. One with a `payload`, or with an `appKey`, stays the whole document, and both kinds may stand beside each other.
+- **`{ "field": "issue-date" }`** in a form fills that field of the model under a name of its own: `issueDate`, or `employeeId` for the lookup `employee`. Label, kind, size and `required` come from the field.
+- **`requiredText`** is the message of every required field that has none of its own.
+- **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
+- **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
+- **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
+- **One layout of a file**: what fits in 170 characters stands on one line. `python tools/unify/shorten.py <module>` writes a module short and in this layout; it keeps a short version only when it gives back the same definition. `--check` says which files of the modules in `shortened.json` are not.
 
 ## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
 

@@ -137,7 +137,7 @@ public sealed partial class DefinitionCatalogInputsTests
                     break;
             }
         }
-        foreach (var file in Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)) Walk(JsonNode.Parse(File.ReadAllText(file)));
+        foreach (var sections in ShippedDefinitions.Containers("model", "flow", "screen", "module")) Walk(sections);
         Assert.True(seen > 500, "The shipped definitions name handlers and providers.");
         Assert.True(undeclared.Count == 0, "A shipped definition uses a parameter the catalog does not declare (add its line to inputs of definition-catalog.json): " + string.Join(", ", undeclared));
     }

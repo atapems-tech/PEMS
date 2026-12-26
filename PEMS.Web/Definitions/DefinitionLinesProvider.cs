@@ -40,7 +40,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     private static JsonObject Line(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer, string? url, JsonNode? buttons)
     {
         var name = DefinitionStudio.NameOf(line) ?? "";
-        var field = FieldOf(fields, name);
+        var field = FieldOf(fields, line);
         var row = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}";
         var actions = line is JsonObject { } o && KindChecks.Str(o["type"]) == "actions";
         return new JsonObject
@@ -55,16 +55,17 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     /// <summary>The fields of the model nobody sees here yet.</summary>
     private static List<JsonObject> Rest(StudioView view, Dictionary<string, JsonObject> fields, JsonArray lines, string pointer, JsonNode? buttons)
     {
-        var shown = lines.Select(l => FieldOf(fields, DefinitionStudio.NameOf(l) ?? "")).OfType<JsonObject>().ToHashSet();
+        var shown = lines.Select(l => FieldOf(fields, l)).OfType<JsonObject>().ToHashSet();
         return fields.Where(f => !shown.Contains(f.Value) && !DefinitionChecks.On(f.Value["retired"])).Select(f => new JsonObject
         {
             ["key"] = f.Key, ["title"] = view.TextOf(f.Value["title"]) ?? f.Key, ["buttons"] = DefinitionCardsProvider.Buttons(view, buttons, ("field", f.Key), ("lines", pointer)),
         }).ToList();
     }
 
-    /// <summary>The field a line shows: by its slug, or by the name a list or form gives its value (<c>vendorId</c> and <c>vendorIdName</c> show <c>vendor</c>).</summary>
-    private static JsonObject? FieldOf(Dictionary<string, JsonObject> fields, string name)
+    /// <summary>The field a line shows: the one it says it fills (<c>field</c>), by its slug, or by the name a list or form gives its value (<c>vendorId</c> and <c>vendorIdName</c> show <c>vendor</c>).</summary>
+    private static JsonObject? FieldOf(Dictionary<string, JsonObject> fields, JsonNode? line)
     {
+        var name = KindChecks.Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionStudio.NameOf(line) ?? "";
         if (fields.TryGetValue(name, out var same)) return same;
         var slug = Capital().Replace(name, "-$1").ToLowerInvariant();
         return new[] { "", "-name", "-id", "-id-name" }.Where(end => slug.EndsWith(end, StringComparison.Ordinal)).Select(end => fields.GetValueOrDefault(slug[..^end.Length])).FirstOrDefault(f => f is not null);

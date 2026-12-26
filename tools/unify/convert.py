@@ -672,7 +672,7 @@ def convert(docs, menus=None, placements=None, areas=None) -> Converter:
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    kind, payload = container["kind"], container["payload"]
+    kind, payload = container["kind"], model_sections.whole_storage(container["payload"])
     head = payload.get(HEAD[kind], {})
     origin = head.get("origin") if isinstance(head, dict) else None
     app = container.get("appKey", "core")
@@ -688,13 +688,15 @@ def unpack(container: dict) -> list[dict]:
         out.append(doc)
     for section, old_kind in MEMBER_KIND.items():
         for old_key, member in (payload.get(section) or {}).items():
+            if section in model_sections.HELD and "payload" not in member:
+                continue   # a short entry (SCRUM-1429): below, with what it gives
             doc = {"kind": old_kind, "key": old_key}
             if "appKey" not in member:
                 doc["appKey"] = app
             doc.update(member)
             out.append(doc)
-    if kind == "model":   # SCRUM-1328: what the entries of list, detail, views and form give
-        out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member} for section, key, member, _ in model_sections.expand(container["key"], container)]
+    # SCRUM-1328: what the entries of list, detail, views and form give, and the short entries of the member sections
+    out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member} for section, key, member, _ in model_sections.expand(container["key"], container)]
     return out
 
 
@@ -880,8 +882,8 @@ def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None
             members = payload.get(section)
             if members is None or section not in SECTION_ORDER[kind]:
                 continue
-            if not isinstance(members, dict) or not all(isinstance(m, dict) and isinstance(m.get("payload"), (dict, list)) for m in members.values()):
-                problems.append(f"{path}: the section '{section}' is not an object of old documents by old key")
+            if not isinstance(members, dict) or not all(isinstance(m, dict) and isinstance(m.get("payload"), (dict, list)) or section in model_sections.HELD and isinstance(m, dict) and not {"payload", "appKey"} & {*m} for m in members.values()):
+                problems.append(f"{path}: the section '{section}' is not an object of old documents, or of short entries, by old key")
                 break
         else:
             try:
