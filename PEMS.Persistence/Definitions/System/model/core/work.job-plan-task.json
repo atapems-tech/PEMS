@@ -34,6 +34,38 @@
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
       "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
     },
+    "list": {
+      "job-plan-tasks": {
+        "title": { "en": "Tasks", "fa": "مراحل" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "taskNumber", "header": { "en": "No", "fa": "شماره" }, "width": 70 },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "description", "width": 300 },
+          { "key": "estimatedDurationMinutes", "width": 90 }
+        ],
+        "buttons": [
+          { "key": "remove", "url": "/a/job-plan-remove-task", "method": "post", "tone": "danger", "confirm": { "en": "Remove this task?", "fa": "این مرحله حذف شود؟" } }
+        ],
+        "buttonsWidth": 120,
+        "args": { "id": "tasks", "idField": "maintenanceTaskId" },
+        "rows": {
+          "title": { "en": "Job plan: Tasks", "fa": "طرح کار: Tasks" },
+          "fields": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
+          "as": { "jobPlanId": "job-plan", "taskNumber": "task-number", "estimatedDurationMinutes": "estimated-duration-minutes", "maintenanceTaskId": "id" },
+          "sort": ["task-number"],
+          "where": { "is-active": true }
+        },
+        "actions": {
+          "job-plan-remove-task": {
+            "title": { "en": "Remove a task", "fa": "حذف مرحله" },
+            "success": { "en": "The task was removed.", "fa": "مرحله حذف شد." },
+            "handler": "record.delete",
+            "parameters": { "permission": "JobPlan.Edit", "deactivate": true }
+          }
+        }
+      }
+    },
     "form": {
       "job-plan-add-task": {
         "title": { "en": "Add a task", "fa": "افزودن مرحله" },

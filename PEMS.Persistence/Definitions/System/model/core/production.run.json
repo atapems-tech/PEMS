@@ -114,6 +114,187 @@
         "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
+    "list": {
+      "production-order-runs": {
+        "title": { "en": "Runs", "fa": "اجراها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "runNumber", "header": { "en": "Run", "fa": "اجرا" }, "width": 140 },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "startDate", "width": 130, "type": "date" },
+          { "key": "endDate", "width": 130, "type": "date" },
+          { "key": "totalOutputQuantity", "header": { "en": "Output", "fa": "خروجی" }, "type": "number" },
+          { "key": "totalLossQuantity", "header": { "en": "Loss", "fa": "افت" }, "type": "number" }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "open", "url": "/p/production-run-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "runs", "idField": "productionRunId" },
+        "rows": {
+          "title": { "fa": "اجراهای سفارش", "en": "Runs of the order" },
+          "description": { "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.", "en": "The runs of one order with the total output and loss of each, newest first." },
+          "permission": "Production.View",
+          "fields": ["order", "run-number", "status", "start-date", "end-date", "created-at"],
+          "where": { "order": "param:id" },
+          "sort": ["-created-at"],
+          "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
+          "counts": [
+            { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
+            { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
+          ],
+          "as": { "productionRunId": "id", "runNumber": "run-number", "status": "statusName", "startDate": "start-date", "endDate": "end-date" }
+        }
+      },
+      "production-run-variance": {
+        "title": { "en": "Production run variance", "fa": "واریانس برنامه و واقعی اجرا" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+          { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
+          { "key": "unit", "width": 70 },
+          { "key": "plannedGrossQuantity", "header": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" }, "width": 120, "type": "number" },
+          { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
+          { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "type": "number" },
+          { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
+          { "key": "status", "labels": { "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" } }, "header": null }
+        ],
+        "width": 110,
+        "args": { "id": "variance", "idField": "materialCode" },
+        "rows": {
+          "description": {
+            "en": "Planned BOM gross requirements versus actual consumed inputs for one production run",
+            "fa": "مقایسه مصرف برنامه‌ریزی‌شده BOM با مصرف واقعی ورودی‌ها در یک اجرای تولید"
+          },
+          "permission": "Production.View",
+          "provider": "record-sets",
+          "sets": {
+            "run": { "model": "production.run", "fields": { "id": "id", "order": "order" }, "where": { "id": "param:id" } },
+            "order": {
+              "model": "production.order",
+              "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" },
+              "by": { "field": "id", "set": "run", "column": "order" }
+            },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
+            "recipe": {
+              "entity": "ProductionRecipe",
+              "fields": { "id": "ProductionRecipeId", "code": "Code", "product": "ProductCode", "version": "VersionNumber", "base": "BaseOutputQuantity" },
+              "where": { "IsActive": true },
+              "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
+              "sort": ["-version", "code"],
+              "limit": 1
+            },
+            "made": {
+              "model": "production.output",
+              "fields": { "quantity": "quantity" },
+              "by": { "field": "run", "set": "run", "column": "id" },
+              "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
+            },
+            "goal": {
+              "rows": [{}],
+              "add": {
+                "quantity": "coalesce(sets.made.first.quantity, 0) > 0 ? sets.made.first.quantity : coalesce(sets.order.first.quantity, 0) > 0 ? sets.order.first.quantity : sets.recipe.first.base"
+              }
+            },
+            "items": {
+              "entity": "ProductionRecipeItem",
+              "fields": {
+                "id": "ProductionRecipeItemId",
+                "sequence": "SequenceNo",
+                "material": "MaterialCode",
+                "name": "MaterialName",
+                "unit": "Unit",
+                "per": "StandardQuantityPerBase",
+                "scrap": "ScrapAllowancePercent",
+                "critical": "IsCritical"
+              },
+              "by": { "field": "ProductionRecipeId", "set": "recipe", "column": "id" },
+              "add": {
+                "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
+                "gross": "round(row.net * (1 + row.scrap / 100), 4)",
+                "materialKey": "'#' + upper(trim(coalesce(row.material, '')))",
+                "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
+              },
+              "sort": ["sequence", "id"]
+            },
+            "plan": {
+              "from": "items",
+              "group": {
+                "by": ["materialKey", "unitKey"],
+                "measures": {
+                  "code": { "fn": "first", "expr": "row.material" },
+                  "name": { "fn": "first", "expr": "row.name" },
+                  "unit": { "fn": "first", "expr": "row.unit" },
+                  "planned": { "fn": "sum", "expr": "row.gross" }
+                }
+              }
+            },
+            "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
+            "inputs": {
+              "model": "production.input",
+              "fields": { "id": "id", "material": "material", "uom": "uom", "quantity": "quantity" },
+              "by": { "field": "run", "set": "run", "column": "id" }
+            },
+            "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "inputs", "column": "material" } },
+            "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "code": "Code" } },
+            "consumed": {
+              "from": "inputs",
+              "join": { "item": { "set": "materials", "on": "row.material" }, "measure": { "set": "units", "on": "row.uom" } },
+              "add": {
+                "code": "coalesce(item.code, '')",
+                "unit": "coalesce(measure.code, '')",
+                "materialKey": "'#' + upper(trim(coalesce(row.code, '')))",
+                "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
+              },
+              "group": {
+                "by": ["materialKey", "unitKey"],
+                "measures": { "code": { "fn": "first", "expr": "row.code" }, "unit": { "fn": "first", "expr": "row.unit" }, "quantity": { "fn": "sum", "expr": "row.quantity" } }
+              }
+            },
+            "outside": {
+              "from": "consumed",
+              "join": {
+                "line": { "set": "plan", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
+                "known": { "set": "named", "on": { "materialKey": "row.materialKey" } }
+              },
+              "when": "isEmpty(line)",
+              "add": { "mismatch": "not isEmpty(known)" }
+            },
+            "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
+            "compared": {
+              "from": "plan",
+              "join": {
+                "found": { "set": "consumed", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
+                "mixed": { "set": "mismatched", "on": { "materialKey": "row.materialKey" } }
+              },
+              "add": {
+                "materialCode": "row.code",
+                "materialName": "row.name",
+                "plannedGrossQuantity": "row.planned",
+                "actualInputQuantity": "coalesce(found.quantity, 0)",
+                "varianceQuantity": "isEmpty(mixed) ? round(row.actualInputQuantity - row.planned, 4) : null",
+                "variancePercent": "isEmpty(mixed) and row.planned > 0 ? round(row.varianceQuantity / row.planned * 100, 2) : null",
+                "status": "not isEmpty(mixed) ? 'UnitMismatch' : row.varianceQuantity == 0 ? 'OnTarget' : row.varianceQuantity > 0 ? 'Over' : 'Under'"
+              }
+            },
+            "others": {
+              "from": "outside",
+              "add": {
+                "materialCode": "row.code",
+                "materialName": "row.code",
+                "plannedGrossQuantity": "0",
+                "actualInputQuantity": "row.quantity",
+                "varianceQuantity": "row.mismatch ? null : row.quantity",
+                "variancePercent": "null",
+                "status": "row.mismatch ? 'UnitMismatch' : 'Unplanned'"
+              }
+            },
+            "rows": { "from": ["compared", "others"] }
+          },
+          "rows": "rows",
+          "columns": ["materialCode", "materialName", "unit", "plannedGrossQuantity", "actualInputQuantity", "varianceQuantity", "variancePercent", "status"]
+        }
+      }
+    },
     "form": {
       "production-run-create": {
         "title": { "en": "New production run", "fa": "اجرای تولید جدید" },
@@ -489,28 +670,6 @@
       }
     },
     "sources": {
-      "production-order-runs": {
-        "version": 1,
-        "title": { "fa": "اجراهای سفارش", "en": "Runs of the order" },
-        "description": { "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.", "en": "The runs of one order with the total output and loss of each, newest first." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.run",
-            "fields": ["order", "run-number", "status", "start-date", "end-date", "created-at"],
-            "where": { "order": "param:id" },
-            "sort": ["-created-at"],
-            "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
-            "counts": [
-              { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
-            ],
-            "as": { "productionRunId": "id", "runNumber": "run-number", "status": "statusName", "startDate": "start-date", "endDate": "end-date" }
-          }
-        }
-      },
       "production-run-head": {
         "version": 1,
         "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
@@ -583,146 +742,11 @@
           }
         }
       },
-      "production-run-variance": {
+      "production-shifts": {
         "version": 1,
-        "title": { "en": "Production run variance", "fa": "واریانس برنامه و واقعی اجرا" },
-        "description": {
-          "en": "Planned BOM gross requirements versus actual consumed inputs for one production run",
-          "fa": "مقایسه مصرف برنامه‌ریزی‌شده BOM با مصرف واقعی ورودی‌ها در یک اجرای تولید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-sets",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.run",
-            "sets": {
-              "run": { "model": "production.run", "fields": { "id": "id", "order": "order" }, "where": { "id": "param:id" } },
-              "order": {
-                "model": "production.order",
-                "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" },
-                "by": { "field": "id", "set": "run", "column": "order" }
-              },
-              "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
-              "recipe": {
-                "entity": "ProductionRecipe",
-                "fields": { "id": "ProductionRecipeId", "code": "Code", "product": "ProductCode", "version": "VersionNumber", "base": "BaseOutputQuantity" },
-                "where": { "IsActive": true },
-                "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
-                "sort": ["-version", "code"],
-                "limit": 1
-              },
-              "made": {
-                "model": "production.output",
-                "fields": { "quantity": "quantity" },
-                "by": { "field": "run", "set": "run", "column": "id" },
-                "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
-              },
-              "goal": {
-                "rows": [{}],
-                "add": {
-                  "quantity": "coalesce(sets.made.first.quantity, 0) > 0 ? sets.made.first.quantity : coalesce(sets.order.first.quantity, 0) > 0 ? sets.order.first.quantity : sets.recipe.first.base"
-                }
-              },
-              "items": {
-                "entity": "ProductionRecipeItem",
-                "fields": {
-                  "id": "ProductionRecipeItemId",
-                  "sequence": "SequenceNo",
-                  "material": "MaterialCode",
-                  "name": "MaterialName",
-                  "unit": "Unit",
-                  "per": "StandardQuantityPerBase",
-                  "scrap": "ScrapAllowancePercent",
-                  "critical": "IsCritical"
-                },
-                "by": { "field": "ProductionRecipeId", "set": "recipe", "column": "id" },
-                "add": {
-                  "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
-                  "gross": "round(row.net * (1 + row.scrap / 100), 4)",
-                  "materialKey": "'#' + upper(trim(coalesce(row.material, '')))",
-                  "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
-                },
-                "sort": ["sequence", "id"]
-              },
-              "plan": {
-                "from": "items",
-                "group": {
-                  "by": ["materialKey", "unitKey"],
-                  "measures": {
-                    "code": { "fn": "first", "expr": "row.material" },
-                    "name": { "fn": "first", "expr": "row.name" },
-                    "unit": { "fn": "first", "expr": "row.unit" },
-                    "planned": { "fn": "sum", "expr": "row.gross" }
-                  }
-                }
-              },
-              "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
-              "inputs": {
-                "model": "production.input",
-                "fields": { "id": "id", "material": "material", "uom": "uom", "quantity": "quantity" },
-                "by": { "field": "run", "set": "run", "column": "id" }
-              },
-              "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "inputs", "column": "material" } },
-              "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "code": "Code" } },
-              "consumed": {
-                "from": "inputs",
-                "join": { "item": { "set": "materials", "on": "row.material" }, "measure": { "set": "units", "on": "row.uom" } },
-                "add": {
-                  "code": "coalesce(item.code, '')",
-                  "unit": "coalesce(measure.code, '')",
-                  "materialKey": "'#' + upper(trim(coalesce(row.code, '')))",
-                  "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
-                },
-                "group": {
-                  "by": ["materialKey", "unitKey"],
-                  "measures": { "code": { "fn": "first", "expr": "row.code" }, "unit": { "fn": "first", "expr": "row.unit" }, "quantity": { "fn": "sum", "expr": "row.quantity" } }
-                }
-              },
-              "outside": {
-                "from": "consumed",
-                "join": {
-                  "line": { "set": "plan", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                  "known": { "set": "named", "on": { "materialKey": "row.materialKey" } }
-                },
-                "when": "isEmpty(line)",
-                "add": { "mismatch": "not isEmpty(known)" }
-              },
-              "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
-              "compared": {
-                "from": "plan",
-                "join": {
-                  "found": { "set": "consumed", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                  "mixed": { "set": "mismatched", "on": { "materialKey": "row.materialKey" } }
-                },
-                "add": {
-                  "materialCode": "row.code",
-                  "materialName": "row.name",
-                  "plannedGrossQuantity": "row.planned",
-                  "actualInputQuantity": "coalesce(found.quantity, 0)",
-                  "varianceQuantity": "isEmpty(mixed) ? round(row.actualInputQuantity - row.planned, 4) : null",
-                  "variancePercent": "isEmpty(mixed) and row.planned > 0 ? round(row.varianceQuantity / row.planned * 100, 2) : null",
-                  "status": "not isEmpty(mixed) ? 'UnitMismatch' : row.varianceQuantity == 0 ? 'OnTarget' : row.varianceQuantity > 0 ? 'Over' : 'Under'"
-                }
-              },
-              "others": {
-                "from": "outside",
-                "add": {
-                  "materialCode": "row.code",
-                  "materialName": "row.code",
-                  "plannedGrossQuantity": "0",
-                  "actualInputQuantity": "row.quantity",
-                  "varianceQuantity": "row.mismatch ? null : row.quantity",
-                  "variancePercent": "null",
-                  "status": "row.mismatch ? 'UnitMismatch' : 'Unplanned'"
-                }
-              },
-              "rows": { "from": ["compared", "others"] }
-            },
-            "rows": "rows",
-            "columns": ["materialCode", "materialName", "unit", "plannedGrossQuantity", "actualInputQuantity", "varianceQuantity", "variancePercent", "status"]
-          }
-        }
+        "title": { "en": "Shifts", "fa": "شیفت‌ها" },
+        "description": { "en": "Shifts", "fa": "شیفت‌ها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "production.shift", "label": "{code} {name}", "order": "code" } }
       }
     }
   }

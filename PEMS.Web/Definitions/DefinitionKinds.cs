@@ -149,7 +149,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 /// A page is a layout of regions holding component instances (ADR-0011 point 1 and 2): every instance names a registered component and its options
 /// are checked against that component's manifest (#433).
 /// </summary>
-public sealed class PageDefinitionKind : IDefinitionKind
+public sealed partial class PageDefinitionKind : IDefinitionKind
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
@@ -461,30 +461,28 @@ public sealed class PageDefinitionKind : IDefinitionKind
         if (root["layout"] is JsonValue layoutKey && layoutKey.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)layoutKey)) refs.Add(new DefinitionRef("layout", (string)layoutKey!, "frames"));
         if (root["template"] is JsonValue tpl && tpl.GetValueKind() == JsonValueKind.String) refs.Add(new DefinitionRef("component-definition", (string)tpl!, "templates"));
         // the /d/{key} urls in the arguments of a template are bindings too (the template puts them into a grid)
-        if (root["args"] is JsonObject templateArgs)
-            foreach (var text in Strings(templateArgs))
-                if (System.Text.RegularExpressions.Regex.Match(text, "^/d/([a-z0-9][a-z0-9._-]*)(?:[?].*)?$") is { Success: true } am) refs.Add(new DefinitionRef("data-source", am.Groups[1].Value, "binds"));
+        if (root["args"] is JsonObject templateArgs) refs.AddRange(SourcesIn(templateArgs, "binds"));
         if (root["regions"] is JsonObject regions)
-            foreach (var (_, list) in regions)
-                if (list is JsonArray items)
-                    foreach (var inst in items.OfType<JsonObject>())
-                    {
-                        if (inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String)
-                            refs.Add(ComponentTemplate.IsDefinitionRef((string)cv!) ? new DefinitionRef("component-definition", ComponentTemplate.KeyOf((string)cv!), "renders") : new DefinitionRef("component", (string)cv!, "renders"));
-                        // SCRUM-437: the bindings of a component to stored definitions: an url "/d/{key}" reads a data source, an action-button runs an action
-                        if (inst["bindings"] is JsonObject mbnd && mbnd["matrix"] is JsonObject mbrec && mbrec["source"] is JsonValue mbsv && mbsv.GetValueKind() == JsonValueKind.String
-                            && System.Text.RegularExpressions.Regex.Match((string)mbsv!, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } mbm) refs.Add(new DefinitionRef("data-source", mbm.Groups[1].Value, "binds"));
-                        if (inst["bindings"] is JsonObject cbnd && cbnd["chart"] is JsonObject cbrec && cbrec["source"] is JsonValue cbsv && cbsv.GetValueKind() == JsonValueKind.String
-                            && System.Text.RegularExpressions.Regex.Match((string)cbsv!, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } cbm) refs.Add(new DefinitionRef("data-source", cbm.Groups[1].Value, "binds"));
-                        if (inst["bindings"] is JsonObject bnd && bnd["record"] is JsonObject brec && brec["source"] is JsonValue bsv && bsv.GetValueKind() == JsonValueKind.String
-                            && System.Text.RegularExpressions.Regex.Match((string)bsv!, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } bm) refs.Add(new DefinitionRef("data-source", bm.Groups[1].Value, "binds"));
-                        if (PEMS.UI.Abstractions.ComponentSettings.Options(inst) is { Count: > 0 } options)
-                        {
-                            foreach (var text in Strings(options))
-                                if (System.Text.RegularExpressions.Regex.Match(text, "^/d/([a-z0-9][a-z0-9._-]*)(?:[?].*)?$") is { Success: true } m) refs.Add(new DefinitionRef("data-source", m.Groups[1].Value, "reads"));
-                            if ((string?)inst["component"] == "action-button" && options["action"] is JsonValue av && av.GetValueKind() == JsonValueKind.String) refs.Add(new DefinitionRef("action", (string)av!, "runs"));
-                        }
-                    }
+            foreach (var inst in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>()) refs.AddRange(ReferencesOfPart(inst));
         return refs;
     }
+
+    /// <summary>What a part of a page or of a component definition uses (SCRUM-437): its component, the sources it is bound to or reads ("/d/{key}"), and the action a button runs.</summary>
+    internal static IEnumerable<DefinitionRef> ReferencesOfPart(JsonObject part)
+    {
+        var component = KindChecks.Str(part["component"]);
+        if (component is not null) yield return ComponentTemplate.IsDefinitionRef(component) ? new("component-definition", ComponentTemplate.KeyOf(component), "renders") : new("component", component, "renders");
+        foreach (var binding in new[] { "matrix", "chart", "record" })
+            foreach (var bound in SourcesIn(((part["bindings"] as JsonObject)?[binding] as JsonObject)?["source"], "binds")) yield return bound;
+        var options = PEMS.UI.Abstractions.ComponentSettings.Options(part);
+        foreach (var read in SourcesIn(options, "reads")) yield return read;
+        if (component == "action-button" && KindChecks.Str(options["action"]) is { } action) yield return new("action", action, "runs");
+    }
+
+    // the sources whose address a text is; a component definition may end it with a parameter ("/d/{key}${asked}")
+    private static IEnumerable<DefinitionRef> SourcesIn(JsonNode? node, string role)
+        => Strings(node).Select(text => SourceAddress().Match(text)).Where(m => m.Success).Select(m => new DefinitionRef("data-source", m.Groups[1].Value, role));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^/d/([a-z0-9][a-z0-9._-]*)(?:[?$].*)?$")]
+    private static partial System.Text.RegularExpressions.Regex SourceAddress();
 }

@@ -72,43 +72,49 @@
         "approve": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
       }
     },
-    "sources": {
+    "list": {
       "contract-revisions": {
-        "version": 1,
-        "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
-        "description": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Revisions", "fa": "بازنگری‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "revisionNo", "width": 70 },
+          { "key": "changeType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "previousValue", "header": { "en": "Previous", "fa": "قبلی" } },
+          { "key": "newValue", "header": { "en": "New", "fa": "جدید" } },
+          { "key": "reason", "width": 240, "header": null },
+          { "key": "requestedByName", "header": { "en": "Requested by", "fa": "درخواست" }, "width": 160 },
+          { "key": "approvedByName", "header": { "en": "Approved by", "fa": "تأیید" }, "width": 160 },
+          { "key": "status", "width": 100, "header": null }
+        ],
+        "width": 110,
+        "buttons": [{ "key": "approve", "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "revisions", "idField": "id" },
+        "rows": {
+          "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
           "permission": "Contracts.View",
-          "parameters": {
-            "recordType": "supply.contract-revision",
-            "fields": [
-              "revision-no",
-              "change-type",
-              "previous-value",
-              "new-value",
-              "reason",
-              "requested-date",
-              "approved-date",
-              "status",
-              { "name": "requested-by", "hidden": true },
-              { "name": "approved-by", "hidden": true }
-            ],
-            "where": { "contract": "param:id" },
-            "sort": ["-revision-no"],
-            "lookups": [
-              { "name": "requestedByName", "field": "requested-by", "label": "{FirstName} {LastName}" },
-              { "name": "approvedByName", "field": "approved-by", "label": "{FirstName} {LastName}" }
-            ],
-            "as": {
-              "revisionNo": "revision-no",
-              "changeType": "change-type",
-              "previousValue": "previous-value",
-              "newValue": "new-value",
-              "requestedDate": "requested-date",
-              "approvedDate": "approved-date"
-            }
+          "fields": [
+            "revision-no",
+            "change-type",
+            "previous-value",
+            "new-value",
+            "reason",
+            "requested-date",
+            "approved-date",
+            "status",
+            { "name": "requested-by", "hidden": true },
+            { "name": "approved-by", "hidden": true }
+          ],
+          "where": { "contract": "param:id" },
+          "sort": ["-revision-no"],
+          "lookups": { "requestedByName": "requested-by.{FirstName} {LastName}", "approvedByName": "approved-by.{FirstName} {LastName}" },
+          "as": {
+            "revisionNo": "revision-no",
+            "changeType": "change-type",
+            "previousValue": "previous-value",
+            "newValue": "new-value",
+            "requestedDate": "requested-date",
+            "approvedDate": "approved-date"
           }
         }
       }

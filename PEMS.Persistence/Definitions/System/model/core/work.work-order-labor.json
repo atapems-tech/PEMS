@@ -60,6 +60,41 @@
         "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." } }
       }
     },
+    "list": {
+      "work-order-labor": {
+        "title": { "en": "Work order labor", "fa": "ساعت‌کار دستورکار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "workDate", "width": 120, "type": "date", "header": { "en": "Work Date", "fa": "تاریخ کار" } },
+          { "key": "employee", "width": 180 },
+          { "key": "team", "width": 150, "header": { "en": "Team", "fa": "تیم" } },
+          { "key": "regularHours", "header": { "en": "Regular Hours", "fa": "ساعت عادی" } },
+          { "key": "overtimeHours", "header": { "en": "Overtime Hours", "fa": "اضافه‌کار (ساعت)" } },
+          { "key": "laborCost", "width": 120, "header": { "en": "Cost", "fa": "هزینه" } },
+          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
+        ],
+        "width": 100,
+        "args": { "id": "labor", "idField": "workOrderLaborId", "title": null },
+        "rows": {
+          "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
+          "as": {
+            "employee": "employeeText",
+            "team": "teamText",
+            "workOrderId": "work-order",
+            "employeeId": "employee",
+            "teamId": "team",
+            "workDate": "work-date",
+            "regularHours": "regular-hours",
+            "overtimeHours": "overtime-hours",
+            "laborCost": "labor-cost",
+            "workOrderLaborId": "id"
+          },
+          "sort": ["-work-date"],
+          "where": { "is-active": true },
+          "lookups": { "employeeText": "employee.{FirstName} {LastName}", "teamText": "team.Name" }
+        }
+      }
+    },
     "form": {
       "work-order-add-labor": {
         "title": { "en": "Add a labor entry", "fa": "ثبت ساعت‌کار" },

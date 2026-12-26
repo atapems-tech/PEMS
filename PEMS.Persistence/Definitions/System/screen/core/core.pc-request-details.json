@@ -652,30 +652,9 @@
               },
               {
                 "id": "attributes",
-                "component": "def:related-table",
+                "component": "def:pc-request-attributes",
                 "inputs": {
-                  "id": "attributes",
-                  "title": {
-                    "en": "Attributes",
-                    "fa": "ویژگی‌ها"
-                  },
-                  "url": "/d/pc-request-attributes?f.id={{params.id|url}}",
-                  "idField": "name",
-                  "columns": [
-                    {
-                      "key": "name",
-                      "width": 240
-                    },
-                    {
-                      "key": "value",
-                      "header": {
-                        "en": "Value",
-                        "fa": "مقدار"
-                      },
-                      "width": 360
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
@@ -794,63 +773,9 @@
               },
               {
                 "id": "equipment",
-                "component": "data-grid",
+                "component": "def:pc-request-equipment",
                 "inputs": {
-                  "id": "equipment",
-                  "url": "/d/pc-request-equipment?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "text",
-                      "header": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      },
-                      "width": 320
-                    },
-                    {
-                      "key": "installedQuantity",
-                      "header": {
-                        "en": "Installed quantity",
-                        "fa": "تعداد نصب"
-                      },
-                      "width": 130,
-                      "type": "number"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 100,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "remove",
-                          "label": {
-                            "en": "Remove",
-                            "fa": "حذف"
-                          },
-                          "url": "/a/pc-request-remove-equipment",
-                          "method": "post",
-                          "confirm": {
-                            "en": "Remove this equipment line?",
-                            "fa": "این ردیف تجهیز حذف شود؟"
-                          },
-                          "showWhen": "row.canRemove == true"
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No equipment lines.",
-                      "fa": "ردیف تجهیزی وجود ندارد."
-                    }
-                  }
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
@@ -872,97 +797,9 @@
               },
               {
                 "id": "attachments",
-                "component": "data-grid",
+                "component": "def:pc-request-attachments",
                 "inputs": {
-                  "id": "attachments",
-                  "url": "/d/pc-request-attachments?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "fileName",
-                      "header": {
-                        "en": "File",
-                        "fa": "فایل"
-                      },
-                      "width": 300
-                    },
-                    {
-                      "key": "kind",
-                      "header": {
-                        "en": "Kind",
-                        "fa": "نوع"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "fileSize",
-                      "header": {
-                        "en": "Size",
-                        "fa": "اندازه"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "uploadedBy",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "uploadedDate",
-                      "header": {
-                        "en": "Uploaded",
-                        "fa": "بارگذاری"
-                      },
-                      "width": 140,
-                      "type": "date"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "download",
-                          "label": {
-                            "en": "Download",
-                            "fa": "دریافت"
-                          },
-                          "url": "/a/pc-request-attachment?key={storageKey}&fileName={fileName}",
-                          "method": "get"
-                        },
-                        {
-                          "key": "remove",
-                          "label": {
-                            "en": "Remove",
-                            "fa": "حذف"
-                          },
-                          "url": "/a/pc-request-remove-attachment",
-                          "method": "post",
-                          "confirm": {
-                            "en": "Remove this attachment?",
-                            "fa": "این پیوست حذف شود؟"
-                          },
-                          "showWhen": "row.canRemove == true"
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No attachments.",
-                      "fa": "پیوستی وجود ندارد."
-                    }
-                  }
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
@@ -984,72 +821,9 @@
               },
               {
                 "id": "approvals",
-                "component": "data-grid",
+                "component": "def:pc-request-approvals",
                 "inputs": {
-                  "id": "approvals",
-                  "url": "/d/pc-request-approvals?f.id={{params.id|url}}",
-                  "idField": "actionDate",
-                  "columns": [
-                    {
-                      "key": "actionDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 150,
-                      "type": "date"
-                    },
-                    {
-                      "key": "stepKey",
-                      "header": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "action",
-                      "header": {
-                        "en": "Action",
-                        "fa": "اقدام"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "actor",
-                      "header": {
-                        "en": "Person",
-                        "fa": "فرد"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "comment",
-                      "header": {
-                        "en": "Comment",
-                        "fa": "توضیح"
-                      },
-                      "width": 300
-                    },
-                    {
-                      "key": "toStatus",
-                      "header": {
-                        "en": "To status",
-                        "fa": "وضعیت جدید"
-                      },
-                      "width": 120
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No history yet.",
-                      "fa": "هنوز سابقه‌ای ثبت نشده است."
-                    }
-                  }
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
@@ -1071,56 +845,9 @@
               },
               {
                 "id": "notes",
-                "component": "data-grid",
+                "component": "def:pc-request-notes",
                 "inputs": {
-                  "id": "notes",
-                  "url": "/d/pc-request-notes?f.id={{params.id|url}}",
-                  "idField": "createdDate",
-                  "columns": [
-                    {
-                      "key": "createdDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 150,
-                      "type": "date"
-                    },
-                    {
-                      "key": "author",
-                      "header": {
-                        "en": "Person",
-                        "fa": "فرد"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "stepKey",
-                      "header": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "text",
-                      "header": {
-                        "en": "Text",
-                        "fa": "متن"
-                      },
-                      "width": 420
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No notes.",
-                      "fa": "یادداشتی وجود ندارد."
-                    }
-                  }
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               }
             ]
@@ -1298,203 +1025,6 @@
       }
     },
     "sources": {
-      "pc-request-approvals": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue request: History",
-          "fa": "درخواست کاتالوگ قطعه: History"
-        },
-        "description": {
-          "en": "Part Catalogue request: History",
-          "fa": "درخواست کاتالوگ قطعه: History"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-approval",
-            "fields": [
-              "action-date",
-              "step-key",
-              "action",
-              "comment",
-              "to-status",
-              {
-                "name": "actor",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "request": "param:id"
-            },
-            "sort": [
-              "action-date",
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "actorName",
-                "field": "actor",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "as": {
-              "actionDate": "action-date",
-              "stepKey": "step-key",
-              "toStatus": "to-status",
-              "actor": "actorName"
-            }
-          }
-        }
-      },
-      "pc-request-attachments": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue request: Attachments",
-          "fa": "درخواست کاتالوگ قطعه: Attachments"
-        },
-        "description": {
-          "en": "Part Catalogue request: Attachments",
-          "fa": "درخواست کاتالوگ قطعه: Attachments"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-attachment",
-            "fields": [
-              "file-name",
-              "kind",
-              "file-size",
-              "created-at",
-              "storage-key",
-              {
-                "name": "uploaded-by",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "request": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "uploader",
-                "field": "uploaded-by",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "canRemove",
-                "gate": "edit"
-              }
-            ],
-            "as": {
-              "fileName": "file-name",
-              "fileSize": "file-size",
-              "uploadedDate": "created-at",
-              "storageKey": "storage-key",
-              "uploadedBy": "uploader"
-            }
-          }
-        }
-      },
-      "pc-request-attributes": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue request: Attributes",
-          "fa": "درخواست کاتالوگ قطعه: Attributes"
-        },
-        "description": {
-          "en": "Part Catalogue request: Attributes",
-          "fa": "درخواست کاتالوگ قطعه: Attributes"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-attribute",
-            "fields": [
-              "name",
-              "value",
-              {
-                "name": "sort-order",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "request": "param:id"
-            },
-            "sort": [
-              "sort-order",
-              "id"
-            ]
-          }
-        }
-      },
-      "pc-request-equipment": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue request: Equipment",
-          "fa": "درخواست کاتالوگ قطعه: Equipment"
-        },
-        "description": {
-          "en": "Part Catalogue request: Equipment",
-          "fa": "درخواست کاتالوگ قطعه: Equipment"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-equipment",
-            "fields": [
-              "installed-quantity",
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "equipment-text",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "request": "param:id"
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "tag",
-                "field": "equipment",
-                "label": "{TagNumber} - {Name}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "text",
-                "expression": "if(row.equipment != null, row.tag, row['equipment-text'])"
-              },
-              {
-                "name": "canRemove",
-                "gate": "edit"
-              }
-            ],
-            "as": {
-              "installedQuantity": "installed-quantity"
-            }
-          }
-        }
-      },
       "pc-request-head": {
         "version": 1,
         "title": {
@@ -1786,53 +1316,6 @@
           }
         }
       },
-      "pc-request-notes": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue request: Notes",
-          "fa": "درخواست کاتالوگ قطعه: Notes"
-        },
-        "description": {
-          "en": "Part Catalogue request: Notes",
-          "fa": "درخواست کاتالوگ قطعه: Notes"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-note",
-            "fields": [
-              "created-at",
-              "step-key",
-              "text",
-              {
-                "name": "author",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "request": "param:id"
-            },
-            "sort": [
-              "created-at",
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "authorName",
-                "field": "author",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "as": {
-              "createdDate": "created-at",
-              "stepKey": "step-key",
-              "author": "authorName"
-            }
-          }
-        }
-      },
       "pc-request-steps": {
         "version": 1,
         "title": {
@@ -1954,36 +1437,6 @@
               "nameEn": "name-en",
               "nameFa": "name-fa",
               "order": "step-order"
-            }
-          }
-        }
-      },
-      "pc-request-files": {
-        "version": 1,
-        "title": {
-          "en": "Files of the requests the user sees",
-          "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند"
-        },
-        "description": {
-          "en": "Files of the requests the user sees",
-          "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.request-attachment",
-            "fields": [
-              "file-name",
-              "storage-key"
-            ],
-            "where": {
-              "is-active": true
-            },
-            "as": {
-              "fileName": "file-name",
-              "storageKey": "storage-key"
             }
           }
         }
@@ -2183,32 +1636,6 @@
             "fa": "مسیریابی دوباره انجام شد."
           },
           "redirect": "/p/pc-request-details?id={id}"
-        }
-      },
-      "pc-request-attachment": {
-        "version": 1,
-        "title": {
-          "en": "Download an attachment",
-          "fa": "دریافت پیوست"
-        },
-        "description": {
-          "en": "Download an attachment",
-          "fa": "دریافت پیوست"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "file.download",
-          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "parameters": {
-            "field": "key",
-            "prefix": "part-catalogue",
-            "maxMb": 25,
-            "inline": true,
-            "authorizeBy": {
-              "dataSource": "pc-request-files",
-              "filter": "storageKey"
-            }
-          }
         }
       }
     }

@@ -9,6 +9,7 @@ namespace PEMS.Application.Definitions;
 /// <list type="bullet">
 /// <item>a page: <c>title</c>, <c>columns</c>, <c>buttons</c> and <c>new</c> of a list, <c>record</c> of a detail page, or <c>parts</c> (its regions); any other property is the page's own;
 /// a list with other parts beside it (a filter, tiles) stands where a part says <c>"list": "&lt;component&gt;"</c>;</item>
+/// <item>a table: a list that says in <c>table</c> with which component it is shown is no page: any page shows it as <c>"component": "def:&lt;key&gt;"</c> and hands over in <c>asked</c> what it asks of the rows;</item>
 /// <item>a form: <c>fields</c>, and what it saves with: <c>save</c>, for both modes in <c>create</c> and <c>edit</c>; any other property is the form's own;</item>
 /// <item>both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
 /// </list>
@@ -21,6 +22,9 @@ public static class ModelSections
 
     /// <summary>The component of a list page: with it a list also gets its look and the key of its saved views.</summary>
     private const string ListPage = "def:entity-list";
+
+    /// <summary>The property of a list that is no page, the kind of what it gives, and its one parameter: what the page asks of its rows, as the query of their address.</summary>
+    private const string Table = "table", TableKind = "component", Asked = "asked", Titled = "def:related-table";
 
     // the sections of pages and the layout an entry has when it names none
     private static readonly Dictionary<string, string> Layouts = new(StringComparer.Ordinal) { [List] = "list-page", ["detail"] = "detail-page", ["views"] = "dashboard-page" };
@@ -35,8 +39,11 @@ public static class ModelSections
     /// <summary>True for a section of <paramref name="kind"/> whose entries are pages or forms.</summary>
     public static bool Is(string kind, string section) => kind == DefinitionSections.Model && (section == Form || Layouts.ContainsKey(section));
 
-    /// <summary>The kind of what the entries of a section are.</summary>
-    public static string KindOf(string section) => section == Form ? "form" : "page";
+    /// <summary>The kind of what an entry of a section is.</summary>
+    public static string KindOf(string section, JsonNode? entry) => section == Form ? "form" : IsTable(entry) ? TableKind : "page";
+
+    /// <summary>True for a list that is no page of its own.</summary>
+    public static bool IsTable(JsonNode? entry) => (entry as JsonObject)?.ContainsKey(Table) == true;
 
     /// <summary>The entries of a section by key; what is no object is an address (<c>list.page</c>, <c>detail.page</c>).</summary>
     public static IEnumerable<KeyValuePair<string, JsonObject>> Entries(JsonNode? section)
@@ -62,7 +69,7 @@ public static class ModelSections
 
     /// <summary>The addresses of the pages a container holds, as members or as entries.</summary>
     public static IReadOnlyList<string> Pages(string kind, JsonObject payload)
-        => (payload["pages"] as JsonObject ?? new JsonObject()).Select(p => p.Key).Concat(Layouts.Keys.Where(s => Is(kind, s)).SelectMany(s => Entries(payload[s]).Select(e => e.Key))).ToList();
+        => (payload["pages"] as JsonObject ?? new JsonObject()).Select(p => p.Key).Concat(Layouts.Keys.Where(s => Is(kind, s)).SelectMany(s => Entries(payload[s]).Where(e => !IsTable(e.Value)).Select(e => e.Key))).ToList();
 
     /// <summary>What a section holds besides its entries (<c>list.page</c>, <c>detail.page</c>): part of the head of the model. Null when there is nothing.</summary>
     public static JsonObject? Addresses(JsonNode? section)
@@ -109,12 +116,12 @@ public static class ModelSections
             _names = Names(entry);
             var page = section != Form;
             var saves = new List<(string Key, JsonObject Written)>();
-            var document = page ? Page(Layouts[section], entry) : FormOf(entry, saves);
+            var document = !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts[section], entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"] ?? (document["modes"] as JsonObject)?.Select(m => (m.Value as JsonObject)?["title"]).FirstOrDefault(t => t is not null);
             if (title is not JsonObject) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
-            Add(KindOf(section), key, entry, document, title);
+            Add(KindOf(section, entry), key, entry, document, title);
             foreach (var (action, written) in saves) Add("action", action, written, Action(written), title);
-            if (entry["rows"] is JsonObject rows) Add("data-source", Lines.Str(rows["key"]) ?? _own + "-grid", rows, Source(rows), title);
+            if (entry["rows"] is JsonObject rows) Add("data-source", Lines.Str(rows["key"]) ?? (IsTable(entry) ? key : _own + "-grid"), rows, Source(rows), title);
             foreach (var (name, read) in Entries(entry["reads"])) Add("data-source", name, read, Source(read), title);
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
             return _given;
@@ -123,7 +130,7 @@ public static class ModelSections
         // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it out
         private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode fallback)
         {
-            var title = (kind is "page" or "form" ? null : written["title"]) ?? fallback;
+            var title = (kind is "page" or "form" or TableKind ? null : written["title"]) ?? fallback;
             var description = written.ContainsKey("description") ? written["description"] : title;
             var version = written["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
             _given.Add(new(kind, name, document.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at));
@@ -140,6 +147,18 @@ public static class ModelSections
             if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
             else if (parts is not null) page["regions"] = Shown(parts);
             return page;
+        }
+
+        // a list that is no page: a component the pages name, with what they ask of its rows
+        private JsonObject TableOf(JsonObject entry)
+        {
+            var shown = Lines.Str(entry[Table]);
+            var list = ListArgs(entry, entry["columns"] ?? new JsonArray(), new() { [List] = shown });
+            list["url"] = Lines.Str(list["url"]) + "${" + Asked + "}";
+            var settings = Lines.Over(shown == "data-grid" ? new() { ["variant"] = "embedded", ["density"] = "compact" } : [], entry["settings"] as JsonObject ?? []);
+            var part = new JsonObject { ["id"] = Table, ["component"] = shown, ["inputs"] = list };
+            if (settings.Count > 0) part["settings"] = settings;
+            return new() { ["parameters"] = new JsonObject { [Asked] = new JsonObject { ["type"] = "string" } }, ["instances"] = new JsonArray(part) };
         }
 
         private static IEnumerable<JsonObject> PartsOf(JsonNode? regions) => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
@@ -170,8 +189,9 @@ public static class ModelSections
                     ["key"] = "_actions", ["type"] = "actions", ["width"] = entry["buttonsWidth"]?.DeepClone() ?? 260, ["sortable"] = false, ["filterable"] = false,
                     ["actions"] = Lines.Lines(buttons, n => Lines.Button(n, key), "key"),
                 });
-            var args = new JsonObject { ["url"] = "/d/" + (Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? key + "-grid"), ["columns"] = columns };
+            var args = new JsonObject { ["url"] = "/d/" + (Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? key + (IsTable(entry) ? "" : "-grid")), ["columns"] = columns };
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
+            if (Lines.Str(place?[List]) == Titled) (args["title"], args["density"]) = (entry["title"]?.DeepClone(), "compact");
             if (place is null || Lines.Str(place[List]) == ListPage) (args["viewsKey"], args["variant"], args["fit"], args["density"]) = (key, "minimal", "viewport", "compact");
             if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = ("/f/" + key, label.DeepClone());
             return Lines.Over(args, entry["args"] as JsonObject ?? new JsonObject());

@@ -64,6 +64,25 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
     },
+    "list": {
+      "pc-admin-approvers": {
+        "title": { "en": "Part Catalogue admin: Step approvers", "fa": "مدیریت کاتالوگ قطعه: Step approvers" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [{ "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 160 }, { "key": "employee", "width": 240 }],
+        "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-approver?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "approvers", "idField": "assignmentId", "texts": { "empty": { "en": "No approver assigned", "fa": "تأییدکننده‌ای تعیین نشده" } } },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": ["step-key", { "name": "employee", "hidden": true }, "id"],
+          "where": { "is-active": true },
+          "sort": ["step-key", "id"],
+          "lookups": { "employeeName": "employee.{FirstName} {LastName}" },
+          "as": { "assignmentId": "id", "stepKey": "step-key", "employee": "employeeName" }
+        }
+      }
+    },
     "form": {
       "pc-admin-add-approver": {
         "title": { "en": "Add an approver to a step", "fa": "افزودن تأییدکننده به گام" },
@@ -91,6 +110,19 @@
           { "name": "stepKey", "label": { "en": "Step key", "fa": "کلید گام" }, "required": true, "maxLength": 100 },
           { "name": "approverEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number", "required": true }
         ],
+        "columns": 1
+      },
+      "pc-admin-remove-approver": {
+        "title": { "en": "Remove an approver", "fa": "حذف تأییدکننده" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "permission": "PartCatalogue.Admin",
+          "success": { "en": "Saved.", "fa": "ذخیره شد." },
+          "redirect": "/p/pc-admin",
+          "handler": "record.delete",
+          "deactivate": true
+        },
+        "fields": [{ "name": "id", "label": { "en": "Assignment id", "fa": "شناسه‌ی انتساب" }, "kind": "number", "required": true, "hidden": true }],
         "columns": 1
       }
     }

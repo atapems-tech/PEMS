@@ -41,6 +41,53 @@
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
       "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
     },
+    "list": {
+      "job-plan-required-skills": {
+        "title": { "en": "Required skills", "fa": "مهارت‌های لازم" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "skill", "width": 220 },
+          { "key": "minimumProficiencyLevel", "header": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "width": 160 },
+          { "key": "plannedHours", "header": { "en": "Planned hours", "fa": "ساعت" }, "width": 100 }
+        ],
+        "buttons": [
+          {
+            "key": "remove",
+            "url": "/a/job-plan-remove-skill",
+            "method": "post",
+            "tone": "danger",
+            "confirm": { "en": "Remove this skill?", "fa": "این مهارت حذف شود؟" }
+          }
+        ],
+        "buttonsWidth": 120,
+        "args": { "id": "skills", "idField": "jobPlanRequiredSkillId" },
+        "rows": {
+          "title": { "en": "Job plan: required skills", "fa": "طرح کار: مهارت‌های لازم" },
+          "description": {
+            "en": "The skills a job plan requires, with the minimum proficiency and the planned hours",
+            "fa": "مهارت‌های لازم یک طرح کار، با حداقل تسلط و ساعت برنامه‌ریزی‌شده"
+          },
+          "fields": ["job-plan", "skill", "minimum-level", "planned-hours"],
+          "as": {
+            "skill": "skillText",
+            "jobPlanId": "job-plan",
+            "skillId": "skill",
+            "minimumProficiencyLevel": "minimum-level",
+            "plannedHours": "planned-hours",
+            "jobPlanRequiredSkillId": "id"
+          },
+          "lookups": { "skillText": "skill.Name" }
+        },
+        "actions": {
+          "job-plan-remove-skill": {
+            "title": { "en": "Remove a required skill", "fa": "حذف مهارت لازم" },
+            "success": { "en": "The skill was removed.", "fa": "مهارت حذف شد." },
+            "handler": "record.delete",
+            "parameters": { "permission": "JobPlan.Edit" }
+          }
+        }
+      }
+    },
     "form": {
       "job-plan-add-skill": {
         "title": { "en": "Add a required skill", "fa": "افزودن مهارت لازم" },

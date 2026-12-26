@@ -75,42 +75,50 @@
         }
       }
     },
-    "sources": {
+    "list": {
       "vendor-qualification-history": {
-        "version": 1,
-        "title": { "fa": "تاریخچه‌ی صلاحیت", "en": "Qualification history" },
-        "description": { "fa": "تغییرهای صلاحیت یک فروشنده از جدید به قدیم، با نام تغییردهنده.", "en": "The qualification changes of one vendor, newest first, with who changed it." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "core.vendor-qualification",
-            "fields": [
-              "id",
-              "previous-status",
-              "new-status",
-              "category",
-              "effective-date",
-              "expiry-date",
-              "evidence-reference",
-              "reason",
-              "change-date",
-              { "name": "changed-by", "hidden": true }
-            ],
-            "where": { "vendor": "param:id" },
-            "sort": ["-change-date", "-id"],
-            "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
-            "as": {
-              "index": "id",
-              "date": "change-date",
-              "from": "previous-status",
-              "to": "new-status",
-              "effective": "effective-date",
-              "expiry": "expiry-date",
-              "evidence": "evidence-reference"
-            }
-          },
-          "permission": "Vendors.View"
+        "title": { "en": "Qualification history", "fa": "تاریخچه‌ی صلاحیت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "width": 150, "type": "date" },
+          { "key": "from", "width": 130 },
+          { "key": "to", "width": 130 },
+          "category",
+          { "key": "effective", "header": { "en": "Effective", "fa": "شروع" } },
+          "expiry",
+          { "key": "evidence", "header": { "en": "Evidence", "fa": "مدرک" }, "width": 200 },
+          { "key": "reason", "width": 240, "header": null },
+          { "key": "by", "width": 150 }
+        ],
+        "width": 120,
+        "args": { "id": "qualification-history", "idField": "index" },
+        "rows": {
+          "description": { "fa": "تغییرهای صلاحیت یک فروشنده از جدید به قدیم، با نام تغییردهنده.", "en": "The qualification changes of one vendor, newest first, with who changed it." },
+          "permission": "Vendors.View",
+          "fields": [
+            "id",
+            "previous-status",
+            "new-status",
+            "category",
+            "effective-date",
+            "expiry-date",
+            "evidence-reference",
+            "reason",
+            "change-date",
+            { "name": "changed-by", "hidden": true }
+          ],
+          "where": { "vendor": "param:id" },
+          "sort": ["-change-date", "-id"],
+          "lookups": { "by": "changed-by.{FirstName} {LastName}" },
+          "as": {
+            "index": "id",
+            "date": "change-date",
+            "from": "previous-status",
+            "to": "new-status",
+            "effective": "effective-date",
+            "expiry": "expiry-date",
+            "evidence": "evidence-reference"
+          }
         }
       }
     }

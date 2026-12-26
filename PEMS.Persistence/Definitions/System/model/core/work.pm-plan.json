@@ -252,6 +252,63 @@
             "gate": "edit"
           }
         }
+      },
+      "strategy-plans": {
+        "title": { "en": "Plans by strategy version", "fa": "برنامه‌ها بر اساس نسخه" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
+          { "key": "title", "width": 240, "header": null },
+          { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
+          { "key": "outOfSync", "width": 110, "type": "bool", "header": { "en": "Out Of Sync", "fa": "ناهمگام" }, "sortable": false, "filterable": false }
+        ],
+        "width": 140,
+        "args": { "id": "strategy-plans", "idField": "id", "title": null },
+        "rows": {
+          "permission": "MaintenanceStrategy.View",
+          "fields": ["plan-number", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
+          "where": { "is-active": true, "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
+          "allRows": true,
+          "sort": ["plan-number"],
+          "lookups": [
+            { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "planVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" },
+            { "name": "assignmentStatus", "field": "strategy-assignment", "label": "status", "labelAccess": "grid", "columns": { "currentStrategy": "strategy" } }
+          ],
+          "computed": [
+            { "name": "version", "expression": "'v' + text(row.planVersion)" },
+            { "name": "outOfSync", "expression": "row.currentStrategy != null and text(row.currentStrategy) != text(row.strategy)" }
+          ],
+          "as": { "planNumber": "plan-number" }
+        }
+      },
+      "strategy-tag-plans": {
+        "title": { "en": "Plans of a tag", "fa": "برنامه‌های تگ" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "planNumber", "width": 140, "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          { "key": "title", "width": 240, "header": null },
+          {
+            "key": "strategyVersion",
+            "width": 90,
+            "type": "number",
+            "header": { "en": "Strategy Version", "fa": "نسخه‌ی استراتژی" },
+            "sortable": false,
+            "filterable": false
+          },
+          { "key": "nextDueDate", "width": 120, "type": "date", "header": { "en": "Next Due Date", "fa": "سررسید بعدی" } }
+        ],
+        "args": { "id": "strategy-tag-plans", "idField": "id", "title": null },
+        "rows": {
+          "permission": "MaintenanceStrategy.View",
+          "fields": ["plan-number", "title", "next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+          "where": { "equipment": "param:equipmentId", "is-active": true },
+          "allRows": true,
+          "sort": ["next-due-date"],
+          "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
+          "as": { "planNumber": "plan-number", "nextDueDate": "next-due-date" }
+        }
       }
     },
     "form": {

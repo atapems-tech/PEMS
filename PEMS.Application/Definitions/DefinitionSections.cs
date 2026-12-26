@@ -60,7 +60,7 @@ public static class DefinitionSections
     public static readonly IReadOnlyDictionary<string, string> Contained = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["pages"] = "page", ["forms"] = "form", ["sources"] = "data-source", ["actions"] = "action",
-        ["permissions"] = "permission-set", ["routes"] = "route", ["seed"] = "reference-data",
+        ["permissions"] = "permission-set", ["routes"] = "route", ["seed"] = "reference-data", ["components"] = "component",
     };
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>

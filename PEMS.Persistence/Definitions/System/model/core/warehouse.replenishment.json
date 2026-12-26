@@ -120,6 +120,75 @@
         }
       }
     },
+    "list": {
+      "replenishment-notes-attribution": {
+        "title": { "fa": "تقاضای بدون انبار", "en": "Demand without a warehouse" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 200 },
+        "columns": [{ "key": "text", "header": { "en": "Note", "fa": "یادداشت" }, "width": 700 }],
+        "args": { "id": "attribution", "idField": "text" }
+      },
+      "replenishment-notes-other": {
+        "title": { "fa": "توصیه‌نشده", "en": "Not recommended" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 200 },
+        "columns": [{ "key": "text", "header": { "en": "Note", "fa": "یادداشت" }, "width": 700 }],
+        "args": { "id": "not-recommended", "idField": "text" }
+      },
+      "replenishment-list": {
+        "title": { "fa": "توصیه‌های تأمین", "en": "Replenishment recommendations" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 520 },
+        "columns": [
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 320 },
+          "warehouse",
+          { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
+          { "key": "unreservedDemand", "header": { "en": "Unreserved demand", "fa": "تقاضای رزروشده‌نشده" }, "width": 150, "type": "number" },
+          { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
+          {
+            "key": "status",
+            "width": 120,
+            "type": "badge",
+            "tones": { "Open": "warning", "Dismissed": "neutral", "Closed": "success", "Converted": "success", "Superseded": "success" }
+          },
+          { "key": "definitive", "header": { "en": "Definitive", "fa": "قطعی" }, "width": 100, "type": "bool" },
+          { "key": "lastEvaluated", "header": { "en": "Evaluated", "fa": "بررسی" }, "width": 160, "type": "date" }
+        ],
+        "width": 110,
+        "buttons": [{ "key": "details", "url": "/p/replenishment-details?id={id}" }],
+        "buttonsWidth": 140,
+        "args": { "id": "recommendations", "idField": "id", "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } } }
+      },
+      "replenishment-sources": {
+        "title": { "en": "Sources of the demand", "fa": "منابع تقاضا" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "sourceType", "header": { "en": "Type", "fa": "نوع" }, "width": 140 },
+          { "key": "number", "width": 160 },
+          { "key": "gross", "header": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
+          { "key": "covered", "header": { "en": "Covered", "fa": "پوشش" }, "width": 110, "type": "number" },
+          { "key": "unreserved", "header": { "en": "Unreserved", "fa": "رزروشده‌نشده" }, "type": "number" }
+        ],
+        "width": 130,
+        "args": { "id": "sources", "idField": "index" }
+      },
+      "replenishment-history": {
+        "title": { "en": "History", "fa": "تاریخچه" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "width": 160, "type": "date" },
+          { "key": "revision", "width": 100 },
+          { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 140 },
+          { "key": "status", "width": 180 },
+          { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
+          { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
+          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240 }
+        ],
+        "width": 110,
+        "args": { "id": "history", "idField": "index" }
+      }
+    },
     "form": {
       "replenishment-dismiss": {
         "title": { "en": "Dismiss a recommendation", "fa": "رد توصیه" },
@@ -457,66 +526,17 @@
                 ]
               }
             },
-            {
-              "id": "attribution",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 200, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "attribution",
-                "url": "/d/replenishment-notes-attribution",
-                "idField": "text",
-                "columns": [{ "key": "text", "header": { "en": "Note", "fa": "یادداشت" }, "width": 700 }]
-              }
-            },
+            { "id": "attribution", "component": "def:replenishment-notes-attribution" },
             {
               "id": "h-notrec",
               "component": "content-blocks",
               "inputs": { "id": "h-notrec", "blocks": [{ "type": "heading", "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] }
             },
-            {
-              "id": "not-recommended",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 200, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "not-recommended",
-                "url": "/d/replenishment-notes-other",
-                "idField": "text",
-                "columns": [{ "key": "text", "header": { "en": "Note", "fa": "یادداشت" }, "width": 700 }]
-              }
-            },
+            { "id": "not-recommended", "component": "def:replenishment-notes-other" },
             {
               "id": "recommendations",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "recommendations",
-                "url": "/d/replenishment-list?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 320 },
-                  { "key": "warehouse", "header": { "en": "Warehouse", "fa": "انبار" }, "width": 110 },
-                  { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "width": 110, "type": "number" },
-                  { "key": "unreservedDemand", "header": { "en": "Unreserved demand", "fa": "تقاضای رزروشده‌نشده" }, "width": 150, "type": "number" },
-                  { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "width": 110, "type": "number" },
-                  {
-                    "key": "status",
-                    "width": 120,
-                    "type": "badge",
-                    "tones": { "Open": "warning", "Dismissed": "neutral", "Closed": "success", "Converted": "success", "Superseded": "success" }
-                  },
-                  { "key": "definitive", "header": { "en": "Definitive", "fa": "قطعی" }, "width": 100, "type": "bool" },
-                  { "key": "lastEvaluated", "header": { "en": "Evaluated", "fa": "بررسی" }, "width": 160, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "details", "url": "/p/replenishment-details?id={id}", "method": "get" }]
-                  }
-                ],
-                "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } }
-              }
+              "component": "def:replenishment-list",
+              "inputs": { "asked": "?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}" }
             }
           ]
         },
@@ -1496,45 +1516,8 @@
                 ]
               }
             },
-            {
-              "id": "sources",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "sources",
-                "title": { "en": "Sources of the demand", "fa": "منابع تقاضا" },
-                "url": "/d/replenishment-sources?f.id={{params.id|url}}",
-                "idField": "index",
-                "columns": [
-                  { "key": "sourceType", "header": { "en": "Type", "fa": "نوع" }, "width": 140 },
-                  { "key": "number", "width": 160 },
-                  { "key": "gross", "header": { "en": "Gross demand", "fa": "تقاضای کل" }, "width": 130, "type": "number" },
-                  { "key": "covered", "header": { "en": "Covered", "fa": "پوشش" }, "width": 110, "type": "number" },
-                  { "key": "unreserved", "header": { "en": "Unreserved", "fa": "رزروشده‌نشده" }, "width": 130, "type": "number" }
-                ],
-                "density": "compact"
-              }
-            },
-            {
-              "id": "history",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "history",
-                "title": { "en": "History", "fa": "تاریخچه" },
-                "url": "/d/replenishment-history?f.id={{params.id|url}}",
-                "idField": "index",
-                "columns": [
-                  { "key": "date", "width": 160, "type": "date" },
-                  { "key": "revision", "header": { "en": "Revision", "fa": "بازنگری" }, "width": 100, "type": "number" },
-                  { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 140 },
-                  { "key": "status", "width": 180 },
-                  { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "width": 110, "type": "number" },
-                  { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "width": 110, "type": "number" },
-                  { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
-                  { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240 }
-                ],
-                "density": "compact"
-              }
-            }
+            { "id": "sources", "component": "def:replenishment-sources", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "history", "component": "def:replenishment-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
         "reads": {

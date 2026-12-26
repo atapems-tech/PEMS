@@ -69,6 +69,54 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
       "gates": { "create": { "permission": "Production.Edit" } }
     },
+    "list": {
+      "production-recipe-items": {
+        "title": { "en": "Production recipe items", "fa": "اقلام فرمول تولید (BOM)" },
+        "table": "data-grid",
+        "settings": { "pageSize": 50, "height": 420 },
+        "columns": [
+          { "key": "sequenceNo", "header": { "en": "Seq", "fa": "ترتیب" } },
+          { "key": "materialCode", "header": { "en": "Code", "fa": "کد قلم" }, "width": 130 },
+          { "key": "materialName", "header": { "en": "Component", "fa": "نام قلم" }, "width": 220 },
+          { "key": "itemType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
+          { "key": "standardQuantityPerBase", "header": { "en": "Qty / base", "fa": "مقدار پایه" }, "width": 110 },
+          { "key": "unit", "header": null },
+          { "key": "scrapAllowancePercent", "header": { "en": "Scrap %", "fa": "پرت ٪" }, "width": 90 },
+          { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
+          { "key": "notes", "width": 200 }
+        ],
+        "width": 70,
+        "args": { "id": "recipe-items", "idField": "productionRecipeItemId" },
+        "rows": {
+          "description": { "en": "BOM components of one production recipe", "fa": "اقلام و اجزای BOM یک فرمول تولید" },
+          "fields": [
+            "production-recipe",
+            "sequence-no",
+            "material-code",
+            "material-name",
+            "item-type",
+            "standard-quantity-per-base",
+            "unit",
+            "scrap-allowance-percent",
+            "is-critical",
+            "notes"
+          ],
+          "as": {
+            "productionRecipeId": "production-recipe",
+            "sequenceNo": "sequence-no",
+            "materialCode": "material-code",
+            "materialName": "material-name",
+            "itemType": "item-type",
+            "standardQuantityPerBase": "standard-quantity-per-base",
+            "scrapAllowancePercent": "scrap-allowance-percent",
+            "isCritical": "is-critical",
+            "productionRecipeItemId": "id"
+          },
+          "search": ["material-code", "material-name"],
+          "sort": ["sequence-no"]
+        }
+      }
+    },
     "form": {
       "production-recipe-add-item": {
         "title": { "en": "Add recipe component", "fa": "افزودن قلم به فرمول" },

@@ -43,6 +43,21 @@
           },
           "rows": { "where": { "due": "param:unit?" } }
         },
+        "shop-order-of-unit": {
+          "title": { "en": "Orders of a unit", "fa": "سفارش‌های یک واحد" },
+          "table": "def:related-table",
+          "columns": ["code", "due"],
+          "buttons": ["open"],
+          "args": { "id": "unit-orders" },
+          "rows": { "where": { "unitId": "param:unit" } }
+        },
+        "shop-order-sums": {
+          "title": { "en": "Sums", "fa": "جمع‌ها" },
+          "table": "data-grid",
+          "columns": ["unitName", "amount"],
+          "settings": { "pageSize": 10, "density": null },
+          "args": { "url": "/d/shop-order-count", "id": "sums" }
+        },
         "shop-order-mine": {
           "title": { "fa": "سفارش‌های من", "en": "My orders" },
           "columns": ["code"],
@@ -364,6 +379,9 @@
       "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"] } },
       "description": { "fa": "سفارش‌های من", "en": "My orders" },
       "at": "/list/shop-order-mine"
-    }
+    },
+    "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "density": "compact", "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": {"unitId": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"variant": "embedded", "pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
   }
 }

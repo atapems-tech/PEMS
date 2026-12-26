@@ -260,6 +260,48 @@
             "handler": "record.toggle"
           }
         }
+      },
+      "equipment-instrument": {
+        "title": { "en": "equipment instrument", "fa": "equipment instrument" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "instrumentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+          { "key": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" } },
+          "system",
+          { "key": "processVariable", "header": { "en": "Process variable", "fa": "متغیر فرآیند" }, "width": 140 },
+          { "key": "unit", "width": 70, "header": null },
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110 },
+          { "key": "lastCalibrationDate", "width": 120, "type": "date" },
+          { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
+          { "key": "currentStatus", "header": { "en": "Status", "fa": "وضعیت" } }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "passport", "url": "/p/instrument-passport?id={id}", "icon": "bi-card-text", "label": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" } }],
+        "buttonsWidth": 140,
+        "args": { "id": "instrument", "idField": "instrumentId" },
+        "rows": {
+          "fields": ["id", "instrument-type", "loop-number", "system", "process-variable", "unit", "last-calibration-date", "next-calibration-due", "current-status"],
+          "where": { "equipment": "param:id" },
+          "sort": ["id"],
+          "limit": 1,
+          "computed": [
+            {
+              "name": "calibrationStatus",
+              "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+            }
+          ],
+          "allRows": true,
+          "as": {
+            "instrumentId": "id",
+            "instrumentType": "instrument-type",
+            "loopNumber": "loop-number",
+            "processVariable": "process-variable",
+            "lastCalibrationDate": "last-calibration-date",
+            "nextCalibrationDue": "next-calibration-due",
+            "currentStatus": "current-status"
+          }
+        }
       }
     },
     "form": {
@@ -566,38 +608,6 @@
               "barrierRelay": "barrier-relay",
               "ioCardChannel": "io-card-channel",
               "systemCabinet": "system-cabinet"
-            }
-          }
-        }
-      },
-      "equipment-instrument": {
-        "version": 1,
-        "title": { "en": "equipment instrument", "fa": "equipment instrument" },
-        "description": { "en": "equipment instrument", "fa": "equipment instrument" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.instrument",
-            "fields": ["id", "instrument-type", "loop-number", "system", "process-variable", "unit", "last-calibration-date", "next-calibration-due", "current-status"],
-            "where": { "equipment": "param:id" },
-            "sort": ["id"],
-            "limit": 1,
-            "computed": [
-              {
-                "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-              }
-            ],
-            "allRows": true,
-            "as": {
-              "instrumentId": "id",
-              "instrumentType": "instrument-type",
-              "loopNumber": "loop-number",
-              "processVariable": "process-variable",
-              "lastCalibrationDate": "last-calibration-date",
-              "nextCalibrationDue": "next-calibration-due",
-              "currentStatus": "current-status"
             }
           }
         }

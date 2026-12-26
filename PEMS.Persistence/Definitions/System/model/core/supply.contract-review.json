@@ -60,22 +60,27 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": { "decide": { "anyOf": [{ "on": "contract", "gate": "review" }] } }
     },
-    "sources": {
+    "list": {
       "contract-reviews": {
-        "version": 1,
-        "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
-        "description": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Discipline reviews", "fa": "بررسی دیسیپلین‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "disciplineRole", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
+          { "key": "isRequired", "width": 90 },
+          { "key": "reviewerName", "header": { "en": "Reviewer", "fa": "بررسی‌کننده" } },
+          { "key": "decision", "width": 110 },
+          { "key": "comment", "width": 260 },
+          { "key": "reviewDate", "width": 120, "type": "date" }
+        ],
+        "width": 180,
+        "args": { "id": "reviews", "idField": "id" },
+        "rows": {
+          "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
           "permission": "Contracts.View",
-          "parameters": {
-            "recordType": "supply.contract-review",
-            "fields": ["discipline", "is-required", "decision", "comment", "review-date", { "name": "reviewer", "hidden": true }],
-            "where": { "contract": "param:id" },
-            "lookups": [{ "name": "reviewerName", "field": "reviewer", "label": "{FirstName} {LastName}" }],
-            "as": { "disciplineRole": "discipline", "isRequired": "is-required", "reviewDate": "review-date" }
-          }
+          "fields": ["discipline", "is-required", "decision", "comment", "review-date", { "name": "reviewer", "hidden": true }],
+          "where": { "contract": "param:id" },
+          "lookups": { "reviewerName": "reviewer.{FirstName} {LastName}" },
+          "as": { "disciplineRole": "discipline", "isRequired": "is-required", "reviewDate": "review-date" }
         }
       }
     }

@@ -167,6 +167,10 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **`save`** (in the form, or in its `create` and `edit`) is the action the form saves with. The buttons `open`, `edit`, `toggle` and `delete` need only their name.
 - **`reads`** and **`actions`** hold the other sources and actions that only this entry uses, by key. One that another container uses too is a member of the model.
 - **Any other property** of an entry is a property of the page or form itself (`permission`, `openIn`, ...). `parts` are the regions of a page that is not a plain list or record.
+- **A table inside another page** (SCRUM-1428), such as the tasks on the page of a work order, is a list of the model of its rows with one property more: `"table": "def:related-table"` (or `data-grid`, `def:entity-list`),
+  the component it is shown with; `settings` are that component's settings. It is no page. Any page shows it with `{ "id": "tasks", "component": "def:work-order-tasks", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } }`:
+  `asked` is the query added to the address of its rows, left out when it shows every row. The part keeps what belongs to the page (`tab`, `col`, `card`, `visible`, `permission`). Its source has the key of the
+  table when `rows` names none. The columns and buttons of a model are never written in a page of another model.
 - **A list with a filter, tiles or links beside it** keeps its `columns`, `buttons` and `rows` like any list; the part `{ "id": "orders", "list": "data-grid" }` says where it stands and which component shows it (`def:entity-list` or `data-grid`). The List tab of the designer edits both kinds alike. A list never hides its columns inside a part.
 - **One home (rules 1 to 3 of section 7).** `tools/unify/readable.py --convert <module>` moves a page into the model its list shows, a form into the one model it saves, and a source or action into the only model that names it; `--compare <revision>` proves that no address, page, form, source or action changed.
 - **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
@@ -215,14 +219,14 @@ A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "pa
 | `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets`, `paletteActions`, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
 | `seed` | old reference-data whose targets are not one model, by old key |
-| `pages`, `forms`, `sources`, `actions` | old payloads shared across models of the module, by old key |
+| `pages`, `forms`, `sources`, `actions`, `components` | old payloads shared across models of the module, by old key |
 
 The module `core` (the appKey) holds what belongs to no module of its own: the shared definitions of the platform, the legacy redirects,
 the platform permission sets.
 
 ## 6. Members, heads and `origin`
 
-- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
+- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
   old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
   `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
   actions action, permissions permission-set, help help-article, routes route, seed reference-data.
@@ -448,7 +452,7 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   SCRUM-767: what the engines derive at run time counts as there (`IDerivedDefinitions`), so does what the draft or another draft of its set gives, and a member the draft takes out is
   reported: refused while something outside the draft uses it or when it is a form, else a warning.
 - **One check for validate, publish and the change set (SCRUM-767).** `IDefinitionService.CheckDraftAsync` says what a publish of the draft would refuse and writes nothing; the check of a
-  change set asks it and has no rules of its own. The platform fields of a held form and the two-person rule of a held definition hold as for a row of their own.
+  change set asks it and has no rules of its own. The two-person rule of a held definition holds as for a row of its own.
 - **One lookup by the old key (SCRUM-767).** `ServedDefinitions` says where `appKey:kind:key` is stored (a container that holds it, else its own row; an archived old row while it has an open draft and its container
   has none) and is the only way the editor, the designers, the workbench, the history, the export and the preview find a definition, so what is shown is what is changed. A change is put back at its place in the
   container; a container never gets a flat document. A container that is its own head is shown and edited as that old document.

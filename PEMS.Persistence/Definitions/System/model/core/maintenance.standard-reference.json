@@ -57,6 +57,40 @@
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "permission": "Equipment.View", "fields": ["code", "title"] }]
     },
+    "list": {
+      "mmd-standards": {
+        "title": { "en": "Standard references", "fa": "استانداردهای مرجع" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "title", "width": 260, "header": null },
+          "organization",
+          "standardNumber",
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 150,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-standards", "idField": "standardReferenceId" },
+        "rows": {
+          "fields": ["code", "title", "organization", "standard-number", "is-active"],
+          "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+          "search": ["code", "title", "organization", "standard-number"],
+          "sort": ["organization", "standard-number"],
+          "where": { "is-active": true },
+          "asStored": true
+        }
+      }
+    },
     "form": {
       "mmd-create-standard-reference": {
         "title": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" },
@@ -94,6 +128,18 @@
           { "name": "category", "maxLength": 500 },
           { "name": "description", "kind": "text", "maxLength": 500, "span": null }
         ],
+        "columns": 1
+      },
+      "mmd-toggle-standard-reference-active": {
+        "title": { "en": "Activate or deactivate standard reference", "fa": "فعال یا غیرفعال کردن استاندارد مرجع" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Standard reference status updated.", "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
         "columns": 1
       }
     }

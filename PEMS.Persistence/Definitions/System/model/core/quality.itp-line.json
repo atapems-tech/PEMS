@@ -84,6 +84,89 @@
         }
       }
     },
+    "list": {
+      "qc-itp-line-items": {
+        "title": { "en": "Line items", "fa": "ردیف‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "sequenceNo", "header": { "en": "#", "fa": "#" }, "width": 60 },
+          { "key": "activity", "width": 240 },
+          { "key": "discipline", "header": null },
+          { "key": "inspectionCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 110 },
+          { "key": "acceptanceCriteria", "width": 220 },
+          { "key": "responsibleParty", "header": { "en": "Responsible", "fa": "مسئول" } },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "notifiedDate", "header": { "en": "Notified", "fa": "اعلان" }, "width": 110, "type": "date" }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "notify",
+            "label": { "en": "Notify hold point", "fa": "اعلان Hold Point" },
+            "url": "/a/qc-itp-notify-hold-point",
+            "method": "post",
+            "permission": "Inspection.Create",
+            "confirm": { "en": "Record the hold point notice?", "fa": "اعلان ثبت شود؟" },
+            "values": { "lineItemId": "{id}" }
+          },
+          {
+            "key": "inspect",
+            "label": { "en": "Record inspection", "fa": "ثبت بازرسی" },
+            "url": "/f/qc-itp-perform-inspection?lineItemId={id}",
+            "permission": "Inspection.Create"
+          }
+        ],
+        "args": { "id": "lines", "idField": "id" },
+        "rows": {
+          "title": { "fa": "ردیف‌های ITP", "en": "ITP line items" },
+          "description": { "fa": "ردیف‌های یک ITP به ترتیب شماره‌ی ردیف.", "en": "The line items of one ITP in the order of their sequence number." },
+          "permission": "Inspection.View",
+          "fields": ["sequence-no", "activity", "discipline", "inspection-category", "acceptance-criteria", "reference-standard", "responsible-party", "status", "notified-date"],
+          "where": { "itp": "param:id" },
+          "sort": ["sequence-no"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "categoryName", "field": "inspection-category" },
+            { "name": "statusName", "field": "status" }
+          ],
+          "as": {
+            "sequenceNo": "sequence-no",
+            "discipline": "disciplineName",
+            "inspectionCategory": "categoryName",
+            "acceptanceCriteria": "acceptance-criteria",
+            "referenceCodeStandard": "reference-standard",
+            "responsibleParty": "responsible-party",
+            "status": "statusName",
+            "notifiedDate": "notified-date"
+          }
+        },
+        "actions": {
+          "qc-itp-notify-hold-point": {
+            "title": { "fa": "ثبت اعلان نقطه‌ی توقف", "en": "Record the hold point notice" },
+            "permission": "Inspection.Create",
+            "success": { "fa": "اعلان ثبت شد.", "en": "Notice recorded." },
+            "redirect": "/p/qc-itps",
+            "redirectBack": true,
+            "steps": [
+              { "as": "line", "handler": "record.read", "parameters": { "recordType": "quality.itp-line" }, "values": { "id": "field:lineItemId" } },
+              {
+                "as": "notice",
+                "handler": "record.update",
+                "parameters": { "recordType": "quality.itp-line", "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" } },
+                "values": { "id": "field:lineItemId", "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "quality.itp-line" },
+                "values": { "id": "field:lineItemId", "transition": "literal:notify" },
+                "when": "steps.line.status == 'pending'"
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "qc-itp-add-line-item": {
         "title": { "en": "Add an ITP line item", "fa": "افزودن ردیف ITP" },
@@ -208,82 +291,6 @@
           { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 2000 }
         ],
         "columns": 1
-      }
-    },
-    "sources": {
-      "qc-itp-line-items": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های ITP", "en": "ITP line items" },
-        "description": { "fa": "ردیف‌های یک ITP به ترتیب شماره‌ی ردیف.", "en": "The line items of one ITP in the order of their sequence number." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Inspection.View",
-          "parameters": {
-            "recordType": "quality.itp-line",
-            "fields": [
-              "sequence-no",
-              "activity",
-              "discipline",
-              "inspection-category",
-              "acceptance-criteria",
-              "reference-standard",
-              "responsible-party",
-              "status",
-              "notified-date"
-            ],
-            "where": { "itp": "param:id" },
-            "sort": ["sequence-no"],
-            "lookups": [
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "categoryName", "field": "inspection-category" },
-              { "name": "statusName", "field": "status" }
-            ],
-            "as": {
-              "sequenceNo": "sequence-no",
-              "discipline": "disciplineName",
-              "inspectionCategory": "categoryName",
-              "acceptanceCriteria": "acceptance-criteria",
-              "referenceCodeStandard": "reference-standard",
-              "responsibleParty": "responsible-party",
-              "status": "statusName",
-              "notifiedDate": "notified-date"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "qc-itp-notify-hold-point": {
-        "version": 1,
-        "title": { "fa": "ثبت اعلان نقطه‌ی توقف", "en": "Record the hold point notice" },
-        "description": { "fa": "ثبت اعلان نقطه‌ی توقف", "en": "Record the hold point notice" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Inspection.Create",
-          "parameters": {
-            "steps": [
-              { "as": "line", "handler": "record.read", "parameters": { "recordType": "quality.itp-line" }, "values": { "id": "field:lineItemId" } },
-              {
-                "as": "notice",
-                "handler": "record.update",
-                "parameters": { "recordType": "quality.itp-line", "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" } },
-                "values": { "id": "field:lineItemId", "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "quality.itp-line" },
-                "values": { "id": "field:lineItemId", "transition": "literal:notify" },
-                "when": "steps.line.status == 'pending'"
-              }
-            ]
-          },
-          "success": { "fa": "اعلان ثبت شد.", "en": "Notice recorded." },
-          "redirect": "/p/qc-itps",
-          "redirectBack": true
-        }
       }
     }
   }

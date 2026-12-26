@@ -339,6 +339,35 @@
             "measures": [{ "name": "count", "fn": "count" }]
           }
         }
+      },
+      "dw-equipment": {
+        "title": { "en": "Discipline workspace equipment", "fa": "تجهیزات فضای کاری دیسیپلین" },
+        "table": "data-grid",
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320, "header": null }],
+        "buttons": [{ "key": "open", "url": "/Equipment/Details/{id}" }],
+        "buttonsWidth": 110,
+        "args": { "id": "equipment", "idField": "equipmentId" },
+        "rows": {
+          "byGrant": true,
+          "fields": ["discipline", "project", "tag-number", "name"],
+          "as": { "disciplineId": "discipline", "projectId": "project", "tagNumber": "tag-number", "equipmentId": "id" },
+          "sort": ["tag-number"],
+          "where": { "is-active": true }
+        }
+      },
+      "equipment-children": {
+        "title": { "en": "Child equipment", "fa": "تجهیزات فرزند" },
+        "table": "def:related-table",
+        "columns": [{ "key": "tagNumber", "width": 140, "header": null }, { "key": "name", "width": 220, "header": null }],
+        "args": { "id": "children", "idField": "equipmentId" },
+        "rows": {
+          "title": { "en": "equipment children", "fa": "equipment children" },
+          "fields": ["id", "tag-number", "name"],
+          "where": { "parent-equipment": "param:id", "is-active": true },
+          "sort": ["tag-number"],
+          "as": { "equipmentId": "id", "tagNumber": "tag-number" }
+        }
       }
     },
     "detail": {
@@ -881,22 +910,6 @@
               "parentEquipmentId": "parent-equipment",
               "installationDate": "installation-date"
             }
-          }
-        }
-      },
-      "equipment-children": {
-        "version": 1,
-        "title": { "en": "equipment children", "fa": "equipment children" },
-        "description": { "en": "equipment children", "fa": "equipment children" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "fields": ["id", "tag-number", "name"],
-            "where": { "parent-equipment": "param:id", "is-active": true },
-            "sort": ["tag-number"],
-            "as": { "equipmentId": "id", "tagNumber": "tag-number" }
           }
         }
       },

@@ -197,162 +197,16 @@
               },
               {
                 "id": "rotating",
-                "component": "def:related-table",
+                "component": "def:mechanical-equipment-rotating",
                 "inputs": {
-                  "id": "rotating",
-                  "title": {
-                    "en": "Rotating equipment",
-                    "fa": "تجهیز دوار"
-                  },
-                  "url": "/d/mechanical-equipment-rotating?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "equipmentType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "flowRate",
-                      "header": {
-                        "en": "Flow rate",
-                        "fa": "دبی"
-                      },
-                      "width": 100
-                    },
-                    {
-                      "key": "head",
-                      "header": {
-                        "en": "Head",
-                        "fa": "هد"
-                      },
-                      "width": 90
-                    },
-                    {
-                      "key": "speedRPM",
-                      "header": {
-                        "en": "Speed (RPM)",
-                        "fa": "دور (RPM)"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "powerKW",
-                      "header": {
-                        "en": "Power (kW)",
-                        "fa": "توان (kW)"
-                      },
-                      "width": 100
-                    },
-                    {
-                      "key": "driverType",
-                      "header": {
-                        "en": "Driver",
-                        "fa": "محرک"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "bearingType",
-                      "header": {
-                        "en": "Bearing",
-                        "fa": "یاتاقان"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "lubricationType",
-                      "header": {
-                        "en": "Lubrication",
-                        "fa": "روانکاری"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "description",
-                      "width": 220
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
                 "id": "static",
-                "component": "def:related-table",
+                "component": "def:mechanical-equipment-static",
                 "inputs": {
-                  "id": "static",
-                  "title": {
-                    "en": "Static equipment",
-                    "fa": "تجهیز ثابت"
-                  },
-                  "url": "/d/mechanical-equipment-static?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "equipmentType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "volume",
-                      "header": {
-                        "en": "Volume",
-                        "fa": "حجم"
-                      },
-                      "width": 100
-                    },
-                    {
-                      "key": "designPressure",
-                      "header": {
-                        "en": "Design pressure",
-                        "fa": "فشار طراحی"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "designTemperature",
-                      "header": {
-                        "en": "Design temperature",
-                        "fa": "دمای طراحی"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "material",
-                      "header": {
-                        "en": "Material",
-                        "fa": "جنس"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "orientation",
-                      "header": {
-                        "en": "Orientation",
-                        "fa": "جهت"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "codeStandard",
-                      "header": {
-                        "en": "Code / standard",
-                        "fa": "کد / استاندارد"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "description",
-                      "width": 220
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               }
             ]

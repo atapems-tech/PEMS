@@ -248,6 +248,187 @@
             "plannedFinishDate": "planned-finish"
           }
         }
+      },
+      "production-work-center-load": {
+        "title": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 340 },
+        "columns": [
+          { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" } },
+          { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 220 },
+          { "key": "scheduledOrderCount", "header": { "en": "Orders", "fa": "تعداد سفارش" }, "width": 100, "type": "number" },
+          { "key": "totalPlannedQuantity", "header": { "en": "Planned qty", "fa": "مقدار برنامه" }, "type": "number" },
+          { "key": "scheduledHours", "header": { "en": "Scheduled (h)", "fa": "ساعات برنامه‌ریزی" }, "type": "number" },
+          { "key": "availableHours", "header": { "en": "Available (h)", "fa": "ظرفیت (ساعت)" }, "type": "number" },
+          { "key": "utilizationPercent", "header": { "en": "Util %", "fa": "درصد اشغال" }, "width": 100, "type": "number" },
+          { "key": "loadStatus", "header": { "en": "Status", "fa": "وضعیت بار" } }
+        ],
+        "width": 120,
+        "args": { "id": "work-center-load", "idField": "productionWorkCenterId" }
+      },
+      "production-schedule-schedule": {
+        "title": { "en": "Master production schedule", "fa": "برنامه زمان‌بندی تولید (MPS)" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 480 },
+        "columns": [
+          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 130 },
+          { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+          { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 220 },
+          { "key": "workCenterCode", "header": { "en": "Work center", "fa": "مرکز کار" } },
+          { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "مقدار" }, "width": 100, "type": "number" },
+          { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+          { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
+          { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
+        "buttonsWidth": 110,
+        "args": { "id": "mps-schedule", "url": "/d/production-schedule", "idField": "productionOrderId" }
+      },
+      "production-active-orders": {
+        "title": { "en": "Active production orders", "fa": "سفارش‌های تولید فعال" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 320 },
+        "columns": [
+          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
+          { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" } },
+          { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
+          { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
+          { "key": "uom", "width": 70 },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "workCenter", "width": 120 },
+          { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
+        ],
+        "width": 140,
+        "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "orders", "idField": "productionOrderId" },
+        "rows": {
+          "parameters": {
+            "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "is-active"],
+            "as": {
+              "uom": "uomText",
+              "orderNumber": "order-number",
+              "materialItemId": "material",
+              "plannedQuantity": "planned-quantity",
+              "uomId": "uom",
+              "productionWorkCenterId": "work-center",
+              "plannedStartDate": "planned-start",
+              "plannedFinishDate": "planned-finish",
+              "isActive": "is-active",
+              "productionOrderId": "id",
+              "status": "statusText"
+            },
+            "sort": ["-id"],
+            "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
+            "lookups": { "materialCode": "material.MaterialCode", "materialDescription": "material.Description", "uomText": "uom.Code", "workCenter": "work-center.Code" },
+            "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.status",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "planned": { "en": "Planned", "fa": "Planned" },
+                  "released": { "en": "Released", "fa": "Released" },
+                  "in-progress": { "en": "InProgress", "fa": "InProgress" },
+                  "on-hold": { "en": "OnHold", "fa": "OnHold" },
+                  "completed": { "en": "Completed", "fa": "Completed" },
+                  "closed": { "en": "Closed", "fa": "Closed" },
+                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                }
+              }
+            ],
+            "limit": 20,
+            "permission": "Production.View"
+          }
+        }
+      },
+      "production-order-shortage": {
+        "title": { "en": "Pre-release material shortage check", "fa": "کنترل کمبود مواد پیش از Release" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+          { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
+          { "key": "unit", "width": 70 },
+          { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "type": "number" },
+          { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "type": "number" },
+          { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "type": "number" },
+          { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
+          { "key": "status", "header": null }
+        ],
+        "width": 110,
+        "args": { "id": "order-shortage", "idField": "materialCode" },
+        "rows": {
+          "description": {
+            "en": "Soft ATP/MRP shortage check comparing recipe BOM gross requirements with available inventory",
+            "fa": "کنترل نرم کمبود مواد (ATP/MRP) با مقایسه نیازمندی BOM و موجودی آزاد انبار"
+          },
+          "permission": "Production.View",
+          "provider": "record-sets",
+          "sets": {
+            "order": { "model": "production.order", "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" }, "where": { "id": "param:id" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
+            "recipe": {
+              "entity": "ProductionRecipe",
+              "fields": { "id": "ProductionRecipeId", "code": "Code", "product": "ProductCode", "version": "VersionNumber", "base": "BaseOutputQuantity" },
+              "where": { "IsActive": true },
+              "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
+              "sort": ["-version", "code"],
+              "limit": 1
+            },
+            "items": {
+              "entity": "ProductionRecipeItem",
+              "fields": {
+                "id": "ProductionRecipeItemId",
+                "sequence": "SequenceNo",
+                "material": "MaterialCode",
+                "name": "MaterialName",
+                "unit": "Unit",
+                "per": "StandardQuantityPerBase",
+                "scrap": "ScrapAllowancePercent",
+                "critical": "IsCritical"
+              },
+              "by": { "field": "ProductionRecipeId", "set": "recipe", "column": "id" },
+              "add": {
+                "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
+                "gross": "round(row.net * (1 + row.scrap / 100), 4)"
+              },
+              "sort": ["sequence", "id"]
+            },
+            "materials": {
+              "model": "warehouse.material-item",
+              "fields": { "id": "id", "code": "material-code" },
+              "by": { "field": "material-code", "set": "items", "column": "material", "text": true }
+            },
+            "stocks": {
+              "model": "warehouse.stock",
+              "fields": { "item": "material-item", "hand": "on-hand-quantity", "reserved": "reserved-quantity" },
+              "where": { "is-active": true },
+              "by": { "field": "material-item", "set": "materials", "column": "id" },
+              "join": { "held": { "set": "materials", "on": "row.item" } },
+              "add": { "code": "lower(held.code)" },
+              "group": { "by": ["code"], "measures": { "free": { "fn": "sum", "expr": "max(0, row.hand - coalesce(row.reserved, 0))" } } }
+            },
+            "rows": {
+              "from": "items",
+              "join": { "stock": { "set": "stocks", "on": { "code": "lower(row.material)" } } },
+              "add": {
+                "materialCode": "row.material",
+                "materialName": "row.name",
+                "requiredQuantity": "row.gross",
+                "availableQuantity": "coalesce(stock.free, 0)",
+                "shortageQuantity": "max(0, round(row.requiredQuantity - row.availableQuantity, 4))",
+                "isCritical": "row.critical",
+                "status": "row.shortageQuantity > 0 ? 'Shortage' : 'Available'"
+              }
+            }
+          },
+          "rows": "rows",
+          "columns": ["materialCode", "materialName", "unit", "requiredQuantity", "availableQuantity", "shortageQuantity", "isCritical", "status"]
+        }
       }
     },
     "form": {
@@ -554,26 +735,7 @@
               "component": "content-blocks",
               "inputs": { "id": "h-load", "blocks": [{ "type": "heading", "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] }
             },
-            {
-              "id": "load",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 340, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "work-center-load",
-                "url": "/d/production-work-center-load?f.from={{params.from|url}}&f.to={{params.to|url}}",
-                "idField": "productionWorkCenterId",
-                "columns": [
-                  { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" }, "width": 120 },
-                  { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 220 },
-                  { "key": "scheduledOrderCount", "header": { "en": "Orders", "fa": "تعداد سفارش" }, "width": 100, "type": "number" },
-                  { "key": "totalPlannedQuantity", "header": { "en": "Planned qty", "fa": "مقدار برنامه" }, "width": 120, "type": "number" },
-                  { "key": "scheduledHours", "header": { "en": "Scheduled (h)", "fa": "ساعات برنامه‌ریزی" }, "width": 120, "type": "number" },
-                  { "key": "availableHours", "header": { "en": "Available (h)", "fa": "ظرفیت (ساعت)" }, "width": 120, "type": "number" },
-                  { "key": "utilizationPercent", "header": { "en": "Util %", "fa": "درصد اشغال" }, "width": 100, "type": "number" },
-                  { "key": "loadStatus", "header": { "en": "Status", "fa": "وضعیت بار" }, "width": 120 }
-                ]
-              }
-            },
+            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" } },
             {
               "id": "h-mps",
               "component": "content-blocks",
@@ -584,33 +746,8 @@
             },
             {
               "id": "schedule",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 480, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "mps-schedule",
-                "url": "/d/production-schedule?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}",
-                "idField": "productionOrderId",
-                "columns": [
-                  { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 130 },
-                  { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
-                  { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 220 },
-                  { "key": "workCenterCode", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 120 },
-                  { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "مقدار" }, "width": 100, "type": "number" },
-                  { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
-                  { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "width": 120, "type": "date" },
-                  { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "width": 120, "type": "date" },
-                  { "key": "status", "width": 110 },
-                  { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/production-order-details?id={id}", "method": "get" }]
-                  }
-                ]
-              }
+              "component": "def:production-schedule-schedule",
+              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" }
             }
           ]
         },
@@ -807,82 +944,6 @@
               "createdBy": "created-by",
               "createdDate": "created-at"
             }
-          }
-        }
-      },
-      "production-order-shortage": {
-        "version": 1,
-        "title": { "en": "Pre-release material shortage check", "fa": "کنترل کمبود مواد پیش از Release" },
-        "description": {
-          "en": "Soft ATP/MRP shortage check comparing recipe BOM gross requirements with available inventory",
-          "fa": "کنترل نرم کمبود مواد (ATP/MRP) با مقایسه نیازمندی BOM و موجودی آزاد انبار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-sets",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.order",
-            "sets": {
-              "order": { "model": "production.order", "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" }, "where": { "id": "param:id" } },
-              "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
-              "recipe": {
-                "entity": "ProductionRecipe",
-                "fields": { "id": "ProductionRecipeId", "code": "Code", "product": "ProductCode", "version": "VersionNumber", "base": "BaseOutputQuantity" },
-                "where": { "IsActive": true },
-                "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
-                "sort": ["-version", "code"],
-                "limit": 1
-              },
-              "items": {
-                "entity": "ProductionRecipeItem",
-                "fields": {
-                  "id": "ProductionRecipeItemId",
-                  "sequence": "SequenceNo",
-                  "material": "MaterialCode",
-                  "name": "MaterialName",
-                  "unit": "Unit",
-                  "per": "StandardQuantityPerBase",
-                  "scrap": "ScrapAllowancePercent",
-                  "critical": "IsCritical"
-                },
-                "by": { "field": "ProductionRecipeId", "set": "recipe", "column": "id" },
-                "add": {
-                  "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
-                  "gross": "round(row.net * (1 + row.scrap / 100), 4)"
-                },
-                "sort": ["sequence", "id"]
-              },
-              "materials": {
-                "model": "warehouse.material-item",
-                "fields": { "id": "id", "code": "material-code" },
-                "by": { "field": "material-code", "set": "items", "column": "material", "text": true }
-              },
-              "stocks": {
-                "model": "warehouse.stock",
-                "fields": { "item": "material-item", "hand": "on-hand-quantity", "reserved": "reserved-quantity" },
-                "where": { "is-active": true },
-                "by": { "field": "material-item", "set": "materials", "column": "id" },
-                "join": { "held": { "set": "materials", "on": "row.item" } },
-                "add": { "code": "lower(held.code)" },
-                "group": { "by": ["code"], "measures": { "free": { "fn": "sum", "expr": "max(0, row.hand - coalesce(row.reserved, 0))" } } }
-              },
-              "rows": {
-                "from": "items",
-                "join": { "stock": { "set": "stocks", "on": { "code": "lower(row.material)" } } },
-                "add": {
-                  "materialCode": "row.material",
-                  "materialName": "row.name",
-                  "requiredQuantity": "row.gross",
-                  "availableQuantity": "coalesce(stock.free, 0)",
-                  "shortageQuantity": "max(0, round(row.requiredQuantity - row.availableQuantity, 4))",
-                  "isCritical": "row.critical",
-                  "status": "row.shortageQuantity > 0 ? 'Shortage' : 'Available'"
-                }
-              }
-            },
-            "rows": "rows",
-            "columns": ["materialCode", "materialName", "unit", "requiredQuantity", "availableQuantity", "shortageQuantity", "isCritical", "status"]
           }
         }
       }

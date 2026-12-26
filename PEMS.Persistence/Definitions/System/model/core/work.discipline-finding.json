@@ -89,6 +89,37 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
     },
+    "list": {
+      "work-order-findings": {
+        "title": { "en": "Discipline findings", "fa": "یافته‌های دیسیپلین‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "discipline", "width": 180, "header": null },
+          { "key": "cycleNumber", "width": 80 },
+          { "key": "decision", "width": 120 },
+          { "key": "findings", "width": 320 },
+          { "key": "failureModeCode", "header": { "en": "Failure Mode", "fa": "حالت خرابی" } },
+          { "key": "failureCauseCode", "header": { "en": "Failure Cause", "fa": "علت خرابی" } },
+          { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
+        ],
+        "width": 140,
+        "args": { "id": "findings", "idField": "id", "title": null },
+        "rows": {
+          "permission": "WorkOrder.View",
+          "fields": ["cycle", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-date", { "name": "discipline", "hidden": true }],
+          "where": { "work-order": "param:id" },
+          "sort": ["-responded-date"],
+          "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "Name", "labelAccess": "grid" }],
+          "as": {
+            "discipline": "disciplineName",
+            "cycleNumber": "cycle",
+            "failureModeCode": "failure-mode-code",
+            "failureCauseCode": "failure-cause-code",
+            "respondedDate": "responded-date"
+          }
+        }
+      }
+    },
     "form": {
       "work-order-respond-discipline-review": {
         "title": { "en": "Record the opinion of my discipline", "fa": "ثبت نظر دیسیپلین من" },

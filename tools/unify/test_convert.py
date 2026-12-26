@@ -380,6 +380,24 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual({s: sorted(new["payload"][s]) for s in ms.SECTIONS}, {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
+    def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):   # SCRUM-1428
+        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text"}]})
+        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
+        table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5, "variant": "embedded", "density": "compact"},
+                 "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
+        page = {"version": 1, "title": T("Order", "سفارش"), "payload": {"layout": "detail-page", "route": "shop-order-details", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}
+        screen = doc("screen", "shop.order-details", {"screen": {"module": "shop", "slug": "order-details"}, "pages": {"shop-order-details": page}, "sources": {"shop-lines": grid}})
+        docs = {"model/core/shop.line.json": model, "screen/core/shop.order-details.json": screen}
+        before = readable.given(copy.deepcopy(docs))
+        self.assertEqual(readable.bring_tables(docs, readable.record_names(docs), {"model/core/shop.line.json"}), {"screen/core/shop.order-details.json"})
+        self.assertEqual(page["payload"]["regions"]["content"][1], {"id": "lines", "component": "def:shop-lines", "tab": "rows", "inputs": {"asked": "?f.order=eq:{{params.id|url}}"}})
+        readable.bring_members(docs, readable.record_names(docs), {"model/core/shop.line.json"})
+        docs["model/core/shop.line.json"], stays = readable.convert_model(model, readable.users(docs))
+        entry = docs["model/core/shop.line.json"]["payload"]["list"]["shop-lines"]
+        self.assertEqual((entry["table"], entry["settings"], entry["args"]), ("data-grid", {"pageSize": 5}, {"id": "order-lines"}))
+        self.assertIn("rows", entry)
+        self.assertEqual(readable.given(docs)[("page", "shop-order-details")], before[("page", "shop-order-details")], "the users see the same table")
+
     def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):   # SCRUM-1328
         model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text"}], "menu": {"in": "shop", "order": 1}})
         page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "route": "shop-lines", "args": {"url": "/d/shop-lines-grid"}}}

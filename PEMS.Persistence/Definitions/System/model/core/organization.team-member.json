@@ -58,6 +58,51 @@
         ]
       }
     },
+    "list": {
+      "team-members": {
+        "title": { "en": "Team members", "fa": "اعضای تیم" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [{ "key": "employeeName", "width": 220 }, { "key": "roleName", "width": 180 }, { "key": "joined", "header": { "en": "Joined", "fa": "عضویت" }, "width": 120 }],
+        "buttons": [
+          { "key": "move", "label": { "en": "Move", "fa": "انتقال" }, "url": "/f/team-member-move?employeeId={raw.employee}&fromTeamId={{params.teamId|url}}" },
+          {
+            "key": "remove",
+            "url": "/a/team-member-remove",
+            "method": "post",
+            "confirm": { "en": "Remove this member from the team?", "fa": "این عضو از تیم خارج شود؟" }
+          }
+        ],
+        "buttonsWidth": 240,
+        "args": { "id": "members", "idField": "id" },
+        "rows": {
+          "permission": "Team.View",
+          "fields": ["employee", "role", "joined-date"],
+          "where": { "team": "param:teamId", "is-active": true },
+          "sort": ["employee.FirstName"],
+          "lookups": { "employeeName": "employee.{FirstName} {LastName}", "roleName": "role.Name" },
+          "computed": [{ "name": "joined", "expression": "left(text(row['joined-date']), 10)" }]
+        },
+        "actions": {
+          "team-member-remove": {
+            "title": { "en": "Remove a member", "fa": "حذف عضو" },
+            "permission": "Team.Edit",
+            "success": { "en": "Member removed.", "fa": "عضو از تیم خارج شد." },
+            "transaction": false,
+            "steps": [
+              { "as": "member", "handler": "record.read", "parameters": { "recordType": "organization.team-member" }, "values": { "id": "field:id" } },
+              { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "step:member.team" } },
+              {
+                "as": "left",
+                "handler": "record.update-where",
+                "parameters": { "recordType": "organization.team-member", "where": { "id": "param:memberId" }, "set": { "is-active": "false", "left-date": "now()" } },
+                "values": { "memberId": "field:id" }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "team-member-add": {
         "title": { "en": "Add a member", "fa": "افزودن عضو" },
@@ -262,24 +307,6 @@
       }
     },
     "sources": {
-      "team-members": {
-        "version": 1,
-        "title": { "en": "Team members", "fa": "اعضای تیم" },
-        "description": { "en": "Team members", "fa": "اعضای تیم" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Team.View",
-          "parameters": {
-            "recordType": "organization.team-member",
-            "fields": ["employee", "role", "joined-date"],
-            "where": { "team": "param:teamId", "is-active": true },
-            "sort": ["employee.FirstName"],
-            "lookups": [{ "name": "employeeName", "field": "employee", "label": "{FirstName} {LastName}" }, { "name": "roleName", "field": "role", "label": "Name" }],
-            "computed": [{ "name": "joined", "expression": "left(text(row['joined-date']), 10)" }]
-          }
-        }
-      },
       "employee-team-history-base": {
         "version": 1,
         "title": { "en": "Team history of an employee, all rows", "fa": "تاریخچه‌ی تیم کارمند، همه‌ی ردیف‌ها" },
@@ -317,32 +344,12 @@
           "roles": ["SystemAdmin", "EngineeringManager"],
           "parameters": { "sources": ["employee-team-history-base"], "pass": ["id"], "sort": ["-joinedDate"] }
         }
-      }
-    },
-    "actions": {
-      "team-member-remove": {
+      },
+      "team-maintenance-roles": {
         "version": 1,
-        "title": { "en": "Remove a member", "fa": "حذف عضو" },
-        "description": { "en": "Remove a member", "fa": "حذف عضو" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Team.Edit",
-          "parameters": {
-            "transaction": false,
-            "steps": [
-              { "as": "member", "handler": "record.read", "parameters": { "recordType": "organization.team-member" }, "values": { "id": "field:id" } },
-              { "as": "team", "handler": "record.read", "parameters": { "recordType": "organization.team", "gate": "scope" }, "values": { "id": "step:member.team" } },
-              {
-                "as": "left",
-                "handler": "record.update-where",
-                "parameters": { "recordType": "organization.team-member", "where": { "id": "param:memberId" }, "set": { "is-active": "false", "left-date": "now()" } },
-                "values": { "memberId": "field:id" }
-              }
-            ]
-          },
-          "success": { "en": "Member removed.", "fa": "عضو از تیم خارج شد." }
-        }
+        "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
+        "description": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.role", "label": "{name} ({discipline.name})", "order": "name" } }
       }
     }
   }

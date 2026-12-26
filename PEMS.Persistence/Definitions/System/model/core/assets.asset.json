@@ -120,6 +120,41 @@
             "handler": "record.toggle"
           }
         }
+      },
+      "equipment-asset": {
+        "title": { "en": "equipment asset", "fa": "equipment asset" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "assetNumber", "header": { "en": "Asset", "fa": "دارایی" }, "width": 130 },
+          { "key": "functionalLocationBreadcrumb", "width": 260 },
+          { "key": "maintenanceClass", "width": 140 },
+          { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 110 }
+        ],
+        "args": { "id": "asset", "idField": "assetNumber" },
+        "rows": {
+          "fields": ["id", "asset-number", "functional-location", "maintenance-class", "commissioning-date", "status", "equipment"],
+          "where": { "equipment": "param:id", "is-active": true },
+          "sort": ["id"],
+          "limit": 1,
+          "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
+          "counts": [
+            {
+              "name": "criticalityClass",
+              "recordType": "assets.equipment-criticality",
+              "parent": "equipment",
+              "on": "equipment",
+              "measure": "latest",
+              "field": "criticality-class",
+              "where": { "is-active": true },
+              "everyRow": true
+            }
+          ],
+          "allRows": true,
+          "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
+        }
       }
     },
     "form": {
@@ -396,37 +431,6 @@
             "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } } },
             "sort": ["-created-at"],
             "as": { "workOrderNo": "work-order-number", "createdDate": "created-at" }
-          }
-        }
-      },
-      "equipment-asset": {
-        "version": 1,
-        "title": { "en": "equipment asset", "fa": "equipment asset" },
-        "description": { "en": "equipment asset", "fa": "equipment asset" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.asset",
-            "fields": ["id", "asset-number", "functional-location", "maintenance-class", "commissioning-date", "status", "equipment"],
-            "where": { "equipment": "param:id", "is-active": true },
-            "sort": ["id"],
-            "limit": 1,
-            "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
-            "allRows": true,
-            "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
           }
         }
       }

@@ -121,7 +121,7 @@ public static class DefinitionMembers
             if (value is null) target.Remove(unit.Key);
             else target[unit.Key] = value;
             if (target.Count == 0) result.Remove(unit.Section);
-            kept.Add((held ?? ModelSections.KindOf(unit.Section)) + " " + unit.Key);
+            kept.Add((held ?? ModelSections.KindOf(unit.Section, value)) + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
     }

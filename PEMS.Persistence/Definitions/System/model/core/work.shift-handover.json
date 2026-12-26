@@ -133,6 +133,18 @@
           "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" },
           "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
         }
+      },
+      "permit-handovers": {
+        "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "handoverId", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "width": 140, "sortable": false, "filterable": false },
+          { "key": "status", "width": 120, "sortable": false, "filterable": false, "header": null },
+          { "key": "preparedDate", "header": { "en": "Prepared", "fa": "تاریخ آماده‌سازی" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" }
+        ],
+        "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
+        "buttonsWidth": 360,
+        "args": { "id": "handovers", "idField": "id" }
       }
     },
     "form": {

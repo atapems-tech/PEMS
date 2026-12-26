@@ -12,18 +12,11 @@
     "fa": "یک ردیف قلم درخواست خرید روی جدول MaterialRequisitionItems، با قطعه‌ی ثبت‌شده‌ی آن (قلم انبار یا قطعه‌ی تأییدشده‌ی کاتالوگ) و تقاضای خریدی که از آن آمده است."
   },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "mr-item",
-      "titleField": "description"
-    },
+    "model": { "module": "supply", "slug": "mr-item", "titleField": "description" },
     "storage": {
       "adopt": {
         "entity": "MaterialRequisitionItem",
-        "table": {
-          "name": "MaterialRequisitionItems",
-          "key": "MRItemId"
-        },
+        "table": { "name": "MaterialRequisitionItems", "key": "MRItemId" },
         "write": true,
         "columns": {
           "requisition": "MRId",
@@ -36,143 +29,40 @@
           "unit": "Unit",
           "remarks": "Remarks"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "requisition",
-        "type": "lookup",
-        "title": {
-          "en": "MR",
-          "fa": "MR"
-        },
-        "target": "supply.material-requisition",
-        "required": true
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        },
-        "required": true,
-        "normalize": [
-          "trim"
-        ]
-      },
-      {
-        "slug": "part-number",
-        "type": "text",
-        "title": {
-          "en": "Part number",
-          "fa": "شماره قطعه"
-        },
-        "normalize": [
-          "trim",
-          "emptyNull"
-        ]
-      },
-      {
-        "slug": "material-item",
-        "type": "number",
-        "title": {
-          "en": "Stock item",
-          "fa": "قلم انبار"
-        }
-      },
-      {
-        "slug": "catalogue-request",
-        "type": "number",
-        "title": {
-          "en": "Catalogue part",
-          "fa": "قطعه‌ی کاتالوگ"
-        }
-      },
-      {
-        "slug": "demand",
-        "type": "lookup",
-        "title": {
-          "en": "Procurement demand",
-          "fa": "تقاضای خرید"
-        },
-        "target": "supply.demand"
-      },
-      {
-        "slug": "quantity",
-        "type": "decimal",
-        "title": {
-          "en": "Quantity",
-          "fa": "تعداد"
-        },
-        "precision": 18,
-        "scale": 4,
-        "default": 1
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        },
-        "normalize": [
-          "trim",
-          "emptyNull"
-        ]
-      },
-      {
-        "slug": "remarks",
-        "type": "text",
-        "title": {
-          "en": "Remarks",
-          "fa": "توضیحات"
-        }
-      }
+      { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition", "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "required": true, "normalize": ["trim"] },
+      { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" }, "normalize": ["trim", "emptyNull"] },
+      { "slug": "material-item", "type": "number", "title": { "en": "Stock item", "fa": "قلم انبار" } },
+      { "slug": "catalogue-request", "type": "number", "title": { "en": "Catalogue part", "fa": "قطعه‌ی کاتالوگ" } },
+      { "slug": "demand", "type": "lookup", "title": { "en": "Procurement demand", "fa": "تقاضای خرید" }, "target": "supply.demand" },
+      { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" }, "precision": 18, "scale": 4, "default": 1 },
+      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "normalize": ["trim", "emptyNull"] },
+      { "slug": "remarks", "type": "text", "title": { "en": "Remarks", "fa": "توضیحات" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "MaterialRequisition.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialRequisition.View" }] },
       "gates": {
-        "add": {
-          "anyOf": [
-            {
-              "on": "requisition",
-              "gate": "edit"
-            }
-          ],
-          "message": {
-            "en": "You do not have permission for this action.",
-            "fa": "برای این کار مجوز ندارید."
-          }
-        }
+        "add": { "anyOf": [{ "on": "requisition", "gate": "edit" }], "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } }
+      }
+    },
+    "list": {
+      "mr-items": {
+        "title": { "en": "Items", "fa": "اقلام" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "description", "width": 320 },
+          { "key": "partNumber", "header": { "en": "Part no", "fa": "شماره قطعه" }, "width": 160 },
+          { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 90 },
+          { "key": "unit", "width": 80, "header": null },
+          { "key": "inCatalogue", "header": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "width": 120, "type": "bool" }
+        ],
+        "args": { "id": "items", "idField": "mrItemId" }
       }
     }
   }

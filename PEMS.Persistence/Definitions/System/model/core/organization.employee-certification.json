@@ -60,6 +60,63 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
     },
+    "list": {
+      "employee-certifications": {
+        "title": { "en": "Employee certifications", "fa": "گواهینامه‌های کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [
+          { "key": "certification", "width": 240 },
+          { "key": "certificateNumber", "header": { "en": "Number", "fa": "شماره" }, "width": 140 },
+          { "key": "issuer", "width": 180 },
+          { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
+          { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
+          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "remove", "url": "/a/employee-certification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
+        "buttonsWidth": 110,
+        "args": { "id": "certifications", "idField": "id" },
+        "rows": {
+          "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
+          "where": { "employee": "param:id", "is-active": true },
+          "sort": ["-issue-date"],
+          "lookups": { "certificationName": "certification.Name" },
+          "computed": [
+            { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
+            { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+            {
+              "name": "expiry",
+              "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
+            }
+          ],
+          "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }
+        },
+        "actions": {
+          "employee-certification-remove": {
+            "title": { "en": "Remove a certification", "fa": "حذف گواهینامه" },
+            "success": { "fa": "گواهینامه حذف شد.", "en": "Certification removed." },
+            "steps": [
+              {
+                "as": "row",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee-certification",
+                  "map": { "isActive": "is-active" },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                    }
+                  ]
+                },
+                "values": { "id": "field:id", "isActive": "literal:false" }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "employee-certification-add": {
         "title": { "en": "Certification", "fa": "گواهینامه" },
@@ -132,61 +189,11 @@
       }
     },
     "sources": {
-      "employee-certifications": {
+      "employee-certification-choices": {
         "version": 1,
-        "title": { "en": "Employee certifications", "fa": "گواهینامه‌های کارمند" },
-        "description": { "en": "Employee certifications", "fa": "گواهینامه‌های کارمند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.employee-certification",
-            "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
-            "where": { "employee": "param:id", "is-active": true },
-            "sort": ["-issue-date"],
-            "lookups": [{ "name": "certificationName", "field": "certification", "label": "Name" }],
-            "computed": [
-              { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-              { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
-              {
-                "name": "expiry",
-                "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
-              }
-            ],
-            "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }
-          }
-        }
-      }
-    },
-    "actions": {
-      "employee-certification-remove": {
-        "version": 1,
-        "title": { "en": "Remove a certification", "fa": "حذف گواهینامه" },
-        "description": { "en": "Remove a certification", "fa": "حذف گواهینامه" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "organization.employee-certification",
-                  "map": { "isActive": "is-active" },
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "isActive": "literal:false" }
-              }
-            ]
-          },
-          "success": { "fa": "گواهینامه حذف شد.", "en": "Certification removed." }
-        }
+        "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
+        "description": { "en": "Certifications", "fa": "گواهینامه‌ها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.certification", "label": "name" } }
       }
     }
   }

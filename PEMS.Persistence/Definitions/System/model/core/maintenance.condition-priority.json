@@ -32,6 +32,32 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
     },
+    "list": {
+      "mmd-condition-priorities": {
+        "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": ["condition", { "key": "priority", "header": null }, { "key": "isActive", "width": 80 }],
+        "width": 200,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-condition-priorities", "idField": "conditionPriorityMappingId" },
+        "rows": {
+          "fields": ["condition", "priority", "is-active"],
+          "as": { "isActive": "is-active", "conditionPriorityMappingId": "id" },
+          "search": ["condition", "priority"],
+          "sort": ["condition"]
+        }
+      }
+    },
     "form": {
       "mmd-create-condition-priority-mapping": {
         "title": { "en": "Create condition to priority mapping", "fa": "ایجاد نگاشت وضعیت به اولویت" },
@@ -59,6 +85,18 @@
           "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["priority"], "required": ["priority"] }
         },
         "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
+        "columns": 1
+      },
+      "mmd-toggle-condition-priority-mapping-active": {
+        "title": { "en": "Activate or deactivate condition to priority mapping", "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Condition to priority mapping status updated.", "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
         "columns": 1
       }
     }

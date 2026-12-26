@@ -12,21 +12,11 @@
     "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "contract-details",
-      "origin": {
-        "kind": "page",
-        "key": "contract-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "contract-details", "origin": { "kind": "page", "key": "contract-details" } },
     "pages": {
       "contract-details": {
         "version": 3,
-        "title": {
-          "en": "Contract",
-          "fa": "قرارداد"
-        },
+        "title": { "en": "Contract", "fa": "قرارداد" },
         "description": {
           "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands (page definition)",
           "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
@@ -44,115 +34,29 @@
                   "fields": [
                     {
                       "key": "contractNo",
-                      "label": {
-                        "en": "Contract",
-                        "fa": "قرارداد"
-                      },
+                      "label": { "en": "Contract", "fa": "قرارداد" },
                       "mono": true,
-                      "section": {
-                        "en": "Contract information",
-                        "fa": "اطلاعات قرارداد"
-                      },
+                      "section": { "en": "Contract information", "fa": "اطلاعات قرارداد" },
                       "sectionIcon": "bi-file-earmark-text"
                     },
-                    {
-                      "key": "project",
-                      "label": {
-                        "en": "Project",
-                        "fa": "پروژه"
-                      }
-                    },
-                    {
-                      "key": "vendor",
-                      "label": {
-                        "en": "Vendor",
-                        "fa": "فروشنده"
-                      }
-                    },
-                    {
-                      "key": "contractValue",
-                      "label": {
-                        "en": "Value",
-                        "fa": "مبلغ"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "currency",
-                      "label": {
-                        "en": "Currency",
-                        "fa": "ارز"
-                      }
-                    },
-                    {
-                      "key": "startDate",
-                      "label": {
-                        "en": "Start",
-                        "fa": "شروع"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "endDate",
-                      "label": {
-                        "en": "End",
-                        "fa": "پایان"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      },
-                      "type": "badge"
-                    },
-                    {
-                      "key": "requiresInspection",
-                      "label": {
-                        "en": "Requires inspection",
-                        "fa": "نیازمند بازرسی"
-                      },
-                      "type": "bool"
-                    },
-                    {
-                      "key": "purchaseOrdersCount",
-                      "label": {
-                        "en": "Purchase orders",
-                        "fa": "سفارش‌های خرید"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "scopeOfWork",
-                      "label": {
-                        "en": "Scope of work",
-                        "fa": "محدوده"
-                      },
-                      "wide": true
-                    },
+                    { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
+                    { "key": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                    { "key": "contractValue", "label": { "en": "Value", "fa": "مبلغ" }, "type": "number" },
+                    { "key": "currency", "label": { "en": "Currency", "fa": "ارز" } },
+                    { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
+                    { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "type": "badge" },
+                    { "key": "requiresInspection", "label": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "type": "bool" },
+                    { "key": "purchaseOrdersCount", "label": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }, "type": "number" },
+                    { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" }, "wide": true },
                     {
                       "key": "packageNumber",
-                      "label": {
-                        "en": "Package",
-                        "fa": "پکیج"
-                      },
-                      "section": {
-                        "en": "Procurement origin",
-                        "fa": "مبدأ تدارکات"
-                      },
+                      "label": { "en": "Package", "fa": "پکیج" },
+                      "section": { "en": "Procurement origin", "fa": "مبدأ تدارکات" },
                       "sectionIcon": "bi-box-seam",
                       "hrefTemplate": "/p/procurement-package-details?id={{packageId}}"
                     },
-                    {
-                      "key": "tenderNumber",
-                      "label": {
-                        "en": "Originating tender",
-                        "fa": "مناقصه‌ی مبدأ"
-                      },
-                      "hrefTemplate": "/p/tender-details?id={{tenderId}}"
-                    }
+                    { "key": "tenderNumber", "label": { "en": "Originating tender", "fa": "مناقصه‌ی مبدأ" }, "hrefTemplate": "/p/tender-details?id={{tenderId}}" }
                   ],
                   "hero": {
                     "titleKey": "contractNo",
@@ -175,19 +79,9 @@
                       }
                     ],
                     "actions": [
+                      { "label": { "en": "Relationships", "fa": "روابط" }, "href": "/p/relationship-explorer?kind=contract&id={{contractId}}", "icon": "bi-diagram-3" },
                       {
-                        "label": {
-                          "en": "Relationships",
-                          "fa": "روابط"
-                        },
-                        "href": "/p/relationship-explorer?kind=contract&id={{contractId}}",
-                        "icon": "bi-diagram-3"
-                      },
-                      {
-                        "label": {
-                          "en": "Submit for multi-discipline review",
-                          "fa": "ارسال برای بررسی چنددیسیپلینی"
-                        },
+                        "label": { "en": "Submit for multi-discipline review", "fa": "ارسال برای بررسی چنددیسیپلینی" },
                         "href": "/f/contract-submit-for-review?contractId={{contractId}}",
                         "icon": "bi-send",
                         "primary": true,
@@ -195,20 +89,14 @@
                         "when": "canSubmit"
                       },
                       {
-                        "label": {
-                          "en": "Record a discipline review",
-                          "fa": "ثبت بررسی دیسیپلین"
-                        },
+                        "label": { "en": "Record a discipline review", "fa": "ثبت بررسی دیسیپلین" },
                         "href": "/f/contract-record-discipline-review?contractId={{contractId}}",
                         "icon": "bi-ui-checks",
                         "modal": true,
                         "when": "canDecide"
                       },
                       {
-                        "label": {
-                          "en": "Final approve",
-                          "fa": "تأیید نهایی"
-                        },
+                        "label": { "en": "Final approve", "fa": "تأیید نهایی" },
                         "href": "/f/contract-approve?contractId={{contractId}}",
                         "icon": "bi-check2-circle",
                         "primary": true,
@@ -216,20 +104,14 @@
                         "when": "canDecide"
                       },
                       {
-                        "label": {
-                          "en": "Reject (back to draft)",
-                          "fa": "رد (بازگشت به پیش‌نویس)"
-                        },
+                        "label": { "en": "Reject (back to draft)", "fa": "رد (بازگشت به پیش‌نویس)" },
                         "href": "/f/contract-reject?contractId={{contractId}}",
                         "icon": "bi-x-circle",
                         "modal": true,
                         "when": "canDecide"
                       },
                       {
-                        "label": {
-                          "en": "Sign contract",
-                          "fa": "امضای قرارداد"
-                        },
+                        "label": { "en": "Sign contract", "fa": "امضای قرارداد" },
                         "href": "/f/contract-sign?contractId={{contractId}}",
                         "icon": "bi-pen",
                         "primary": true,
@@ -237,10 +119,7 @@
                         "when": "canSign"
                       },
                       {
-                        "label": {
-                          "en": "Mark effective",
-                          "fa": "اجراپذیر کردن"
-                        },
+                        "label": { "en": "Mark effective", "fa": "اجراپذیر کردن" },
                         "href": "/f/contract-mark-effective?contractId={{contractId}}",
                         "icon": "bi-play-circle",
                         "primary": true,
@@ -248,10 +127,7 @@
                         "when": "canMarkEffective"
                       },
                       {
-                        "label": {
-                          "en": "Complete contract",
-                          "fa": "تکمیل قرارداد"
-                        },
+                        "label": { "en": "Complete contract", "fa": "تکمیل قرارداد" },
                         "href": "/f/contract-complete?contractId={{contractId}}",
                         "icon": "bi-flag",
                         "primary": true,
@@ -259,40 +135,28 @@
                         "when": "canComplete"
                       },
                       {
-                        "label": {
-                          "en": "Request a value change",
-                          "fa": "درخواست تغییر مبلغ"
-                        },
+                        "label": { "en": "Request a value change", "fa": "درخواست تغییر مبلغ" },
                         "href": "/f/contract-request-revision?contractId={{contractId}}",
                         "icon": "bi-arrow-left-right",
                         "modal": true,
                         "when": "canExecute"
                       },
                       {
-                        "label": {
-                          "en": "Issue NTP",
-                          "fa": "صدور NTP"
-                        },
+                        "label": { "en": "Issue NTP", "fa": "صدور NTP" },
                         "href": "/f/contract-issue-ntp?contractId={{contractId}}",
                         "icon": "bi-megaphone",
                         "modal": true,
                         "when": "canExecute"
                       },
                       {
-                        "label": {
-                          "en": "Schedule kick-off",
-                          "fa": "برنامه‌ریزی Kick-off"
-                        },
+                        "label": { "en": "Schedule kick-off", "fa": "برنامه‌ریزی Kick-off" },
                         "href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
                         "icon": "bi-calendar-event",
                         "modal": true,
                         "when": "canExecute"
                       },
                       {
-                        "label": {
-                          "en": "New ITP",
-                          "fa": "ITP جدید"
-                        },
+                        "label": { "en": "New ITP", "fa": "ITP جدید" },
                         "href": "/f/qc-itp-create?contractId={{contractId}}",
                         "icon": "bi-clipboard-check",
                         "modal": true,
@@ -300,19 +164,13 @@
                         "permission": "Inspection.Create"
                       },
                       {
-                        "label": {
-                          "en": "Add document",
-                          "fa": "افزودن سند"
-                        },
+                        "label": { "en": "Add document", "fa": "افزودن سند" },
                         "href": "/f/contract-add-document?contractId={{contractId}}",
                         "icon": "bi-paperclip",
                         "modal": true
                       },
                       {
-                        "label": {
-                          "en": "Terminate contract",
-                          "fa": "فسخ قرارداد"
-                        },
+                        "label": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
                         "href": "/f/contract-terminate?contractId={{contractId}}",
                         "icon": "bi-slash-circle",
                         "modal": true,
@@ -321,347 +179,37 @@
                     ]
                   }
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/contract-head",
-                    "idField": "contractId",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } }
               },
-              {
-                "id": "reviews",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "reviews",
-                  "title": {
-                    "en": "Discipline reviews",
-                    "fa": "بررسی دیسیپلین‌ها"
-                  },
-                  "url": "/d/contract-reviews?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "disciplineRole",
-                      "header": {
-                        "en": "Discipline",
-                        "fa": "دیسیپلین"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "isRequired",
-                      "header": {
-                        "en": "Required",
-                        "fa": "الزامی"
-                      },
-                      "width": 90,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "reviewerName",
-                      "header": {
-                        "en": "Reviewer",
-                        "fa": "بررسی‌کننده"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "decision",
-                      "header": {
-                        "en": "Decision",
-                        "fa": "تصمیم"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "comment",
-                      "header": {
-                        "en": "Comment",
-                        "fa": "توضیح"
-                      },
-                      "width": 260
-                    },
-                    {
-                      "key": "reviewDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 120,
-                      "type": "date"
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "revisions",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "revisions",
-                  "title": {
-                    "en": "Revisions",
-                    "fa": "بازنگری‌ها"
-                  },
-                  "url": "/d/contract-revisions?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "revisionNo",
-                      "header": {
-                        "en": "No",
-                        "fa": "شماره"
-                      },
-                      "width": 70,
-                      "type": "number"
-                    },
-                    {
-                      "key": "changeType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "previousValue",
-                      "header": {
-                        "en": "Previous",
-                        "fa": "قبلی"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "newValue",
-                      "header": {
-                        "en": "New",
-                        "fa": "جدید"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "reason",
-                      "width": 240
-                    },
-                    {
-                      "key": "requestedByName",
-                      "header": {
-                        "en": "Requested by",
-                        "fa": "درخواست"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "approvedByName",
-                      "header": {
-                        "en": "Approved by",
-                        "fa": "تأیید"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "status",
-                      "width": 100
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "approve",
-                          "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "documents",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "documents",
-                  "title": {
-                    "en": "Documents",
-                    "fa": "اسناد"
-                  },
-                  "url": "/d/contract-documents?f.contractId=eq:{{params.id|url}}",
-                  "idField": "documentId",
-                  "columns": [
-                    {
-                      "key": "documentNo",
-                      "header": {
-                        "en": "No",
-                        "fa": "شماره"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "title",
-                      "width": 260
-                    },
-                    {
-                      "key": "documentType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "clauseReference",
-                      "header": {
-                        "en": "Clause",
-                        "fa": "بند"
-                      },
-                      "width": 110
-                    },
-                    {
-                      "key": "status",
-                      "width": 100
-                    },
-                    {
-                      "key": "createdDate",
-                      "header": {
-                        "en": "Created",
-                        "fa": "ایجاد"
-                      },
-                      "width": 120,
-                      "type": "date"
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "ntps",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "ntps",
-                  "title": {
-                    "en": "NTPs",
-                    "fa": "NTPها"
-                  },
-                  "url": "/d/contract-ntps?f.contractId=eq:{{params.id|url}}",
-                  "idField": "contractNTPId",
-                  "columns": [
-                    {
-                      "key": "nTPNumber",
-                      "header": {
-                        "en": "NTP",
-                        "fa": "NTP"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "issuedDate",
-                      "header": {
-                        "en": "Issued",
-                        "fa": "صدور"
-                      },
-                      "width": 120,
-                      "type": "date"
-                    },
-                    {
-                      "key": "effectiveStartDate",
-                      "header": {
-                        "en": "Effective from",
-                        "fa": "شروع مؤثر"
-                      },
-                      "width": 130,
-                      "type": "date"
-                    },
-                    {
-                      "key": "status",
-                      "width": 100
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "reviews", "component": "def:contract-reviews", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+              { "id": "revisions", "component": "def:contract-revisions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+              { "id": "documents", "component": "def:contract-documents", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
+              { "id": "ntps", "component": "def:contract-ntps", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
               {
                 "id": "kickoffs",
                 "component": "def:related-table",
                 "inputs": {
                   "id": "kickoffs",
-                  "title": {
-                    "en": "Kick-off meetings",
-                    "fa": "جلسات Kick-off"
-                  },
+                  "title": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" },
                   "url": "/d/contract-kickoffs?f.id={{params.id|url}}",
                   "idField": "id",
                   "columns": [
-                    {
-                      "key": "title",
-                      "width": 260
-                    },
-                    {
-                      "key": "meetingDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 140,
-                      "type": "date"
-                    },
-                    {
-                      "key": "status",
-                      "width": 110
-                    },
+                    { "key": "title", "width": 260 },
+                    { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 140, "type": "date" },
+                    { "key": "status", "width": 110 },
                     {
                       "key": "_actions",
                       "type": "actions",
                       "width": 120,
                       "sortable": false,
                       "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/p/meeting-details?id={id}",
-                          "method": "get"
-                        }
-                      ]
+                      "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}", "method": "get" }]
                     }
                   ],
                   "density": "compact"
                 }
               },
-              {
-                "id": "itps",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "itps",
-                  "title": {
-                    "en": "Linked ITPs",
-                    "fa": "ITPهای مرتبط"
-                  },
-                  "url": "/d/contract-itps?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "itpNumber",
-                      "header": {
-                        "en": "ITP",
-                        "fa": "ITP"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "status",
-                      "width": 110
-                    }
-                  ],
-                  "density": "compact"
-                }
-              }
+              { "id": "itps", "component": "def:contract-itps", "inputs": { "asked": "?f.id={{params.id|url}}" } }
             ]
           },
           "permission": "Contracts.View"
@@ -669,64 +217,17 @@
       }
     },
     "sources": {
-      "contract-documents": {
-        "version": 2,
-        "title": {
-          "en": "Contract: Documents",
-          "fa": "قرارداد: اسناد"
-        },
-        "description": {
-          "en": "Contract: Documents",
-          "fa": "قرارداد: اسناد"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Contracts.View",
-          "parameters": {
-            "recordType": "supply.contract-document",
-            "fields": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "created-at"],
-            "as": {
-              "contractId": "contract",
-              "documentNo": "document-no",
-              "documentType": "document-type",
-              "clauseReference": "clause-reference",
-              "createdDate": "created-at",
-              "documentId": "id"
-            },
-            "sort": ["-created-at"]
-          }
-        }
-      },
       "contract-head": {
         "version": 2,
-        "title": {
-          "en": "Contract: Contract",
-          "fa": "قرارداد: Contract"
-        },
-        "description": {
-          "en": "Contract: Contract",
-          "fa": "قرارداد: Contract"
-        },
+        "title": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
+        "description": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
             "recordType": "supply.contract",
-            "fields": [
-              "contract-no",
-              "project",
-              "vendor",
-              "scope-of-work",
-              "contract-value",
-              "currency",
-              "start-date",
-              "end-date",
-              "state",
-              "requires-inspection",
-              "created-at"
-            ],
+            "fields": ["contract-no", "project", "vendor", "scope-of-work", "contract-value", "currency", "start-date", "end-date", "state", "requires-inspection", "created-at"],
             "as": {
               "project": "projectText",
               "vendor": "vendorText",
@@ -779,94 +280,20 @@
           }
         }
       },
-      "contract-itps": {
-        "version": 2,
-        "title": {
-          "en": "Contract: Linked ITPs",
-          "fa": "قرارداد: Linked ITPs"
-        },
-        "description": {
-          "en": "Contract: Linked ITPs",
-          "fa": "قرارداد: Linked ITPs"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Contracts.View",
-          "parameters": {
-            "recordType": "quality.itp",
-            "fields": [
-              "itp-number",
-              "status"
-            ],
-            "where": {
-              "contract": "param:id"
-            },
-            "as": {
-              "itpNumber": "itp-number"
-            }
-          }
-        }
-      },
       "contract-kickoffs": {
         "version": 1,
-        "title": {
-          "en": "Contract: Kick-off meetings",
-          "fa": "قرارداد: Kick-off meetings"
-        },
-        "description": {
-          "en": "Contract: Kick-off meetings",
-          "fa": "قرارداد: Kick-off meetings"
-        },
+        "title": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: Kick-off meetings" },
+        "description": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: Kick-off meetings" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
             "recordType": "tasks.meeting",
-            "fields": [
-              "title",
-              "meeting-date",
-              "status"
-            ],
-            "where": {
-              "contract": "param:id",
-              "meeting-type": "KickOff"
-            },
-            "sort": [
-              "-meeting-date"
-            ],
-            "as": {
-              "meetingDate": "meeting-date"
-            }
-          }
-        }
-      },
-      "contract-ntps": {
-        "version": 2,
-        "title": {
-          "en": "Contract: NTPs",
-          "fa": "قرارداد: NTPها"
-        },
-        "description": {
-          "en": "Contract: NTPs",
-          "fa": "قرارداد: NTPها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Contracts.View",
-          "parameters": {
-            "recordType": "supply.contract-ntp",
-            "fields": ["contract", "ntp-number", "issued-date", "effective-start-date", "status"],
-            "as": {
-              "contractId": "contract",
-              "nTPNumber": "ntp-number",
-              "issuedDate": "issued-date",
-              "effectiveStartDate": "effective-start-date",
-              "contractNTPId": "id"
-            },
-            "sort": ["-issued-date"]
+            "fields": ["title", "meeting-date", "status"],
+            "where": { "contract": "param:id", "meeting-type": "KickOff" },
+            "sort": ["-meeting-date"],
+            "as": { "meetingDate": "meeting-date" }
           }
         }
       }

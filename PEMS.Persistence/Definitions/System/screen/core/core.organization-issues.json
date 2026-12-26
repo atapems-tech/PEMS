@@ -333,56 +333,7 @@
               },
               {
                 "id": "blocked",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "blocked",
-                  "title": {
-                    "en": "Requests waiting for organization resolution",
-                    "fa": "درخواست‌های منتظر تعیین ساختار سازمانی"
-                  },
-                  "url": "/d/organization-blocked-rows",
-                  "idField": "requestId",
-                  "columns": [
-                    {
-                      "key": "module",
-                      "header": {
-                        "en": "Module",
-                        "fa": "ماژول"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "requestNumber",
-                      "header": {
-                        "en": "Request",
-                        "fa": "درخواست"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "requesterName",
-                      "header": {
-                        "en": "Requester",
-                        "fa": "درخواست‌دهنده"
-                      },
-                      "width": 220
-                    },
-                    {
-                      "key": "reason",
-                      "width": 360
-                    },
-                    {
-                      "key": "submittedDate",
-                      "header": {
-                        "en": "Submitted",
-                        "fa": "ارسال"
-                      },
-                      "width": 150,
-                      "type": "datetime"
-                    }
-                  ],
-                  "density": "compact"
-                }
+                "component": "def:organization-blocked-rows"
               },
               {
                 "id": "consistency",

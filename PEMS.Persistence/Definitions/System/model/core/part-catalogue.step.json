@@ -42,6 +42,47 @@
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "pc-admin-steps": {
+        "title": { "en": "Part Catalogue admin: Workflow steps", "fa": "مدیریت کاتالوگ قطعه: Workflow steps" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "stepOrder", "width": 80 },
+          { "key": "stepKey", "header": { "en": "Key", "fa": "کلید" } },
+          { "key": "nameEn", "width": 200 },
+          { "key": "nameFa", "header": { "en": "Name (fa)", "fa": "نام (فارسی)" }, "width": 200 },
+          { "key": "kind", "width": 110 },
+          { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 },
+          "conditionKey",
+          { "key": "isActive", "width": 90 },
+          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+        ],
+        "width": 160,
+        "buttons": [
+          { "key": "edit", "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}" },
+          { "key": "approver", "label": { "en": "Add approver", "fa": "افزودن تأییدکننده" }, "url": "/f/pc-admin-add-approver?stepKey={raw.stepKey}" }
+        ],
+        "buttonsWidth": 220,
+        "args": { "id": "steps", "idField": "workflowStepId" },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": ["step-order", "step-key", "name-en", "name-fa", "kind", "approver-source", "condition-key", "is-active", "needs-confirmation"],
+          "sort": ["step-order"],
+          "as": {
+            "workflowStepId": "id",
+            "stepOrder": "step-order",
+            "stepKey": "step-key",
+            "nameEn": "name-en",
+            "nameFa": "name-fa",
+            "approverSource": "approver-source",
+            "conditionKey": "condition-key",
+            "isActive": "is-active",
+            "needsConfirmation": "needs-confirmation"
+          }
+        }
+      }
+    },
     "form": {
       "pc-admin-update-step": {
         "title": { "en": "Update a workflow step", "fa": "ویرایش گام مسیر" },

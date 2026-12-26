@@ -148,6 +148,91 @@
             "handler": "record.toggle"
           }
         }
+      },
+      "equipment-mechanical": {
+        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 130 },
+        "columns": [
+          { "key": "tagNumber", "header": null },
+          "equipmentType",
+          { "key": "subType", "header": { "en": "Sub-class", "fa": "زیررده" }, "width": 110 },
+          "designPressure",
+          { "key": "designTemperature", "width": 130 },
+          { "key": "material", "width": 110 },
+          { "key": "flowRate", "header": { "en": "Flow rate", "fa": "دبی" }, "width": 90, "type": "number" },
+          { "key": "speedRPM", "header": { "en": "Speed (RPM)", "fa": "دور" }, "width": 100, "type": "number" },
+          { "key": "rotatingPowerKW", "header": { "en": "Power (kW)", "fa": "توان" }, "width": 100, "type": "number" },
+          { "key": "volume", "header": { "en": "Volume", "fa": "حجم" }, "width": 90, "type": "number" }
+        ],
+        "width": 120,
+        "buttons": [
+          {
+            "key": "passport",
+            "label": { "en": "Full mechanical passport", "fa": "شناسنامه‌ی کامل مکانیکال" },
+            "url": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+          }
+        ],
+        "buttonsWidth": 170,
+        "args": { "id": "mechanical", "idField": "tagNumber" },
+        "rows": {
+          "fields": ["id", "tag-number", "equipment-type", "design-pressure", "design-temperature", "material"],
+          "where": { "equipment": "param:id", "is-active": true },
+          "sort": ["id"],
+          "limit": 1,
+          "counts": [
+            { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            {
+              "name": "flowRate",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "flow-rate",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "speedRPM",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "speed-rpm",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "rotatingPowerKW",
+              "recordType": "assets.rotating-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "power-kw",
+              "where": { "is-active": true },
+              "everyRow": true
+            },
+            {
+              "name": "staticVolume",
+              "recordType": "assets.static-equipment",
+              "parent": "mechanical-equipment",
+              "measure": "latest",
+              "field": "volume",
+              "where": { "is-active": true },
+              "everyRow": true
+            }
+          ],
+          "computed": [
+            { "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" },
+            { "name": "volume", "expression": "row.rotatingCount > 0 ? null : row.staticVolume" }
+          ],
+          "allRows": true,
+          "as": {
+            "mechanicalEquipmentId": "id",
+            "tagNumber": "tag-number",
+            "equipmentType": "equipment-type",
+            "designPressure": "design-pressure",
+            "designTemperature": "design-temperature"
+          }
+        }
       }
     },
     "form": {
@@ -269,74 +354,6 @@
               "operatingPressure": "operating-pressure",
               "operatingTemperature": "operating-temperature",
               "isActive": "is-active"
-            }
-          }
-        }
-      },
-      "equipment-mechanical": {
-        "version": 1,
-        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
-        "description": { "en": "equipment mechanical", "fa": "equipment mechanical" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.mechanical-equipment",
-            "fields": ["id", "tag-number", "equipment-type", "design-pressure", "design-temperature", "material"],
-            "where": { "equipment": "param:id", "is-active": true },
-            "sort": ["id"],
-            "limit": 1,
-            "counts": [
-              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
-              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
-              {
-                "name": "flowRate",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "flow-rate",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "speedRPM",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "speed-rpm",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "rotatingPowerKW",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "power-kw",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "staticVolume",
-                "recordType": "assets.static-equipment",
-                "parent": "mechanical-equipment",
-                "measure": "latest",
-                "field": "volume",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
-            "computed": [
-              { "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" },
-              { "name": "volume", "expression": "row.rotatingCount > 0 ? null : row.staticVolume" }
-            ],
-            "allRows": true,
-            "as": {
-              "mechanicalEquipmentId": "id",
-              "tagNumber": "tag-number",
-              "equipmentType": "equipment-type",
-              "designPressure": "design-pressure",
-              "designTemperature": "design-temperature"
             }
           }
         }

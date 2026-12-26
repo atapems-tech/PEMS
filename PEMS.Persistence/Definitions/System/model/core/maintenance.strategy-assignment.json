@@ -156,6 +156,117 @@
             "as": { "maintenanceStrategyAssignmentId": "id", "equipmentId": "equipment", "maintenanceStrategyId": "strategy" }
           }
         }
+      },
+      "strategy-assignments": {
+        "title": { "en": "Strategy assignments", "fa": "تخصیص‌های استراتژی" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "tag", "width": 140, "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
+          { "key": "equipmentName", "width": 220, "header": { "en": "Equipment Name", "fa": "نام تجهیز" }, "sortable": false, "filterable": false },
+          { "key": "equipmentClass", "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "sortable": false, "filterable": false },
+          { "key": "overrideJustification", "width": 240, "header": { "en": "Override Justification", "fa": "توجیه استثنا" } },
+          { "key": "planCount", "width": 80, "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false },
+          { "key": "assignedDate", "width": 120, "type": "date", "header": { "en": "Assigned Date", "fa": "تاریخ تخصیص" } }
+        ],
+        "width": 160,
+        "buttons": [
+          { "key": "tag", "url": "/p/strategy-tag?equipmentId={raw.equipmentId}", "label": { "en": "Tag", "fa": "برچسب" } },
+          {
+            "key": "request-override",
+            "url": "/f/strategy-override-request?assignmentId={id}&strategyId={{params.id}}",
+            "showWhen": "row.canRequestOverride == true",
+            "label": { "en": "Request override", "fa": "درخواست استثنا" }
+          },
+          {
+            "key": "approve-override",
+            "url": "/f/strategy-override-approve?assignmentId={id}&strategyId={{params.id}}",
+            "showWhen": "row.canDecideOverride == true",
+            "label": { "en": "Approve override", "fa": "تأیید استثنا" }
+          },
+          {
+            "key": "reject-override",
+            "url": "/f/strategy-override-reject?assignmentId={id}&strategyId={{params.id}}",
+            "showWhen": "row.canDecideOverride == true",
+            "tone": "danger",
+            "label": { "en": "Reject override", "fa": "رد استثنا" }
+          },
+          {
+            "key": "unassign",
+            "url": "/f/strategy-unassign?assignmentId={id}&strategyId={{params.id}}",
+            "showWhen": "row.canUnassign == true",
+            "tone": "danger",
+            "label": { "en": "Unassign", "fa": "لغو تخصیص" }
+          }
+        ],
+        "buttonsWidth": 420,
+        "args": { "id": "strategy-assignments", "idField": "id", "title": null },
+        "rows": {
+          "permission": "MaintenanceStrategy.View",
+          "fields": [
+            "status",
+            "override-justification",
+            "assigned-date",
+            "equipment",
+            { "name": "override-status", "hidden": true },
+            { "name": "override-interval-days", "hidden": true },
+            { "name": "strategy", "hidden": true }
+          ],
+          "where": { "strategy": "param:id", "is-active": true },
+          "sort": ["equipment.TagNumber"],
+          "lookups": [
+            { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid", "columns": { "classId": "EquipmentClassId" } },
+            { "name": "equipmentName", "field": "equipment", "label": "Name", "labelAccess": "grid" },
+            { "name": "equipmentClass", "from": "classId", "target": "entity:EquipmentClass", "label": "Name", "labelAccess": "grid" }
+          ],
+          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+          "computed": [
+            {
+              "name": "overrideText",
+              "expression": "row['override-status'] == 'None' ? '' : row['override-status']",
+              "texts": {
+                "Pending": { "fa": "در انتظار تایید", "en": "Pending approval" },
+                "Approved": { "fa": "تاییدشده", "en": "Approved" },
+                "Rejected": { "fa": "ردشده", "en": "Rejected" }
+              }
+            },
+            {
+              "name": "override",
+              "expression": "isEmpty(row.overrideText) ? '' : row.overrideText + (row['override-interval-days'] == null ? '' : ' ' + text(row['override-interval-days']) + ' d')"
+            },
+            { "name": "canRequestOverride", "gate": "requestOverride" },
+            { "name": "canDecideOverride", "gate": "decideOverride" },
+            { "name": "canUnassign", "gate": "unassign" }
+          ],
+          "as": { "equipmentId": "equipment", "overrideJustification": "override-justification", "assignedDate": "assigned-date" }
+        }
+      },
+      "strategy-tag-assignments": {
+        "title": { "en": "Strategies assigned to a tag", "fa": "استراتژی‌های تخصیص‌یافته به تگ" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "maintenanceStrategyId", "width": 110, "type": "number", "header": { "en": "Strategy", "fa": "استراتژی" } },
+          { "key": "strategyVersion", "type": "number", "header": { "en": "Strategy Version", "fa": "نسخه‌ی استراتژی" }, "sortable": false, "filterable": false },
+          { "key": "overrideStatus", "width": 130, "header": { "en": "Override Status", "fa": "وضعیت استثنا" } },
+          { "key": "planCount", "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false }
+        ],
+        "width": 90,
+        "buttons": [
+          { "key": "open", "url": "/p/strategy-details?id={raw.maintenanceStrategyId}" },
+          { "key": "create-plan", "url": "/f/maintenance-plan-create/{id}", "label": { "en": "Create maintenance plan", "fa": "ایجاد برنامه نگهداری" } }
+        ],
+        "buttonsWidth": 120,
+        "args": { "id": "strategy-tag-assignments", "idField": "id", "title": null },
+        "rows": {
+          "permission": "MaintenanceStrategy.View",
+          "fields": ["strategy", "override-status", { "name": "equipment", "hidden": true }],
+          "where": { "equipment": "param:equipmentId", "is-active": true },
+          "sort": ["strategy"],
+          "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
+          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+          "as": { "maintenanceStrategyId": "strategy", "overrideStatus": "override-status" }
+        }
       }
     },
     "import": {

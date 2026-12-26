@@ -42,23 +42,27 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] }
     },
-    "sources": {
+    "list": {
       "irn-history": {
-        "version": 1,
-        "title": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
-        "description": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Status history", "fa": "تاریخچه‌ی وضعیت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "width": 150, "type": "date", "header": null },
+          { "key": "from", "header": { "en": "From", "fa": "از" } },
+          { "key": "to", "header": { "en": "To", "fa": "به" } },
+          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
+          { "key": "reason", "width": 260, "header": null }
+        ],
+        "width": 130,
+        "args": { "id": "irnHistory", "idField": "id" },
+        "rows": {
+          "title": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
           "permission": "IRN.View",
-          "parameters": {
-            "recordType": "warehouse.irn-history",
-            "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
-            "where": { "irn": "param:id" },
-            "sort": ["-changed-date"],
-            "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
-            "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
-          }
+          "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
+          "where": { "irn": "param:id" },
+          "sort": ["-changed-date"],
+          "lookups": { "by": "changed-by.{FirstName} {LastName}" },
+          "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
         }
       }
     }

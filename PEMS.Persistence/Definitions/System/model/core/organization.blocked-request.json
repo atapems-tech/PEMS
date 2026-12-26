@@ -63,6 +63,18 @@
           "lookups": { "requesterName": "requester.{FirstName} {LastName}" },
           "computed": [{ "name": "module", "expression": "'PartCatalogue'" }]
         }
+      },
+      "organization-blocked-rows": {
+        "title": { "en": "Requests waiting for organization resolution", "fa": "درخواست‌های منتظر تعیین ساختار سازمانی" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "module", "header": { "en": "Module", "fa": "ماژول" }, "width": 140 },
+          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
+          { "key": "requesterName", "header": { "en": "Requester", "fa": "درخواست‌دهنده" }, "width": 220 },
+          { "key": "reason", "width": 360, "header": null },
+          { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150, "type": "datetime" }
+        ],
+        "args": { "id": "blocked", "idField": "requestId" }
       }
     }
   }

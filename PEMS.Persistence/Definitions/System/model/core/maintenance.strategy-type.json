@@ -36,6 +36,41 @@
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "permission": "MaintenanceMasterData.View" }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active"] }]
     },
+    "list": {
+      "mmd-strategy-types": {
+        "title": { "en": "Strategy types", "fa": "انواع استراتژی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 260, "header": null },
+          { "key": "nameFa", "width": 300 },
+          { "key": "isActive", "width": 80 }
+        ],
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={maintenanceStrategyTypeId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-strategy-types", "idField": "maintenanceStrategyTypeId" },
+        "rows": {
+          "parameters": {
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceStrategyTypeId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true,
+            "permission": "MaintenanceMasterData.View"
+          }
+        }
+      }
+    },
     "form": {
       "mmd-create-maintenance-strategy-type": {
         "title": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" },
@@ -56,6 +91,18 @@
           { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
           { "name": "description", "kind": "text", "maxLength": 500, "span": null }
         ],
+        "columns": 1
+      },
+      "mmd-toggle-maintenance-strategy-type-active": {
+        "title": { "en": "Activate or deactivate maintenance strategy type", "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Maintenance strategy type status updated.", "fa": "وضعیت نوع استراتژی به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
         "columns": 1
       }
     }

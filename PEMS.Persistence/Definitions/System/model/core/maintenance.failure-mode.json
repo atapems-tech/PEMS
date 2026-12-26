@@ -173,6 +173,49 @@
             ]
           }
         }
+      },
+      "mmd-failure-modes": {
+        "title": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 260, "header": null },
+          "equipmentClass",
+          "failureEffect",
+          { "key": "failureConsequence", "header": { "en": "Consequence", "fa": "پیامد" } },
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-failure-mode-active?id={failureModeId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-failure-modes", "idField": "failureModeId" },
+        "rows": {
+          "permission": "MaintenanceMasterData.View",
+          "fields": [
+            "code",
+            "name",
+            "is-active",
+            { "name": "equipment-class", "hidden": true },
+            { "name": "effect", "hidden": true },
+            { "name": "consequence", "hidden": true },
+            { "name": "display-order", "hidden": true }
+          ],
+          "asStored": true,
+          "search": ["code", "name"],
+          "sort": ["equipment-class", "display-order", "name"],
+          "where": { "is-active": true },
+          "lookups": { "equipmentClass": "equipment-class.Name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
+          "as": { "failureModeId": "id", "isActive": "is-active" }
+        }
       }
     },
     "form": {
@@ -242,6 +285,18 @@
             "label": "name"
           }
         }
+      },
+      "mmd-toggle-failure-mode-active": {
+        "title": { "en": "Activate or deactivate failure mode", "fa": "فعال یا غیرفعال کردن حالت خرابی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Failure mode status updated.", "fa": "وضعیت حالت خرابی به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
       }
     }
   }

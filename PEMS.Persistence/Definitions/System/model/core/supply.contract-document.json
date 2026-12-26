@@ -75,6 +75,37 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": { "create": { "permission": "Contracts.Edit" } }
     },
+    "list": {
+      "contract-documents": {
+        "title": { "en": "Documents", "fa": "اسناد" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "documentNo", "header": { "en": "No", "fa": "شماره" }, "width": 140 },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "documentType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "clauseReference", "header": { "en": "Clause", "fa": "بند" }, "width": 110 },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
+        ],
+        "width": 120,
+        "args": { "id": "documents", "idField": "documentId" },
+        "rows": {
+          "title": { "en": "Contract: Documents", "fa": "قرارداد: اسناد" },
+          "version": 2,
+          "permission": "Contracts.View",
+          "fields": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "created-at"],
+          "as": {
+            "contractId": "contract",
+            "documentNo": "document-no",
+            "documentType": "document-type",
+            "clauseReference": "clause-reference",
+            "createdDate": "created-at",
+            "documentId": "id"
+          },
+          "sort": ["-created-at"]
+        }
+      }
+    },
     "form": {
       "contract-add-document": {
         "title": { "en": "Add a contract document", "fa": "افزودن سند قرارداد" },

@@ -36,6 +36,42 @@
       { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "pc-admin-sections": {
+        "title": { "en": "Part Catalogue admin: Sections", "fa": "مدیریت کاتالوگ قطعه: Sections" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "nameFa", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
+          { "key": "requiresSparePartsReview", "header": { "en": "Spare parts review", "fa": "بررسی قطعات یدکی" } },
+          { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "set",
+            "label": { "en": "Edit", "fa": "ویرایش" },
+            "url": "/f/pc-admin-set-section?id={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}"
+          }
+        ],
+        "buttonsWidth": 120,
+        "args": { "id": "sections", "idField": "sectionId" },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": ["code", "name-fa", "requires-spare-parts-review", "routing-needs-confirmation", "is-active", "sort-order"],
+          "sort": ["sort-order"],
+          "as": {
+            "sectionId": "id",
+            "nameFa": "name-fa",
+            "requiresSparePartsReview": "requires-spare-parts-review",
+            "routingNeedsConfirmation": "routing-needs-confirmation",
+            "isActive": "is-active"
+          }
+        }
+      }
+    },
     "form": {
       "pc-admin-set-section": {
         "title": { "en": "Set a section", "fa": "تنظیم بخش" },

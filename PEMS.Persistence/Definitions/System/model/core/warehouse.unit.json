@@ -54,6 +54,22 @@
           "as": { "conversionFactor": "conversion-factor", "isActive": "is-active", "materialUOMId": "id" },
           "search": ["code", "name", "description"]
         }
+      },
+      "uoms-grid": {
+        "title": { "en": "Units of measure rows", "fa": "ردیف‌های واحدهای اندازه‌گیری" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          { "key": "conversionFactor", "header": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
+          { "key": "isActive", "width": 100 }
+        ],
+        "width": 140,
+        "buttons": [{ "key": "edit", "url": "/f/uoms/{id}" }, { "key": "toggle", "url": "/a/uoms-toggle" }],
+        "buttonsWidth": 280,
+        "args": { "id": "imd-uoms", "idField": "materialUOMId" }
       }
     },
     "form": {
@@ -123,6 +139,20 @@
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/uoms",
           "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
+    },
+    "actions": {
+      "uoms-toggle": {
+        "version": 1,
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.unit", "permission": "InventoryMasterData.Edit" },
+          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+          "redirect": "/p/uoms"
         }
       }
     }

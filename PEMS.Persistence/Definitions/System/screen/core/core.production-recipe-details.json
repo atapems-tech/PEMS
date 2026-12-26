@@ -12,25 +12,12 @@
     "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "production-recipe-details",
-      "origin": {
-        "kind": "page",
-        "key": "production-recipe-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "production-recipe-details", "origin": { "kind": "page", "key": "production-recipe-details" } },
     "pages": {
       "production-recipe-details": {
         "version": 1,
-        "title": {
-          "en": "Production recipe",
-          "fa": "جزئیات فرمول تولید"
-        },
-        "description": {
-          "en": "One production recipe with its BOM items (page definition)",
-          "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)"
-        },
+        "title": { "en": "Production recipe", "fa": "جزئیات فرمول تولید" },
+        "description": { "en": "One production recipe with its BOM items (page definition)", "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)" },
         "payload": {
           "layout": "detail-page",
           "route": "production-recipe-details",
@@ -42,100 +29,21 @@
                 "inputs": {
                   "id": "production-recipe-record",
                   "fields": [
-                    {
-                      "key": "code",
-                      "label": {
-                        "en": "Code",
-                        "fa": "کد"
-                      }
-                    },
-                    {
-                      "key": "name",
-                      "label": {
-                        "en": "Name",
-                        "fa": "نام"
-                      }
-                    },
-                    {
-                      "key": "versionNumber",
-                      "label": {
-                        "en": "Version",
-                        "fa": "نسخه"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "manufacturingMode",
-                      "label": {
-                        "en": "Mode",
-                        "fa": "حالت تولید"
-                      }
-                    },
-                    {
-                      "key": "catalogProduct",
-                      "label": {
-                        "en": "Product (Operations catalog)",
-                        "fa": "محصول تولیدی (بهره‌برداری)"
-                      }
-                    },
-                    {
-                      "key": "productCode",
-                      "label": {
-                        "en": "Product code",
-                        "fa": "کد محصول"
-                      }
-                    },
-                    {
-                      "key": "productName",
-                      "label": {
-                        "en": "Product name",
-                        "fa": "نام محصول"
-                      }
-                    },
-                    {
-                      "key": "baseOutputQuantity",
-                      "label": {
-                        "en": "Base output",
-                        "fa": "خروجی پایه"
-                      }
-                    },
-                    {
-                      "key": "baseOutputUnit",
-                      "label": {
-                        "en": "Unit",
-                        "fa": "واحد"
-                      }
-                    },
-                    {
-                      "key": "notes",
-                      "label": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      }
-                    },
-                    {
-                      "key": "createdDate",
-                      "label": {
-                        "en": "Created",
-                        "fa": "تاریخ ایجاد"
-                      },
-                      "type": "date"
-                    }
+                    { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+                    { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+                    { "key": "versionNumber", "label": { "en": "Version", "fa": "نسخه" } },
+                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                    { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
+                    { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
+                    { "key": "productCode", "label": { "en": "Product code", "fa": "کد محصول" } },
+                    { "key": "productName", "label": { "en": "Product name", "fa": "نام محصول" } },
+                    { "key": "baseOutputQuantity", "label": { "en": "Base output", "fa": "خروجی پایه" } },
+                    { "key": "baseOutputUnit", "label": { "en": "Unit", "fa": "واحد" } },
+                    { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                    { "key": "createdDate", "label": { "en": "Created", "fa": "تاریخ ایجاد" }, "type": "date" }
                   ]
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/production-recipe-head",
-                    "idField": "productionRecipeId",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/production-recipe-head", "idField": "productionRecipeId", "id": "{{params.id}}" } }
               },
               {
                 "id": "actions",
@@ -146,111 +54,13 @@
                     {
                       "type": "link",
                       "href": "/f/production-recipe-add-item?productionRecipeId={{params.id}}",
-                      "text": {
-                        "en": "Add component",
-                        "fa": "افزودن قلم BOM"
-                      }
+                      "text": { "en": "Add component", "fa": "افزودن قلم BOM" }
                     },
-                    {
-                      "type": "link",
-                      "href": "/p/production-recipes",
-                      "text": {
-                        "en": "All recipes",
-                        "fa": "همه فرمول‌ها"
-                      }
-                    }
+                    { "type": "link", "href": "/p/production-recipes", "text": { "en": "All recipes", "fa": "همه فرمول‌ها" } }
                   ]
                 }
               },
-              {
-                "id": "items",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 50,
-                  "height": 420,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "recipe-items",
-                  "url": "/d/production-recipe-items?f.productionRecipeId=eq:{{params.id|url}}",
-                  "idField": "productionRecipeItemId",
-                  "columns": [
-                    {
-                      "key": "sequenceNo",
-                      "header": {
-                        "en": "Seq",
-                        "fa": "ترتیب"
-                      },
-                      "width": 70,
-                      "type": "number"
-                    },
-                    {
-                      "key": "materialCode",
-                      "header": {
-                        "en": "Code",
-                        "fa": "کد قلم"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "materialName",
-                      "header": {
-                        "en": "Component",
-                        "fa": "نام قلم"
-                      },
-                      "width": 220
-                    },
-                    {
-                      "key": "itemType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "standardQuantityPerBase",
-                      "header": {
-                        "en": "Qty / base",
-                        "fa": "مقدار پایه"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "unit",
-                      "width": 70
-                    },
-                    {
-                      "key": "scrapAllowancePercent",
-                      "header": {
-                        "en": "Scrap %",
-                        "fa": "پرت ٪"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
-                    {
-                      "key": "isCritical",
-                      "header": {
-                        "en": "Critical",
-                        "fa": "بحرانی"
-                      },
-                      "width": 80,
-                      "type": "boolean"
-                    },
-                    {
-                      "key": "notes",
-                      "header": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      },
-                      "width": 200
-                    }
-                  ]
-                }
-              }
+              { "id": "items", "component": "def:production-recipe-items", "inputs": { "asked": "?f.productionRecipeId=eq:{{params.id|url}}" } }
             ]
           },
           "permission": "Production.View"
@@ -260,14 +70,8 @@
     "sources": {
       "production-recipe-head": {
         "version": 1,
-        "title": {
-          "en": "Production recipe head",
-          "fa": "سرآیند فرمول تولید"
-        },
-        "description": {
-          "en": "Header record for one production recipe",
-          "fa": "رکورد سرآیند یک فرمول تولید"
-        },
+        "title": { "en": "Production recipe head", "fa": "سرآیند فرمول تولید" },
+        "description": { "en": "Header record for one production recipe", "fa": "رکورد سرآیند یک فرمول تولید" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -299,49 +103,6 @@
             },
             "lookups": [{ "name": "catalogProduct", "field": "production-product", "label": "{code} - {name}" }],
             "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }, { "name": "createdDate", "expression": "today()" }]
-          }
-        }
-      },
-      "production-recipe-items": {
-        "version": 1,
-        "title": {
-          "en": "Production recipe items",
-          "fa": "اقلام فرمول تولید (BOM)"
-        },
-        "description": {
-          "en": "BOM components of one production recipe",
-          "fa": "اقلام و اجزای BOM یک فرمول تولید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "production.recipe-item",
-            "fields": [
-              "production-recipe",
-              "sequence-no",
-              "material-code",
-              "material-name",
-              "item-type",
-              "standard-quantity-per-base",
-              "unit",
-              "scrap-allowance-percent",
-              "is-critical",
-              "notes"
-            ],
-            "as": {
-              "productionRecipeId": "production-recipe",
-              "sequenceNo": "sequence-no",
-              "materialCode": "material-code",
-              "materialName": "material-name",
-              "itemType": "item-type",
-              "standardQuantityPerBase": "standard-quantity-per-base",
-              "scrapAllowancePercent": "scrap-allowance-percent",
-              "isCritical": "is-critical",
-              "productionRecipeItemId": "id"
-            },
-            "search": ["material-code", "material-name"],
-            "sort": ["sequence-no"]
           }
         }
       }

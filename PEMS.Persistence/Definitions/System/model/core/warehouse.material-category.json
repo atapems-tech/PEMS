@@ -54,6 +54,22 @@
           "as": { "parentCategoryId": "parent-category", "isActive": "is-active", "materialCategoryId": "id" },
           "search": ["code", "name", "description"]
         }
+      },
+      "material-categories-grid": {
+        "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "code", "width": 140, "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+          "isActive"
+        ],
+        "width": 100,
+        "buttons": [{ "key": "edit", "url": "/f/material-categories/{id}" }, { "key": "toggle", "url": "/a/material-categories-toggle" }],
+        "buttonsWidth": 280,
+        "args": { "id": "imd-categories", "idField": "materialCategoryId" }
       }
     },
     "form": {
@@ -138,6 +154,20 @@
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/material-categories",
           "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
+    },
+    "actions": {
+      "material-categories-toggle": {
+        "version": 1,
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.material-category", "permission": "InventoryMasterData.Edit" },
+          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+          "redirect": "/p/material-categories"
         }
       }
     }

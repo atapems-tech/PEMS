@@ -12,25 +12,12 @@
     "fa": "جزئیات دستورکار"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "work-order-details",
-      "origin": {
-        "kind": "page",
-        "key": "work-order-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "work-order-details", "origin": { "kind": "page", "key": "work-order-details" } },
     "pages": {
       "work-order-details": {
         "version": 1,
-        "title": {
-          "en": "Work order details",
-          "fa": "جزئیات دستورکار"
-        },
-        "description": {
-          "en": "Work order details",
-          "fa": "جزئیات دستورکار"
-        },
+        "title": { "en": "Work order details", "fa": "جزئیات دستورکار" },
+        "description": { "en": "Work order details", "fa": "جزئیات دستورکار" },
         "payload": {
           "layout": "detail-page",
           "route": "work-order-details",
@@ -40,35 +27,16 @@
               {
                 "id": "back",
                 "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Back to the list",
-                    "fa": "بازگشت به فهرست"
-                  },
-                  "href": "/p/work-orders"
-                }
+                "settings": { "tone": "neutral" },
+                "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/work-orders" }
               }
             ],
             "content": [
               {
                 "id": "stepper",
                 "component": "stepper",
-                "inputs": {
-                  "label": {
-                    "en": "Work order stages",
-                    "fa": "مراحل دستورکار"
-                  }
-                },
-                "bindings": {
-                  "steps": {
-                    "source": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=stages",
-                    "labelField": "label",
-                    "stateField": "state"
-                  }
-                }
+                "inputs": { "label": { "en": "Work order stages", "fa": "مراحل دستورکار" } },
+                "bindings": { "steps": { "source": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=stages", "labelField": "label", "stateField": "state" } }
               },
               {
                 "id": "head",
@@ -76,311 +44,32 @@
                 "inputs": {
                   "id": "work-order-head",
                   "fields": [
-                    {
-                      "key": "workOrderNumber",
-                      "label": {
-                        "en": "Work order",
-                        "fa": "دستورکار"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "priority",
-                      "label": {
-                        "en": "Priority",
-                        "fa": "اولویت"
-                      }
-                    },
-                    {
-                      "key": "workOrderType",
-                      "label": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      }
-                    },
-                    {
-                      "key": "equipmentTag",
-                      "label": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      }
-                    },
-                    {
-                      "key": "equipmentName",
-                      "label": {
-                        "en": "Equipment name",
-                        "fa": "نام تجهیز"
-                      }
-                    },
-                    {
-                      "key": "equipmentClass",
-                      "label": {
-                        "en": "Equipment class (ISO 14224)",
-                        "fa": "کلاس تجهیز (ISO 14224)"
-                      }
-                    },
-                    {
-                      "key": "areaUnit",
-                      "label": {
-                        "en": "Area / Unit",
-                        "fa": "ناحیه / واحد"
-                      }
-                    },
-                    {
-                      "key": "criticality",
-                      "label": {
-                        "en": "Criticality",
-                        "fa": "بحرانی‌بودن"
-                      }
-                    },
-                    {
-                      "key": "assigned",
-                      "label": {
-                        "en": "Assigned",
-                        "fa": "تخصیص"
-                      }
-                    },
-                    {
-                      "key": "plannedWindow",
-                      "label": {
-                        "en": "Planned",
-                        "fa": "برنامه‌ریزی‌شده"
-                      }
-                    },
-                    {
-                      "key": "startDate",
-                      "label": {
-                        "en": "Started",
-                        "fa": "شروع"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "completionDate",
-                      "label": {
-                        "en": "Completed",
-                        "fa": "تکمیل"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "fromPlan",
-                      "label": {
-                        "en": "From plan",
-                        "fa": "از برنامه"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "originatingDiscipline",
-                      "label": {
-                        "en": "Originating discipline",
-                        "fa": "دیسیپلین مبدأ"
-                      }
-                    },
-                    {
-                      "key": "responsibleDiscipline",
-                      "label": {
-                        "en": "Responsible maintenance discipline",
-                        "fa": "دیسیپلین مسئول نگهداری"
-                      }
-                    },
-                    {
-                      "key": "failureAnalysis",
-                      "label": {
-                        "en": "Failure analysis",
-                        "fa": "تحلیل خرابی"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "description",
-                      "label": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "laborCost",
-                      "label": {
-                        "en": "Labor cost",
-                        "fa": "هزینه ساعت‌کار"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "spareCost",
-                      "label": {
-                        "en": "Spare cost",
-                        "fa": "هزینه قطعات"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "totalCost",
-                      "label": {
-                        "en": "Total maintenance cost",
-                        "fa": "کل هزینه نگهداری"
-                      },
-                      "type": "number"
-                    }
+                    { "key": "workOrderNumber", "label": { "en": "Work order", "fa": "دستورکار" } },
+                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                    { "key": "priority", "label": { "en": "Priority", "fa": "اولویت" } },
+                    { "key": "workOrderType", "label": { "en": "Type", "fa": "نوع" } },
+                    { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                    { "key": "equipmentName", "label": { "en": "Equipment name", "fa": "نام تجهیز" } },
+                    { "key": "equipmentClass", "label": { "en": "Equipment class (ISO 14224)", "fa": "کلاس تجهیز (ISO 14224)" } },
+                    { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
+                    { "key": "criticality", "label": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
+                    { "key": "assigned", "label": { "en": "Assigned", "fa": "تخصیص" } },
+                    { "key": "plannedWindow", "label": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
+                    { "key": "startDate", "label": { "en": "Started", "fa": "شروع" }, "type": "date" },
+                    { "key": "completionDate", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
+                    { "key": "fromPlan", "label": { "en": "From plan", "fa": "از برنامه" }, "wide": true },
+                    { "key": "originatingDiscipline", "label": { "en": "Originating discipline", "fa": "دیسیپلین مبدأ" } },
+                    { "key": "responsibleDiscipline", "label": { "en": "Responsible maintenance discipline", "fa": "دیسیپلین مسئول نگهداری" } },
+                    { "key": "failureAnalysis", "label": { "en": "Failure analysis", "fa": "تحلیل خرابی" }, "wide": true },
+                    { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true },
+                    { "key": "laborCost", "label": { "en": "Labor cost", "fa": "هزینه ساعت‌کار" }, "type": "number" },
+                    { "key": "spareCost", "label": { "en": "Spare cost", "fa": "هزینه قطعات" }, "type": "number" },
+                    { "key": "totalCost", "label": { "en": "Total maintenance cost", "fa": "کل هزینه نگهداری" }, "type": "number" }
                   ]
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/work-order-head",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/work-order-head", "idField": "id", "id": "{{params.id}}" } }
               },
-              {
-                "id": "actions",
-                "component": "data-grid",
-                "settings": {
-                  "variant": "toolbar",
-                  "pageSize": 1,
-                  "height": 110
-                },
-                "inputs": {
-                  "id": "work-order-actions",
-                  "url": "/d/work-order-head?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "status",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 1500,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "responsible-discipline",
-                          "url": "/f/work-order-set-planning?id={id}&responsibleDisciplineId={raw.responsibleDisciplineId}",
-                          "method": "get",
-                          "showWhen": "row.ctlResponsibleDiscipline == true",
-                          "label": {
-                            "en": "Responsible discipline",
-                            "fa": "دیسیپلین مسئول"
-                          }
-                        },
-                        {
-                          "key": "assign-executor",
-                          "url": "/f/work-order-assign-executor?id={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlExecutor == true",
-                          "label": {
-                            "en": "Assign an executor",
-                            "fa": "تعیین مجری"
-                          }
-                        },
-                        {
-                          "key": "schedule",
-                          "url": "/f/work-order-set-schedule?id={id}&plannedStart={raw.plannedStart}&plannedFinish={raw.plannedFinish}",
-                          "method": "get",
-                          "showWhen": "row.ctlSchedule == true",
-                          "label": {
-                            "en": "Schedule",
-                            "fa": "زمان‌بندی"
-                          }
-                        },
-                        {
-                          "key": "request-review",
-                          "url": "/f/work-order-request-review?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlReview == true",
-                          "label": {
-                            "en": "Request a review",
-                            "fa": "درخواست بازبینی"
-                          }
-                        },
-                        {
-                          "key": "add-labor",
-                          "url": "/f/work-order-add-labor?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlLabor == true",
-                          "label": {
-                            "en": "Add labor",
-                            "fa": "افزودن نیروی کار"
-                          }
-                        },
-                        {
-                          "key": "add-spare",
-                          "url": "/f/work-order-add-spare-usage?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlSpares == true",
-                          "label": {
-                            "en": "Add a spare part",
-                            "fa": "افزودن قطعه یدکی"
-                          }
-                        },
-                        {
-                          "key": "add-skill",
-                          "url": "/f/work-order-add-required-skill?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlSkills == true",
-                          "label": {
-                            "en": "Add a skill",
-                            "fa": "افزودن مهارت"
-                          }
-                        },
-                        {
-                          "key": "add-material",
-                          "url": "/f/work-order-add-required-material?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlMaterials == true",
-                          "label": {
-                            "en": "Add material",
-                            "fa": "افزودن مواد"
-                          }
-                        },
-                        {
-                          "key": "create-crew",
-                          "url": "/f/work-order-create-crew?workOrderId={id}",
-                          "method": "get",
-                          "showWhen": "row.ctlCrew == true",
-                          "label": {
-                            "en": "Create a crew",
-                            "fa": "ایجاد خدمه"
-                          }
-                        },
-                        {
-                          "key": "equipment",
-                          "url": "/p/equipment-passport?id={raw.equipmentId}",
-                          "method": "get",
-                          "label": {
-                            "en": "Equipment",
-                            "fa": "تجهیز"
-                          }
-                        },
-                        {
-                          "key": "source-request",
-                          "url": "/p/work-request-details?id={raw.sourceWorkRequestId}",
-                          "method": "get",
-                          "showWhen": "row.sourceWorkRequestId != null",
-                          "label": {
-                            "en": "Source request",
-                            "fa": "درخواست منبع"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
+              { "id": "actions", "component": "def:work-order-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
               {
                 "id": "workflow",
                 "component": "data-grid",
@@ -389,79 +78,19 @@
                   "url": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=instance",
                   "idField": "instanceId",
                   "columns": [
-                    {
-                      "key": "stage",
-                      "header": {
-                        "en": "Current stage",
-                        "fa": "مرحله‌ی جاری"
-                      },
-                      "width": 240,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "waitingFor",
-                      "header": {
-                        "en": "Waiting for",
-                        "fa": "در انتظار"
-                      },
-                      "width": 260,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "workflow",
-                      "header": {
-                        "en": "Workflow",
-                        "fa": "گردش‌کار"
-                      },
-                      "width": 240,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "version",
-                      "header": {
-                        "en": "Version",
-                        "fa": "نسخه"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "warnings",
-                      "header": {
-                        "en": "Workflow warnings",
-                        "fa": "هشدارهای گردش‌کار"
-                      },
-                      "width": 320,
-                      "sortable": false,
-                      "filterable": false
-                    }
+                    { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
+                    { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
+                    { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
+                    { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "sortable": false, "filterable": false },
+                    { "key": "warnings", "header": { "en": "Workflow warnings", "fa": "هشدارهای گردش‌کار" }, "width": 320, "sortable": false, "filterable": false }
                   ]
                 },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
-                }
+                "settings": { "variant": "embedded", "density": "compact" }
               },
               {
                 "id": "h-actions",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-actions",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Workflow actions",
-                        "fa": "اقدام‌های گردش‌کار"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-actions", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow actions", "fa": "اقدام‌های گردش‌کار" } }] }
               },
               {
                 "id": "workflow-actions",
@@ -471,39 +100,10 @@
                   "url": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=actions",
                   "idField": "actionType",
                   "columns": [
-                    {
-                      "key": "label",
-                      "width": 220,
-                      "header": {
-                        "en": "Action",
-                        "fa": "اقدام"
-                      }
-                    },
-                    {
-                      "key": "target",
-                      "width": 200,
-                      "header": {
-                        "en": "To stage",
-                        "fa": "به مرحله"
-                      }
-                    },
-                    {
-                      "key": "allowed",
-                      "width": 90,
-                      "type": "bool",
-                      "header": {
-                        "en": "Allowed",
-                        "fa": "مجاز"
-                      }
-                    },
-                    {
-                      "key": "deniedReason",
-                      "width": 320,
-                      "header": {
-                        "en": "Why not",
-                        "fa": "دلیل عدم امکان"
-                      }
-                    },
+                    { "key": "label", "width": 220, "header": { "en": "Action", "fa": "اقدام" } },
+                    { "key": "target", "width": 200, "header": { "en": "To stage", "fa": "به مرحله" } },
+                    { "key": "allowed", "width": 90, "type": "bool", "header": { "en": "Allowed", "fa": "مجاز" } },
+                    { "key": "deniedReason", "width": 320, "header": { "en": "Why not", "fa": "دلیل عدم امکان" } },
                     {
                       "key": "_actions",
                       "type": "actions",
@@ -513,60 +113,42 @@
                       "actions": [
                         {
                           "key": "run",
-                          "label": {
-                            "en": "Run",
-                            "fa": "اجرا"
-                          },
+                          "label": { "en": "Run", "fa": "اجرا" },
                           "url": "/f/work-order-workflow-action?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and row.requireComment != true and row.actionType != 'issue' and row.actionType != 'legacy-start' and row.actionType != 'legacy-resume' and row.actionType != 'record-completion' and row.actionType != 'legacy-complete' and row.actionType != 'legacy-assign'"
                         },
                         {
                           "key": "reason",
-                          "label": {
-                            "en": "Run with a reason",
-                            "fa": "اجرا با دلیل"
-                          },
+                          "label": { "en": "Run with a reason", "fa": "اجرا با دلیل" },
                           "url": "/f/work-order-workflow-reason?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and row.requireComment == true and row.actionType != 'reopen' and row.actionType != 'legacy-reopen'"
                         },
                         {
                           "key": "release",
-                          "label": {
-                            "en": "Run",
-                            "fa": "اجرا"
-                          },
+                          "label": { "en": "Run", "fa": "اجرا" },
                           "url": "/f/work-order-release?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and (row.actionType == 'issue' or row.actionType == 'legacy-start' or row.actionType == 'legacy-resume')"
                         },
                         {
                           "key": "complete",
-                          "label": {
-                            "en": "Record the completion",
-                            "fa": "ثبت تکمیل"
-                          },
+                          "label": { "en": "Record the completion", "fa": "ثبت تکمیل" },
                           "url": "/f/work-order-complete?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and (row.actionType == 'record-completion' or row.actionType == 'legacy-complete')"
                         },
                         {
                           "key": "assign",
-                          "label": {
-                            "en": "Assign a team",
-                            "fa": "تخصیص گروه کاری"
-                          },
+                          "label": { "en": "Assign a team", "fa": "تخصیص گروه کاری" },
                           "url": "/f/work-order-legacy-assign?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and (row.actionType == 'legacy-assign')"
                         },
                         {
                           "key": "reopen",
-                          "label": {
-                            "en": "Reopen",
-                            "fa": "بازگشایی"
-                          },
+                          "label": { "en": "Reopen", "fa": "بازگشایی" },
                           "url": "/f/work-order-reopen?actionType={id}&id={{params.id}}",
                           "method": "get",
                           "showWhen": "row.allowed == true and (row.actionType == 'reopen' or row.actionType == 'legacy-reopen')"
@@ -580,19 +162,7 @@
               {
                 "id": "h-workflow-history",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-workflow-history",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Workflow history",
-                        "fa": "تاریخچه‌ی گردش‌کار"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-workflow-history", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه‌ی گردش‌کار" } }] }
               },
               {
                 "id": "workflow-history",
@@ -602,47 +172,11 @@
                   "url": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=history",
                   "idField": "when",
                   "columns": [
-                    {
-                      "key": "when",
-                      "width": 170,
-                      "type": "datetime",
-                      "header": {
-                        "en": "When",
-                        "fa": "زمان"
-                      }
-                    },
-                    {
-                      "key": "title",
-                      "width": 180,
-                      "header": {
-                        "en": "Action",
-                        "fa": "اقدام"
-                      }
-                    },
-                    {
-                      "key": "detail",
-                      "width": 260,
-                      "header": {
-                        "en": "From → to",
-                        "fa": "از ← به"
-                      }
-                    },
-                    {
-                      "key": "actor",
-                      "width": 180,
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      }
-                    },
-                    {
-                      "key": "comment",
-                      "width": 320,
-                      "header": {
-                        "en": "Comment",
-                        "fa": "نظر"
-                      }
-                    }
+                    { "key": "when", "width": 170, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
+                    { "key": "title", "width": 180, "header": { "en": "Action", "fa": "اقدام" } },
+                    { "key": "detail", "width": 260, "header": { "en": "From → to", "fa": "از ← به" } },
+                    { "key": "actor", "width": 180, "header": { "en": "By", "fa": "توسط" } },
+                    { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } }
                   ],
                   "density": "compact"
                 }
@@ -652,566 +186,45 @@
                 "component": "content-blocks",
                 "inputs": {
                   "id": "h-status-history",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Status history / business audit",
-                        "fa": "تاریخچه‌ی وضعیت / ممیزی کسب‌وکار"
-                      }
-                    }
-                  ]
+                  "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Status history / business audit", "fa": "تاریخچه‌ی وضعیت / ممیزی کسب‌وکار" } }]
                 }
               },
-              {
-                "id": "status-history",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "status-history",
-                  "url": "/d/work-order-status-history?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "when",
-                      "width": 160,
-                      "type": "datetime",
-                      "header": {
-                        "en": "When",
-                        "fa": "زمان"
-                      }
-                    },
-                    {
-                      "key": "fromStatus",
-                      "width": 130,
-                      "header": {
-                        "en": "From Status",
-                        "fa": "از وضعیت"
-                      }
-                    },
-                    {
-                      "key": "toStatus",
-                      "width": 130,
-                      "header": {
-                        "en": "To Status",
-                        "fa": "به وضعیت"
-                      }
-                    },
-                    {
-                      "key": "reason",
-                      "width": 280
-                    },
-                    {
-                      "key": "by",
-                      "width": 160,
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      }
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "status-history", "component": "def:work-order-status-history", "inputs": { "asked": "?f.id={{params.id|url}}" } },
               {
                 "id": "h-review",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-review",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Multi-discipline review",
-                        "fa": "بازبینی چند-دیسیپلینه"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-review", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" } }] }
               },
-              {
-                "id": "review",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "review",
-                  "url": "/d/work-order-review?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "discipline",
-                      "width": 200
-                    },
-                    {
-                      "key": "status",
-                      "width": 140
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 220,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "respond",
-                          "url": "/f/work-order-respond-discipline-review?workOrderId={{params.id}}",
-                          "method": "get",
-                          "showWhen": "row.canRespond == true",
-                          "label": {
-                            "en": "Respond",
-                            "fa": "پاسخ"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "findings",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "findings",
-                  "url": "/d/work-order-findings?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "discipline",
-                      "width": 180
-                    },
-                    {
-                      "key": "cycleNumber",
-                      "width": 80,
-                      "type": "number",
-                      "header": {
-                        "en": "Cycle",
-                        "fa": "چرخه"
-                      }
-                    },
-                    {
-                      "key": "decision",
-                      "width": 120,
-                      "header": {
-                        "en": "Decision",
-                        "fa": "تصمیم"
-                      }
-                    },
-                    {
-                      "key": "findings",
-                      "width": 320,
-                      "header": {
-                        "en": "Findings",
-                        "fa": "یافته‌ها"
-                      }
-                    },
-                    {
-                      "key": "failureModeCode",
-                      "width": 140,
-                      "header": {
-                        "en": "Failure Mode",
-                        "fa": "حالت خرابی"
-                      }
-                    },
-                    {
-                      "key": "failureCauseCode",
-                      "width": 140,
-                      "header": {
-                        "en": "Failure Cause",
-                        "fa": "علت خرابی"
-                      }
-                    },
-                    {
-                      "key": "respondedDate",
-                      "width": 150,
-                      "type": "datetime",
-                      "header": {
-                        "en": "Responded Date",
-                        "fa": "تاریخ پاسخ"
-                      }
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "review", "component": "def:work-order-review", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+              { "id": "findings", "component": "def:work-order-findings", "inputs": { "asked": "?f.id={{params.id|url}}" } },
               {
                 "id": "h-labor",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-labor",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Labor",
-                        "fa": "ساعت‌کار واقعی"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-labor", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Labor", "fa": "ساعت‌کار واقعی" } }] }
               },
-              {
-                "id": "labor",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "labor",
-                  "url": "/d/work-order-labor?f.workOrderId=eq:{{params.id|url}}",
-                  "idField": "workOrderLaborId",
-                  "columns": [
-                    {
-                      "key": "workDate",
-                      "width": 120,
-                      "type": "date",
-                      "header": {
-                        "en": "Work Date",
-                        "fa": "تاریخ کار"
-                      }
-                    },
-                    {
-                      "key": "employee",
-                      "width": 180,
-                      "header": {
-                        "en": "Employee",
-                        "fa": "کارمند"
-                      }
-                    },
-                    {
-                      "key": "team",
-                      "width": 150,
-                      "header": {
-                        "en": "Team",
-                        "fa": "تیم"
-                      }
-                    },
-                    {
-                      "key": "regularHours",
-                      "width": 100,
-                      "type": "number",
-                      "header": {
-                        "en": "Regular Hours",
-                        "fa": "ساعت عادی"
-                      }
-                    },
-                    {
-                      "key": "overtimeHours",
-                      "width": 100,
-                      "type": "number",
-                      "header": {
-                        "en": "Overtime Hours",
-                        "fa": "اضافه‌کار (ساعت)"
-                      }
-                    },
-                    {
-                      "key": "laborCost",
-                      "width": 120,
-                      "type": "number",
-                      "header": {
-                        "en": "Cost",
-                        "fa": "هزینه"
-                      }
-                    },
-                    {
-                      "key": "notes",
-                      "width": 240,
-                      "header": {
-                        "en": "Notes",
-                        "fa": "یادداشت‌ها"
-                      }
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "labor", "component": "def:work-order-labor", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
               {
                 "id": "h-spares",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-spares",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Spare parts used",
-                        "fa": "قطعات یدکی مصرفی"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-spares", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Spare parts used", "fa": "قطعات یدکی مصرفی" } }] }
               },
-              {
-                "id": "spares",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "spares",
-                  "url": "/d/work-order-spares?f.workOrderId=eq:{{params.id|url}}",
-                  "idField": "maintenanceSpareUsageId",
-                  "columns": [
-                    {
-                      "key": "material",
-                      "width": 280,
-                      "header": {
-                        "en": "Material",
-                        "fa": "ماده"
-                      }
-                    },
-                    {
-                      "key": "quantity",
-                      "width": 100,
-                      "type": "number",
-                      "header": {
-                        "en": "Quantity",
-                        "fa": "مقدار"
-                      }
-                    },
-                    {
-                      "key": "unitCost",
-                      "width": 100,
-                      "type": "number",
-                      "header": {
-                        "en": "Unit Cost",
-                        "fa": "هزینه‌ی واحد"
-                      }
-                    },
-                    {
-                      "key": "totalCost",
-                      "width": 110,
-                      "type": "number",
-                      "header": {
-                        "en": "Total Cost",
-                        "fa": "هزینه‌ی کل"
-                      }
-                    },
-                    {
-                      "key": "returned",
-                      "width": 120,
-                      "type": "number",
-                      "header": {
-                        "en": "Returned Quantity",
-                        "fa": "مقدار برگشتی"
-                      }
-                    },
-                    {
-                      "key": "usageDate",
-                      "width": 120,
-                      "type": "date",
-                      "header": {
-                        "en": "Usage Date",
-                        "fa": "تاریخ مصرف"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 160,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "return",
-                          "url": "/f/work-order-return-spare-usage?workOrderId={{params.id}}&maintenanceSpareUsageId={maintenanceSpareUsageId}",
-                          "method": "get",
-                          "showWhen": "row.canReturn == true",
-                          "label": {
-                            "en": "Return",
-                            "fa": "بازگرداندن"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "spares", "component": "def:work-order-spares", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
               {
                 "id": "h-tasks",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-tasks",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Tasks",
-                        "fa": "وظایف"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-tasks", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Tasks", "fa": "وظایف" } }] }
               },
-              {
-                "id": "tasks",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "tasks",
-                  "url": "/d/work-order-tasks?f.workOrderId=eq:{{params.id|url}}",
-                  "idField": "workOrderTaskId",
-                  "columns": [
-                    {
-                      "key": "number",
-                      "width": 70,
-                      "type": "number"
-                    },
-                    {
-                      "key": "title",
-                      "width": 260
-                    },
-                    {
-                      "key": "description",
-                      "width": 280,
-                      "header": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      }
-                    },
-                    {
-                      "key": "isCompleted",
-                      "width": 90,
-                      "type": "bool",
-                      "header": {
-                        "en": "Done",
-                        "fa": "انجام‌شده"
-                      }
-                    },
-                    {
-                      "key": "completedBy",
-                      "width": 150,
-                      "header": {
-                        "en": "Completed By",
-                        "fa": "تکمیل‌کننده"
-                      }
-                    },
-                    {
-                      "key": "completedDate",
-                      "width": 140,
-                      "type": "date",
-                      "header": {
-                        "en": "Completed Date",
-                        "fa": "تاریخ تکمیل"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 260,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "complete",
-                          "url": "/f/work-order-complete-task?workOrderId={{params.id}}&workOrderTaskId={workOrderTaskId}",
-                          "method": "get",
-                          "showWhen": "row.canComplete == true",
-                          "label": {
-                            "en": "Complete",
-                            "fa": "تکمیل"
-                          }
-                        },
-                        {
-                          "key": "reopen",
-                          "url": "/f/work-order-reopen-task?workOrderId={{params.id}}&workOrderTaskId={workOrderTaskId}",
-                          "method": "get",
-                          "showWhen": "row.canReopen == true",
-                          "label": {
-                            "en": "Reopen",
-                            "fa": "بازگشایی"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "tasks", "component": "def:work-order-tasks", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
               {
                 "id": "h-skills",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-skills",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Required skills",
-                        "fa": "مهارت‌های موردنیاز"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-skills", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Required skills", "fa": "مهارت‌های موردنیاز" } }] }
               },
-              {
-                "id": "skills",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "skills",
-                  "url": "/d/work-order-skills?f.workOrderId=eq:{{params.id|url}}",
-                  "idField": "requiredSkillId",
-                  "columns": [
-                    {
-                      "key": "skill",
-                      "width": 220,
-                      "header": {
-                        "en": "Skill",
-                        "fa": "مهارت"
-                      }
-                    },
-                    {
-                      "key": "minimumProficiencyLevel",
-                      "width": 140,
-                      "header": {
-                        "en": "Minimum Level",
-                        "fa": "حداقل سطح"
-                      }
-                    },
-                    {
-                      "key": "plannedHours",
-                      "width": 110,
-                      "type": "number",
-                      "header": {
-                        "en": "Planned Hours",
-                        "fa": "ساعت برنامه‌ریزی‌شده"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 160,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "remove",
-                          "url": "/f/work-order-remove-required-skill?workOrderId={{params.id}}&requiredSkillId={requiredSkillId}",
-                          "method": "get",
-                          "showWhen": "row.canRemove == true",
-                          "tone": "danger"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "skills", "component": "def:work-order-skills", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
               {
                 "id": "h-materials",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-materials",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Required materials",
-                        "fa": "متریال موردنیاز"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-materials", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Required materials", "fa": "متریال موردنیاز" } }] }
               },
               {
                 "id": "materials",
@@ -1221,47 +234,11 @@
                   "url": "/d/work-order-materials?f.id={{params.id|url}}",
                   "idField": "id",
                   "columns": [
-                    {
-                      "key": "material",
-                      "width": 280,
-                      "header": {
-                        "en": "Material",
-                        "fa": "ماده"
-                      }
-                    },
-                    {
-                      "key": "requiredQuantity",
-                      "width": 110,
-                      "type": "number",
-                      "header": {
-                        "en": "Required Quantity",
-                        "fa": "مقدار لازم"
-                      }
-                    },
-                    {
-                      "key": "supplyCode",
-                      "width": 140,
-                      "header": {
-                        "en": "Supply Code",
-                        "fa": "کد تأمین"
-                      }
-                    },
-                    {
-                      "key": "sourced",
-                      "width": 120,
-                      "header": {
-                        "en": "Sourced",
-                        "fa": "تأمین‌شده"
-                      }
-                    },
-                    {
-                      "key": "requisitions",
-                      "width": 260,
-                      "header": {
-                        "en": "Requisitions",
-                        "fa": "درخواست‌ها"
-                      }
-                    },
+                    { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
+                    { "key": "requiredQuantity", "width": 110, "type": "number", "header": { "en": "Required Quantity", "fa": "مقدار لازم" } },
+                    { "key": "supplyCode", "width": 140, "header": { "en": "Supply Code", "fa": "کد تأمین" } },
+                    { "key": "sourced", "width": 120, "header": { "en": "Sourced", "fa": "تأمین‌شده" } },
+                    { "key": "requisitions", "width": 260, "header": { "en": "Requisitions", "fa": "درخواست‌ها" } },
                     {
                       "key": "_actions",
                       "type": "actions",
@@ -1274,10 +251,7 @@
                           "url": "/f/work-order-set-supply-code?workOrderId={{params.id}}&workOrderMaterialId={id}",
                           "method": "get",
                           "showWhen": "row.canSetSupply == true",
-                          "label": {
-                            "en": "Supply code",
-                            "fa": "کد تأمین"
-                          }
+                          "label": { "en": "Supply code", "fa": "کد تأمین" }
                         },
                         {
                           "key": "remove",
@@ -1295,19 +269,7 @@
               {
                 "id": "h-intake",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-intake",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Warehouse intake",
-                        "fa": "دریافت از انبار"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-intake", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Warehouse intake", "fa": "دریافت از انبار" } }] }
               },
               {
                 "id": "intake",
@@ -1317,14 +279,7 @@
                   "url": "/d/work-order-intake?f.id={{params.id|url}}",
                   "idField": "id",
                   "columns": [
-                    {
-                      "key": "state",
-                      "width": 220,
-                      "header": {
-                        "en": "State",
-                        "fa": "حالت"
-                      }
-                    },
+                    { "key": "state", "width": 220, "header": { "en": "State", "fa": "حالت" } },
                     {
                       "key": "_actions",
                       "type": "actions",
@@ -1337,18 +292,10 @@
                           "url": "/f/work-order-request-materials?workOrderId={{params.id}}",
                           "method": "get",
                           "showWhen": "row.canRequest == true",
-                          "label": {
-                            "en": "Request",
-                            "fa": "درخواست"
-                          },
+                          "label": { "en": "Request", "fa": "درخواست" },
                           "permission": "WorkOrder.Edit"
                         },
-                        {
-                          "key": "open",
-                          "url": "/p/warehouse-intake?id={id}",
-                          "method": "get",
-                          "showWhen": "row.isOpen == true"
-                        }
+                        { "key": "open", "url": "/p/warehouse-intake?id={id}", "method": "get", "showWhen": "row.isOpen == true" }
                       ]
                     }
                   ],
@@ -1358,456 +305,50 @@
               {
                 "id": "h-crew",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-crew",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Crew",
-                        "fa": "Crew"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-crew", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Crew", "fa": "Crew" } }] }
               },
-              {
-                "id": "crews",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "crews",
-                  "url": "/d/work-order-crews?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "code",
-                      "width": 120
-                    },
-                    {
-                      "key": "name",
-                      "width": 220
-                    },
-                    {
-                      "key": "members",
-                      "width": 400,
-                      "header": {
-                        "en": "Members",
-                        "fa": "اعضا"
-                      }
-                    }
-                  ],
-                  "density": "compact"
-                }
-              }
+              { "id": "crews", "component": "def:work-order-crews", "inputs": { "asked": "?f.id={{params.id|url}}" } }
             ]
           }
         }
       }
     },
     "forms": {
-      "work-order-create-crew": {
-        "version": 1,
-        "title": {
-          "en": "Create a crew for this work order",
-          "fa": "ساخت Crew برای این WorkOrder"
-        },
-        "description": {
-          "en": "Create a crew for this work order",
-          "fa": "ساخت Crew برای این WorkOrder"
-        },
-        "payload": {
-          "id": "work-order-create-crew",
-          "title": {
-            "en": "Create a crew for this work order",
-            "fa": "ساخت Crew برای این WorkOrder"
-          },
-          "submitLabel": {
-            "en": "Create a crew for this work order",
-            "fa": "ساخت Crew برای این WorkOrder"
-          },
-          "actionKey": "work-order-create-crew",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "code",
-              "label": {
-                "en": "Crew code",
-                "fa": "کد Crew"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 50
-            },
-            {
-              "name": "name",
-              "label": {
-                "en": "Crew name",
-                "fa": "نام Crew"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            }
-          ]
-        }
-      },
       "work-order-remove-required-material": {
         "version": 1,
-        "title": {
-          "en": "Remove the required material",
-          "fa": "حذف متریال موردنیاز"
-        },
-        "description": {
-          "en": "Remove the required material",
-          "fa": "حذف متریال موردنیاز"
-        },
+        "title": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
+        "description": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
         "payload": {
           "id": "work-order-remove-required-material",
-          "title": {
-            "en": "Remove the required material",
-            "fa": "حذف متریال موردنیاز"
-          },
-          "submitLabel": {
-            "en": "Remove the required material",
-            "fa": "حذف متریال موردنیاز"
-          },
+          "title": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
+          "submitLabel": { "en": "Remove the required material", "fa": "حذف متریال موردنیاز" },
           "actionKey": "work-order-remove-required-material",
           "columns": 2,
           "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "workOrderMaterialId",
-              "label": {
-                "en": "Required material id",
-                "fa": "شناسه متریال موردنیاز"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "work-order-remove-required-skill": {
-        "version": 1,
-        "title": {
-          "en": "Remove the required skill",
-          "fa": "حذف مهارت موردنیاز"
-        },
-        "description": {
-          "en": "Remove the required skill",
-          "fa": "حذف مهارت موردنیاز"
-        },
-        "payload": {
-          "id": "work-order-remove-required-skill",
-          "title": {
-            "en": "Remove the required skill",
-            "fa": "حذف مهارت موردنیاز"
-          },
-          "submitLabel": {
-            "en": "Remove the required skill",
-            "fa": "حذف مهارت موردنیاز"
-          },
-          "actionKey": "work-order-remove-required-skill",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "requiredSkillId",
-              "label": {
-                "en": "Required skill id",
-                "fa": "شناسه مهارت موردنیاز"
-              },
-              "kind": "number",
-              "required": true
-            }
+            { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+            { "name": "workOrderMaterialId", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "kind": "number", "required": true }
           ]
         }
       },
       "work-order-request-materials": {
         "version": 1,
-        "title": {
-          "en": "Request the materials from the warehouse",
-          "fa": "درخواست متریال از انبار"
-        },
-        "description": {
-          "en": "Request the materials from the warehouse",
-          "fa": "درخواست متریال از انبار"
-        },
+        "title": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
+        "description": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
         "payload": {
           "id": "work-order-request-materials",
-          "title": {
-            "en": "Request the materials from the warehouse",
-            "fa": "درخواست متریال از انبار"
-          },
-          "submitLabel": {
-            "en": "Request the materials from the warehouse",
-            "fa": "درخواست متریال از انبار"
-          },
+          "title": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
+          "submitLabel": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
           "actionKey": "work-order-request-materials",
           "columns": 2,
-          "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "work-order-request-review": {
-        "version": 1,
-        "title": {
-          "en": "Request a multi-discipline review",
-          "fa": "درخواست بازبینی چند-دیسیپلینه"
-        },
-        "description": {
-          "en": "Request a multi-discipline review",
-          "fa": "درخواست بازبینی چند-دیسیپلینه"
-        },
-        "payload": {
-          "openIn": "dialog",
-          "id": "work-order-request-review",
-          "title": {
-            "en": "Request a multi-discipline review",
-            "fa": "درخواست بازبینی چند-دیسیپلینه"
-          },
-          "submitLabel": {
-            "en": "Request a multi-discipline review",
-            "fa": "درخواست بازبینی چند-دیسیپلینه"
-          },
-          "actionKey": "work-order-request-review",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "disciplineIds",
-              "label": {
-                "en": "Disciplines",
-                "fa": "دیسیپلین‌ها"
-              },
-              "kind": "multiSelect",
-              "optionsFrom": "letter-compose-disciplines-opts",
-              "optionsArgs": {
-                "id": "workOrderId"
-              },
-              "span": 2,
-              "required": true
-            }
-          ]
-        }
-      },
-      "work-order-return-spare-usage": {
-        "version": 1,
-        "title": {
-          "en": "Return a spare part",
-          "fa": "بازگشت قطعه‌ی یدکی"
-        },
-        "description": {
-          "en": "Return a spare part",
-          "fa": "بازگشت قطعه‌ی یدکی"
-        },
-        "payload": {
-          "id": "work-order-return-spare-usage",
-          "title": {
-            "en": "Return a spare part",
-            "fa": "بازگشت قطعه‌ی یدکی"
-          },
-          "submitLabel": {
-            "en": "Return a spare part",
-            "fa": "بازگشت قطعه‌ی یدکی"
-          },
-          "actionKey": "work-order-return-spare-usage",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "workOrderId",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "maintenanceSpareUsageId",
-              "label": {
-                "en": "Usage id",
-                "fa": "شناسه مصرف"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "returnQuantity",
-              "label": {
-                "en": "Quantity",
-                "fa": "تعداد"
-              },
-              "kind": "number",
-              "required": true,
-              "step": "0.01"
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Correction reason",
-                "fa": "دلیل اصلاح"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 500
-            }
-          ]
-        }
-      },
-      "work-order-set-schedule": {
-        "version": 1,
-        "title": {
-          "en": "Planned schedule",
-          "fa": "زمان‌بندی برنامه‌ریزی‌شده"
-        },
-        "description": {
-          "en": "Planned schedule",
-          "fa": "زمان‌بندی برنامه‌ریزی‌شده"
-        },
-        "payload": {
-          "id": "work-order-set-schedule",
-          "title": {
-            "en": "Planned schedule",
-            "fa": "زمان‌بندی برنامه‌ریزی‌شده"
-          },
-          "submitLabel": {
-            "en": "Planned schedule",
-            "fa": "زمان‌بندی برنامه‌ریزی‌شده"
-          },
-          "actionKey": "work-order-set-schedule",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Work order id",
-                "fa": "شناسه دستورکار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "plannedStart",
-              "label": {
-                "en": "Planned start",
-                "fa": "شروع برنامه‌ریزی‌شده"
-              },
-              "kind": "dateTime",
-              "required": true
-            },
-            {
-              "name": "plannedFinish",
-              "label": {
-                "en": "Planned finish",
-                "fa": "پایان برنامه‌ریزی‌شده"
-              },
-              "kind": "dateTime",
-              "required": true
-            }
-          ]
+          "fields": [{ "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true }]
         }
       }
     },
     "sources": {
-      "work-order-crews": {
-        "version": 1,
-        "title": {
-          "en": "Work order crews",
-          "fa": "خدمه‌ی دستورکار"
-        },
-        "description": {
-          "en": "Work order crews",
-          "fa": "خدمه‌ی دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.crew",
-            "permission": "WorkOrder.View",
-            "fields": [
-              "code",
-              "name"
-            ],
-            "where": {
-              "is-active": true,
-              "work-order": "param:id"
-            },
-            "sort": [
-              "id"
-            ],
-            "counts": [
-              {
-                "name": "members",
-                "recordType": "organization.crew-member",
-                "permission": "WorkOrder.View",
-                "parent": "crew",
-                "measure": "list",
-                "text": "{employee.FirstName} {employee.LastName}",
-                "separator": ", ",
-                "where": {
-                  "is-active": true
-                }
-              }
-            ]
-          },
-          "permission": "WorkOrder.View"
-        }
-      },
       "work-order-employee-options-opts": {
         "version": 1,
-        "title": {
-          "en": "Employees for the work order",
-          "fa": "کارمندان"
-        },
-        "description": {
-          "en": "Employees for the work order",
-          "fa": "کارمندان"
-        },
+        "title": { "en": "Employees for the work order", "fa": "کارمندان" },
+        "description": { "en": "Employees for the work order", "fa": "کارمندان" },
         "payload": {
           "kind": "provider",
           "provider": "record-options",
@@ -1818,26 +359,8 @@
             "where": {
               "is-active": true,
               "$or": [
-                {
-                  "exists": {
-                    "model": "work.work-order",
-                    "match": {
-                      "responsible-discipline": "discipline"
-                    },
-                    "where": {
-                      "id": "param:id"
-                    }
-                  }
-                },
-                {
-                  "exists": {
-                    "model": "work.work-order",
-                    "where": {
-                      "id": "param:id",
-                      "responsible-discipline": null
-                    }
-                  }
-                }
+                { "exists": { "model": "work.work-order", "match": { "responsible-discipline": "discipline" }, "where": { "id": "param:id" } } },
+                { "exists": { "model": "work.work-order", "where": { "id": "param:id", "responsible-discipline": null } } }
               ]
             },
             "permission": "WorkOrder.View"
@@ -1845,861 +368,20 @@
           "permission": "WorkOrder.View"
         }
       },
-      "work-order-findings": {
-        "version": 1,
-        "title": {
-          "en": "Discipline findings",
-          "fa": "یافته‌های دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Discipline findings",
-          "fa": "یافته‌های دیسیپلین‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.discipline-finding",
-            "fields": [
-              "cycle",
-              "decision",
-              "findings",
-              "failure-mode-code",
-              "failure-cause-code",
-              "responded-date",
-              {
-                "name": "discipline",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "work-order": "param:id"
-            },
-            "sort": [
-              "-responded-date"
-            ],
-            "lookups": [
-              {
-                "name": "disciplineName",
-                "field": "discipline",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
-            ],
-            "as": {
-              "discipline": "disciplineName",
-              "cycleNumber": "cycle",
-              "failureModeCode": "failure-mode-code",
-              "failureCauseCode": "failure-cause-code",
-              "respondedDate": "responded-date"
-            }
-          }
-        }
-      },
-      "work-order-head": {
-        "version": 1,
-        "title": {
-          "en": "Work order",
-          "fa": "دستورکار"
-        },
-        "description": {
-          "en": "Work order",
-          "fa": "دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.work-order",
-            "fields": [
-              "work-order-number",
-              "description",
-              "start-date",
-              "completion-date",
-              "planned-start",
-              "planned-finish",
-              "due-date",
-              {
-                "name": "status",
-                "hidden": true
-              },
-              {
-                "name": "priority",
-                "hidden": true
-              },
-              {
-                "name": "work-order-type",
-                "hidden": true
-              },
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "assigned-to",
-                "hidden": true
-              },
-              {
-                "name": "assigned-team",
-                "hidden": true
-              },
-              {
-                "name": "assigned-employee",
-                "hidden": true
-              },
-              {
-                "name": "maintenance-plan",
-                "hidden": true
-              },
-              {
-                "name": "originating-organization",
-                "hidden": true
-              },
-              {
-                "name": "originating-discipline",
-                "hidden": true
-              },
-              {
-                "name": "responsible-organization",
-                "hidden": true
-              },
-              {
-                "name": "responsible-discipline",
-                "hidden": true
-              },
-              {
-                "name": "source-work-request",
-                "hidden": true
-              },
-              {
-                "name": "failure-mode-code",
-                "hidden": true
-              },
-              {
-                "name": "failure-cause-code",
-                "hidden": true
-              },
-              {
-                "name": "root-cause",
-                "hidden": true
-              },
-              {
-                "name": "downtime-hours",
-                "hidden": true
-              }
-            ],
-            "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber",
-                "labelAccess": "grid",
-                "columns": {
-                  "classId": "EquipmentClassId",
-                  "placeId": "FunctionalLocationId",
-                  "ownArea": "Area"
-                }
-              },
-              {
-                "name": "equipmentName",
-                "field": "equipment",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "className",
-                "from": "classId",
-                "target": "entity:EquipmentClass",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "placeName",
-                "from": "placeId",
-                "target": "entity:FunctionalLocation",
-                "label": "Name",
-                "labelAccess": "grid",
-                "columns": {
-                  "placeArea": "Area",
-                  "placeUnit": "Unit"
-                }
-              },
-              {
-                "name": "teamName",
-                "field": "assigned-team",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "employeeName",
-                "field": "assigned-employee",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "planNumber",
-                "field": "maintenance-plan",
-                "label": "{plan-number} - {title}",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "originName",
-                "field": "originating-discipline",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "responsibleName",
-                "field": "responsible-discipline",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
-            ],
-            "counts": [
-              {
-                "name": "laborCost",
-                "recordType": "work.work-order-labor",
-                "parent": "work-order",
-                "measure": "sum",
-                "field": "labor-cost",
-                "where": {
-                  "is-active": true
-                }
-              },
-              {
-                "name": "spareCost",
-                "recordType": "work.spare-usage",
-                "parent": "work-order",
-                "measure": "sum",
-                "field": "total-cost",
-                "where": {
-                  "is-active": true
-                }
-              },
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "min",
-                "field": "criticality-class",
-                "where": {
-                  "is-active": true
-                },
-                "everyRow": true
-              }
-            ],
-            "phase": {
-              "recordType": "work.work-order",
-              "record": "id",
-              "columns": {
-                "ctlResponsibleDiscipline": "controls:ResponsibleDiscipline",
-                "ctlExecutor": "controls:ExecutorAssignment",
-                "ctlSchedule": "controls:Schedule",
-                "ctlSkills": "controls:RequiredSkills",
-                "ctlMaterials": "controls:RequiredMaterials",
-                "ctlCrew": "controls:Crew",
-                "ctlLabor": "controls:Labor",
-                "ctlSpares": "controls:SpareParts",
-                "ctlReview": "controls:DisciplineReview",
-                "ctlTasks": "controls:JobPlanTasks"
-              }
-            },
-            "computed": [
-              {
-                "name": "statusText",
-                "expression": "row['status']",
-                "texts": {
-                  "Open": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "Assigned": {
-                    "en": "Assigned",
-                    "fa": "تخصیص‌یافته"
-                  },
-                  "InProgress": {
-                    "en": "In progress",
-                    "fa": "در حال انجام"
-                  },
-                  "OnHold": {
-                    "en": "On hold",
-                    "fa": "متوقف"
-                  },
-                  "Completed": {
-                    "en": "Completed",
-                    "fa": "تکمیل‌شده"
-                  },
-                  "Closed": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "Cancelled": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "Rejected": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  }
-                }
-              },
-              {
-                "name": "priorityText",
-                "expression": "row['priority']",
-                "texts": {
-                  "Low": {
-                    "en": "Low",
-                    "fa": "کم"
-                  },
-                  "Medium": {
-                    "en": "Medium",
-                    "fa": "متوسط"
-                  },
-                  "High": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  },
-                  "Critical": {
-                    "en": "Critical",
-                    "fa": "بحرانی"
-                  }
-                }
-              },
-              {
-                "name": "typeText",
-                "expression": "row['work-order-type']",
-                "texts": {
-                  "Preventive": {
-                    "en": "Preventive",
-                    "fa": "پیشگیرانه"
-                  },
-                  "Corrective": {
-                    "en": "Corrective",
-                    "fa": "اصلاحی"
-                  },
-                  "Emergency": {
-                    "en": "Emergency",
-                    "fa": "اضطراری"
-                  },
-                  "Predictive": {
-                    "en": "Predictive",
-                    "fa": "پیش‌بینانه"
-                  }
-                }
-              },
-              {
-                "name": "criticalityText",
-                "expression": "coalesce(row.criticalityClass, 'Unrated')",
-                "texts": {
-                  "A": {
-                    "en": "A – Critical",
-                    "fa": "A – بحرانی"
-                  },
-                  "B": {
-                    "en": "B – Important",
-                    "fa": "B – مهم"
-                  },
-                  "C": {
-                    "en": "C – Normal",
-                    "fa": "C – عادی"
-                  },
-                  "Unrated": {
-                    "en": "Unrated",
-                    "fa": "ارزیابی‌نشده"
-                  }
-                }
-              },
-              {
-                "name": "equipmentClass",
-                "expression": "coalesce(row.className, '-')"
-              },
-              {
-                "name": "area",
-                "expression": "isEmpty(row.placeArea) ? coalesce(row.ownArea, '') : row.placeArea"
-              },
-              {
-                "name": "areaUnit",
-                "expression": "isEmpty(row.area) ? (isEmpty(row.placeUnit) ? '-' : row.placeUnit) : (isEmpty(row.placeUnit) ? row.area : row.area + ' / ' + row.placeUnit)"
-              },
-              {
-                "name": "assigned",
-                "expression": "isEmpty(row.teamName) and isEmpty(row.employeeName) ? coalesce(row['assigned-to'], '') : trim(coalesce(row.teamName, '') + (isEmpty(row.employeeName) ? '' : ' (' + row.employeeName + ')'))"
-              },
-              {
-                "name": "originatingDiscipline",
-                "expression": "isEmpty(row['originating-organization']) ? '' : row['originating-organization'] + ' / ' + coalesce(row.originName, '-')"
-              },
-              {
-                "name": "responsibleDiscipline",
-                "expression": "isEmpty(row.responsibleName) ? '-' : coalesce(row['responsible-organization'], '') + ' / ' + row.responsibleName"
-              },
-              {
-                "name": "failureAnalysis",
-                "expression": "isEmpty(row['failure-mode-code']) and isEmpty(row['root-cause']) ? '' : coalesce(row['failure-mode-code'], '') + ' / ' + coalesce(row['failure-cause-code'], '') + (row['downtime-hours'] == null ? '' : ' - Downtime: ' + text(row['downtime-hours'])) + (isEmpty(row['root-cause']) ? '' : ' - Root Cause: ' + row['root-cause'])"
-              },
-              {
-                "name": "totalCost",
-                "expression": "coalesce(row.laborCost, 0) + coalesce(row.spareCost, 0)"
-              },
-              {
-                "name": "plannedWindow",
-                "expression": "isEmpty(row['planned-start']) or isEmpty(row['planned-finish']) ? '' : replace(left(text(row['planned-start']), 16), 'T', ' ') + ' -> ' + replace(left(text(row['planned-finish']), 16), 'T', ' ')"
-              }
-            ],
-            "as": {
-              "workOrderNumber": "work-order-number",
-              "status": "statusText",
-              "priority": "priorityText",
-              "workOrderType": "typeText",
-              "criticality": "criticalityText",
-              "equipmentId": "equipment",
-              "startDate": "start-date",
-              "completionDate": "completion-date",
-              "plannedStart": "planned-start",
-              "plannedFinish": "planned-finish",
-              "fromPlan": "planNumber",
-              "responsibleDisciplineId": "responsible-discipline",
-              "sourceWorkRequestId": "source-work-request",
-              "typeCode": "work-order-type"
-            }
-          }
-        }
-      },
-      "work-order-labor": {
-        "version": 1,
-        "title": {
-          "en": "Work order labor",
-          "fa": "ساعت‌کار دستورکار"
-        },
-        "description": {
-          "en": "Work order labor",
-          "fa": "ساعت‌کار دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.work-order-labor",
-            "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
-            "as": {
-              "employee": "employeeText",
-              "team": "teamText",
-              "workOrderId": "work-order",
-              "employeeId": "employee",
-              "teamId": "team",
-              "workDate": "work-date",
-              "regularHours": "regular-hours",
-              "overtimeHours": "overtime-hours",
-              "laborCost": "labor-cost",
-              "workOrderLaborId": "id"
-            },
-            "sort": ["-work-date"],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }, { "name": "teamText", "field": "team", "label": "Name" }]
-          }
-        }
-      },
       "work-order-material-item-options-opts": {
         "version": 1,
-        "title": {
-          "en": "Stock material items",
-          "fa": "اقلام انباری"
-        },
-        "description": {
-          "en": "Stock material items",
-          "fa": "اقلام انباری"
-        },
+        "title": { "en": "Stock material items", "fa": "اقلام انباری" },
+        "description": { "en": "Stock material items", "fa": "اقلام انباری" },
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": {
-            "recordType": "warehouse.material-item",
-            "label": "{material-code} - {description}",
-            "order": "material-code",
-            "where": { "is-stock-item": true }
-          }
-        }
-      },
-      "work-order-review": {
-        "version": 1,
-        "title": {
-          "en": "Multi-discipline review",
-          "fa": "بازبینی چند-دیسیپلینه"
-        },
-        "description": {
-          "en": "Multi-discipline review",
-          "fa": "بازبینی چند-دیسیپلینه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.discipline-referral",
-            "fields": [
-              {
-                "name": "discipline",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "work-order": "param:id"
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "disciplineName",
-                "field": "discipline",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
-            ],
-            "counts": [
-              {
-                "name": "decision",
-                "recordType": "work.discipline-finding",
-                "parent": "discipline",
-                "on": "discipline",
-                "measure": "list",
-                "text": "{decision}",
-                "where": {
-                  "work-order": "param:id"
-                }
-              }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "isEmpty(row.decision) ? 'Pending' : row.decision"
-              },
-              {
-                "name": "canRespond",
-                "expression": "isEmpty(row.decision) && row.discipline == user.discipline"
-              }
-            ],
-            "as": {
-              "discipline": "disciplineName"
-            }
-          }
-        }
-      },
-      "work-order-skill-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Skills",
-          "fa": "مهارت‌ها"
-        },
-        "description": {
-          "en": "Skills",
-          "fa": "مهارت‌ها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "maintenance.skill", "label": "name" }
-        }
-      },
-      "work-order-skills": {
-        "version": 1,
-        "title": {
-          "en": "Work order required skills",
-          "fa": "مهارت‌های موردنیاز دستورکار"
-        },
-        "description": {
-          "en": "Work order required skills",
-          "fa": "مهارت‌های موردنیاز دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.order-skill",
-            "permission": "WorkOrder.View",
-            "fields": [
-              "work-order",
-              "skill",
-              "minimum-level",
-              "planned-hours"
-            ],
-            "where": {
-              "work-order": "param:workOrderId"
-            },
-            "lookups": [
-              {
-                "name": "skillName",
-                "field": "skill",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
-            ],
-            "phase": {
-              "recordType": "work.work-order",
-              "record": "work-order",
-              "columns": {
-                "canRemove": "controls:RequiredSkills"
-              }
-            },
-            "as": {
-              "requiredSkillId": "id",
-              "workOrderId": "work-order",
-              "skillId": "skill",
-              "skill": "skillName",
-              "minimumProficiencyLevel": "minimum-level",
-              "plannedHours": "planned-hours"
-            }
-          }
-        }
-      },
-      "work-order-spares": {
-        "version": 1,
-        "title": {
-          "en": "Work order spare parts",
-          "fa": "قطعات یدکی دستورکار"
-        },
-        "description": {
-          "en": "Work order spare parts",
-          "fa": "قطعات یدکی دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.spare-usage",
-            "fields": ["work-order", "material-item", "quantity", "unit-cost", "total-cost", "returned-quantity", "usage-date"],
-            "as": {
-              "workOrderId": "work-order",
-              "materialItemId": "material-item",
-              "unitCost": "unit-cost",
-              "totalCost": "total-cost",
-              "returnedQuantity": "returned-quantity",
-              "usageDate": "usage-date",
-              "maintenanceSpareUsageId": "id"
-            },
-            "where": { "work-order": "param:workOrderId", "is-active": true },
-            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" }],
-            "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
-            "computed": [
-              { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
-              { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
-            ]
-          }
-        }
-      },
-      "work-order-status-history": {
-        "version": 1,
-        "title": {
-          "en": "Work order status history",
-          "fa": "تاریخچه‌ی وضعیت دستورکار"
-        },
-        "description": {
-          "en": "Work order status history",
-          "fa": "تاریخچه‌ی وضعیت دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.work-order-status",
-            "fields": [
-              "reason",
-              {
-                "name": "from-status",
-                "hidden": true
-              },
-              {
-                "name": "to-status",
-                "hidden": true
-              },
-              "changed-date",
-              {
-                "name": "changed-by",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "work-order": "param:id"
-            },
-            "sort": [
-              "-changed-date"
-            ],
-            "lookups": [
-              {
-                "name": "by",
-                "field": "changed-by",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              }
-            ],
-            "computed": [
-              {
-                "name": "fromStatus",
-                "expression": "row['from-status']",
-                "texts": {
-                  "Open": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "Assigned": {
-                    "en": "Assigned",
-                    "fa": "واگذارشده"
-                  },
-                  "InProgress": {
-                    "en": "In progress",
-                    "fa": "در حال انجام"
-                  },
-                  "OnHold": {
-                    "en": "OnHold",
-                    "fa": "معلق"
-                  },
-                  "Completed": {
-                    "en": "Completed",
-                    "fa": "تکمیل‌شده"
-                  },
-                  "Closed": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "Cancelled": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "Rejected": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "Planned": {
-                    "en": "Planned",
-                    "fa": "زمان‌بندی‌شده"
-                  }
-                }
-              },
-              {
-                "name": "toStatus",
-                "expression": "row['to-status']",
-                "texts": {
-                  "Open": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "Assigned": {
-                    "en": "Assigned",
-                    "fa": "واگذارشده"
-                  },
-                  "InProgress": {
-                    "en": "In progress",
-                    "fa": "در حال انجام"
-                  },
-                  "OnHold": {
-                    "en": "OnHold",
-                    "fa": "معلق"
-                  },
-                  "Completed": {
-                    "en": "Completed",
-                    "fa": "تکمیل‌شده"
-                  },
-                  "Closed": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "Cancelled": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "Rejected": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "Planned": {
-                    "en": "Planned",
-                    "fa": "زمان‌بندی‌شده"
-                  }
-                }
-              }
-            ],
-            "as": {
-              "when": "changed-date"
-            }
-          }
-        }
-      },
-      "work-order-tasks": {
-        "version": 1,
-        "title": {
-          "en": "Work order tasks",
-          "fa": "وظایف دستورکار"
-        },
-        "description": {
-          "en": "Work order tasks",
-          "fa": "وظایف دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.order-task",
-            "permission": "WorkOrder.View",
-            "fields": [
-              "work-order",
-              "task-number",
-              "title",
-              "description",
-              "is-completed",
-              "completed-by",
-              "completed-at"
-            ],
-            "where": {
-              "work-order": "param:workOrderId"
-            },
-            "sort": [
-              "task-number"
-            ],
-            "phase": {
-              "recordType": "work.work-order",
-              "record": "work-order",
-              "columns": {
-                "canCheck": "controls:JobPlanTasks"
-              }
-            },
-            "computed": [
-              {
-                "name": "canComplete",
-                "expression": "row.canCheck and not row['is-completed']"
-              },
-              {
-                "name": "canReopen",
-                "expression": "row.canCheck and row['is-completed']"
-              }
-            ],
-            "as": {
-              "workOrderTaskId": "id",
-              "workOrderId": "work-order",
-              "taskNumber": "task-number",
-              "number": "task-number",
-              "isCompleted": "is-completed",
-              "completedBy": "completed-by",
-              "completedDate": "completed-at"
-            }
-          }
+          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } }
         }
       },
       "work-order-team-options-opts": {
         "version": 1,
-        "title": {
-          "en": "Teams for the work order",
-          "fa": "تیم‌ها"
-        },
-        "description": {
-          "en": "Teams for the work order",
-          "fa": "تیم‌ها"
-        },
+        "title": { "en": "Teams for the work order", "fa": "تیم‌ها" },
+        "description": { "en": "Teams for the work order", "fa": "تیم‌ها" },
         "payload": {
           "kind": "provider",
           "provider": "record-options",
@@ -2710,26 +392,8 @@
             "where": {
               "is-active": true,
               "$or": [
-                {
-                  "maintenance-group.exists": {
-                    "model": "work.work-order",
-                    "match": {
-                      "responsible-discipline": "discipline"
-                    },
-                    "where": {
-                      "id": "param:id"
-                    }
-                  }
-                },
-                {
-                  "exists": {
-                    "model": "work.work-order",
-                    "where": {
-                      "id": "param:id",
-                      "responsible-discipline": null
-                    }
-                  }
-                }
+                { "maintenance-group.exists": { "model": "work.work-order", "match": { "responsible-discipline": "discipline" }, "where": { "id": "param:id" } } },
+                { "exists": { "model": "work.work-order", "where": { "id": "param:id", "responsible-discipline": null } } }
               ]
             },
             "permission": "WorkOrder.View"
@@ -2741,14 +405,8 @@
     "actions": {
       "work-order-remove-required-material": {
         "version": 1,
-        "title": {
-          "en": "Remove required material",
-          "fa": "حذف متریال موردنیاز"
-        },
-        "description": {
-          "en": "Remove required material",
-          "fa": "حذف متریال موردنیاز"
-        },
+        "title": { "en": "Remove required material", "fa": "حذف متریال موردنیاز" },
+        "description": { "en": "Remove required material", "fa": "حذف متریال موردنیاز" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -2758,15 +416,8 @@
             "steps": [
               {
                 "handler": "phase.check",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "RequiredMaterials",
-                  "action": "Remove"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "recordRef": "field:workOrderMaterialId"
-                }
+                "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Remove" },
+                "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId" }
               },
               {
                 "as": "supplied",
@@ -2774,35 +425,17 @@
                 "parameters": {
                   "recordType": "warehouse.store-requisition-line",
                   "permission": "WorkOrder.Edit",
-                  "match": {
-                    "work-order-material": "line"
-                  },
-                  "where": {
-                    "is-active": true,
-                    "store-requisition.is-active": true,
-                    "store-requisition.state": {
-                      "notIn": [
-                        "rejected",
-                        "cancelled"
-                      ]
-                    }
-                  },
+                  "match": { "work-order-material": "line" },
+                  "where": { "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } },
                   "optional": true
                 },
-                "values": {
-                  "line": "field:workOrderMaterialId"
-                }
+                "values": { "line": "field:workOrderMaterialId" }
               },
               {
                 "as": "was",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "work.work-order-material",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "id": "field:workOrderMaterialId"
-                }
+                "parameters": { "recordType": "work.work-order-material", "permission": "WorkOrder.Edit" },
+                "values": { "id": "field:workOrderMaterialId" }
               },
               {
                 "handler": "record.delete",
@@ -2819,27 +452,15 @@
                     },
                     {
                       "when": "row['work-order'] != number(values.workOrderId)",
-                      "message": {
-                        "fa": "این ردیف به این Work Order تعلق ندارد.",
-                        "en": "This row does not belong to this work order."
-                      }
+                      "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
                     }
                   ]
                 },
-                "values": {
-                  "id": "field:workOrderMaterialId",
-                  "workOrderId": "field:workOrderId",
-                  "supplied": "step:supplied.found"
-                }
+                "values": { "id": "field:workOrderMaterialId", "workOrderId": "field:workOrderId", "supplied": "step:supplied.found" }
               },
               {
                 "handler": "phase.record",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "RequiredMaterials",
-                  "action": "Remove",
-                  "before": "MaterialItemId={material}; RequiredQuantity={quantity}"
-                },
+                "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Remove", "before": "MaterialItemId={material}; RequiredQuantity={quantity}" },
                 "values": {
                   "recordId": "field:workOrderId",
                   "recordRef": "field:workOrderMaterialId",
@@ -2849,108 +470,14 @@
               }
             ]
           },
-          "success": {
-            "en": "The required material was removed.",
-            "fa": "متریال موردنیاز حذف شد."
-          },
-          "redirect": "/WorkOrder/Details/{workOrderId}"
-        }
-      },
-      "work-order-remove-required-skill": {
-        "version": 1,
-        "title": {
-          "en": "Remove required skill",
-          "fa": "حذف مهارت موردنیاز"
-        },
-        "description": {
-          "en": "Remove required skill",
-          "fa": "حذف مهارت موردنیاز"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "WorkOrder.Edit",
-          "parameters": {
-            "transaction": false,
-            "steps": [
-              {
-                "handler": "phase.check",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "RequiredSkills",
-                  "action": "Remove"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "recordRef": "field:requiredSkillId"
-                }
-              },
-              {
-                "as": "was",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "work.order-skill",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "id": "field:requiredSkillId"
-                }
-              },
-              {
-                "handler": "record.delete",
-                "parameters": {
-                  "recordType": "work.order-skill",
-                  "permission": "WorkOrder.Edit",
-                  "deny": [
-                    {
-                      "when": "row['work-order'] != number(values.workOrderId)",
-                      "message": {
-                        "fa": "این ردیف به این Work Order تعلق ندارد.",
-                        "en": "This row does not belong to this work order."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "field:requiredSkillId",
-                  "workOrderId": "field:workOrderId"
-                }
-              },
-              {
-                "handler": "phase.record",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "RequiredSkills",
-                  "action": "Remove",
-                  "before": "SkillId={skill}; Level={level}; PlannedHours={hours}"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "recordRef": "field:requiredSkillId",
-                  "skill": "step:was.skill",
-                  "level": "step:was.minimum-level",
-                  "hours": "step:was.planned-hours"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The required skill was removed.",
-            "fa": "مهارت موردنیاز حذف شد."
-          },
+          "success": { "en": "The required material was removed.", "fa": "متریال موردنیاز حذف شد." },
           "redirect": "/WorkOrder/Details/{workOrderId}"
         }
       },
       "work-order-request-materials": {
         "version": 1,
-        "title": {
-          "en": "Request the materials",
-          "fa": "درخواست متریال"
-        },
-        "description": {
-          "en": "Request the materials",
-          "fa": "درخواست متریال"
-        },
+        "title": { "en": "Request the materials", "fa": "درخواست متریال" },
+        "description": { "en": "Request the materials", "fa": "درخواست متریال" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -2962,33 +489,15 @@
                 "handler": "rows.read",
                 "parameters": {
                   "source": "work-order-intake-lines",
-                  "args": {
-                    "id": "param:id"
-                  },
-                  "first": {
-                    "refusal": "refusal"
-                  },
+                  "args": { "id": "param:id" },
+                  "first": { "refusal": "refusal" },
                   "texts": {
-                    "stockLines": {
-                      "row": "• {material}: {progress}",
-                      "separator": "\n",
-                      "where": "row.supply == 'Stock'"
-                    },
-                    "purchaseLines": {
-                      "row": "• {material}",
-                      "separator": "\n",
-                      "where": "row.supply == 'DirectPurchase'"
-                    },
-                    "openLines": {
-                      "row": "{material} x {unsourced}",
-                      "separator": ", ",
-                      "where": "row.unsourced > 0"
-                    }
+                    "stockLines": { "row": "• {material}: {progress}", "separator": "\n", "where": "row.supply == 'Stock'" },
+                    "purchaseLines": { "row": "• {material}", "separator": "\n", "where": "row.supply == 'DirectPurchase'" },
+                    "openLines": { "row": "{material} x {unsourced}", "separator": ", ", "where": "row.unsourced > 0" }
                   }
                 },
-                "values": {
-                  "id": "field:workOrderId"
-                }
+                "values": { "id": "field:workOrderId" }
               },
               {
                 "as": "purchase",
@@ -2996,9 +505,7 @@
                 "parameters": {
                   "recordType": "supply.demand",
                   "source": "work-order-direct-purchase-lines",
-                  "args": {
-                    "id": "param:id"
-                  },
+                  "args": { "id": "param:id" },
                   "values": {
                     "source-type": "'WorkOrderDirectPurchase'",
                     "source-row": "row.id",
@@ -3012,16 +519,9 @@
                     "raised-by-employee": "values.employee",
                     "raised-by-user": "values.user"
                   },
-                  "start": {
-                    "flow": "supply.pre-procurement",
-                    "permission": "WorkOrder.Edit"
-                  }
+                  "start": { "flow": "supply.pre-procurement", "permission": "WorkOrder.Edit" }
                 },
-                "values": {
-                  "id": "field:workOrderId",
-                  "employee": "context:employeeId",
-                  "user": "context:userName"
-                }
+                "values": { "id": "field:workOrderId", "employee": "context:employeeId", "user": "context:userName" }
               },
               {
                 "handler": "values.compute",
@@ -3036,10 +536,7 @@
                     },
                     {
                       "when": "number(values.raised) == 0 and values.refusal == 'Whi_Err_AlreadyRequested'",
-                      "message": {
-                        "en": "The materials are already waiting in the warehouse queue.",
-                        "fa": "متریال این دستورکار از قبل در صف انبار است."
-                      }
+                      "message": { "en": "The materials are already waiting in the warehouse queue.", "fa": "متریال این دستورکار از قبل در صف انبار است." }
                     },
                     {
                       "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')",
@@ -3061,390 +558,18 @@
               {
                 "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
                 "handler": "workflow.start",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "flow": "warehouse.warehouse-intake",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "recordId": "field:workOrderId"
-                }
+                "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "permission": "WorkOrder.Edit" },
+                "values": { "recordId": "field:workOrderId" }
               },
               {
                 "handler": "record.note",
                 "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "action": "RequestMaterials",
-                  "text": "Stock lines: {lines}"
-                },
-                "values": {
-                  "id": "field:workOrderId",
-                  "lines": "step:stock.openLines"
-                }
+                "parameters": { "recordType": "work.work-order", "action": "RequestMaterials", "text": "Stock lines: {lines}" },
+                "values": { "id": "field:workOrderId", "lines": "step:stock.openLines" }
               }
             ]
           },
-          "success": {
-            "en": "The materials were requested.",
-            "fa": "درخواست متریال ارسال شد."
-          },
-          "redirect": "/WorkOrder/Details/{workOrderId}"
-        }
-      },
-      "work-order-request-review": {
-        "version": 1,
-        "title": {
-          "en": "The multi-discipline review was started.",
-          "fa": "بازبینی چند-دیسیپلینه شروع شد."
-        },
-        "description": {
-          "en": "The multi-discipline review was started.",
-          "fa": "بازبینی چند-دیسیپلینه شروع شد."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "WorkOrder.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "phase.check",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "DisciplineReview",
-                  "action": "Add"
-                },
-                "values": {
-                  "recordId": "field:workOrderId"
-                }
-              },
-              {
-                "as": "asked",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "isEmpty(values.disciplineIds)",
-                      "message": {
-                        "en": "Select at least one discipline.",
-                        "fa": "حداقل یک دیسیپلین باید انتخاب بشه."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "lines": "replace(replace(values.disciplineIds, ' ', ''), ',', '\n')",
-                    "participants": "'Discipline:' + replace(replace(values.disciplineIds, ' ', ''), ',', ',Discipline:')"
-                  }
-                },
-                "values": {
-                  "disciplineIds": "field:disciplineIds"
-                }
-              },
-              {
-                "as": "review",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "referred",
-                      "recordType": "work.discipline-referral",
-                      "where": {
-                        "work-order": "param:workOrderId"
-                      }
-                    },
-                    {
-                      "name": "answered",
-                      "recordType": "work.discipline-finding",
-                      "where": {
-                        "work-order": "param:workOrderId"
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "workOrderId": "field:workOrderId"
-                }
-              },
-              {
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "number(values.referred) > number(values.answered)",
-                      "message": {
-                        "en": "This work order already has an active multi-discipline review.",
-                        "fa": "این WorkOrder از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "state": "'none'"
-                  }
-                },
-                "values": {
-                  "referred": "step:review.referred",
-                  "answered": "step:review.answered"
-                }
-              },
-              {
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "work.discipline-finding",
-                  "permission": "WorkOrder.Edit",
-                  "where": {
-                    "work-order": "param:workOrderId"
-                  },
-                  "delete": true
-                },
-                "values": {
-                  "workOrderId": "field:workOrderId"
-                }
-              },
-              {
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "work.discipline-referral",
-                  "permission": "WorkOrder.Edit",
-                  "where": {
-                    "work-order": "param:workOrderId"
-                  },
-                  "delete": true
-                },
-                "values": {
-                  "workOrderId": "field:workOrderId"
-                }
-              },
-              {
-                "handler": "record.create-rows",
-                "parameters": {
-                  "recordType": "work.discipline-referral",
-                  "lines": {
-                    "of": "lines",
-                    "limit": 200
-                  },
-                  "values": {
-                    "work-order": "values.workOrderId",
-                    "discipline": "row.text"
-                  }
-                },
-                "values": {
-                  "lines": "step:asked.lines",
-                  "workOrderId": "field:workOrderId"
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "flow": "work.work-order-review",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "participants": "step:asked.participants"
-                }
-              },
-              {
-                "handler": "phase.record",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "DisciplineReview",
-                  "action": "Add",
-                  "audit": "DisciplineIds={disciplineIds}"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "disciplineIds": "field:disciplineIds"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The multi-discipline review was started.",
-            "fa": "بازبینی چند-دیسیپلینه شروع شد."
-          },
-          "redirect": "/WorkOrder/Details/{workOrderId}"
-        }
-      },
-      "work-order-return-spare-usage": {
-        "version": 1,
-        "title": {
-          "en": "Return spare part",
-          "fa": "برگشت قطعه"
-        },
-        "description": {
-          "en": "Return spare part",
-          "fa": "برگشت قطعه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "WorkOrder.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "phase.check",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "SpareParts",
-                  "action": "Edit"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "recordRef": "field:maintenanceSpareUsageId",
-                  "reason": "field:reason"
-                }
-              },
-              {
-                "as": "v",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "coalesce(number(values.returnQuantity), 0) <= 0",
-                      "message": {
-                        "en": "The returned quantity must be greater than zero.",
-                        "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason"
-                  }
-                }
-              },
-              {
-                "as": "usage",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "work.spare-usage",
-                  "permission": "WorkOrder.Edit",
-                  "match": {
-                    "id": "maintenanceSpareUsageId",
-                    "work-order": "workOrderId"
-                  },
-                  "missing": {
-                    "en": "The spare usage was not found.",
-                    "fa": "مصرف قطعه پیدا نشد."
-                  }
-                }
-              },
-              {
-                "as": "issue",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "warehouse.movement",
-                  "permission": "WorkOrder.Edit",
-                  "match": {
-                    "work-order": "workOrderId",
-                    "material-item": "material"
-                  },
-                  "where": {
-                    "transaction-type": "Issue",
-                    "reference-type": "WorkOrder"
-                  },
-                  "agree": {
-                    "fields": [
-                      "warehouse",
-                      "storage-location"
-                    ],
-                    "message": {
-                      "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                      "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
-                    }
-                  },
-                  "missing": {
-                    "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
-                    "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
-                  }
-                },
-                "values": {
-                  "material": "step:usage.material-item"
-                }
-              },
-              {
-                "handler": "record.post",
-                "parameters": {
-                  "legs": [
-                    {
-                      "balance": "work.spare-usage",
-                      "key": {
-                        "id": "posted.maintenanceSpareUsageId",
-                        "work-order": "posted.workOrderId"
-                      },
-                      "add": {
-                        "returned-quantity": "number(posted.returnQuantity)"
-                      },
-                      "set": {
-                        "total-cost": "isEmpty(balance['unit-cost']) ? balance['total-cost'] : balance['unit-cost'] * (balance.quantity - coalesce(balance['returned-quantity'], 0) - number(posted.returnQuantity))"
-                      },
-                      "refuse": [
-                        {
-                          "when": "number(posted.returnQuantity) > balance.quantity - coalesce(balance['returned-quantity'], 0)",
-                          "message": {
-                            "en": "At most {= balance.quantity - coalesce(balance['returned-quantity'], 0)} can be returned.",
-                            "fa": "حداکثر مقدار قابل‌برگشت {= balance.quantity - coalesce(balance['returned-quantity'], 0)} است."
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "balance": "warehouse.stock",
-                      "key": {
-                        "material-item": "posted.material",
-                        "warehouse": "posted.warehouse",
-                        "storage-location": "posted.location"
-                      },
-                      "create": true,
-                      "add": {
-                        "on-hand-quantity": "number(posted.returnQuantity)"
-                      },
-                      "stamp": "last-updated",
-                      "ledger": {
-                        "model": "warehouse.movement",
-                        "values": {
-                          "material-item": "posted.material",
-                          "warehouse": "posted.warehouse",
-                          "storage-location": "posted.location",
-                          "transaction-type": "'Return'",
-                          "quantity": "number(posted.returnQuantity)",
-                          "reference-type": "'Manual'",
-                          "employee": "user.employee",
-                          "transaction-date": "now()",
-                          "reason": "posted.why"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "material": "step:usage.material-item",
-                  "warehouse": "step:issue.warehouse",
-                  "location": "step:issue.storage-location",
-                  "why": "step:v.why"
-                }
-              },
-              {
-                "handler": "phase.record",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "part": "SpareParts",
-                  "action": "Edit",
-                  "audit": "ReturnQuantity={returnQuantity}"
-                },
-                "values": {
-                  "recordId": "field:workOrderId",
-                  "recordRef": "field:maintenanceSpareUsageId",
-                  "reason": "field:reason"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The spare part return was recorded.",
-            "fa": "برگشت قطعه ثبت شد."
-          },
+          "success": { "en": "The materials were requested.", "fa": "درخواست متریال ارسال شد." },
           "redirect": "/WorkOrder/Details/{workOrderId}"
         }
       }

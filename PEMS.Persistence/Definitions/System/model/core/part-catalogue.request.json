@@ -643,6 +643,19 @@
             ]
           }
         }
+      },
+      "pc-admin-stages": {
+        "title": { "en": "Part Catalogue admin: Workflow stages", "fa": "مدیریت کاتالوگ قطعه: Workflow stages" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "order", "width": 80, "type": "number" },
+          { "key": "title", "header": { "en": "Stage", "fa": "مرحله" }, "width": 220 },
+          { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 180 },
+          { "key": "condition", "header": { "en": "Entry condition", "fa": "شرط ورود" }, "width": 280 }
+        ],
+        "args": { "id": "stages", "idField": "slug" },
+        "rows": { "permission": "PartCatalogue.Admin", "provider": "flow-statuses", "recordType": "part-catalogue.request", "responsible": true }
       }
     },
     "form": {

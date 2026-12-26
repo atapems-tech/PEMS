@@ -1153,111 +1153,16 @@
               },
               {
                 "id": "candidate-work-orders",
-                "component": "data-grid",
+                "component": "def:permit-candidate-work-orders",
                 "inputs": {
-                  "id": "candidate-work-orders",
-                  "url": "/d/permit-candidate-work-orders?f.id=eq:{{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "workOrderNumber",
-                      "header": {
-                        "en": "Work order",
-                        "fa": "دستورکار"
-                      },
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "equipment",
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "startDate",
-                      "header": {
-                        "en": "Start",
-                        "fa": "شروع"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "datetime"
-                    },
-                    {
-                      "key": "completionDate",
-                      "header": {
-                        "en": "Completion",
-                        "fa": "پایان"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "datetime"
-                    }
-                  ]
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id=eq:{{params.id|url}}"
                 }
               },
               {
                 "id": "handovers",
-                "component": "data-grid",
+                "component": "def:permit-handovers",
                 "inputs": {
-                  "id": "handovers",
-                  "url": "/d/permit-handovers?f.id=eq:{{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "handoverId",
-                      "header": {
-                        "en": "Shift handover",
-                        "fa": "تحویل شیفت"
-                      },
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "status",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "preparedDate",
-                      "header": {
-                        "en": "Prepared",
-                        "fa": "تاریخ آماده‌سازی"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "datetime"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 360,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/p/shift-handover-details?id={id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
+                  "asked": "?f.id=eq:{{params.id|url}}"
                 }
               },
               {

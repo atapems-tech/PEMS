@@ -78,6 +78,25 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Edit" }] }
     },
+    "list": {
+      "crew-members": {
+        "title": { "en": "Crew members", "fa": "اعضای گروه‌ها" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 420 },
+        "columns": [{ "key": "crew", "width": 200 }, { "key": "employee", "width": 220 }, { "key": "role", "width": 160 }],
+        "buttons": [{ "key": "remove", "label": { "en": "Remove", "fa": "خروج" }, "url": "/f/crew-remove-member?crewMemberId={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "members", "idField": "id" },
+        "rows": {
+          "permission": "Crew.View",
+          "fields": ["crew", "employee", "role"],
+          "where": { "is-active": true, "crew.is-active": true },
+          "sort": ["crew.name"],
+          "lookups": { "crewName": "crew.name", "employeeName": "employee.{FirstName} {LastName}", "roleName": "role.Name" },
+          "as": { "crew": "crewName", "employee": "employeeName", "role": "roleName" }
+        }
+      }
+    },
     "form": {
       "crew-add-member": {
         "title": { "en": "Add a crew member", "fa": "افزودن عضو" },
@@ -215,30 +234,6 @@
         },
         "fields": [{ "name": "crewMemberId", "label": { "en": "Member id", "fa": "شناسه‌ی عضو" }, "kind": "number", "required": true }],
         "columns": 1
-      }
-    },
-    "sources": {
-      "crew-members": {
-        "version": 1,
-        "title": { "en": "Crew members", "fa": "اعضای گروه‌ها" },
-        "description": { "en": "Crew members", "fa": "اعضای گروه‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Crew.View",
-          "parameters": {
-            "recordType": "organization.crew-member",
-            "fields": ["crew", "employee", "role"],
-            "where": { "is-active": true, "crew.is-active": true },
-            "sort": ["crew.name"],
-            "lookups": [
-              { "name": "crewName", "field": "crew", "label": "name" },
-              { "name": "employeeName", "field": "employee", "label": "{FirstName} {LastName}" },
-              { "name": "roleName", "field": "role", "label": "Name" }
-            ],
-            "as": { "crew": "crewName", "employee": "employeeName", "role": "roleName" }
-          }
-        }
       }
     }
   }

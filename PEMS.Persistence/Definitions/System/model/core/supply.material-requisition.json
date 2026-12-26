@@ -205,6 +205,114 @@
           ],
           "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "createdDate": "created-at" }
         }
+      },
+      "dw-mrs": {
+        "title": { "en": "Discipline workspace MR/MRQ", "fa": "MR/MRQ فضای کاری دیسیپلین" },
+        "table": "data-grid",
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "columns": [
+          { "key": "mrNumber", "header": { "en": "MR No", "fa": "شماره MR" }, "width": 200 },
+          {
+            "key": "status",
+            "width": 140,
+            "type": "badge",
+            "toneField": "state",
+            "tones": {
+              "draft": "info",
+              "submitted": "warning",
+              "technical-review": "warning",
+              "approved": "success",
+              "issued": "success",
+              "closed": "success",
+              "cancelled": "danger"
+            }
+          }
+        ],
+        "args": { "id": "mrs", "idField": "mrNumber" },
+        "rows": {
+          "fields": ["mr-number", "state"],
+          "as": { "mRNumber": "mr-number", "mRId": "id" },
+          "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" },
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "en": "Draft", "fa": "Draft" },
+                "submitted": { "en": "Submitted", "fa": "Submitted" },
+                "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
+                "approved": { "en": "Approved", "fa": "Approved" },
+                "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
+                "closed": { "en": "Closed", "fa": "Closed" },
+                "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+              }
+            }
+          ]
+        }
+      },
+      "equipment-mrs": {
+        "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
+          { "key": "description", "width": 280 },
+          { "key": "status", "width": 110 },
+          { "key": "requiredDate", "header": { "en": "Required", "fa": "مورد نیاز" }, "width": 120, "type": "date" },
+          { "key": "quotationsCount", "header": { "en": "Quotations", "fa": "استعلام‌ها" }, "width": 100, "type": "number" }
+        ],
+        "args": { "id": "mrs", "idField": "mrId" },
+        "rows": {
+          "title": { "en": "Requisitions of an equipment", "fa": "درخواست‌های خرید یک تجهیز" },
+          "description": {
+            "en": "The requisition an equipment is linked to, then the ones that name its tag.",
+            "fa": "درخواست خریدی که تجهیز به آن وصل است، سپس درخواست‌هایی که شماره تگ آن را دارند."
+          },
+          "parameters": {
+            "fields": ["id", "mr-number", "description", "required-date", { "name": "state", "hidden": true }],
+            "where": {
+              "$or": [
+                { "exists": { "model": "assets.equipment", "match": { "tag-number": "equipment-tag" }, "where": { "id": "param:id" } } },
+                { "exists": { "model": "assets.equipment", "match": { "related-mr": "id" }, "where": { "id": "param:id" } } }
+              ]
+            },
+            "sort": ["-linked", "id"],
+            "counts": [
+              { "name": "linked", "recordType": "assets.equipment", "parent": "related-mr", "on": "id", "where": { "id": "param:id" } },
+              { "name": "quotationsCount", "recordType": "supply.mr-quotation", "parent": "requisition" }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "submitted": { "en": "Submitted", "fa": "Submitted" },
+                  "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
+                  "approved": { "en": "Approved", "fa": "Approved" },
+                  "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
+                  "closed": { "en": "Closed", "fa": "Closed" },
+                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                }
+              }
+            ],
+            "permission": "Equipment.View|MaterialRequisition.View",
+            "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date" }
+          }
+        }
+      },
+      "procurement-package-mrs": {
+        "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
+          { "key": "description", "width": 300 },
+          "status",
+          { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "width": 120, "type": "date" }
+        ],
+        "width": 140,
+        "buttons": [{ "key": "open", "url": "/p/mr-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "pkgMrs", "idField": "mRId" }
       }
     },
     "form": {
@@ -603,50 +711,6 @@
               "status": "quotation-status"
             },
             "where": { "requisition": "param:id" }
-          }
-        }
-      },
-      "equipment-mrs": {
-        "version": 1,
-        "title": { "en": "Requisitions of an equipment", "fa": "درخواست‌های خرید یک تجهیز" },
-        "description": {
-          "en": "The requisition an equipment is linked to, then the ones that name its tag.",
-          "fa": "درخواست خریدی که تجهیز به آن وصل است، سپس درخواست‌هایی که شماره تگ آن را دارند."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply.material-requisition",
-            "fields": ["id", "mr-number", "description", "required-date", { "name": "state", "hidden": true }],
-            "where": {
-              "$or": [
-                { "exists": { "model": "assets.equipment", "match": { "tag-number": "equipment-tag" }, "where": { "id": "param:id" } } },
-                { "exists": { "model": "assets.equipment", "match": { "related-mr": "id" }, "where": { "id": "param:id" } } }
-              ]
-            },
-            "sort": ["-linked", "id"],
-            "counts": [
-              { "name": "linked", "recordType": "assets.equipment", "parent": "related-mr", "on": "id", "where": { "id": "param:id" } },
-              { "name": "quotationsCount", "recordType": "supply.mr-quotation", "parent": "requisition" }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "submitted": { "en": "Submitted", "fa": "Submitted" },
-                  "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
-                  "approved": { "en": "Approved", "fa": "Approved" },
-                  "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
-                }
-              }
-            ],
-            "permission": "Equipment.View|MaterialRequisition.View",
-            "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date" }
           }
         }
       }

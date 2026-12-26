@@ -64,6 +64,35 @@
             "parameters": { "permission": "MaintenanceMasterData.Edit" }
           }
         }
+      },
+      "mmd-qualifications": {
+        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "name", "width": 260, "header": null },
+          { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
+          { "key": "isActive", "width": 80 }
+        ],
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-qualification-active?id={qualificationId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-qualifications", "idField": "qualificationId" },
+        "rows": {
+          "fields": ["name", "discipline", "is-active"],
+          "as": { "disciplineId": "discipline", "isActive": "is-active", "qualificationId": "id" },
+          "search": ["name"],
+          "sort": ["name"],
+          "where": { "is-active": true },
+          "lookups": { "detail": "discipline.name" }
+        }
       }
     },
     "form": {
@@ -124,6 +153,18 @@
           { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "mmd-disciplines-choices" },
           { "name": "description", "kind": "text", "maxLength": 500, "span": null }
         ],
+        "columns": 1
+      },
+      "mmd-toggle-qualification-active": {
+        "title": { "en": "Activate or deactivate qualification", "fa": "فعال یا غیرفعال کردن صلاحیت" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Qualification status updated.", "fa": "وضعیت صلاحیت به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
         "columns": 1
       }
     },

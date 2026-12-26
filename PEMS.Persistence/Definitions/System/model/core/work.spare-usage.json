@@ -52,6 +52,50 @@
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": { "create": { "permission": "WorkOrder.Edit" } }
     },
+    "list": {
+      "work-order-spares": {
+        "title": { "en": "Work order spare parts", "fa": "قطعات یدکی دستورکار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
+          "quantity",
+          { "key": "unitCost", "header": { "en": "Unit Cost", "fa": "هزینه‌ی واحد" } },
+          { "key": "totalCost", "width": 110, "header": { "en": "Total Cost", "fa": "هزینه‌ی کل" } },
+          { "key": "returned", "width": 120, "type": "number", "header": { "en": "Returned Quantity", "fa": "مقدار برگشتی" } },
+          { "key": "usageDate", "width": 120, "type": "date", "header": { "en": "Usage Date", "fa": "تاریخ مصرف" } }
+        ],
+        "width": 100,
+        "buttons": [
+          {
+            "key": "return",
+            "url": "/f/work-order-return-spare-usage?workOrderId={{params.id}}&maintenanceSpareUsageId={maintenanceSpareUsageId}",
+            "showWhen": "row.canReturn == true",
+            "label": { "en": "Return", "fa": "بازگرداندن" }
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "spares", "idField": "maintenanceSpareUsageId", "title": null },
+        "rows": {
+          "fields": ["work-order", "material-item", "quantity", "unit-cost", "total-cost", "returned-quantity", "usage-date"],
+          "as": {
+            "workOrderId": "work-order",
+            "materialItemId": "material-item",
+            "unitCost": "unit-cost",
+            "totalCost": "total-cost",
+            "returnedQuantity": "returned-quantity",
+            "usageDate": "usage-date",
+            "maintenanceSpareUsageId": "id"
+          },
+          "where": { "work-order": "param:workOrderId", "is-active": true },
+          "lookups": { "material": "material-item.{MaterialCode} - {Description}" },
+          "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
+          "computed": [
+            { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
+            { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
+          ]
+        }
+      }
+    },
     "form": {
       "work-order-add-spare-usage": {
         "title": { "en": "Record a spare part used", "fa": "ثبت قطعه‌ی یدکی مصرفی" },
@@ -198,6 +242,125 @@
           },
           { "name": "quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.01" },
           { "name": "unitCost", "label": { "en": "Unit cost (optional)", "fa": "هزینه واحد (اختیاری)" }, "kind": "number", "step": "0.01" }
+        ]
+      },
+      "work-order-return-spare-usage": {
+        "title": { "en": "Return a spare part", "fa": "بازگشت قطعه‌ی یدکی" },
+        "submitLabel": { "en": "Return a spare part", "fa": "بازگشت قطعه‌ی یدکی" },
+        "save": {
+          "title": { "en": "Return spare part", "fa": "برگشت قطعه" },
+          "permission": "WorkOrder.Edit",
+          "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Edit" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+            },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "coalesce(number(values.returnQuantity), 0) <= 0",
+                    "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
+                  }
+                ],
+                "values": { "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason" }
+              }
+            },
+            {
+              "as": "usage",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "work.spare-usage",
+                "permission": "WorkOrder.Edit",
+                "match": { "id": "maintenanceSpareUsageId", "work-order": "workOrderId" },
+                "missing": { "en": "The spare usage was not found.", "fa": "مصرف قطعه پیدا نشد." }
+              }
+            },
+            {
+              "as": "issue",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "warehouse.movement",
+                "permission": "WorkOrder.Edit",
+                "match": { "work-order": "workOrderId", "material-item": "material" },
+                "where": { "transaction-type": "Issue", "reference-type": "WorkOrder" },
+                "agree": {
+                  "fields": ["warehouse", "storage-location"],
+                  "message": {
+                    "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
+                    "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
+                  }
+                },
+                "missing": {
+                  "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
+                  "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
+                }
+              },
+              "values": { "material": "step:usage.material-item" }
+            },
+            {
+              "handler": "record.post",
+              "parameters": {
+                "legs": [
+                  {
+                    "balance": "work.spare-usage",
+                    "key": { "id": "posted.maintenanceSpareUsageId", "work-order": "posted.workOrderId" },
+                    "add": { "returned-quantity": "number(posted.returnQuantity)" },
+                    "set": {
+                      "total-cost": "isEmpty(balance['unit-cost']) ? balance['total-cost'] : balance['unit-cost'] * (balance.quantity - coalesce(balance['returned-quantity'], 0) - number(posted.returnQuantity))"
+                    },
+                    "refuse": [
+                      {
+                        "when": "number(posted.returnQuantity) > balance.quantity - coalesce(balance['returned-quantity'], 0)",
+                        "message": {
+                          "en": "At most {= balance.quantity - coalesce(balance['returned-quantity'], 0)} can be returned.",
+                          "fa": "حداکثر مقدار قابل‌برگشت {= balance.quantity - coalesce(balance['returned-quantity'], 0)} است."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "balance": "warehouse.stock",
+                    "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
+                    "create": true,
+                    "add": { "on-hand-quantity": "number(posted.returnQuantity)" },
+                    "stamp": "last-updated",
+                    "ledger": {
+                      "model": "warehouse.movement",
+                      "values": {
+                        "material-item": "posted.material",
+                        "warehouse": "posted.warehouse",
+                        "storage-location": "posted.location",
+                        "transaction-type": "'Return'",
+                        "quantity": "number(posted.returnQuantity)",
+                        "reference-type": "'Manual'",
+                        "employee": "user.employee",
+                        "transaction-date": "now()",
+                        "reason": "posted.why"
+                      }
+                    }
+                  }
+                ]
+              },
+              "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Edit", "audit": "ReturnQuantity={returnQuantity}" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "name": "maintenanceSpareUsageId", "label": { "en": "Usage id", "fa": "شناسه مصرف" }, "kind": "number", "required": true },
+          { "name": "returnQuantity", "label": { "en": "Quantity", "fa": "تعداد" }, "kind": "number", "required": true, "step": "0.01" },
+          { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }
         ]
       }
     }

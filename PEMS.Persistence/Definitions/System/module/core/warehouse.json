@@ -806,58 +806,6 @@
           "permission": "IRN.Create",
           "parameters": { "recordType": "core.vendor", "label": "name" }
         }
-      },
-      "mrs-import-batch": {
-        "version": 1,
-        "title": {
-          "en": "MRS import batch",
-          "fa": "دسته‌ی ورود MRS"
-        },
-        "description": {
-          "en": "MRS import batch",
-          "fa": "دسته‌ی ورود MRS"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "warehouse.import-batch",
-            "fields": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
-            "as": {
-              "sourceFileName": "source-file-name",
-              "sourceSheet": "source-sheet",
-              "totalRows": "total-rows",
-              "importDate": "import-date",
-              "mrsImportBatchId": "id"
-            },
-            "sort": ["-import-date"],
-            "counts": [
-              { "name": "newCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
-              {
-                "name": "matchedCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "match-status": "MatchedExisting" },
-                "permission": "MrsImport.View"
-              },
-              {
-                "name": "duplicateCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "match-status": "DuplicateInBatch" },
-                "permission": "MrsImport.View"
-              },
-              { "name": "invalidCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "Invalid" }, "permission": "MrsImport.View" },
-              {
-                "name": "approvedCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "review-status": "Approved" },
-                "permission": "MrsImport.View"
-              }
-            ]
-          }
-        }
       }
     },
     "actions": {
@@ -906,27 +854,6 @@
           "success": {
             "en": "Warehouse and its first location created.",
             "fa": "انبار و نخستین محل نگهداری ایجاد شد."
-          },
-          "redirect": "/p/warehouses"
-        }
-      },
-      "warehouses-toggle": {
-        "version": 1,
-        "title": {
-          "en": "Activate or deactivate",
-          "fa": "فعال یا غیرفعال کردن"
-        },
-        "description": {
-          "en": "Activate or deactivate",
-          "fa": "فعال یا غیرفعال کردن"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.warehouse", "permission": "InventoryMasterData.Edit" },
-          "success": {
-            "en": "Status updated.",
-            "fa": "وضعیت به‌روز شد."
           },
           "redirect": "/p/warehouses"
         }

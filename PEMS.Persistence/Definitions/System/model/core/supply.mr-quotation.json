@@ -119,6 +119,112 @@
             "status": "quotation-status"
           }
         }
+      },
+      "mr-details-quotations": {
+        "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+          { "key": "vendor", "width": 180 },
+          { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
+          { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number" },
+          { "key": "currency", "width": 80 },
+          "status",
+          "technical",
+          "commercial",
+          "approval"
+        ],
+        "width": 120,
+        "buttons": [{ "key": "evaluate", "label": { "en": "Evaluate", "fa": "ارزیابی" }, "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}" }],
+        "buttonsWidth": 140,
+        "args": { "id": "quotations", "url": "/d/mr-quotations", "idField": "mrqId" }
+      },
+      "procurement-package-quotations": {
+        "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "mRQNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+          { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
+          { "key": "vendorName", "width": 180, "header": { "fa": "فروشنده", "en": "Vendor" } },
+          { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number" },
+          { "key": "quotationStatus", "header": { "fa": "وضعیت", "en": "Status" } },
+          { "key": "approvalStatus", "header": { "en": "Approval", "fa": "تأیید" } }
+        ],
+        "width": 120,
+        "args": { "id": "pkgMrqs", "idField": "mRQId" }
+      },
+      "report-procurement-chart-by-vendor": {
+        "title": { "en": "Top vendors by quotation", "fa": "فروشندگان برتر بر اساس استعلام" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 360 },
+        "columns": [
+          { "key": "vendor-name", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 320 },
+          { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+        ],
+        "args": { "id": "list-top-vendors", "idField": "vendor-name" },
+        "rows": {
+          "description": {
+            "en": "The ten vendors with the most quotations in the packages that pass the filters",
+            "fa": "ده فروشنده با بیشترین استعلام در بسته‌هایی که فیلترها را می‌گذرانند"
+          },
+          "permission": "ProcurementPackage.View",
+          "provider": "record-aggregate",
+          "parameters": {
+            "permission": "ProcurementPackage.View",
+            "groupBy": "vendor-name",
+            "where": {
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?",
+                    "discipline": "param:disciplineId?",
+                    "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
+                  }
+                }
+              },
+              "$expr": "!isEmpty(row['vendor-name'])"
+            },
+            "measures": [{ "name": "number", "fn": "count" }],
+            "sort": ["-number"],
+            "limit": 10
+          }
+        }
+      }
+    },
+    "form": {
+      "mr-update-quotation": {
+        "title": { "en": "Evaluate a quotation", "fa": "ارزیابی استعلام" },
+        "save": {
+          "permission": "MaterialRequisition.Edit",
+          "success": { "en": "The evaluation was updated.", "fa": "ارزیابی به‌روز شد." },
+          "redirect": "/p/mr-details?id={mrId}",
+          "steps": [
+            {
+              "as": "evaluation",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "supply.mr-quotation",
+                "map": { "technical": "technical", "commercial": "commercial", "approval": "approval", "quotationStatus": "quotation-status" }
+              },
+              "values": {
+                "id": "field:mrqId",
+                "technical": "field:technical",
+                "commercial": "field:commercial",
+                "approval": "field:approval",
+                "quotationStatus": "literal:Evaluated"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "mrId", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "kind": "number", "required": true },
+          { "name": "mrqId", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "kind": "number", "required": true },
+          { "name": "technical", "required": true, "maxLength": null },
+          { "name": "commercial", "required": true, "maxLength": null },
+          { "name": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
+        ]
       }
     },
     "actions": {
@@ -144,37 +250,6 @@
             "defaults": { "quotation-status": "Sent" }
           },
           "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
-      },
-      "mr-update-quotation": {
-        "version": 1,
-        "title": { "en": "Evaluate a quotation", "fa": "ارزیابی استعلام" },
-        "description": { "en": "Evaluate a quotation", "fa": "ارزیابی استعلام" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "MaterialRequisition.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "evaluation",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "supply.mr-quotation",
-                  "map": { "technical": "technical", "commercial": "commercial", "approval": "approval", "quotationStatus": "quotation-status" }
-                },
-                "values": {
-                  "id": "field:mrqId",
-                  "technical": "field:technical",
-                  "commercial": "field:commercial",
-                  "approval": "field:approval",
-                  "quotationStatus": "literal:Evaluated"
-                }
-              }
-            ]
-          },
-          "success": { "en": "The evaluation was updated.", "fa": "ارزیابی به‌روز شد." },
           "redirect": "/p/mr-details?id={mrId}"
         }
       }

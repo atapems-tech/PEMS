@@ -75,6 +75,21 @@
             "isActive": "is-active"
           }
         }
+      },
+      "supply-opening-envelope-grid": {
+        "title": { "fa": "فهرست پیشنهاد بازگشایی‌شده", "en": "Opened offer list" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 360 },
+        "columns": [
+          { "key": "vendorId", "header": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "type": "number" },
+          { "key": "receivedDate", "header": { "fa": "تاریخ دریافت", "en": "Received" }, "type": "date" },
+          { "key": "sealIntact", "header": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "type": "bool" },
+          { "key": "offerAmount", "header": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "type": "number" },
+          { "key": "guaranteeIdName", "header": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" } },
+          "note"
+        ],
+        "width": 160,
+        "args": { "id": "supply-offers", "idField": "id" }
       }
     },
     "form": {

@@ -113,6 +113,33 @@
         "title": { "en": "Tenders", "fa": "مناقصه‌ها" },
         "description": { "en": "Tenders, all or of one package (page definition)", "fa": "مناقصه‌ها، همه یا یک پکیج (تعریف صفحه)" },
         "permission": "Tender.View",
+        "columns": [
+          { "key": "tenderNumber", "header": { "en": "Tender no", "fa": "شماره مناقصه" } },
+          { "key": "title", "width": 300, "header": null },
+          { "key": "packageNumber", "header": { "en": "Package", "fa": "پکیج" } },
+          {
+            "key": "status",
+            "width": 110,
+            "type": "badge",
+            "tones": { "Awarded": "success", "Open": "info", "Closed": "warning", "Cancelled": "danger", "Draft": "neutral" },
+            "header": null
+          },
+          { "key": "issueDate", "header": { "en": "Issued", "fa": "انتشار" }, "width": 120, "type": "date" },
+          { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
+          { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
+          { "key": "contractId", "width": 90 }
+        ],
+        "width": 140,
+        "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": {
+          "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
+          "idField": "id",
+          "pageSize": 25,
+          "height": 520,
+          "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
+          "newLabel": { "en": "New tender", "fa": "مناقصه جدید" }
+        },
         "parts": {
           "content": [
             {
@@ -125,59 +152,243 @@
               },
               "settings": { "variant": "minimal" }
             },
+            { "id": "tenders", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "tender-list",
+          "permission": "Tender.View",
+          "fields": ["id", "tender-number", "title", "tender-status", "issue-date", "response-deadline", "contract", "package"],
+          "where": { "package": "param:procurementPackageId?" },
+          "sort": ["-id"],
+          "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
+          "counts": [{ "name": "bidCount", "recordType": "core.bid", "parent": "tender" }],
+          "as": { "tenderNumber": "tender-number", "status": "tender-status", "issueDate": "issue-date", "responseDeadline": "response-deadline", "contractId": "contract" }
+        }
+      },
+      "procurement-package-tenders": {
+        "title": { "en": "Tenders, awards and contracts", "fa": "مناقصه‌ها، برنده‌ها و قراردادها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "tenderNumber", "header": { "en": "Tender", "fa": "مناقصه" }, "width": 140 },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "status", "width": 120 },
+          { "key": "awardedBid", "header": { "fa": "پیشنهاد برنده", "en": "Awarded bid" }, "width": 180 },
+          { "key": "awardedDate", "header": { "en": "Awarded", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "contractId", "header": { "en": "Contract id", "fa": "قرارداد" }, "width": 110, "type": "number" }
+        ],
+        "args": { "id": "pkgTenders", "idField": "tenderId" }
+      },
+      "report-procurement-pipeline-grid": {
+        "title": { "en": "Procurement pipeline", "fa": "خط لوله تدارکات" },
+        "table": "data-grid",
+        "settings": { "pageSize": 50, "height": 520 },
+        "columns": [
+          { "key": "packageNumber", "header": { "en": "Package", "fa": "پکیج" } },
+          { "key": "tenderNumber", "header": { "en": "Tender", "fa": "مناقصه" } },
+          { "key": "tenderStatus", "header": { "en": "Tender status", "fa": "وضعیت مناقصه" } },
+          { "key": "winnerVendor", "header": { "en": "Winner", "fa": "برنده" }, "width": 180 },
+          { "key": "bidStatus", "header": { "en": "Bid status", "fa": "وضعیت پیشنهاد" }, "width": 130 },
+          { "key": "technicalEvaluation", "header": { "en": "Technical evaluation", "fa": "ارزیابی فنی" }, "width": 150 },
+          { "key": "commercialEvaluation", "header": { "en": "Commercial evaluation", "fa": "ارزیابی بازرگانی" }, "width": 150 },
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" }, "width": 130 },
+          { "key": "contractStatus", "header": { "en": "Contract status", "fa": "وضعیت قرارداد" } },
+          { "key": "contractValue", "header": { "en": "Contract value", "fa": "مبلغ قرارداد" }, "width": 130, "type": "number" },
+          { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش خرید" }, "width": 120 },
+          { "key": "ntpStatus", "header": { "en": "NTP", "fa": "ابلاغ" }, "width": 110 },
+          { "key": "kickoffStatus", "header": { "en": "Kickoff", "fa": "شروع" }, "width": 110 }
+        ],
+        "width": 140,
+        "args": { "id": "report-procurement-pipeline", "idField": "id" },
+        "rows": {
+          "description": {
+            "en": "A row for each tender: its package, winner, evaluations, contract, purchase orders, notice to proceed and kick-off meeting",
+            "fa": "برای هر مناقصه یک ردیف: بسته، برنده، ارزیابی‌ها، قرارداد، سفارش‌های خرید، ابلاغ شروع کار و جلسه Kick-off"
+          },
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "permission": "ProcurementPackage.View",
+            "fields": [
+              "id",
+              "tender-number",
+              "tender-status",
+              { "name": "package", "hidden": true },
+              { "name": "awarded-bid", "hidden": true },
+              { "name": "contract", "hidden": true }
+            ],
+            "where": {
+              "package": { "null": false },
+              "package.project": "param:projectId?",
+              "package.discipline": "param:disciplineId?",
+              "$or": [{ "issue-date": null }, { "issue-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }]
+            },
+            "sort": ["-id"],
+            "lookups": [
+              { "name": "packageNumber", "field": "package", "label": "package-number", "labelAccess": "grid" },
+              { "name": "bidNumber", "field": "awarded-bid", "label": "BidNumber", "columns": { "bidStatus": "Status", "bidVendor": "VendorId" }, "labelAccess": "grid" },
+              { "name": "winnerVendor", "from": "bidVendor", "target": "entity:Vendor", "label": "Name", "labelAccess": "grid" }
+            ],
+            "counts": [
+              {
+                "name": "technicalEvaluation",
+                "recordType": "core.bid-evaluation",
+                "permission": "ProcurementPackage.View",
+                "parent": "bid",
+                "on": "awarded-bid",
+                "measure": "latest",
+                "field": "decision",
+                "where": { "evaluation-type": "Technical" },
+                "everyRow": true
+              },
+              {
+                "name": "commercialEvaluation",
+                "recordType": "core.bid-evaluation",
+                "permission": "ProcurementPackage.View",
+                "parent": "bid",
+                "on": "awarded-bid",
+                "measure": "latest",
+                "field": "decision",
+                "where": { "evaluation-type": "Commercial" },
+                "everyRow": true
+              },
+              {
+                "name": "contractNo",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "contract-no",
+                "everyRow": true
+              },
+              {
+                "name": "contractState",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "state",
+                "everyRow": true
+              },
+              {
+                "name": "currentValue",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "current-value",
+                "everyRow": true
+              },
+              {
+                "name": "signedValue",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "contract-value",
+                "everyRow": true
+              },
+              {
+                "name": "poNumber",
+                "recordType": "core.purchase-order",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract-id",
+                "on": "contract",
+                "measure": "list",
+                "field": "po-number",
+                "everyRow": true
+              },
+              {
+                "name": "ntpStatus",
+                "recordType": "supply.contract-ntp",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract",
+                "on": "contract",
+                "measure": "latest",
+                "field": "status",
+                "order": "issued-date",
+                "everyRow": true
+              },
+              {
+                "name": "kickoffStatus",
+                "recordType": "tasks.meeting",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract",
+                "on": "contract",
+                "measure": "latest",
+                "field": "status",
+                "order": "meeting-date",
+                "where": { "meeting-type": "KickOff" },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "contractStatus",
+                "expression": "row.contractState",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "under-review": { "en": "Under review", "fa": "در حال بازبینی" },
+                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "signed": { "en": "Signed", "fa": "امضاشده" },
+                  "effective": { "en": "Effective", "fa": "اثربخش" },
+                  "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
+                  "terminated": { "en": "Terminated", "fa": "فسخ‌شده" },
+                  "rejected": { "en": "Rejected", "fa": "ردشده" },
+                  "active": { "en": "Active", "fa": "فعال" }
+                }
+              },
+              { "name": "contractValue", "expression": "coalesce(row.currentValue, row.signedValue)" }
+            ],
+            "as": { "tenderNumber": "tender-number", "tenderStatus": "tender-status" }
+          }
+        }
+      }
+    },
+    "form": {
+      "tender-create": {
+        "title": { "en": "New tender", "fa": "مناقصه جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
+          "permission": "Tender.Create",
+          "success": { "en": "The tender was created.", "fa": "مناقصه ایجاد شد." },
+          "redirect": "/p/tenders",
+          "steps": [
             {
-              "id": "tenders",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "tenders",
-                "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "tenderNumber", "header": { "en": "Tender no", "fa": "شماره مناقصه" }, "width": 140 },
-                  { "key": "title", "width": 300 },
-                  { "key": "packageNumber", "header": { "en": "Package", "fa": "پکیج" }, "width": 140 },
-                  {
-                    "key": "status",
-                    "width": 110,
-                    "type": "badge",
-                    "tones": { "Awarded": "success", "Open": "info", "Closed": "warning", "Cancelled": "danger", "Draft": "neutral" }
-                  },
-                  { "key": "issueDate", "header": { "en": "Issued", "fa": "انتشار" }, "width": 120, "type": "date" },
-                  { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
-                  { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
-                  { "key": "contractId", "header": { "en": "Contract", "fa": "قرارداد" }, "width": 90, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/tender-details?id={id}", "method": "get" }]
-                  }
-                ],
-                "pageSize": 25,
-                "height": 520,
-                "viewsKey": "tenders",
-                "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
-                "newLabel": { "en": "New tender", "fa": "مناقصه جدید" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+              "as": "tender",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "core.tender",
+                "gate": "create",
+                "map": {
+                  "procurementPackageId": "package",
+                  "title": "title",
+                  "issueDate": "issue-date",
+                  "responseDeadline": "response-deadline",
+                  "requiresVendorQualification": "requires-vendor-qualification",
+                  "technicalRequirements": "technical-requirements",
+                  "commercialRequirements": "commercial-requirements",
+                  "inspectionRequirements": "inspection-requirements",
+                  "contractualRequirements": "contractual-requirements"
+                }
               }
             }
           ]
         },
-        "reads": {
-          "tender-list": {
-            "permission": "Tender.View",
-            "fields": ["id", "tender-number", "title", "tender-status", "issue-date", "response-deadline", "contract", "package"],
-            "where": { "package": "param:procurementPackageId?" },
-            "sort": ["-id"],
-            "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
-            "counts": [{ "name": "bidCount", "recordType": "core.bid", "parent": "tender" }],
-            "as": { "tenderNumber": "tender-number", "status": "tender-status", "issueDate": "issue-date", "responseDeadline": "response-deadline", "contractId": "contract" }
-          }
-        }
+        "fields": [
+          { "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "number", "required": true },
+          "title",
+          { "name": "issueDate", "label": { "en": "Issue date", "fa": "تاریخ انتشار" }, "kind": "date" },
+          { "name": "responseDeadline", "label": { "en": "Response deadline", "fa": "مهلت پاسخ" }, "kind": "date" },
+          { "name": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "kind": "checkbox" },
+          { "name": "technicalRequirements", "label": { "en": "Technical requirements", "fa": "الزامات فنی" }, "maxLength": 4000 },
+          { "name": "commercialRequirements", "label": { "en": "Commercial requirements", "fa": "الزامات بازرگانی" }, "maxLength": 4000 },
+          { "name": "inspectionRequirements", "label": { "en": "Inspection requirements", "fa": "الزامات بازرسی" }, "maxLength": 4000 },
+          { "name": "contractualRequirements", "label": { "en": "Contractual requirements", "fa": "الزامات قراردادی" }, "maxLength": 4000 }
+        ]
       }
     },
     "sources": {

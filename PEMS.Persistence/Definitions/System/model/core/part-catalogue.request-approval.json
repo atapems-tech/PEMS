@@ -12,18 +12,11 @@
     "en": "The history of decisions of a part catalogue request, written by its flow, on the table PartCatalogueRequestApprovals."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "request-approval",
-      "titleField": "action"
-    },
+    "model": { "module": "part-catalogue", "slug": "request-approval", "titleField": "action" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueRequestApproval",
-        "table": {
-          "name": "PartCatalogueRequestApprovals",
-          "key": "RequestApprovalId"
-        },
+        "table": { "name": "PartCatalogueRequestApprovals", "key": "RequestApprovalId" },
         "columns": {
           "request": "PartCatalogueRequestId",
           "step-key": "StepKey",
@@ -34,116 +27,54 @@
           "to-status": "ToStatus",
           "action-date": "ActionDate"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "request",
-        "type": "lookup",
-        "title": {
-          "fa": "درخواست",
-          "en": "Request"
-        },
-        "target": "part-catalogue.request",
-        "required": true
-      },
-      {
-        "slug": "step-key",
-        "type": "text",
-        "title": {
-          "fa": "گام",
-          "en": "Step"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "action",
-        "type": "text",
-        "title": {
-          "fa": "اقدام",
-          "en": "Action"
-        },
-        "maxLength": 30,
-        "required": true
-      },
+      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
+      { "slug": "step-key", "type": "text", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 },
+      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 30, "required": true },
       {
         "slug": "actor",
         "type": "lookup",
-        "title": {
-          "fa": "اقدام‌کننده",
-          "en": "Actor"
-        },
+        "title": { "fa": "اقدام‌کننده", "en": "Actor" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "required": true
       },
-      {
-        "slug": "comment",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Comment"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      },
-      {
-        "slug": "from-status",
-        "type": "text",
-        "title": {
-          "fa": "از وضعیت",
-          "en": "From status"
-        },
-        "maxLength": 20
-      },
-      {
-        "slug": "to-status",
-        "type": "text",
-        "title": {
-          "fa": "به وضعیت",
-          "en": "To status"
-        },
-        "maxLength": 20
-      },
-      {
-        "slug": "action-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "required": true
-      }
+      { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000, "multiline": true },
+      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" }, "maxLength": 20 },
+      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" }, "maxLength": 20 },
+      { "slug": "action-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "everyone": true,
-            "from": "request"
-          }
-        ]
+      "everyone": ["read"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] }
+    },
+    "list": {
+      "pc-request-approvals": {
+        "title": { "en": "Part Catalogue request: History", "fa": "درخواست کاتالوگ قطعه: History" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "actionDate", "width": 150, "type": "date" },
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140 },
+          "action",
+          { "key": "actor", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
+          { "key": "comment", "width": 300 },
+          { "key": "toStatus", "header": { "en": "To status", "fa": "وضعیت جدید" } }
+        ],
+        "width": 120,
+        "args": { "id": "approvals", "idField": "actionDate", "texts": { "empty": { "en": "No history yet.", "fa": "هنوز سابقه‌ای ثبت نشده است." } } },
+        "rows": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "fields": ["action-date", "step-key", "action", "comment", "to-status", { "name": "actor", "hidden": true }],
+          "where": { "request": "param:id" },
+          "sort": ["action-date", "id"],
+          "lookups": { "actorName": "actor.{FirstName} {LastName}" },
+          "as": { "actionDate": "action-date", "stepKey": "step-key", "toStatus": "to-status", "actor": "actorName" }
+        }
       }
     }
   }

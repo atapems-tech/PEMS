@@ -49,6 +49,48 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
     },
+    "list": {
+      "mmd-evaluation-limits": {
+        "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          "evaluationProfile",
+          { "key": "status", "header": null },
+          { "key": "lowValue", "width": 100 },
+          { "key": "lowInclusive", "header": { "en": "Low included", "fa": "شامل پایین" }, "width": 90 },
+          { "key": "highValue", "width": 100 },
+          { "key": "highInclusive", "header": { "en": "High included", "fa": "شامل بالا" }, "width": 90 },
+          { "key": "isActive", "width": 80 }
+        ],
+        "width": 130,
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-evaluation-limit-active?id={evaluationLimitId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-evaluation-limits", "idField": "evaluationLimitId" },
+        "rows": {
+          "as": {
+            "evaluationProfileId": "evaluation-profile",
+            "lowValue": "low-value",
+            "highValue": "high-value",
+            "lowInclusive": "low-inclusive",
+            "highInclusive": "high-inclusive",
+            "isActive": "is-active",
+            "evaluationLimitId": "id"
+          },
+          "search": ["status"],
+          "sort": ["evaluation-profile", "id"],
+          "lookups": { "evaluationProfile": "evaluation-profile.code" }
+        }
+      }
+    },
     "form": {
       "mmd-add-evaluation-limit": {
         "title": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" },
@@ -94,6 +136,26 @@
           { "name": "highInclusive", "label": { "en": "High value included", "fa": "شامل مقدار بالا" }, "kind": "checkbox" }
         ],
         "columns": 1
+      },
+      "mmd-toggle-evaluation-limit-active": {
+        "title": { "en": "Activate or deactivate evaluation limit", "fa": "فعال یا غیرفعال کردن آستانه‌ی ارزیابی" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
+    },
+    "sources": {
+      "mmd-profiles-choices": {
+        "version": 1,
+        "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
+        "description": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.evaluation-profile", "label": "code", "activeOnly": false } }
       }
     }
   }

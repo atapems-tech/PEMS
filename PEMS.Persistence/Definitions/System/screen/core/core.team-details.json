@@ -12,21 +12,11 @@
     "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "team-details",
-      "origin": {
-        "kind": "page",
-        "key": "team-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "team-details", "origin": { "kind": "page", "key": "team-details" } },
     "pages": {
       "team-details": {
         "version": 1,
-        "title": {
-          "en": "Team",
-          "fa": "تیم"
-        },
+        "title": { "en": "Team", "fa": "تیم" },
         "description": {
           "en": "One team: members, sub-teams and shifts, positions and the assignment history (page definition)",
           "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
@@ -40,315 +30,79 @@
               {
                 "id": "t-name",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Team",
-                    "fa": "تیم"
-                  },
-                  "icon": "bi-people"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "name"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Team", "fa": "تیم" }, "icon": "bi-people" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "name" } } }
               },
               {
                 "id": "t-code",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Code",
-                    "fa": "کد"
-                  },
-                  "icon": "bi-hash"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "code"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Code", "fa": "کد" }, "icon": "bi-hash" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "code" } } }
               },
               {
                 "id": "t-kind",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Kind",
-                    "fa": "نوع"
-                  },
-                  "icon": "bi-diagram-3"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "kind"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Kind", "fa": "نوع" }, "icon": "bi-diagram-3" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "kind" } } }
               },
               {
                 "id": "t-discipline",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Discipline",
-                    "fa": "دیسیپلین"
-                  },
-                  "icon": "bi-gear"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "discipline"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Discipline", "fa": "دیسیپلین" }, "icon": "bi-gear" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "discipline" } } }
               },
               {
                 "id": "t-supervisor",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Supervisor",
-                    "fa": "سرپرست"
-                  },
-                  "icon": "bi-person-badge"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "supervisor"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Supervisor", "fa": "سرپرست" }, "icon": "bi-person-badge" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "supervisor" } } }
               },
               {
                 "id": "t-members",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Members",
-                    "fa": "اعضا"
-                  },
-                  "icon": "bi-person-check"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "members"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Members", "fa": "اعضا" }, "icon": "bi-person-check" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "members" } } }
               },
               {
                 "id": "t-positions",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Positions",
-                    "fa": "سمت‌ها"
-                  },
-                  "icon": "bi-briefcase"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "positions"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Positions", "fa": "سمت‌ها" }, "icon": "bi-briefcase" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "positions" } } }
               },
               {
                 "id": "t-vacant",
                 "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Vacant positions",
-                    "fa": "سمت‌های خالی"
-                  },
-                  "icon": "bi-person-dash"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/team-profile?f.teamId={{params.teamId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "vacantPositions"
-                    }
-                  }
-                }
+                "inputs": { "label": { "en": "Vacant positions", "fa": "سمت‌های خالی" }, "icon": "bi-person-dash" },
+                "bindings": { "record": { "source": "/d/team-profile?f.teamId={{params.teamId|url}}", "first": true, "map": { "value": "vacantPositions" } } }
               },
               {
                 "id": "back",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "back",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/teams",
-                      "text": {
-                        "en": "Back to the teams",
-                        "fa": "بازگشت به تیم‌ها"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "back", "blocks": [{ "type": "link", "href": "/p/teams", "text": { "en": "Back to the teams", "fa": "بازگشت به تیم‌ها" } }] }
               },
               {
                 "id": "chart",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "chart",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/team-org-chart",
-                      "text": {
-                        "en": "Organization chart",
-                        "fa": "نمودار سازمانی"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "chart", "blocks": [{ "type": "link", "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] }
               },
               {
                 "id": "h-members",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-members",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Members",
-                        "fa": "اعضا"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-members", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } }] }
               },
               {
                 "id": "add-member",
                 "component": "content-blocks",
                 "inputs": {
                   "id": "add-member",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/team-member-add?teamId={{params.teamId|url}}",
-                      "text": {
-                        "en": "Add a member",
-                        "fa": "افزودن عضو"
-                      }
-                    }
-                  ]
+                  "blocks": [{ "type": "link", "href": "/f/team-member-add?teamId={{params.teamId|url}}", "text": { "en": "Add a member", "fa": "افزودن عضو" } }]
                 }
               },
-              {
-                "id": "members",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 260,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "members",
-                  "url": "/d/team-members?f.teamId={{params.teamId|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "employeeName",
-                      "header": {
-                        "en": "Employee",
-                        "fa": "کارمند"
-                      },
-                      "width": 220
-                    },
-                    {
-                      "key": "roleName",
-                      "header": {
-                        "en": "Role",
-                        "fa": "نقش"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "joined",
-                      "header": {
-                        "en": "Joined",
-                        "fa": "عضویت"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 240,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "move",
-                          "label": {
-                            "en": "Move",
-                            "fa": "انتقال"
-                          },
-                          "url": "/f/team-member-move?employeeId={raw.employee}&fromTeamId={{params.teamId|url}}",
-                          "method": "get"
-                        },
-                        {
-                          "key": "remove",
-                          "url": "/a/team-member-remove",
-                          "method": "post",
-                          "confirm": {
-                            "en": "Remove this member from the team?",
-                            "fa": "این عضو از تیم خارج شود؟"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
+              { "id": "members", "component": "def:team-members", "inputs": { "asked": "?f.teamId={{params.teamId|url}}" } },
               {
                 "id": "h-nodes",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-nodes",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Sub-teams and shifts",
-                        "fa": "زیرتیم‌ها و شیفت‌ها"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-nodes", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" } }] }
               },
               {
                 "id": "add-node",
@@ -359,10 +113,7 @@
                     {
                       "type": "link",
                       "href": "/f/team-sub-create?parentTeamId={{params.teamId|url}}",
-                      "text": {
-                        "en": "Create a sub-team or shift",
-                        "fa": "ساخت زیرتیم یا شیفت"
-                      }
+                      "text": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" }
                     }
                   ]
                 }
@@ -370,68 +121,19 @@
               {
                 "id": "nodes",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 260,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "settings": { "pageSize": 10, "height": 260, "variant": "embedded", "density": "compact" },
                 "inputs": {
                   "id": "nodes",
                   "url": "/d/team-sub-nodes?f.teamId={{params.teamId|url}}",
                   "idField": "teamId",
                   "columns": [
-                    {
-                      "key": "code",
-                      "width": 110
-                    },
-                    {
-                      "key": "name",
-                      "width": 200
-                    },
-                    {
-                      "key": "kind",
-                      "header": {
-                        "en": "Kind",
-                        "fa": "نوع"
-                      },
-                      "width": 100
-                    },
-                    {
-                      "key": "supervisor",
-                      "header": {
-                        "en": "Supervisor",
-                        "fa": "سرپرست"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "members",
-                      "header": {
-                        "en": "Members",
-                        "fa": "اعضا"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
-                    {
-                      "key": "positions",
-                      "header": {
-                        "en": "Positions",
-                        "fa": "سمت‌ها"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "vacantPositions",
-                      "header": {
-                        "en": "Vacant",
-                        "fa": "خالی"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
+                    { "key": "code", "width": 110 },
+                    { "key": "name", "width": 200 },
+                    { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 100 },
+                    { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
+                    { "key": "members", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
+                    { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
+                    { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
                     {
                       "key": "_actions",
                       "type": "actions",
@@ -439,32 +141,14 @@
                       "sortable": false,
                       "filterable": false,
                       "actions": [
-                        {
-                          "key": "open",
-                          "url": "/p/team-details?teamId={id}",
-                          "method": "get"
-                        },
-                        {
-                          "key": "move",
-                          "label": {
-                            "en": "Move",
-                            "fa": "جابه‌جایی"
-                          },
-                          "url": "/f/team-node-move?teamId={id}",
-                          "method": "get"
-                        },
+                        { "key": "open", "url": "/p/team-details?teamId={id}", "method": "get" },
+                        { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-node-move?teamId={id}", "method": "get" },
                         {
                           "key": "deactivate",
-                          "label": {
-                            "en": "Deactivate",
-                            "fa": "غیرفعال"
-                          },
+                          "label": { "en": "Deactivate", "fa": "غیرفعال" },
                           "url": "/a/team-node-deactivate",
                           "method": "post",
-                          "confirm": {
-                            "en": "Deactivate this node?",
-                            "fa": "این گره غیرفعال شود؟"
-                          }
+                          "confirm": { "en": "Deactivate this node?", "fa": "این گره غیرفعال شود؟" }
                         }
                       ]
                     }
@@ -474,88 +158,31 @@
               {
                 "id": "h-positions",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-positions",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Positions",
-                        "fa": "سمت‌ها"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-positions", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Positions", "fa": "سمت‌ها" } }] }
               },
               {
                 "id": "add-position",
                 "component": "content-blocks",
                 "inputs": {
                   "id": "add-position",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/team-position-create?teamId={{params.teamId|url}}",
-                      "text": {
-                        "en": "Create a position",
-                        "fa": "ساخت سمت"
-                      }
-                    }
-                  ]
+                  "blocks": [{ "type": "link", "href": "/f/team-position-create?teamId={{params.teamId|url}}", "text": { "en": "Create a position", "fa": "ساخت سمت" } }]
                 }
               },
               {
                 "id": "positions",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 320,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "settings": { "pageSize": 10, "height": 320, "variant": "embedded", "density": "compact" },
                 "inputs": {
                   "id": "positions",
                   "url": "/d/team-positions?f.teamId={{params.teamId|url}}",
                   "idField": "positionId",
                   "columns": [
-                    {
-                      "key": "title",
-                      "header": {
-                        "en": "Position",
-                        "fa": "سمت"
-                      },
-                      "width": 220
-                    },
-                    {
-                      "key": "description",
-                      "width": 220
-                    },
-                    {
-                      "key": "sortOrder",
-                      "width": 80,
-                      "type": "number"
-                    },
-                    {
-                      "key": "occupant",
-                      "header": {
-                        "en": "Occupant",
-                        "fa": "متصدی"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "status",
-                      "width": 100
-                    },
-                    {
-                      "key": "since",
-                      "header": {
-                        "en": "Since",
-                        "fa": "از"
-                      },
-                      "width": 110
-                    },
+                    { "key": "title", "header": { "en": "Position", "fa": "سمت" }, "width": 220 },
+                    { "key": "description", "width": 220 },
+                    { "key": "sortOrder", "width": 80, "type": "number" },
+                    { "key": "occupant", "header": { "en": "Occupant", "fa": "متصدی" }, "width": 180 },
+                    { "key": "status", "width": 100 },
+                    { "key": "since", "header": { "en": "Since", "fa": "از" }, "width": 110 },
                     {
                       "key": "_actions",
                       "type": "actions",
@@ -565,32 +192,20 @@
                       "actions": [
                         {
                           "key": "assign",
-                          "label": {
-                            "en": "Assign",
-                            "fa": "تخصیص"
-                          },
+                          "label": { "en": "Assign", "fa": "تخصیص" },
                           "url": "/f/team-position-assign?positionId={id}&returnTeamId={{params.teamId|url}}",
                           "method": "get"
                         },
                         {
                           "key": "vacate",
-                          "label": {
-                            "en": "Vacate",
-                            "fa": "خالی"
-                          },
+                          "label": { "en": "Vacate", "fa": "خالی" },
                           "url": "/a/team-position-vacate",
                           "method": "post",
-                          "confirm": {
-                            "en": "Make this position vacant?",
-                            "fa": "این سمت خالی شود؟"
-                          }
+                          "confirm": { "en": "Make this position vacant?", "fa": "این سمت خالی شود؟" }
                         },
                         {
                           "key": "move-employee",
-                          "label": {
-                            "en": "Move employee",
-                            "fa": "جابه‌جایی کارمند"
-                          },
+                          "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
                           "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}",
                           "method": "get"
                         },
@@ -601,25 +216,16 @@
                         },
                         {
                           "key": "move",
-                          "label": {
-                            "en": "Move",
-                            "fa": "جابه‌جایی"
-                          },
+                          "label": { "en": "Move", "fa": "جابه‌جایی" },
                           "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}",
                           "method": "get"
                         },
                         {
                           "key": "deactivate",
-                          "label": {
-                            "en": "Deactivate",
-                            "fa": "غیرفعال"
-                          },
+                          "label": { "en": "Deactivate", "fa": "غیرفعال" },
                           "url": "/a/team-position-deactivate",
                           "method": "post",
-                          "confirm": {
-                            "en": "Deactivate this position?",
-                            "fa": "این سمت غیرفعال شود؟"
-                          }
+                          "confirm": { "en": "Deactivate this position?", "fa": "این سمت غیرفعال شود؟" }
                         }
                       ]
                     }
@@ -629,74 +235,22 @@
               {
                 "id": "h-history",
                 "component": "content-blocks",
-                "inputs": {
-                  "id": "h-history",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Assignment history",
-                        "fa": "تاریخچه تخصیص"
-                      }
-                    }
-                  ]
-                }
+                "inputs": { "id": "h-history", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Assignment history", "fa": "تاریخچه تخصیص" } }] }
               },
               {
                 "id": "history",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 10,
-                  "height": 260,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "settings": { "pageSize": 10, "height": 260, "variant": "embedded", "density": "compact" },
                 "inputs": {
                   "id": "history",
                   "url": "/d/team-assignment-history?f.teamId={{params.teamId|url}}",
                   "idField": "started",
                   "columns": [
-                    {
-                      "key": "position",
-                      "header": {
-                        "en": "Position",
-                        "fa": "سمت"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "employee",
-                      "header": {
-                        "en": "Employee",
-                        "fa": "کارمند"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "started",
-                      "header": {
-                        "en": "From",
-                        "fa": "از"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "ended",
-                      "header": {
-                        "en": "To",
-                        "fa": "تا"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "notes",
-                      "header": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      },
-                      "width": 280
-                    }
+                    { "key": "position", "header": { "en": "Position", "fa": "سمت" }, "width": 200 },
+                    { "key": "employee", "header": { "en": "Employee", "fa": "کارمند" }, "width": 200 },
+                    { "key": "started", "header": { "en": "From", "fa": "از" }, "width": 120 },
+                    { "key": "ended", "header": { "en": "To", "fa": "تا" }, "width": 120 },
+                    { "key": "notes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 280 }
                   ]
                 }
               }
@@ -708,53 +262,30 @@
     "forms": {
       "team-node-move": {
         "version": 1,
-        "title": {
-          "en": "Move a team node",
-          "fa": "جابه‌جایی گره تیم"
-        },
-        "description": {
-          "en": "Move a team node",
-          "fa": "جابه‌جایی گره تیم"
-        },
+        "title": { "en": "Move a team node", "fa": "جابه‌جایی گره تیم" },
+        "description": { "en": "Move a team node", "fa": "جابه‌جایی گره تیم" },
         "payload": {
           "id": "team-node-move",
-          "title": {
-            "en": "Move a team node",
-            "fa": "جابه‌جایی گره تیم"
-          },
+          "title": { "en": "Move a team node", "fa": "جابه‌جایی گره تیم" },
           "actionKey": "team-node-move",
           "columns": 2,
           "fields": [
             {
               "name": "teamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
+              "label": { "en": "Team id", "fa": "شناسه تیم" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Team id is required.", "fa": "شناسه تیم الزامی است." } }
             },
             {
               "name": "newParentTeamId",
-              "label": {
-                "en": "New parent team (empty = root)",
-                "fa": "تیم والد جدید (خالی = ریشه)"
-              },
+              "label": { "en": "New parent team (empty = root)", "fa": "تیم والد جدید (خالی = ریشه)" },
               "kind": "select",
               "optionsFrom": "team-team-nodes"
             },
             {
               "name": "newMaintenanceGroupId",
-              "label": {
-                "en": "New maintenance group (empty = keep)",
-                "fa": "گروه نگهداری جدید (خالی = بدون تغییر)"
-              },
+              "label": { "en": "New maintenance group (empty = keep)", "fa": "گروه نگهداری جدید (خالی = بدون تغییر)" },
               "kind": "select",
               "optionsFrom": "team-groups"
             }
@@ -763,565 +294,261 @@
       },
       "team-position-assign": {
         "version": 1,
-        "title": {
-          "en": "Assign an employee to a position",
-          "fa": "تخصیص کارمند به سمت"
-        },
-        "description": {
-          "en": "Assign an employee to a position",
-          "fa": "تخصیص کارمند به سمت"
-        },
+        "title": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
+        "description": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
         "payload": {
           "id": "team-position-assign",
           "openIn": "dialog",
-          "title": {
-            "en": "Assign an employee to a position",
-            "fa": "تخصیص کارمند به سمت"
-          },
-          "submitLabel": {
-            "en": "Assign",
-            "fa": "تخصیص"
-          },
+          "title": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
+          "submitLabel": { "en": "Assign", "fa": "تخصیص" },
           "actionKey": "team-position-assign",
           "columns": 2,
           "fields": [
             {
               "name": "positionId",
-              "label": {
-                "en": "Position id",
-                "fa": "شناسه سمت"
-              },
+              "label": { "en": "Position id", "fa": "شناسه سمت" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Position id is required.",
-                  "fa": "شناسه سمت الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Position id is required.", "fa": "شناسه سمت الزامی است." } }
             },
             {
               "name": "returnTeamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
+              "label": { "en": "Team id", "fa": "شناسه تیم" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Team id is required.", "fa": "شناسه تیم الزامی است." } }
             },
             {
               "name": "employeeId",
-              "label": {
-                "en": "Employee",
-                "fa": "کارمند"
-              },
+              "label": { "en": "Employee", "fa": "کارمند" },
               "kind": "select",
               "optionsFrom": "team-employees",
               "searched": true,
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Employee is required.",
-                  "fa": "کارمند الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Employee is required.", "fa": "کارمند الزامی است." } }
             },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "یادداشت"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "span": 2
-            }
+            { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "kind": "text", "maxLength": 500, "span": 2 }
           ]
         }
       },
       "team-position-create": {
         "version": 1,
-        "title": {
-          "en": "Create a position",
-          "fa": "ساخت سمت"
-        },
-        "description": {
-          "en": "Create a position",
-          "fa": "ساخت سمت"
-        },
+        "title": { "en": "Create a position", "fa": "ساخت سمت" },
+        "description": { "en": "Create a position", "fa": "ساخت سمت" },
         "payload": {
           "id": "team-position-create",
           "openIn": "dialog",
-          "title": {
-            "en": "Create a position",
-            "fa": "ساخت سمت"
-          },
-          "submitLabel": {
-            "en": "Create",
-            "fa": "ساخت"
-          },
+          "title": { "en": "Create a position", "fa": "ساخت سمت" },
+          "submitLabel": { "en": "Create", "fa": "ساخت" },
           "actionKey": "team-position-create",
           "columns": 2,
           "fields": [
             {
               "name": "teamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
+              "label": { "en": "Team id", "fa": "شناسه تیم" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Team id is required.", "fa": "شناسه تیم الزامی است." } }
             },
             {
               "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
+              "label": { "en": "Title", "fa": "عنوان" },
               "kind": "text",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Title is required.",
-                  "fa": "عنوان الزامی است."
-                }
-              },
+              "messages": { "required": { "en": "Title is required.", "fa": "عنوان الزامی است." } },
               "maxLength": 150
             },
             {
               "name": "sortOrder",
-              "label": {
-                "en": "Sort order",
-                "fa": "ترتیب"
-              },
+              "label": { "en": "Sort order", "fa": "ترتیب" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Sort order is required.",
-                  "fa": "ترتیب الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Sort order is required.", "fa": "ترتیب الزامی است." } }
             },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "span": 2
-            }
+            { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "text", "maxLength": 500, "span": 2 }
           ]
         }
       },
       "team-position-move": {
         "version": 1,
-        "title": {
-          "en": "Move a position",
-          "fa": "جابه‌جایی سمت"
-        },
-        "description": {
-          "en": "Move a position",
-          "fa": "جابه‌جایی سمت"
-        },
+        "title": { "en": "Move a position", "fa": "جابه‌جایی سمت" },
+        "description": { "en": "Move a position", "fa": "جابه‌جایی سمت" },
         "payload": {
           "id": "team-position-move",
           "openIn": "dialog",
-          "title": {
-            "en": "Move a position",
-            "fa": "جابه‌جایی سمت"
-          },
-          "submitLabel": {
-            "en": "Move",
-            "fa": "جابه‌جایی"
-          },
+          "title": { "en": "Move a position", "fa": "جابه‌جایی سمت" },
+          "submitLabel": { "en": "Move", "fa": "جابه‌جایی" },
           "actionKey": "team-position-move",
           "columns": 2,
           "fields": [
             {
               "name": "positionId",
-              "label": {
-                "en": "Position id",
-                "fa": "شناسه سمت"
-              },
+              "label": { "en": "Position id", "fa": "شناسه سمت" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Position id is required.",
-                  "fa": "شناسه سمت الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Position id is required.", "fa": "شناسه سمت الزامی است." } }
             },
             {
               "name": "returnTeamId",
-              "label": {
-                "en": "Current team id",
-                "fa": "شناسه تیم فعلی"
-              },
+              "label": { "en": "Current team id", "fa": "شناسه تیم فعلی" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Current team id is required.",
-                  "fa": "شناسه تیم فعلی الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Current team id is required.", "fa": "شناسه تیم فعلی الزامی است." } }
             },
             {
               "name": "newTeamId",
-              "label": {
-                "en": "New team",
-                "fa": "تیم جدید"
-              },
+              "label": { "en": "New team", "fa": "تیم جدید" },
               "kind": "select",
               "optionsFrom": "team-team-nodes",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "New team is required.",
-                  "fa": "تیم جدید الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "New team is required.", "fa": "تیم جدید الزامی است." } }
             }
           ]
         }
       },
       "team-position-move-employee": {
         "version": 1,
-        "title": {
-          "en": "Move an employee between positions",
-          "fa": "جابه‌جایی کارمند بین سمت‌ها"
-        },
-        "description": {
-          "en": "Move an employee between positions",
-          "fa": "جابه‌جایی کارمند بین سمت‌ها"
-        },
+        "title": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
+        "description": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
         "payload": {
           "id": "team-position-move-employee",
           "openIn": "dialog",
-          "title": {
-            "en": "Move an employee between positions",
-            "fa": "جابه‌جایی کارمند بین سمت‌ها"
-          },
-          "submitLabel": {
-            "en": "Move",
-            "fa": "جابه‌جایی"
-          },
+          "title": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
+          "submitLabel": { "en": "Move", "fa": "جابه‌جایی" },
           "actionKey": "team-position-move-employee",
           "columns": 2,
           "fields": [
             {
               "name": "fromPositionId",
-              "label": {
-                "en": "From position id",
-                "fa": "از سمت"
-              },
+              "label": { "en": "From position id", "fa": "از سمت" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "From position id is required.",
-                  "fa": "از سمت الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "From position id is required.", "fa": "از سمت الزامی است." } }
             },
             {
               "name": "returnTeamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
+              "label": { "en": "Team id", "fa": "شناسه تیم" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Team id is required.", "fa": "شناسه تیم الزامی است." } }
             },
             {
               "name": "toPositionId",
-              "label": {
-                "en": "To vacant position",
-                "fa": "به سمت خالی"
-              },
+              "label": { "en": "To vacant position", "fa": "به سمت خالی" },
               "kind": "select",
               "optionsFrom": "team-vacant-positions",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "To vacant position is required.",
-                  "fa": "به سمت خالی الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "To vacant position is required.", "fa": "به سمت خالی الزامی است." } }
             },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "یادداشت"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "span": 2
-            }
+            { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "kind": "text", "maxLength": 500, "span": 2 }
           ]
         }
       },
       "team-position-update": {
         "version": 1,
-        "title": {
-          "en": "Edit a position",
-          "fa": "ویرایش سمت"
-        },
-        "description": {
-          "en": "Edit a position",
-          "fa": "ویرایش سمت"
-        },
+        "title": { "en": "Edit a position", "fa": "ویرایش سمت" },
+        "description": { "en": "Edit a position", "fa": "ویرایش سمت" },
         "payload": {
           "id": "team-position-update",
           "openIn": "dialog",
-          "title": {
-            "en": "Edit a position",
-            "fa": "ویرایش سمت"
-          },
+          "title": { "en": "Edit a position", "fa": "ویرایش سمت" },
           "actionKey": "team-position-update",
           "columns": 2,
           "fields": [
             {
               "name": "positionId",
-              "label": {
-                "en": "Position id",
-                "fa": "شناسه سمت"
-              },
+              "label": { "en": "Position id", "fa": "شناسه سمت" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Position id is required.",
-                  "fa": "شناسه سمت الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Position id is required.", "fa": "شناسه سمت الزامی است." } }
             },
             {
               "name": "returnTeamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
+              "label": { "en": "Team id", "fa": "شناسه تیم" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Team id is required.", "fa": "شناسه تیم الزامی است." } }
             },
             {
               "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
+              "label": { "en": "Title", "fa": "عنوان" },
               "kind": "text",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Title is required.",
-                  "fa": "عنوان الزامی است."
-                }
-              },
+              "messages": { "required": { "en": "Title is required.", "fa": "عنوان الزامی است." } },
               "maxLength": 150
             },
             {
               "name": "sortOrder",
-              "label": {
-                "en": "Sort order",
-                "fa": "ترتیب"
-              },
+              "label": { "en": "Sort order", "fa": "ترتیب" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Sort order is required.",
-                  "fa": "ترتیب الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Sort order is required.", "fa": "ترتیب الزامی است." } }
             },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "span": 2
-            }
+            { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "text", "maxLength": 500, "span": 2 }
           ]
         }
       },
       "team-sub-create": {
         "version": 1,
-        "title": {
-          "en": "Create a sub-team or shift",
-          "fa": "ساخت زیرتیم یا شیفت"
-        },
-        "description": {
-          "en": "Create a sub-team or shift",
-          "fa": "ساخت زیرتیم یا شیفت"
-        },
+        "title": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" },
+        "description": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" },
         "payload": {
           "id": "team-sub-create",
           "openIn": "dialog",
-          "title": {
-            "en": "Create a sub-team or shift",
-            "fa": "ساخت زیرتیم یا شیفت"
-          },
-          "submitLabel": {
-            "en": "Create",
-            "fa": "ساخت"
-          },
+          "title": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" },
+          "submitLabel": { "en": "Create", "fa": "ساخت" },
           "actionKey": "team-sub-create",
           "columns": 2,
           "fields": [
             {
               "name": "parentTeamId",
-              "label": {
-                "en": "Parent team id",
-                "fa": "شناسه تیم والد"
-              },
+              "label": { "en": "Parent team id", "fa": "شناسه تیم والد" },
               "kind": "number",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Parent team id is required.",
-                  "fa": "شناسه تیم والد الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Parent team id is required.", "fa": "شناسه تیم والد الزامی است." } }
             },
             {
               "name": "maintenanceGroupId",
-              "label": {
-                "en": "Maintenance group",
-                "fa": "گروه نگهداری"
-              },
+              "label": { "en": "Maintenance group", "fa": "گروه نگهداری" },
               "kind": "select",
               "optionsFrom": "team-groups",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Maintenance group is required.",
-                  "fa": "گروه نگهداری الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Maintenance group is required.", "fa": "گروه نگهداری الزامی است." } }
             },
             {
               "name": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              },
+              "label": { "en": "Code", "fa": "کد" },
               "kind": "text",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Code is required.",
-                  "fa": "کد الزامی است."
-                }
-              },
+              "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } },
               "maxLength": 50
             },
             {
               "name": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              },
+              "label": { "en": "Name", "fa": "نام" },
               "kind": "text",
               "required": true,
-              "messages": {
-                "required": {
-                  "en": "Name is required.",
-                  "fa": "نام الزامی است."
-                }
-              },
+              "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } },
               "maxLength": 150
             },
             {
               "name": "nodeKind",
-              "label": {
-                "en": "Kind",
-                "fa": "نوع"
-              },
+              "label": { "en": "Kind", "fa": "نوع" },
               "kind": "select",
               "required": true,
               "optionsFrom": "organization.team.node-kind.options",
-              "messages": {
-                "required": {
-                  "en": "Kind is required.",
-                  "fa": "نوع الزامی است."
-                }
-              }
+              "messages": { "required": { "en": "Kind is required.", "fa": "نوع الزامی است." } }
             },
-            {
-              "name": "supervisorEmployeeId",
-              "label": {
-                "en": "Supervisor",
-                "fa": "سرپرست"
-              },
-              "kind": "select",
-              "optionsFrom": "team-employees",
-              "searched": true
-            }
+            { "name": "supervisorEmployeeId", "label": { "en": "Supervisor", "fa": "سرپرست" }, "kind": "select", "optionsFrom": "team-employees", "searched": true }
           ]
         }
       }
     },
     "sources": {
-      "team-maintenance-roles": {
-        "version": 1,
-        "title": {
-          "en": "Maintenance roles",
-          "fa": "نقش‌های نگهداری"
-        },
-        "description": {
-          "en": "Maintenance roles",
-          "fa": "نقش‌های نگهداری"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "maintenance.role", "label": "{name} ({discipline.name})", "order": "name" }
-        }
-      },
       "team-team-nodes": {
         "version": 1,
-        "title": {
-          "en": "Team nodes",
-          "fa": "گره‌های تیم"
-        },
-        "description": {
-          "en": "Team nodes",
-          "fa": "گره‌های تیم"
-        },
+        "title": { "en": "Team nodes", "fa": "گره‌های تیم" },
+        "description": { "en": "Team nodes", "fa": "گره‌های تیم" },
         "payload": {
           "kind": "provider",
           "provider": "record-options",

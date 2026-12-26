@@ -60,6 +60,30 @@
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": { "fromDecision": { "permission": "RCMFMEA.Approve" } }
     },
+    "list": {
+      "strategy-history": {
+        "title": { "en": "Strategy history", "fa": "تاریخچه استراتژی" },
+        "table": "def:related-table",
+        "columns": [
+          "when",
+          "who",
+          { "key": "action", "width": 140 },
+          { "key": "fromStatus", "width": 120, "header": { "en": "From Status", "fa": "از وضعیت" } },
+          { "key": "toStatus", "width": 120, "header": { "en": "To Status", "fa": "به وضعیت" } },
+          { "key": "summary", "width": 280 },
+          { "key": "comment", "width": 240 }
+        ],
+        "width": 160,
+        "args": { "id": "strategy-history", "idField": "id", "title": null },
+        "rows": {
+          "permission": "MaintenanceStrategy.View",
+          "fields": ["timestamp", "actor-name", "action", "from-status", "to-status", "changes-summary", "comment", { "name": "strategy", "hidden": true }],
+          "where": { "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
+          "sort": ["-timestamp"],
+          "as": { "when": "timestamp", "who": "actor-name", "fromStatus": "from-status", "toStatus": "to-status", "summary": "changes-summary" }
+        }
+      }
+    },
     "form": {
       "strategy-override-approve": {
         "title": { "en": "Approve the override", "fa": "تایید Override" },

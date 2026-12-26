@@ -73,46 +73,133 @@
       },
       "grants": [{ "permission": "ProcurementPackage.View", "fields": ["bid-number"] }]
     },
-    "sources": {
+    "list": {
       "tender-bids": {
-        "version": 1,
-        "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
-        "description": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Tender.View",
-          "parameters": {
-            "recordType": "core.bid",
-            "fields": [
-              "id",
-              "bid-number",
-              "bid-status",
-              "original-value",
-              "negotiated-value",
-              "currency",
-              { "name": "vendor", "hidden": true },
-              { "name": "tender", "hidden": true }
-            ],
-            "where": { "tender": "param:id" },
-            "sort": ["id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }, { "name": "tenderStatus", "field": "tender", "label": "tender-status" }],
-            "counts": [
-              { "name": "technicalPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
-              { "name": "commercialPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
-              { "name": "waiting", "recordType": "core.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
-            ],
-            "computed": [
-              { "name": "technical", "expression": "row.technicalPassed > 0 ? 'Passed' : 'Pending'" },
-              { "name": "commercial", "expression": "row.commercialPassed > 0 ? 'Passed' : 'Pending'" },
-              { "name": "canEvaluate", "expression": "row.tenderStatus == 'Open' or row.tenderStatus == 'Closed'" },
-              { "name": "canNegotiate", "expression": "row.tenderStatus == 'Closed'" },
-              { "name": "canApproveNegotiation", "expression": "row.tenderStatus == 'Closed' and row.waiting > 0" },
-              { "name": "canSelectWinner", "expression": "row.tenderStatus == 'Closed' and row.technicalPassed > 0 and row.commercialPassed > 0" }
-            ],
-            "as": { "bidNumber": "bid-number", "status": "bid-status", "originalValue": "original-value", "negotiatedValue": "negotiated-value" }
+        "title": { "en": "Bids", "fa": "پیشنهادها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "vendorName", "width": 200, "sortable": false, "filterable": false },
+          { "key": "bidNumber", "header": { "en": "Bid", "fa": "پیشنهاد" }, "sortable": false, "filterable": false },
+          { "key": "status", "width": 110, "sortable": false, "filterable": false, "header": null },
+          { "key": "originalValue", "header": { "en": "Original", "fa": "اولیه" }, "sortable": false, "filterable": false },
+          { "key": "negotiatedValue", "header": { "en": "Negotiated", "fa": "پس از مذاکره" }, "sortable": false, "filterable": false },
+          { "key": "currency", "width": 80, "sortable": false, "filterable": false },
+          { "key": "technical", "header": { "en": "Technical", "fa": "فنی" }, "width": 100, "sortable": false, "filterable": false },
+          { "key": "commercial", "header": { "en": "Commercial", "fa": "بازرگانی" }, "width": 110, "sortable": false, "filterable": false }
+        ],
+        "width": 130,
+        "buttons": [
+          {
+            "key": "evaluate",
+            "label": { "en": "Record an evaluation", "fa": "ثبت ارزیابی" },
+            "url": "/f/tender-record-evaluation?bidId={id}&tenderId={{params.id}}",
+            "showWhen": "row.canEvaluate == true"
+          },
+          {
+            "key": "negotiate",
+            "label": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
+            "url": "/f/tender-request-negotiation?bidId={id}&tenderId={{params.id}}",
+            "showWhen": "row.canNegotiate == true"
+          },
+          {
+            "key": "approve-negotiation",
+            "label": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
+            "url": "/f/tender-approve-negotiation?bidId={id}&tenderId={{params.id}}",
+            "showWhen": "row.canApproveNegotiation == true"
+          },
+          {
+            "key": "winner",
+            "label": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
+            "url": "/f/tender-select-winner?bidId={id}&tenderId={{params.id}}",
+            "showWhen": "row.canSelectWinner == true"
           }
+        ],
+        "buttonsWidth": 360,
+        "args": { "id": "bids", "idField": "id" },
+        "rows": {
+          "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
+          "permission": "Tender.View",
+          "fields": [
+            "id",
+            "bid-number",
+            "bid-status",
+            "original-value",
+            "negotiated-value",
+            "currency",
+            { "name": "vendor", "hidden": true },
+            { "name": "tender", "hidden": true }
+          ],
+          "where": { "tender": "param:id" },
+          "sort": ["id"],
+          "lookups": { "vendorName": "vendor.Name", "tenderStatus": "tender.tender-status" },
+          "counts": [
+            { "name": "technicalPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
+            { "name": "commercialPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
+            { "name": "waiting", "recordType": "core.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
+          ],
+          "computed": [
+            { "name": "technical", "expression": "row.technicalPassed > 0 ? 'Passed' : 'Pending'" },
+            { "name": "commercial", "expression": "row.commercialPassed > 0 ? 'Passed' : 'Pending'" },
+            { "name": "canEvaluate", "expression": "row.tenderStatus == 'Open' or row.tenderStatus == 'Closed'" },
+            { "name": "canNegotiate", "expression": "row.tenderStatus == 'Closed'" },
+            { "name": "canApproveNegotiation", "expression": "row.tenderStatus == 'Closed' and row.waiting > 0" },
+            { "name": "canSelectWinner", "expression": "row.tenderStatus == 'Closed' and row.technicalPassed > 0 and row.commercialPassed > 0" }
+          ],
+          "as": { "bidNumber": "bid-number", "status": "bid-status", "originalValue": "original-value", "negotiatedValue": "negotiated-value" }
         }
+      }
+    },
+    "form": {
+      "tender-approve-negotiation": {
+        "title": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
+        "submitLabel": { "en": "Approve", "fa": "تأیید" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
+      },
+      "tender-record-evaluation": {
+        "title": { "en": "Record an evaluation", "fa": "ثبت ارزیابی" },
+        "submitLabel": { "en": "Record evaluation", "fa": "ثبت ارزیابی" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
+          {
+            "name": "evaluationType",
+            "label": { "en": "Evaluation", "fa": "ارزیابی" },
+            "kind": "select",
+            "optionsFrom": "core.bid-evaluation.evaluation-type.options",
+            "required": true
+          },
+          { "name": "decision", "label": { "en": "Decision", "fa": "تصمیم" }, "kind": "select", "optionsFrom": "core.bid-evaluation.decision.options", "required": true },
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "tender-request-negotiation": {
+        "title": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
+        "submitLabel": { "en": "Propose", "fa": "پیشنهاد" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
+          { "name": "negotiatedValue", "label": { "en": "New value", "fa": "مبلغ جدید" }, "kind": "number", "required": true },
+          { "name": "justification", "label": { "en": "Justification", "fa": "توجیه" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "tender-select-winner": {
+        "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
+        "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
       }
     }
   }

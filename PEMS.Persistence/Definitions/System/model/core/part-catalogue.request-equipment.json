@@ -72,6 +72,52 @@
         }
       }
     },
+    "list": {
+      "pc-request-equipment": {
+        "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 },
+          { "key": "installedQuantity", "header": { "en": "Installed quantity", "fa": "تعداد نصب" }, "width": 130 }
+        ],
+        "buttons": [
+          {
+            "key": "remove",
+            "label": { "en": "Remove", "fa": "حذف" },
+            "url": "/a/pc-request-remove-equipment",
+            "method": "post",
+            "confirm": { "en": "Remove this equipment line?", "fa": "این ردیف تجهیز حذف شود؟" },
+            "showWhen": "row.canRemove == true"
+          }
+        ],
+        "buttonsWidth": 100,
+        "args": { "id": "equipment", "idField": "id", "texts": { "empty": { "en": "No equipment lines.", "fa": "ردیف تجهیزی وجود ندارد." } } },
+        "rows": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
+          "where": { "request": "param:id" },
+          "sort": ["id"],
+          "lookups": { "tag": "equipment.{TagNumber} - {Name}" },
+          "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }],
+          "as": { "installedQuantity": "installed-quantity" }
+        },
+        "actions": {
+          "pc-request-remove-equipment": {
+            "title": { "en": "Remove the equipment line", "fa": "حذف خط تجهیز" },
+            "permission": "PartCatalogue.Create",
+            "success": { "en": "Removed.", "fa": "حذف شد." },
+            "steps": [
+              {
+                "as": "gone",
+                "handler": "record.delete",
+                "parameters": { "recordType": "part-catalogue.request-equipment", "gate": "edit" },
+                "values": { "id": "field:id" }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "pc-request-add-equipment": {
         "title": { "en": "Add equipment", "fa": "افزودن تجهیز" },

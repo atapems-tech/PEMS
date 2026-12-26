@@ -50,23 +50,27 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] }
     },
-    "sources": {
+    "list": {
       "irn-dispositions": {
-        "version": 1,
-        "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
-        "description": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Dispositions", "fa": "Dispositionها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "type": "date", "header": null },
+          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
+          { "key": "result", "width": 140 },
+          { "key": "notes", "width": 260 },
+          "workflowOutcome"
+        ],
+        "width": 150,
+        "args": { "id": "irnDispositions", "idField": "id" },
+        "rows": {
+          "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
           "permission": "IRN.View",
-          "parameters": {
-            "recordType": "warehouse.irn-disposition",
-            "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
-            "where": { "irn": "param:id" },
-            "sort": ["-dispositioned-date"],
-            "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{FirstName} {LastName}" }],
-            "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
-          }
+          "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
+          "where": { "irn": "param:id" },
+          "sort": ["-dispositioned-date"],
+          "lookups": { "by": "dispositioned-by.{FirstName} {LastName}" },
+          "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
         }
       }
     }

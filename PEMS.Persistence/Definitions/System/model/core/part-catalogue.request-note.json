@@ -43,6 +43,27 @@
         "create": { "anyOf": [{ "on": "request", "gate": "note" }], "message": { "fa": "برای این اقدام مجوز ندارید.", "en": "You are not authorized for this action." } }
       }
     },
+    "list": {
+      "pc-request-notes": {
+        "title": { "en": "Part Catalogue request: Notes", "fa": "درخواست کاتالوگ قطعه: Notes" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
+          { "key": "author", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140 },
+          { "key": "text", "width": 420 }
+        ],
+        "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },
+        "rows": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "fields": ["created-at", "step-key", "text", { "name": "author", "hidden": true }],
+          "where": { "request": "param:id" },
+          "sort": ["created-at", "id"],
+          "lookups": { "authorName": "author.{FirstName} {LastName}" },
+          "as": { "createdDate": "created-at", "stepKey": "step-key", "author": "authorName" }
+        }
+      }
+    },
     "form": {
       "pc-request-add-note": {
         "title": { "en": "Add a note", "fa": "افزودن یادداشت" },

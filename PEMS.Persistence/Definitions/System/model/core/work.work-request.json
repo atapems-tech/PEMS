@@ -318,6 +318,66 @@
           ],
           "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date", "status": "statusName" }
         }
+      },
+      "cmms-ops-wr-status": {
+        "title": { "en": "Work requests by status", "fa": "درخواست‌های کار به تفکیک وضعیت" },
+        "table": "data-grid",
+        "settings": { "pageSize": 20, "height": 320 },
+        "columns": [{ "key": "name", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 120, "type": "number" }],
+        "args": { "id": "wr-status", "idField": "name" },
+        "rows": {
+          "provider": "record-aggregate",
+          "parameters": {
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "draft", "fn": "count", "where": { "status": "draft" }, "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+              { "name": "submitted", "fn": "count", "where": { "status": "submitted" }, "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+              { "name": "underReview", "fn": "count", "where": { "status": "under-review" }, "label": { "en": "Under Review", "fa": "در حال بازبینی" } },
+              { "name": "approved", "fn": "count", "where": { "status": "approved" }, "label": { "en": "Approved", "fa": "تاییدشده" } },
+              { "name": "planned", "fn": "count", "where": { "status": "planned" }, "label": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
+              { "name": "converted", "fn": "count", "where": { "status": "converted" }, "label": { "en": "Converted", "fa": "تبدیل‌شده" } },
+              { "name": "rejected", "fn": "count", "where": { "status": "rejected" }, "label": { "en": "Rejected", "fa": "ردشده" } },
+              { "name": "cancelled", "fn": "count", "where": { "status": "cancelled" }, "label": { "en": "Cancelled", "fa": "لغوشده" } }
+            ],
+            "measureRows": { "label": "name", "value": "count" },
+            "maxRows": 200000,
+            "permission": "WorkOrder.View"
+          }
+        }
+      },
+      "equipment-work-requests": {
+        "title": { "en": "Work requests", "fa": "درخواست‌های کار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" } },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "priority", "width": 100, "header": null },
+          { "key": "requestedDate", "header": { "en": "Requested", "fa": "درخواست" }, "width": 120, "type": "date" },
+          { "key": "linkedWorkOrderNo", "header": { "en": "Work order", "fa": "دستور کار" } }
+        ],
+        "width": 140,
+        "args": { "id": "work-requests", "idField": "workRequestId" },
+        "rows": {
+          "title": { "en": "equipment work requests", "fa": "equipment work requests" },
+          "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
+          "where": {
+            "is-active": true,
+            "$or": [{ "equipment": "param:id" }, { "exists": { "model": "assets.asset", "match": { "id": "asset" }, "where": { "equipment": "param:id" } } }]
+          },
+          "sort": ["-requested-date", "-id"],
+          "counts": [
+            {
+              "name": "linkedWorkOrderNo",
+              "recordType": "work.work-order",
+              "parent": "source-work-request",
+              "measure": "latest",
+              "field": "work-order-number",
+              "everyRow": true
+            }
+          ],
+          "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
+        }
       }
     },
     "form": {
@@ -432,37 +492,6 @@
             "kind": "provider",
             "provider": "record-options",
             "parameters": { "recordType": "assets.functional-location", "value": "id", "label": "code", "path": { "own": true }, "permission": "WorkRequest.Create" }
-          }
-        }
-      }
-    },
-    "sources": {
-      "equipment-work-requests": {
-        "version": 1,
-        "title": { "en": "equipment work requests", "fa": "equipment work requests" },
-        "description": { "en": "equipment work requests", "fa": "equipment work requests" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.work-request",
-            "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
-            "where": {
-              "is-active": true,
-              "$or": [{ "equipment": "param:id" }, { "exists": { "model": "assets.asset", "match": { "id": "asset" }, "where": { "equipment": "param:id" } } }]
-            },
-            "sort": ["-requested-date", "-id"],
-            "counts": [
-              {
-                "name": "linkedWorkOrderNo",
-                "recordType": "work.work-order",
-                "parent": "source-work-request",
-                "measure": "latest",
-                "field": "work-order-number",
-                "everyRow": true
-              }
-            ],
-            "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
           }
         }
       }

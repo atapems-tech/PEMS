@@ -76,6 +76,75 @@
         }
       }
     },
+    "list": {
+      "pc-request-attachments": {
+        "title": { "en": "Part Catalogue request: Attachments", "fa": "درخواست کاتالوگ قطعه: Attachments" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
+          { "key": "kind", "width": 120 },
+          { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100 },
+          { "key": "uploadedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
+          { "key": "uploadedDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" }
+        ],
+        "buttons": [
+          { "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/a/pc-request-attachment?key={storageKey}&fileName={fileName}" },
+          {
+            "key": "remove",
+            "label": { "en": "Remove", "fa": "حذف" },
+            "url": "/a/pc-request-remove-attachment",
+            "method": "post",
+            "confirm": { "en": "Remove this attachment?", "fa": "این پیوست حذف شود؟" },
+            "showWhen": "row.canRemove == true"
+          }
+        ],
+        "buttonsWidth": 140,
+        "args": { "id": "attachments", "idField": "id", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
+        "rows": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "fields": ["file-name", "kind", "file-size", "created-at", "storage-key", { "name": "uploaded-by", "hidden": true }],
+          "where": { "request": "param:id", "is-active": true },
+          "sort": ["id"],
+          "lookups": { "uploader": "uploaded-by.{FirstName} {LastName}" },
+          "computed": [{ "name": "canRemove", "gate": "edit" }],
+          "as": { "fileName": "file-name", "fileSize": "file-size", "uploadedDate": "created-at", "storageKey": "storage-key", "uploadedBy": "uploader" }
+        },
+        "reads": {
+          "pc-request-files": {
+            "title": { "en": "Files of the requests the user sees", "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند" },
+            "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+            "fields": ["file-name", "storage-key"],
+            "where": { "is-active": true },
+            "as": { "fileName": "file-name", "storageKey": "storage-key" }
+          }
+        },
+        "actions": {
+          "pc-request-remove-attachment": {
+            "title": { "en": "Remove the attachment", "fa": "حذف پیوست" },
+            "permission": "PartCatalogue.Create",
+            "success": { "en": "Removed.", "fa": "حذف شد." },
+            "steps": [
+              {
+                "as": "gone",
+                "handler": "record.delete",
+                "parameters": { "recordType": "part-catalogue.request-attachment", "gate": "edit", "deactivate": true },
+                "values": { "id": "field:id" }
+              }
+            ]
+          },
+          "pc-request-attachment": {
+            "title": { "en": "Download an attachment", "fa": "دریافت پیوست" },
+            "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+            "handler": "file.download",
+            "field": "key",
+            "prefix": "part-catalogue",
+            "maxMb": 25,
+            "inline": true,
+            "authorizeBy": { "dataSource": "pc-request-files", "filter": "storageKey" }
+          }
+        }
+      }
+    },
     "form": {
       "pc-request-upload-attachment": {
         "title": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },

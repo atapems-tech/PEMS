@@ -34,6 +34,25 @@
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
     "access": { "everyone": ["read", "create", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "pc-admin-section-groups": {
+        "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: Section commodity groups" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" } }],
+        "width": 140,
+        "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-section-group?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "section-groups", "idField": "mapId" },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": [{ "name": "section", "hidden": true }, { "name": "commodity-group", "hidden": true }, "needs-confirmation", "id"],
+          "sort": ["section", "id"],
+          "lookups": { "sectionCode": "section.code", "group": "commodity-group.{description}-{code}" },
+          "as": { "mapId": "id", "section": "sectionCode", "needsConfirmation": "needs-confirmation" }
+        }
+      }
+    },
     "form": {
       "pc-admin-add-section-group": {
         "title": { "en": "Add a commodity group to a section", "fa": "افزودن گروه کالا به بخش" },
@@ -50,6 +69,13 @@
           { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "number", "required": true },
           { "name": "commodityGroupId", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number", "required": true }
         ],
+        "columns": 1
+      },
+      "pc-admin-remove-section-group": {
+        "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.delete" },
+        "fields": [{ "name": "id", "label": { "en": "Map id", "fa": "شناسه‌ی نگاشت" }, "kind": "number", "required": true, "hidden": true }],
         "columns": 1
       }
     }

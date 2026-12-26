@@ -176,46 +176,78 @@
             "where": { "is-active": true }
           }
         }
-      }
-    },
-    "sources": {
+      },
+      "inventory-recent-transactions": {
+        "title": { "en": "Recent inventory transactions", "fa": "تراکنش‌های اخیر موجودی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "transactionDate", "type": "date" },
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 300 },
+          { "key": "transactionType", "width": 120 },
+          { "key": "warehouse", "width": 110 },
+          { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
+          { "key": "reference", "header": { "en": "Reference", "fa": "مرجع" } }
+        ],
+        "width": 160,
+        "args": { "id": "recent", "idField": "inventoryTransactionId" },
+        "rows": {
+          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id"],
+          "as": {
+            "warehouse": "warehouseText",
+            "transactionDate": "transaction-date",
+            "materialItemId": "material-item",
+            "transactionType": "transaction-type",
+            "warehouseId": "warehouse",
+            "referenceType": "reference-type",
+            "referenceId": "reference-id",
+            "inventoryTransactionId": "id"
+          },
+          "sort": ["-transaction-date"],
+          "lookups": { "material": "material-item.{MaterialCode} - {Description}", "warehouseText": "warehouse.Code" },
+          "computed": [{ "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" }],
+          "limit": 50
+        }
+      },
       "material-item-transactions": {
-        "version": 1,
-        "title": { "en": "Recent transactions of a material", "fa": "تراکنش‌های اخیر یک ماده" },
-        "description": { "en": "Recent transactions of a material", "fa": "تراکنش‌های اخیر یک ماده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Recent transactions", "fa": "تراکنش‌های اخیر" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "date", "type": "date", "header": null },
+          { "key": "type", "width": 120, "header": null },
+          { "key": "warehouseCode", "width": 110 },
+          { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
+          { "key": "reference", "header": { "en": "Reference", "fa": "مرجع" } },
+          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "reasonText", "width": 240 }
+        ],
+        "width": 160,
+        "args": { "id": "transactions", "idField": "inventoryTransactionId" },
+        "rows": {
+          "title": { "en": "Recent transactions of a material", "fa": "تراکنش‌های اخیر یک ماده" },
           "permission": "MaterialItem.View",
-          "parameters": {
-            "recordType": "warehouse.movement",
-            "fields": [
-              "id",
-              "transaction-date",
-              "transaction-type",
-              "quantity",
-              "reference-type",
-              "reference-id",
-              "reason",
-              { "name": "warehouse", "hidden": true },
-              { "name": "employee", "hidden": true },
-              { "name": "material-item", "hidden": true }
-            ],
-            "where": { "material-item": "param:materialItemId" },
-            "sort": ["-transaction-date"],
-            "limit": 20,
-            "lookups": [
-              { "name": "warehouseCode", "field": "warehouse", "label": "Code" },
-              { "name": "employeeName", "field": "employee", "label": "{FirstName} {LastName}" },
-              { "name": "material", "field": "material-item", "label": "MaterialCode" }
-            ],
-            "computed": [
-              { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))" },
-              { "name": "by", "expression": "coalesce(row.employeeName, '-')" },
-              { "name": "reasonText", "expression": "coalesce(row.reason, '-')" }
-            ],
-            "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type" }
-          }
+          "fields": [
+            "id",
+            "transaction-date",
+            "transaction-type",
+            "quantity",
+            "reference-type",
+            "reference-id",
+            "reason",
+            { "name": "warehouse", "hidden": true },
+            { "name": "employee", "hidden": true },
+            { "name": "material-item", "hidden": true }
+          ],
+          "where": { "material-item": "param:materialItemId" },
+          "sort": ["-transaction-date"],
+          "limit": 20,
+          "lookups": { "warehouseCode": "warehouse.Code", "employeeName": "employee.{FirstName} {LastName}", "material": "material-item.MaterialCode" },
+          "computed": [
+            { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))" },
+            { "name": "by", "expression": "coalesce(row.employeeName, '-')" },
+            { "name": "reasonText", "expression": "coalesce(row.reason, '-')" }
+          ],
+          "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type" }
         }
       }
     }

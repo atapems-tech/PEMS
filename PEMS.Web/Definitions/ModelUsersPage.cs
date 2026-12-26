@@ -11,8 +11,8 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static partial class ModelUsersPage
 {
-    [GeneratedRegex(@"""url""\s*:\s*""/d/([a-z0-9.-]+)")]
-    private static partial Regex FirstList();
+    [GeneratedRegex(@"""url""\s*:\s*""/d/([a-z0-9.-]+)|""def:([a-z0-9.-]+)""")]
+    private static partial Regex Lists();
 
     public static async Task<string?> FindAsync(IDefinitionStore store, IDefinitionImpact? impact, string key, JsonObject model, CancellationToken ct)
     {
@@ -21,15 +21,20 @@ public static partial class ModelUsersPage
         if (impact is null) return null;
         var sources = (await store.ListPublishedAsync("data-source", "core", ct)).Where(s => Reads(s.PayloadJson, key)).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
         if (sources.Count == 0) return null;
-        var pages = (await store.ListPublishedAsync("page", "core", ct)).Where(p => FirstList().Match(p.PayloadJson) is { Success: true } list && sources.Contains(list.Groups[1].Value)).Select(p => p.Key);
+        var tables = (await store.ListPublishedAsync("component", "core", ct)).ToDictionary(d => d.Key, d => FirstList(d.PayloadJson, null), StringComparer.Ordinal);   // the lists that stand in pages
+        var pages = (await store.ListPublishedAsync("page", "core", ct)).Where(p => FirstList(p.PayloadJson, tables) is { } list && sources.Contains(list)).Select(p => p.Key);
         foreach (var page in InOrder(pages, key))
             if ((await impact.UsedByAsync("page", page, ct)).Any(u => u.Role == "menu-link")) return "/p/" + page;
         return null;
     }
 
+    /// <summary>The source of the first list of a page, written in it or in a table of a model it shows (<c>def:&lt;key&gt;</c>).</summary>
+    private static string? FirstList(string payload, Dictionary<string, string?>? tables)
+        => Lists().Matches(payload).Select(m => m.Groups[1].Success ? m.Groups[1].Value : tables?.GetValueOrDefault(m.Groups[2].Value)).FirstOrDefault(s => s is not null);
+
     /// <summary>The page the list of the model names, or its main list; null for a model without a list of its own.</summary>
     public static string? OwnList(JsonObject model)
-        => model["list"] is not JsonObject lists ? null : KindChecks.Str(lists["page"]) ?? (Main(model, lists.Where(l => l.Value is JsonObject).Select(l => l.Key)) is { } main ? "/p/" + main : null);
+        => model["list"] is not JsonObject lists ? null : KindChecks.Str(lists["page"]) ?? (Main(model, lists.Where(l => l.Value is JsonObject && !ModelSections.IsTable(l.Value)).Select(l => l.Key)) is { } main ? "/p/" + main : null);
 
     /// <summary>Of several lists of a model the one its place in the menu opens, else the first; null when there is none.</summary>
     public static string? Main(JsonObject model, IEnumerable<string> lists)

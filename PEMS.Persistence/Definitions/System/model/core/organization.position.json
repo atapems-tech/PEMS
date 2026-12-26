@@ -1220,6 +1220,17 @@
             ]
           }
         }
+      },
+      "organization-import-departments": {
+        "version": 1,
+        "title": { "en": "Active departments for the import template", "fa": "دپارتمان‌های فعال برای قالب ایمپورت" },
+        "description": { "en": "Active departments for the import template", "fa": "دپارتمان‌های فعال برای قالب ایمپورت" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": { "recordType": "organization.department", "fields": ["name"], "as": { "departmentId": "id" }, "sort": ["name"], "where": { "is-active": true } },
+          "roles": ["SystemAdmin"]
+        }
       }
     },
     "actions": {

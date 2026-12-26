@@ -115,14 +115,7 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
-    {
-        var refs = new List<DefinitionRef>();
-        if (JsonNode.Parse(payloadJson) is not JsonObject root) return refs;
-        foreach (var inst in Instances(root))
-            if (inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String)
-                refs.Add(ComponentTemplate.IsDefinitionRef((string)cv!) ? new DefinitionRef("component-definition", ComponentTemplate.KeyOf((string)cv!), "renders") : new DefinitionRef("component", (string)cv!, "renders"));
-        return refs;
-    }
+        => JsonNode.Parse(payloadJson) is JsonObject root ? Instances(root).SelectMany(PageDefinitionKind.ReferencesOfPart).ToList() : [];
 
     internal static IEnumerable<JsonObject> Instances(JsonObject root)
     {

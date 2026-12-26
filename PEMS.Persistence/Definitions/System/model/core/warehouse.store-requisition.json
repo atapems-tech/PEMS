@@ -283,6 +283,30 @@
           ],
           "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
         }
+      },
+      "warehouse-intake-lines": {
+        "title": { "fa": "اقلام دریافت انبار", "en": "Warehouse intake lines" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 480 },
+        "columns": [
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 300 },
+          { "key": "supply", "header": { "en": "Supply", "fa": "نوع تأمین" }, "type": "badge", "tones": { "Stock": "neutral", "DirectPurchase": "warning" } },
+          { "key": "required", "header": { "en": "Required", "fa": "مورد نیاز" } },
+          { "key": "sourced", "header": { "en": "Sourced", "fa": "تأمین‌شده" }, "width": 110 },
+          { "key": "unsourced", "header": { "en": "Open", "fa": "باز" }, "width": 100, "type": "number" },
+          { "key": "requisitions", "header": { "en": "Store requisitions", "fa": "درخواست‌های انبار" }, "width": 360 }
+        ],
+        "width": 130,
+        "buttons": [
+          {
+            "key": "source",
+            "label": { "en": "Source this line", "fa": "تأمین این قلم" },
+            "url": "/f/warehouse-intake-source-line?workOrderId={{params.id}}&workOrderMaterialId={id}&quantity={raw.unsourced}",
+            "showWhen": "row.unsourced > 0"
+          }
+        ],
+        "buttonsWidth": 200,
+        "args": { "id": "lines", "idField": "workOrderMaterialId" }
       }
     },
     "form": {
@@ -769,46 +793,7 @@
                 ]
               }
             },
-            {
-              "id": "lines",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 480, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "lines",
-                "url": "/d/warehouse-intake-lines?f.id={{params.id|url}}",
-                "idField": "workOrderMaterialId",
-                "columns": [
-                  { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 300 },
-                  {
-                    "key": "supply",
-                    "header": { "en": "Supply", "fa": "نوع تأمین" },
-                    "width": 130,
-                    "type": "badge",
-                    "tones": { "Stock": "neutral", "DirectPurchase": "warning" }
-                  },
-                  { "key": "required", "header": { "en": "Required", "fa": "مورد نیاز" }, "width": 130 },
-                  { "key": "sourced", "header": { "en": "Sourced", "fa": "تأمین‌شده" }, "width": 110 },
-                  { "key": "unsourced", "header": { "en": "Open", "fa": "باز" }, "width": 100, "type": "number" },
-                  { "key": "requisitions", "header": { "en": "Store requisitions", "fa": "درخواست‌های انبار" }, "width": 360 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 200,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "source",
-                        "label": { "en": "Source this line", "fa": "تأمین این قلم" },
-                        "url": "/f/warehouse-intake-source-line?workOrderId={{params.id}}&workOrderMaterialId={id}&quantity={raw.unsourced}",
-                        "method": "get",
-                        "showWhen": "row.unsourced > 0"
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
+            { "id": "lines", "component": "def:warehouse-intake-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "after-lines",
               "component": "record-view",

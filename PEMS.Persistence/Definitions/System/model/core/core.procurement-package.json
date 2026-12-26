@@ -117,6 +117,34 @@
           "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
         },
         "permission": "ProcurementPackage.View",
+        "columns": [
+          { "key": "packageNumber", "header": { "en": "Package", "fa": "بسته" }, "width": 150 },
+          { "key": "project", "width": 180, "header": null },
+          { "key": "discipline", "header": null },
+          { "key": "title", "width": 280, "header": null },
+          { "key": "stage", "width": 120 },
+          {
+            "key": "status",
+            "width": 110,
+            "type": "badge",
+            "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning", "Cancelled": "danger" },
+            "header": null
+          },
+          { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
+          { "key": "mrqs", "header": { "en": "MRQs", "fa": "MRQ" }, "width": 80, "type": "number" },
+          { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "type": "number" },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" }
+        ],
+        "width": 140,
+        "buttons": [{ "key": "details", "url": "/p/procurement-package-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": {
+          "idField": "procurementPackageId",
+          "pageSize": 25,
+          "height": 560,
+          "newUrl": "/f/procurement-package-create",
+          "newLabel": { "en": "New procurement package", "fa": "بسته‌ی تدارکات جدید" }
+        },
         "parts": {
           "content": [
             {
@@ -130,72 +158,32 @@
                 ]
               }
             },
-            {
-              "id": "packages",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "packages",
-                "url": "/d/procurement-packages-grid",
-                "idField": "procurementPackageId",
-                "columns": [
-                  { "key": "packageNumber", "header": { "en": "Package", "fa": "بسته" }, "width": 150 },
-                  { "key": "project", "width": 180 },
-                  { "key": "discipline", "width": 140 },
-                  { "key": "title", "width": 280 },
-                  { "key": "stage", "header": { "en": "Stage", "fa": "مرحله" }, "width": 120 },
-                  { "key": "status", "width": 110, "type": "badge", "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning", "Cancelled": "danger" } },
-                  { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
-                  { "key": "mrqs", "header": { "en": "MRQs", "fa": "MRQ" }, "width": 80, "type": "number" },
-                  { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "width": 140, "type": "number" },
-                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "details", "url": "/p/procurement-package-details?id={id}", "method": "get" }]
-                  }
-                ],
-                "pageSize": 25,
-                "height": 560,
-                "viewsKey": "procurement-packages",
-                "newUrl": "/f/procurement-package-create",
-                "newLabel": { "en": "New procurement package", "fa": "بسته‌ی تدارکات جدید" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
-            }
+            { "id": "packages", "list": "def:entity-list" }
           ]
         },
-        "reads": {
-          "procurement-packages-grid": {
-            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
-            "provider": "record",
-            "recordType": "core.procurement-package",
-            "permission": "ProcurementPackage.View",
-            "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
-            "as": {
-              "project": "projectText",
-              "discipline": "disciplineText",
-              "packageNumber": "package-number",
-              "projectId": "project",
-              "disciplineId": "discipline",
-              "status": "package-status",
-              "createdDate": "created-at",
-              "isActive": "is-active",
-              "procurementPackageId": "id"
-            },
-            "sort": ["-created-at"],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "projectText", "field": "project", "label": "ProjectName" }, { "name": "disciplineText", "field": "discipline", "label": "Name" }],
-            "counts": [
-              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
-              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
-              { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
-            ]
-          }
+        "rows": {
+          "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
+          "permission": "ProcurementPackage.View",
+          "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
+          "as": {
+            "project": "projectText",
+            "discipline": "disciplineText",
+            "packageNumber": "package-number",
+            "projectId": "project",
+            "disciplineId": "discipline",
+            "status": "package-status",
+            "createdDate": "created-at",
+            "isActive": "is-active",
+            "procurementPackageId": "id"
+          },
+          "sort": ["-created-at"],
+          "where": { "is-active": true },
+          "lookups": { "projectText": "project.ProjectName", "disciplineText": "discipline.Name" },
+          "counts": [
+            { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
+            { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
+            { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
+          ]
         }
       }
     },
