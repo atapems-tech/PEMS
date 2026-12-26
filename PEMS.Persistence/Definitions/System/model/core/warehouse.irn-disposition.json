@@ -69,7 +69,7 @@
           "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
           "where": { "irn": "param:id" },
           "sort": ["-dispositioned-date"],
-          "lookups": { "by": "dispositioned-by.{FirstName} {LastName}" },
+          "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{FirstName} {LastName}" }],
           "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
         }
       }
