@@ -38,19 +38,145 @@
           "regions": {
             "header": [
               {
-                "id": "back",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "bar",
+                "component": "state-bar",
                 "inputs": {
-                  "label": {
-                    "en": "Back to the module",
-                    "fa": "بازگشت به ماژول"
+                  "id": "studio-bar",
+                  "tabsLabel": {
+                    "en": "Parts of the model",
+                    "fa": "بخش‌های مدل"
                   },
-                  "href": "/p/designer-module?module={{params.module|url}}"
+                  "tabs": [
+                    {
+                      "key": "fields",
+                      "label": {
+                        "en": "Fields",
+                        "fa": "فیلدها"
+                      },
+                      "icon": "bi-input-cursor-text",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields"
+                    },
+                    {
+                      "key": "list",
+                      "label": {
+                        "en": "List",
+                        "fa": "فهرست"
+                      },
+                      "icon": "bi-table",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list"
+                    },
+                    {
+                      "key": "form",
+                      "label": {
+                        "en": "Form",
+                        "fa": "فرم"
+                      },
+                      "icon": "bi-ui-checks",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form"
+                    },
+                    {
+                      "key": "workflow",
+                      "label": {
+                        "en": "Workflow",
+                        "fa": "گردش‌کار"
+                      },
+                      "icon": "bi-diagram-3",
+                      "url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
+                    },
+                    {
+                      "key": "rules",
+                      "label": {
+                        "en": "Rules",
+                        "fa": "قاعده‌ها"
+                      },
+                      "icon": "bi-shield-check",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules"
+                    },
+                    {
+                      "key": "access",
+                      "label": {
+                        "en": "Access",
+                        "fa": "دسترسی"
+                      },
+                      "icon": "bi-people",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access"
+                    },
+                    {
+                      "key": "advanced",
+                      "label": {
+                        "en": "Advanced",
+                        "fa": "پیشرفته"
+                      },
+                      "icon": "bi-sliders",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced"
+                    }
+                  ],
+                  "openTab": "{{params.part}}",
+                  "links": [
+                    {
+                      "label": {
+                        "en": "Module",
+                        "fa": "ماژول"
+                      },
+                      "icon": "bi-arrow-return-left",
+                      "url": "/p/designer-module?module={{params.module|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Preview",
+                        "fa": "پیش‌نمایش"
+                      },
+                      "icon": "bi-eye",
+                      "url": "/preview/definition?ref=core:model:{{params.key|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Publish",
+                        "fa": "انتشار"
+                      },
+                      "icon": "bi-cloud-check",
+                      "url": "/f/designer-publish?ref=core:model:{{params.key|url}}&back=designer-model",
+                      "primary": true
+                    }
+                  ],
+                  "buttons": [
+                    {
+                      "action": "designer-undo",
+                      "label": {
+                        "en": "Undo",
+                        "fa": "واگرد"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": {
+                        "id": "core:model:{{params.key}}",
+                        "back": "designer-model",
+                        "key": "{{params.key}}",
+                        "module": "{{params.module}}"
+                      }
+                    },
+                    {
+                      "action": "definition-editor-validate",
+                      "label": {
+                        "en": "Check",
+                        "fa": "بررسی"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-check2-circle",
+                      "values": {
+                        "id": "core:model:{{params.key}}"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-model-state?f.ref=eq:core:model:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}"
+                  }
                 }
-              },
+              }
+            ],
+            "content": [
               {
                 "id": "add-field",
                 "component": "button",
@@ -62,74 +188,622 @@
                     "en": "Add a field",
                     "fa": "افزودن فیلد"
                   },
+                  "icon": "bi-plus-lg",
                   "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}"
-                }
+                },
+                "visible": "isEmpty(params.part) || params.part == 'fields'"
               },
               {
-                "id": "workflow",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "fields",
+                "component": "card-list",
                 "inputs": {
+                  "id": "studio-fields",
                   "label": {
-                    "en": "Workflow of the model",
-                    "fa": "گردش‌کار مدل"
+                    "en": "Fields",
+                    "fa": "فیلدها"
                   },
-                  "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-                }
+                  "empty": {
+                    "en": "The model has no fields yet. Add the first one: what does a record hold?",
+                    "fa": "مدل هنوز فیلدی ندارد. نخستین فیلد را بیفزایید: رکورد چه چیزی را نگه می‌دارد؟"
+                  },
+                  "moveUrl": "/a/designer-move-to"
+                },
+                "visible": "isEmpty(params.part) || params.part == 'fields'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-field-cards?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:fields",
+                    "into": "items"
+                  }
+                },
+                "col": {
+                  "lg": 8
+                },
+                "row": "new"
               },
               {
-                "id": "validate",
-                "component": "action-button",
+                "id": "panel-fields",
+                "component": "side-panel",
+                "inputs": {
+                  "id": "studio-panel-fields",
+                  "title": {
+                    "en": "Properties",
+                    "fa": "ویژگی‌ها"
+                  },
+                  "empty": {
+                    "en": "Click a field to change it, or drag it to another place.",
+                    "fa": "برای تغییر روی فیلد کلیک کنید، یا آن را به جای دیگری بکشید."
+                  },
+                  "forms": [
+                    "designer-model-field",
+                    "designer-field-type",
+                    "designer-field-type-values",
+                    "designer-line",
+                    "designer-remove",
+                    "designer-publish"
+                  ],
+                  "refresh": [
+                    "studio-bar",
+                    "studio-fields"
+                  ]
+                },
+                "col": {
+                  "lg": 4
+                },
+                "visible": "isEmpty(params.part) || params.part == 'fields'"
+              },
+              {
+                "id": "list-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "list-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "What the list shows",
+                        "fa": "فهرست چه نشان می‌دهد"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The columns in the order the users see them.",
+                        "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند."
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'list'"
+              },
+              {
+                "id": "list-views",
+                "component": "card-list",
                 "settings": {
-                  "tone": "neutral"
+                  "layout": "row"
                 },
                 "inputs": {
-                  "action": "definition-editor-validate",
+                  "id": "studio-list-views",
                   "label": {
-                    "en": "Validate",
-                    "fa": "اعتبارسنجی"
+                    "en": "Which one",
+                    "fa": "کدام یک"
                   },
-                  "values": {
-                    "id": "core:model:{{params.key}}"
+                  "empty": {
+                    "en": "There is none in the model.",
+                    "fa": "در مدل هیچ‌کدام نیست."
+                  }
+                },
+                "visible": "params.part == 'list'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-list-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:views",
+                    "into": "items"
                   }
                 }
               },
               {
-                "id": "publish",
-                "component": "action-button",
+                "id": "list-lines",
+                "component": "card-list",
                 "settings": {
-                  "tone": "primary"
+                  "layout": "row",
+                  "showHeader": true
                 },
                 "inputs": {
-                  "action": "definition-editor-publish",
+                  "id": "studio-list-lines",
                   "label": {
-                    "en": "Publish",
-                    "fa": "انتشار"
+                    "en": "Columns",
+                    "fa": "ستون‌ها"
                   },
-                  "values": {
-                    "id": "core:model:{{params.key}}"
+                  "empty": {
+                    "en": "The list of this model is not kept in the model: it stands on a page of its own. Advanced shows where the model is used.",
+                    "fa": "فهرست این مدل در خود مدل نیست و در صفحه‌ای جداگانه است. بخش پیشرفته نشان می‌دهد مدل کجا به کار رفته است."
                   },
-                  "confirm": {
-                    "en": "Publish the draft?",
-                    "fa": "پیش‌نویس منتشر شود؟"
+                  "moveUrl": "/a/designer-move-to"
+                },
+                "visible": "params.part == 'list'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:lines",
+                    "into": "items"
+                  }
+                },
+                "col": {
+                  "lg": 8
+                },
+                "row": "new"
+              },
+              {
+                "id": "panel-list",
+                "component": "side-panel",
+                "inputs": {
+                  "id": "studio-panel-list",
+                  "title": {
+                    "en": "Properties",
+                    "fa": "ویژگی‌ها"
+                  },
+                  "empty": {
+                    "en": "Click a column for its heading and width, or drag it to another place.",
+                    "fa": "برای سرستون و پهنا روی ستون کلیک کنید، یا آن را به جای دیگری بکشید."
+                  },
+                  "forms": [
+                    "designer-model-field",
+                    "designer-field-type",
+                    "designer-field-type-values",
+                    "designer-line",
+                    "designer-remove",
+                    "designer-publish"
+                  ],
+                  "refresh": [
+                    "studio-bar",
+                    "studio-list-lines",
+                    "studio-list-rest"
+                  ]
+                },
+                "col": {
+                  "lg": 4
+                },
+                "visible": "params.part == 'list'"
+              },
+              {
+                "id": "list-rest",
+                "component": "card-list",
+                "settings": {
+                  "layout": "tiles",
+                  "showHeader": true
+                },
+                "inputs": {
+                  "id": "studio-list-rest",
+                  "label": {
+                    "en": "Fields that are not shown yet",
+                    "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند"
+                  },
+                  "empty": {
+                    "en": "Every field is shown, or there is no list here.",
+                    "fa": "همه‌ی فیلدها نشان داده می‌شوند، یا فهرستی اینجا نیست."
+                  }
+                },
+                "visible": "params.part == 'list'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:rest",
+                    "into": "items"
                   }
                 }
               },
               {
-                "id": "preview",
-                "component": "button",
+                "id": "form-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "form-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "What the form asks",
+                        "fa": "فرم چه می‌پرسد"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The fields in the order the users fill them in.",
+                        "fa": "فیلدها به ترتیبی که کاربران پر می‌کنند."
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'form'"
+              },
+              {
+                "id": "form-views",
+                "component": "card-list",
                 "settings": {
-                  "tone": "neutral"
+                  "layout": "row"
                 },
                 "inputs": {
+                  "id": "studio-form-views",
                   "label": {
-                    "en": "Preview",
-                    "fa": "پیش‌نمایش"
+                    "en": "Which one",
+                    "fa": "کدام یک"
                   },
-                  "href": "/preview/definition?ref=core:model:{{params.key|url}}"
+                  "empty": {
+                    "en": "There is none in the model.",
+                    "fa": "در مدل هیچ‌کدام نیست."
+                  }
+                },
+                "visible": "params.part == 'form'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-form-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:views",
+                    "into": "items"
+                  }
                 }
+              },
+              {
+                "id": "form-lines",
+                "component": "card-list",
+                "settings": {
+                  "layout": "list",
+                  "showHeader": true
+                },
+                "inputs": {
+                  "id": "studio-form-lines",
+                  "label": {
+                    "en": "Fields of the form",
+                    "fa": "فیلدهای فرم"
+                  },
+                  "empty": {
+                    "en": "The form of this model is not kept in the model: it stands on a page of its own. Advanced shows where the model is used.",
+                    "fa": "فرم این مدل در خود مدل نیست و در صفحه‌ای جداگانه است. بخش پیشرفته نشان می‌دهد مدل کجا به کار رفته است."
+                  },
+                  "moveUrl": "/a/designer-move-to"
+                },
+                "visible": "params.part == 'form'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:lines",
+                    "into": "items"
+                  }
+                },
+                "col": {
+                  "lg": 8
+                },
+                "row": "new"
+              },
+              {
+                "id": "panel-form",
+                "component": "side-panel",
+                "inputs": {
+                  "id": "studio-panel-form",
+                  "title": {
+                    "en": "Properties",
+                    "fa": "ویژگی‌ها"
+                  },
+                  "empty": {
+                    "en": "Click a field for its label and width, or drag it to another place.",
+                    "fa": "برای برچسب و پهنا روی فیلد کلیک کنید، یا آن را به جای دیگری بکشید."
+                  },
+                  "forms": [
+                    "designer-model-field",
+                    "designer-field-type",
+                    "designer-field-type-values",
+                    "designer-line",
+                    "designer-remove",
+                    "designer-publish"
+                  ],
+                  "refresh": [
+                    "studio-bar",
+                    "studio-form-lines",
+                    "studio-form-rest"
+                  ]
+                },
+                "col": {
+                  "lg": 4
+                },
+                "visible": "params.part == 'form'"
+              },
+              {
+                "id": "form-rest",
+                "component": "card-list",
+                "settings": {
+                  "layout": "tiles",
+                  "showHeader": true
+                },
+                "inputs": {
+                  "id": "studio-form-rest",
+                  "label": {
+                    "en": "Fields that are not shown yet",
+                    "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند"
+                  },
+                  "empty": {
+                    "en": "Every field is asked, or there is no form here.",
+                    "fa": "همه‌ی فیلدها پرسیده می‌شوند، یا فرمی اینجا نیست."
+                  }
+                },
+                "visible": "params.part == 'form'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:rest",
+                    "into": "items"
+                  }
+                }
+              },
+              {
+                "id": "rules-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rules-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "What must be right before a record is saved",
+                        "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Each rule with the message the users see.",
+                        "fa": "هر قاعده با پیامی که کاربران می‌بینند."
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'rules'"
+              },
+              {
+                "id": "rules",
+                "component": "card-list",
+                "inputs": {
+                  "id": "studio-rules",
+                  "label": {
+                    "en": "Rules",
+                    "fa": "قاعده‌ها"
+                  },
+                  "empty": {
+                    "en": "No rule yet: only required fields and types are checked.",
+                    "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند."
+                  }
+                },
+                "visible": "params.part == 'rules'",
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation",
+                    "into": "items"
+                  }
+                }
+              },
+              {
+                "id": "access-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "access-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "Who may do what",
+                        "fa": "چه کسی چه کاری می‌تواند بکند"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The rights of the module of this model, each with the roles that have it; they are published with the module. Who may read or write a single field is set at the field, under More.",
+                        "fa": "حق‌های ماژولِ این مدل، هرکدام با نقش‌هایی که آن را دارند؛ با ماژول منتشر می‌شوند. خواندن و نوشتنِ یک فیلد در خود فیلد، زیر «بیشتر»، تعیین می‌شود."
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'access'"
+              },
+              {
+                "id": "rights",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "rights",
+                  "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
+                  "idField": "permission",
+                  "columns": [
+                    {
+                      "key": "part",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "right",
+                      "header": {
+                        "en": "Right",
+                        "fa": "حق"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "roles",
+                      "header": {
+                        "en": "Roles",
+                        "fa": "نقش‌ها"
+                      },
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "label": {
+                            "en": "Choose roles",
+                            "fa": "انتخاب نقش‌ها"
+                          },
+                          "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "The module has no model, flow or page yet",
+                      "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد"
+                    }
+                  }
+                },
+                "visible": "params.part == 'access'"
+              },
+              {
+                "id": "usages-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "usages-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "Where the model is used",
+                        "fa": "مدل کجا به کار رفته است"
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'advanced'"
+              },
+              {
+                "id": "usages",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "definition-usages",
+                  "url": "/d/definition-usages-grid?f.ref=eq:core:model:{{params.key|url}}",
+                  "idField": "ref",
+                  "columns": [
+                    {
+                      "key": "fromKind",
+                      "header": {
+                        "en": "Kind",
+                        "fa": "نوع"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "fromKey",
+                      "header": {
+                        "en": "Key",
+                        "fa": "کلید"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "role",
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "width": 140
+                    }
+                  ],
+                  "texts": {
+                    "search": {
+                      "en": "Search",
+                      "fa": "جستجو"
+                    },
+                    "columns": {
+                      "en": "Columns",
+                      "fa": "ستون‌ها"
+                    },
+                    "density": {
+                      "en": "Density",
+                      "fa": "تراکم"
+                    },
+                    "compact": {
+                      "en": "Compact",
+                      "fa": "فشرده"
+                    },
+                    "comfortable": {
+                      "en": "Comfortable",
+                      "fa": "راحت"
+                    },
+                    "export": {
+                      "en": "Export",
+                      "fa": "خروجی"
+                    },
+                    "views": {
+                      "en": "Views",
+                      "fa": "نماها"
+                    },
+                    "saveView": {
+                      "en": "Save view",
+                      "fa": "ذخیره نما"
+                    },
+                    "viewName": {
+                      "en": "View name",
+                      "fa": "نام نما"
+                    },
+                    "loading": {
+                      "en": "Loading",
+                      "fa": "در حال بارگذاری"
+                    },
+                    "empty": {
+                      "en": "Not used by another definition",
+                      "fa": "تعریف دیگری از آن استفاده نمی‌کند"
+                    },
+                    "error": {
+                      "en": "Could not load",
+                      "fa": "بارگذاری نشد"
+                    },
+                    "rows": {
+                      "en": "{0} rows",
+                      "fa": "{0} ردیف"
+                    },
+                    "selected": {
+                      "en": "{0} selected",
+                      "fa": "{0} انتخاب شد"
+                    },
+                    "selectAllMatching": {
+                      "en": "Select all {0}",
+                      "fa": "انتخاب همه {0}"
+                    },
+                    "clearSelection": {
+                      "en": "Clear",
+                      "fa": "پاک کردن"
+                    },
+                    "filter": {
+                      "en": "Filter",
+                      "fa": "فیلتر"
+                    },
+                    "delete": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    }
+                  }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "editor",
@@ -143,273 +817,8 @@
                     "fa": "باز کردن در ویرایشگر تعریف"
                   },
                   "href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F"
-                }
-              }
-            ],
-            "content": [
-              {
-                "id": "fields-title",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "fields-title",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 2,
-                      "text": {
-                        "en": "Fields",
-                        "fa": "فیلدها"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "The model owns every fact about its data: type, size, names, required, default, choices, lookups, formulas and who may read or write. A screen only arranges these fields. Edits go to the draft of the model.",
-                        "fa": "مدل صاحب همه‌ی واقعیت‌های داده‌اش است: نوع، اندازه، نام‌ها، الزامی بودن، پیش‌فرض، گزینه‌ها، ارجاع‌ها، فرمول‌ها و اینکه چه کسی بخواند یا بنویسد. صفحه فقط این فیلدها را می‌چیند. ویرایش‌ها به پیش‌نویس مدل می‌روند."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "fields",
-                "component": "data-grid",
-                "settings": {
-                  "selectable": false,
-                  "variant": "embedded",
-                  "density": "compact"
                 },
-                "inputs": {
-                  "id": "fields",
-                  "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:fields",
-                  "idField": "rowId",
-                  "columns": [
-                    {
-                      "key": "slug",
-                      "header": {
-                        "en": "Slug",
-                        "fa": "شناسه"
-                      },
-                      "width": 160,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "en",
-                      "header": {
-                        "en": "English",
-                        "fa": "انگلیسی"
-                      },
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "fa",
-                      "header": {
-                        "en": "Persian",
-                        "fa": "فارسی"
-                      },
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "type",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 100,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "badge"
-                    },
-                    {
-                      "key": "size",
-                      "header": {
-                        "en": "Size",
-                        "fa": "اندازه"
-                      },
-                      "width": 80,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "required",
-                      "header": {
-                        "en": "Required",
-                        "fa": "الزامی"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "default",
-                      "header": {
-                        "en": "Default",
-                        "fa": "پیش‌فرض"
-                      },
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "target",
-                      "header": {
-                        "en": "Lookup to",
-                        "fa": "ارجاع به"
-                      },
-                      "width": 160,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "formula",
-                      "header": {
-                        "en": "Formula",
-                        "fa": "فرمول"
-                      },
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "read",
-                      "header": {
-                        "en": "Read roles",
-                        "fa": "نقش‌های خواندن"
-                      },
-                      "width": 150,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "write",
-                      "header": {
-                        "en": "Write roles",
-                        "fa": "نقش‌های نوشتن"
-                      },
-                      "width": 150,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "choices",
-                      "header": {
-                        "en": "Choices",
-                        "fa": "گزینه‌ها"
-                      },
-                      "width": 80,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "number"
-                    },
-                    {
-                      "key": "published",
-                      "header": {
-                        "en": "Published",
-                        "fa": "منتشرشده"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "retired",
-                      "header": {
-                        "en": "Retired",
-                        "fa": "بازنشسته"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 480,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "edit",
-                          "url": "/f/designer-model-field?ref=core:model:{{params.key|url}}&slug={raw.slug}&formMode=edit",
-                          "method": "get"
-                        },
-                        {
-                          "key": "more",
-                          "label": {
-                            "en": "All its inputs",
-                            "fa": "همه‌ی ورودی‌هایش"
-                          },
-                          "url": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2Ffields%2F{raw.index}",
-                          "method": "get",
-                          "icon": "bi-sliders"
-                        },
-                        {
-                          "key": "choices",
-                          "label": {
-                            "en": "Choices",
-                            "fa": "گزینه‌ها"
-                          },
-                          "url": "/p/designer-model-choices?key={{params.key|url}}&module={{params.module|url}}&field={raw.slug}",
-                          "method": "get",
-                          "icon": "bi-list-ul",
-                          "showWhen": "row.type == 'choice' || row.type == 'status'"
-                        },
-                        {
-                          "key": "up",
-                          "url": "/a/designer-move-up",
-                          "method": "post",
-                          "icon": "bi-arrow-up"
-                        },
-                        {
-                          "key": "down",
-                          "url": "/a/designer-move-down",
-                          "method": "post",
-                          "icon": "bi-arrow-down"
-                        },
-                        {
-                          "key": "retire",
-                          "label": {
-                            "en": "Retire or restore",
-                            "fa": "بازنشسته کردن یا بازگرداندن"
-                          },
-                          "url": "/a/designer-retire-row",
-                          "method": "post",
-                          "icon": "bi-archive",
-                          "showWhen": "row.published == true",
-                          "confirm": {
-                            "en": "Retire this published field (its column stays), or bring it back?",
-                            "fa": "این فیلد منتشرشده بازنشسته شود (ستونش می‌ماند) یا بازگردد؟"
-                          }
-                        },
-                        {
-                          "key": "remove",
-                          "url": "/a/designer-remove-row",
-                          "method": "post",
-                          "tone": "danger",
-                          "confirm": {
-                            "en": "Remove this field from the draft? It is not published yet.",
-                            "fa": "این فیلد از پیش‌نویس حذف شود؟ هنوز منتشر نشده است."
-                          },
-                          "showWhen": "row.published == false"
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "The model has no fields yet",
-                      "fa": "مدل هنوز فیلدی ندارد"
-                    }
-                  }
-                }
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "parts-title",
@@ -433,7 +842,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "parts",
@@ -508,7 +918,8 @@
                       "fa": "هنوز چیزی برای نمایش نیست"
                     }
                   }
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "problems-title",
@@ -532,7 +943,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "problems",
@@ -590,7 +1002,8 @@
                       "fa": "مشکلی نیست"
                     }
                   }
-                }
+                },
+                "visible": "params.part == 'advanced'"
               }
             ]
           }
@@ -611,16 +1024,16 @@
         "payload": {
           "id": "designer-model-field",
           "title": {
-            "en": "Add a field to the model",
-            "fa": "افزودن فیلد به مدل"
+            "en": "New field",
+            "fa": "فیلد تازه"
           },
           "submitLabel": {
-            "en": "Save in the draft",
-            "fa": "ذخیره در پیش‌نویس"
+            "en": "Save",
+            "fa": "ذخیره"
           },
           "actionKey": "designer-save-model-field",
           "permission": "Definitions.Edit",
-          "columns": 2,
+          "columns": 1,
           "warnOnLeave": true,
           "load": {
             "model": "Designer",
@@ -714,28 +1127,6 @@
               "maxLength": 200
             },
             {
-              "name": "slug",
-              "label": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "kind": "text",
-              "maxLength": 60,
-              "helpText": {
-                "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
-                "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
-              },
-              "slugFrom": "titleEn",
-              "slugCheck": {
-                "url": "/d/slug-available?f.kind=eq:field",
-                "scope": {
-                  "module": "module",
-                  "model": "model",
-                  "taken": "taken"
-                }
-              }
-            },
-            {
               "name": "type",
               "label": {
                 "en": "Type",
@@ -747,78 +1138,78 @@
                 {
                   "value": "text",
                   "label": {
-                    "en": "Text",
-                    "fa": "متن"
+                    "en": "Text (a name, a note)",
+                    "fa": "متن (نام، یادداشت)"
                   }
                 },
                 {
                   "value": "number",
                   "label": {
-                    "en": "Whole number",
-                    "fa": "عدد صحیح"
+                    "en": "Whole number (12)",
+                    "fa": "عدد صحیح (۱۲)"
                   }
                 },
                 {
                   "value": "decimal",
                   "label": {
-                    "en": "Decimal number",
-                    "fa": "عدد اعشاری"
+                    "en": "Decimal number (12.50)",
+                    "fa": "عدد اعشاری (۱۲٫۵۰)"
                   }
                 },
                 {
                   "value": "date",
                   "label": {
-                    "en": "Date",
-                    "fa": "تاریخ"
+                    "en": "Date (a day)",
+                    "fa": "تاریخ (یک روز)"
                   }
                 },
                 {
                   "value": "datetime",
                   "label": {
-                    "en": "Date and time",
-                    "fa": "تاریخ و ساعت"
+                    "en": "Date and time (a day and an hour)",
+                    "fa": "تاریخ و ساعت (یک روز و ساعت)"
                   }
                 },
                 {
                   "value": "bool",
                   "label": {
-                    "en": "Yes or no",
-                    "fa": "بله یا خیر"
-                  }
-                },
-                {
-                  "value": "user",
-                  "label": {
-                    "en": "User",
-                    "fa": "کاربر"
-                  }
-                },
-                {
-                  "value": "file",
-                  "label": {
-                    "en": "File",
-                    "fa": "فایل"
+                    "en": "Yes or no (paid or not)",
+                    "fa": "بله یا خیر (پرداخت‌شده یا نه)"
                   }
                 },
                 {
                   "value": "choice",
                   "label": {
-                    "en": "Choice from a list",
-                    "fa": "انتخاب از فهرست"
-                  }
-                },
-                {
-                  "value": "status",
-                  "label": {
-                    "en": "Status (of the workflow)",
-                    "fa": "وضعیت (گردش‌کار)"
+                    "en": "Choice from a list (low, high)",
+                    "fa": "انتخاب از فهرست (کم، زیاد)"
                   }
                 },
                 {
                   "value": "lookup",
                   "label": {
-                    "en": "Lookup to another model",
-                    "fa": "ارجاع به مدل دیگر"
+                    "en": "A record of another model (the customer)",
+                    "fa": "رکوردی از مدل دیگر (مشتری)"
+                  }
+                },
+                {
+                  "value": "user",
+                  "label": {
+                    "en": "Person (who asked for it)",
+                    "fa": "شخص (درخواست‌کننده)"
+                  }
+                },
+                {
+                  "value": "file",
+                  "label": {
+                    "en": "File (a drawing)",
+                    "fa": "فایل (یک نقشه)"
+                  }
+                },
+                {
+                  "value": "status",
+                  "label": {
+                    "en": "Status of the workflow (draft, approved)",
+                    "fa": "وضعیت گردش‌کار (پیش‌نویس، تأییدشده)"
                   }
                 }
               ]
@@ -855,6 +1246,20 @@
               "visible": "values.type == 'decimal'"
             },
             {
+              "name": "values",
+              "label": { "en": "If it gets shorter, its values", "fa": "اگر کوتاه‌تر شود، مقدارهایش" },
+              "kind": "select",
+              "visible": "values.published == 'true' && (values.type == 'text' || values.type == 'decimal')",
+              "helpText": {
+                "en": "Asked only when a published field gets a shorter size. The old values are kept in an archive in both cases.",
+                "fa": "فقط وقتی لازم است که اندازه‌ی فیلد منتشرشده کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین در بایگانی می‌مانند."
+              },
+              "options": [
+                { "value": "convert", "label": { "en": "Take over what still fits", "fa": "آنچه هنوز جا می‌شود منتقل شود" } },
+                { "value": "empty", "label": { "en": "Start empty", "fa": "از خالی آغاز شود" } }
+              ]
+            },
+            {
               "name": "target",
               "label": {
                 "en": "Points to the model",
@@ -863,38 +1268,7 @@
               "kind": "select",
               "optionsFrom": "designer-model-options",
               "visible": "values.type == 'lookup'",
-              "requiredWhen": "values.type == 'lookup'",
-              "span": 2
-            },
-            {
-              "name": "values",
-              "label": {
-                "en": "If its type changes, its values",
-                "fa": "با تغییر نوع، مقدارهایش"
-              },
-              "kind": "select",
-              "visible": "values.published == 'true'",
-              "helpText": {
-                "en": "Asked only when a published field gets another type or a shorter size. The old values are kept beside it in both cases.",
-                "fa": "فقط وقتی لازم است که نوع فیلد منتشرشده تغییر کند یا اندازه‌اش کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین کنار آن نگه داشته می‌شوند."
-              },
-              "options": [
-                {
-                  "value": "convert",
-                  "label": {
-                    "en": "Take over what fits the new type",
-                    "fa": "آنچه در نوع تازه جا شود منتقل شود"
-                  }
-                },
-                {
-                  "value": "empty",
-                  "label": {
-                    "en": "Start empty",
-                    "fa": "خالی شروع کند"
-                  }
-                }
-              ],
-              "span": 2
+              "requiredWhen": "values.type == 'lookup'"
             },
             {
               "name": "required",
@@ -903,6 +1277,53 @@
                 "fa": "الزامی"
               },
               "kind": "switch"
+            },
+            {
+              "name": "choices",
+              "label": {
+                "en": "Choices",
+                "fa": "گزینه‌ها"
+              },
+              "kind": "textArea",
+              "maxLength": 20000,
+              "visible": "values.type == 'choice'",
+              "helpText": {
+                "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
+                "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
+              },
+              "itemRows": {
+                "columns": [
+                  {
+                    "key": "en",
+                    "label": {
+                      "en": "English",
+                      "fa": "انگلیسی"
+                    }
+                  },
+                  {
+                    "key": "fa",
+                    "label": {
+                      "en": "Persian",
+                      "fa": "فارسی"
+                    }
+                  },
+                  {
+                    "key": "slug",
+                    "label": {
+                      "en": "Short name",
+                      "fa": "نام کوتاه"
+                    }
+                  }
+                ],
+                "add": {
+                  "en": "Add a choice",
+                  "fa": "افزودن گزینه"
+                },
+                "remove": {
+                  "en": "Remove",
+                  "fa": "حذف"
+                }
+              }
             },
             {
               "name": "defaultValue",
@@ -921,7 +1342,6 @@
               },
               "kind": "textArea",
               "maxLength": 2000,
-              "span": 2,
               "helpText": {
                 "en": "Leave it empty for a field the user fills in.",
                 "fa": "برای فیلدی که کاربر پر می‌کند خالی بگذارید."
@@ -971,13 +1391,35 @@
               },
               "kind": "text",
               "maxLength": 500
+            },
+            {
+              "name": "slug",
+              "label": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "kind": "text",
+              "maxLength": 60,
+              "helpText": {
+                "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
+                "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+              },
+              "slugFrom": "titleEn",
+              "slugCheck": {
+                "url": "/d/slug-available?f.kind=eq:field",
+                "scope": {
+                  "module": "module",
+                  "model": "model",
+                  "taken": "taken"
+                }
+              }
             }
           ],
           "modes": {
             "edit": {
               "title": {
-                "en": "Edit a field of the model",
-                "fa": "ویرایش فیلد مدل"
+                "en": "Field",
+                "fa": "فیلد"
               },
               "fields": {
                 "slug": {
@@ -985,6 +1427,718 @@
                 }
               }
             }
+          },
+          "sections": [
+            {
+              "key": "more",
+              "title": {
+                "en": "More",
+                "fa": "بیشتر"
+              },
+              "fields": [
+                "defaultValue",
+                "formula",
+                "readRoles",
+                "writeRoles",
+                "helpEn",
+                "helpFa",
+                "slug"
+              ],
+              "presentation": "disclosure"
+            }
+          ],
+          "links": [
+            {
+              "label": {
+                "en": "Give it another type",
+                "fa": "دادن نوع دیگر به آن"
+              },
+              "href": "/f/designer-field-type?ref={ref}&field={self}",
+              "visible": "values.published == 'true'"
+            },
+            {
+              "label": {
+                "en": "Choices that are no longer used",
+                "fa": "گزینه‌هایی که دیگر به کار نمی‌روند"
+              },
+              "href": "/p/designer-model-choices?key={module}.{model}&module={module}&field={self}",
+              "visible": "values.type == 'choice' && values.self != ''"
+            },
+            {
+              "label": {
+                "en": "Take this field out of use or bring it back",
+                "fa": "برداشتن این فیلد یا بازگرداندن آن"
+              },
+              "href": "/f/designer-remove?ref={ref}&list=fields&slug={self}&back=designer-model",
+              "visible": "values.self != ''"
+            }
+          ]
+        }
+      },
+      "designer-line": {
+        "version": 1,
+        "title": {
+          "en": "Column or form field",
+          "fa": "ستون یا فیلد فرم"
+        },
+        "description": {
+          "en": "The heading and width of a column, or the label and width of a form field (model designer)",
+          "fa": "سرستون و پهنای یک ستون، یا برچسب و پهنای یک فیلد فرم (طراح مدل)"
+        },
+        "payload": {
+          "id": "designer-line",
+          "title": {
+            "en": "How it is shown",
+            "fa": "چگونه نشان داده می‌شود"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ذخیره"
+          },
+          "actionKey": "designer-save-line",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "Line",
+            "args": {
+              "row": "param:row"
+            }
+          },
+          "fields": [
+            {
+              "name": "row",
+              "label": {
+                "en": "Line",
+                "fa": "خط"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 400
+            },
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "part",
+              "label": {
+                "en": "Part",
+                "fa": "بخش"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 20
+            },
+            {
+              "name": "view",
+              "label": {
+                "en": "List or form",
+                "fa": "فهرست یا فرم"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Its name here (English)",
+                "fa": "نام آن اینجا (انگلیسی)"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "autoFocus": true,
+              "helpText": {
+                "en": "Empty: the name of the field.",
+                "fa": "خالی: نام خود فیلد."
+              }
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Its name here (Persian)",
+                "fa": "نام آن اینجا (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "width",
+              "label": {
+                "en": "Width (pixels)",
+                "fa": "پهنا (پیکسل)"
+              },
+              "kind": "number",
+              "visible": "values.part == 'list'",
+              "helpText": {
+                "en": "Empty: as wide as it needs.",
+                "fa": "خالی: به اندازه‌ی نیاز."
+              }
+            },
+            {
+              "name": "wide",
+              "label": {
+                "en": "Takes the whole width of the form",
+                "fa": "همه‌ی پهنای فرم را می‌گیرد"
+              },
+              "kind": "switch",
+              "visible": "values.part == 'form'"
+            }
+          ]
+        }
+      },
+      "designer-field-type": {
+        "version": 1,
+        "title": {
+          "en": "Another type for a field",
+          "fa": "نوع دیگر برای یک فیلد"
+        },
+        "description": {
+          "en": "Choose another type for a published field; the next form shows what it means for the data (model designer)",
+          "fa": "انتخاب نوع دیگر برای فیلد منتشرشده؛ فرم بعدی اثر آن بر داده‌ها را نشان می‌دهد (طراح مدل)"
+        },
+        "payload": {
+          "id": "designer-field-type",
+          "title": {
+            "en": "Give the field another type",
+            "fa": "دادن نوع دیگر به فیلد"
+          },
+          "submitLabel": {
+            "en": "See what it means for the data",
+            "fa": "دیدن اثر آن بر داده‌ها"
+          },
+          "actionKey": "designer-check-field-type",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "field",
+              "label": {
+                "en": "Field",
+                "fa": "فیلد"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "to",
+              "label": {
+                "en": "New type",
+                "fa": "نوع تازه"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "text",
+                  "label": {
+                    "en": "Text",
+                    "fa": "متن"
+                  }
+                },
+                {
+                  "value": "number",
+                  "label": {
+                    "en": "Whole number",
+                    "fa": "عدد صحیح"
+                  }
+                },
+                {
+                  "value": "decimal",
+                  "label": {
+                    "en": "Decimal number",
+                    "fa": "عدد اعشاری"
+                  }
+                },
+                {
+                  "value": "date",
+                  "label": {
+                    "en": "Date",
+                    "fa": "تاریخ"
+                  }
+                },
+                {
+                  "value": "datetime",
+                  "label": {
+                    "en": "Date and time",
+                    "fa": "تاریخ و ساعت"
+                  }
+                },
+                {
+                  "value": "bool",
+                  "label": {
+                    "en": "Yes or no",
+                    "fa": "بله یا خیر"
+                  }
+                },
+                {
+                  "value": "choice",
+                  "label": {
+                    "en": "Choice from a list",
+                    "fa": "انتخاب از فهرست"
+                  }
+                },
+                {
+                  "value": "lookup",
+                  "label": {
+                    "en": "A record of another model",
+                    "fa": "رکوردی از مدل دیگر"
+                  }
+                },
+                {
+                  "value": "user",
+                  "label": {
+                    "en": "Person",
+                    "fa": "شخص"
+                  }
+                },
+                {
+                  "value": "file",
+                  "label": {
+                    "en": "File",
+                    "fa": "فایل"
+                  }
+                }
+              ],
+              "helpText": {
+                "en": "Nothing changes yet: first you see how many values fit.",
+                "fa": "هنوز چیزی تغییر نمی‌کند: نخست می‌بینید چند مقدار با نوع تازه سازگار است."
+              }
+            },
+            {
+              "name": "target",
+              "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+              "kind": "select",
+              "optionsFrom": "designer-model-options",
+              "visible": "values.to == 'lookup'",
+              "requiredWhen": "values.to == 'lookup'"
+            }
+          ]
+        }
+      },
+      "designer-field-type-values": {
+        "version": 1,
+        "title": {
+          "en": "What a new type means for the data",
+          "fa": "اثر نوع تازه بر داده‌ها"
+        },
+        "description": {
+          "en": "The values that fit a new type and those that do not, and what to do with them (model designer)",
+          "fa": "مقدارهایی که با نوع تازه سازگارند یا نیستند و کاری که با آن‌ها می‌شود (طراح مدل)"
+        },
+        "payload": {
+          "id": "designer-field-type-values",
+          "title": {
+            "en": "What it means for the data",
+            "fa": "اثر آن بر داده‌ها"
+          },
+          "submitLabel": {
+            "en": "Change the type in the draft",
+            "fa": "تغییر نوع در پیش‌نویس"
+          },
+          "actionKey": "designer-save-field-type",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "load": {
+            "model": "Designer",
+            "action": "TypeChange",
+            "args": {
+              "reference": "param:ref",
+              "field": "param:field",
+              "to": "param:to",
+              "target": "param:target"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "field",
+              "label": {
+                "en": "Field",
+                "fa": "فیلد"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "to",
+              "label": {
+                "en": "New type",
+                "fa": "نوع تازه"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 20
+            },
+            {
+              "name": "target",
+              "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 200
+            },
+            {
+              "name": "from",
+              "label": {
+                "en": "Type now",
+                "fa": "نوع کنونی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "en": "Records",
+                "fa": "رکوردها"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "fitting",
+              "label": {
+                "en": "Values that fit",
+                "fa": "مقدارهای سازگار"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "notFitting",
+              "label": {
+                "en": "Values that do not fit",
+                "fa": "مقدارهای ناسازگار"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "samples",
+              "label": {
+                "en": "Some that do not fit",
+                "fa": "چند نمونه‌ی ناسازگار"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "maxLength": 4000,
+              "visible": "!isEmpty(values.samples)"
+            },
+            {
+              "name": "usages",
+              "label": {
+                "en": "Where the field is used",
+                "fa": "فیلد کجا به کار رفته است"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "maxLength": 8000,
+              "visible": "!isEmpty(values.usages)"
+            },
+            {
+              "name": "values",
+              "label": {
+                "en": "What happens to the values",
+                "fa": "با مقدارها چه می‌شود"
+              },
+              "kind": "radio",
+              "required": true,
+              "options": [
+                {
+                  "value": "convert",
+                  "label": {
+                    "en": "Convert what fits and keep the old values in an archive",
+                    "fa": "آنچه سازگار است تبدیل شود و مقدارهای پیشین در بایگانی بماند"
+                  }
+                },
+                {
+                  "value": "empty",
+                  "label": {
+                    "en": "Start empty",
+                    "fa": "از خالی آغاز شود"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "designer-field-cards": {
+        "version": 1,
+        "title": {
+          "en": "Designer: fields of a model as cards",
+          "fa": "طراح: فیلدهای مدل به‌صورت کارت"
+        },
+        "description": {
+          "en": "The fields of a model draft with their type, marks and problems (f.ref, f.list=fields).",
+          "fa": "فیلدهای پیش‌نویس مدل با نوع، نشان‌ها و اشکال‌ها (f.ref، f.list=fields)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-cards",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/f/designer-model-field?ref={ref}&slug={slug}&formMode=edit",
+            "types": {
+              "text": {
+                "icon": "bi-fonts",
+                "title": {
+                  "en": "Text",
+                  "fa": "متن"
+                }
+              },
+              "number": {
+                "icon": "bi-123",
+                "title": {
+                  "en": "Whole number",
+                  "fa": "عدد صحیح"
+                }
+              },
+              "decimal": {
+                "icon": "bi-calculator",
+                "title": {
+                  "en": "Decimal number",
+                  "fa": "عدد اعشاری"
+                }
+              },
+              "date": {
+                "icon": "bi-calendar-date",
+                "title": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              "datetime": {
+                "icon": "bi-clock",
+                "title": {
+                  "en": "Date and time",
+                  "fa": "تاریخ و ساعت"
+                }
+              },
+              "bool": {
+                "icon": "bi-toggle-on",
+                "title": {
+                  "en": "Yes or no",
+                  "fa": "بله یا خیر"
+                }
+              },
+              "choice": {
+                "icon": "bi-list-ul",
+                "title": {
+                  "en": "Choice from a list",
+                  "fa": "انتخاب از فهرست"
+                }
+              },
+              "lookup": {
+                "icon": "bi-link-45deg",
+                "title": {
+                  "en": "A record of another model",
+                  "fa": "رکوردی از مدل دیگر"
+                }
+              },
+              "user": {
+                "icon": "bi-person",
+                "title": {
+                  "en": "Person",
+                  "fa": "شخص"
+                }
+              },
+              "file": {
+                "icon": "bi-paperclip",
+                "title": {
+                  "en": "File",
+                  "fa": "فایل"
+                }
+              },
+              "status": {
+                "icon": "bi-diagram-3",
+                "title": {
+                  "en": "Status of the workflow",
+                  "fa": "وضعیت گردش‌کار"
+                }
+              }
+            }
+          }
+        }
+      },
+      "designer-rule-cards": {
+        "version": 1,
+        "title": {
+          "en": "Designer: rules of a model as cards",
+          "fa": "طراح: قاعده‌های مدل به‌صورت کارت"
+        },
+        "description": {
+          "en": "The validation rules of a model with their messages (f.ref, f.pointer).",
+          "fa": "قاعده‌های اعتبارسنجی مدل با پیام‌هایشان (f.ref، f.pointer)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-cards",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2Frules",
+            "icon": "bi-shield-check"
+          }
+        }
+      },
+      "designer-lines": {
+        "version": 1,
+        "title": {
+          "en": "Designer: columns or form fields",
+          "fa": "طراح: ستون‌ها یا فیلدهای فرم"
+        },
+        "description": {
+          "en": "The columns of a list or the fields of a form of a model (f.ref=...@stored, f.section, f.view, f.show=lines).",
+          "fa": "ستون‌های فهرست یا فیلدهای فرم یک مدل (f.ref=...@stored، f.section، f.view، f.show=lines)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-lines",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/f/designer-line?row={row}",
+            "buttons": [
+              {
+                "label": {
+                  "en": "Do not show",
+                  "fa": "نشان نده"
+                },
+                "action": "designer-remove-line",
+                "icon": "bi-x-lg"
+              }
+            ]
+          }
+        }
+      },
+      "designer-rest": {
+        "version": 1,
+        "title": {
+          "en": "Designer: fields not shown",
+          "fa": "طراح: فیلدهای نشان‌داده‌نشده"
+        },
+        "description": {
+          "en": "The fields of a model that a list or a form does not show (f.show=rest).",
+          "fa": "فیلدهایی از مدل که فهرست یا فرم نشان نمی‌دهد (f.show=rest)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-lines",
+          "permission": "Definitions.View",
+          "parameters": {
+            "buttons": [
+              {
+                "label": {
+                  "en": "Show it",
+                  "fa": "نشان بده"
+                },
+                "action": "designer-add-line",
+                "icon": "bi-plus-lg",
+                "values": {
+                  "reference": "{ref}",
+                  "pointer": "{lines}",
+                  "field": "{field}"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "designer-list-views": {
+        "version": 1,
+        "title": {
+          "en": "Designer: lists of a model",
+          "fa": "طراح: فهرست‌های یک مدل"
+        },
+        "description": {
+          "en": "The lists a model keeps, to choose one (f.show=views).",
+          "fa": "فهرست‌هایی که مدل نگه می‌دارد، برای انتخاب (f.show=views)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-lines",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/p/designer-model?key={module}.{model}&module={module}&part=list&view={view}"
+          }
+        }
+      },
+      "designer-form-views": {
+        "version": 1,
+        "title": {
+          "en": "Designer: forms of a model",
+          "fa": "طراح: فرم‌های یک مدل"
+        },
+        "description": {
+          "en": "The forms a model keeps, to choose one (f.show=views).",
+          "fa": "فرم‌هایی که مدل نگه می‌دارد، برای انتخاب (f.show=views)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-lines",
+          "permission": "Definitions.View",
+          "parameters": {
+            "url": "/p/designer-model?key={module}.{model}&module={module}&part=form&view={view}"
           }
         }
       }
@@ -1004,8 +2158,8 @@
           "kind": "handler",
           "handler": "operation.invoke",
           "success": {
-            "en": "The field was saved in the draft of the model.",
-            "fa": "فیلد در پیش‌نویس مدل ذخیره شد."
+            "en": "The field was saved in the draft.",
+            "fa": "فیلد در پیش‌نویس ذخیره شد."
           },
           "redirect": "/p/designer-model?key={module}.{model}&module={module}",
           "parameters": {
@@ -1029,6 +2183,155 @@
               "writeRoles": "field:writeRoles",
               "helpEn": "field:helpEn",
               "helpFa": "field:helpFa",
+              "actor": "context:userName",
+              "choices": "field:choices",
+              "values": "field:values"
+            }
+          }
+        }
+      },
+      "designer-add-line": {
+        "version": 1,
+        "title": {
+          "en": "Show a field in a list or form",
+          "fa": "نشان دادن فیلد در فهرست یا فرم"
+        },
+        "description": {
+          "en": "Add a column or a form field to the draft of a model",
+          "fa": "افزودن ستون یا فیلد فرم به پیش‌نویس مدل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The field is shown in the draft.",
+            "fa": "فیلد در پیش‌نویس نشان داده می‌شود."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "AddLine",
+            "args": {
+              "reference": "field:reference",
+              "pointer": "field:pointer",
+              "field": "field:field",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-remove-line": {
+        "version": 1,
+        "title": {
+          "en": "Hide a field of a list or form",
+          "fa": "نشان ندادن فیلد در فهرست یا فرم"
+        },
+        "description": {
+          "en": "Take a column or a form field out of the draft of a model; the field itself stays",
+          "fa": "برداشتن ستون یا فیلد فرم از پیش‌نویس مدل؛ خود فیلد می‌ماند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "It is no longer shown in the draft; the field and its data stay.",
+            "fa": "دیگر در پیش‌نویس نشان داده نمی‌شود؛ فیلد و داده‌هایش می‌مانند."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "RemoveLine",
+            "args": {
+              "rowId": "field:rowId",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-save-line": {
+        "version": 1,
+        "title": {
+          "en": "Save a column or a form field",
+          "fa": "ذخیره‌ی ستون یا فیلد فرم"
+        },
+        "description": {
+          "en": "Save the heading, label and width of a line in the draft of a model",
+          "fa": "ذخیره‌ی سرستون، برچسب و پهنا در پیش‌نویس مدل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "Saved in the draft.",
+            "fa": "در پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SaveLine",
+            "args": {
+              "row": "field:row",
+              "titleEn": "field:titleEn",
+              "titleFa": "field:titleFa",
+              "width": "field:width",
+              "wide": "field:wide",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-check-field-type": {
+        "version": 1,
+        "title": {
+          "en": "Check another type for a field",
+          "fa": "بررسی نوع دیگر برای فیلد"
+        },
+        "description": {
+          "en": "Whether a published field may get a type; changes nothing",
+          "fa": "آیا فیلد منتشرشده می‌تواند نوعی را بگیرد؛ چیزی را تغییر نمی‌دهد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "redirect": "/f/designer-field-type-values?ref={ref}&field={field}&to={to}&target={target}",
+          "parameters": {
+            "model": "Designer",
+            "action": "CheckTypeChange",
+            "args": {
+              "reference": "field:ref",
+              "field": "field:field",
+              "to": "field:to",
+              "target": "field:target"
+            }
+          }
+        }
+      },
+      "designer-save-field-type": {
+        "version": 1,
+        "title": {
+          "en": "Save another type for a field",
+          "fa": "ذخیره‌ی نوع دیگر برای فیلد"
+        },
+        "description": {
+          "en": "Give a published field another type in the draft",
+          "fa": "دادن نوع دیگر به فیلد منتشرشده در پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The type was changed in the draft. The data is converted when you publish.",
+            "fa": "نوع در پیش‌نویس تغییر کرد. داده‌ها هنگام انتشار تبدیل می‌شوند."
+          },
+          "redirect": "/p/designer-model?key={module}.{model}&module={module}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SaveTypeChange",
+            "args": {
+              "reference": "field:ref",
+              "field": "field:field",
+              "to": "field:to",
+              "target": "field:target",
               "values": "field:values",
               "actor": "context:userName"
             }

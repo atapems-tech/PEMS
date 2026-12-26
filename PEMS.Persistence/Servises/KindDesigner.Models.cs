@@ -9,7 +9,8 @@ namespace PEMS.Persistence.Services;
 public sealed partial class KindDesigner
 {
     public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string type, string? maxLength, string? precision,
-        string? scale, string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor, string? values = null)
+        string? scale, string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor,
+        string? choices = null, string? values = null)
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A field has its name in English and in Persian.");
         var kind = Clean(type);
@@ -24,6 +25,7 @@ public sealed partial class KindDesigner
         return await EditAsync(reference, actor, "Designer: field " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
         {
             if (root["fields"] is not JsonArray fields) root["fields"] = fields = [];
+            if (fields.OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null)) return "This model is written in the older form: change it in the general editor.";   // SCRUM-1419
             var own = Clean(self);
             JsonObject field;
             JsonObject? was = null;
@@ -61,10 +63,15 @@ public sealed partial class KindDesigner
             if (kind == "lookup")
             {
                 var to = Clean(target);
-                if (!Slug.TryParseKey(SlugKinds.Model, to, out _, out _, out _)) return "A lookup names the model it points to as module.model (slugs).";
+                if (!Slug.TryParseKey(SlugKinds.Model, to, out _, out _, out _)) return NoTarget;
                 field["target"] = to;
             }
             else field.Remove("target");
+            if (kind == "choice" && choices is not null)
+            {
+                var publishedChoices = Slug.SlugsIn(publishedFields.FirstOrDefault(f => Str(f["slug"]) == Str(field["slug"]))?["choices"]).ToHashSet(StringComparer.Ordinal);
+                if (SetChoices(field, choices, publishedChoices) is { } wrong) return wrong;
+            }
 
             if (IsOn(required)) field["required"] = true; else field.Remove("required");
             problem = SetDefault(field, kind, defaultValue);
@@ -75,6 +82,29 @@ public sealed partial class KindDesigner
             return SetRoles(field, "read", readRoles) ?? SetRoles(field, "write", writeRoles);
         });
     }
+
+    /// <summary>
+    /// SCRUM-1419: gives a published field of the draft another type and declares what becomes of its values; what only the old type had (size, choices, target, default, formula) goes with it, and the
+    /// published type brings it back.
+    /// </summary>
+    internal static string? Retype(JsonObject root, JsonObject published, JsonObject field, JsonObject was, string type, string? target, string? values)
+    {
+        var draftType = Str(field["type"]);
+        if (draftType != type)
+        {
+            foreach (var name in (string[])["maxLength", "multiline", "precision", "scale", "choices", "target", "default", "formula"])
+                if (Str(was["type"]) == type && was[name] is { } before) field[name] = before.DeepClone(); else field.Remove(name);
+            field["type"] = type;
+        }
+        if (type == "lookup")
+        {
+            if (!Slug.TryParseKey(SlugKinds.Model, target ?? Str(field["target"]), out _, out _, out _)) return NoTarget;
+            if (target is not null) field["target"] = target;
+        }
+        return ChangeType(root, published, was, field, values, draftType);
+    }
+
+    private const string NoTarget = "A lookup names the model it points to as module.model (slugs)." + " | ارجاع، مدل مقصد را به شکل module.model نام می‌برد.";
 
     /// <summary>SCRUM-1418: declares what becomes of the values of a published field that is saved with another type or a shorter size; the published type again takes the declaration back. The question to confirm, or null.</summary>
     private static string? ChangeType(JsonObject root, JsonObject published, JsonObject was, JsonObject field, string? values, string? draftType)
@@ -122,6 +152,45 @@ public sealed partial class KindDesigner
             "decimal" => Decimal(now).Whole < Decimal(was).Whole || Decimal(now).Scale < Decimal(was).Scale,
             _ => false,
         };
+    }
+
+    /// <summary>SCRUM-1419: the choices in use, one line each: <c>English | Persian | slug</c>.</summary>
+    internal static string ChoiceLines(JsonNode? choices)
+        => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => !Bool(c["retired"])).Select(c =>
+        {
+            var (en, fa) = Texts(c["title"]);
+            return $"{en} | {fa} | {Str(c["slug"])}";
+        }));
+
+    /// <summary>Puts the choices of the lines in their order: a line with the slug of a choice is that choice; one that is left out goes, or is retired once it is published.</summary>
+    private static string? SetChoices(JsonObject field, string lines, IReadOnlySet<string> published)
+    {
+        var before = (field["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonObject)c.DeepClone()).ToList();
+        var choices = new JsonArray();
+        foreach (var line in lines.Split('\n', StringSplitOptions.TrimEntries).Where(l => l.Trim('|', ' ').Length > 0))
+        {
+            var parts = line.Split('|', 3, StringSplitOptions.TrimEntries);
+            var (en, fa, slug) = (parts[0], parts.ElementAtOrDefault(1) ?? "", Clean(parts.ElementAtOrDefault(2)));
+            if (en.Length == 0 || fa.Length == 0) return "A choice has its name in English and in Persian.";
+            var choice = slug is null ? null : before.FirstOrDefault(c => Str(c["slug"]) == slug);
+            if (choice is not null) before.Remove(choice);
+            else
+            {
+                var check = Slug.Check(SlugKinds.Choice, slug ?? Slug.FromName(en), Slug.SlugsIn(choices).Concat(before.Select(c => Str(c["slug"])).OfType<string>()).ToList());
+                if (!check.Available) return Refusal("choice", check, "the choices of the field");
+                choice = new JsonObject { ["slug"] = check.Slug };
+            }
+            choice["title"] = new JsonObject { ["en"] = en, ["fa"] = fa };
+            choice.Remove("retired");
+            choices.Add(choice);
+        }
+        foreach (var left in before.Where(c => Str(c["slug"]) is { } s && published.Contains(s)))
+        {
+            left["retired"] = true;
+            choices.Add(left);
+        }
+        if (choices.Count > 0) field["choices"] = choices; else field.Remove("choices");
+        return null;
     }
 
     public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor)

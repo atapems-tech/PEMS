@@ -339,6 +339,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 }
                                 continue;
                             }
+                            if (bname == "fill") { FillBinding(bnode, at + "/bindings/fill", errors); continue; }
                             if (bname == "each")
                             {
                                 // SCRUM-944: the part once per row of a grid data source; map feeds its options
@@ -367,7 +368,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 if (ch["series"] is not JsonArray sa || sa.Count == 0 || sa.Any(x => !(x is JsonObject xo && xo["field"] is JsonValue xf && xf.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/chart/series", "required", "Def_Err_Required", "series is a list of { field, name, color }."));
                                 continue;
                             }
-                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory)." )); continue; }
+                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, fill)." )); continue; }
                             if (bnode is not JsonObject rec) { errors.Add(new(at + "/bindings/record", "wrong-type", "Def_Err_Type", "record is an object (source, idField, id).")); continue; }
                             var src = rec["source"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String ? (string?)sv : null;
                             if (src is null || !System.Text.RegularExpressions.Regex.IsMatch(src, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/record/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
@@ -409,12 +410,21 @@ public sealed class PageDefinitionKind : IDefinitionKind
                 }
                 if (wrongGroup) continue;
                 var options = PEMS.UI.Abstractions.ComponentSettings.Options(inst);
-                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("workflowHistory")) supplied.Add("entries"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); }
+                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("workflowHistory")) supplied.Add("entries"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); if (bnds["fill"] is JsonObject fill) supplied.AddRange(KindChecks.Str(fill["into"]) is { } into ? [into] : _catalog.Get(component).Options.AsObject()["properties"] is JsonObject all ? all.Select(x => x.Key) : []); }
                 foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
                     errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
             }
         }
         return errors;
+    }
+
+    /// <summary>SCRUM-1419: <c>fill</c> names its source, and the list option its rows go into.</summary>
+    private static void FillBinding(JsonNode? node, string at, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject fill) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "fill is an object (source, into, top).")); return; }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(fill["source"]) ?? "", "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+        if (fill["into"] is { } into && string.IsNullOrWhiteSpace(KindChecks.Str(into))) errors.Add(new(at + "/into", "wrong-type", "Def_Err_Type", "into names a list option of the component."));
+        foreach (var extra in fill.Select(x => x.Key).Where(k => k is not ("source" or "into" or "top"))) errors.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a fill binding."));
     }
 
     /// <summary>SCRUM-1241: <c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details again).</summary>

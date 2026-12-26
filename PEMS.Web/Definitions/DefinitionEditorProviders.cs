@@ -133,6 +133,19 @@ public static class DefinitionEditorProblems
         return problems;
     }
 
+    /// <summary>The definition of a reference as the editor works on it and everything validate and publish refuse in it; null when there is none.</summary>
+    public static async Task<(ServedDefinition Served, ServedPayload Version, string Text, List<DefinitionFieldError> Problems)?> FindAsync(IServiceProvider services, string reference, CancellationToken ct)
+    {
+        var definitions = services.GetRequiredService<IDefinitionService>();
+        var (served, version) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
+        if (served is null || version?.OwnJson is not { } document) return null;
+        var problems = (await OfAsync(services, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
+        // SCRUM-1250 (N5): what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
+        if (!served.IsMember)
+            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson));
+        return (served, version, document, problems);
+    }
+
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>
     public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;
 }
@@ -151,13 +164,8 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
-        var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
-        if (served is null || version?.Document is not { } document) return ([], 0);
-        var problems = (await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
-        // SCRUM-1250 (N5): what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
-        if (!served.IsMember && version.RowPayload is { } rowPayload)
-            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, rowPayload,
-                (await ServedDefinitions.PublishedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), served.Row, ct))?.PayloadJson));
+        if (await DefinitionEditorProblems.FindAsync(scope.ServiceProvider, reference, ct) is not { } found) return ([], 0);
+        var (served, version, document, problems) = found;
         var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null : new DefinitionPlaces(served.Row, version.RowPayload));
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);

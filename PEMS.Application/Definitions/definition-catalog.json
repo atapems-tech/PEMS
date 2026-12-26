@@ -34,11 +34,12 @@
     "itemColumn": { "type": "object", "description": { "en": "A column of the rows typed in a form.", "fa": "یک ستون از ردیف‌هایی که در فرم نوشته می‌شوند." }, "properties": {
       "key": { "type": "string", "description": { "en": "The name of the column.", "fa": "نام ستون." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its heading.", "fa": "سرستون آن." } },
-      "kind": { "type": "string", "enum": [ "text", "number", "lookup" ], "description": { "en": "What is typed: a text, a number, or a lookup that suggests rows of a source.", "fa": "آنچه نوشته می‌شود: متن، عدد، یا lookup که ردیف‌های یک منبع را پیشنهاد می‌کند." } },
+      "kind": { "type": "string", "enum": [ "text", "number", "lookup", "select" ], "description": { "en": "What is typed: a text, a number, a select of its options (or of the rows of its source), or a lookup that suggests rows of a source.", "fa": "آنچه نوشته می‌شود: متن، عدد، select از گزینه‌های خودش (یا ردیف‌های منبعش)، یا lookup که ردیف‌های یک منبع را پیشنهاد می‌کند." } },
       "source": { "type": "string", "description": { "en": "For a lookup: the local address of its rows; {q} is what was typed.", "fa": "برای lookup: نشانی محلی ردیف‌ها؛ {q} همان نوشته‌ی کاربر است." } },
       "valueField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is kept.", "fa": "برای lookup: مقداری از ردیف که نگه داشته می‌شود." } },
       "labelField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is shown.", "fa": "برای lookup: مقداری از ردیف که دیده می‌شود." } },
-      "fill": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "For a lookup: the other columns a chosen row fills, each from a value of that row.", "fa": "برای lookup: ستون‌های دیگری که ردیف انتخاب‌شده پر می‌کند، هرکدام از یک مقدار همان ردیف." } }
+      "fill": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "For a lookup: the other columns a chosen row fills, each from a value of that row.", "fa": "برای lookup: ستون‌های دیگری که ردیف انتخاب‌شده پر می‌کند، هرکدام از یک مقدار همان ردیف." } },
+      "options": { "type": "array", "description": { "en": "For a select: its choices, each a value and its label in fa and en.", "fa": "برای select: گزینه‌ها، هرکدام یک value و label آن به فارسی و انگلیسی." } }
     } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
@@ -1820,6 +1821,7 @@
       "initial": { "type": "boolean", "description": { "en": "Marks where a new record starts.", "fa": "جایی را که رکورد جدید آغاز می‌شود مشخص می‌کند." } },
       "final": { "type": "boolean", "description": { "en": "Marks what closes a record.", "fa": "آنچه رکورد را می‌بندد مشخص می‌کند." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
+      "tone": { "type": "string", "enum": [ "primary", "info", "success", "warning", "danger", "secondary" ], "description": { "en": "The colour of the status in the picture of the flow.", "fa": "رنگ وضعیت در تصویر گردش‌کار." } },
       "aside": { "type": "boolean", "description": { "en": "A status beside the main line: among the stages only when the record is or was in it.", "fa": "وضعیتی کنار مسیر اصلی: فقط وقتی رکورد در آن است یا بوده در مرحله‌ها نشان داده می‌شود." } },
       "responsible": { "$ref": "#/inputs/flow.responsible", "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } },
       "slaHours": { "description": { "en": "Hours a record may stay in the status.", "fa": "ساعت‌هایی که رکورد می‌تواند در این وضعیت بماند." } },
@@ -2381,6 +2383,29 @@
       "key": { "type": "string", "description": { "en": "The request parameter with the responsibility.", "fa": "پارامتر درخواست که مسئولیت را می‌آورد." } },
       "requester": { "type": "string", "description": { "en": "The request parameter with the employee who asks.", "fa": "پارامتر درخواست که کارمند درخواست‌کننده را می‌آورد." } },
       "context": { "type": "object", "description": { "en": "The facts of the resolver: each to the request parameter with its value.", "fa": "واقعیت‌های حل‌کننده: هرکدام به پارامتری که مقدارش را می‌آورد." } }
+    } },
+    "source:definition-cards": { "type": "object", "description": { "en": "The parameters of the data provider definition-cards: the items of a list of a definition as cards.", "fa": "پارامترهای فراهم‌کننده داده definition-cards: موردهای یک فهرست از تعریف به‌صورت کارت." }, "properties": {
+      "url": { "type": "string", "description": { "en": "The address a card opens, with {ref}, {slug}, {item} and {pointer}.", "fa": "نشانی‌ای که کارت باز می‌کند، با {ref}، {slug}، {item} و {pointer}." } },
+      "types": { "type": "object", "description": { "en": "The type of an item to the icon and title of its card.", "fa": "نوع مورد به نشان و عنوان کارت آن." } },
+      "icon": { "type": "string", "description": { "en": "The icon of an item without a type of its own here.", "fa": "نشان موردی که نوع آن اینجا نیامده است." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a card: label, action, icon, confirm and values (templates too).", "fa": "دکمه‌های کارت: label، action، icon، confirm و values (آن‌ها هم الگو هستند)." } }
+    } },
+    "source:definition-lines": { "type": "object", "description": { "en": "The parameters of the data provider definition-lines: the columns of a list or the fields of a form of a model.", "fa": "پارامترهای فراهم‌کننده داده definition-lines: ستون‌های فهرست یا فیلدهای فرم یک مدل." }, "properties": {
+      "url": { "type": "string", "description": { "en": "The address a line or a list opens, with {ref}, {row}, {pointer} and {view}.", "fa": "نشانی‌ای که یک خط یا یک فهرست باز می‌کند، با {ref}، {row}، {pointer} و {view}." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a card; their values may hold {field} and {lines}.", "fa": "دکمه‌های کارت؛ مقدارهایشان می‌تواند {field} و {lines} داشته باشد." } }
+    } },
+    "source:definition-state": { "type": "object", "description": { "en": "The parameters of the data provider definition-state: how a definition stands.", "fa": "پارامترهای فراهم‌کننده داده definition-state: وضع کنونی یک تعریف." }, "properties": {
+      "problemsUrl": { "type": "string", "description": { "en": "Where the mark with the number of problems leads.", "fa": "جایی که نشانِ تعداد اشکال‌ها به آن می‌رود." } },
+      "olderUrl": { "type": "string", "description": { "en": "Where a model of the older form is edited.", "fa": "جایی که مدلِ شکل قدیمی ویرایش می‌شود." } },
+      "page": { "type": "string", "description": { "en": "The reference of the model whose page is offered after a publish.", "fa": "ارجاع مدلی که صفحه‌اش پس از انتشار پیشنهاد می‌شود." } }
+    } },
+    "source:flow-diagram": { "type": "object", "description": { "en": "The parameters of the data provider flow-diagram: a flow as boxes and steps.", "fa": "پارامترهای فراهم‌کننده داده flow-diagram: گردش‌کار به‌صورت جعبه و گام." }, "properties": {
+      "boxUrl": { "type": "string", "description": { "en": "The address of a status, with {ref} and {slug}.", "fa": "نشانی یک وضعیت، با {ref} و {slug}." } },
+      "stepUrl": { "type": "string", "description": { "en": "The address of a step, with {ref} and {slug}.", "fa": "نشانی یک گام، با {ref} و {slug}." } },
+      "addUrl": { "type": "string", "description": { "en": "The address that adds what follows a status.", "fa": "نشانی‌ای که وضعیت پس از این را می‌افزاید." } },
+      "joinUrl": { "type": "string", "description": { "en": "The address that makes a step between two statuses, with {from} and {to}.", "fa": "نشانی‌ای که میان دو وضعیت گام می‌سازد، با {from} و {to}." } },
+      "firstUrl": { "type": "string", "description": { "en": "The address that adds the first status.", "fa": "نشانی‌ای که نخستین وضعیت را می‌افزاید." } },
+      "missingUrl": { "type": "string", "description": { "en": "The address that makes the flow of a model that has none.", "fa": "نشانی‌ای که برای مدلِ بی‌گردش‌کار، گردش‌کار می‌سازد." } }
     } },
     "source:flow-statuses": { "type": "object", "description": { "en": "The parameters of the data provider flow-statuses: the statuses of a model flow.", "fa": "پارامترهای فراهم‌کننده داده flow-statuses: وضعیت‌های جریان یک مدل." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model whose flow is listed (module.model).", "fa": "مدلی که جریان آن فهرست می‌شود (module.model)." } },

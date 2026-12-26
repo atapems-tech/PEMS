@@ -1,0 +1,79 @@
+// SCRUM-1419: the scripts behind the graphical definition editor: which links a side panel takes and what it does after a save, where a dropped card goes, the zoom and the join address of a step diagram,
+// and the select column of item rows. Node 18+, no packages.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+
+const folder = path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot');
+const panel = require(path.join(folder, 'pems-side-panel.js'));
+const cards = require(path.join(folder, 'pems-card-list.js'));
+const steps = require(path.join(folder, 'pems-step-diagram.js'));
+
+// the side panel takes a link to a form of this host, whatever stands behind it
+assert.strictEqual(panel.formKey('/f/some-form?ref=core%3Amodel%3Aa.b&slug=x'), 'some-form');
+assert.strictEqual(panel.formKey('/f/some-form'), 'some-form');
+assert.strictEqual(panel.formKey('/p/some-form'), '');
+assert.strictEqual(panel.formKey('https://elsewhere.example/f/some-form'), '');
+assert.strictEqual(panel.formKey(null), '');
+
+// a form in the answer is a refusal or the next step; everything else is the page after the save
+assert.strictEqual(panel.next('http://host/f/some-form?x=1', true), 'form');
+assert.strictEqual(panel.next('http://host/p/page?x=1', true), 'page');
+assert.strictEqual(panel.next('http://host/f/some-form', false), 'page');
+
+// the open tab stays after a save, what the answer adds is asked for, and another record or page is followed
+const here = 'http://host/p/studio?key=a.b&part=list';
+assert.strictEqual(panel.pageAfter('http://host/p/studio?key=a.b', here), '/p/studio?key=a.b&part=list');
+assert.strictEqual(panel.pageAfter('http://host/p/studio?key=a.b&done=published', here), '/p/studio?key=a.b&part=list&done=published');
+assert.strictEqual(panel.pageAfter('http://host/p/studio?key=a.c', here), '');
+assert.strictEqual(panel.pageAfter('http://host/p/other?key=a.b', here), '');
+
+// a card leaves its place before it takes the new one
+assert.strictEqual(cards.placeOf(0, 2, false), 1);
+assert.strictEqual(cards.placeOf(0, 2, true), 2);
+assert.strictEqual(cards.placeOf(3, 1, false), 1);
+assert.strictEqual(cards.placeOf(3, 1, true), 2);
+
+// the picture fits its frame and is never drawn larger than it is; the zoom has its ends
+assert.strictEqual(steps.zoomTo('fit', 1, 500, 1000), 0.5);
+assert.strictEqual(steps.zoomTo('fit', 1, 2000, 1000), 1);
+assert.strictEqual(steps.zoomTo('in', 2, 0, 0), 2);
+assert.strictEqual(steps.zoomTo('out', 0.4, 0, 0), 0.4);
+assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review', 'a&b'), '/f/step?ref=r&from=in-review&to=a%26b');
+
+// a select column reads its source once, with the values of the form in it, and keeps a value nobody offers
+const source = fs.readFileSync(path.join(folder, 'pems-item-rows.js'), 'utf8').replace(/\r\n/g, '\n');
+const helper = source.match(/ {8}var offered = \{\};[\s\S]*?\n {8}function choices\([\s\S]*?\n {8}\}\n/);
+assert.ok(helper, 'optionsOf and choices are in pems-item-rows.js');
+
+const asked = [];
+function Option(text, value) { this.text = text; this.value = value; }
+const context = {
+    Option,
+    area: { form: { elements: { ref: { value: 'core:workflow:a.b' } } } },
+    isLocal: (url) => url.startsWith('/d/'),
+    text: (v) => (v === null || v === undefined ? '' : String(v)),
+    valueOf: (item, name) => item[name],
+    tpl: () => null,
+    slot: () => { const select = { options: [] }; select.add = (o) => select.options.push(o); return select; },
+    fetch: (url) => { asked.push(url); return Promise.resolve({ ok: true, json: () => ({ items: [{ value: 'amount', label: 'Amount' }] }) }); },
+};
+vm.createContext(context);
+vm.runInContext(helper[0], context);
+const input = { parentNode: { replaceChild: () => {} } };
+const shown = (select) => select.options.map((o) => [o.value, o.text]);
+
+(async function () {
+    const column = { key: 'field', kind: 'select', source: '/d/fields?f.ref=eq:{ref}', valueField: 'value', labelField: 'label' };
+    const first = context.choices(input, column, 'amount');
+    const second = context.choices(input, column, 'gone');
+    const fixed = context.choices(input, { key: 'operator', kind: 'select', options: [{ value: 'is', label: 'is' }] }, '');
+    await new Promise((done) => setTimeout(done, 10));
+    assert.deepStrictEqual(asked, ['/d/fields?f.ref=eq:core%3Aworkflow%3Aa.b']);
+    assert.deepStrictEqual(shown(first), [['', ''], ['amount', 'Amount']]);
+    assert.deepStrictEqual(shown(second), [['', ''], ['gone', 'gone'], ['amount', 'Amount']]);
+    assert.deepStrictEqual(shown(fixed), [['', ''], ['is', 'is']]);
+    console.log('ok');
+})();

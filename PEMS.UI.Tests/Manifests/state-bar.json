@@ -1,0 +1,443 @@
+{
+  "key": "state-bar",
+  "component": "PEMS.UI.Components.PemsStateBar",
+  "category": "navigation",
+  "icon": "bi-window-stack",
+  "nameKey": "component.state-bar",
+  "optionsParameter": "Options",
+  "manifestVersion": 1,
+  "options": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "marks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "tone": {
+              "enum": [
+                "neutral",
+                "primary",
+                "danger",
+                "success",
+                "warning",
+                "info",
+                "light",
+                "dark"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tabsLabel": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "tabs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "url": {
+              "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "primary": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "label",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "openTab": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "$ref": "#/properties/tabs/items"
+        }
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "tone": {
+              "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confirm": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "returnUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "antiforgery": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "token"
+              ],
+              "additionalProperties": false
+            },
+            "css": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attributes": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "notice": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "text": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "tone": {
+            "enum": [
+              "neutral",
+              "primary",
+              "danger",
+              "success",
+              "warning",
+              "info",
+              "light",
+              "dark"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urlLabel": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "antiforgery": {
+        "$ref": "#/properties/buttons/items/properties/antiforgery"
+      },
+      "css": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "type": "StateBarOptions",
+      "kind": "option",
+      "required": true
+    }
+  ],
+  "sample": {
+    "id": "bar",
+    "title": {
+      "en": "Order",
+      "fa": "سفارش"
+    },
+    "marks": [
+      {
+        "label": {
+          "en": "Draft: 2 changes",
+          "fa": "پیش‌نویس: ۲ تغییر"
+        },
+        "tone": "warning"
+      }
+    ],
+    "tabsLabel": {
+      "en": "Parts",
+      "fa": "بخش‌ها"
+    },
+    "tabs": [
+      {
+        "label": {
+          "en": "Fields",
+          "fa": "فیلدها"
+        },
+        "url": "/p/x?part=fields",
+        "icon": "bi-input-cursor-text",
+        "key": "fields"
+      },
+      {
+        "label": {
+          "en": "List",
+          "fa": "فهرست"
+        },
+        "url": "/p/x?part=list",
+        "key": "list"
+      }
+    ],
+    "openTab": "fields",
+    "links": [
+      {
+        "label": {
+          "en": "Preview",
+          "fa": "پیش‌نمایش"
+        },
+        "url": "/x/preview",
+        "icon": "bi-eye"
+      },
+      {
+        "label": {
+          "en": "Publish",
+          "fa": "انتشار"
+        },
+        "url": "/f/x-publish",
+        "primary": true
+      }
+    ],
+    "buttons": [
+      {
+        "action": "x-check",
+        "label": {
+          "en": "Check",
+          "fa": "بررسی"
+        },
+        "tone": "secondary",
+        "values": {
+          "id": "1"
+        }
+      }
+    ],
+    "notice": {
+      "text": {
+        "en": "Published.",
+        "fa": "منتشر شد."
+      },
+      "tone": "success",
+      "url": "/p/x",
+      "urlLabel": {
+        "en": "Open the page",
+        "fa": "باز کردن صفحه"
+      }
+    }
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "title",
+    "marks",
+    "tabsLabel",
+    "tabs",
+    "openTab",
+    "links",
+    "buttons",
+    "notice",
+    "antiforgery",
+    "attributes"
+  ]
+}

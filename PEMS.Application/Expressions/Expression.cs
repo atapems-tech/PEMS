@@ -149,6 +149,7 @@ public static partial class ExpressionCompiler
 public sealed partial class CompiledExpression
 {
     private readonly ExpressionCompiler.Node _root;
+    internal ExpressionCompiler.Node Root => _root;   // SCRUM-1419: ConditionRows reads a condition as rows
     private readonly ExpressionLimits _limits;
 
     internal CompiledExpression(string source, ExpressionCompiler.Node root, IReadOnlyCollection<string> roots, ExpressionLimits limits)

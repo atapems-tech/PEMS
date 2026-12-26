@@ -532,3 +532,16 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | FT4 | Improvement | The check of a change set said nothing about the values of a changed field | It says in plain words what becomes of them | Change sets |
 | FT5 | Improvement | The undo of a change set left a changed column as it was | The type changes back; what was entered since is kept, and what did not fit comes back | Change sets |
 | FT6 | Limitation | - | Where the database login may not alter an old table, a new field stays empty and takes no value until an administrator grants the right; the check says which | Models over old tables |
+
+## Graphical editor of a workflow and a model (SCRUM-1419)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| GE1 | Improvement | The workflow designer was two tables of statuses and transitions | It is the picture of the flow: a click on a status or step opens its form beside it, "+" adds the next status with its step | Definitions, module, model, Workflow |
+| GE2 | Improvement | The model designer showed the fields only as a table; lists and forms were changed as parts of the definition | Tabs for fields, list, form, workflow, rules and access; cards are dragged or moved with arrows | Definitions, module, model |
+| GE3 | Improvement | Publishing happened at once | A form first says in sentences what changes; after it a link leads to the page of the users | Every designer page |
+| GE4 | Improvement | A saved step of a draft could not be taken back | "Undo" takes the last save back, up to 30. After a restart of the program there is nothing to undo | Every designer page |
+| GE5 | Improvement | A condition of a step was written as an expression | It is rows of field, comparison and value; a condition that rows cannot say stays text under Advanced | Form of a step |
+| GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
+| GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
+| GE8 | Limitation | - | A published field cannot get another type; the form says so | Form of a field |

@@ -399,12 +399,17 @@ public static class FormEngine
                 Text(column.Label, c + "/label");
                 if (!ItemColumnKey.IsMatch(column.Key ?? "")) errors.Add(new(c + "/key", "pattern", "Def_Err_Pattern", "A column key is a lowercase letter followed by letters and digits."));
                 else if (!keys.Add(column.Key)) errors.Add(new(c + "/key", "duplicate", "Def_Err_FormFieldDuplicate", $"The column key '{column.Key}' is used twice."));
-                if (column.Kind is not ("text" or "number" or "lookup")) errors.Add(new(c + "/kind", "pattern", "Def_Err_Pattern", "A column kind is text, number or lookup."));
+                if (column.Kind is not ("text" or "number" or "lookup" or "select")) errors.Add(new(c + "/kind", "pattern", "Def_Err_Pattern", "A column kind is text, number, lookup or select."));
                 var lookup = column.Kind == "lookup";
-                if (lookup && (!PanelSource.IsMatch(column.Source ?? "") || !column.Source!.Contains("{q}", StringComparison.Ordinal))) errors.Add(new(c + "/source", "pattern", "Def_Err_Pattern", "A lookup column reads a data source of this host: /d/{key} with its query; {q} takes the typed text."));
-                if (lookup && !ItemName.IsMatch(column.ValueField ?? "")) errors.Add(new(c + "/valueField", "pattern", "Def_Err_Pattern", "valueField names a value of an item (letters and digits)."));
-                if (lookup && column.LabelField is not null && !ItemName.IsMatch(column.LabelField)) errors.Add(new(c + "/labelField", "pattern", "Def_Err_Pattern", "labelField names a value of an item (letters and digits)."));
-                if (!lookup && (column.Source is not null || column.ValueField is not null || column.LabelField is not null || column.Fill is not null)) errors.Add(new(c + "/source", "field-not-allowed", "Def_Err_Type", "source, valueField, labelField and fill belong to a lookup column."));
+                if (lookup && column.Source?.Contains("{q}", StringComparison.Ordinal) != true) errors.Add(new(c + "/source", "pattern", "Def_Err_Pattern", "A lookup column reads a data source of this host: /d/{key} with its query; {q} takes the typed text."));
+                var read = lookup || column.Kind == "select" && column.Source is not null;   // SCRUM-1419: a select column has its options, or reads them from a source
+                if (column.Kind == "select" && (column.Source is null) == (column.Options is not { Count: > 0 })) errors.Add(new(c + "/options", "required", "Def_Err_Required", "A select column has either options or a source."));
+                if (column.Kind != "select" && column.Options is not null) errors.Add(new(c + "/options", "field-not-allowed", "Def_Err_Type", "options belong to a select column."));
+                foreach (var (option, k) in (column.Options ?? []).Select((x, k) => (x, k))) Text(option.Label, $"{c}/options/{k}/label");
+                if (read && !PanelSource.IsMatch(column.Source ?? "")) errors.Add(new(c + "/source", "pattern", "Def_Err_Pattern", "A column reads a data source of this host: /d/{key} with its query."));
+                if (read && !ItemName.IsMatch(column.ValueField ?? "")) errors.Add(new(c + "/valueField", "pattern", "Def_Err_Pattern", "valueField names a value of an item (letters and digits)."));
+                if (read && column.LabelField is not null && !ItemName.IsMatch(column.LabelField)) errors.Add(new(c + "/labelField", "pattern", "Def_Err_Pattern", "labelField names a value of an item (letters and digits)."));
+                if (!read && (column.Source is not null || column.ValueField is not null || column.LabelField is not null) || !lookup && column.Fill is not null) errors.Add(new(c + "/source", "field-not-allowed", "Def_Err_Type", "source, valueField and labelField belong to a lookup or select column, fill to a lookup column."));
             }
             foreach (var (column, j) in (rows.Columns ?? []).Select((x, j) => (x, j)))
                 foreach (var (target, itemValue) in column.Fill ?? new Dictionary<string, string>())

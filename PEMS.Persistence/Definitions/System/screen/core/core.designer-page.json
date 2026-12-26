@@ -106,6 +106,56 @@
           "regions": {
             "toolbar": [
               {
+                "id": "bar",
+                "component": "state-bar",
+                "inputs": {
+                  "id": "studio-bar",
+                  "links": [
+                    {
+                      "label": {
+                        "en": "Publish",
+                        "fa": "انتشار"
+                      },
+                      "icon": "bi-cloud-check",
+                      "url": "/f/designer-publish?ref={{params.ref|url}}&back=designer-page",
+                      "primary": true
+                    }
+                  ],
+                  "buttons": [
+                    {
+                      "action": "designer-undo-screen",
+                      "label": {
+                        "en": "Undo",
+                        "fa": "واگرد"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": {
+                        "id": "{{params.ref}}",
+                        "back": "designer-page"
+                      }
+                    },
+                    {
+                      "action": "definition-editor-validate",
+                      "label": {
+                        "en": "Check",
+                        "fa": "بررسی"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-check2-circle",
+                      "values": {
+                        "id": "{{params.ref}}"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-state?f.ref=eq:{{params.ref|url}}&f.done=eq:{{params.done|url}}"
+                  }
+                }
+              },
+              {
                 "id": "opt",
                 "component": "button",
                 "settings": {
@@ -573,6 +623,34 @@
               "instanceId": "field:instanceId",
               "region": "field:region",
               "position": "field:position",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-undo-screen": {
+        "version": 1,
+        "title": {
+          "en": "Undo the last step of a screen",
+          "fa": "واگرد آخرین گام صفحه"
+        },
+        "description": {
+          "en": "Take the last save of the draft of a screen back",
+          "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس صفحه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The last step was undone.",
+            "fa": "آخرین گام بازگردانده شد."
+          },
+          "redirect": "/p/designer-page?ref={id}",
+          "parameters": {
+            "model": "Designer",
+            "action": "UndoDraft",
+            "args": {
+              "reference": "field:id",
               "actor": "context:userName"
             }
           }

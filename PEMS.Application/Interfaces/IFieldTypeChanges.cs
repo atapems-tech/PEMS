@@ -14,6 +14,5 @@ public interface IFieldTypeChanges
     /// One row for the published field <paramref name="field"/> of the model <paramref name="reference"/> (<c>appKey:kind:key</c>) as a field of another <paramref name="type"/> (or size, or lookup
     /// target); no row for a field that is not published, whose type changes freely. A choice field takes the choices the draft gives it.
     /// </summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "TypeChange", "Definitions.View")]
     Task<List<FieldTypeChange>> TypeChangeAsync(string reference, string field, string type, string? maxLength = null, string? precision = null, string? scale = null, string? target = null);
 }

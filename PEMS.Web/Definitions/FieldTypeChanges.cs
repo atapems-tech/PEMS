@@ -14,6 +14,7 @@ namespace PEMS.Web.Definitions;
 public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionStore store, IDefinitionImpact impact, ICurrentUserContext user) : IFieldTypeChanges
 {
     private const int MostSamples = 10, MostPlaces = 50;
+    private static readonly string[] Languages = ["en", "fa"];
 
     public async Task<List<FieldTypeChange>> TypeChangeAsync(string reference, string field, string type, string? maxLength = null, string? precision = null, string? scale = null, string? target = null)
     {
@@ -66,7 +67,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
             if (at == itself) return;
             if (KindChecks.Str(node) is { } text && word.IsMatch(text)) places.Add(where + at);
             for (var i = 0; node is JsonArray list && i < list.Count; i++) Named(list[i], $"{at}/{i}", where, itself);
-            foreach (var (name, value) in (node as JsonObject ?? []).Where(p => p.Key is not ("en" or "fa")))
+            foreach (var (name, value) in (node as JsonObject ?? []).ExceptBy(Languages, p => p.Key))
                 if (name == field) places.Add($"{where}{at}/{name}"); else Named(value, $"{at}/{name}", where, itself);
         }
     }

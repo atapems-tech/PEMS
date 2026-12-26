@@ -58,4 +58,18 @@ public sealed class FormItemRowsTests
         Assert.Contains("/fields/0/itemRows/columns/1/fill", PointersOf(Rows with { Columns = [Rows.Columns[0], Part with { Fill = new Dictionary<string, string> { ["part"] = "unit" } }] }));
         Assert.Contains("/fields/0/itemRows/columns/1/valueField", PointersOf(Rows with { Columns = [Rows.Columns[0], Part with { ValueField = null }] }));
     }
+
+    [Fact]
+    public void A_select_column_has_its_options_or_a_source_and_no_other_column_has_options()   // SCRUM-1419
+    {
+        FieldItemColumn select = new() { Key = "field", Label = T("Field", "فیلد"), Kind = "select" };
+        FieldItemColumn read = select with { Source = "/d/fields?f.ref=eq:{ref}", ValueField = "value", LabelField = "label" };
+        IReadOnlyList<FieldOption> options = [new() { Value = "is", Label = T("is", "برابر است با") }];
+        Assert.Empty(PointersOf(Rows with { Columns = [read, select with { Key = "operator", Options = options }] }));
+        Assert.Contains("/fields/0/itemRows/columns/0/options", PointersOf(Rows with { Columns = [select] }));
+        Assert.Contains("/fields/0/itemRows/columns/0/options", PointersOf(Rows with { Columns = [read with { Options = options }] }));
+        Assert.Contains("/fields/0/itemRows/columns/0/options", PointersOf(Rows with { Columns = [new() { Key = "a", Label = T("A", "الف"), Options = options }] }));
+        Assert.Contains("/fields/0/itemRows/columns/0/source", PointersOf(Rows with { Columns = [read with { Source = "https://elsewhere.example/d/x" }] }));
+        Assert.Contains("/fields/0/itemRows/columns/0/valueField", PointersOf(Rows with { Columns = [read with { ValueField = null }] }));
+    }
 }

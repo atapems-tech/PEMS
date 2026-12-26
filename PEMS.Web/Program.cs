@@ -188,6 +188,7 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionSetPublisher>
 builder.Services.AddScoped<PEMS.Persistence.Services.DefinitionPublishGuard>();   // SCRUM-785, 788, 789: precheck, acknowledgement, smoke check and automatic rollback of the REST publish
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionWorkbench, PEMS.Persistence.Services.DefinitionWorkbench>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionDesigner, PEMS.Persistence.Services.DefinitionDesigner>();   // SCRUM-439, 604, 606, 607, 608
+builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionStudio, PEMS.Persistence.Services.DefinitionStudio>();   // SCRUM-1419: the graphical editor
 builder.Services.AddScoped<PEMS.Application.Interfaces.IKindDesigner, PEMS.Persistence.Services.KindDesigner>();   // SCRUM-1259: the designers of the redesign kinds (model, workflow, module)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Persistence.Services.ScreenFieldsCheck>();   // SCRUM-1259, design §3.1a: the fields of a screen are its model's
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMigratorCenter, PEMS.Web.Services.MigratorCenter>();   // SCRUM-582
@@ -223,6 +224,8 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PE
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelSchemaOnPublish>();   // SCRUM-1252: publishing a module or a model applies its schema
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionsChanged, PEMS.Web.Definitions.ModuleDataOnPublish>();   // SCRUM-1272: publishing a menu, permission set, record type, reference data, workflow or help article applies it at once (before, the migrator did after shipping)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionDrafted, PEMS.Persistence.Definitions.ChangeSetDraftTracker>();   // SCRUM-1257: a draft of the four kinds goes into its author's open change set
+builder.Services.AddSingleton<PEMS.Persistence.Services.DraftSteps>();   // SCRUM-1419: the last saves of every draft, for undo
+builder.Services.AddSingleton<PEMS.Application.Definitions.IDefinitionDrafted>(sp => sp.GetRequiredService<PEMS.Persistence.Services.DraftSteps>());
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionShipper>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPreflight>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());   // SCRUM-797
 builder.Services.AddSingleton<PEMS.Web.Definitions.OwnershipPreflightReport>();   // SCRUM-797: the preflight of the shipped package, cached, for Database Update and /health/database

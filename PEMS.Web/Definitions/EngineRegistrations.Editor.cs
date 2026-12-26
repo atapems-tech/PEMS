@@ -9,6 +9,10 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionSchemaGridProvider>();   // SCRUM-1199
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionProblemsGridProvider>();   // SCRUM-1200
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionUpstreamGridProvider>();   // SCRUM-1201
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionStateProvider>();   // SCRUM-1419: the graphical editor
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.FlowDiagramProvider>();
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionCardsProvider>();
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionLinesProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IFormFieldsSource, PEMS.Web.Definitions.DefinitionPartFields>();   // SCRUM-1268: the inputs of the edited part of a definition
         services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormFieldsHydrator>();
         services.AddScoped<PEMS.Web.Definitions.DraftPreviews>();   // SCRUM-1269: drafts as they will look, with sample rows

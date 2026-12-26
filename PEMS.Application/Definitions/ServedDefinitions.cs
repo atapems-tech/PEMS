@@ -30,7 +30,11 @@ public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Hel
 }
 
 /// <summary>SCRUM-767: the open draft of a served definition, otherwise its published version: the row's payload, and the definition's own document in it.</summary>
-public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload, string? Document, bool IsDraft);
+public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload, string? OwnJson, bool IsDraft)
+{
+    /// <summary>The definition's own document as JSON; null when the payload does not hold it.</summary>
+    public JsonObject? Root => ServedDefinitions.Parse(OwnJson);
+}
 
 /// <summary>
 /// SCRUM-767: the one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the workbench, the history, the export and the

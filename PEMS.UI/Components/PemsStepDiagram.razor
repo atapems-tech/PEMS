@@ -1,0 +1,180 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("step-diagram", Category = "data", Icon = "bi-signpost-split")]
+@inject IPemsLocale Locale
+<section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Title)" data-pems-step-diagram @attributes="Options.Attributes">
+    @if (Options.Boxes.Count == 0)
+    {
+        <p class="pems-state pems-state--empty" role="status">@Locale.Text(Options.Empty)</p>
+        @if (Options.Start is { } start)
+        {
+            <p class="text-center"><PemsButton Options="@(new ButtonOptions { Label = start.Label, Href = start.Url, Icon = start.Icon, Tone = Tone.Primary })" /></p>
+        }
+    }
+    @if (Options.Boxes.Count > 0)
+    {
+        <div class="pems-steps__bar">
+            <span class="pems-steps__hint">@(Options.JoinUrl is null ? null : Locale.Text(Options.Texts.Connect))</span>
+            <div class="btn-group btn-group-sm" role="group">
+                @Zoom("out", "bi-zoom-out", Options.Texts.Smaller)
+                @Zoom("in", "bi-zoom-in", Options.Texts.Larger)
+                @Zoom("fit", "bi-arrows-angle-contract", Options.Texts.Fit)
+            </div>
+        </div>
+        <div class="pems-steps__view" data-steps-view>
+            <svg class="pems-steps__svg" width="@N(Shown.Width)" height="@N(Shown.Height)" viewBox="0 0 @N(Shown.Width) @N(Shown.Height)" direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" role="group" aria-label="@Locale.Text(Options.Title)">
+                <defs>
+                    <marker id="@(Options.Id)-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="pems-steps__head" /></marker>
+                </defs>
+                @foreach (var step in Shown.Steps)
+                {
+                    <g class="@(step.Step.Muted ? "pems-steps__line pems-steps__line--muted" : "pems-steps__line")" data-step-line="@step.Step.Key">
+                        @foreach (var line in step.Lines)
+                        {
+                            <path d="@line" />
+                        }
+                        <path d="@step.Arrow" marker-end="@($"url(#{Options.Id}-arrow)")" />
+                    </g>
+                }
+                @foreach (var step in Shown.Steps)
+                {
+                    @Linked(step.Step.Url, Spoken(step.Step), StepShape(step))
+                }
+                @foreach (var (box, place) in Options.Boxes.DistinctBy(b => b.Key).Zip(Shown.Boxes))
+                {
+                    <g class="pems-steps__cell" data-step-box="@box.Key">
+                        @Linked(box.Url, Spoken(box), BoxShape(box, place))
+                        @if (box.AddUrl is { Length: > 0 } add)
+                        {
+                            <a href="@add" class="pems-steps__add" data-step-add aria-label="@(Locale.Text(Options.Texts.Add) + ": " + box.Label)">
+                                <title>@Locale.Text(Options.Texts.Add)</title>
+                                <circle cx="@N(place.X)" cy="@N(place.Top + place.Height)" r="10" />
+                                <path d="@Plus(place)" />
+                            </a>
+                        }
+                    </g>
+                }
+                <path class="pems-steps__draft" data-step-draft d="" />
+            </svg>
+        </div>
+        @if (Options.JoinUrl is { Length: > 0 } join)
+        {
+            <a class="visually-hidden" data-step-join="@join" href="#" tabindex="-1" aria-hidden="true"></a>
+        }
+        <details class="pems-steps__list">
+            <summary>@Locale.Text(Options.Texts.AsList)</summary>
+            <ul>
+                @foreach (var box in Options.Boxes)
+                {
+                    <li>
+                        @Named(box.Url, box.Label)
+                        @if (box.Problem is { Length: > 0 } wrong)
+                        {
+                            <span class="pems-steps__problem">@wrong</span>
+                        }
+                        <ul>
+                            @foreach (var step in Options.Steps.Where(s => s.From.Contains(box.Key)))
+                            {
+                                <li>@Named(step.Url, step.Label) <span dir="auto">@Towards(step)</span></li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+</section>
+@code {
+    [Parameter, EditorRequired] public StepDiagramOptions Options { get; set; } = default!;
+
+    private const double LineHeight = 16;
+    private static readonly HashSet<string> Tones = new(StringComparer.Ordinal) { "success", "info", "warning", "danger", "primary", "secondary" };
+
+    private StepDiagramLayout.Result? _layout;
+    private StepDiagramLayout.Result Shown => _layout ??= StepDiagramLayout.Compute(Options, Locale.IsRightToLeft);
+
+    protected override void OnParametersSet() => _layout = null;
+
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "pems-steps" : "pems-steps " + Options.Css.Trim();
+
+    private static string N(double value) => LayeredDiagramLayout.N(value);
+
+    private static string Plus(PlacedPart box)
+    {
+        var (x, y) = (box.X, box.Top + box.Height);
+        return $"M {N(x - 5)} {N(y)} H {N(x + 5)} M {N(x)} {N(y - 5)} V {N(y + 5)}";
+    }
+
+    private string LabelOf(string key) => Options.Boxes.FirstOrDefault(b => b.Key == key)?.Label ?? key;
+
+    private string Towards(StepArrow step) => (Locale.IsRightToLeft ? "← " : "→ ") + LabelOf(step.To) + (step.Note is { Length: > 0 } note ? " (" + note + ")" : "");
+
+    private static string Spoken(StepBox box) => Sentence(box.Label, box.Note, box.Problem);
+
+    private string Spoken(StepArrow step) => Sentence(step.Label + ": " + string.Join(", ", step.From.Select(LabelOf)) + " → " + LabelOf(step.To), step.Note, step.Problem);
+
+    private static string Sentence(params string?[] parts) => string.Join(". ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+
+    private RenderFragment Zoom(string way, string icon, TranslatableText text)
+        => @<button type="button" class="btn btn-outline-secondary" data-step-zoom="@way" title="@Locale.Text(text)" aria-label="@Locale.Text(text)"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+
+    private static RenderFragment Named(string? url, string label) => b =>
+    {
+        b.OpenElement(0, url is { Length: > 0 } ? "a" : "span");
+        if (url is { Length: > 0 }) b.AddAttribute(1, "href", url);
+        b.AddContent(2, label);
+        b.CloseElement();
+    };
+
+    /// <summary>A shape inside its link; without an address the shape alone, with its words for a screen reader.</summary>
+    private static RenderFragment Linked(string? url, string spoken, RenderFragment shape) => b =>
+    {
+        b.OpenElement(0, url is { Length: > 0 } ? "a" : "g");
+        if (url is { Length: > 0 }) b.AddAttribute(1, "href", url);
+        else b.AddAttribute(2, "role", "img");
+        b.AddAttribute(3, "class", "pems-steps__link");
+        b.AddAttribute(4, "aria-label", spoken);
+        b.AddContent(5, shape);
+        b.CloseElement();
+    };
+
+    private static string BoxCss(StepBox box) => "pems-steps__box" + (box.Tone is { } tone && Tones.Contains(tone) ? " pems-steps__box--" + tone : "")
+        + (box.Muted ? " pems-steps__box--muted" : "") + (box.Problem is { Length: > 0 } ? " pems-steps__box--problem" : "");
+
+    private static RenderFragment BoxShape(StepBox box, PlacedPart at) => @<g class="@BoxCss(box)">
+        <title>@Spoken(box)</title>
+        <rect x="@N(at.Left)" y="@N(at.Top)" width="@N(at.Width)" height="@N(at.Height)" rx="10" />
+        @if (box.Final)
+        {
+            <rect class="pems-steps__inner" x="@N(at.Left + 4)" y="@N(at.Top + 4)" width="@N(at.Width - 8)" height="@N(at.Height - 8)" rx="7" />
+        }
+        @foreach (var (line, k, y) in TextLines(box, at))
+        {
+            <g class="@(k == NoteLine ? "pems-steps__note" : null)"><text x="@N(at.X)" y="@N(y)" text-anchor="middle" dominant-baseline="middle">@line</text></g>
+        }
+    </g>;
+
+    private const int NoteLine = -1;
+
+    /// <summary>The name in at most two lines and the note under it, around the middle of the box.</summary>
+    private static IEnumerable<(string Line, int Kind, double Y)> TextLines(StepBox box, PlacedPart at)
+    {
+        var lines = LayeredDiagramLayout.Wrap(box.Label, at.Width).Take(2).Select((l, k) => (Line: l, Kind: k)).ToList();
+        if (box.Note is { Length: > 0 } note) lines.Add((LayeredDiagramLayout.Wrap(note, at.Width + 30)[0], NoteLine));
+        var top = at.Y - (lines.Count - 1) * LineHeight / 2;
+        return lines.Select((l, i) => (l.Line, l.Kind, top + i * LineHeight));
+    }
+
+    private static string StepCss(StepArrow step) => "pems-steps__step" + (step.Muted ? " pems-steps__step--muted" : "") + (step.Problem is { Length: > 0 } ? " pems-steps__step--problem" : "");
+
+    private RenderFragment StepShape(PlacedStep step) => @<g class="@StepCss(step.Step)">
+        <title>@Spoken(step.Step)</title>
+        <rect x="@N(step.Label.Left)" y="@N(step.Label.Top)" width="@N(step.Label.Width)" height="@N(step.Label.Height)" rx="15" />
+        <text x="@N(step.Label.X)" y="@N(step.Label.Y)" text-anchor="middle" dominant-baseline="middle">@Short(step)</text>
+    </g>;
+
+    private static string Short(PlacedStep step)
+    {
+        var most = (int)((step.Label.Width - 16) / 7);
+        return step.Step.Label.Length <= most + 1 ? step.Step.Label : step.Step.Label[..Math.Max(1, most - 1)].TrimEnd() + "…";
+    }
+}

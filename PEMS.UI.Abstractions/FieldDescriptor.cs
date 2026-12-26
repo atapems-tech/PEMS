@@ -305,6 +305,7 @@ public sealed record FieldItemRows
 /// SCRUM-996: one column of an item-rows field. <see cref="Kind"/> <c>text</c>, <c>number</c> or <c>lookup</c>: a text box that suggests the items of the local data
 /// source <see cref="Source"/> (<c>/d/{key}</c> with its query; <c>{q}</c> takes the typed text) by <see cref="ValueField"/> and <see cref="LabelField"/>. A typed value
 /// that is not an item is kept and marked not catalogued; choosing an item fills the empty columns named in <see cref="Fill"/> (column key to a value of the item).
+/// SCRUM-1419: <c>select</c> offers <see cref="Options"/>, or the items of <see cref="Source"/> read once, where <c>{name}</c> is the value of that field of the form.
 /// </summary>
 public sealed record FieldItemColumn
 {
@@ -315,6 +316,7 @@ public sealed record FieldItemColumn
     public string? ValueField { get; init; }
     public string? LabelField { get; init; }
     public IReadOnlyDictionary<string, string>? Fill { get; init; }
+    public IReadOnlyList<FieldOption>? Options { get; init; }
 }
 
 /// <summary>A rule of a field or of the whole form: <see cref="Expression"/> must be true, otherwise <see cref="Message"/> is shown (on <see cref="Field"/> of a form rule, else on the form).</summary>

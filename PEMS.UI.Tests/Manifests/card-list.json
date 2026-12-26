@@ -1,0 +1,417 @@
+{
+  "key": "card-list",
+  "component": "PEMS.UI.Components.PemsCardList",
+  "category": "data",
+  "icon": "bi-card-list",
+  "nameKey": "component.card-list",
+  "optionsParameter": "Options",
+  "manifestVersion": 1,
+  "options": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "showHeader": {
+        "type": "boolean"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "title": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "subtitle": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "marks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "tone": {
+                    "enum": [
+                      "neutral",
+                      "primary",
+                      "danger",
+                      "success",
+                      "warning",
+                      "info",
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "problem": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "buttons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "confirm": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "label",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "key",
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "empty": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "moveUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "layout": {
+        "type": "string"
+      },
+      "texts": {
+        "type": "object",
+        "properties": {
+          "earlier": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "later": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "drag": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "antiforgery": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "css": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "empty"
+    ],
+    "additionalProperties": false
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "type": "CardListOptions",
+      "kind": "option",
+      "required": true
+    }
+  ],
+  "sample": {
+    "id": "cards",
+    "label": {
+      "en": "Fields",
+      "fa": "فیلدها"
+    },
+    "empty": {
+      "en": "Nothing here yet.",
+      "fa": "هنوز چیزی نیست."
+    },
+    "moveUrl": "/a/x-move",
+    "items": [
+      {
+        "key": "a",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "subtitle": {
+          "en": "Text",
+          "fa": "متن"
+        },
+        "icon": "bi-fonts",
+        "url": "/f/x-edit?item=a",
+        "marks": [
+          {
+            "label": {
+              "en": "New",
+              "fa": "تازه"
+            },
+            "tone": "info"
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "title": {
+          "en": "Amount",
+          "fa": "مبلغ"
+        },
+        "icon": "bi-123",
+        "problem": {
+          "en": "It has no Persian name.",
+          "fa": "نام فارسی ندارد."
+        },
+        "muted": true,
+        "buttons": [
+          {
+            "label": {
+              "en": "Remove",
+              "fa": "حذف"
+            },
+            "action": "x-remove",
+            "confirm": {
+              "en": "Remove it?",
+              "fa": "حذف شود؟"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "settings": [
+    "showHeader",
+    "layout",
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "label",
+    "items",
+    "empty",
+    "moveUrl",
+    "texts",
+    "antiforgery",
+    "attributes"
+  ]
+}

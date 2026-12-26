@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
@@ -43,7 +44,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
         return rows;
     }
 
-    public async Task<List<SlugItemValues>> SlugItemAsync(string reference, string list, string? slug = null, string? item = null)
+    public async Task<List<SlugItemValues>> SlugItemAsync(string reference, string list, string? slug = null, string? item = null, string? culture = null)
     {
         var (found, current, publishedRoot) = await ReadAsync(reference);
         if (found is null || current is null) return [];
@@ -56,6 +57,8 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
         var o = self.Length == 0 ? null : (items ?? []).OfType<JsonObject>().FirstOrDefault(x => Str(x["slug"]) == self);
         var (en, fa) = Texts(o?["title"]);
         var (helpEn, helpFa) = Texts(o?["help"]);
+        var condition = Str(o?["condition"]);
+        var rows = ConditionRows.Read(condition);
         return
         [
             new SlugItemValues(reference, module ?? "", modelSlug, (item ?? "").Trim(), o is null ? "" : self, o is null ? "" : self, en, fa, string.Join(",", siblings),
@@ -63,8 +66,18 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
                 Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa,
                 o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"]) ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
                 Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "",
-                Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "")   // SCRUM-1265: the edit form freezes the slug only then
+                Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",   // SCRUM-1265: the edit form freezes the slug only then
+                Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? "" : "", ConditionMatch: rows?.Any == true ? "any" : "all",
+                ConditionRows: ConditionRows.ToLines(rows?.Rows ?? []), Effects: o?["effects"] is JsonArray effects ? await EffectLinesAsync(reference, effects, culture) : "")
         ];
+    }
+
+    /// <summary>SCRUM-1419: what a step does, a sentence a line, with the names of the model's fields.</summary>
+    private async Task<string> EffectLinesAsync(string reference, JsonArray effects, string? culture)
+    {
+        var (_, model, _) = await ReadAsync(ModelOf(reference));
+        var words = new EffectWords(model, culture);
+        return string.Join("\n", effects.OfType<JsonObject>().Select(words.Of));
     }
 
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null)
@@ -93,7 +106,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
     private static bool IsKind(string reference, string kind) => (reference ?? "").Split(':', 3) is [_, var k, _] && k == kind;
 
     /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
-    internal static string ModelOf(string reference)
+    public static string ModelOf(string reference)
         => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow or DefinitionSections.Flow, var key] ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
 
     /// <summary>SCRUM-1268: the reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model names its statuses.</summary>
@@ -164,7 +177,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
 
     /// <summary>The list a <c>list</c> name points to in a payload, its pointer, and an error: fields and choices (of the field <paramref name="item"/>) of a model; statuses, transitions and
     /// effects (of the transition <paramref name="item"/>) of a workflow.</summary>
-    internal static (string Pointer, JsonArray? Items, string? Error) ListOf(JsonObject root, string? list, string? item)
+    public static (string Pointer, JsonArray? Items, string? Error) ListOf(JsonObject root, string? list, string? item)
     {
         var name = (list ?? "").Trim();
         var owner = (item ?? "").Trim();
@@ -198,7 +211,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (null, null, null);
         var current = await ServedDefinitions.CurrentAsync(definitions, served);
         var published = await ServedDefinitions.PublishedAsync(definitions, served.Row) is { } p ? ServedDefinitions.Parse(served.DocumentIn(p.PayloadJson)) : null;
-        return (served.Summary, ServedDefinitions.Parse(current?.Document), published);
+        return (served.Summary, current?.Root, published);
     }
 
     private async Task<DefinitionSummary?> FindAsync(string reference)

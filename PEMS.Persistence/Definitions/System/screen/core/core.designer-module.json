@@ -38,111 +38,95 @@
           "regions": {
             "header": [
               {
-                "id": "back",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "bar",
+                "component": "state-bar",
                 "inputs": {
-                  "label": {
-                    "en": "Back to the modules",
-                    "fa": "بازگشت به ماژول‌ها"
-                  },
-                  "href": "/p/designer-modules"
-                }
-              },
-              {
-                "id": "settings",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
+                  "id": "studio-bar",
+                  "links": [
+                    {
+                      "label": {
+                        "en": "Modules",
+                        "fa": "ماژول‌ها"
+                      },
+                      "icon": "bi-arrow-return-left",
+                      "url": "/p/designer-modules"
+                    },
+                    {
+                      "label": {
+                        "en": "Settings",
+                        "fa": "تنظیمات"
+                      },
+                      "icon": "bi-sliders",
+                      "url": "/f/designer-module-settings?module={{params.module|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Create a model",
+                        "fa": "ساخت مدل"
+                      },
+                      "icon": "bi-plus-lg",
+                      "url": "/f/designer-module-model?module={{params.module|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Advanced",
+                        "fa": "پیشرفته"
+                      },
+                      "icon": "bi-braces",
+                      "url": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F"
+                    },
+                    {
+                      "label": {
+                        "en": "Preview",
+                        "fa": "پیش‌نمایش"
+                      },
+                      "icon": "bi-eye",
+                      "url": "/preview/definition?ref=core:module:{{params.module|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Publish",
+                        "fa": "انتشار"
+                      },
+                      "icon": "bi-cloud-check",
+                      "url": "/f/designer-publish?ref=core:module:{{params.module|url}}&back=designer-module",
+                      "primary": true
+                    }
+                  ],
+                  "buttons": [
+                    {
+                      "action": "designer-undo",
+                      "label": {
+                        "en": "Undo",
+                        "fa": "واگرد"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": {
+                        "id": "core:module:{{params.module}}",
+                        "back": "designer-module",
+                        "key": "{{params.module}}",
+                        "module": "{{params.module}}"
+                      }
+                    },
+                    {
+                      "action": "definition-editor-validate",
+                      "label": {
+                        "en": "Check",
+                        "fa": "بررسی"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-check2-circle",
+                      "values": {
+                        "id": "core:module:{{params.module}}"
+                      }
+                    }
+                  ]
                 },
-                "inputs": {
-                  "label": {
-                    "en": "Settings",
-                    "fa": "تنظیمات"
-                  },
-                  "href": "/f/designer-module-settings?module={{params.module|url}}"
-                }
-              },
-              {
-                "id": "add-model",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Create a model",
-                    "fa": "ساخت مدل"
-                  },
-                  "href": "/f/designer-module-model?module={{params.module|url}}"
-                }
-              },
-              {
-                "id": "validate",
-                "component": "action-button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "action": "definition-editor-validate",
-                  "label": {
-                    "en": "Validate",
-                    "fa": "اعتبارسنجی"
-                  },
-                  "values": {
-                    "id": "core:module:{{params.module}}"
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-state?f.ref=eq:core:module:{{params.module|url}}@stored&f.done=eq:{{params.done|url}}"
                   }
-                }
-              },
-              {
-                "id": "publish",
-                "component": "action-button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "action": "definition-editor-publish",
-                  "label": {
-                    "en": "Publish",
-                    "fa": "انتشار"
-                  },
-                  "values": {
-                    "id": "core:module:{{params.module}}"
-                  },
-                  "confirm": {
-                    "en": "Publish the draft?",
-                    "fa": "پیش‌نویس منتشر شود؟"
-                  }
-                }
-              },
-              {
-                "id": "preview",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Preview",
-                    "fa": "پیش‌نمایش"
-                  },
-                  "href": "/preview/definition?ref=core:module:{{params.module|url}}"
-                }
-              },
-              {
-                "id": "editor",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Open in the definition editor",
-                    "fa": "باز کردن در ویرایشگر تعریف"
-                  },
-                  "href": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F"
                 }
               }
             ],

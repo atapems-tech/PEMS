@@ -29,10 +29,14 @@ public static class FlowPicture
             Nodes = statuses.Select(s => new DiagramNode
             {
                 Id = s.Key, Layer = Layer(depth.GetValueOrDefault(s.Key, last + 1)), Label = PageRenderer.TextOf(s.Value["title"], culture) ?? s.Key,
-                Tone = s.Key == first ? "primary" : DefinitionChecks.On(s.Value["final"]) ? "success" : null,
+                Tone = ToneOf(s.Value, s.Key == first),
             }).ToList(),
         };
     }
+
+    /// <summary>SCRUM-1419: the colour a status names; without one the first is primary and an end is success.</summary>
+    public static string? ToneOf(JsonObject status, bool first)
+        => EntityJson.Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
 
     private static string Layer(int n) => n.ToString(CultureInfo.InvariantCulture);
 

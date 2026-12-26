@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
@@ -23,7 +24,8 @@ public sealed partial class KindDesigner
         return await EditAsync(reference, actor, "Designer: the model's workflow is " + s, root => { root["workflow"] = s; return null; });
     }
 
-    public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial, string? final, string actor)
+    public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial, string? final, string actor,
+        string? tone = null)
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return Refuse("A status has its name in English and in Persian.");
         if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Statuses belong to a workflow.");
@@ -48,27 +50,49 @@ public sealed partial class KindDesigner
                 }
                 else status.Remove("initial");
                 if (IsOn(final)) status["final"] = true; else status.Remove("final");
+                if (Clean(tone) is { } colour) SetTone(status, colour);
                 return null;
             }, Slug.SlugsIn(published?["statuses"]));
         });
     }
 
-    public Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string fromStatuses, string toStatus, string? roles,
-        string? condition, string actor)
+    internal static void SetTone(JsonObject status, string tone)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return Refuse("A transition has its name in English and in Persian.");
-        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Transitions belong to a workflow.");
+        if (tone == "auto") status.Remove("tone"); else status["tone"] = tone;
+    }
+
+    /// <summary>SCRUM-1419: the condition a form gives as rows; what was not changed stays as it is written in the draft.</summary>
+    private async Task<(string? Expression, string? Error)> ConditionAsync(string reference, string? self, string? text, string? match, string? lines)
+    {
+        var rows = new RowCondition(Clean(match) == "any", ConditionRows.FromLines(lines));
+        if (rows.Rows.Count == 0) return (Clean(text), null);
+        if (Clean(text) is not null) return (null, "Write the condition either as rows or as text, not both.");
+        var (_, flow, _) = await ReadAsync(reference);
+        var written = Str((flow?["transitions"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(t => Str(t["slug"]) == Clean(self))?["condition"]);
+        if (written is not null && ConditionRows.Read(written) is { } same && same.Rows.SequenceEqual(rows.Rows) && (same.Any == rows.Any || same.Rows.Count == 1)) return (written, null);
+        var (_, model, _) = await ReadAsync(ModelOf(reference));
+        var types = (model?["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"])).ToDictionary(f => Str(f["slug"])!, f => Str(f["type"]) ?? "text");
+        try { return (ConditionRows.Write(rows, field => types.GetValueOrDefault(field)), null); }
+        catch (FormatException e) { return (null, e.Message); }
+    }
+
+    public async Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string fromStatuses, string toStatus, string? roles,
+        string? condition, string actor, string? conditionMatch = null, string? conditionRows = null)
+    {
+        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A transition has its name in English and in Persian.");
+        if (!IsKind(reference, SlugKinds.Workflow)) return (false, "Transitions belong to a workflow.");
         var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
         var reaches = Clean(toStatus);
-        if (leaves.Count == 0 || reaches is null) return Refuse("A transition leaves one status or more and reaches one status.");
-        var expression = Clean(condition);
-        if (expression is { Length: > MaxFormula }) return Refuse($"A condition is at most {MaxFormula} characters.");
+        if (leaves.Count == 0 || reaches is null) return (false, "A transition leaves one status or more and reaches one status.");
+        var (expression, wrong) = await ConditionAsync(reference, self, condition, conditionMatch, conditionRows);
+        if (wrong is not null) return (false, wrong);
+        if (expression is { Length: > MaxFormula }) return (false, $"A condition is at most {MaxFormula} characters.");
         if (expression is not null)
         {
-            try { PEMS.Application.Expressions.ExpressionCompiler.Compile(expression, ConditionRoots); }
-            catch (PEMS.Application.Expressions.ExpressionException e) { return Refuse("The condition is not a valid expression over record and user: " + e.Message); }
+            try { ExpressionCompiler.Compile(expression, ConditionRoots); }
+            catch (ExpressionException e) { return (false, "The condition is not a valid expression over record and user: " + e.Message); }
         }
-        return EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
+        return await EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);
             if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return $"'{unknown}' is not a status of the workflow.";

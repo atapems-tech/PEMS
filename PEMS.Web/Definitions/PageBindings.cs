@@ -38,10 +38,25 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         (string Name, Func<PageRender, JsonObject, JsonObject, Task<bool>> Apply)[] kinds =
         [
             ("chart", ChartAsync), ("steps", StepsAsync), ("navItems", NavItemsAsync), ("threadItems", ThreadItemsAsync), ("matrix", MatrixAsync), ("diagram", DiagramAsync),
-            ("workflowActions", WorkflowActionsAsync), ("workflowHistory", WorkflowHistoryAsync),
+            ("workflowActions", WorkflowActionsAsync), ("workflowHistory", WorkflowHistoryAsync), ("fill", FillAsync),
         ];
         foreach (var (name, apply) in kinds)
             if (bindings[name] is JsonObject binding && !await apply(part, binding, options)) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// SCRUM-1419: options a source works out in the words of the component: <c>{ "source": "/d/key", "into": "items" }</c> puts every row into that list option, without <c>into</c> the properties of
+    /// the first row are the options (of a state bar: its marks and its notice). What the page writes itself stays.
+    /// </summary>
+    private async Task<bool> FillAsync(PageRender part, JsonObject fill, JsonObject options)
+    {
+        var into = Text(fill, "into");
+        if (await RowsAsync(part, fill, "fill", into is null ? 1 : Top(fill)) is not { } rows) return false;
+        if (into is not null) options[into] = new JsonArray(rows.Select(r => (JsonNode?)r).ToArray());
+        else
+            foreach (var (name, value) in rows.FirstOrDefault() ?? [])
+                if (value is not null && !options.ContainsKey(name)) options[name] = value.DeepClone();
         return true;
     }
 

@@ -597,6 +597,15 @@
                             "additionalProperties": {
                               "type": "string"
                             }
+                          },
+                          "options": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "$ref": "#/properties/fields/items/properties/options/items"
+                            }
                           }
                         },
                         "required": [

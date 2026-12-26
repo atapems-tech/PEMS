@@ -129,7 +129,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     public async Task<List<DefinitionDraftRow>> DraftAsync(string reference)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return [];
-        if (await ServedDefinitions.CurrentAsync(definitions, served) is not { Document: { } document } version) return [];
+        if (await ServedDefinitions.CurrentAsync(definitions, served) is not { OwnJson: { } document } version) return [];
         var summary = served.Summary;
         return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(document), version.IsDraft, version.Info.ChangeSummary)];
     }

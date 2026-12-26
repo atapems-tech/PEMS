@@ -211,7 +211,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     {
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
         // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.Document) is not { } root) return [];
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.OwnJson) is not { } root) return [];
 
         var node = JsonPointer.Resolve(root, at);
         var type = DefinitionValueTypes.Of(node);

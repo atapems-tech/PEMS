@@ -209,7 +209,7 @@ public sealed class FieldChangeTests
     [Fact]
     public void The_sectioned_and_the_old_document_hold_the_same_declaration()
     {
-        var sectioned = """{ "fields": [ { "slug": "due", "type": "number", "title": { "fa": "سررسید", "en": "Due" } } ], "storage": { "changed": { "due": { "from": "text", "values": "convert" } } } }""";
+        var sectioned = """{ "model": { "module": "qa", "slug": "item" }, "fields": [ { "slug": "due", "type": "number", "title": { "fa": "سررسید", "en": "Due" } } ], "storage": { "changed": { "due": { "from": "text", "values": "convert" } } } }""";
         var flat = Json(DefinitionSections.FlatOf("model", "qa.item", sectioned)!);
         Assert.Equal("text", (string?)flat["changed"]!["due"]!["from"]);
     }

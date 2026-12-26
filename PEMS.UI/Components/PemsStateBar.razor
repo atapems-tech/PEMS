@@ -1,0 +1,87 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("state-bar", Category = "navigation", Icon = "bi-window-stack")]
+@inject IPemsLocale Locale
+<section class="@Css" id="@Options.Id" @attributes="Options.Attributes">
+    <div class="pems-state-bar__head">
+        <div class="pems-state-bar__name">
+            @if (Options.Title is { } title)
+            {
+                <h2 class="pems-state-bar__title">@Locale.Text(title)</h2>
+            }
+            @if (Options.Marks.Count > 0)
+            {
+                <ul class="pems-state-bar__marks" role="status">
+                    @foreach (var mark in Options.Marks)
+                    {
+                        <li>@MarkOf(mark)</li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="pems-state-bar__actions">
+            @foreach (var link in Options.Links.Where(l => !l.Primary))
+            {
+                <PemsButton Options="@ButtonOf(link)" />
+            }
+            @foreach (var button in Options.Buttons)
+            {
+                <PemsActionButton Options="@(button with { Antiforgery = button.Antiforgery ?? Options.Antiforgery })" />
+            }
+            @foreach (var link in Options.Links.Where(l => l.Primary))
+            {
+                <PemsButton Options="@ButtonOf(link)" />
+            }
+        </div>
+    </div>
+    @if (Options.Notice is { } notice)
+    {
+        <div class="@("alert alert-" + ToneName(notice.Tone) + " pems-state-bar__notice")" role="status">
+            <span>@Locale.Text(notice.Text)</span>
+            @if (notice.Url is { Length: > 0 } && notice.UrlLabel is { } label)
+            {
+                <a class="alert-link" href="@notice.Url">@Locale.Text(label)</a>
+            }
+        </div>
+    }
+    @if (Options.Tabs.Count > 0)
+    {
+        <nav class="pems-state-bar__tabs" aria-label="@(Options.TabsLabel is null ? null : Locale.Text(Options.TabsLabel))">
+            <ul class="nav nav-tabs">
+                @foreach (var tab in Options.Tabs)
+                {
+                    <li class="nav-item">
+                        <a class="@(tab == Open ? "nav-link active" : "nav-link")" href="@tab.Url" aria-current="@(tab == Open ? "page" : null)"><PemsIcon Options="@(new IconOptions { Name = tab.Icon ?? "bi-dot", Css = "me-1", Attributes = Hidden })" />@Locale.Text(tab.Label)</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</section>
+@code {
+    [Parameter, EditorRequired] public StateBarOptions Options { get; set; } = default!;
+
+    private StateLink? Open => Options.Tabs.FirstOrDefault(t => t.Key is not null && t.Key == Options.OpenTab) ?? Options.Tabs.FirstOrDefault();
+
+    private static readonly Dictionary<string, object> Hidden = new() { ["aria-hidden"] = "true" };
+
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "pems-state-bar" : "pems-state-bar " + Options.Css.Trim();
+
+    private static string ToneName(Tone tone) => tone == Tone.Neutral ? "secondary" : tone.ToString().ToLowerInvariant();
+
+    private RenderFragment MarkOf(StateMark mark) => b =>
+    {
+        if (mark.Url is { Length: > 0 } url)
+        {
+            b.OpenElement(0, "a");
+            b.AddAttribute(1, "href", url);
+            b.AddContent(2, BadgeOf(mark));
+            b.CloseElement();
+        }
+        else b.AddContent(3, BadgeOf(mark));
+    };
+
+    private static RenderFragment BadgeOf(StateMark mark) => @<PemsBadge Options="@(new BadgeOptions { Label = mark.Label, Tone = mark.Tone })" />;
+
+    private static ButtonOptions ButtonOf(StateLink link)
+        => new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = link.Primary ? Tone.Primary : Tone.Neutral, Outline = !link.Primary };
+}

@@ -1,0 +1,19 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("side-panel", Category = "overlays", Icon = "bi-layout-sidebar-reverse")]
+@inject IPemsLocale Locale
+<aside class="@Css" id="@Options.Id" aria-labelledby="@(Options.Id)-title" data-pems-side-panel="@string.Join(' ', Options.Forms)" data-refresh="@string.Join(' ', Options.Refresh)"
+       data-text-discard="@Locale.Text(Options.Texts.Discard)" data-text-loading="@Locale.Text(Options.Texts.Loading)" data-text-saved="@Locale.Text(Options.Texts.Saved)"
+       data-text-failed="@Locale.Text(Options.Texts.Failed)" @attributes="Options.Attributes">
+    <div class="pems-side__head">
+        <h2 class="pems-side__title" id="@(Options.Id)-title" tabindex="-1">@Locale.Text(Options.Title)</h2>
+        <button type="button" class="btn-close" data-pems-side-close aria-label="@Locale.Text(Options.Texts.Close)" hidden></button>
+    </div>
+    <p class="pems-side__status" role="status" data-pems-side-status></p>
+    <p class="pems-side__empty" data-pems-side-empty>@Locale.Text(Options.Empty)</p>
+    <div class="pems-side__body" data-pems-side-body></div>
+</aside>
+@code {
+    [Parameter, EditorRequired] public SidePanelOptions Options { get; set; } = default!;
+
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "pems-side" : "pems-side " + Options.Css.Trim();
+}

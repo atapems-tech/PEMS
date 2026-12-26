@@ -1882,5 +1882,24 @@ Code: `FieldChange.cs` (the declaration), `FieldRetype.cs` and `FieldConversion.
 - **A change back, or the undo of the change set**, fills from the column of today and, where that is empty, from the archive. A value that was cleared on purpose since the change comes back too.
 - The ledger row of `fill-column` ends with the rows, the converted and the not converted values.
 - **A login without the right to alter the old table**: the check and the start say which `GRANT` is missing. A new field waits: it reads empty, and a save that gives it a value is refused. A type change is refused with its publish.
-- **`Designer.TypeChange`** (Definitions.View; `reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
+- **`IFieldTypeChanges`** (`reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`; the forms ask it as `Designer.TypeChange`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
 - Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `KindDesignerTests`.
+
+## The graphical editor of a workflow and a model (SCRUM-1419)
+
+Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are definitions over generic parts; no code names them. Another editor of the same kind is another page.
+
+- **`bindings.fill`** - `{ "source": "/d/key?f.x=eq:1", "into": "items", "top": 50 }`: a source gives the options of a part in the words of the component. With `into` every row goes into that list option; without it the properties of the first row are the options. What the page writes itself stays.
+- **Sources** (grid providers; every address is a parameter with `{ref}`, `{module}`, `{model}` and the names below, so a provider names no page):
+  - `definition-state`: one row for a `state-bar`: title, published or not, number of changes and problems, and with `f.done=eq:published` the notice with the page of the users (`page`: the model).
+  - `flow-diagram`: one row for a `step-diagram`: `boxUrl`, `stepUrl`, `addUrl` with `{slug}`, `joinUrl` with `{from}` and `{to}`, `firstUrl` and `missingUrl` for an empty picture.
+  - `definition-cards`: the items of `f.list` (with `f.item`) or `f.pointer` for a `card-list`: `url`, `types` (icon and title of each type), `icon`, `buttons`.
+  - `definition-lines`: the columns of a list or the fields of a form of a model (`f.ref=...@stored`, `f.section=list|form`, `f.view`, `f.show=lines|rest|views`).
+- **Operations** (`IDefinitionStudio`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
+- **Undo** goes back over the last 30 saves of a draft, whichever editor made them. They are kept in memory (`DraftSteps.cs`): after a restart there is nothing to undo, and the draft is as it was.
+- **`tone` of a status** - `primary`, `info`, `success`, `warning`, `danger` or `secondary`: its colour in the picture of the flow. Without it the first status is primary and an end is success. The badges in the lists of the users do not read it.
+- **A condition as rows** (`ConditionRows.cs`): comparisons over `record` joined by only `&&` or only `||` are rows of field, operator, value. Anything else stays text and is edited under Advanced. A condition nobody changed keeps its writing.
+- **A `select` column of `itemRows`** - `{ "key": "field", "kind": "select", "source": "/d/key?f.ref=eq:{ref}", "valueField": "value", "labelField": "label" }` or `"options": [{ "value": "is", "label": {...} }]`: one of both. `{ref}` is the value of that field of the form.
+- **Another type for a published field** is not possible yet: the forms `designer-field-type` and `designer-field-type-values` are ready, and `DefinitionStudio.TypeChange.cs` refuses until the engine part stands there.
+- **An older model** (fields with `name`) is shown and not changed here; the bar leads to the general editor.
+- Tests: `DefinitionStudioTests`, `ConditionRowsTests`, `DesignerStudioPagesTests`, `WorkbenchComponentTests`, `tools/js-tests/pems-definition-studio.test.js`.
