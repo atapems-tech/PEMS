@@ -551,6 +551,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | GE12 | Improvement | These ERP pages belonged to no module, so they stayed in the menu when their module was switched off | They go with their module. As delivered, the menu is the same | Modules, side menu |
 | GE13 | Improvement | The code field of the forms of departments, disciplines, maintenance groups, material categories, storage locations, units and warehouses could not be changed in the designer, and an update stopped when a form had a field of the same name | It is changed like every other field, and an update never stops for it. The list of such conflicts on Database Update is gone | Model designer, Form; Database Update |
 | GE14 | Improvement | The columns and buttons of a table inside a page (for example the tasks of a work order) were changed only in the page, in the general editor | They are changed in the tab List of the model whose rows the table shows, for 168 tables. The pages look the same | Model designer, List; the pages with several lists |
+| GE15 | Improvement | The side menu showed lists such as Departments, Organization chart and Contract Approval Authority to users who can see no row of them | An entry shows only when something on its page is open to the user | Side menu, with a user without administrator role |
 
 ## Lists and limits edited in the model (SCRUM-1420)
 
