@@ -73,6 +73,55 @@
           "sort": ["-issued-date"]
         }
       }
+    },
+    "form": {
+      "contract-issue-ntp": {
+        "columns": 1,
+        "title": { "en": "Issue the notice to proceed", "fa": "صدور ابلاغ شروع کار (NTP)" },
+        "submitLabel": { "en": "Issue", "fa": "صدور" },
+        "save": {
+          "title": { "en": "Issue the NTP", "fa": "صدور NTP" },
+          "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
+          "redirect": "/Contract/Details/{contractId}",
+          "steps": [
+            {
+              "as": "c",
+              "handler": "record.read",
+              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
+              "values": { "contractId": "field:contractId" }
+            },
+            {
+              "as": "state",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "!(values.state in ['signed', 'effective'])",
+                    "message": {
+                      "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
+                      "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
+                    }
+                  }
+                ],
+                "values": { "ok": "'true'" }
+              },
+              "values": { "state": "step:c.state" }
+            },
+            {
+              "as": "ntp",
+              "handler": "record.create",
+              "writes": ["reference", "effective-start-date", "contract"],
+              "parameters": { "gate": "issue", "defaults": { "issued-date": "$now", "status": "Issued" }, "map": { "issuedById": "issued-by" } },
+              "values": { "issuedById": "context:employeeId" }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "contract", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "optionsFrom": null },
+          "reference",
+          { "field": "effective-start-date", "kind": "date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" } }
+        ]
+      }
     }
   }
 }

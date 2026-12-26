@@ -639,61 +639,6 @@
         ],
         "columns": 1
       },
-      "contract-request-revision": {
-        "title": { "en": "Request a revision", "fa": "درخواست بازنگری" },
-        "submitLabel": { "en": "Request", "fa": "درخواست" },
-        "save": {
-          "title": { "en": "Request contract value change", "fa": "درخواست تغییر ارزش قرارداد" },
-          "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
-          "redirect": "/Contract/Details/{contractId}",
-          "steps": [
-            { "as": "c", "handler": "record.read", "parameters": { "match": { "id": "contractId" } }, "values": { "contractId": "field:contractId" } },
-            {
-              "as": "state",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
-                      "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:c.state" }
-            },
-            {
-              "as": "revision",
-              "handler": "record.create",
-              "writes": ["change-type", "new-value", "reason", "change-description"],
-              "parameters": {
-                "recordType": "supply.contract-revision",
-                "gate": "request",
-                "defaults": { "requested-date": "$now", "status": "Pending" },
-                "map": { "contractId": "contract", "previousValue": "previous-value", "requestedById": "requested-by" }
-              },
-              "values": { "contractId": "field:contractId", "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
-            },
-            {
-              "as": "event",
-              "handler": "access.record",
-              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Requested a contract revision" },
-              "values": { "resourceId": "field:contractId" }
-            }
-          ]
-        },
-        "columns": 1,
-        "fields": [
-          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
-          { "name": "changeType", "label": { "en": "Change type", "fa": "نوع تغییر" }, "required": true, "maxLength": 50 },
-          { "name": "newValue", "kind": "number", "label": { "en": "New value", "fa": "مبلغ جدید" } },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 2000 },
-          { "name": "changeDescription", "label": { "en": "Change description", "fa": "شرح تغییر" }, "maxLength": 4000 }
-        ]
-      },
       "contract-approve-revision": {
         "title": { "en": "Approve the revision", "fa": "تأیید بازنگری" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
@@ -758,53 +703,6 @@
         "fields": [
           { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
           { "name": "contractRevisionId", "kind": "number", "label": { "en": "Revision id", "fa": "شناسه‌ی بازنگری" }, "required": true }
-        ]
-      },
-      "contract-issue-ntp": {
-        "title": { "en": "Issue the notice to proceed", "fa": "صدور ابلاغ شروع کار (NTP)" },
-        "submitLabel": { "en": "Issue", "fa": "صدور" },
-        "save": {
-          "title": { "en": "Issue the NTP", "fa": "صدور NTP" },
-          "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
-          "redirect": "/Contract/Details/{contractId}",
-          "steps": [
-            { "as": "c", "handler": "record.read", "parameters": { "match": { "id": "contractId" } }, "values": { "contractId": "field:contractId" } },
-            {
-              "as": "state",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                      "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:c.state" }
-            },
-            {
-              "as": "ntp",
-              "handler": "record.create",
-              "writes": ["reference", "effective-start-date"],
-              "parameters": {
-                "recordType": "supply.contract-ntp",
-                "gate": "issue",
-                "defaults": { "issued-date": "$now", "status": "Issued" },
-                "map": { "contractId": "contract", "issuedById": "issued-by" }
-              },
-              "values": { "contractId": "field:contractId", "issuedById": "context:employeeId" }
-            }
-          ]
-        },
-        "columns": 1,
-        "fields": [
-          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
-          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
-          { "name": "effectiveStartDate", "kind": "date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" } }
         ]
       },
       "contract-schedule-kickoff": {

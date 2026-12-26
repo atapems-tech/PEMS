@@ -120,7 +120,8 @@ public sealed class DefinitionStudioTests
                       "order-both": { "fields": [ "code" ], "create": { "save": { "handler": "record.create", "map": { "code": "code" } } }, "edit": { "save": { "handler": "record.update", "map": { "code": "code" } } } },
                       "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
                       "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } },
-                      "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } } } }
+                      "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
+                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } } } }
         """;
 
     private const string Stored = Model + "@stored";
@@ -144,6 +145,8 @@ public sealed class DefinitionStudioTests
         Assert.Equal("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"recordType":"shop.order-note","map":{"note":"code"}}}]""", steps["save"]!["steps"]!.ToJsonString());
         Done(await world.Studio.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
+        Assert.Equal(["{\"code\":\"code\",\"amount\":\"amount\"}", "{\"note\":\"code\"}"], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => s!["parameters"]!["map"]!.ToJsonString()));
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice

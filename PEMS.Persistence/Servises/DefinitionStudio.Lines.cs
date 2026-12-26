@@ -97,14 +97,20 @@ public sealed partial class DefinitionStudio
 
     /// <summary>
     /// Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own name; without a map it saves what it shows. Not when
-    /// what it writes is a record of another model, which does not have the field.
+    /// what it writes is a record of another model, which does not have the field. Of several records it writes, the new record of the model itself gets the field (SCRUM-1430).
     /// </summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
-        var ways = Ways(owner, key).Select(w => (Way: w, Writes: Writes(w.Block).ToList())).ToList();
+        bool OfModel(JsonObject write) => Str(write["recordType"]) is not { } written || written == model || written == model.Replace('.', '-');   // a converted model may still be named as before: shop-order
+        List<JsonObject> Kept(JsonObject way)
+        {
+            var all = Writes(way).ToList();
+            return all.Count > 1 && Created(way).Where(write => write["map"] is JsonObject && OfModel(write)).ToList() is { Count: 1 } one ? one : all;
+        }
+        var ways = Ways(owner, key).Select(w => (Way: w, Writes: Kept(w.Block))).ToList();
         if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way.Block, w.Way.Action))) return false;
         var writes = ways.SelectMany(w => w.Writes).ToList();
-        if (writes.Any(w => Str(w["recordType"]) is { } written && written != model && written != model.Replace('.', '-'))) return false;   // a converted model may still be named as before: shop-order
+        if (!writes.All(OfModel)) return false;
         foreach (var write in writes) write["map"]![field] = field;
         return true;
     }
@@ -125,6 +131,10 @@ public sealed partial class DefinitionStudio
     /// <summary>SCRUM-1429: the lists of fields (<c>writes</c>) of the steps of a way that write a record of the model itself.</summary>
     private static IEnumerable<JsonArray> Written(JsonObject way)
         => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => step["parameters"]?["recordType"] is null).Select(step => step["writes"]).OfType<JsonArray>();
+
+    /// <summary>What the steps of a way write as a new record.</summary>
+    private static IEnumerable<JsonObject> Created(JsonObject way)
+        => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => Str(step["handler"]) == "record.create").Select(step => step["parameters"]).OfType<JsonObject>();
 
     /// <summary>What a way writes, each with its map (field by field): its action, or the steps of its action.</summary>
     private static IEnumerable<JsonObject> Writes(JsonObject way)
