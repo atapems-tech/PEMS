@@ -41,6 +41,16 @@ def templates() -> dict[str, dict]:
 TEMPLATES = templates()
 
 
+def grid_texts() -> dict[str, dict]:
+    """The texts of a grid that writes none (DataGridOptions.cs: GridTexts, each optional)."""
+    text = (cv.ROOT / "PEMS.UI/Components/DataGridOptions.cs").read_text(encoding="utf-8-sig")
+    text = text[text.index("record GridTexts"):text.index("GridTexts Default")]
+    return {name[0].lower() + name[1:]: {"en": en, "fa": fa} for name, en, fa in re.findall(r'TranslatableText (\w+) .*?Of\(\("en", "(.*?)"\), \("fa", "(.*?)"\)\);', text)}
+
+
+GRID_TEXTS = grid_texts()
+
+
 def spare(doc: dict, short: bool = False):
     """Every spare property of a container, or of a definition one gives: the rule, the object that holds it, and its name. In a file (`short`) also the lists, buttons and blocks that name no
     component are looked at: `without_spare` tries what it finds there."""
@@ -64,6 +74,13 @@ def spare(doc: dict, short: bool = False):
             if isinstance(column, dict):
                 yield from row_actions(column.get("actions"))
 
+    def texts(given):
+        written = given.get("texts")
+        if isinstance(written, dict) and all(ms.same(GRID_TEXTS.get(name), text) for name, text in written.items()):
+            yield "grid texts", given, "texts"
+        elif isinstance(written, dict):
+            yield from equal("grid text", written, GRID_TEXTS)
+
     def blocks(lines):   # ContentBlocksOptions.cs: ContentBlock.Type
         yield from each("block", lines, lambda b: {"type": "link" if "href" in b else "heading" if "level" in b else "text"})
 
@@ -77,6 +94,7 @@ def spare(doc: dict, short: bool = False):
                 yield from equal(name, given, TEMPLATES.get(name) or DEFAULTS.get(name) or {})
                 if name in ("data-grid", "related-table", "entity-list") and not short:
                     yield from grid(given.get("columns"))
+                    yield from texts(given)
                 if name == "content-blocks" and not short:
                     yield from blocks(given.get("blocks"))
 
@@ -97,6 +115,7 @@ def spare(doc: dict, short: bool = False):
                 yield from grid(node.get("columns"))
                 yield from row_actions(node.get("buttons"))
                 yield from blocks(node.get("blocks"))
+                yield from texts(node)
         for below in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             yield from walk(below)
 

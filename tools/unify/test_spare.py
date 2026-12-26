@@ -56,6 +56,12 @@ class SpareTests(unittest.TestCase):
         new, _ = spare.without_spare(screen(*({"id": i, "component": "alert", "tab": {**tab, **more}, "inputs": {}} for i, more in (("a", {}), ("b", {"countInTab": False}), ("c", {"label": {"en": "Other", "fa": "دیگر"}})))))
         self.assertEqual([p["tab"] for p in parts(new)], [tab, {"key": "files", "countInTab": False}, {"key": "files", "label": {"en": "Other", "fa": "دیگر"}}])
 
+    def test_a_grid_writes_only_the_texts_that_are_its_own(self):
+        own, usual = {"en": "No order yet", "fa": "هنوز سفارشی نیست"}, dict(list(spare.GRID_TEXTS.items())[:3])
+        grids = ({"id": i, "component": "data-grid", "inputs": {"id": i, "url": "/d/rows", "columns": [], "texts": texts}} for i, texts in (("a", {**usual, "empty": own}), ("b", usual)))
+        new, _ = spare.without_spare(screen(*grids))
+        self.assertEqual([p["inputs"].get("texts") for p in parts(new)], [{"empty": own}, None])
+
     def test_a_list_other_containers_show_keeps_what_it_says(self):
         model = {"kind": "model", "key": "shop.order", "appKey": "core", "version": 1, "title": T, "payload": {
             "model": {"module": "shop", "slug": "order"}, "fields": [{"slug": "code", "title": T}],
