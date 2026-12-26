@@ -40,7 +40,14 @@
     },
     "fields": [
       { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 100, "unique": true, "numbering": "PEMS-BR-{random:16}" },
-      { "slug": "symbology", "type": "text", "title": { "en": "Symbology", "fa": "نوع بارکد" }, "required": true, "maxLength": 20, "default": "Code128" },
+      {
+        "slug": "symbology",
+        "type": "choice",
+        "title": { "en": "Symbology", "fa": "نوع بارکد" },
+        "choices": [{ "slug": "code128", "value": "Code128", "title": { "fa": "Code 128", "en": "Code 128" } }, { "slug": "qr", "value": "QR", "title": { "fa": "QR", "en": "QR" } }],
+        "required": true,
+        "default": "Code128"
+      },
       { "slug": "target-type", "type": "text", "title": { "en": "Target type", "fa": "نوع هدف" }, "required": true, "maxLength": 50 },
       { "slug": "target-id", "type": "number", "title": { "en": "Target id", "fa": "شناسه‌ی هدف" }, "required": true },
       { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "required": true, "maxLength": 20, "default": "Active" },

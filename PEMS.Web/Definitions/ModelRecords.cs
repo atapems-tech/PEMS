@@ -78,21 +78,24 @@ public static class ModelRecords
             }
         var titleField = EntityJson.Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
-        var read = Permission(module, model, "read");
-        var write = Permission(module, model, "write");
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
         // SCRUM-1250 (T3): or the page the model names as its detailPage
         var detailPage = EntityJson.Str(root["detailPage"]);
         var detail = detailPage ?? Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
         var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
+        var named = ModelRights.NamedOf(root);   // SCRUM-1420: or the model names them all
+        var legacy = ModelLegacy.Parse(root["legacy"]);   // SCRUM-1420: the record type it was converted from
         var everyone = ModelOpenAccess.Of(root);   // SCRUM-1250 (E6): the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
-        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, everyone.Contains(ModelOpenAccess.Read) ? null : read,
-            everyone.Contains(ModelOpenAccess.Create) ? null : ModelRights.Permission(module, model, ModelRights.Create, rights),
-            everyone.Contains(ModelOpenAccess.Edit) ? null : ModelRights.Permission(module, model, ModelRights.Edit, rights),
-            everyone.Contains(ModelOpenAccess.Delete) ? null : Permission(module, model, "delete"), null, null)   // SCRUM-1250 (Tasks): delete opens only when listed
+        string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);   // SCRUM-1250 (Tasks): delete opens only when listed
+        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create), Right(ModelOpenAccess.Edit),
+            Right(ModelOpenAccess.Delete), null, null)
         {
             Everyone = everyone,
+            NamesPermissions = named.Count > 0,
+            KeptKey = legacy?.RecordType ?? Slug.Address(module, model),
+            OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value).ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
+            ListPage = EntityJson.Str(root["listPage"]),   // SCRUM-1420: where the conventional actions of its old key lead (ActionConventions)
             Module = module,
             Adopt = FieldChange.Adoption(root),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
@@ -125,7 +128,7 @@ public static class ModelRecords
             On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => Slug.IsValid(EntityJson.Str(c["slug"])))
-                .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"]))).ToList(),
+                .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"])) { Value = EntityJson.Str(c["value"]) ?? EntityJson.Str(c["slug"])! }).ToList(),
             Searchable = text,
             // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? EntityJson.Str(f["formula"]) : null,

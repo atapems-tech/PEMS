@@ -1,0 +1,28 @@
+{
+  "kind": "model",
+  "key": "work.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات درخواست کار", "en": "Work request settings" },
+  "description": {
+    "fa": "حدهای سطح ریسک و مهلت پاسخ و رفع هر اولویت؛ برای درخواست‌های تازه. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The limits of the risk levels and the hours to answer and to resolve each priority; for new requests. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "work", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 80 },
+    "fields": [
+      { "slug": "risk-medium-from", "type": "number", "title": { "fa": "ریسک متوسط از امتیاز", "en": "Medium risk from (score)" }, "required": true, "min": 0, "max": 100, "default": 5 },
+      { "slug": "risk-high-from", "type": "number", "title": { "fa": "ریسک زیاد از امتیاز", "en": "High risk from (score)" }, "required": true, "min": 0, "max": 100, "default": 10 },
+      { "slug": "risk-critical-from", "type": "number", "title": { "fa": "ریسک بحرانی از امتیاز", "en": "Critical risk from (score)" }, "required": true, "min": 0, "max": 100, "default": 15 },
+      { "slug": "response-critical-hours", "type": "number", "title": { "fa": "مهلت پاسخ: بحرانی (ساعت)", "en": "Response: critical (hours)" }, "required": true, "min": 0, "max": 8760, "default": 1 },
+      { "slug": "response-high-hours", "type": "number", "title": { "fa": "مهلت پاسخ: زیاد (ساعت)", "en": "Response: high (hours)" }, "required": true, "min": 0, "max": 8760, "default": 4 },
+      { "slug": "response-medium-hours", "type": "number", "title": { "fa": "مهلت پاسخ: متوسط (ساعت)", "en": "Response: medium (hours)" }, "required": true, "min": 0, "max": 8760, "default": 24 },
+      { "slug": "response-low-hours", "type": "number", "title": { "fa": "مهلت پاسخ: کم (ساعت)", "en": "Response: low (hours)" }, "required": true, "min": 0, "max": 8760, "default": 72 },
+      { "slug": "resolution-critical-hours", "type": "number", "title": { "fa": "مهلت رفع: بحرانی (ساعت)", "en": "Resolution: critical (hours)" }, "required": true, "min": 0, "max": 8760, "default": 8 },
+      { "slug": "resolution-high-hours", "type": "number", "title": { "fa": "مهلت رفع: زیاد (ساعت)", "en": "Resolution: high (hours)" }, "required": true, "min": 0, "max": 8760, "default": 24 },
+      { "slug": "resolution-medium-hours", "type": "number", "title": { "fa": "مهلت رفع: متوسط (ساعت)", "en": "Resolution: medium (hours)" }, "required": true, "min": 0, "max": 8760, "default": 120 },
+      { "slug": "resolution-low-hours", "type": "number", "title": { "fa": "مهلت رفع: کم (ساعت)", "en": "Resolution: low (hours)" }, "required": true, "min": 0, "max": 8760, "default": 336 }
+    ]
+  }
+}

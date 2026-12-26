@@ -476,6 +476,7 @@
         "production.recipe",
         "production.recipe-item",
         "production.run",
+        "production.settings",
         "production.shift",
         "production.target",
         "production.work-center"

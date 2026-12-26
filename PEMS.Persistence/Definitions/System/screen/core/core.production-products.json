@@ -50,30 +50,7 @@
                         "fa": "دسته‌بندی"
                       },
                       "kind": "select",
-                      "value": "{{params.category}}",
-                      "options": [
-                        {
-                          "value": "FinishedGood",
-                          "label": {
-                            "en": "Finished good",
-                            "fa": "محصول نهایی"
-                          }
-                        },
-                        {
-                          "value": "Intermediate",
-                          "label": {
-                            "en": "Intermediate",
-                            "fa": "محصول میانی"
-                          }
-                        },
-                        {
-                          "value": "ByProduct",
-                          "label": {
-                            "en": "By-product",
-                            "fa": "محصول فرعی"
-                          }
-                        }
-                      ]
+                      "value": "{{params.category}}"
                     },
                     {
                       "name": "search",
@@ -85,7 +62,8 @@
                       "value": "{{params.search}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "category", "source": "/d/production.product.category.options", "valueField": "value" }] }
               },
               {
                 "id": "actions",
@@ -268,29 +246,7 @@
                 "fa": "دسته‌بندی"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "FinishedGood",
-                  "label": {
-                    "en": "Finished good",
-                    "fa": "محصول نهایی"
-                  }
-                },
-                {
-                  "value": "Intermediate",
-                  "label": {
-                    "en": "Intermediate",
-                    "fa": "محصول میانی"
-                  }
-                },
-                {
-                  "value": "ByProduct",
-                  "label": {
-                    "en": "By-product",
-                    "fa": "محصول فرعی"
-                  }
-                }
-              ]
+              "optionsFrom": "production.product.category.options"
             },
             {
               "name": "defaultUnit",

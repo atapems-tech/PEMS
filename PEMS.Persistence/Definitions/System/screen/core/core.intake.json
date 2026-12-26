@@ -64,54 +64,11 @@
                         "fa": "مرحله"
                       },
                       "kind": "select",
-                      "value": "{{params.stage}}",
-                      "options": [
-                        {
-                          "value": "Uploaded",
-                          "label": {
-                            "en": "Uploaded",
-                            "fa": "بارگذاری‌شده"
-                          }
-                        },
-                        {
-                          "value": "Classifying",
-                          "label": {
-                            "en": "Classifying",
-                            "fa": "در حال طبقه‌بندی"
-                          }
-                        },
-                        {
-                          "value": "PendingEngineeringReview",
-                          "label": {
-                            "en": "PendingEngineeringReview",
-                            "fa": "در انتظار بررسی مهندسی"
-                          }
-                        },
-                        {
-                          "value": "PendingManualClassification",
-                          "label": {
-                            "en": "PendingManualClassification",
-                            "fa": "در انتظار طبقه‌بندی دستی"
-                          }
-                        },
-                        {
-                          "value": "Routed",
-                          "label": {
-                            "en": "Routed",
-                            "fa": "مسیریابی‌شده"
-                          }
-                        },
-                        {
-                          "value": "Rejected",
-                          "label": {
-                            "en": "Rejected",
-                            "fa": "ردشده"
-                          }
-                        }
-                      ]
+                      "value": "{{params.stage}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "stage", "source": "/d/ai.file.intake-stage.options", "valueField": "value" }] }
               },
               {
                 "id": "queue",

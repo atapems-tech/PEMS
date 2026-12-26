@@ -52,78 +52,14 @@
                       },
                       "kind": "select",
                       "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "draft",
-                          "label": {
-                            "en": "Draft",
-                            "fa": "پیش‌نویس"
-                          }
-                        },
-                        {
-                          "value": "submitted",
-                          "label": {
-                            "en": "Submitted",
-                            "fa": "ارسال‌شده"
-                          }
-                        },
-                        {
-                          "value": "approved",
-                          "label": {
-                            "en": "Approved",
-                            "fa": "تأییدشده"
-                          }
-                        },
-                        {
-                          "value": "reserved",
-                          "label": {
-                            "en": "Reserved",
-                            "fa": "رزروشده"
-                          }
-                        },
-                        {
-                          "value": "partially-issued",
-                          "label": {
-                            "en": "PartiallyIssued",
-                            "fa": "تحویل بخشی"
-                          }
-                        },
-                        {
-                          "value": "issued",
-                          "label": {
-                            "en": "Issued",
-                            "fa": "تحویل‌شده"
-                          }
-                        },
-                        {
-                          "value": "closed",
-                          "label": {
-                            "en": "Closed",
-                            "fa": "بسته"
-                          }
-                        },
-                        {
-                          "value": "rejected",
-                          "label": {
-                            "en": "Rejected",
-                            "fa": "ردشده"
-                          }
-                        },
-                        {
-                          "value": "cancelled",
-                          "label": {
-                            "en": "Cancelled",
-                            "fa": "لغوشده"
-                          }
-                        }
-                      ],
                       "allText": {
                         "en": "All statuses",
                         "fa": "همه‌ی وضعیت‌ها"
                       }
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "status", "source": "/d/warehouse.store-requisition.state.options", "valueField": "value" }] }
               },
               {
                 "id": "new",

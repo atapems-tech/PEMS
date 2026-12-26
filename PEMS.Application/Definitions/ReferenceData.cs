@@ -266,6 +266,13 @@ public static class ReferenceDataSync
     public static string Fingerprint(IReadOnlyDictionary<string, string?> values)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values.OrderBy(v => v.Key, StringComparer.Ordinal).ToDictionary(v => v.Key, v => v.Value))))) [..16].ToLowerInvariant();
 
+    /// <summary>
+    /// SCRUM-1420: the fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of <paramref name="oldNames"/> (name to old name): the row
+    /// was not edited since the product wrote it, only its fields got new names. Else <paramref name="hash"/> as it is.
+    /// </summary>
+    public static string? Renamed(IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string> oldNames, string? hash)
+        => oldNames.Count > 0 && Fingerprint(values.ToDictionary(v => oldNames.GetValueOrDefault(v.Key) ?? v.Key, v => v.Value, StringComparer.Ordinal)) == hash ? Fingerprint(values) : hash;
+
     public static IReadOnlyList<string> Differences(IReadOnlyDictionary<string, string?> shipped, IReadOnlyDictionary<string, string?> stored)
         => shipped.Keys.Union(stored.Keys).Where(k => !string.Equals(shipped.GetValueOrDefault(k), stored.GetValueOrDefault(k), StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList();
 

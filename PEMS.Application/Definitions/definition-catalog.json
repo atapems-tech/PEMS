@@ -129,7 +129,7 @@
           "type": "object",
           "description": { "en": "Who reads and writes: rights, row access, named gates and conditions.", "fa": "چه کسی می‌خواند و می‌نویسد: حق‌ها، دسترسی ردیفی، دروازه‌ها و شرط‌های نام‌دار." },
           "properties": {
-            "permissions": { "type": "object", "description": { "en": "The permission of each right of a converted record type.", "fa": "مجوز هر حق در نوع رکورد تبدیل‌شده." }, "properties": {
+            "permissions": { "type": "object", "description": { "en": "The permissions the model names itself, one for each right, in place of its own (module.model.read ...). Then the roles of a workflow step alone say who takes it.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل (module.model.read ...). آن‌گاه فقط نقش‌های هر گام گردش‌کار می‌گویند چه کسی آن را برمی‌دارد." }, "properties": {
               "read": { "type": "string", "of": "permissions", "description": { "en": "The permission to see the records.", "fa": "مجوز دیدن رکوردها." } },
               "create": { "type": "string", "of": "permissions", "description": { "en": "The permission to add a record.", "fa": "مجوز افزودن رکورد." } },
               "edit": { "type": "string", "of": "permissions", "description": { "en": "The permission to change a record.", "fa": "مجوز تغییر رکورد." } },
@@ -828,7 +828,9 @@
       "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد." } },
       "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of their values.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهایشان." } },
       "singleton": { "description": { "en": "The model has exactly one row.", "fa": "مدل دقیقاً یک ردیف دارد." } },
-      "rights": { "description": { "en": "The permission of each right: read, create, edit, delete.", "fa": "مجوز هر حق: خواندن، ایجاد، ویرایش، حذف." } },
+      "rights": { "type": "array", "items": { "type": "string" }, "description": { "en": "The write rights that get a permission of their own: create, edit.", "fa": "حق‌های نوشتن که مجوز جدای خود را می‌گیرند: create و edit." } },
+      "permissions": { "$ref": "#/inputs/record-type.permissions", "description": { "en": "The permissions the model names itself, one for each right, in place of its own.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل." } },
+      "listPage": { "description": { "en": "The address of the list page, when it is not that of the model.", "fa": "نشانی صفحه فهرست، وقتی نشانی خود مدل نیست." } },
       "system": { "description": { "en": "A platform part, or the system columns of an adopted table.", "fa": "بخش سکویی، یا ستون‌های سیستمی جدول پذیرفته‌شده." } },
       "detailPage": { "description": { "en": "The address of a record's page, with {id}.", "fa": "نشانی صفحه رکورد، با {id}." } },
       "gates": { "description": { "en": "Named row gates: a write right by permission, membership or a condition.", "fa": "دروازه‌های ردیفی نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرط." } },
@@ -856,7 +858,7 @@
       "scale": { "type": "integer", "description": { "en": "The digits after the decimal point.", "fa": "رقم‌های پس از ممیز." } },
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
-      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices offered: of a choice field, or of a vote.", "fa": "گزینه‌های ارائه‌شده: گزینه‌های فیلد انتخابی یا رأی‌گیری." } },
+      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices forms and filters offer (m.x.f.options): a choice field takes no other value, a text field does.", "fa": "گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی می‌پذیرد." } },
       "target": { "of": "models", "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
       "min": { "type": "number", "description": { "en": "The smallest value allowed.", "fa": "کمترین مقدار مجاز." } },
@@ -899,6 +901,7 @@
     } },
     "model.field.choice": { "type": "object", "description": { "en": "The inputs of model.field.choice.", "fa": "ورودی‌های model.field.choice." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
+      "value": { "type": "string", "description": { "en": "The word the table keeps for the choice, when it is not the slug.", "fa": "واژه‌ای که جدول برای این گزینه نگه می‌دارد، وقتی همان نامک نیست." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
     } },
     "file-analysis.ask": { "type": "object", "description": { "en": "What the AI is asked about the text of a file.", "fa": "آنچه درباره متن یک فایل از هوش مصنوعی پرسیده می‌شود." }, "properties": {

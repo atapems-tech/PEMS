@@ -1,0 +1,30 @@
+{
+  "kind": "model",
+  "key": "supply.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "وزن‌ها و حدهای تأمین", "en": "Supply weights and limits" },
+  "description": {
+    "fa": "وزن معیارهای ارزیابی تأمین‌کننده، حد رتبه‌ها و وزن پیشرفت گزارش پیگیری؛ جمع وزن‌های هر گروه یک است. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The weights of the supplier evaluation, the limits of its grades and the weights of the expediting progress; the weights of a group add up to one. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "supply", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 60 },
+    "fields": [
+      { "slug": "quality-weight", "type": "decimal", "title": { "fa": "وزن کیفیت", "en": "Weight of quality" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.3 },
+      { "slug": "delivery-weight", "type": "decimal", "title": { "fa": "وزن تحویل", "en": "Weight of delivery" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.25 },
+      { "slug": "commercial-weight", "type": "decimal", "title": { "fa": "وزن بازرگانی", "en": "Weight of commercial" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.15 },
+      { "slug": "service-weight", "type": "decimal", "title": { "fa": "وزن خدمات", "en": "Weight of service" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.15 },
+      { "slug": "documentation-weight", "type": "decimal", "title": { "fa": "وزن مدارک", "en": "Weight of documentation" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.1 },
+      { "slug": "hse-weight", "type": "decimal", "title": { "fa": "وزن HSE", "en": "Weight of HSE" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.05 },
+      { "slug": "grade-a-from", "type": "decimal", "title": { "fa": "رتبه‌ی A از امتیاز", "en": "Grade A from (score)" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 100, "default": 85 },
+      { "slug": "grade-b-from", "type": "decimal", "title": { "fa": "رتبه‌ی B از امتیاز", "en": "Grade B from (score)" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 100, "default": 70 },
+      { "slug": "grade-c-from", "type": "decimal", "title": { "fa": "رتبه‌ی C از امتیاز", "en": "Grade C from (score)" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 100, "default": 45 },
+      { "slug": "before-order-weight", "type": "decimal", "title": { "fa": "وزن پیشرفت پیش از سفارش", "en": "Weight of the progress before the order" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.2 },
+      { "slug": "after-order-weight", "type": "decimal", "title": { "fa": "وزن پیشرفت پس از سفارش", "en": "Weight of the progress after the order" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.7 },
+      { "slug": "completion-weight", "type": "decimal", "title": { "fa": "وزن تکمیل", "en": "Weight of the completion" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.1 }
+    ],
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } }
+  }
+}

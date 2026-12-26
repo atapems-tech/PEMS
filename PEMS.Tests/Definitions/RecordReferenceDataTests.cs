@@ -117,6 +117,18 @@ public sealed class RecordReferenceDataTests
     }
 
     [Fact]
+    public void New_field_names_are_no_edit_of_a_shipped_row()   // SCRUM-1420
+    {
+        var before = new Dictionary<string, string?> { ["code"] = "A", ["titleFa"] = "الف" };
+        var now = new Dictionary<string, string?> { ["code"] = "A", ["title-fa"] = "الف" };
+        var names = new Dictionary<string, string> { ["title-fa"] = "titleFa" };
+        Assert.Equal(ReferenceDataSync.Fingerprint(now), ReferenceDataSync.Renamed(now, names, ReferenceDataSync.Fingerprint(before)));
+        var edited = new Dictionary<string, string?>(now) { ["code"] = "B" };
+        Assert.Equal(ReferenceDataSync.Fingerprint(before), ReferenceDataSync.Renamed(edited, names, ReferenceDataSync.Fingerprint(before)));   // the user changed it: it stays theirs
+        Assert.Null(ReferenceDataSync.Renamed(now, names, null));
+    }
+
+    [Fact]
     public void Every_shipped_list_of_a_model_has_a_key_for_its_rows()   // SCRUM-1267
     {
         var lists = ShippedDefinitions.All("reference-data").SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson))

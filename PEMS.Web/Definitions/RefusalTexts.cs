@@ -49,7 +49,7 @@ public static class RefusalTexts
             object? value = null;
             if ((held as IReadOnlyDictionary<string, object?>)?.TryGetValue(name, out value) != true && !slot.Groups["root"].Success) return slot.Value;
             if (hidden?.GetValueOrDefault(root)?.Contains(name) == true) return "";
-            return type?.Field(name)?.Choices?.FirstOrDefault(c => c.Slug == value as string)?.Title(t.Key) ?? Show(value);
+            return type?.Field(name)?.Choices?.FirstOrDefault(c => c.Value == value as string)?.Title(t.Key) ?? Show(value);
         }))));
     }
 

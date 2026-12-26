@@ -566,7 +566,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | permits.permit | sources | `permit-tasks` | named by another container: source permit-waiting |
 | permits.permit | sources | `permit-waiting` | named by another container: source permit-list |
 | permits.permit | sources | `permit-list` | named by another container: page permits |
-| permits.permit | sources | `permit-approval` | named by another container: action permit-respond-approval, action permit-return-for-rework, page permit-details and 2 more |
+| permits.permit | sources | `permit-approval` | named by another container: action permit-respond-approval, action permit-return-for-rework, module/core/help.json and 3 more |
 | permits.permit | sources | `permit-approval-history` | named by another container: page permit-details |
 | permits.permit | sources | `permit-gate-checks` | named by another container: page permit-details, source permit-gate-answer, source permit-gate-override and 1 more |
 | permits.permit | sources | `permit-gate-answer` | named by another container: source permit-head |

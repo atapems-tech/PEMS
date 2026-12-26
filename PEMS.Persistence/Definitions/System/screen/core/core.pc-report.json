@@ -143,23 +143,7 @@
                         "fa": "نوع"
                       },
                       "kind": "select",
-                      "value": "{{params.requestType}}",
-                      "options": [
-                        {
-                          "value": "Add",
-                          "label": {
-                            "en": "Add",
-                            "fa": "افزودن"
-                          }
-                        },
-                        {
-                          "value": "Change",
-                          "label": {
-                            "en": "Change",
-                            "fa": "تغییر"
-                          }
-                        }
-                      ]
+                      "value": "{{params.requestType}}"
                     },
                     {
                       "name": "status",
@@ -204,7 +188,8 @@
                       "source": "/d/pc-report-employees-filter",
                       "valueField": "value",
                       "labelField": "label"
-                    }
+                    },
+                    { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" }
                   ]
                 }
               },

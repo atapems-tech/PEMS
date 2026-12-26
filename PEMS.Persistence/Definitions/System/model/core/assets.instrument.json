@@ -97,7 +97,18 @@
       { "slug": "barrier-relay", "type": "text", "title": { "fa": "بریر / رله", "en": "Barrier / relay" } },
       { "slug": "io-card-channel", "type": "text", "title": { "fa": "کارت / کانال IO", "en": "IO card / channel" } },
       { "slug": "system-cabinet", "type": "text", "title": { "fa": "کابینت سیستم", "en": "System cabinet" } },
-      { "slug": "current-status", "type": "text", "title": { "fa": "وضعیت فعلی", "en": "Current status" } },
+      {
+        "slug": "current-status",
+        "type": "choice",
+        "title": { "fa": "وضعیت فعلی", "en": "Current status" },
+        "choices": [
+          { "slug": "in-service", "value": "InService", "title": { "fa": "در سرویس", "en": "In service" } },
+          { "slug": "out-of-service", "value": "OutOfService", "title": { "fa": "خارج از سرویس", "en": "Out of service" } },
+          { "slug": "under-calibration", "value": "UnderCalibration", "title": { "fa": "در حال کالیبراسیون", "en": "Under calibration" } },
+          { "slug": "under-maintenance", "value": "UnderMaintenance", "title": { "fa": "در حال تعمیر", "en": "Under maintenance" } },
+          { "slug": "decommissioned", "value": "Decommissioned", "title": { "fa": "از رده خارج", "en": "Decommissioned" } }
+        ]
+      },
       { "slug": "range-min", "type": "decimal", "title": { "fa": "حداقل محدوده", "en": "Range min" }, "precision": 18, "scale": 4 },
       { "slug": "range-max", "type": "decimal", "title": { "fa": "حداکثر محدوده", "en": "Range max" }, "precision": 18, "scale": 4 },
       { "slug": "alarm-setpoint", "type": "decimal", "title": { "fa": "نقطه تنظیم آلارم", "en": "Alarm setpoint" }, "precision": 18, "scale": 4 },
@@ -142,7 +153,7 @@
             "computed": [
               {
                 "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
               }
             ],
             "as": {
@@ -171,7 +182,7 @@
               {
                 "name": "dueSoon",
                 "fn": "count",
-                "where": { "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), 31)" }
+                "where": { "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)" }
               },
               { "name": "unknown", "fn": "count", "where": { "next-calibration-due": null } },
               { "name": "ok", "fn": "expr", "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)" }
@@ -271,7 +282,7 @@
             "computed": [
               {
                 "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
               },
               {
                 "name": "range",
@@ -331,7 +342,7 @@
             "computed": [
               {
                 "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
               }
             ],
             "allRows": true,

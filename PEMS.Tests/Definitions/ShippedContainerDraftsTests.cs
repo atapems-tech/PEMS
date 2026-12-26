@@ -422,7 +422,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "core.avl-entry"), ("module", "warehouse"), ("screen", "core.departments") })
+        foreach (var (kind, key) in new[] { ("model", "erm.appetite"), ("module", "warehouse"), ("screen", "core.departments") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);
@@ -465,11 +465,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     {
         // a model whose forms post to conventional actions: the smoke check asks the same references again once it is published
         var e = world.NewEditor();
-        var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "model", "core.avl-entry");
+        var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "model", "erm.appetite");
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>()).Build();
         var result = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).PublishAsync(id, revision, ShippedPackageWorld.User, acknowledge: false);
         Assert.Equal(PublishStages.Published, result.Stage);
-        Assert.NotNull(await e.Store.GetPublishedAsync("record-type", "avl-entry"));
+        Assert.NotNull(await e.Store.GetPublishedAsync("record-type", "erm-appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not
         static void Label(JsonObject c) => Payload(c, "forms", "departments")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };

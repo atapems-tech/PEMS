@@ -869,36 +869,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "High",
-                  "label": {
-                    "en": "High",
-                    "fa": "High"
-                  }
-                },
-                {
-                  "value": "Low",
-                  "label": {
-                    "en": "Low",
-                    "fa": "Low"
-                  }
-                },
-                {
-                  "value": "HighHigh",
-                  "label": {
-                    "en": "HighHigh",
-                    "fa": "HighHigh"
-                  }
-                },
-                {
-                  "value": "LowLow",
-                  "label": {
-                    "en": "LowLow",
-                    "fa": "LowLow"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.alarm.alarm-type.options"
             },
             {
               "name": "priority",
@@ -908,36 +879,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Low",
-                  "label": {
-                    "en": "Low",
-                    "fa": "Low"
-                  }
-                },
-                {
-                  "value": "Medium",
-                  "label": {
-                    "en": "Medium",
-                    "fa": "Medium"
-                  }
-                },
-                {
-                  "value": "High",
-                  "label": {
-                    "en": "High",
-                    "fa": "High"
-                  }
-                },
-                {
-                  "value": "Critical",
-                  "label": {
-                    "en": "Critical",
-                    "fa": "Critical"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.alarm.priority.options"
             },
             {
               "name": "setPoint",
@@ -1026,29 +968,7 @@
                 "fa": "نوع"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Routine",
-                  "label": {
-                    "en": "Routine",
-                    "fa": "Routine"
-                  }
-                },
-                {
-                  "value": "PostRepair",
-                  "label": {
-                    "en": "PostRepair",
-                    "fa": "PostRepair"
-                  }
-                },
-                {
-                  "value": "PreCommissioning",
-                  "label": {
-                    "en": "PreCommissioning",
-                    "fa": "PreCommissioning"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.calibration.calibration-type.options"
             },
             {
               "name": "standardReference",
@@ -1085,29 +1005,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Pass",
-                  "label": {
-                    "en": "Pass",
-                    "fa": "Pass"
-                  }
-                },
-                {
-                  "value": "Fail",
-                  "label": {
-                    "en": "Fail",
-                    "fa": "Fail"
-                  }
-                },
-                {
-                  "value": "Adjusted",
-                  "label": {
-                    "en": "Adjusted",
-                    "fa": "Adjusted"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.calibration.result.options"
             },
             {
               "name": "technicianEmployeeId",
@@ -1200,43 +1098,7 @@
                 "fa": "اقدام"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Trip",
-                  "label": {
-                    "en": "Trip",
-                    "fa": "Trip"
-                  }
-                },
-                {
-                  "value": "Shutdown",
-                  "label": {
-                    "en": "Shutdown",
-                    "fa": "Shutdown"
-                  }
-                },
-                {
-                  "value": "Alarm",
-                  "label": {
-                    "en": "Alarm",
-                    "fa": "Alarm"
-                  }
-                },
-                {
-                  "value": "Start",
-                  "label": {
-                    "en": "Start",
-                    "fa": "Start"
-                  }
-                },
-                {
-                  "value": "Stop",
-                  "label": {
-                    "en": "Stop",
-                    "fa": "Stop"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.cause-effect.action-type.options"
             },
             {
               "name": "tripSignal",

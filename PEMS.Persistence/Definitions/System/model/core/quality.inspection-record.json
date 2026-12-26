@@ -105,12 +105,16 @@
       },
       {
         "slug": "result",
-        "type": "text",
+        "type": "choice",
         "title": {
           "fa": "نتیجه",
           "en": "Result"
         },
-        "maxLength": 50
+        "choices": [
+          { "slug": "acceptable", "value": "Acceptable", "title": { "fa": "قابل قبول", "en": "Acceptable" } },
+          { "slug": "reject", "value": "Reject", "title": { "fa": "رد", "en": "Reject" } },
+          { "slug": "warning", "value": "Warning", "title": { "fa": "هشدار", "en": "Warning" } }
+        ]
       },
       {
         "slug": "description",

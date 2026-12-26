@@ -683,36 +683,7 @@
                 "fa": "نوع دستورکار"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Corrective",
-                  "label": {
-                    "en": "Corrective",
-                    "fa": "Corrective"
-                  }
-                },
-                {
-                  "value": "Preventive",
-                  "label": {
-                    "en": "Preventive",
-                    "fa": "Preventive"
-                  }
-                },
-                {
-                  "value": "Emergency",
-                  "label": {
-                    "en": "Emergency",
-                    "fa": "Emergency"
-                  }
-                },
-                {
-                  "value": "Predictive",
-                  "label": {
-                    "en": "Predictive",
-                    "fa": "Predictive"
-                  }
-                }
-              ],
+              "optionsFrom": "work.work-order.work-order-type.options",
               "required": true
             },
             {

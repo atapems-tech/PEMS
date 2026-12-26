@@ -239,14 +239,7 @@
             "required": true,
             "optionsFrom": "qc-discipline-options"
           },
-          {
-            "name": "severity",
-            "options": [
-              { "value": "minor", "label": { "en": "Minor", "fa": "Minor" } },
-              { "value": "major", "label": { "en": "Major", "fa": "Major" } },
-              { "value": "critical", "label": { "en": "Critical", "fa": "Critical" } }
-            ]
-          },
+          "severity",
           { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "optionsFrom": "qc-equipment-options", "searched": true },
           { "name": "itpLineItemId", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" }, "kind": "number" },
           { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
@@ -345,14 +338,7 @@
           {
             "name": "disposition",
             "label": { "en": "Disposition", "fa": "Disposition" },
-            "required": true,
-            "options": [
-              { "value": "use-as-is", "label": { "en": "UseAsIs", "fa": "UseAsIs" } },
-              { "value": "rework", "label": { "en": "Rework", "fa": "Rework" } },
-              { "value": "repair", "label": { "en": "Repair", "fa": "Repair" } },
-              { "value": "reject", "label": { "en": "Reject", "fa": "Reject" } },
-              { "value": "concession", "label": { "en": "Concession", "fa": "Concession" } }
-            ]
+            "required": true
           },
           { "name": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "kind": "textArea", "maxLength": 2000 },
           { "name": "correctiveAction", "label": { "en": "Corrective action", "fa": "اقدام اصلاحی" }, "kind": "textArea", "maxLength": 2000 },

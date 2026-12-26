@@ -112,7 +112,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 if (type is not null && !CanCompute(type)) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "A formula is for a text, number, decimal, date, datetime, bool or choice field."));
                 else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out _, out var ex, FormulaRoots)) errors.Add(new(at + "/formula", "invalid-expression", "Def_Err_Expression", "formula does not compile: " + ex!.Message));
                 if (f["default"] is not null) errors.Add(new(at + "/default", "overlap", "Def_Err_Type", "A field with a formula is worked out by the engine, so it has no default."));
-                if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Add(new(at + "/settings", "required", "Def_Err_Required", "The formula reads settings, so it names the settings record type or model (settings)."));
+                if (ComputedSettings.Asked(source) && f["settings"] is null) errors.Add(new(at + "/settings", "required", "Def_Err_Required", "The formula reads settings, so it names the settings record type or model (settings)."));
             }
             // SCRUM-1263: the settings a formula reads, the newest active row of a record type or a model (as a record type's computed field, SCRUM-1027)
             if (f["settings"] is { } settings)
@@ -130,8 +130,10 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
             if (f["choices"] is { } choices)
             {
+                // SCRUM-1420: the choices of a text field are offered, not enforced
+                if (type is not (null or "choice" or "text")) errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", Both("choices is for a choice or a text field.", "choices برای فیلد انتخابی یا متنی است.")));
                 if (choices is not JsonArray list) { errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", "choices is a list.")); continue; }
-                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var (seen, held) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
                 for (var c = 0; c < list.Count; c++)
                 {
                     var cat = $"{at}/choices/{c}";
@@ -140,6 +142,11 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                     var cs = KindChecks.Str(choice["slug"]);
                     if (!Slug.IsValid(cs)) errors.Add(new(cat + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
                     else if (!seen.Add(cs!)) errors.Add(new(cat + "/slug", "duplicate", "Def_Err_Type", $"Two choices have the slug '{cs}'."));
+                    // SCRUM-1420: the word an old table keeps for the choice; not beside the map of an adopted column, which keeps the slug in the model
+                    if (choice["value"] is { } word && (KindChecks.Str(word) is not { Length: <= 100 } || (((root["adopt"] as JsonObject)?["columns"] as JsonObject)?[slug ?? ""] as JsonObject)?["values"] is not null))
+                        errors.Add(new(cat + "/value", "wrong-type", "Def_Err_Type",
+                            Both("value is the text the table keeps, at most 100 characters, on a field without a map of values.", "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values.")));
+                    else if ((KindChecks.Str(choice["value"]) ?? cs) is { } kept && !held.Add(kept)) errors.Add(new(cat + "/value", "duplicate", "Def_Err_Type", Both($"Two choices hold '{kept}'.", $"دو گزینه مقدار '{kept}' دارند.")));
                     if (!KindChecks.IsText(choice["title"])) errors.Add(new(cat + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
                 }
             }
@@ -189,6 +196,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         if (root["detailPage"] is { } dp && (KindChecks.Str(dp) is not { } detailPath || !detailPath.StartsWith('/') || detailPath.StartsWith("//") || !detailPath.Contains(ModelAddresses.IdSlot, StringComparison.Ordinal)))
             errors.Add(new("/detailPage", "invalid-redirect", "Def_Err_Redirect", "detailPage is a path of this site with {id} where the record id goes, for example /p/x-details?id={id}."));
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
+        RecordTypeKind.ValidateListPage(root, errors);
         ModelOpenAccess.Validate(root, errors);   // SCRUM-1250 (E6)
         ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)
         RecordFieldGrants.Validate(root, errors);   // SCRUM-1398

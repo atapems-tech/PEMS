@@ -52,36 +52,6 @@
                       },
                       "kind": "select",
                       "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "Open",
-                          "label": {
-                            "en": "Open",
-                            "fa": "در انتظار کارشناس خرید"
-                          }
-                        },
-                        {
-                          "value": "Converted",
-                          "label": {
-                            "en": "Converted",
-                            "fa": "افزوده به MR"
-                          }
-                        },
-                        {
-                          "value": "Accepted",
-                          "label": {
-                            "en": "Accepted",
-                            "fa": "پذیرفته‌شده"
-                          }
-                        },
-                        {
-                          "value": "Dismissed",
-                          "label": {
-                            "en": "Dismissed",
-                            "fa": "ردشده / برگشتی"
-                          }
-                        }
-                      ],
                       "allText": {
                         "en": "All statuses",
                         "fa": "همه‌ی وضعیت‌ها"
@@ -127,7 +97,8 @@
                 },
                 "settings": {
                   "variant": "minimal"
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "status", "source": "/d/supply.demand.status.options", "valueField": "value" }] }
               },
               {
                 "id": "queue",

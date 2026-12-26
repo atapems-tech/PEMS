@@ -94,51 +94,7 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "Draft",
-                          "label": {
-                            "en": "Draft",
-                            "fa": "پیش‌نویس"
-                          }
-                        },
-                        {
-                          "value": "InApproval",
-                          "label": {
-                            "en": "InApproval",
-                            "fa": "در جریان تأیید"
-                          }
-                        },
-                        {
-                          "value": "Returned",
-                          "label": {
-                            "en": "Returned",
-                            "fa": "بازگشتی"
-                          }
-                        },
-                        {
-                          "value": "OrgResolution",
-                          "label": {
-                            "en": "OrgResolution",
-                            "fa": "نیازمند اصلاح ساختار"
-                          }
-                        },
-                        {
-                          "value": "Completed",
-                          "label": {
-                            "en": "Completed",
-                            "fa": "تکمیل‌شده"
-                          }
-                        },
-                        {
-                          "value": "Cancelled",
-                          "label": {
-                            "en": "Cancelled",
-                            "fa": "لغوشده"
-                          }
-                        }
-                      ]
+                      "value": "{{params.status}}"
                     },
                     {
                       "name": "requestType",
@@ -147,23 +103,7 @@
                         "fa": "نوع"
                       },
                       "kind": "select",
-                      "value": "{{params.requestType}}",
-                      "options": [
-                        {
-                          "value": "Add",
-                          "label": {
-                            "en": "Add",
-                            "fa": "افزودن"
-                          }
-                        },
-                        {
-                          "value": "Change",
-                          "label": {
-                            "en": "Change",
-                            "fa": "تغییر"
-                          }
-                        }
-                      ]
+                      "value": "{{params.requestType}}"
                     },
                     {
                       "name": "sectionId",
@@ -202,7 +142,9 @@
                       "source": "/d/pc-report-sections-filter",
                       "valueField": "sectionId",
                       "labelField": "code"
-                    }
+                    },
+                    { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" },
+                    { "field": "status", "source": "/d/part-catalogue.request.status.options", "valueField": "value" }
                   ]
                 }
               },
@@ -575,22 +517,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Add",
-                  "label": {
-                    "en": "Add a part",
-                    "fa": "افزودن قطعه"
-                  }
-                },
-                {
-                  "value": "Change",
-                  "label": {
-                    "en": "Change a part",
-                    "fa": "تغییر قطعه"
-                  }
-                }
-              ]
+              "optionsFrom": "part-catalogue.request.request-type.options"
             }
           ]
         }

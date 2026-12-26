@@ -183,7 +183,9 @@ public static class RecordReferenceDataApplier
             var key = Canon(r[keyName])!;
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
-            return new StoredRow(key, state?.Owner ?? DataOwners.Application, names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal), state?.ShippedHash, active, state is not null);
+            var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
+            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);   // SCRUM-1420: a converted record type kept its rows and got slugs
+            return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
     }
 

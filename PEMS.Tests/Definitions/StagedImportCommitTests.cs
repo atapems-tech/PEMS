@@ -307,7 +307,7 @@ public sealed class StagedImportCommitTests
         var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "avl-entry", "avl-entry");
 
         Assert.Null(different);
-        Assert.Equal("""["listVersionId","discipline","equipmentGroupCode","companyName","origin"]""", parameters!["identityKey"]!.ToJsonString());
+        Assert.Equal("""["list-version","discipline","equipment-group-code","company-name","origin"]""", parameters!["identityKey"]!.ToJsonString());
     }
 
     [Theory]

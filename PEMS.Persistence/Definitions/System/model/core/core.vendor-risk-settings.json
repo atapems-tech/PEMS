@@ -1,0 +1,22 @@
+{
+  "kind": "model",
+  "key": "core.vendor-risk-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات ریسک فروشنده", "en": "Vendor risk settings" },
+  "description": {
+    "fa": "وزن‌های امتیاز ریسک فروشنده و حدهای سطح آن؛ جمع وزن‌ها یک است. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The weights of the risk score of a vendor and the limits of its level; the weights add up to one. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "vendor-risk-settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 70 },
+    "fields": [
+      { "slug": "overdue-weight", "type": "decimal", "title": { "fa": "وزن مدارک دیرکرد", "en": "Weight of overdue documents" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.4 },
+      { "slug": "resubmitted-weight", "type": "decimal", "title": { "fa": "وزن ارسال دوباره", "en": "Weight of resubmissions" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.4 },
+      { "slug": "open-weight", "type": "decimal", "title": { "fa": "وزن مدارک باز", "en": "Weight of open documents" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.2 },
+      { "slug": "medium-from", "type": "decimal", "title": { "fa": "ریسک متوسط از امتیاز", "en": "Medium risk from (score)" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.25 },
+      { "slug": "high-from", "type": "decimal", "title": { "fa": "ریسک بالا از امتیاز", "en": "High risk from (score)" }, "precision": 6, "scale": 2, "required": true, "min": 0, "max": 1, "default": 0.55 }
+    ]
+  }
+}

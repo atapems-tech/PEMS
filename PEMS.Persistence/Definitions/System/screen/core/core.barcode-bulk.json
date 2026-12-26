@@ -228,22 +228,7 @@
                 "fa": "نوع بارکد"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Code128",
-                  "label": {
-                    "en": "Code 128",
-                    "fa": "Code 128"
-                  }
-                },
-                {
-                  "value": "QR",
-                  "label": {
-                    "en": "QR",
-                    "fa": "QR"
-                  }
-                }
-              ]
+              "optionsFrom": "barcode.identity.symbology.options"
             }
           ]
         }

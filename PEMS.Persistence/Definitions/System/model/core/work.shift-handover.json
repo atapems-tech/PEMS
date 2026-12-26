@@ -45,7 +45,19 @@
     "fields": [
       { "slug": "shift-label", "type": "text", "title": { "fa": "شیفت", "en": "Shift" }, "multiline": true },
       { "slug": "handover-date", "type": "datetime", "title": { "fa": "تاریخ تحویل", "en": "Handover date" }, "required": true },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "multiline": true, "default": "Draft" },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "prepared", "value": "Prepared", "title": { "fa": "آماده", "en": "Prepared" } },
+          { "slug": "acknowledged", "value": "Acknowledged", "title": { "fa": "تأییدشده", "en": "Acknowledged" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "نهایی", "en": "Completed" } }
+        ],
+        "multiline": true,
+        "default": "Draft"
+      },
       { "slug": "prepared-date", "type": "datetime", "title": { "fa": "تاریخ آماده‌سازی", "en": "Prepared on" } },
       { "slug": "acknowledged-date", "type": "datetime", "title": { "en": "Acknowledged at", "fa": "زمان تأیید" } },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } },

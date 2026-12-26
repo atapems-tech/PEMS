@@ -109,6 +109,12 @@
           "fa": "نوع",
           "en": "Kind"
         },
+        "choices": [
+          { "slug": "document", "value": "Document", "title": { "fa": "Document", "en": "Document" } },
+          { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "Datasheet", "en": "Datasheet" } },
+          { "slug": "drawing", "value": "Drawing", "title": { "fa": "Drawing", "en": "Drawing" } },
+          { "slug": "image", "value": "Image", "title": { "fa": "Image", "en": "Image" } }
+        ],
         "maxLength": 20,
         "default": "Document"
       },

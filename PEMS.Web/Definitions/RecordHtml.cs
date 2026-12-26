@@ -77,14 +77,14 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     /// profile and the letter editor's 10 MB, for who may create or change a record (only they add a picture to one). A model with one write right: gated by <c>m.x.write</c>. With split
     /// rights (SCRUM-1302 G-CE, the pattern of the shared save): gated by <c>m.x.read</c>, and the run refuses a user who holds neither <c>m.x.create</c> nor <c>m.x.edit</c>.
     /// </summary>
-    public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights);
+    public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights, model.NamedPermissions);
 
     /// <summary>The derived <c>m.x.image</c> of the model <c>module.model</c> with the verbs it gives their own permission (<see cref="ModelRights"/>; none: <c>m.x.write</c>).</summary>
-    public static JsonObject Definition(string module, string model, IReadOnlyList<string>? rights = null) => new()
+    public static JsonObject Definition(string module, string model, IReadOnlyList<string>? rights = null, IReadOnlyDictionary<string, string>? named = null) => new()
     {
         ["kind"] = "handler",
         ["handler"] = HandlerKey,
-        ["permission"] = ModelRights.Shared(module, model, rights ?? []),
+        ["permission"] = ModelRights.Shared(module, model, rights ?? [], named),
         ["parameters"] = new JsonObject { ["recordType"] = Slug.Address(module, model), ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
         ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
     };

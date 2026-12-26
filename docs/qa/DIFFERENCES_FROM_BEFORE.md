@@ -545,3 +545,19 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
 | GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
 | GE8 | Limitation | - | A published field cannot get another type; the form says so | Form of a field |
+
+## Lists and limits edited in the model (SCRUM-1420)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EM1 | Improvement | Scores, weights, days and hours were fixed in the definitions | Eight pages under Administration, "Limits and weights", hold them. With the values as delivered every result is as before | Equipment, maintenance, organization, part catalogue, production, supply, vendor risk, work |
+| EM2 | Improvement | The same list of choices stood in several forms and filters, in places with other words | A field has one list, in its model. A choice changed there changes everywhere | ERP forms and lists |
+| EM3 | Improvement | The work order type was shown in English words on one Persian form | It is Persian there too (اصلاحی, پیشگیرانه, اضطراری, پیش‌بینانه) | Work orders |
+| EM4 | Improvement | The filter of the part requests said "Add a part" and "Change a part" | It says "Add" and "Change", as the form does | Part catalogue |
+| EM5 | Improvement | The class filter showed "A", "B", "C" | It shows the class with its meaning, such as "A - critical" | Criticality |
+| EM6 | Improvement | The inspection category showed only its letter in some places | It shows letter and word, such as "H - Hold" | Inspection plans |
+| EM7 | Improvement | The manufacturing mode had two wordings | It has one ("Process / Batch", «ترکیبی (Hybrid)») | Recipes |
+| EM8 | Improvement | The form and the filter of the approved vendor list each knew one of two names of the catalyst discipline | Both offer both names, as rows may hold either | Approved vendor list |
+| EM9 | Limitation | The skill level "Basic" was «پایه» on one form, and its empty choice was "-" | It is «مقدماتی» everywhere, and the empty choice is that of every other list | Required skills |
+| EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
+| EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |

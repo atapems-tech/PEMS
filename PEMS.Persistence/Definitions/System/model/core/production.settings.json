@@ -1,0 +1,18 @@
+{
+  "kind": "model",
+  "key": "production.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات تولید", "en": "Production settings" },
+  "description": {
+    "fa": "بار یک مرکز کاری از چه درصدی «نزدیک ظرفیت» است. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "From which percent the load of a work center is near its capacity. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "production", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 50 },
+    "fields": [
+      { "slug": "near-capacity-from", "type": "number", "title": { "fa": "نزدیک ظرفیت از (٪)", "en": "Near capacity from (%)" }, "required": true, "min": 0, "max": 100, "default": 85 }
+    ]
+  }
+}

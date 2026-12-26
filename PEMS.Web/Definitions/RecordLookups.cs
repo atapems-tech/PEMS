@@ -197,7 +197,7 @@ public static class RecordLookups
             {
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
                 var texts = source.Type == "choice" && source.Choices is { } own
-                    ? own.GroupBy(c => c.Slug, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal)   // SCRUM-1258: a model's choice field holds its own choices
+                    ? own.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal)   // SCRUM-1258: a model's choice field holds its own choices
                     : source.Type == "choice"
                     ? await ChoiceLabelsAsync(services, db, source, label, rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct)
                     : StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);   // SCRUM-1258: the statuses of the flow of the record

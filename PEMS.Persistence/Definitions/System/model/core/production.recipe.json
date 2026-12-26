@@ -49,7 +49,17 @@
       { "slug": "product-code", "type": "text", "title": {"en": "Product code", "fa": "کد محصول"}, "maxLength": 64 },
       { "slug": "product-name", "type": "text", "title": {"en": "Product name", "fa": "نام محصول"}, "maxLength": 200 },
       { "slug": "version-number", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1, "min": 1, "defaultInsteadOfRefuse": true },
-      { "slug": "manufacturing-mode", "type": "text", "title": {"en": "Manufacturing mode", "fa": "حالت تولید"}, "maxLength": 32, "default": "Hybrid" },
+      {
+        "slug": "manufacturing-mode",
+        "type": "choice",
+        "title": { "en": "Manufacturing mode", "fa": "حالت تولید" },
+        "choices": [
+          { "slug": "hybrid", "value": "Hybrid", "title": { "fa": "ترکیبی (Hybrid)", "en": "Hybrid" } },
+          { "slug": "process", "value": "Process", "title": { "fa": "فرآیندی / بچ (Process)", "en": "Process / Batch" } },
+          { "slug": "discrete", "value": "Discrete", "title": { "fa": "گسسته (Discrete)", "en": "Discrete" } }
+        ],
+        "default": "Hybrid"
+      },
       { "slug": "base-output-quantity", "type": "decimal", "title": {"en": "Base output quantity", "fa": "مقدار پایه خروجی"}, "precision": 18, "scale": 4, "default": 1 },
       { "slug": "base-output-unit", "type": "text", "title": {"en": "Base unit", "fa": "واحد پایه"}, "maxLength": 32, "default": "EA" },
       { "slug": "notes", "type": "text", "title": {"en": "Notes", "fa": "یادداشت"}, "maxLength": 1000 }

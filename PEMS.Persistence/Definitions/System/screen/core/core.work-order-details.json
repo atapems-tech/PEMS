@@ -1626,43 +1626,7 @@
                 "fa": "حداقل سطح (اختیاری)"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "",
-                  "label": {
-                    "en": "-",
-                    "fa": "-"
-                  }
-                },
-                {
-                  "value": "Basic",
-                  "label": {
-                    "en": "Basic",
-                    "fa": "پایه"
-                  }
-                },
-                {
-                  "value": "Intermediate",
-                  "label": {
-                    "en": "Intermediate",
-                    "fa": "متوسط"
-                  }
-                },
-                {
-                  "value": "Advanced",
-                  "label": {
-                    "en": "Advanced",
-                    "fa": "پیشرفته"
-                  }
-                },
-                {
-                  "value": "Expert",
-                  "label": {
-                    "en": "Expert",
-                    "fa": "خبره"
-                  }
-                }
-              ]
+              "optionsFrom": "organization.employee-skill.proficiency-level.options"
             },
             {
               "name": "plannedHours",
@@ -2212,64 +2176,7 @@
                 "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "",
-                  "label": {
-                    "en": "-",
-                    "fa": "-"
-                  }
-                },
-                {
-                  "value": "Leakage",
-                  "label": {
-                    "en": "Leakage",
-                    "fa": "Leakage"
-                  }
-                },
-                {
-                  "value": "Fracture",
-                  "label": {
-                    "en": "Fracture",
-                    "fa": "Fracture"
-                  }
-                },
-                {
-                  "value": "Vibration",
-                  "label": {
-                    "en": "Vibration",
-                    "fa": "Vibration"
-                  }
-                },
-                {
-                  "value": "Overheating",
-                  "label": {
-                    "en": "Overheating",
-                    "fa": "Overheating"
-                  }
-                },
-                {
-                  "value": "Blockage",
-                  "label": {
-                    "en": "Blockage",
-                    "fa": "Blockage"
-                  }
-                },
-                {
-                  "value": "ElectricalFault",
-                  "label": {
-                    "en": "ElectricalFault",
-                    "fa": "ElectricalFault"
-                  }
-                },
-                {
-                  "value": "Other",
-                  "label": {
-                    "en": "Other",
-                    "fa": "Other"
-                  }
-                }
-              ]
+              "optionsFrom": "work.discipline-finding.failure-mode-code.options"
             },
             {
               "name": "failureCauseCode",
@@ -2278,64 +2185,7 @@
                 "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "",
-                  "label": {
-                    "en": "-",
-                    "fa": "-"
-                  }
-                },
-                {
-                  "value": "Corrosion",
-                  "label": {
-                    "en": "Corrosion",
-                    "fa": "Corrosion"
-                  }
-                },
-                {
-                  "value": "Fatigue",
-                  "label": {
-                    "en": "Fatigue",
-                    "fa": "Fatigue"
-                  }
-                },
-                {
-                  "value": "Wear",
-                  "label": {
-                    "en": "Wear",
-                    "fa": "Wear"
-                  }
-                },
-                {
-                  "value": "OperatorError",
-                  "label": {
-                    "en": "OperatorError",
-                    "fa": "OperatorError"
-                  }
-                },
-                {
-                  "value": "DesignDeficiency",
-                  "label": {
-                    "en": "DesignDeficiency",
-                    "fa": "DesignDeficiency"
-                  }
-                },
-                {
-                  "value": "MaterialDefect",
-                  "label": {
-                    "en": "MaterialDefect",
-                    "fa": "MaterialDefect"
-                  }
-                },
-                {
-                  "value": "Other",
-                  "label": {
-                    "en": "Other",
-                    "fa": "Other"
-                  }
-                }
-              ]
+              "optionsFrom": "work.discipline-finding.failure-cause-code.options"
             }
           ]
         }
@@ -2553,22 +2403,7 @@
                 "fa": "کد تامین"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Stock",
-                  "label": {
-                    "en": "Stock",
-                    "fa": "انبار"
-                  }
-                },
-                {
-                  "value": "DirectPurchase",
-                  "label": {
-                    "en": "Direct purchase",
-                    "fa": "خرید مستقیم"
-                  }
-                }
-              ],
+              "optionsFrom": "work.work-order-material.supply-code.options",
               "required": true
             }
           ]

@@ -64,7 +64,24 @@
         "labelWith": "model",
         "default": "$employee"
       },
-      { "slug": "intake-stage", "type": "text", "title": { "en": "Intake stage", "fa": "مرحله‌ی دریافت" }, "maxLength": 50 },
+      {
+        "slug": "intake-stage",
+        "type": "text",
+        "title": { "en": "Intake stage", "fa": "مرحله‌ی دریافت" },
+        "choices": [
+          { "slug": "uploaded", "value": "Uploaded", "title": { "fa": "بارگذاری‌شده", "en": "Uploaded" } },
+          { "slug": "classifying", "value": "Classifying", "title": { "fa": "در حال طبقه‌بندی", "en": "Classifying" } },
+          { "slug": "pending-engineering-review", "value": "PendingEngineeringReview", "title": { "fa": "در انتظار بررسی مهندسی", "en": "PendingEngineeringReview" } },
+          {
+            "slug": "pending-manual-classification",
+            "value": "PendingManualClassification",
+            "title": { "fa": "در انتظار طبقه‌بندی دستی", "en": "PendingManualClassification" }
+          },
+          { "slug": "routed", "value": "Routed", "title": { "fa": "مسیریابی‌شده", "en": "Routed" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ],
+        "maxLength": 50
+      },
       { "slug": "routed-module", "type": "text", "title": { "en": "Routed to", "fa": "مسیریابی به" }, "maxLength": 50 },
       { "slug": "routed-id", "type": "number", "title": { "en": "Routed record", "fa": "رکورد مقصد" } },
       { "slug": "ai-status", "type": "text", "title": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "maxLength": 50, "default": "Pending" },

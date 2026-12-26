@@ -65,6 +65,23 @@ public sealed class ActionConventionsTests
     }
 
     [Fact]
+    public async Task The_keys_of_a_record_type_stay_conventional_when_it_becomes_a_model()   // SCRUM-1420
+    {
+        var model = Def("model", "test.conv-item", """
+            { "titleField": "name", "listPage": "/p/test-conv-items", "legacy": { "recordType": "test-conv-item", "columns": { "extraNote": "extra-note" } },
+              "fields": [ { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true }, { "slug": "extra-note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" } } ] }
+            """, Type.TitleJson);
+        var form = Def("form", "test-conv-item", """{"id":"test-conv-item","fields":[{"name":"name","type":"text"},{"name":"extra-note","type":"text"}],"modes":{"create":{"actionKey":"test-conv-item-create"}}}""");
+        var conventions = new ActionConventions(new Store(model, form, List));
+
+        var create = await conventions.ResolveAsync("test-conv-item-create", null);
+        Assert.Equal(("test.conv-item", "/p/test-conv-items"), ((string?)create!["parameters"]!["recordType"], (string?)create["redirect"]));
+        Assert.Equal(["name", "extra-note"], ((JsonObject)create["parameters"]!["map"]!).Select(p => p.Key));
+        Assert.Equal("test.conv-item", (string?)(await conventions.ResolveAsync("test-conv-item-toggle", null))!["parameters"]!["recordType"]);
+        Assert.Null(await conventions.ResolveAsync("test-conv-item-delete", null));   // no page offers it
+    }
+
+    [Fact]
     public async Task A_key_no_screen_uses_or_of_an_unknown_record_type_is_not_derived()
     {
         var conventions = new ActionConventions(new Store(Type, Form, List));

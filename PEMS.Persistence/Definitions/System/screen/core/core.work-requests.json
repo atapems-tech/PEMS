@@ -51,68 +51,11 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "draft",
-                          "label": {
-                            "fa": "پیش‌نویس",
-                            "en": "Draft"
-                          }
-                        },
-                        {
-                          "value": "submitted",
-                          "label": {
-                            "fa": "ثبت‌شده",
-                            "en": "Submitted"
-                          }
-                        },
-                        {
-                          "value": "under-review",
-                          "label": {
-                            "fa": "در حال بررسی",
-                            "en": "Under review"
-                          }
-                        },
-                        {
-                          "value": "approved",
-                          "label": {
-                            "fa": "تأییدشده",
-                            "en": "Approved"
-                          }
-                        },
-                        {
-                          "value": "planned",
-                          "label": {
-                            "fa": "برنامه‌ریزی‌شده",
-                            "en": "Planned"
-                          }
-                        },
-                        {
-                          "value": "converted",
-                          "label": {
-                            "fa": "تبدیل‌شده به دستور کار",
-                            "en": "Converted"
-                          }
-                        },
-                        {
-                          "value": "rejected",
-                          "label": {
-                            "fa": "ردشده",
-                            "en": "Rejected"
-                          }
-                        },
-                        {
-                          "value": "cancelled",
-                          "label": {
-                            "fa": "لغوشده",
-                            "en": "Cancelled"
-                          }
-                        }
-                      ]
+                      "value": "{{params.status}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.work-request.status.options", "valueField": "value" }] }
               },
               {
                 "id": "new",

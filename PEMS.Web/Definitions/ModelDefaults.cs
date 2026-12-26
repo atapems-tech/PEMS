@@ -189,7 +189,7 @@ public static class ModelDefaults
             {
                 ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
                 ["confirm"] = T($"Delete this {Lang(model.Title, "en")} row?", $"این ردیف «{Lang(model.Title, "fa")}» حذف شود؟"),
-                ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "delete"),
+                ["permission"] = model.DeletePermission,
             });
         if (rowActions.Count > 0) columns.Add(new JsonObject { ["key"] = "_actions", ["type"] = "actions", ["sortable"] = false, ["filterable"] = false, ["actions"] = rowActions });
         var args = new JsonObject
@@ -293,6 +293,11 @@ public static class ModelDefaults
                 field["kind"] = "richText";
                 if (f.Images && model is not null) field["uploadUrl"] = "/a/" + model + "." + ImageSuffix;
                 break;
+            case "text" when f.Choices.Count > 0:   // SCRUM-1420: the choices are offered, another text a row holds stays
+            case "choice":
+                field["kind"] = "select";
+                field["options"] = ChoiceOptions(f);
+                break;
             case "text":
                 field["kind"] = f.Multiline ? "textArea" : "text";   // SCRUM-1270: a multiline text with a size is a text area too (a note of 1000 characters)
                 int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
@@ -308,10 +313,6 @@ public static class ModelDefaults
             case "date": field["kind"] = "date"; break;
             case "datetime": field["kind"] = "dateTime"; break;
             case "bool": field["kind"] = "switch"; break;
-            case "choice":
-                field["kind"] = "select";
-                field["options"] = ChoiceOptions(f);
-                break;
             case "lookup":
                 field["kind"] = "select";
                 // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity takes its options from the derived source m.x.<field>.options (entity-options, EntityOptions)
@@ -346,9 +347,21 @@ public static class ModelDefaults
         return field;
     }
 
-    /// <summary>SCRUM-1258: the options of a choice field, its choices in the model's order (value the slug, label the choice's title in fa and en).</summary>
+    /// <summary>SCRUM-1258: the options of a field with choices, in the model's order (value what the field holds, label the choice's title in fa and en).</summary>
     public static JsonArray ChoiceOptions(ModelFieldInfo f)
-        => new(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Slug, ["label"] = c.Label.DeepClone() }).ToArray());
+        => new(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Value, ["label"] = c.Label.DeepClone() }).ToArray());
+
+    /// <summary>
+    /// SCRUM-1420: the option source <c>m.x.f.options</c> of a field with choices, or of the status (<see cref="Listed"/>): a form field names it (<c>optionsFrom</c>), a page filter reads it
+    /// (<c>/d/m.x.f.options</c>), so a choice changed in the model changes there too. It holds titles only, no row of the model, so it has no permission of its own; null without choices.
+    /// </summary>
+    public static JsonObject? ListedOptions(ModelFieldInfo f, ModelFlow? flow)
+        => Listed(f, flow) is { Count: > 0 } items ? new JsonObject { ["kind"] = "static", ["items"] = items } : null;
+
+    /// <summary>What a field may hold, as options: the live statuses of the <paramref name="flow"/> of a status field, else its choices.</summary>
+    public static JsonArray Listed(ModelFieldInfo f, ModelFlow? flow)
+        => f.Type != "status" ? ChoiceOptions(f)
+            : new((flow?.Statuses ?? []).Where(s => !s.Retired).Select(s => (JsonNode?)new JsonObject { ["value"] = s.Slug, ["label"] = T(s.Title("en"), s.Title("fa")) }).ToArray());
 
     /// <summary>
     /// SCRUM-1270 (design §3.1a: the model owns the choices): each field of a written form that names a choice field of <paramref name="model"/> and lists no options of its own lists the
@@ -470,7 +483,7 @@ public static class ModelDefaults
     /// <summary>The delete action <c>m.x.delete</c> of one row (refused while another row points to it).</summary>
     public static JsonObject DeleteAction(ModelInfo model)
     {
-        var action = Handler(model, "record.delete", ModelRecords.Permission(model.Module, model.Slug, "delete"));   // SCRUM-1270: its own permission
+        var action = Handler(model, "record.delete", model.DeletePermission);   // SCRUM-1270: its own permission
         action["success"] = T("Row deleted.", "ردیف حذف شد.");
         return action;
     }

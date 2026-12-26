@@ -325,36 +325,7 @@
                 "fa": "نوع قلم"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "RawMaterial",
-                  "label": {
-                    "en": "Raw material",
-                    "fa": "ماده اولیه"
-                  }
-                },
-                {
-                  "value": "SubAssembly",
-                  "label": {
-                    "en": "Sub-assembly",
-                    "fa": "زیرمجموعه"
-                  }
-                },
-                {
-                  "value": "Packaging",
-                  "label": {
-                    "en": "Packaging",
-                    "fa": "بسته‌بندی"
-                  }
-                },
-                {
-                  "value": "Utility",
-                  "label": {
-                    "en": "Utility / Consumable",
-                    "fa": "مصرفی / یوتیلیتی"
-                  }
-                }
-              ]
+              "optionsFrom": "production.recipe-item.item-type.options"
             },
             {
               "name": "quantityPerBaseOutput",

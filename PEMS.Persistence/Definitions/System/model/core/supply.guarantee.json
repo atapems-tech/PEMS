@@ -12,42 +12,41 @@
       "module": "supply",
       "slug": "guarantee",
       "titleField": "code",
-      "legacy": { "recordType": "supply-guarantee" },
-      "origin": { "kind": "record-type", "key": "supply-guarantee", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": {
+        "recordType": "supply-guarantee",
+        "columns": {
+          "typeId": "type",
+          "vendorId": "vendor-id",
+          "purchaseOrderId": "purchase-order-id",
+          "routeId": "route",
+          "guaranteeNumber": "guarantee-number",
+          "issueDate": "issue-date",
+          "expiryDate": "expiry-date",
+          "stateId": "state"
+        }
+      },
+      "origin": { "kind": "model", "key": "supply.guarantee", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 6 },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": { "fa": "شماره", "en": "Number" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "GR-{jyyyy}-{seq:4}",
-        "searchable": true,
-        "sortable": "desc"
-      },
-      { "name": "typeId", "type": "lookup", "title": { "fa": "نوع ضمانت‌نامه", "en": "Guarantee type" }, "target": "supply-code", "required": true },
-      { "name": "vendorId", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "name": "purchaseOrderId", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
-      { "name": "routeId", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply-purchase-route" },
-      { "name": "issuer", "type": "text", "title": { "fa": "صادرکننده", "en": "Issuer" }, "maxLength": 150, "required": true, "searchable": true },
-      {
-        "name": "guaranteeNumber",
-        "type": "text",
-        "title": { "fa": "شماره‌ی ضمانت‌نامه", "en": "Guarantee number" },
-        "maxLength": 60,
-        "required": true,
-        "searchable": true
-      },
-      { "name": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" }, "precision": 18, "scale": 2, "required": true, "min": 0 },
-      { "name": "issueDate", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" } },
-      { "name": "expiryDate", "type": "date", "title": { "fa": "تاریخ سررسید", "en": "Expiry date" }, "required": true },
-      { "name": "stateId", "type": "lookup", "title": { "fa": "وضعیت ضمانت‌نامه", "en": "State" }, "target": "supply-code", "required": true },
-      { "name": "document", "type": "file", "title": { "fa": "تصویر ضمانت‌نامه", "en": "Scanned copy" } },
-      { "name": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
+      { "slug": "type", "type": "lookup", "title": { "fa": "نوع ضمانت‌نامه", "en": "Guarantee type" }, "target": "supply.code", "required": true },
+      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
+      { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
+      { "slug": "route", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply.purchase-route" },
+      { "slug": "issuer", "type": "text", "title": { "fa": "صادرکننده", "en": "Issuer" }, "maxLength": 150, "required": true },
+      { "slug": "guarantee-number", "type": "text", "title": { "fa": "شماره‌ی ضمانت‌نامه", "en": "Guarantee number" }, "maxLength": 60, "required": true },
+      { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" }, "precision": 18, "scale": 2, "required": true, "min": 0 },
+      { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" } },
+      { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ سررسید", "en": "Expiry date" }, "required": true },
+      { "slug": "state", "type": "lookup", "title": { "fa": "وضعیت ضمانت‌نامه", "en": "State" }, "target": "supply.code", "required": true },
+      { "slug": "document", "type": "file", "title": { "fa": "تصویر ضمانت‌نامه", "en": "Scanned copy" } },
+      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Guarantee", "edit": "Supply.Guarantee", "delete": "Supply.Guarantee" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Guarantee", "edit": "Supply.Guarantee", "delete": "Supply.Guarantee" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-guarantees",
       "supply-guarantees": {
@@ -76,10 +75,21 @@
           "key": "supply-guarantee-grid",
           "title": { "fa": "فهرست ضمانت‌نامه", "en": "Guarantee list" },
           "description": null,
-          "fields": ["code", "typeId", "vendorId", "purchaseOrderId", "routeId", "issuer", "guaranteeNumber", "amount", "issueDate", "expiryDate", "stateId", "isActive"],
-          "search": ["code", "issuer", "guaranteeNumber"],
+          "fields": ["code", "type", "vendor-id", "purchase-order-id", "route", "issuer", "guarantee-number", "amount", "issue-date", "expiry-date", "state", "is-active"],
+          "search": ["code", "issuer", "guarantee-number"],
           "sort": ["-code"],
-          "lookups": { "typeIdName": "typeId.title", "routeIdName": "routeId.code", "stateIdName": "stateId.title" }
+          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" },
+          "as": {
+            "typeId": "type",
+            "vendorId": "vendor-id",
+            "purchaseOrderId": "purchase-order-id",
+            "routeId": "route",
+            "guaranteeNumber": "guarantee-number",
+            "issueDate": "issue-date",
+            "expiryDate": "expiry-date",
+            "stateId": "state",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -87,53 +97,19 @@
       "supply-guarantee": {
         "description": { "en": "New guarantee / Edit guarantee (one form, create and edit modes)", "fa": "ضمانت‌نامه جدید / ویرایش ضمانت‌نامه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
-        "create": {
-          "title": { "fa": "ضمانت‌نامه جدید", "en": "New guarantee" },
-          "submitLabel": { "fa": "ثبت", "en": "Save" },
-          "save": {
-            "description": null,
-            "success": { "fa": "ضمانت‌نامه ثبت شد.", "en": "Guarantee saved." },
-            "redirect": "/p/supply-guarantees",
-            "steps": [
-              { "handler": "file.upload", "as": "document", "parameters": { "field": "document", "profile": "attachment", "folder": "supply-guarantee" } },
-              {
-                "handler": "record.create",
-                "as": "rec",
-                "parameters": {
-                  "recordType": "supply-guarantee",
-                  "map": {
-                    "typeId": "typeId",
-                    "vendorId": "vendorId",
-                    "purchaseOrderId": "purchaseOrderId",
-                    "routeId": "routeId",
-                    "issuer": "issuer",
-                    "guaranteeNumber": "guaranteeNumber",
-                    "amount": "amount",
-                    "issueDate": "issueDate",
-                    "expiryDate": "expiryDate",
-                    "stateId": "stateId",
-                    "note": "note",
-                    "documentKey": "document"
-                  },
-                  "required": ["typeId", "vendorId", "issuer", "guaranteeNumber", "amount", "expiryDate", "stateId"]
-                },
-                "values": { "documentKey": "step:document.key" }
-              }
-            ]
-          }
-        },
+        "create": { "title": { "fa": "ضمانت‌نامه جدید", "en": "New guarantee" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ضمانت‌نامه", "en": "Edit guarantee" }, "warnOnLeave": true, "fields": { "document": null } },
         "fields": [
-          { "name": "typeId", "optionsFrom": "supply-code-guarantee-type-options" },
-          { "name": "vendorId", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          { "name": "purchaseOrderId", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
-          "routeId",
+          { "name": "type", "optionsFrom": "supply-code-guarantee-type-options" },
+          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          "route",
           "issuer",
-          "guaranteeNumber",
+          "guarantee-number",
           "amount",
-          "issueDate",
-          "expiryDate",
-          { "name": "stateId", "optionsFrom": "supply-code-guarantee-state-options" },
+          "issue-date",
+          "expiry-date",
+          { "name": "state", "optionsFrom": "supply-code-guarantee-state-options" },
           { "name": "document", "kind": "file", "span": 2 },
           { "name": "note", "kind": "textArea" }
         ]
@@ -146,7 +122,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "supply-guarantee", "measures": [{ "name": "count", "fn": "count" }, { "name": "amount", "fn": "sum", "field": "amount" }] }
+          "parameters": { "recordType": "supply.guarantee", "measures": [{ "name": "count", "fn": "count" }, { "name": "amount", "fn": "sum", "field": "amount" }] }
         }
       }
     }

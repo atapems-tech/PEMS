@@ -43,7 +43,16 @@
       },
       { "slug": "required-quantity", "type": "decimal", "title": { "fa": "مقدار مورد نیاز", "en": "Required quantity" }, "precision": 18, "scale": 3, "required": true },
       { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
-      { "slug": "supply-code", "type": "text", "title": { "fa": "نوع تأمین", "en": "Supply" }, "maxLength": 20, "default": "Stock" }
+      {
+        "slug": "supply-code",
+        "type": "choice",
+        "title": { "fa": "نوع تأمین", "en": "Supply" },
+        "choices": [
+          { "slug": "stock", "value": "Stock", "title": { "fa": "انبار", "en": "Stock" } },
+          { "slug": "direct-purchase", "value": "DirectPurchase", "title": { "fa": "خرید مستقیم", "en": "Direct purchase" } }
+        ],
+        "default": "Stock"
+      }
     ],
     "rules": {
       "validation": [

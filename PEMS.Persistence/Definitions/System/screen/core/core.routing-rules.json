@@ -285,57 +285,7 @@
                 "fa": "ماژول مقصد"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "MDR",
-                  "label": {
-                    "en": "MDR",
-                    "fa": "MDR"
-                  }
-                },
-                {
-                  "value": "VDR",
-                  "label": {
-                    "en": "VDR",
-                    "fa": "VDR"
-                  }
-                },
-                {
-                  "value": "MR",
-                  "label": {
-                    "en": "MR",
-                    "fa": "MR"
-                  }
-                },
-                {
-                  "value": "MRQ",
-                  "label": {
-                    "en": "MRQ",
-                    "fa": "MRQ"
-                  }
-                },
-                {
-                  "value": "Contract",
-                  "label": {
-                    "en": "Contract",
-                    "fa": "Contract"
-                  }
-                },
-                {
-                  "value": "CMMS",
-                  "label": {
-                    "en": "CMMS",
-                    "fa": "CMMS"
-                  }
-                },
-                {
-                  "value": "Unrouted",
-                  "label": {
-                    "en": "Unrouted",
-                    "fa": "Unrouted"
-                  }
-                }
-              ],
+              "optionsFrom": "ai.routing-rule.target-module.options",
               "required": true,
               "messages": {
                 "required": {

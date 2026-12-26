@@ -51,33 +51,11 @@
                         "fa": "کلاس"
                       },
                       "kind": "select",
-                      "value": "{{params.criticalityClass}}",
-                      "options": [
-                        {
-                          "value": "A",
-                          "label": {
-                            "en": "A",
-                            "fa": "A"
-                          }
-                        },
-                        {
-                          "value": "B",
-                          "label": {
-                            "en": "B",
-                            "fa": "B"
-                          }
-                        },
-                        {
-                          "value": "C",
-                          "label": {
-                            "en": "C",
-                            "fa": "C"
-                          }
-                        }
-                      ]
+                      "value": "{{params.criticalityClass}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "criticalityClass", "source": "/d/assets.equipment-criticality.criticality-class.options", "valueField": "value" }] }
               },
               {
                 "id": "links",

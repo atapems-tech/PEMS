@@ -881,36 +881,7 @@
                 "fa": "نوع"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "TechnicalClarification",
-                  "label": {
-                    "en": "Technical",
-                    "fa": "فنی"
-                  }
-                },
-                {
-                  "value": "CommercialClarification",
-                  "label": {
-                    "en": "Commercial",
-                    "fa": "بازرگانی"
-                  }
-                },
-                {
-                  "value": "ContractualClarification",
-                  "label": {
-                    "en": "Contractual",
-                    "fa": "قراردادی"
-                  }
-                },
-                {
-                  "value": "VendorInquiry",
-                  "label": {
-                    "en": "General",
-                    "fa": "عمومی"
-                  }
-                }
-              ],
+              "optionsFrom": "core.procurement-communication.type.options",
               "required": true
             },
             {
@@ -995,22 +966,7 @@
                 "fa": "ارزیابی"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Technical",
-                  "label": {
-                    "en": "Technical",
-                    "fa": "فنی"
-                  }
-                },
-                {
-                  "value": "Commercial",
-                  "label": {
-                    "en": "Commercial",
-                    "fa": "بازرگانی"
-                  }
-                }
-              ],
+              "optionsFrom": "core.bid-evaluation.evaluation-type.options",
               "required": true
             },
             {
@@ -1020,22 +976,7 @@
                 "fa": "تصمیم"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Passed",
-                  "label": {
-                    "en": "Passed",
-                    "fa": "قبول"
-                  }
-                },
-                {
-                  "value": "Failed",
-                  "label": {
-                    "en": "Failed",
-                    "fa": "رد"
-                  }
-                }
-              ],
+              "optionsFrom": "core.bid-evaluation.decision.options",
               "required": true
             },
             {

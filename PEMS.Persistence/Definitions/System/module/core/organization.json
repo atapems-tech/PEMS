@@ -30,6 +30,7 @@
         "organization.employee-skill",
         "organization.maintenance-group",
         "organization.position",
+        "organization.settings",
         "organization.team",
         "organization.team-member"
       ],

@@ -1,0 +1,19 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.limits",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "حدهای کاتالوگ قطعات", "en": "Part catalogue limits" },
+  "description": {
+    "fa": "بیشترین قیمت دارایی کم‌ارزش به ریال. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The highest price of a low value asset, in IRR. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "part-catalogue", "slug": "limits", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 40 },
+    "fields": [
+      { "slug": "low-value-up-to", "type": "decimal", "title": { "fa": "دارایی کم‌ارزش تا قیمت (ریال)", "en": "Low value asset up to (IRR)" }, "precision": 18, "scale": 0, "required": true, "min": 0, "default": 250000 }
+    ],
+    "access": { "everyone": ["read"] }
+  }
+}

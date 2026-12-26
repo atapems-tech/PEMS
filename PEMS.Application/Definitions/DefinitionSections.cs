@@ -84,6 +84,7 @@ public static class DefinitionSections
                 ("changed", "storage", "changed"),   // SCRUM-1418: the fields whose type changed after they were published (storage.changed, FieldChange)
                 ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),   // SCRUM-1250 (wave 2f): the knowledge-base entry of a record
                 ("everyone", "access", "everyone"), ("derivedOff", "access", "derivedOff"), ("grants", "access", "grants"), ("fixed", "access", "fixed"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
+                ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // SCRUM-1420: the permissions the model names itself, and its list
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // SCRUM-1250 (wave 2, P19): the named row gates
                 ("phaseAccess", "access", "phaseAccess"),   // SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts
                 ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
@@ -118,7 +119,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette", "permissions", "listPage" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 

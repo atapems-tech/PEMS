@@ -26,7 +26,7 @@ public sealed class WorkRequestModelShippedTests
         {
             ["requested-priority"] = requested, ["is-hse-related"] = hse, ["is-emergency"] = emergency, ["risk-likelihood"] = likelihood, ["risk-severity"] = severity,
         };
-        Assert.Null(RecordComputed.Apply(Type(), row, "u", Now));
+        Assert.Null(RecordComputed.Apply(Type(), row, "u", Now, ShippedSettings.Of("work.settings")));
         return row;
     }
 
@@ -88,7 +88,7 @@ public sealed class WorkRequestModelShippedTests
             ["id"] = 5, ["priority"] = "High", ["requested-priority"] = null, ["priority-rationale"] = null, ["requested-date"] = Now.AddDays(-9), ["response-due-date"] = null,
             ["resolution-due-date"] = Now, ["risk-score"] = null, ["risk-level"] = null, ["is-emergency"] = true, ["is-hse-related"] = true, ["risk-likelihood"] = null, ["risk-severity"] = null,
         };
-        Assert.Null(RecordComputed.Apply(Type(), row, "u", Now));
+        Assert.Null(RecordComputed.Apply(Type(), row, "u", Now, ShippedSettings.Of("work.settings")));
         Assert.Equal(("High", null, null, Now), (row["priority"], row["priority-rationale"], row["response-due-date"], row["resolution-due-date"]));
         Assert.Null(Broken(new() { ["id"] = 5 }));   // the rules of a new request do not stop a step on an old row
     }

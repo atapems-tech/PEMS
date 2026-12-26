@@ -25,7 +25,18 @@
       { "slug": "alarm", "type": "lookup", "title": { "fa": "آلارم", "en": "Alarm" }, "target": "assets.alarm", "required": true },
       { "slug": "cause", "type": "text", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 500, "required": true },
       { "slug": "effect", "type": "text", "title": { "fa": "معلول", "en": "Effect" }, "maxLength": 500, "required": true },
-      { "slug": "action-type", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 100 },
+      {
+        "slug": "action-type",
+        "type": "choice",
+        "title": { "fa": "اقدام", "en": "Action" },
+        "choices": [
+          { "slug": "trip", "value": "Trip", "title": { "fa": "Trip", "en": "Trip" } },
+          { "slug": "shutdown", "value": "Shutdown", "title": { "fa": "Shutdown", "en": "Shutdown" } },
+          { "slug": "alarm", "value": "Alarm", "title": { "fa": "Alarm", "en": "Alarm" } },
+          { "slug": "start", "value": "Start", "title": { "fa": "Start", "en": "Start" } },
+          { "slug": "stop", "value": "Stop", "title": { "fa": "Stop", "en": "Stop" } }
+        ]
+      },
       { "slug": "trip-signal", "type": "text", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
       { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],

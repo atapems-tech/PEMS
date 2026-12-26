@@ -41,7 +41,20 @@
         "required": true
       },
       { "slug": "parent-team", "type": "lookup", "title": { "en": "Parent team", "fa": "تیم بالادست" }, "target": "organization.team", "tree": true, "maxDepth": 50 },
-      { "slug": "node-kind", "type": "text", "title": { "en": "Kind", "fa": "نوع" }, "required": true, "default": "Team", "maxLength": 50, "normalize": ["trim"] },
+      {
+        "slug": "node-kind",
+        "type": "text",
+        "title": { "en": "Kind", "fa": "نوع" },
+        "choices": [
+          { "slug": "team", "value": "Team", "title": { "fa": "تیم", "en": "Team" } },
+          { "slug": "shift", "value": "Shift", "title": { "fa": "شیفت", "en": "Shift" } },
+          { "slug": "unit", "value": "Unit", "title": { "fa": "واحد", "en": "Unit" } }
+        ],
+        "required": true,
+        "default": "Team",
+        "maxLength": 50,
+        "normalize": ["trim"]
+      },
       { "slug": "shift", "type": "text", "title": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
       {
         "slug": "supervisor",

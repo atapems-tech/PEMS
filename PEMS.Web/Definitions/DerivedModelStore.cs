@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 /// <list type="bullet">
 /// <item>page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen <c>s</c> of the model;</item>
 /// <item>form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
-/// <item>data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups;</item>
+/// <item>data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups; data-source <c>m.x.f.options</c>: the choices of the field <c>f</c>;</item>
 /// <item>action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>; SCRUM-1270: as the old engine's rule (<see cref="ActionConventions"/>: a key no screen uses is not derived), delete and
 /// export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
 /// <item>SCRUM-1264, for a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
@@ -56,13 +56,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
     private async Task<PublishedDefinition?> DeriveAsync(string kind, string key, string appKey, CancellationToken ct)
     {
         var parts = key.Split('.');
-        // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity
+        // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity; SCRUM-1420: of its choices, or of its status
         if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
-            return await ModelAsync(parts[0], parts[1], appKey, ct) is { } owner && owner.Field(parts[2]) is { Type: "lookup", TargetEntity: not null } entityLookup
-                   && !owner.DerivedOff.Contains(ModelDerivedOff.Read)
-                   && ModelDefaults.EntityOptions(entityLookup, Catalog, owner) is { } entityOptions
-                ? Make(kind, key, entityOptions, owner, owner.Title)
-                : null;
+        {
+            if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
+            if (field.TargetEntity is null) return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner, owner.Title);
+            return Make(kind, key, field.Type == "lookup" && !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.EntityOptions(field, Catalog, owner) : null, owner, owner.Title);
+        }
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
         var last = parts.Length == 3 ? parts[2] : null;
         if (last is not null && last != ModelDefaults.DetailSuffix && !Slug.IsValid(last)) return null;

@@ -96,10 +96,15 @@
       },
       {
         "slug": "personnel-type",
-        "type": "text",
+        "type": "choice",
         "title": { "en": "Personnel type", "fa": "نوع پرسنل" },
+        "choices": [
+          { "slug": "internal", "value": "Internal", "title": { "fa": "داخلی", "en": "Internal" } },
+          { "slug": "contractor", "value": "Contractor", "title": { "fa": "پیمانکار", "en": "Contractor" } },
+          { "slug": "external", "value": "External", "title": { "fa": "خارجی", "en": "External" } },
+          { "slug": "temporary", "value": "Temporary", "title": { "fa": "موقت", "en": "Temporary" } }
+        ],
         "required": true,
-        "maxLength": 30,
         "default": "Internal",
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
@@ -463,12 +468,7 @@
             "name": "personnelType",
             "label": { "en": "Personnel type", "fa": "نوع پرسنل" },
             "kind": "select",
-            "options": [
-              { "value": "Internal", "label": { "en": "Internal", "fa": "داخلی" } },
-              { "value": "Contractor", "label": { "en": "Contractor", "fa": "پیمانکار" } },
-              { "value": "External", "label": { "en": "External", "fa": "خارجی" } },
-              { "value": "Temporary", "label": { "en": "Temporary", "fa": "موقت" } }
-            ]
+            "optionsFrom": "organization.employee.personnel-type.options"
           },
           {
             "name": "vendorId",

@@ -246,7 +246,7 @@
             "orderBy": [
               { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
               { "expression": "row['next-inspection-date'] < today()", "desc": true },
-              { "expression": "row['next-inspection-date'] <= addDays(today(), 30)", "desc": true }
+              { "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])", "desc": true }
             ],
             "sort": ["-inspection-date"],
             "where": { "is-active": true },
@@ -254,14 +254,14 @@
             "computed": [
               { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
               { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
-              { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), 30)" },
+              { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])" },
               {
                 "name": "conditionStatus",
                 "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']), \"Unknown\", if(row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit'], \"Alert\", \"Normal\")))"
               },
               {
                 "name": "dueStatus",
-                "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
+                "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
               }
             ]
           }

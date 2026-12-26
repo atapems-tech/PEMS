@@ -127,10 +127,10 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 |---|---|
 | `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
 | `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
-| `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
+| `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
+| `access` | `rights`, `permissions` (old record-type `permissions`; on a model it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
 | `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
 | `form` | the forms by key, each with the action it saves with (section 2a) |
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
@@ -263,7 +263,8 @@ the platform permission sets.
 | model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
 | model | `unique` | `rules.unique` |
 | model | `rules` | `rules.validation` |
-| model | `rowAccess`, `rights` | `access.<same>` |
+| model | `rowAccess`, `rights`, `permissions` | `access.<same>` |
+| model | `listPage` | `list.page` (SCRUM-1420: the list of a model that stands on another page) |
 | model | `singleton` | `model.singleton` (SCRUM-1250) |
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
@@ -333,7 +334,13 @@ centre, `/p/help`), because the module `core` would have been over the 1 MiB sto
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
 python tools/unify/convert.py --source-ref $(cat tools/unify/source-ref.txt)   # the one-shot conversion (history), writes the containers
 python tools/unify/test_convert.py                                       # the self-test
+python tools/unify/slugs.py --left                                       # SCRUM-1420: the models whose fields are still written by `name`, per module
+python tools/unify/slugs.py --convert <model key> ...                    # gives them slugs, with the seeds of their rows
 ```
+
+`slugs.py` turns a model that was a record type (fields by `name`) into the style of the other models: the fields get slugs, `legacy.columns` moves the columns of the table once, `access.permissions` and
+`list.page` keep rights and menu places, and the old record key goes on answering (`ConvertedKeys`). The columns of a list keep their names (`as`), so saved views and links work on. It proves that pages and
+forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. Self-test: `test_slugs.py`.
 
 `--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
 the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each

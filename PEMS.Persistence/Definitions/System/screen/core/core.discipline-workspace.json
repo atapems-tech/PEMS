@@ -684,29 +684,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Task",
-                  "label": {
-                    "en": "Task",
-                    "fa": "وظیفه"
-                  }
-                },
-                {
-                  "value": "Activity",
-                  "label": {
-                    "en": "Activity",
-                    "fa": "فعالیت"
-                  }
-                },
-                {
-                  "value": "Deliverable",
-                  "label": {
-                    "en": "Deliverable",
-                    "fa": "خروجی"
-                  }
-                }
-              ],
+              "optionsFrom": "workspace.discipline-task.type.options",
               "messages": {
                 "required": {
                   "en": "Type is required.",

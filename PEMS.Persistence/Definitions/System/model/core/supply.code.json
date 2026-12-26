@@ -12,18 +12,21 @@
       "module": "supply",
       "slug": "code",
       "titleField": "title",
-      "legacy": { "recordType": "supply-code" },
-      "origin": { "kind": "record-type", "key": "supply-code", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "supply-code", "columns": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order" } },
+      "origin": { "kind": "model", "key": "supply.code", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 19 },
     "fields": [
-      { "name": "listKey", "type": "text", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true, "searchable": true },
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "searchable": true, "sortable": "desc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 150, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 150 },
-      { "name": "sortOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "list-key", "type": "text", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 150, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 150 },
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-codes",
       "supply-codes": {
@@ -46,8 +49,9 @@
           "key": "supply-code-grid",
           "title": { "fa": "فهرست کد تأمین", "en": "Procurement code list" },
           "description": null,
-          "search": ["listKey", "code", "title"],
-          "sort": ["-code"]
+          "search": ["list-key", "code", "title"],
+          "sort": ["-code"],
+          "as": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order", "isActive": "is-active" }
         }
       }
     },
@@ -57,54 +61,54 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "کد تأمین جدید", "en": "New procurement code" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش کد تأمین", "en": "Edit procurement code" }, "warnOnLeave": true },
-        "fields": ["listKey", "code", "title", "titleFa", "sortOrder"]
+        "fields": ["list-key", "code", "title", "title-fa", "sort-order"]
       }
     },
     "sources": {
       "supply-code-bottleneck-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های گلوگاه", "en": "Bottleneck options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "bottleneck" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "bottleneck" } } }
       },
       "supply-code-committee-decision-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های تصمیم کمیسیون", "en": "Committee decision options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "committee-decision" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "committee-decision" } } }
       },
       "supply-code-evaluation-kind-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های نوع ارزیابی", "en": "Evaluation kind options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "evaluation-kind" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "evaluation-kind" } } }
       },
       "supply-code-finding-severity-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های شدت یافته", "en": "Finding severity options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "finding-severity" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "finding-severity" } } }
       },
       "supply-code-guarantee-state-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های وضعیت ضمانت‌نامه", "en": "Guarantee state options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "guarantee-state" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "guarantee-state" } } }
       },
       "supply-code-guarantee-type-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های نوع ضمانت‌نامه", "en": "Guarantee type options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "guarantee-type" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "guarantee-type" } } }
       },
       "supply-code-level-reason-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های دلیل تغییر سطح", "en": "Level change reason options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "level-reason" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "level-reason" } } }
       },
       "supply-code-overall-status-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های وضعیت کلی", "en": "Overall status options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "overall-status" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "overall-status" } } }
       },
       "supply-code-supplier-level-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های سطح تأمین‌کننده", "en": "Supplier level options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply-code", "value": "id", "where": { "listKey": "supplier-level" } } }
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "supplier-level" } } }
       }
     }
   }

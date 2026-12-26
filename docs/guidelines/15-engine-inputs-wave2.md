@@ -1903,3 +1903,15 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **Another type for a published field** is not possible yet: the forms `designer-field-type` and `designer-field-type-values` are ready, and `DefinitionStudio.TypeChange.cs` refuses until the engine part stands there.
 - **An older model** (fields with `name`) is shown and not changed here; the bar leads to the general editor.
 - Tests: `DefinitionStudioTests`, `ConditionRowsTests`, `DesignerStudioPagesTests`, `WorkbenchComponentTests`, `tools/js-tests/pems-definition-studio.test.js`.
+
+## Everything of a model is edited in the model (SCRUM-1420)
+
+- **The choices of a field are one list.** A form field without `options` takes them by itself; another form names `"optionsFrom": "m.x.f.options"`, a page filter
+  `"bindings": { "filterOptions": [ { "field": "f", "source": "/d/m.x.f.options", "valueField": "value" } ] }`. For the field `status` the same source gives the statuses of the flow that are not retired.
+  Write a list on a form or page only when it means something else ("open / closed") or is a part of the choices on purpose.
+- **`value` of a choice** is the word an old table keeps (`{ "slug": "finished-good", "value": "FinishedGood", ... }`); without it the table keeps the slug. It is never changed after rows exist.
+- **`choices` on a `text` field** are offered and not enforced: rows may hold other words. On a `choice` field any other word is refused.
+- **A limit in an expression of a source or an action** is `settings['m.x']['field']`: before the run it becomes the number of the settings model `m.x` (`ParameterSettings`), in the database and in memory.
+  A computed field and a rule name their model with `settings` and read `settings['field']`.
+- **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
+- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`.

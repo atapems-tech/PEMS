@@ -94,8 +94,8 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
             $"SELECT [TargetRecordType], [Status], [CommittedRows], [ProfileKey] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [Id] = @p0;",
             [batchId], ["targetRecordType", "status", "committedRows", "profileKey"], ct);
         if (rows.FirstOrDefault() is not { } row) return (null, Msg("Import batch was not found.", "دسته‌ی ایمپورت یافت نشد."));
-        if (row["targetRecordType"] as string != target.Key) return (null, Msg("This batch belongs to a different register.", "این دسته متعلق به فهرست دیگری است."));
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profileKey"] as string, target.Key);
+        if (row["targetRecordType"] as string != target.KeptKey) return (null, Msg("This batch belongs to a different register.", "این دسته متعلق به فهرست دیگری است."));
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profileKey"] as string, target.KeptKey);
         return different is not null ? (null, different) : (new Batch(batchId, target, parameters!, row["status"] as string, Convert.ToInt32(row["committedRows"] ?? 0, CultureInfo.InvariantCulture)), null);
     }
 
@@ -293,7 +293,7 @@ public sealed class StagedImportReadGrant : IRowGrantSource
             if (!action.PayloadJson.Contains(StagedImportStageAction.HandlerKey, StringComparison.Ordinal) || JsonNode.Parse(action.PayloadJson) is not JsonObject root
                 || EntityJson.Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
             if (await registry.GetAsync(EntityJson.Str(stage["recordType"]), ct) is not { } target) continue;
-            var key = StagedImportProfile.BatchKey(stage, target.Key);
+            var key = StagedImportProfile.BatchKey(stage, target.KeptKey);
             if (!granted.Contains(key) && await StagedImportGate.MayReadAsync(services, target, stage, roles, ct)) granted.Add(key);
         }
         return granted;

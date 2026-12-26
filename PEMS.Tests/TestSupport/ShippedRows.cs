@@ -10,7 +10,7 @@ namespace PEMS.Tests.TestSupport;
 public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary<string, object?>>> stored)
 {
     private static readonly Lazy<IReadOnlyDictionary<string, JsonObject>> Sources = new(() =>
-        ShippedDefinitions.All("data-source").ToDictionary(d => d.Key, d => (JsonObject)d.Envelope["payload"]!, StringComparer.Ordinal));
+        ShippedDefinitions.All("data-source").ToDictionary(d => d.Key, d => ShippedSettings.Filled((JsonObject)d.Envelope["payload"]!), StringComparer.Ordinal));
 
     /// <summary>The stored sources that answer by the filters they are asked with (a source asked once per row, <c>row:column</c>); the others give the same rows to every question.</summary>
     public Dictionary<string, Func<IReadOnlyDictionary<string, string?>, IEnumerable<Dictionary<string, object?>>>> Answers { get; init; } = new(StringComparer.Ordinal);

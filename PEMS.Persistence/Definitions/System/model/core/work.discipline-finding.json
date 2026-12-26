@@ -96,19 +96,37 @@
       },
       {
         "slug": "failure-mode-code",
-        "type": "text",
+        "type": "choice",
         "title": {
           "en": "Failure mode",
           "fa": "حالت خرابی"
-        }
+        },
+        "choices": [
+          { "slug": "leakage", "value": "Leakage", "title": { "fa": "Leakage", "en": "Leakage" } },
+          { "slug": "fracture", "value": "Fracture", "title": { "fa": "Fracture", "en": "Fracture" } },
+          { "slug": "vibration", "value": "Vibration", "title": { "fa": "Vibration", "en": "Vibration" } },
+          { "slug": "overheating", "value": "Overheating", "title": { "fa": "Overheating", "en": "Overheating" } },
+          { "slug": "blockage", "value": "Blockage", "title": { "fa": "Blockage", "en": "Blockage" } },
+          { "slug": "electrical-fault", "value": "ElectricalFault", "title": { "fa": "ElectricalFault", "en": "ElectricalFault" } },
+          { "slug": "other", "value": "Other", "title": { "fa": "Other", "en": "Other" } }
+        ]
       },
       {
         "slug": "failure-cause-code",
-        "type": "text",
+        "type": "choice",
         "title": {
           "en": "Failure cause",
           "fa": "علت خرابی"
-        }
+        },
+        "choices": [
+          { "slug": "corrosion", "value": "Corrosion", "title": { "fa": "Corrosion", "en": "Corrosion" } },
+          { "slug": "fatigue", "value": "Fatigue", "title": { "fa": "Fatigue", "en": "Fatigue" } },
+          { "slug": "wear", "value": "Wear", "title": { "fa": "Wear", "en": "Wear" } },
+          { "slug": "operator-error", "value": "OperatorError", "title": { "fa": "OperatorError", "en": "OperatorError" } },
+          { "slug": "design-deficiency", "value": "DesignDeficiency", "title": { "fa": "DesignDeficiency", "en": "DesignDeficiency" } },
+          { "slug": "material-defect", "value": "MaterialDefect", "title": { "fa": "MaterialDefect", "en": "MaterialDefect" } },
+          { "slug": "other", "value": "Other", "title": { "fa": "Other", "en": "Other" } }
+        ]
       },
       {
         "slug": "responded-by",

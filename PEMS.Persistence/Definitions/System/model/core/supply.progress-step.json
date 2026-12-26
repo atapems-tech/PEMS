@@ -12,19 +12,22 @@
       "module": "supply",
       "slug": "progress-step",
       "titleField": "title",
-      "legacy": { "recordType": "supply-progress-step" },
-      "origin": { "kind": "record-type", "key": "supply-progress-step", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": {
+        "recordType": "supply-progress-step",
+        "columns": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order" }
+      },
+      "origin": { "kind": "model", "key": "supply.progress-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true, "searchable": true, "sortable": "desc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100, "searchable": true },
-      { "name": "phase", "type": "text", "title": { "fa": "بسته‌ی کاری", "en": "Work package" }, "maxLength": 100 },
-      { "name": "phaseFa", "type": "text", "title": { "fa": "بسته‌ی کاری (فارسی)", "en": "Work package (fa)" }, "maxLength": 100 },
-      { "name": "phaseWeight", "type": "decimal", "title": { "fa": "وزن بسته", "en": "Work package weight" }, "precision": 5, "scale": 4, "min": 0, "max": 1 },
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "phase", "type": "text", "title": { "fa": "بسته‌ی کاری", "en": "Work package" }, "maxLength": 100, "twin": "phase-fa" },
+      { "slug": "phase-fa", "type": "text", "title": { "fa": "بسته‌ی کاری (فارسی)", "en": "Work package (fa)" }, "maxLength": 100 },
+      { "slug": "phase-weight", "type": "decimal", "title": { "fa": "وزن بسته", "en": "Work package weight" }, "precision": 5, "scale": 4, "min": 0, "max": 1 },
       {
-        "name": "stepWeight",
+        "slug": "step-weight",
         "type": "decimal",
         "title": { "fa": "وزن گام در بسته", "en": "Step weight in its package" },
         "precision": 5,
@@ -32,9 +35,12 @@
         "min": 0,
         "max": 1
       },
-      { "name": "sortOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-progress-steps",
       "supply-progress-steps": {
@@ -60,8 +66,9 @@
           "key": "supply-progress-step-grid",
           "title": { "fa": "فهرست گام پیشرفت", "en": "Progress step list" },
           "description": null,
-          "search": ["code", "title", "titleFa"],
-          "sort": ["-code"]
+          "search": ["code", "title", "title-fa"],
+          "sort": ["-code"],
+          "as": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order", "isActive": "is-active" }
         }
       }
     },
@@ -71,7 +78,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "گام پیشرفت جدید", "en": "New progress step" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گام پیشرفت", "en": "Edit progress step" }, "warnOnLeave": true },
-        "fields": ["code", "title", "titleFa", "phase", "phaseFa", "phaseWeight", "stepWeight", "sortOrder"]
+        "fields": ["code", "title", "title-fa", "phase", "phase-fa", "phase-weight", "step-weight", "sort-order"]
       }
     }
   }

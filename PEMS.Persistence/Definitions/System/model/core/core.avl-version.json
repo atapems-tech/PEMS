@@ -16,8 +16,18 @@
       "module": "core",
       "slug": "avl-version",
       "titleField": "edition",
-      "legacy": { "recordType": "avl-version" },
-      "origin": { "kind": "record-type", "key": "avl-version", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": {
+        "recordType": "avl-version",
+        "columns": {
+          "listType": "list-type",
+          "effectiveDate": "effective-date",
+          "sourcePdf": "source-pdf",
+          "sourceUrl": "source-url",
+          "sourceSha256": "source-sha256",
+          "entryCount": "entry-count"
+        }
+      },
+      "origin": { "kind": "model", "key": "core.avl-version", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": {
       "in": "proc.sub.avl",
@@ -27,24 +37,38 @@
       "icon": "bi-file-earmark-pdf"
     },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد نسخه", "en": "Version code" }, "maxLength": 40, "unique": true, "numbering": "AVL-{jyyyy}-{seq:3}" },
-      { "name": "authority", "type": "text", "title": { "fa": "مرجع صادرکننده", "en": "Issuing authority" }, "maxLength": 120, "required": true },
-      { "name": "listType", "type": "text", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true },
-      { "name": "edition", "type": "text", "title": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" }, "maxLength": 80, "required": true },
-      { "name": "effectiveDate", "type": "date", "title": { "fa": "تاریخ انتشار / اعتبار", "en": "Effective / Published date" }, "required": true },
-      { "name": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 30, "required": true, "default": "Active" },
-      { "name": "sourcePdf", "type": "file", "title": { "fa": "فایل PDF مرجع", "en": "Source PDF evidence" } },
-      { "name": "sourceUrl", "type": "text", "title": { "fa": "نشانی منبع رسمی", "en": "Official source URL" }, "maxLength": 400 },
-      { "name": "sourceSha256", "type": "text", "title": { "fa": "هش SHA-256 فایل مرجع", "en": "Source SHA-256 checksum" }, "maxLength": 64 },
+      { "slug": "code", "type": "text", "title": { "fa": "کد نسخه", "en": "Version code" }, "maxLength": 40, "unique": true, "numbering": "AVL-{jyyyy}-{seq:3}" },
+      { "slug": "authority", "type": "text", "title": { "fa": "مرجع صادرکننده", "en": "Issuing authority" }, "maxLength": 120, "required": true },
+      { "slug": "list-type", "type": "text", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true },
+      { "slug": "edition", "type": "text", "title": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" }, "maxLength": 80, "required": true },
+      { "slug": "effective-date", "type": "date", "title": { "fa": "تاریخ انتشار / اعتبار", "en": "Effective / Published date" }, "required": true },
       {
-        "name": "entryCount",
+        "slug": "status",
+        "type": "choice",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "superseded", "value": "Superseded", "title": { "fa": "جایگزین‌شده (آرشیو)", "en": "Superseded" } }
+        ],
+        "required": true,
+        "default": "Active"
+      },
+      { "slug": "source-pdf", "type": "file", "title": { "fa": "فایل PDF مرجع", "en": "Source PDF evidence" }, "profile": "pdf" },
+      { "slug": "source-url", "type": "text", "title": { "fa": "نشانی منبع رسمی", "en": "Official source URL" }, "maxLength": 400 },
+      { "slug": "source-sha256", "type": "text", "title": { "fa": "هش SHA-256 فایل مرجع", "en": "Source SHA-256 checksum" }, "maxLength": 64 },
+      {
+        "slug": "entry-count",
         "type": "number",
         "title": { "fa": "تعداد ردیف‌های مجاز", "en": "Approved entries" },
-        "rollup": { "recordType": "avl-entry", "parent": "listVersionId", "measure": "count" }
+        "rollup": { "recordType": "core.avl-entry", "parent": "list-version", "measure": "count" }
       },
-      { "name": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" } },
+    "access": {
+      "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/avl-versions",
       "avl-versions": {
@@ -115,36 +139,12 @@
           "fields": {
             "authority": { "label": { "fa": "مرجع صادرکننده (مثلاً NIPC، NIOC، MOP)", "en": "Issuing authority (e.g. NIPC, NIOC, MOP)" } },
             "edition": { "label": { "fa": "ویرایش / نسخه (مثلاً Rev. 08)", "en": "Edition / Revision (e.g. Rev. 08)" } },
-            "sourceSha256": { "label": { "fa": "هش SHA-256 فایل مرجع (اختیاری)", "en": "Source PDF SHA-256 (optional)" } }
+            "source-sha256": { "label": { "fa": "هش SHA-256 فایل مرجع (اختیاری)", "en": "Source PDF SHA-256 (optional)" } }
           },
           "save": {
             "title": { "fa": "ثبت نسخه‌ی جدید AVL", "en": "Register new AVL version" },
             "description": { "fa": "یک نسخه‌ی جدید AVL را به همراه فایل PDF مرجع ثبت می‌کند.", "en": "Registers a new AVL edition together with its immutable source PDF evidence." },
-            "success": { "fa": "نسخه‌ی AVL ثبت شد.", "en": "AVL version registered." },
-            "redirect": "/p/avl-versions",
-            "steps": [
-              { "handler": "file.upload", "as": "pdf", "parameters": { "field": "sourcePdf", "profile": "pdf", "folder": "avl/versions", "required": false } },
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "avl-version",
-                  "map": {
-                    "authority": "authority",
-                    "listType": "listType",
-                    "edition": "edition",
-                    "effectiveDate": "effectiveDate",
-                    "status": "status",
-                    "sourcePdfKey": "sourcePdf",
-                    "sourceUrl": "sourceUrl",
-                    "sourceSha256": "sourceSha256",
-                    "notes": "notes"
-                  },
-                  "required": ["authority", "listType", "edition", "effectiveDate"]
-                },
-                "values": { "sourcePdfKey": "step:pdf.key" }
-              }
-            ]
+            "success": { "fa": "نسخه‌ی AVL ثبت شد.", "en": "AVL version registered." }
           }
         },
         "edit": {
@@ -152,28 +152,22 @@
           "fields": {
             "authority": { "label": { "fa": "مرجع صادرکننده", "en": "Issuing authority" } },
             "edition": { "label": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" } },
-            "sourceSha256": { "label": { "fa": "هش SHA-256 فایل مرجع", "en": "Source PDF SHA-256" } },
-            "sourcePdf": null
+            "source-sha256": { "label": { "fa": "هش SHA-256 فایل مرجع", "en": "Source PDF SHA-256" } },
+            "source-pdf": null
           }
         },
         "fields": [
           { "name": "authority", "label": null },
-          "listType",
+          "list-type",
           { "name": "edition", "label": null },
-          "effectiveDate",
+          "effective-date",
           {
             "name": "status",
-            "kind": "select",
-            "options": [
-              { "value": "Active", "label": { "fa": "فعال", "en": "Active" } },
-              { "value": "Draft", "label": { "fa": "پیش‌نویس", "en": "Draft" } },
-              { "value": "Superseded", "label": { "fa": "جایگزین‌شده (آرشیو)", "en": "Superseded" } }
-            ],
             "maxLength": null
           },
-          "sourceUrl",
-          { "name": "sourceSha256", "span": 2, "label": null },
-          { "name": "sourcePdf", "label": { "fa": "فایل PDF مرجع رسمی", "en": "Official source PDF evidence" }, "kind": "file", "span": 2 },
+          "source-url",
+          { "name": "source-sha256", "span": 2, "label": null },
+          { "name": "source-pdf", "label": { "fa": "فایل PDF مرجع رسمی", "en": "Official source PDF evidence" }, "kind": "file", "span": 2 },
           "notes"
         ]
       }
@@ -190,10 +184,18 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "avl-version",
-            "fields": ["code", "authority", "listType", "edition", "effectiveDate", "status", "sourcePdf", "sourceSha256", "entryCount", "isActive"],
-            "search": ["code", "authority", "listType", "edition"],
-            "sort": ["-effectiveDate"]
+            "recordType": "core.avl-version",
+            "fields": ["code", "authority", "list-type", "edition", "effective-date", "status", "source-pdf", "source-sha256", "entry-count", "is-active"],
+            "search": ["code", "authority", "list-type", "edition"],
+            "sort": ["-effective-date"],
+            "as": {
+              "listType": "list-type",
+              "effectiveDate": "effective-date",
+              "sourcePdf": "source-pdf",
+              "sourceSha256": "source-sha256",
+              "entryCount": "entry-count",
+              "isActive": "is-active"
+            }
           }
         }
       }

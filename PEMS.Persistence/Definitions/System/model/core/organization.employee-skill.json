@@ -41,7 +41,19 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "proficiency-level", "type": "text", "title": { "fa": "سطح", "en": "Proficiency" }, "required": true, "default": "Basic" },
+      {
+        "slug": "proficiency-level",
+        "type": "choice",
+        "title": { "fa": "سطح", "en": "Proficiency" },
+        "choices": [
+          { "slug": "basic", "value": "Basic", "title": { "fa": "مقدماتی", "en": "Basic" } },
+          { "slug": "intermediate", "value": "Intermediate", "title": { "fa": "متوسط", "en": "Intermediate" } },
+          { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
+          { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
+        ],
+        "required": true,
+        "default": "Basic"
+      },
       { "slug": "certified-date", "type": "date", "title": { "fa": "تاریخ گواهی", "en": "Certified on" } }
     ],
     "access": {
@@ -126,12 +138,7 @@
             "label": { "en": "Proficiency", "fa": "سطح تسلط" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "Basic", "label": { "en": "Basic", "fa": "مقدماتی" } },
-              { "value": "Intermediate", "label": { "en": "Intermediate", "fa": "متوسط" } },
-              { "value": "Advanced", "label": { "en": "Advanced", "fa": "پیشرفته" } },
-              { "value": "Expert", "label": { "en": "Expert", "fa": "خبره" } }
-            ]
+            "optionsFrom": "organization.employee-skill.proficiency-level.options"
           },
           { "name": "certifiedDate", "label": { "en": "Certified on", "fa": "تاریخ گواهی" }, "kind": "date" }
         ]

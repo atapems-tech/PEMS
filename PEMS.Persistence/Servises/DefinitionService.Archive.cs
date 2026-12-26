@@ -125,6 +125,9 @@ public sealed partial class DefinitionService
         // forms, actions, data sources, reference data) that the package no longer ships are retired like a convention's, since the models, their derived screens and its screens now serve them
         var converted = package.Where(p => p.Kind == SlugKinds.Model && p.Key.IndexOf('.') > 0).Select(p => p.Key[..p.Key.IndexOf('.')])
             .Where(m => m != Slug.AdminModule).Select(m => m + "-").ToHashSet(StringComparer.Ordinal);
+        // SCRUM-1420: a record type whose key does not start with the module of its model is named by the model itself (legacy.recordType), with what was keyed after it
+        var replaced = package.Where(p => p.Kind == SlugKinds.Model).Select(p => ConvertedKeys.RecordTypeOf(p.PayloadJson)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        converted.UnionWith(replaced.Select(type => type + "-"));
         // a package without a kind says nothing about what of it is no longer shipped; SCRUM-1245: except for the definitions the product now registers in code
         var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k) || RegisteredDefinitions.All.Any(e => e.Kind == k)).ToList();
         var ids = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null)
@@ -134,7 +137,7 @@ public sealed partial class DefinitionService
             candidates.AddRange(await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct));
 
         var retired = 0;
-        foreach (var rows in candidates.Where(d => MaySupersede(d, converted)).GroupBy(d => d.Kind).OrderBy(g => kinds.IndexOf(g.Key)))
+        foreach (var rows in candidates.Where(d => MaySupersede(d, converted, replaced)).GroupBy(d => d.Kind).OrderBy(g => kinds.IndexOf(g.Key)))
         {
             foreach (var def in rows)
             {
@@ -148,13 +151,13 @@ public sealed partial class DefinitionService
         return retired;
     }
 
-    private bool MaySupersede(Definition def, IReadOnlySet<string> converted)
+    private bool MaySupersede(Definition def, IReadOnlySet<string> converted, IReadOnlySet<string> replaced)
     {
         if (def.PublishedVersion is not { } published) return false;
         if (!_kinds[def.Kind].Runs(def.Key, published.PayloadJson)) return true;   // SCRUM-1399
         // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a published record type would make
         // it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering there, on retired data sources)
-        if (ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
+        if (def.Kind == "record-type" && replaced.Contains(def.Key) || ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
         if (def.IsCustomized) return false;
         return def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key)   // SCRUM-1245/1246: a System row of a template, layout or menu now in code
             || _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);

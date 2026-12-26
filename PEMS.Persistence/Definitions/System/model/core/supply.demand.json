@@ -50,7 +50,17 @@
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
       { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" }, "precision": 18, "scale": 4 },
       { "slug": "project", "type": "number", "title": { "en": "Project", "fa": "پروژه" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" } },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "choices": [
+          { "slug": "open", "value": "Open", "title": { "fa": "در انتظار کارشناس خرید", "en": "Open" } },
+          { "slug": "converted", "value": "Converted", "title": { "fa": "افزوده به MR", "en": "Converted" } },
+          { "slug": "accepted", "value": "Accepted", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
+          { "slug": "dismissed", "value": "Dismissed", "title": { "fa": "ردشده / برگشتی", "en": "Dismissed" } }
+        ]
+      },
       { "slug": "raised-at", "type": "datetime", "title": { "en": "Raised at", "fa": "زمان ثبت" } },
       { "slug": "raised-by-employee", "type": "number", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" } },
       { "slug": "raised-by-user", "type": "text", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },

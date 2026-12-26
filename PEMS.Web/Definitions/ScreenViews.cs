@@ -184,18 +184,8 @@ public static class ScreenViews
         return list;
     }
 
-    private static JsonObject Text(string? en, string? fa, string slug) => new() { ["en"] = en ?? fa ?? slug, ["fa"] = fa ?? en ?? slug };
-
-    /// <summary>The columns of a board or the lanes of a calendar: the choices of a choice field, the live statuses of the flow of a status field, else none (as the rows bring them).</summary>
-    private static JsonArray Groups(ModelFieldInfo? field, ModelFlow? flow)
-    {
-        var groups = new JsonArray();
-        if (field?.Type == "choice")
-            foreach (var (slug, label) in field.Choices) groups.Add(new JsonObject { ["value"] = slug, ["label"] = label.DeepClone() });
-        else if (field?.Type == "status" && flow is not null)
-            foreach (var status in flow.Statuses.Where(s => !s.Retired)) groups.Add(new JsonObject { ["value"] = status.Slug, ["label"] = Text(status.En, status.Fa, status.Slug) });
-        return groups;
-    }
+    /// <summary>The columns of a board or the lanes of a calendar: what the field may hold (<see cref="ModelDefaults.Listed"/>), else none (as the rows bring them).</summary>
+    private static JsonArray Groups(ModelFieldInfo? field, ModelFlow? flow) => field is null ? [] : ModelDefaults.Listed(field, flow);
 
     /// <summary>
     /// The component instance of a view: the data-view (cards, kanban, calendar, timeline, gantt, tree) or the org chart in rows mode, at the source of <paramref name="screenKey"/>, its settings and

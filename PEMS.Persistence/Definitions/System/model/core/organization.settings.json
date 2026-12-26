@@ -1,0 +1,18 @@
+{
+  "kind": "model",
+  "key": "organization.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات سازمان", "en": "Organization settings" },
+  "description": {
+    "fa": "چند روز مانده به انقضای گواهینامه یا صلاحیت، «به‌زودی» نشان داده شود. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "How many days before a certificate or a qualification expires it is shown as due soon. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "organization", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 30 },
+    "fields": [
+      { "slug": "certificate-soon-days", "type": "number", "title": { "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده", "en": "Certificates and qualifications: due soon within (days)" }, "required": true, "min": 0, "max": 3660, "default": 30 }
+    ]
+  }
+}

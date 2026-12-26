@@ -69,9 +69,28 @@
         "labelWith": "model",
         "mustExist": { "where": { "IsActive": true }, "message": { "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.", "en": "The job plan was not found or is inactive." } }
       },
-      { "slug": "trigger-type", "type": "text", "title": { "fa": "نوع محرک", "en": "Trigger type" }, "maxLength": 20, "default": "Calendar" },
+      {
+        "slug": "trigger-type",
+        "type": "choice",
+        "title": { "fa": "نوع محرک", "en": "Trigger type" },
+        "choices": [
+          { "slug": "calendar", "value": "Calendar", "title": { "fa": "Calendar", "en": "Calendar" } },
+          { "slug": "meter", "value": "Meter", "title": { "fa": "Meter", "en": "Meter" } },
+          { "slug": "both", "value": "Both", "title": { "fa": "Both", "en": "Both" } }
+        ],
+        "default": "Calendar"
+      },
       { "slug": "interval-days", "type": "number", "title": { "fa": "بازه (روز)", "en": "Interval (days)" } },
-      { "slug": "meter-type", "type": "text", "title": { "fa": "نوع کنتور", "en": "Meter type" }, "maxLength": 50 },
+      {
+        "slug": "meter-type",
+        "type": "choice",
+        "title": { "fa": "نوع کنتور", "en": "Meter type" },
+        "choices": [
+          { "slug": "running-hours", "value": "RunningHours", "title": { "fa": "RunningHours", "en": "RunningHours" } },
+          { "slug": "cycles", "value": "Cycles", "title": { "fa": "Cycles", "en": "Cycles" } },
+          { "slug": "production-units", "value": "ProductionUnits", "title": { "fa": "ProductionUnits", "en": "ProductionUnits" } }
+        ]
+      },
       { "slug": "meter-interval", "type": "decimal", "title": { "fa": "بازه‌ی کنتور", "en": "Meter interval" }, "precision": 18, "scale": 2 },
       {
         "slug": "last-execution-meter-reading",
@@ -87,7 +106,16 @@
         "precision": 18,
         "scale": 2
       },
-      { "slug": "schedule-mode", "type": "text", "title": { "fa": "حالت زمان‌بندی", "en": "Schedule mode" }, "maxLength": 20, "default": "Fixed" },
+      {
+        "slug": "schedule-mode",
+        "type": "choice",
+        "title": { "fa": "حالت زمان‌بندی", "en": "Schedule mode" },
+        "choices": [
+          { "slug": "fixed", "value": "Fixed", "title": { "fa": "ثابت", "en": "Fixed" } },
+          { "slug": "floating", "value": "Floating", "title": { "fa": "شناور", "en": "Floating" } }
+        ],
+        "default": "Fixed"
+      },
       { "slug": "last-execution-date", "type": "datetime", "title": { "fa": "آخرین اجرا", "en": "Last execution" } },
       { "slug": "last-completion-date", "type": "datetime", "title": { "fa": "آخرین تکمیل", "en": "Last completion" } },
       { "slug": "next-due-date", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
@@ -352,11 +380,7 @@
             "name": "triggerType",
             "label": { "en": "Trigger type", "fa": "نوع محرک" },
             "kind": "select",
-            "options": [
-              { "value": "Calendar", "label": { "en": "Calendar", "fa": "Calendar" } },
-              { "value": "Meter", "label": { "en": "Meter", "fa": "Meter" } },
-              { "value": "Both", "label": { "en": "Both", "fa": "Both" } }
-            ]
+            "optionsFrom": "work.pm-plan.trigger-type.options"
           },
           {
             "name": "intervalDays",
@@ -377,11 +401,7 @@
             "name": "meterType",
             "label": { "en": "Meter type", "fa": "نوع کنتور" },
             "kind": "select",
-            "options": [
-              { "value": "RunningHours", "label": { "en": "RunningHours", "fa": "RunningHours" } },
-              { "value": "Cycles", "label": { "en": "Cycles", "fa": "Cycles" } },
-              { "value": "ProductionUnits", "label": { "en": "ProductionUnits", "fa": "ProductionUnits" } }
-            ],
+            "optionsFrom": "work.pm-plan.meter-type.options",
             "visible": "values.triggerType in ['Meter', 'Both']"
           },
           {
@@ -395,7 +415,7 @@
             "name": "scheduleMode",
             "label": { "en": "Schedule mode", "fa": "حالت زمان‌بندی" },
             "kind": "select",
-            "options": [{ "value": "Fixed", "label": { "en": "Fixed", "fa": "ثابت" } }, { "value": "Floating", "label": { "en": "Floating", "fa": "شناور" } }]
+            "optionsFrom": "work.pm-plan.schedule-mode.options"
           },
           {
             "name": "jobPlanId",

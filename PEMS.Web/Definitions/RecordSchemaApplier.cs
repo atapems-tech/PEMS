@@ -158,7 +158,7 @@ public static class RecordSchemaApplier
         var problems = new List<string>();
         foreach (var d in await store.ListPublishedAsync("data-source", "core", ct))
             if (JsonNode.Parse(d.PayloadJson) is JsonObject root && EntityJson.Str(root["provider"]) is "record" or "record-options" or "record-aggregate")
-                problems.AddRange(Usage($"data-source {d.Key}", root["parameters"] as JsonObject, byKey));
+                problems.AddRange(Usage($"data-source {d.Key}", ParameterSettings.Checked(root)["parameters"] as JsonObject, byKey));
         foreach (var d in await store.ListPublishedAsync("action", "core", ct))
         {
             if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
@@ -170,6 +170,7 @@ public static class RecordSchemaApplier
                 overrides["recordType"] = typeKey;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
+            root = ParameterSettings.Checked(root);
             var steps = new List<JsonObject> { root };
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)

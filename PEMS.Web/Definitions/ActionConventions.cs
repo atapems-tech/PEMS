@@ -23,7 +23,7 @@ namespace PEMS.Web.Definitions;
 /// The key stays what forms (<c>actionKey</c>), pages (<c>/a/{key}</c>) and the per-key grants name.
 /// SCRUM-1260: a model has the same conventions under the key <c>{module}.{model}.{verb}</c> (<c>shop.order-line.create</c>): the model published, <c>map</c> over its slugs (not a rollup,
 /// and <c>is-active</c>), <c>success</c> with the model's title, <c>redirect</c> to its list <c>/{module}/{model}</c>. The derived <c>m.x.save</c>, <c>m.x.delete</c> and <c>m.x.export</c> stay the
-/// model defaults'.
+/// model defaults'. SCRUM-1420: the conventional keys of a record type converted to a model (<see cref="ConvertedKeys"/>) stay conventional: <c>shop-order-toggle</c> toggles a row of the model.
 /// </summary>
 public sealed class ActionConventions(IDefinitionStore store, ActionConventions.UsageCache? usages = null)
 {
@@ -79,13 +79,14 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         if (!TryParse(key, out var typeKey, out var verb)) return null;
         // only an action a screen uses exists by convention: a record type never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        var isModel = RecordSql.IsModelKey(typeKey, out var module, out var model);   // SCRUM-1260
-        var published = await store.GetPublishedAsync(isModel ? "model" : "record-type", typeKey, appKey, ct);
+        var published = await store.GetPublishedAsync(RecordSql.IsModelKey(typeKey, out _, out _) ? "model" : "record-type", typeKey, appKey, ct)
+            ?? await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct);
         if (published is null) return null;
-        var type = isModel ? ModelRecords.Parse(module, model, published.PayloadJson) : RecordTypeKind.Parse(typeKey, published.PayloadJson);
+        var isModel = RecordSql.IsModelKey(published.Key, out var module, out var model);   // SCRUM-1260
+        var type = isModel ? ModelRecords.Parse(module, model, published.PayloadJson) : RecordTypeKind.Parse(published.Key, published.PayloadJson);
         var isActive = RecordSql.SystemName(type, "isActive");
 
-        var parameters = new JsonObject { ["recordType"] = typeKey };
+        var parameters = new JsonObject { ["recordType"] = published.Key };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();
@@ -99,7 +100,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             ["handler"] = HandlerOf(verb),
             ["parameters"] = parameters,
             ["success"] = Success(verb, published.TitleJson),
-            ["redirect"] = isModel ? ModelRecords.Address(module, model) : type.ListPage ?? "/p/" + typeKey,
+            ["redirect"] = type.ListPage ?? (isModel ? ModelRecords.Address(module, model) : "/p/" + published.Key),
         };
         if (stored is null) return root;
         foreach (var (name, value) in stored)

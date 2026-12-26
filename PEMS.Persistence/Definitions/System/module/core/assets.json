@@ -34,6 +34,7 @@
         "assets.io-point",
         "assets.mechanical-equipment",
         "assets.rotating-equipment",
+        "assets.settings",
         "assets.static-equipment"
       ],
       "screens": [
@@ -654,29 +655,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Active",
-                  "label": {
-                    "en": "Active",
-                    "fa": "Active"
-                  }
-                },
-                {
-                  "value": "Standby",
-                  "label": {
-                    "en": "Standby",
-                    "fa": "Standby"
-                  }
-                },
-                {
-                  "value": "Retired",
-                  "label": {
-                    "en": "Retired",
-                    "fa": "Retired"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.asset.status.options"
             },
             {
               "name": "functionalLocationId",
@@ -802,36 +781,7 @@
                 "fa": "وضعیت"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Active",
-                  "label": {
-                    "en": "Active",
-                    "fa": "فعال"
-                  }
-                },
-                {
-                  "value": "Inactive",
-                  "label": {
-                    "en": "Inactive",
-                    "fa": "غیرفعال"
-                  }
-                },
-                {
-                  "value": "Decommissioned",
-                  "label": {
-                    "en": "Decommissioned",
-                    "fa": "از رده خارج"
-                  }
-                },
-                {
-                  "value": "UnderMaintenance",
-                  "label": {
-                    "en": "Under Maintenance",
-                    "fa": "در حال تعمیر"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.equipment.status.options"
             },
             {
               "name": "projectId",
@@ -1107,43 +1057,7 @@
                 "fa": "وضعیت فعلی"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "InService",
-                  "label": {
-                    "en": "In service",
-                    "fa": "در سرویس"
-                  }
-                },
-                {
-                  "value": "OutOfService",
-                  "label": {
-                    "en": "Out of service",
-                    "fa": "خارج از سرویس"
-                  }
-                },
-                {
-                  "value": "UnderCalibration",
-                  "label": {
-                    "en": "Under calibration",
-                    "fa": "در حال کالیبراسیون"
-                  }
-                },
-                {
-                  "value": "UnderMaintenance",
-                  "label": {
-                    "en": "Under maintenance",
-                    "fa": "در حال تعمیر"
-                  }
-                },
-                {
-                  "value": "Decommissioned",
-                  "label": {
-                    "en": "Decommissioned",
-                    "fa": "از رده خارج"
-                  }
-                }
-              ]
+              "optionsFrom": "assets.instrument.current-status.options"
             },
             {
               "name": "unit",
