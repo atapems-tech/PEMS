@@ -10,12 +10,15 @@ public class SourceLikesTests
 
     private static JsonObject O(string json) => (JsonObject)JsonNode.Parse(json)!;
 
-    private static JsonObject Shop(string open = Open, string filter = """{ "state": { "in": [ "open", "closed" ] } }""") => O($$"""
-        { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
-          "sources": {
-            "order-all": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "permission": "Shop.View", "fields": [ "id", "code" ], "where": {{filter}}, "sort": [ "code" ] },
-            {{open.Replace("\"like\"", "\"title\": { \"en\": \"Open\", \"fa\": \"باز\" }, \"like\"")}} } }
-        """);
+    private static JsonObject Shop(string open = Open, string filter = """{ "state": { "in": [ "open", "closed" ] } }""")
+    {
+        var shop = O($$"""
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
+              "sources": { "order-all": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "permission": "Shop.View", "fields": [ "id", "code" ], "where": {{filter}}, "sort": [ "code" ] }, {{open}} } }
+            """);
+        foreach (var (_, source) in (JsonObject)shop["sources"]!) if (source!["title"] is null) source["title"] = O("""{ "en": "Open", "fa": "باز" }""");
+        return shop;
+    }
 
     private static JsonObject Source(JsonObject payload, string key)
         => O(DefinitionSections.Expand("model", "shop.order", payload).Definitions.Single(d => d.Kind == "data-source" && d.Key == key).PayloadJson);
