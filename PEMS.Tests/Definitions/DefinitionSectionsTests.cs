@@ -211,7 +211,7 @@ public sealed class DefinitionSectionsTests : IDisposable
     [Theory]
     [InlineData("model", "{ \"model\": {}, \"tables\": {} }", "/tables")]
     [InlineData("screen", "{ \"screen\": {}, \"routes\": {} }", "/routes")]
-    [InlineData("model", "{ \"pages\": { \"a\": { \"payload\": {} } } }", "/pages/a/title")]
+    [InlineData("model", "{ \"pages\": { \"a\": { \"title\": \"A\", \"payload\": {} } } }", "/pages/a/title")]
     [InlineData("model", "{ \"pages\": { \"a\": 1 } }", "/pages/a")]
     [InlineData("model", "{ \"pages\": [] }", "/pages")]
     [InlineData("model", "{ \"pages\": { \"a\": { \"title\": { \"en\": \"A\", \"fa\": \"ا\" }, \"payload\": {}, \"version\": 0 } } }", "/pages/a/version")]
@@ -501,6 +501,32 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Equal(("survey-answer", false), (kept!.Key, kept.IsModel));
 
         Assert.Null(await new RecordTypeRegistry(new MemoryStore(model)).GetAsync("survey-response", CancellationToken.None));
+    }
+
+    [Fact]
+    public void A_page_without_a_title_has_the_texts_of_its_container_and_keeps_none_of_them_when_it_is_edited()   // SCRUM-1443
+    {
+        const string title = """{"en":"Orders","fa":"سفارش‌ها"}""", about = """{"en":"All orders","fa":"همه سفارش‌ها"}""";
+        var screen = O("""
+            { "pages": { "short": { "layout": "x", "rows": { "provider": "record" } }, "own": { "title": { "en": "Mine", "fa": "من" }, "layout": "x" }, "whole": { "payload": { "layout": "x" } } } }
+            """);
+        void Served()
+        {
+            var index = DefinitionSectionIndex.Build([new StoredContainer("screen", "m.s", "core", 1, screen.ToJsonString(), title, about)]);
+            foreach (var page in new[] { "short", "whole" })
+            {
+                Same(title, index.Find("page", page)!.Definition.TitleJson!);
+                Same(about, index.Find("page", page)!.DescriptionJson!);
+            }
+            Same(title, index.Find("data-source", "short-grid")!.Definition.TitleJson!);
+            Same(title, index.Find("data-source", "short-grid")!.DescriptionJson!);   // described by its title, as before
+            Same("""{"en":"Mine","fa":"من"}""", index.Find("page", "own")!.DescriptionJson!);
+        }
+        Served();
+        Assert.Null(DefinitionSections.Edit("screen", "m.s", screen, "page", "short", page => { page["permission"] = "Shop.View"; return null; }));
+        Assert.NotNull(screen["pages"]!["short"]!["payload"]);   // written out in its place
+        Assert.Null(screen["pages"]!["short"]!["title"]);
+        Served();
     }
 
     // ---- SCRUM-1315: the four kinds stored ----

@@ -673,7 +673,7 @@ def convert(docs, menus=None, placements=None, areas=None) -> Converter:
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    container = step_shapes.whole(container)
+    container = model_sections.titled(step_shapes.whole(container))
     kind, payload = container["kind"], model_sections.whole(container["payload"])
     head = payload.get(HEAD[kind], {})
     origin = head.get("origin") if isinstance(head, dict) else None

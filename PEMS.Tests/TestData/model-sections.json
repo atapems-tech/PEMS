@@ -655,7 +655,7 @@
           { "slug": "status", "type": "choice", "choices": [{ "slug": "new", "value": "NEW" }, { "slug": "old", "value": "OLD", "title": { "en": "Old", "fa": "کهنه" } }] },
           { "slug": "project", "type": "lookup", "target": "shop.project" },
           { "slug": "name", "type": "text", "title": { "en": "Tool name", "fa": "نام ابزار" } },
-          { "slug": "weight", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
+          { "slug": "mass", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
         ],
         "form": {
           "tool-add": {
@@ -664,7 +664,7 @@
               "status",
               "name",
               "reason",
-              { "name": "size", "label": { "en": "Size", "fa": "اندازه" }, "kind": "select", "options": [{ "value": "XL" }, { "value": "S", "label": { "en": "Small", "fa": "کوچک" } }] }
+              { "name": "caliber", "label": { "en": "Size", "fa": "اندازه" }, "kind": "select", "options": [{ "value": "XL" }, { "value": "S", "label": { "en": "Small", "fa": "کوچک" } }] }
             ]
           }
         },
@@ -678,17 +678,17 @@
                 {
                   "id": "filters",
                   "component": "page-filters",
-                  "inputs": { "fields": [{ "name": "projectId", "kind": "select" }, { "name": "size", "label": { "en": "Size", "fa": "اندازه" }, "options": [{ "value": "XL" }] }] }
+                  "inputs": { "fields": [{ "name": "projectId", "kind": "select" }, { "name": "caliber", "label": { "en": "Size", "fa": "اندازه" }, "options": [{ "value": "XL" }] }] }
                 },
                 {
                   "id": "own",
                   "component": "data-grid",
-                  "inputs": { "id": "own", "url": "/d/tool-rows?f.status=eq:NEW", "columns": ["name", "projectText", { "field": "weight", "width": 90 }, "isActive", { "key": "status" }] }
+                  "inputs": { "id": "own", "url": "/d/tool-rows?f.status=eq:NEW", "columns": ["name", "projectText", { "field": "mass", "width": 90 }, "isActive", { "key": "status" }] }
                 },
                 {
                   "id": "other",
                   "component": "data-grid",
-                  "inputs": { "id": "other", "url": "/d/orders", "columns": ["name", "isActive", { "field": "date", "type": "date" }, { "field": "size", "header": { "en": "Size", "fa": "اندازه" } }] }
+                  "inputs": { "id": "other", "url": "/d/orders", "columns": ["name", "isActive", { "field": "date", "type": "date" }, { "field": "caliber", "header": { "en": "Size", "fa": "اندازه" } }] }
                 },
                 { "id": "record", "component": "record-view", "inputs": { "id": "record", "fields": ["name", "priority"] } }
               ]
@@ -712,7 +712,7 @@
                   "inputs": {
                     "fields": [
                       { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select" },
-                      { "name": "size", "label": { "en": "Size", "fa": "اندازه" }, "options": [{ "value": "XL", "label": { "en": "XL", "fa": "XL" } }] }
+                      { "name": "caliber", "label": { "en": "Size", "fa": "اندازه" }, "options": [{ "value": "XL", "label": { "en": "XL", "fa": "XL" } }] }
                     ]
                   }
                 },
@@ -725,7 +725,7 @@
                     "columns": [
                       { "key": "name", "header": { "en": "Tool name", "fa": "نام ابزار" } },
                       { "key": "projectText", "header": { "en": "Project", "fa": "پروژه" } },
-                      { "key": "weight", "header": { "en": "Weight", "fa": "وزن" }, "type": "number", "width": 90 },
+                      { "key": "mass", "header": { "en": "Weight", "fa": "وزن" }, "type": "number", "width": 90 },
                       { "key": "isActive", "type": "bool" },
                       { "key": "status" }
                     ]
@@ -741,7 +741,7 @@
                       { "key": "name", "header": { "en": "Name", "fa": "نام" } },
                       { "key": "isActive" },
                       { "key": "date", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                      { "key": "size", "header": { "en": "Size", "fa": "اندازه" } }
+                      { "key": "caliber", "header": { "en": "Size", "fa": "اندازه" } }
                     ]
                   }
                 },
@@ -762,7 +762,7 @@
           "payload": {
             "kind": "grid",
             "provider": "record",
-            "parameters": { "recordType": "shop.tool", "fields": ["status", "project", "name", "weight", "is-active"], "lookups": [{ "name": "projectText", "field": "project" }] }
+            "parameters": { "recordType": "shop.tool", "fields": ["status", "project", "name", "mass", "is-active"], "lookups": [{ "name": "projectText", "field": "project" }] }
           },
           "description": { "en": "Rows", "fa": "ردیف‌ها" },
           "at": "/views/tool-board"
@@ -780,7 +780,7 @@
               { "name": "name", "label": { "en": "Tool name", "fa": "نام ابزار" }, "kind": "text" },
               { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "text" },
               {
-                "name": "size",
+                "name": "caliber",
                 "kind": "select",
                 "label": { "en": "Size", "fa": "اندازه" },
                 "options": [{ "value": "XL", "label": { "en": "XL", "fa": "XL" } }, { "value": "S", "label": { "en": "Small", "fa": "کوچک" } }]
@@ -800,7 +800,7 @@
         },
         { "slug": "project", "type": "lookup", "target": "shop.project", "title": { "en": "Project", "fa": "پروژه" } },
         { "slug": "name", "type": "text", "title": { "en": "Tool name", "fa": "نام ابزار" } },
-        { "slug": "weight", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
+        { "slug": "mass", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
       ]
     }
   ]

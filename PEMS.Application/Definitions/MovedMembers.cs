@@ -18,8 +18,14 @@ public static class MovedMembers
     public static IReadOnlyList<MovedMember> Changed(StoredContainer row, string? shippedJson, DefinitionSectionIndex product)
         => DefinitionMembers.Changed(row.Kind, row.Key, shippedJson, row.PayloadJson).Select(c => (Mine: c.After, Was: (c.After ?? c.Before)!))
             .Select(c => (c.Mine, c.Was, Now: Elsewhere(row, c.Was, product))).Where(m => m.Now is not null)
-            // a row of an old kind is the definition itself: its title is the row's
-            .Select(m => new MovedMember(m.Was.Kind, m.Was.Key, m.Mine is { TitleJson: null } own ? own with { TitleJson = row.TitleJson, DescriptionJson = row.DescriptionJson } : m.Mine, m.Now!)).ToList();
+            .Select(m => new MovedMember(m.Was.Kind, m.Was.Key, m.Mine is null ? null : Titled(m.Mine, row), m.Now!)).ToList();
+
+    // the definition with the texts it has in its row: a row of an old kind is the definition itself
+    private static SectionedDefinition Titled(SectionedDefinition mine, StoredContainer row)
+    {
+        var (title, description) = mine.TextsIn(row.TitleJson, row.DescriptionJson);
+        return mine with { TitleJson = title, DescriptionJson = description };
+    }
 
     /// <summary>The other container of <paramref name="product"/> that holds <paramref name="definition"/> of the row; null when it is the row's own still, or nobody's.</summary>
     public static HeldDefinition? Elsewhere(StoredContainer row, SectionedDefinition definition, DefinitionSectionIndex product)

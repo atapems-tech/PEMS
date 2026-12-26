@@ -394,14 +394,24 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
     def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):   # SCRUM-1443
-        self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "size", None)],
+        self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "caliber", None)],
                          [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
-        for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "size", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
+        for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "caliber", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
             self.assertEqual(shorten.bare_field(field), field)
         self.assertEqual(shorten.bare_field({"slug": "status", "title": ms.STANDARD["status"], "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
                          {"slug": "status", "choices": [{"slug": "a", "value": "A"}, {"slug": "b", "title": T("b", "b")}]})
         kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
         self.assertEqual(shorten.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
+
+    def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):   # SCRUM-1443
+        screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines"}, "pages": {
+            "same": {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه"), "layout": "x"}, "own": {"title": T("Mine", "من"), "layout": "x"},
+            "described": {"title": T("Lines", "ردیف‌ها"), "layout": "x"}}, "sources": {"rows": {"title": T("Lines", "ردیف‌ها"), "kind": "grid", "provider": "x"}}})
+        screen |= {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه")}
+        short = shorten.untitled(screen)
+        self.assertEqual({k: sorted(e) for s in ("pages", "sources") for k, e in short["payload"][s].items()},
+                         {"same": ["layout"], "own": ["layout", "title"], "described": ["layout", "title"], "rows": ["kind", "provider"]}, "a page described by its title keeps it")
+        self.assertEqual(ms.norm(cv.unpack(short)), ms.norm(cv.unpack(screen)))
 
     def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):   # SCRUM-1428
         model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
