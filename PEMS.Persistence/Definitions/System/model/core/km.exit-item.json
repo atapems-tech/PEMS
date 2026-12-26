@@ -15,25 +15,21 @@
     "model": {
       "module": "km",
       "slug": "exit-item",
-      "titleField": "confirmedBy",
-      "legacy": { "recordType": "km-exit-item" },
-      "origin": { "kind": "record-type", "key": "km-exit-item", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "titleField": "confirmed-by",
+      "legacy": { "recordType": "km-exit-item", "columns": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on" } },
+      "origin": { "kind": "model", "key": "km.exit-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "fields": [
-      {
-        "name": "keyEmployeeId",
-        "type": "lookup",
-        "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
-        "required": true,
-        "target": "km-key-employee",
-        "sortable": "asc"
-      },
-      { "name": "checkId", "type": "lookup", "title": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "required": true, "target": "km-exit-check" },
-      { "name": "done", "type": "bool", "title": { "fa": "انجام شد", "en": "Done" } },
-      { "name": "confirmedBy", "type": "user", "title": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" } },
-      { "name": "confirmedOn", "type": "date", "title": { "fa": "تاریخ تأیید", "en": "Confirmed on" } }
+      { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
+      { "slug": "check", "type": "lookup", "title": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "required": true, "target": "km.exit-check" },
+      { "slug": "done", "type": "bool", "title": { "fa": "انجام شد", "en": "Done" } },
+      { "slug": "confirmed-by", "type": "user", "title": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" } },
+      { "slug": "confirmed-on", "type": "date", "title": { "fa": "تاریخ تأیید", "en": "Confirmed on" } }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-exit-item": {
@@ -46,11 +42,11 @@
         "create": { "title": { "fa": "ثبت بند چک‌لیست خروج", "en": "New exit checklist item" } },
         "edit": { "title": { "fa": "ویرایش بند چک‌لیست خروج", "en": "Edit exit checklist item" } },
         "fields": [
-          "keyEmployeeId",
-          "checkId",
+          "key-employee",
+          "check",
           { "name": "done", "kind": "switch" },
-          { "name": "confirmedBy", "label": { "fa": "تأییدکننده", "en": "Confirmed by" }, "optionsFrom": "erm-user-options" },
-          "confirmedOn"
+          { "name": "confirmed-by", "label": { "fa": "تأییدکننده", "en": "Confirmed by" }, "optionsFrom": "erm-user-options" },
+          "confirmed-on"
         ]
       }
     },
@@ -63,11 +59,11 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-exit-item",
-            "fields": ["keyEmployeeId", "checkId", "done", "confirmedBy", "confirmedOn", "isActive"],
+            "recordType": "km.exit-item",
             "search": [],
-            "sort": ["keyEmployeeId"],
-            "lookups": [{ "name": "keyEmployeeLabel", "field": "keyEmployeeId", "label": "code" }, { "name": "checkLabel", "field": "checkId", "label": "title" }]
+            "sort": ["key-employee"],
+            "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "checkLabel", "field": "check", "label": "title" }],
+            "as": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on", "isActive": "is-active" }
           }
         }
       }

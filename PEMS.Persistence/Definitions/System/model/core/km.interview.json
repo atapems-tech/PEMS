@@ -16,37 +16,35 @@
       "module": "km",
       "slug": "interview",
       "titleField": "code",
-      "legacy": { "recordType": "km-interview" },
-      "origin": { "kind": "record-type", "key": "km-interview", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
+      "workflow": "approval",
+      "legacy": {
+        "recordType": "km-interview",
+        "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "interviewDate": "interview-date", "recordingConsent": "recording-consent" }
+      },
+      "origin": { "kind": "model", "key": "km.interview", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
     },
     "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic", "page": "km-interviews" },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
       {
-        "name": "code",
-        "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "INT-{seq:3}",
-        "searchable": true,
-        "sortable": "desc"
-      },
-      {
-        "name": "keyEmployeeId",
+        "slug": "key-employee",
         "type": "lookup",
         "title": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" },
         "required": true,
-        "target": "km-key-employee"
+        "target": "km.key-employee"
       },
-      { "name": "criticalItemId", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "target": "km-critical-item" },
-      { "name": "interviewer", "type": "user", "title": { "fa": "مصاحبه‌کننده (نام کاربری)", "en": "Interviewer (user name)" }, "required": true },
-      { "name": "interviewDate", "type": "date", "title": { "fa": "تاریخ مصاحبه", "en": "Interview date" }, "required": true },
-      { "name": "recordingConsent", "type": "bool", "title": { "fa": "رضایت به ضبط", "en": "Consent to record" } },
-      { "name": "outputs", "type": "text", "title": { "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)", "en": "Outputs (lessons, bank items)" }, "multiline": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km.interview" }
+      { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "target": "km.critical-item" },
+      { "slug": "interviewer", "type": "user", "title": { "fa": "مصاحبه‌کننده (نام کاربری)", "en": "Interviewer (user name)" }, "required": true },
+      { "slug": "interview-date", "type": "date", "title": { "fa": "تاریخ مصاحبه", "en": "Interview date" }, "required": true },
+      { "slug": "recording-consent", "type": "bool", "title": { "fa": "رضایت به ضبط", "en": "Consent to record" } },
+      { "slug": "outputs", "type": "text", "title": { "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)", "en": "Outputs (lessons, bank items)" }, "multiline": true },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/km-interviews",
       "km-interviews": {
@@ -73,10 +71,17 @@
           "key": "km-interview-grid",
           "title": { "fa": "ردیف‌های مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview rows" },
           "description": { "fa": "ردیف‌های جدول مصاحبه‌ی دانش ضمنی.", "en": "Grid rows of tacit knowledge interview." },
-          "fields": ["code", "keyEmployeeId", "criticalItemId", "interviewer", "interviewDate", "recordingConsent", "status", "isActive"],
+          "fields": ["code", "key-employee", "critical-item", "interviewer", "interview-date", "recording-consent", "status", "is-active"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "keyEmployeeLabel": "keyEmployeeId.code", "criticalItemLabel": "criticalItemId.title" }
+          "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" },
+          "as": {
+            "keyEmployeeId": "key-employee",
+            "criticalItemId": "critical-item",
+            "interviewDate": "interview-date",
+            "recordingConsent": "recording-consent",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -88,34 +93,7 @@
         },
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": {
-          "title": { "fa": "ثبت مصاحبه‌ی دانش ضمنی", "en": "New tacit knowledge interview" },
-          "save": {
-            "description": { "fa": "یک مصاحبه‌ی دانش ضمنی ثبت می‌کند.", "en": "Creates a tacit knowledge interview." },
-            "success": { "fa": "مصاحبه‌ی دانش ضمنی ثبت شد.", "en": "Tacit knowledge interview saved." },
-            "redirect": "/p/km-interviews",
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-interview",
-                  "map": {
-                    "code": "code",
-                    "keyEmployeeId": "keyEmployeeId",
-                    "criticalItemId": "criticalItemId",
-                    "interviewer": "interviewer",
-                    "interviewDate": "interviewDate",
-                    "recordingConsent": "recordingConsent",
-                    "outputs": "outputs"
-                  },
-                  "required": ["keyEmployeeId", "interviewer", "interviewDate"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }]
-                }
-              }
-            ]
-          }
-        },
+        "create": { "title": { "fa": "ثبت مصاحبه‌ی دانش ضمنی", "en": "New tacit knowledge interview" } },
         "edit": {
           "title": { "fa": "ویرایش مصاحبه‌ی دانش ضمنی", "en": "Edit tacit knowledge interview" },
           "fields": { "code": null },
@@ -132,11 +110,11 @@
         },
         "fields": [
           "code",
-          "keyEmployeeId",
-          "criticalItemId",
+          "key-employee",
+          "critical-item",
           { "name": "interviewer", "label": { "fa": "مصاحبه‌کننده", "en": "Interviewer" }, "optionsFrom": "erm-user-options" },
-          "interviewDate",
-          { "name": "recordingConsent", "kind": "switch" },
+          "interview-date",
+          { "name": "recording-consent", "kind": "switch" },
           { "name": "outputs", "kind": "textArea" }
         ]
       }
@@ -157,8 +135,8 @@
                   { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
                   { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
                   "interviewer",
-                  { "key": "interviewDate", "type": null },
-                  "recordingConsent",
+                  { "key": "interview-date", "type": null },
+                  "recording-consent",
                   { "key": "outputs", "wide": null },
                   "status"
                 ]
@@ -211,7 +189,7 @@
             "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" },
             "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.", "en": "Stages, waiting actions and history of the workflow of one interview." },
             "provider": "model-workflow",
-            "recordType": "km-interview"
+            "recordType": "km.interview"
           }
         },
         "actions": {
@@ -220,7 +198,7 @@
             "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "km-interview"
+            "recordType": "km.interview"
           }
         }
       }

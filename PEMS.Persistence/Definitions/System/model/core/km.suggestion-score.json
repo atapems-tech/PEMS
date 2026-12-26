@@ -16,33 +16,36 @@
       "module": "km",
       "slug": "suggestion-score",
       "titleField": "comment",
-      "legacy": { "recordType": "km-suggestion-score" },
-      "origin": { "kind": "record-type", "key": "km-suggestion-score", "props": ["titleField", "fields", "permissions", "rules", "listPage"] }
+      "legacy": { "recordType": "km-suggestion-score", "columns": { "suggestionId": "suggestion", "criterionId": "criterion" } },
+      "origin": { "kind": "model", "key": "km.suggestion-score", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "rules"] }
     },
     "fields": [
-      { "name": "suggestionId", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km-suggestion", "sortable": "asc" },
-      { "name": "criterionId", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "km-criterion" },
+      { "slug": "suggestion", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km.suggestion" },
+      { "slug": "criterion", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "km.criterion" },
       {
-        "name": "score",
+        "slug": "score",
         "type": "number",
         "title": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" },
         "required": true,
         "min": 0,
         "max": 32
       },
-      { "name": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
+      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
         {
-          "when": "values.score != null && lookups.criterion.maxScore != null && values.score > lookups.criterion.maxScore",
+          "when": "values.score != null && lookups.criterion['max-score'] != null && values.score > lookups.criterion['max-score']",
           "field": "score",
-          "lookups": { "criterion": "criterionId" },
+          "lookups": { "criterion": "criterion" },
           "message": { "fa": "امتیاز از سقف امتیاز این معیار بیشتر است.", "en": "The score is higher than the maximum score of this criterion." }
         }
       ]
     },
-    "access": { "permissions": { "read": "Knowledge.SuggestionReview", "create": "Knowledge.SuggestionReview", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.SuggestionReview", "create": "Knowledge.SuggestionReview", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-suggestions" },
     "form": {
       "km-suggestion-score": {
@@ -54,7 +57,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت امتیاز پیشنهاد", "en": "New suggestion score" } },
         "edit": { "title": { "fa": "ویرایش امتیاز پیشنهاد", "en": "Edit suggestion score" } },
-        "fields": ["suggestionId", "criterionId", "score", "comment"]
+        "fields": ["suggestion", "criterion", "score", "comment"]
       }
     },
     "sources": {
@@ -66,11 +69,11 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-suggestion-score",
-            "fields": ["suggestionId", "criterionId", "score", "comment", "isActive"],
+            "recordType": "km.suggestion-score",
             "search": [],
-            "sort": ["suggestionId"],
-            "lookups": [{ "name": "suggestionLabel", "field": "suggestionId", "label": "title" }, { "name": "criterionLabel", "field": "criterionId", "label": "title" }]
+            "sort": ["suggestion"],
+            "lookups": [{ "name": "suggestionLabel", "field": "suggestion", "label": "title" }, { "name": "criterionLabel", "field": "criterion", "label": "title" }],
+            "as": { "suggestionId": "suggestion", "criterionId": "criterion", "isActive": "is-active" }
           }
         }
       }

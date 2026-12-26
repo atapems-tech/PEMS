@@ -16,22 +16,18 @@
       "module": "km",
       "slug": "key-knowledge",
       "titleField": "note",
-      "legacy": { "recordType": "km-key-knowledge" },
-      "origin": { "kind": "record-type", "key": "km-key-knowledge", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "km-key-knowledge", "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item" } },
+      "origin": { "kind": "model", "key": "km.key-knowledge", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "fields": [
-      {
-        "name": "keyEmployeeId",
-        "type": "lookup",
-        "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
-        "required": true,
-        "target": "km-key-employee",
-        "sortable": "asc"
-      },
-      { "name": "criticalItemId", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km-critical-item" },
-      { "name": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
+      { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
+      { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km.critical-item" },
+      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-key-knowledge": {
@@ -43,7 +39,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت دانش در اختیار", "en": "New knowledge held" } },
         "edit": { "title": { "fa": "ویرایش دانش در اختیار", "en": "Edit knowledge held" } },
-        "fields": ["keyEmployeeId", "criticalItemId", "note"]
+        "fields": ["key-employee", "critical-item", "note"]
       }
     },
     "sources": {
@@ -55,11 +51,11 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "km-key-knowledge",
-            "fields": ["keyEmployeeId", "criticalItemId", "note", "isActive"],
+            "recordType": "km.key-knowledge",
             "search": [],
-            "sort": ["keyEmployeeId"],
-            "lookups": [{ "name": "keyEmployeeLabel", "field": "keyEmployeeId", "label": "code" }, { "name": "criticalItemLabel", "field": "criticalItemId", "label": "title" }]
+            "sort": ["key-employee"],
+            "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "criticalItemLabel", "field": "critical-item", "label": "title" }],
+            "as": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "isActive": "is-active" }
           }
         }
       }

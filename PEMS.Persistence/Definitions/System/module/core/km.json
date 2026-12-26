@@ -37,6 +37,7 @@
         "km.key-knowledge",
         "km.lesson",
         "km.lesson-score",
+        "km.limits",
         "km.question",
         "km.rejection-reason",
         "km.round",
@@ -347,7 +348,8 @@
             {
               "key": "km-category",
               "list": "km-category",
-              "recordType": "km-category",
+              "recordType": "km.category",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -355,7 +357,7 @@
                   "values": {
                     "code": "DK-01",
                     "title": "Operations and production",
-                    "titleFa": "بهره‌برداری و تولید",
+                    "title-fa": "بهره‌برداری و تولید",
                     "priority": 1
                   }
                 },
@@ -364,7 +366,7 @@
                   "values": {
                     "code": "DK-02",
                     "title": "Maintenance and reliability",
-                    "titleFa": "نگهداری و قابلیت اطمینان",
+                    "title-fa": "نگهداری و قابلیت اطمینان",
                     "priority": 1
                   }
                 },
@@ -373,7 +375,7 @@
                   "values": {
                     "code": "DK-03",
                     "title": "Engineering and projects",
-                    "titleFa": "مهندسی و پروژه",
+                    "title-fa": "مهندسی و پروژه",
                     "priority": 2
                   }
                 },
@@ -382,7 +384,7 @@
                   "values": {
                     "code": "DK-04",
                     "title": "Health, safety and environment",
-                    "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
                     "priority": 3
                   }
                 },
@@ -391,7 +393,7 @@
                   "values": {
                     "code": "DK-05",
                     "title": "Supply, commerce and sales",
-                    "titleFa": "تأمین، بازرگانی و فروش",
+                    "title-fa": "تأمین، بازرگانی و فروش",
                     "priority": 2
                   }
                 },
@@ -400,7 +402,7 @@
                   "values": {
                     "code": "DK-06",
                     "title": "Laboratory and quality control",
-                    "titleFa": "آزمایشگاه و کنترل کیفیت",
+                    "title-fa": "آزمایشگاه و کنترل کیفیت",
                     "priority": 2
                   }
                 },
@@ -409,7 +411,7 @@
                   "values": {
                     "code": "DK-07",
                     "title": "Information technology and systems",
-                    "titleFa": "فناوری اطلاعات و سامانه‌ها",
+                    "title-fa": "فناوری اطلاعات و سامانه‌ها",
                     "priority": 3
                   }
                 },
@@ -418,7 +420,7 @@
                   "values": {
                     "code": "DK-08",
                     "title": "People and learning",
-                    "titleFa": "منابع انسانی و یادگیری",
+                    "title-fa": "منابع انسانی و یادگیری",
                     "priority": 3
                   }
                 },
@@ -427,7 +429,7 @@
                   "values": {
                     "code": "DK-09",
                     "title": "Finance and legal",
-                    "titleFa": "مالی و حقوقی",
+                    "title-fa": "مالی و حقوقی",
                     "priority": 3
                   }
                 },
@@ -436,7 +438,7 @@
                   "values": {
                     "code": "DK-10",
                     "title": "Excellence, productivity and change",
-                    "titleFa": "تعالی، بهره‌وری و تحول",
+                    "title-fa": "تعالی، بهره‌وری و تحول",
                     "priority": 2
                   }
                 }
@@ -445,7 +447,8 @@
             {
               "key": "km-criterion",
               "list": "km-criterion",
-              "recordType": "km-criterion",
+              "recordType": "km.criterion",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -453,8 +456,8 @@
                   "values": {
                     "code": "SC-1",
                     "title": "Economic saving",
-                    "titleFa": "صرفه‌ی اقتصادی",
-                    "maxScore": 32
+                    "title-fa": "صرفه‌ی اقتصادی",
+                    "max-score": 32
                   }
                 },
                 {
@@ -462,8 +465,8 @@
                   "values": {
                     "code": "SC-2",
                     "title": "Product and service quality",
-                    "titleFa": "کیفیت محصول و خدمت",
-                    "maxScore": 20
+                    "title-fa": "کیفیت محصول و خدمت",
+                    "max-score": 20
                   }
                 },
                 {
@@ -471,8 +474,8 @@
                   "values": {
                     "code": "SC-3",
                     "title": "Better work processes",
-                    "titleFa": "بهبود فرآیندهای کاری",
-                    "maxScore": 20
+                    "title-fa": "بهبود فرآیندهای کاری",
+                    "max-score": 20
                   }
                 },
                 {
@@ -480,8 +483,8 @@
                   "values": {
                     "code": "SC-4",
                     "title": "Health, safety and environment",
-                    "titleFa": "ایمنی، بهداشت و محیط‌زیست",
-                    "maxScore": 20
+                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
+                    "max-score": 20
                   }
                 },
                 {
@@ -489,8 +492,8 @@
                   "values": {
                     "code": "SC-5",
                     "title": "Teamwork and working conditions",
-                    "titleFa": "کار گروهی و شرایط کار",
-                    "maxScore": 12
+                    "title-fa": "کار گروهی و شرایط کار",
+                    "max-score": 12
                   }
                 },
                 {
@@ -498,8 +501,8 @@
                   "values": {
                     "code": "SC-6",
                     "title": "Completeness and feasibility",
-                    "titleFa": "کامل و قابل‌اجرا بودن",
-                    "maxScore": 12
+                    "title-fa": "کامل و قابل‌اجرا بودن",
+                    "max-score": 12
                   }
                 },
                 {
@@ -507,8 +510,8 @@
                   "values": {
                     "code": "SC-7",
                     "title": "Beyond job duties",
-                    "titleFa": "فراتر از وظایف شغلی",
-                    "maxScore": 10
+                    "title-fa": "فراتر از وظایف شغلی",
+                    "max-score": 10
                   }
                 }
               ]
@@ -516,7 +519,8 @@
             {
               "key": "km-exit-check",
               "list": "km-exit-check",
-              "recordType": "km-exit-check",
+              "recordType": "km.exit-check",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -524,8 +528,8 @@
                   "values": {
                     "code": "KC-1",
                     "title": "Knowledge documents handed over",
-                    "titleFa": "مستندات دانش تحویل شده است",
-                    "displayOrder": 10
+                    "title-fa": "مستندات دانش تحویل شده است",
+                    "display-order": 10
                   }
                 },
                 {
@@ -533,8 +537,8 @@
                   "values": {
                     "code": "KC-2",
                     "title": "Successor named and briefed",
-                    "titleFa": "جانشین تعیین و توجیه شده است",
-                    "displayOrder": 20
+                    "title-fa": "جانشین تعیین و توجیه شده است",
+                    "display-order": 20
                   }
                 },
                 {
@@ -542,8 +546,8 @@
                   "values": {
                     "code": "KC-3",
                     "title": "Evidence of transfer recorded",
-                    "titleFa": "شواهد انتقال ثبت شده است",
-                    "displayOrder": 30
+                    "title-fa": "شواهد انتقال ثبت شده است",
+                    "display-order": 30
                   }
                 }
               ]
@@ -966,7 +970,8 @@
             {
               "key": "km-question",
               "list": "km-question",
-              "recordType": "km-question",
+              "recordType": "km.question",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -974,8 +979,8 @@
                   "values": {
                     "code": "IQ-1",
                     "title": "What are your key tasks and decisions?",
-                    "titleFa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
-                    "displayOrder": 10
+                    "title-fa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
+                    "display-order": 10
                   }
                 },
                 {
@@ -983,8 +988,8 @@
                   "values": {
                     "code": "IQ-2",
                     "title": "Which warning signs do you watch for?",
-                    "titleFa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
-                    "displayOrder": 20
+                    "title-fa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
+                    "display-order": 20
                   }
                 },
                 {
@@ -992,8 +997,8 @@
                   "values": {
                     "code": "IQ-3",
                     "title": "What are the most common problems and their fixes?",
-                    "titleFa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
-                    "displayOrder": 30
+                    "title-fa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
+                    "display-order": 30
                   }
                 },
                 {
@@ -1001,8 +1006,8 @@
                   "values": {
                     "code": "IQ-4",
                     "title": "Which exceptions are not in the procedures?",
-                    "titleFa": "چه استثناهایی در روش‌ها نیامده است؟",
-                    "displayOrder": 40
+                    "title-fa": "چه استثناهایی در روش‌ها نیامده است؟",
+                    "display-order": 40
                   }
                 },
                 {
@@ -1010,8 +1015,8 @@
                   "values": {
                     "code": "IQ-5",
                     "title": "Which informal contacts are needed to get things done?",
-                    "titleFa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
-                    "displayOrder": 50
+                    "title-fa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
+                    "display-order": 50
                   }
                 },
                 {
@@ -1019,8 +1024,8 @@
                   "values": {
                     "code": "IQ-6",
                     "title": "Which knowledge should be documented first?",
-                    "titleFa": "کدام دانش باید زودتر مستند شود؟",
-                    "displayOrder": 60
+                    "title-fa": "کدام دانش باید زودتر مستند شود؟",
+                    "display-order": 60
                   }
                 }
               ]
@@ -1028,7 +1033,8 @@
             {
               "key": "km-rejection-reason",
               "list": "km-rejection-reason",
-              "recordType": "km-rejection-reason",
+              "recordType": "km.rejection-reason",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -1036,7 +1042,7 @@
                   "values": {
                     "code": "duplicate",
                     "title": "Duplicate or already in progress",
-                    "titleFa": "تکراری یا در دست اجرا"
+                    "title-fa": "تکراری یا در دست اجرا"
                   }
                 },
                 {
@@ -1044,7 +1050,7 @@
                   "values": {
                     "code": "not-feasible",
                     "title": "Not feasible",
-                    "titleFa": "غیرقابل‌اجرا"
+                    "title-fa": "غیرقابل‌اجرا"
                   }
                 },
                 {
@@ -1052,7 +1058,7 @@
                   "values": {
                     "code": "no-economic-case",
                     "title": "No economic justification",
-                    "titleFa": "فاقد توجیه اقتصادی"
+                    "title-fa": "فاقد توجیه اقتصادی"
                   }
                 },
                 {
@@ -1060,7 +1066,7 @@
                   "values": {
                     "code": "own-duty",
                     "title": "Part of the author's own job",
-                    "titleFa": "جزو وظیفه‌ی ارائه‌دهنده"
+                    "title-fa": "جزو وظیفه‌ی ارائه‌دهنده"
                   }
                 },
                 {
@@ -1068,7 +1074,7 @@
                   "values": {
                     "code": "expired",
                     "title": "More than three months after referral",
-                    "titleFa": "بیش از سه ماه پس از ارجاع"
+                    "title-fa": "بیش از سه ماه پس از ارجاع"
                   }
                 },
                 {
@@ -1076,7 +1082,7 @@
                   "values": {
                     "code": "critique-only",
                     "title": "Critique without a solution",
-                    "titleFa": "صرفاً انتقادی بدون راه‌حل"
+                    "title-fa": "صرفاً انتقادی بدون راه‌حل"
                   }
                 },
                 {
@@ -1084,7 +1090,7 @@
                   "values": {
                     "code": "out-of-scope",
                     "title": "Outside the organisation's field",
-                    "titleFa": "خارج از حوزه‌ی کاری سازمان"
+                    "title-fa": "خارج از حوزه‌ی کاری سازمان"
                   }
                 }
               ]
@@ -1092,7 +1098,8 @@
             {
               "key": "km-sample-1-critical-items",
               "list": "km-sample-1-critical-items",
-              "recordType": "km-critical-item",
+              "recordType": "km.critical-item",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1101,20 +1108,20 @@
                   "values": {
                     "code": "KN-DEMO-01",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "categoryId": "DK-01",
+                    "unit-fa": "واحد الف",
+                    "category": "DK-01",
                     "title": "Start-up sequence of the main line after a long stop",
-                    "titleFa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
+                    "title-fa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
                     "description": "Sample description of the knowledge: start-up sequence of the main line after a long stop.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
-                    "knowledgeType": "Tacit",
-                    "knowledgeTypeFa": "ضمنی",
+                    "description-fa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
+                    "knowledge-type": "Tacit",
+                    "knowledge-type-fa": "ضمنی",
                     "importance": 5,
-                    "lossProbability": 4,
-                    "lossRisk": 20,
+                    "loss-probability": 4,
+                    "loss-risk": 20,
                     "priority": 1,
-                    "mapStatus": "Identified",
-                    "mapStatusFa": "شناسایی‌شده"
+                    "map-status": "Identified",
+                    "map-status-fa": "شناسایی‌شده"
                   }
                 },
                 {
@@ -1122,20 +1129,20 @@
                   "values": {
                     "code": "KN-DEMO-02",
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
-                    "categoryId": "DK-02",
+                    "unit-fa": "واحد ب",
+                    "category": "DK-02",
                     "title": "Vibration diagnosis of rotating equipment",
-                    "titleFa": "عیب‌یابی ارتعاش تجهیزات دوار",
+                    "title-fa": "عیب‌یابی ارتعاش تجهیزات دوار",
                     "description": "Sample description of the knowledge: vibration diagnosis of rotating equipment.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
-                    "knowledgeType": "Tacit",
-                    "knowledgeTypeFa": "ضمنی",
+                    "description-fa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
+                    "knowledge-type": "Tacit",
+                    "knowledge-type-fa": "ضمنی",
                     "importance": 4,
-                    "lossProbability": 3,
-                    "lossRisk": 12,
+                    "loss-probability": 3,
+                    "loss-risk": 12,
                     "priority": 2,
-                    "mapStatus": "Documented",
-                    "mapStatusFa": "مستندشده"
+                    "map-status": "Documented",
+                    "map-status-fa": "مستندشده"
                   }
                 },
                 {
@@ -1143,20 +1150,20 @@
                   "values": {
                     "code": "KN-DEMO-03",
                     "unit": "Unit C",
-                    "unitFa": "واحد ج",
-                    "categoryId": "DK-05",
+                    "unit-fa": "واحد ج",
+                    "category": "DK-05",
                     "title": "Qualifying an alternative supplier for a spare part",
-                    "titleFa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
+                    "title-fa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
                     "description": "Sample description of the knowledge: qualifying an alternative supplier for a spare part.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
-                    "knowledgeType": "Explicit",
-                    "knowledgeTypeFa": "صریح",
+                    "description-fa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
+                    "knowledge-type": "Explicit",
+                    "knowledge-type-fa": "صریح",
                     "importance": 3,
-                    "lossProbability": 2,
-                    "lossRisk": 6,
+                    "loss-probability": 2,
+                    "loss-risk": 6,
                     "priority": 3,
-                    "mapStatus": "Identified",
-                    "mapStatusFa": "شناسایی‌شده"
+                    "map-status": "Identified",
+                    "map-status-fa": "شناسایی‌شده"
                   }
                 }
               ]
@@ -1164,7 +1171,8 @@
             {
               "key": "km-sample-2-key-employees",
               "list": "km-sample-2-key-employees",
-              "recordType": "km-key-employee",
+              "recordType": "km.key-employee",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1173,16 +1181,16 @@
                   "values": {
                     "code": "KE-DEMO-01",
                     "person": "demo.keyemployee",
-                    "jobTitle": "Senior shift supervisor (sample)",
-                    "jobTitleFa": "سرپرست ارشد شیفت (نمونه)",
+                    "job-title": "Senior shift supervisor (sample)",
+                    "job-title-fa": "سرپرست ارشد شیفت (نمونه)",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "exitYear": 1406,
-                    "remainingYears": 1,
-                    "transferPriority": 1,
+                    "unit-fa": "واحد الف",
+                    "exit-year": 1406,
+                    "remaining-years": 1,
+                    "transfer-priority": 1,
                     "successor": "demo.successor",
-                    "transferStatus": "InProgress",
-                    "transferStatusFa": "در جریان"
+                    "transfer-status": "InProgress",
+                    "transfer-status-fa": "در جریان"
                   }
                 }
               ]
@@ -1190,15 +1198,16 @@
             {
               "key": "km-sample-3-key-knowledge",
               "list": "km-sample-3-key-knowledge",
-              "recordType": "km-key-knowledge",
+              "recordType": "km.key-knowledge",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "KK-DEMO-01",
                   "values": {
-                    "keyEmployeeId": "KE-DEMO-01",
-                    "criticalItemId": "KN-DEMO-01"
+                    "key-employee": "KE-DEMO-01",
+                    "critical-item": "KN-DEMO-01"
                   }
                 }
               ]
@@ -1206,7 +1215,8 @@
             {
               "key": "km-sample-4-lessons",
               "list": "km-sample-4-lessons",
-              "recordType": "km-lesson",
+              "recordType": "km.lesson",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1215,21 +1225,21 @@
                   "values": {
                     "code": "LL-DEMO-01",
                     "subject": "Check spare seals before a planned stop",
-                    "subjectFa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
+                    "subject-fa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
                     "experience": "During a sample planned stop the work waited two days for seals that were assumed to be in stock.",
-                    "experienceFa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
+                    "experience-fa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
                     "lesson": "Confirm critical spares physically one week before any planned stop.",
-                    "lessonFa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
+                    "lesson-fa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
                     "kind": "Problem",
-                    "kindFa": "مسئله",
-                    "sourceKind": "Shutdown",
-                    "sourceKindFa": "توقف برنامه‌ریزی‌شده",
+                    "kind-fa": "مسئله",
+                    "source-kind": "Shutdown",
+                    "source-kind-fa": "توقف برنامه‌ریزی‌شده",
                     "impact": 3,
                     "repeatability": 3,
                     "rank": 9,
-                    "categoryId": "DK-02",
+                    "category": "DK-02",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف"
+                    "unit-fa": "واحد الف"
                   }
                 },
                 {
@@ -1237,21 +1247,21 @@
                   "values": {
                     "code": "LL-DEMO-02",
                     "subject": "Short daily handover note between shifts",
-                    "subjectFa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
+                    "subject-fa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
                     "experience": "A sample team used a five-line handover note and repeated questions between shifts dropped.",
-                    "experienceFa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
+                    "experience-fa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
                     "lesson": "Use a fixed five-line handover template at every shift change.",
-                    "lessonFa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
+                    "lesson-fa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
                     "kind": "BestPractice",
-                    "kindFa": "بهترین روش",
-                    "sourceKind": "ProblemSolving",
-                    "sourceKindFa": "حل مسئله",
+                    "kind-fa": "بهترین روش",
+                    "source-kind": "ProblemSolving",
+                    "source-kind-fa": "حل مسئله",
                     "impact": 2,
                     "repeatability": 3,
                     "rank": 6,
-                    "categoryId": "DK-01",
+                    "category": "DK-01",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف"
+                    "unit-fa": "واحد الف"
                   }
                 }
               ]
@@ -1259,7 +1269,8 @@
             {
               "key": "km-sample-5-bank-items",
               "list": "km-sample-5-bank-items",
-              "recordType": "km-bank-item",
+              "recordType": "km.bank-item",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1268,17 +1279,17 @@
                   "values": {
                     "code": "KB-DEMO-01",
                     "title": "Planned stop spare-parts checklist (sample)",
-                    "titleFa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
-                    "categoryId": "DK-02",
-                    "itemKind": "Lesson",
-                    "itemKindFa": "درس‌آموخته",
+                    "title-fa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
+                    "category": "DK-02",
+                    "item-kind": "Lesson",
+                    "item-kind-fa": "درس‌آموخته",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "accessLevel": "Internal",
-                    "accessLevelFa": "داخلی",
+                    "unit-fa": "واحد الف",
+                    "access-level": "Internal",
+                    "access-level-fa": "داخلی",
                     "origin": "LL-DEMO-01",
-                    "itemStatus": "Published",
-                    "itemStatusFa": "منتشرشده"
+                    "item-status": "Published",
+                    "item-status-fa": "منتشرشده"
                   }
                 }
               ]
@@ -1286,7 +1297,8 @@
             {
               "key": "km-sample-6-suggestions",
               "list": "km-sample-6-suggestions",
-              "recordType": "km-suggestion",
+              "recordType": "km.suggestion",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1295,32 +1307,32 @@
                   "values": {
                     "code": "SG-DEMO-01",
                     "kind": "Suggestion",
-                    "kindFa": "پیشنهاد",
+                    "kind-fa": "پیشنهاد",
                     "channel": "Electronic",
-                    "channelFa": "سامانه",
+                    "channel-fa": "سامانه",
                     "anonymous": false,
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
+                    "unit-fa": "واحد ب",
                     "title": "Reuse cleaned filter housings",
-                    "titleFa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
-                    "currentSituation": "Sample current situation.",
-                    "currentSituationFa": "وضع موجود نمونه.",
+                    "title-fa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
+                    "current-situation": "Sample current situation.",
+                    "current-situation-fa": "وضع موجود نمونه.",
                     "proposal": "Sample proposal: reuse cleaned filter housings.",
-                    "proposalFa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
+                    "proposal-fa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
                     "quantitative": true,
-                    "costBefore": 120,
-                    "costAfter": 70,
-                    "yearlyQuantity": 200,
-                    "otherSaving": 0,
-                    "runningCost": 1000,
+                    "cost-before": 120,
+                    "cost-after": 70,
+                    "yearly-quantity": 200,
+                    "other-saving": 0,
+                    "running-cost": 1000,
                     "investment": 3000,
                     "confidence": 0.8,
-                    "grossSaving": 10000,
-                    "netSaving": 9000,
-                    "adjustedSaving": 7200.0,
-                    "paybackMonths": 5.0,
-                    "horizonSaving": 18600.0,
-                    "savingScore": 16
+                    "gross-saving": 10000,
+                    "net-saving": 9000,
+                    "adjusted-saving": 7200.0,
+                    "payback-months": 5.0,
+                    "horizon-saving": 18600.0,
+                    "saving-score": 16
                   }
                 },
                 {
@@ -1328,18 +1340,18 @@
                   "values": {
                     "code": "SG-DEMO-02",
                     "kind": "Critique",
-                    "kindFa": "انتقاد",
+                    "kind-fa": "انتقاد",
                     "channel": "Box",
-                    "channelFa": "صندوق",
+                    "channel-fa": "صندوق",
                     "anonymous": true,
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
+                    "unit-fa": "واحد ب",
                     "title": "Meeting room booking is unclear",
-                    "titleFa": "رزرو اتاق جلسه نامشخص است",
-                    "currentSituation": "Sample current situation.",
-                    "currentSituationFa": "وضع موجود نمونه.",
+                    "title-fa": "رزرو اتاق جلسه نامشخص است",
+                    "current-situation": "Sample current situation.",
+                    "current-situation-fa": "وضع موجود نمونه.",
                     "proposal": "Sample proposal: meeting room booking is unclear.",
-                    "proposalFa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
+                    "proposal-fa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
                     "quantitative": false
                   }
                 }
@@ -1348,63 +1360,64 @@
             {
               "key": "km-sample-7-suggestion-scores",
               "list": "km-sample-7-suggestion-scores",
-              "recordType": "km-suggestion-score",
+              "recordType": "km.suggestion-score",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "SG-DEMO-01-SC-1",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-1",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-1",
                     "score": 8
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-2",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-2",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-2",
                     "score": 6
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-3",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-3",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-3",
                     "score": 10
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-4",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-4",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-4",
                     "score": 4
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-5",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-5",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-5",
                     "score": 4
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-6",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-6",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-6",
                     "score": 10
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-7",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-7",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-7",
                     "score": 6
                   }
                 }
@@ -1563,23 +1576,24 @@
             {
               "key": "km-settings-rows",
               "list": "km-settings-rows",
-              "recordType": "km-settings",
+              "recordType": "km.settings",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
                   "key": "DEFAULT",
                   "values": {
                     "title": "Default settings",
-                    "titleFa": "تنظیمات پیش‌فرض",
-                    "savingTier1": 1000,
-                    "savingPoints1": 8,
-                    "savingTier2": 5000,
-                    "savingPoints2": 16,
-                    "savingTier3": 20000,
-                    "savingPoints3": 24,
-                    "savingTier4": 50000,
-                    "savingPoints4": 32,
-                    "horizonYears": 3
+                    "title-fa": "تنظیمات پیش‌فرض",
+                    "saving-tier1": 1000,
+                    "saving-points1": 8,
+                    "saving-tier2": 5000,
+                    "saving-points2": 16,
+                    "saving-tier3": 20000,
+                    "saving-points3": 24,
+                    "saving-tier4": 50000,
+                    "saving-points4": 32,
+                    "horizon-years": 3
                   }
                 }
               ]

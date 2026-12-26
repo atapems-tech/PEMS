@@ -16,35 +16,44 @@
       "module": "km",
       "slug": "transfer-plan",
       "titleField": "code",
-      "legacy": { "recordType": "km-transfer-plan" },
-      "origin": { "kind": "record-type", "key": "km-transfer-plan", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
+      "legacy": {
+        "recordType": "km-transfer-plan",
+        "columns": { "keyEmployeeId": "key-employee", "startDate": "start-date", "planStatus": "plan-status", "planStatusFa": "plan-status-fa" }
+      },
+      "origin": { "kind": "model", "key": "km.transfer-plan", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
     },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
+      { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
+      { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
+      { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },
       {
-        "name": "code",
+        "slug": "plan-status",
         "type": "text",
-        "title": { "fa": "کد", "en": "Code" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "KT-{seq:3}",
-        "searchable": true,
-        "sortable": "desc"
+        "title": { "fa": "وضعیت برنامه", "en": "Plan status" },
+        "required": true,
+        "maxLength": 40,
+        "twin": "plan-status-fa",
+        "choices": [
+          { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
+          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
+        ]
       },
-      { "name": "keyEmployeeId", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km-key-employee" },
-      { "name": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
-      { "name": "startDate", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },
-      { "name": "planStatus", "type": "text", "title": { "fa": "وضعیت برنامه", "en": "Plan status" }, "required": true, "maxLength": 40 },
       {
-        "name": "planStatusFa",
+        "slug": "plan-status-fa",
         "type": "text",
         "maxLength": 60,
         "title": { "fa": "وضعیت برنامه (فارسی)", "en": "Plan status (Persian)" },
-        "compute": "values.planStatus == 'NotStarted' ? 'شروع‌نشده' : (values.planStatus == 'InProgress' ? 'در جریان' : (values.planStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+        "formula": "choices['plan-status'].fa"
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "access": {
+      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/km-transfer-plans",
       "km-transfer-plans": {
@@ -69,10 +78,11 @@
           "key": "km-transfer-plan-grid",
           "title": { "fa": "ردیف‌های برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan rows" },
           "description": { "fa": "ردیف‌های جدول برنامه‌ی انتقال دانش.", "en": "Grid rows of knowledge transfer plan." },
-          "fields": ["code", "keyEmployeeId", "successor", "startDate", "planStatus", "isActive"],
+          "fields": ["code", "key-employee", "successor", "start-date", "plan-status", "is-active"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "keyEmployeeLabel": "keyEmployeeId.code" }
+          "lookups": { "keyEmployeeLabel": "key-employee.code" },
+          "as": { "keyEmployeeId": "key-employee", "startDate": "start-date", "planStatus": "plan-status", "isActive": "is-active" }
         }
       }
     },
@@ -88,19 +98,10 @@
         "edit": { "title": { "fa": "ویرایش برنامه‌ی انتقال دانش", "en": "Edit knowledge transfer plan" }, "fields": { "code": null } },
         "fields": [
           "code",
-          "keyEmployeeId",
+          "key-employee",
           { "name": "successor", "label": { "fa": "جانشین", "en": "Successor" }, "optionsFrom": "erm-user-options" },
-          "startDate",
-          {
-            "name": "planStatus",
-            "kind": "select",
-            "options": [
-              { "value": "NotStarted", "label": { "fa": "شروع‌نشده", "en": "Not started" } },
-              { "value": "InProgress", "label": { "fa": "در جریان", "en": "In progress" } },
-              { "value": "Completed", "label": { "fa": "تکمیل‌شده", "en": "Completed" } }
-            ],
-            "maxLength": null
-          }
+          "start-date",
+          "plan-status"
         ]
       }
     },
@@ -119,8 +120,8 @@
                   "code",
                   { "key": "keyEmployeeLabel", "label": { "fa": "کارمند کلیدی", "en": "Key employee" } },
                   "successor",
-                  { "key": "startDate", "type": null },
-                  "planStatus"
+                  { "key": "start-date", "type": null },
+                  "plan-status"
                 ]
               },
               "bindings": { "record": { "source": "/d/km-transfer-plan-grid", "idField": "id", "id": "{{params.id}}" } }
