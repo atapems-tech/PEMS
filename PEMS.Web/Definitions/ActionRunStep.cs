@@ -27,9 +27,9 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler,
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of action.run."));
-        if (EntityJson.Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$")) errors.Add(new("/action", "required", "Def_Err_Required", "action is the key of the action to run."));
-        if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _))) errors.Add(new("/" + AskWhenRun, "wrong-type", "Def_Err_Type", "askWhenRun is true or false."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of action.run");
+        if (EntityJson.Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$")) errors.Required("/action", "action is the key of the action to run.");
+        if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _))) errors.WrongType("/" + AskWhenRun, "askWhenRun is true or false.");
         return errors;
     }
 

@@ -334,7 +334,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (fields[i] is JsonObject field) CheckField(field, $"/fields/{i}", names, model, errors);
             else errors.WrongType($"/fields/{i}", "A field is an object.");
         if (fields.OfType<JsonObject>().Count(f => f["sortable"] is not null) > 1)   // SCRUM-1233
-            errors.Add(new("/fields", "duplicate", "Def_Err_Duplicate", "At most one field has sortable (the default sort of the grid)."));
+            errors.Duplicate("/fields", "At most one field has sortable (the default sort of the grid).");
         ValidateWriteRules(root, model, errors);   // SCRUM-1233
         // SCRUM-1003 (bilingual rule): a Persian text field {x}Fa has its English text field {x}, so every user-visible text of a record exists in fa and en
         for (var i = 0; i < fields.Count; i++)
@@ -366,7 +366,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         if (name is null || !RecordSql.FieldName.IsMatch(name))
             errors.InvalidName($"{at}/name", "A field name starts with a small letter and has letters and digits only (at most 64).");
         else if (RecordSql.IsReserved(name)) errors.Add(new($"{at}/name", "reserved", "Def_Err_Key", $"'{name}' is a system column of every record type."));
-        else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The field '{name}' is declared twice (names are compared without case)."));
+        else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The field '{name}' is declared twice (names are compared without case).");
         var type = EntityJson.Str(f["type"]);
         if (type is null || !FieldTypes.Contains(type))
         {
@@ -536,7 +536,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var fits = pattern is not null && (tokens ? RecordNumbering.ModelPattern.IsMatch(pattern) || RecordNumbers.IsComposed(pattern) : RecordNumbering.Pattern.IsMatch(pattern));
         if (type != "text" || !fits)
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
-        else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
+        else if (field[computedBy] is not null) errors.Overlap($"{at}/numbering", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو."));
     }
 
     /// <summary>SCRUM-1284: a definition message in en and then fa (every user-visible text is in both).</summary>

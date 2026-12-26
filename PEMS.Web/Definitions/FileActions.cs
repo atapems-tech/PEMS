@@ -189,7 +189,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (parameters?["inline"] is { } inline)   // SCRUM-1080: a picture inside a text belongs to no row: it is only stored and its address is given
         {
             if (!On(inline) || parameters["row"] is not null || parameters["noRow"] is not null)
-                errors.Add(new("/inline", "overlap", "Def_Err_Overlap", "inline is true, on a step without row and noRow: the picture is stored and its address returned."));
+                errors.Overlap("/inline", "inline is true, on a step without row and noRow: the picture is stored and its address returned.");
             return errors;
         }
         if (parameters?["row"] is not JsonObject row) { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return errors; }

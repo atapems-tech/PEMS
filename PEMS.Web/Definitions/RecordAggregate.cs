@@ -209,7 +209,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             if (measures[i] is not JsonObject m) { errors.WrongType($"/measures/{i}", "A measure is an object."); continue; }
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name))
-                errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
+                errors.Duplicate($"/measures/{i}/name", "A measure has a name of its own (the column key).");
             var fn = EntityJson.Str(m["fn"]);
             if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
             // SCRUM-1250 (E13): a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)

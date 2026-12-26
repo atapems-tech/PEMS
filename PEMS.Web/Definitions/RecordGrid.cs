@@ -117,7 +117,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (!IsField((nodes as JsonObject)?["parent"])) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
             else if (nodes["label"] is { } label && !IsField(label, orId: true))
                 errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
-            if (parameters["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
+            if (parameters["tree"] is not null) errors.Overlap("/nodes", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both.");
         }
         return errors;
     }

@@ -34,7 +34,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of steps-row."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of steps-row");
         var steps = parameters?["steps"] as JsonArray;
         errors.AddRange(Steps().ValidateParameters(new JsonObject { ["steps"] = steps?.DeepClone() }));
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -47,12 +47,12 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         }
         if (parameters?["row"] is not JsonObject row || row.Count is 0 or > MaxColumns)
         {
-            errors.Add(new("/row", "required", "Def_Err_Required", $"row is an object of 1 to {MaxColumns} columns, each with a source: field:name, step:name.key or literal:text."));
+            errors.Required("/row", $"row is an object of 1 to {MaxColumns} columns, each with a source: field:name, step:name.key or literal:text.");
             return errors;
         }
         foreach (var (name, source) in row)
         {
-            if (!ColumnName.IsMatch(name)) errors.Add(new($"/row/{name}", "invalid-name", "Def_Err_Key", "A column name starts with a small letter and has letters and digits only."));
+            if (!ColumnName.IsMatch(name)) errors.InvalidName($"/row/{name}", "A column name starts with a small letter and has letters and digits only.");
             var text = Str(source) ?? "";
             if (text.StartsWith("step:", StringComparison.Ordinal))
             {

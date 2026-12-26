@@ -41,7 +41,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         OptionInputs.CheckFirst(parameters, errors);
         OptionInputs.CheckExclude(parameters, errors);
         if (parameters?["exclude"] is not null && (parameters["where"] as JsonObject)?[RecordWhere.NotExists] is not null)
-            errors.Add(new("/exclude", "overlap", "Def_Err_Overlap", "A source has an exclude or a notExists in its where, not both."));
+            errors.Overlap("/exclude", "A source has an exclude or a notExists in its where, not both.");
         errors.Expect(parameters?["distinct"], IsYesNo, "/distinct", "distinct is true or false.");
         RecordLookupPaths.CheckOptions(parameters, errors);   // SCRUM-1250 (ERP round 1): options labelled by their path in a tree model
         RecordKeptOption.Check(parameters, errors);   // SCRUM-1398

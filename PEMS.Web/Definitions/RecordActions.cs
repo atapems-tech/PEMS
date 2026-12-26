@@ -32,22 +32,22 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        if (NeedsMap && (parameters["map"] is not JsonObject map || map.Count == 0)) errors.Add(new("/map", "required", "Def_Err_Required", "map is required: form field to record field."));
+        if (NeedsMap && (parameters["map"] is not JsonObject map || map.Count == 0)) errors.Required("/map", "map is required: form field to record field.");
         if (parameters["map"] is JsonObject m) RecordFields.CheckNames(m.Select(x => EntityJson.Str(x.Value) ?? ""), "/map", errors);
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
         if (parameters["defaults"] is { } d)
         {
-            if (d is not JsonObject defaults) errors.Add(new("/defaults", "wrong-type", "Def_Err_Type", "defaults is an object: field to value."));
+            if (d is not JsonObject defaults) errors.WrongType("/defaults", "defaults is an object: field to value.");
             else RecordFields.CheckNames(defaults.Select(x => x.Key), "/defaults", errors);
         }
         if (parameters["unique"] is { } u)
         {
-            if (u is not JsonArray unique) errors.Add(new("/unique", "wrong-type", "Def_Err_Type", "unique is a list of rules."));
+            if (u is not JsonArray unique) errors.WrongType("/unique", "unique is a list of rules.");
             else for (var i = 0; i < unique.Count; i++)
             {
-                if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0) { errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", "A unique rule is { fields, message, ignoreEmpty, where, separator, against }.")); continue; }
+                if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0) { errors.WrongType($"/unique/{i}", "A unique rule is { fields, message, ignoreEmpty, where, separator, against }."); continue; }
                 RecordFields.CheckNames(EntityJson.Names(rule["fields"]), $"/unique/{i}/fields", errors);
-                if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+                if (rule["where"] is { } w && w is not JsonObject) errors.WrongType($"/unique/{i}/where", "where is an object: field to value.");
                 if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
                 RecordListUnique.Check(rule, $"/unique/{i}", errors);   // SCRUM-1398
                 if (rule["symmetric"] is { } sym && (!(sym is JsonValue sv && sv.TryGetValue<bool>(out _)) || EntityJson.Names(rule["fields"]).Count != 2))   // SCRUM-1250 (wave 2, P22)
@@ -229,26 +229,26 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
-        if (parameters["source"] is not JsonObject source) { errors.Add(new("/source", "required", "Def_Err_Required", "source is { recordType, where, match, order }: the template rows.")); return errors; }
-        if (!RecordSql.IsTypeKey(EntityJson.Str(source["recordType"]))) errors.Add(new("/source/recordType", "required", "Def_Err_Required", "source.recordType is the key of the template record type or the address of a template model (module.model)."));   // SCRUM-1260
-        if (source["where"] is { } w && (w is not JsonObject || !RecordFilter.IsWhere(w))) errors.Add(new("/source/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        if (parameters["source"] is not JsonObject source) { errors.Required("/source", "source is { recordType, where, match, order }: the template rows."); return errors; }
+        if (!RecordSql.IsTypeKey(EntityJson.Str(source["recordType"]))) errors.Required("/source/recordType", "source.recordType is the key of the template record type or the address of a template model (module.model).");   // SCRUM-1260
+        if (source["where"] is { } w && (w is not JsonObject || !RecordFilter.IsWhere(w))) errors.WrongType("/source/where", RecordFilter.WhereShape);
         RecordCreateFromValues.Check(parameters, errors);   // SCRUM-1350: values, empty, source.lookups
         if (source["match"] is { } m)
         {
-            if (m is not JsonObject match) errors.Add(new("/source/match", "wrong-type", "Def_Err_Type", "match is an object: source field to the name of a value of the step."));
+            if (m is not JsonObject match) errors.WrongType("/source/match", "match is an object: source field to the name of a value of the step.");
             else
             {
                 RecordFields.CheckNames(match.Select(x => x.Key), "/source/match", errors);
                 foreach (var (name, value) in match)
-                    if (EntityJson.Str(value) is not { Length: > 0 }) errors.Add(new($"/source/match/{name}", "wrong-type", "Def_Err_Type", "A match names a value of the step (text)."));
+                    if (EntityJson.Str(value) is not { Length: > 0 }) errors.WrongType($"/source/match/{name}", "A match names a value of the step (text).");
             }
         }
-        if (source["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
+        if (source["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.InvalidName("/source/order", "order is a field of the source.");
         RecordAccess.CheckPermission(source[RecordAccess.Permission], "/source/permission", errors);   // SCRUM-1364: the source rows are read under this permission
         foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order" or RecordCreateFromValues.Lookups or RecordAccess.Permission)))
-            errors.Add(new($"/source/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of source."));
+            errors.Unknown($"/source/{extra}", $"'{extra}' is not a property of source.");
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
-        if (parameters["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
+        if (parameters["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.InvalidName("/parent", "parent is the child's lookup field to the parent record.");
         if (parameters["limit"] is { } l && !(l is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MostRows)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MostRows}."));
         return errors;
     }
@@ -418,7 +418,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
                     RecordFields.CheckNames(map.Select(x => EntityJson.Str(x.Value) ?? ""), $"/{mode}/map", errors);
                     break;
                 default:
-                    errors.Add(new($"/{mode}", "wrong-type", "Def_Err_Type", mode + " is true, false (no form offers it) or { map } (the fields it writes)."));
+                    errors.WrongType($"/{mode}", mode + " is true, false (no form offers it) or { map } (the fields it writes).");
                     break;
             }
         }
@@ -491,7 +491,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters?["deactivate"] is { } d && !(d is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/deactivate", "wrong-type", "Def_Err_Type", "deactivate is true or false."));
+        if (parameters?["deactivate"] is { } d && !(d is JsonValue v && v.TryGetValue<bool>(out _))) errors.WrongType("/deactivate", "deactivate is true or false.");
         RecordCascade.Check(parameters, errors);   // SCRUM-1250 (wave 2, P12)
         return errors;
     }
@@ -557,7 +557,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters?["field"] is { } f && !RecordSql.IsName(EntityJson.Str(f))) errors.Add(new("/field", "invalid-name", "Def_Err_Key", "field is a bool field (isActive when omitted)."));
+        if (parameters?["field"] is { } f && !RecordSql.IsName(EntityJson.Str(f))) errors.InvalidName("/field", "field is a bool field (isActive when omitted).");
         return errors;
     }
 

@@ -32,30 +32,30 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.ids."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of values.ids");
         void Readable(string? label, string at)
         {
             if (label is null || !RecordLookups.IsLabel(label) || RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is not { } name || RecordEntityLookups.Problem(catalog, name, label) is not null)
-                errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A readable property of the target, or a template of them, is expected."));
+                errors.UnknownField(at, "A readable property of the target, or a template of them, is expected.");
         }
-        if (RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is null) errors.Add(new("/target", "required", "Def_Err_Required", "target is a platform entity (entity:Name)."));
+        if (RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is null) errors.Required("/target", "target is a platform entity (entity:Name).");
         else Readable(EntityJson.Str(parameters?["targetLabel"]), "/targetLabel");
-        if (EntityJson.Names(parameters?["from"]).Count is 0 or > MaxFrom) errors.Add(new("/from", "required", "Def_Err_Required", $"from names 1 to {MaxFrom} values that hold ids."));
+        if (EntityJson.Names(parameters?["from"]).Count is 0 or > MaxFrom) errors.Required("/from", $"from names 1 to {MaxFrom} values that hold ids.");
         if (parameters?["typed"] is { } typedNode)
         {
             if (typedNode is not JsonObject typed || EntityJson.Str(typed["file"]) is null || EntityJson.Names(typed["by"]).Count is 0 or > 5 || typed["unmatched"] is null || CatalogInputs.Of("values.ids.typed").Unknown(typed).Any())
-                errors.Add(new("/typed", "wrong-type", "Def_Err_Type", "typed is { file, by: 1 to 5 properties or templates, unmatched: text }."));
+                errors.WrongType("/typed", "typed is { file, by: 1 to 5 properties or templates, unmatched: text }.");
             else
             {
                 DataSourceDefinitionKind.CheckLabel(typed["unmatched"], "/typed/unmatched", errors);
                 foreach (var form in EntityJson.Names(typed["by"])) Readable(form, "/typed/by");
             }
         }
-        if (parameters?["except"] is { } left && EntityJson.Names(left).Count is 0 or > MaxFrom) errors.Add(new("/except", "wrong-type", "Def_Err_Type", $"except names 1 to {MaxFrom} posted lists whose ids are left out."));
+        if (parameters?["except"] is { } left && EntityJson.Names(left).Count is 0 or > MaxFrom) errors.WrongType("/except", $"except names 1 to {MaxFrom} posted lists whose ids are left out.");
         if ((parameters?["notIn"] is null) != (parameters?["repeated"] is null) || parameters?["notIn"] is { } other && EntityJson.Names(other).Count is 0 or > MaxFrom)
-            errors.Add(new("/notIn", "wrong-type", "Def_Err_Type", "notIn names posted lists and comes with repeated, the text of the refusal."));
+            errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
-        if (parameters?["max"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxIds)) errors.Add(new("/max", "range", "Def_Err_Range", $"max is a whole number from 1 to {MaxIds}."));
+        if (parameters?["max"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxIds)) errors.OutOfRange("/max", $"max is a whole number from 1 to {MaxIds}.");
         return errors;
     }
 

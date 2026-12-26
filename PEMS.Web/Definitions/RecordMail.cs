@@ -70,7 +70,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             }
             foreach (var key in StateKeys.Where(k => states[k] is null)) errors.Required("/states/" + key, $"states.{key} is required.");
             if (StateKeys.Select(k => EntityJson.Str(states[k])).Where(v => v is not null).GroupBy(v => v, StringComparer.Ordinal).Any(g => g.Count() > 1))
-                errors.Add(new("/states", "duplicate", "Def_Err_Duplicate", "The three mail states are different values."));
+                errors.Duplicate("/states", "The three mail states are different values.");
         }
         if (p["maxAttempts"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 10))
             errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));

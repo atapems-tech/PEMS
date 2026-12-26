@@ -29,23 +29,23 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : IGridData
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (!RecordSql.IsName(EntityJson.Str(parameters?["field"]))) errors.Add(new("/field", "required", "Def_Err_Required", "field is the field of the record whose value names the current step."));
-        if (parameters?["steps"] is not JsonArray steps || steps.Count is 0 or > MaxSteps) errors.Add(new("/steps", "required", "Def_Err_Required", $"steps is a list of 1 to {MaxSteps} steps: a value, or {{ value, label }}."));
+        if (!RecordSql.IsName(EntityJson.Str(parameters?["field"]))) errors.Required("/field", "field is the field of the record whose value names the current step.");
+        if (parameters?["steps"] is not JsonArray steps || steps.Count is 0 or > MaxSteps) errors.Required("/steps", $"steps is a list of 1 to {MaxSteps} steps: a value, or {{ value, label }}.");
         else
         {
             for (var i = 0; i < steps.Count; i++)
             {
                 if (steps[i] is JsonObject step)
                 {
-                    if (EntityJson.Str(step["value"]) is not { Length: > 0 }) errors.Add(new($"/steps/{i}/value", "required", "Def_Err_Required", "A step names the value the field holds at that step."));
+                    if (EntityJson.Str(step["value"]) is not { Length: > 0 }) errors.Required($"/steps/{i}/value", "A step names the value the field holds at that step.");
                     if (step["label"] is { } label) DataSourceDefinitionKind.CheckLabel(label, $"/steps/{i}/label", errors);
                 }
-                else if (EntityJson.Str(steps[i]) is not { Length: > 0 }) errors.Add(new($"/steps/{i}", "wrong-type", "Def_Err_Type", "A step is a value, or { value, label }."));
+                else if (EntityJson.Str(steps[i]) is not { Length: > 0 }) errors.WrongType($"/steps/{i}", "A step is a value, or { value, label }.");
             }
             if (Steps(steps).Select(s => s.Value).Distinct(StringComparer.Ordinal).Count() != steps.Count) errors.Add(new("/steps", "duplicate", "Def_Err_Type", "Each step has a value of its own."));
         }
         if (parameters?["allDone"] is { } allDone && !(allDone is JsonObject all && RecordSql.IsName(EntityJson.Str(all["field"])) && EntityJson.Str(all["value"]) is { Length: > 0 }))
-            errors.Add(new("/allDone", "wrong-type", "Def_Err_Type", "allDone is { field, value }: every step is done while that field of the record holds that value."));
+            errors.WrongType("/allDone", "allDone is { field, value }: every step is done while that field of the record holds that value.");
         return errors;
     }
 

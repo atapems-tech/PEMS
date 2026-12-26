@@ -36,9 +36,9 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        foreach (var name in CatalogInputs.Of("action:" + Key).Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of {Key}."));
+        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a parameter of {Key}");
         CheckFlow(parameters, errors);
-        if (parameters?[Flow] is null) errors.Add(new("/" + Flow, "required", "Def_Err_Required", "flow is the address (module.flow) of the flow beside the record."));
+        if (parameters?[Flow] is null) errors.Required("/" + Flow, "flow is the address (module.flow) of the flow beside the record.");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         return errors;
     }
@@ -46,7 +46,7 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
     /// <summary>The check of the parameter <see cref="Flow"/>, when it is there.</summary>
     public static void CheckFlow(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(EntityJson.Str(flow), out _, out _)) errors.Add(new("/" + Flow, "wrong-type", "Def_Err_Type", "flow is the address (module.flow) of a flow beside the record."));
+        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(EntityJson.Str(flow), out _, out _)) errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
     }
 
     /// <summary>The rights part of the run, no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>

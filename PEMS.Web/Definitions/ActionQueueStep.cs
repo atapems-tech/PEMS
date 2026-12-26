@@ -28,11 +28,11 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : IActionHandle
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of action.queue."));
-        if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Add(new("/action", "required", "Def_Err_Required", "action is the key of the action to run."));
-        if (parameters?["failed"] is { } failed && !Slug.IsValid(EntityJson.Str(failed))) errors.Add(new("/failed", "wrong-type", "Def_Err_Type", "failed is the key of the action that notes a failure."));
-        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries) errors.Add(new("/tries", "wrong-type", "Def_Err_Type", "tries is how often a run that broke is started, 1 to 5."));
-        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count) errors.Add(new("/pass", "required", "Def_Err_Required", "pass is the list of 1 to 20 values the action is given."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of action.queue");
+        if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Required("/action", "action is the key of the action to run.");
+        if (parameters?["failed"] is { } failed && !Slug.IsValid(EntityJson.Str(failed))) errors.WrongType("/failed", "failed is the key of the action that notes a failure.");
+        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries) errors.WrongType("/tries", "tries is how often a run that broke is started, 1 to 5.");
+        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count) errors.Required("/pass", "pass is the list of 1 to 20 values the action is given.");
         return errors;
     }
 

@@ -52,7 +52,7 @@ public static class RecordRollups
             errors.WrongType($"{at}/order", "order names the child field that picks the newest row, and only a latest has it.");
         if (r["where"] is { } w && w is not JsonObject) errors.WrongType($"{at}/where", "where is an object: child field to value.");
         foreach (var other in new[] { "compute", "formula", "numbering", "default", "required", "unique" })
-            if (field[other] is not null) errors.Add(new($"{at}", "overlap", "Def_Err_Overlap", $"A rollup field is worked out by the engine, so it has no {other}."));
+            if (field[other] is not null) errors.Overlap($"{at}", $"A rollup field is worked out by the engine, so it has no {other}.");
     }
 
     /// <summary>The start check: the child record type exists, its parent field is a lookup to this record type, and the totalled field and the where names are its fields.</summary>

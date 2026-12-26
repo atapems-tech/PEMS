@@ -37,29 +37,29 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
-        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows.read."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows.read");
         CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
         if (RowsInBatches.Asked(parameters) && (parameters["texts"] as JsonObject ?? []).Any(t => t.Value?["limit"] is not null)) errors.Add(new("/texts", "overlap", "Def_Err_Type", "With all a text is made of every row; leave its limit out."));
-        if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
+        if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _))) errors.WrongType("/optional", "optional is true or false.");
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
         {
             if (parameters[section] is not { } node) continue;
-            if (node is not JsonObject { Count: > 0 and <= 30 } values) { errors.Add(new("/" + section, "wrong-type", "Def_Err_Type", section + " is an object of 1 to 30 values.")); continue; }
+            if (node is not JsonObject { Count: > 0 and <= 30 } values) { errors.WrongType("/" + section, section + " is an object of 1 to 30 values."); continue; }
             foreach (var (name, value) in values)
             {
                 var at = $"/{section}/{name}";
-                if (!Name.IsMatch(name) || !names.Add(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A value has a name of letters and digits that starts with a small letter, each once; count is the number of rows."));
+                if (!Name.IsMatch(name) || !names.Add(name)) errors.InvalidName(at, "A value has a name of letters and digits that starts with a small letter, each once; count is the number of rows.");
                 if (section == "counts") { Condition(value, at, errors); continue; }
                 if (section == "texts" && value is JsonObject composed)
                 {
                     if (composed["where"] is { } where) Condition(where, at + "/where", errors);
                     if (composed["limit"] is { } limit && !(limit is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) errors.Add(new(at + "/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
-                    if (composed["more"] is { } more && (EntityJson.Str(more) is not { Length: > 0 } || composed["limit"] is null)) errors.Add(new(at + "/more", "wrong-type", "Def_Err_Type", "more is the text after a list that limit cut."));
+                    if (composed["more"] is { } more && (EntityJson.Str(more) is not { Length: > 0 } || composed["limit"] is null)) errors.WrongType(at + "/more", "more is the text after a list that limit cut.");
                 }
                 if (section == "first" ? EntityJson.Str(value) is not { Length: > 0 } : value is not JsonObject text || TextProperties.Unknown(text).Any() || EntityJson.Str(text["row"]) is not { Length: > 0 } || text["separator"] is { } s && EntityJson.Str(s) is null)
-                    errors.Add(new(at, "wrong-type", "Def_Err_Type", section == "first" ? "A value of first names a column of the source." : "A text is { row, separator }: the text of one row with {column} places."));
+                    errors.WrongType(at, section == "first" ? "A value of first names a column of the source." : "A text is { row, separator }: the text of one row with {column} places.");
             }
         }
         return errors;
@@ -67,7 +67,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
 
     private static void Condition(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over row and values is expected."));
+        if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and values is expected.");
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
@@ -76,12 +76,12 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     {
         if (parameters[RowsOfLines.Parameter] is { } lines)
         {
-            if (parameters["source"] is not null) errors.Add(new("/source", "required", "Def_Err_Required", "The rows come from source or from lines, one of the two."));
+            if (parameters["source"] is not null) errors.Required("/source", "The rows come from source or from lines, one of the two.");
             RowsOfLines.Check(lines, most, errors);
         }
-        else if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Add(new("/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+        else if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Required("/source", "source is the key of a grid data source.");
         if (parameters["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-            errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's."));
+            errors.WrongType("/args", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's.");
         if (parameters["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {most}."));
     }
 

@@ -83,7 +83,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                     errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         }
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();
-        if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Add(new("/fields", "duplicate", "Def_Err_Duplicate", "A JSON name is used once among fields, add, lists, flags and found."));
+        if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Duplicate("/fields", "A JSON name is used once among fields, add, lists, flags and found.");
         return errors;
     }
 

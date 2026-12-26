@@ -63,21 +63,20 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? [])
-            if (!CatalogInputs.Of("action:values.compute").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
+        errors.ExpectOnly(parameters, CatalogInputs.Of("action:values.compute"), "", "a parameter of values.compute");
         // SCRUM-1350: texts in two languages, returned in the language of the user; a step with texts needs no values
         var hasTexts = false;
         if (parameters?["texts"] is { } textsNode)
         {
-            if (textsNode is not JsonObject { Count: > 0 } texts || texts.Count > MaxValues) errors.Add(new("/texts", "wrong-type", "Def_Err_Type", $"texts is an object of 1 to {MaxValues} names, each with a text {{ fa, en }}."));
+            if (textsNode is not JsonObject { Count: > 0 } texts || texts.Count > MaxValues) errors.WrongType("/texts", $"texts is an object of 1 to {MaxValues} names, each with a text {{ fa, en }}.");
             else
             {
                 hasTexts = true;
                 foreach (var (name, text) in texts)
                 {
-                    if (!RecordSql.IsName(name)) errors.Add(new($"/texts/{name}", "invalid-name", "Def_Err_Key", "A text has a name of letters and digits."));
-                    else if (parameters["values"] is JsonObject named && named.ContainsKey(name)) errors.Add(new($"/texts/{name}", "duplicate", "Def_Err_Duplicate", $"'{name}' is a value and a text."));
-                    if (text is not JsonObject) errors.Add(new($"/texts/{name}", "wrong-type", "Def_Err_Type", "A text is { fa, en }."));
+                    if (!RecordSql.IsName(name)) errors.InvalidName($"/texts/{name}", "A text has a name of letters and digits.");
+                    else if (parameters["values"] is JsonObject named && named.ContainsKey(name)) errors.Duplicate($"/texts/{name}", $"'{name}' is a value and a text.");
+                    if (text is not JsonObject) errors.WrongType($"/texts/{name}", "A text is { fa, en }.");
                     else DataSourceDefinitionKind.CheckLabel(text, $"/texts/{name}", errors);
                 }
             }
@@ -85,24 +84,24 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         // SCRUM-1350: a step that only refuses (a check of what the earlier steps returned) needs no values either
         if ((hasTexts || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
         else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
-            errors.Add(new("/values", "required", "Def_Err_Required", $"values is an object of 1 to {MaxValues} names, each with an expression over values."));
+            errors.Required("/values", $"values is an object of 1 to {MaxValues} names, each with an expression over values.");
         else
             foreach (var (name, node) in values)
             {
-                if (!RecordSql.IsName(name)) errors.Add(new($"/values/{name}", "invalid-name", "Def_Err_Key", "A value has a name of letters and digits."));
+                if (!RecordSql.IsName(name)) errors.InvalidName($"/values/{name}", "A value has a name of letters and digits.");
                 Expression(node, $"/values/{name}", errors);
             }
         if (parameters?["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, "/message", errors);
         if (parameters?["refuse"] is { } refuseNode)
         {
             if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
-                errors.Add(new("/refuse", "wrong-type", "Def_Err_Type", $"refuse is a list of 1 to {MaxRefusals} objects with when and message."));
+                errors.WrongType("/refuse", $"refuse is a list of 1 to {MaxRefusals} objects with when and message.");
             else
                 for (var i = 0; i < refuse.Count; i++)
                 {
                     var rule = (JsonObject)refuse[i]!;
                     Expression(rule["when"], $"/refuse/{i}/when", errors);
-                    if (rule["message"] is null) errors.Add(new($"/refuse/{i}/message", "required", "Def_Err_Required", "A refusal has a message."));
+                    if (rule["message"] is null) errors.Required($"/refuse/{i}/message", "A refusal has a message.");
                     else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
                 }
         }
@@ -111,7 +110,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     private static void Expression(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= MaxExpression } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over values is expected."));
+        if (EntityJson.Str(node) is not { Length: > 0 and <= MaxExpression } source) errors.WrongType(at, "An expression over values is expected.");
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
