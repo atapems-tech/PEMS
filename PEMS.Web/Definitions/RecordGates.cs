@@ -121,7 +121,7 @@ public static class RecordGates
         {
             if (list[i] is JsonObject r)
             {
-                if (r.Count != 2 || !IsName(EntityJson.Str(r["gate"])) || RecordFields.Of(type, EntityJson.Str(r["on"])) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
+                if (r.Count != 2 || !IsName(EntityJson.Str(r["gate"])) || RecordRowAccess.ModelOf(type, EntityJson.Str(r["on"])) is null)
                     errors.WrongType($"{at}/{i}", "An entry is { on, gate }: a lookup of this record to a model, and a gate of that model.");
             }
             else if (EntityJson.Str(list[i]) is not { } other || other == name || g[other] is not JsonObject)

@@ -79,7 +79,7 @@ public static partial class RecordListTexts
 
     /// <summary>SCRUM-1082: the models the placeholders of <paramref name="text"/> point to, with the fields it names of each. Pure.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Models(RecordType child, string text)
-        => Part().Matches(text).Where(m => m.Groups[2].Success).Select(m => (child.Field(m.Groups[1].Value)?.Target, Field: m.Groups[2].Value)).Where(m => RecordSql.IsModelKey(m.Target, out _, out _))
+        => Part().Matches(text).Where(m => m.Groups[2].Success).Select(m => (child.Field(m.Groups[1].Value)?.Target, Field: m.Groups[2].Value)).Where(m => RecordSql.IsModel(m.Target))
             .GroupBy(m => m.Target!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
     /// <summary>SCRUM-1082: the models of <see cref="Models"/> whose named fields the reader may read.</summary>

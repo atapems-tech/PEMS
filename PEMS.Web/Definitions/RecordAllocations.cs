@@ -105,7 +105,7 @@ public static class RecordAllocations
     public static void Validate(JsonObject effect, string at, List<DefinitionFieldError> errors)
     {
         void Required(string message, string pointer) => errors.Required(at + pointer, message);
-        bool Model(JsonNode? node) => RecordSql.IsModelKey(EntityJson.Str(node) ?? "", out _, out _);
+        bool Model(JsonNode? node) => RecordSql.IsModel(EntityJson.Str(node));
         void Expression(JsonNode? node, string pointer)
         {
             if (EntityJson.Str(node) is not { Length: > 0 } text) { Required("An expression over " + string.Join(", ", Roots) + ".", pointer); return; }

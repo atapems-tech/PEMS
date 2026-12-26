@@ -229,7 +229,7 @@ internal sealed class RecordGridRead
         if (_open.Contains(lookup))
         {
             if (RecordGridProvider.EntityLabelOrderSql(_type, lookup, field) is { } entityOrder) return entityOrder;
-            if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModelKey(key, out _, out _)
+            if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
                 && await _services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
                 return target.HiddenFrom(_request.Roles).Contains(field) ? null : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
         }

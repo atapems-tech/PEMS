@@ -237,7 +237,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
                 // SCRUM-1425: a model has the same two columns under its own names
-                var (id, key) = RecordSql.IsModelKey(target, out _, out _) ? ("id", "record-key") : ("Id", "RecordKey");
+                var (id, key) = RecordSql.IsModel(target) ? ("id", "record-key") : ("Id", "RecordKey");
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
             }

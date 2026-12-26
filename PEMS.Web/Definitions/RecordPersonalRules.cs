@@ -29,7 +29,7 @@ public static class RecordPersonalRules
 
     public static void Check(JsonObject effect, string at, List<DefinitionFieldError> errors, Action<JsonNode, string> effects)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _))
+        if (!RecordSql.IsModel(KindChecks.Str(effect["model"])))
             errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }

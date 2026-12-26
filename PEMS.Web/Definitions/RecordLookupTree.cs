@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 public static class RecordLookupTree
 {
     /// <summary>Whether the lookup asks for a path and names the model of the tree.</summary>
-    public static bool Names(JsonObject lookup) => RecordLookupPaths.IsPath(lookup[RecordLookupPaths.Property]) && RecordSql.IsModelKey(EntityJson.Str(lookup["target"]), out _, out _);
+    public static bool Names(JsonObject lookup) => RecordLookupPaths.IsPath(lookup[RecordLookupPaths.Property]) && RecordSql.IsModel(EntityJson.Str(lookup["target"]));
 
     /// <summary>The record type and the lookup as <see cref="RecordLookupPaths"/> reads them: the field points to the model the lookup names. Unchanged without a target.</summary>
     public static (RecordType Type, JsonObject Lookup) Over(RecordType type, JsonObject lookup)

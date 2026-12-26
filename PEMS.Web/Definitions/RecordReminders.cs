@@ -116,7 +116,7 @@ public static class RecordReminders
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             foreach (var k in new[] { "title", "message", "url" })
                 foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
-                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n)))
+                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
                         errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
             if (o["where"] is null) continue;
             if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
@@ -128,7 +128,7 @@ public static class RecordReminders
 
     /// <summary>Whether <paramref name="name"/> names somebody a reminder can go to: a user or number field, a lookup to a user or an employee, or a field of the row a lookup to a model points to.</summary>
     private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]
-        ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) && RecordSql.IsName(there)
+        ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) && RecordSql.IsName(there)
         : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is EmployeeEntity or "ApplicationUser");
 
     private const string EmployeeEntity = "Employee";

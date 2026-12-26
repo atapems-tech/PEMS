@@ -109,7 +109,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
             if (name is not ("upload" or "recordType")) errors.Unknown("/" + name, $"'{name}' is not a setting of editor.image; it takes upload and recordType.");
-        if (parameters?["recordType"] is { } recordType && !RecordSql.IsModelKey(EntityJson.Str(recordType), out _, out _))
+        if (parameters?["recordType"] is { } recordType && !RecordSql.IsModel(EntityJson.Str(recordType)))
             errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
         if (parameters?["upload"] is not { } upload) return errors;
         if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return errors; }

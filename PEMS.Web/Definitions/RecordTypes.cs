@@ -420,7 +420,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         foreach (var f in fields.OfType<JsonObject>())
         {
             // SCRUM-1302 (G-LK): a model target
-            if (EntityJson.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new(RecordSql.IsModelKey(target, out _, out _) ? SlugKinds.Model : "record-type", target, "lookup"));
+            if (EntityJson.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new(RecordSql.IsModel(target) ? SlugKinds.Model : "record-type", target, "lookup"));
             if (EntityJson.Str(f["workflow"]) is { } workflow) refs.Add(new("workflow", workflow, "status"));
             if (EntityJson.Str(f["list"]) is { } list) refs.Add(new("reference-data", list, "choice"));
         }

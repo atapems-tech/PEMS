@@ -55,8 +55,11 @@ public static class RecordSql
         return true;
     }
 
+    /// <summary>SCRUM-1258: whether <paramref name="key"/> is the slug address of a model.</summary>
+    public static bool IsModel(string? key) => IsModelKey(key, out _, out _);
+
     /// <summary>SCRUM-1258: a key a data source or action may name as its <c>recordType</c>: a record type key or the slug address of a model.</summary>
-    public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModelKey(key, out _, out _));
+    public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModel(key));
 
     /// <summary>SCRUM-1258: a name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
     public static bool IsName(string? name) => name is not null && (FieldName.IsMatch(name) || Slug.IsValid(name));

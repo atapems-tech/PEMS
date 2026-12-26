@@ -95,7 +95,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     private static readonly string[] Reserved = [ "source", "id", "code", "matchedOn", "match", "holder" ];
 
     private static bool IsParameter(JsonNode? node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
-    private static bool IsType(JsonNode? node) => EntityJson.Str(node) is { } key && (RecordSql.TypeKey.IsMatch(key) || RecordSql.IsModelKey(key, out _, out _));
+    private static bool IsType(JsonNode? node) => RecordSql.IsTypeKey(EntityJson.Str(node));
 
     /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
     /// <summary>SCRUM-1067: the names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>

@@ -150,7 +150,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
     public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (EntityLabelOrderSql(type, lookup, field) is { } viaEntity) return viaEntity;
-        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
+        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModel(viaKey)
             && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
             ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
     }

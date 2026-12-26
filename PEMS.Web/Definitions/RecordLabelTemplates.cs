@@ -37,7 +37,7 @@ public static class RecordLabelTemplates
             var row = own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." + own : own;
             return $"(SELECT TOP (1) {Text(column.Label, n => "e_s." + table.Columns[n])} FROM {table.Table} e_s WHERE e_s.{table.Key} = {row})";
         }
-        if (!RecordSql.IsModelKey(targetKey, out _, out _) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
+        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
             || await RecordAccess.ReaderAsync(services, model, EntityJson.Str(column.Lookup[RecordAccess.Permission]), roles, ct) is not { RowAccess: null } target
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";
