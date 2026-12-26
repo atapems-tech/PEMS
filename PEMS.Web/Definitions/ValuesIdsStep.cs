@@ -17,22 +17,17 @@ namespace PEMS.Web.Definitions;
 // in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}: the first twenty). except: other posted lists whose ids are left out. notIn: other posted lists that may not hold one of the ids
 // (repeated, {names}). Every id is an active row of the target. The step returns ids, count, first (the first id) and names (the labels, in order). It writes nothing and has no right of its own.
 
-public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog catalog) : IActionHandler, IStepResultKeys
+public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.ids";
     public const int MaxFrom = 10, MaxIds = 1000, MaxNames = 1000, Shown = 20, MaxFileBytes = 1024 * 1024;
     private const int Chunk = 500;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:values.ids");
     private static readonly TranslatableText Unknown = TranslatableText.Of(("en", "One of the chosen items does not exist or is inactive."), ("fa", "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است."));
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["ids", "count", "first", "names"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of values.ids");
         void Readable(string? label, string at)
         {
             if (label is null || !RecordLookups.IsLabel(label) || RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is not { } name || RecordEntityLookups.Problem(catalog, name, label) is not null)
@@ -56,7 +51,6 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
         if (parameters?["max"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxIds)) errors.OutOfRange("/max", $"max is a whole number from 1 to {MaxIds}.");
-        return errors;
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>

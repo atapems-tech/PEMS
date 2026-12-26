@@ -19,7 +19,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1384: "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs); a text then has no limit.
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
 // permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
-public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "rows.read";
     public const int DefaultRows = 200, MaxRows = 5000;
@@ -27,16 +27,12 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:rows.read"), TextProperties = CatalogInputs.Of("action:rows.read.text");
     private static readonly Regex Name = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled), Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
         => [.. (parameters?["first"] as JsonObject ?? []).Select(f => f.Key), .. (parameters?["counts"] as JsonObject ?? []).Select(c => c.Key), .. (parameters?["texts"] as JsonObject ?? []).Select(t => t.Key), "count"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
+        if (parameters is null) { errors.Required("/source", "source is the key of a grid data source."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of rows.read");
         CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
@@ -62,7 +58,6 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
                     errors.WrongType(at, section == "first" ? "A value of first names a column of the source." : "A text is { row, separator }: the text of one row with {column} places.");
             }
         }
-        return errors;
     }
 
     private static void Condition(JsonNode? node, string at, List<DefinitionFieldError> errors)

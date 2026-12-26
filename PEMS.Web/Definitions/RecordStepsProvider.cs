@@ -18,16 +18,13 @@ namespace PEMS.Web.Definitions;
 /// <summary>One step of a <c>record-steps</c> source: the value the field holds at that step and its optional label.</summary>
 public sealed record RecordStep(string Value, JsonObject? Label);
 
-public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-steps"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxSteps = 30;
     public const string Done = "done", Current = "current", Upcoming = "upcoming";
-    public string Key => "record-steps";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (!RecordSql.IsName(EntityJson.Str(parameters?["field"]))) errors.Required("/field", "field is the field of the record whose value names the current step.");
         if (parameters?["steps"] is not JsonArray steps || steps.Count is 0 or > MaxSteps) errors.Required("/steps", $"steps is a list of 1 to {MaxSteps} steps: a value, or {{ value, label }}.");
@@ -46,7 +43,6 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : IGridData
         }
         if (parameters?["allDone"] is { } allDone && !(allDone is JsonObject all && RecordSql.IsName(EntityJson.Str(all["field"])) && EntityJson.Str(all["value"]) is { Length: > 0 }))
             errors.WrongType("/allDone", "allDone is { field, value }: every step is done while that field of the record holds that value.");
-        return errors;
     }
 
     /// <summary>The steps of a <c>steps</c> list (entries that are no step are left out).</summary>

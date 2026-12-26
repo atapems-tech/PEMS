@@ -14,15 +14,12 @@ namespace PEMS.Web.Definitions;
 // Columns: workflowInstanceStageId, module, moduleLabel, type (the record type the step belongs to), stage, isPersonal, recordId, recordPath ("" when the record has no page), assignedDate,
 // dueDate, isOverdue; overdue first, then the ones assigned to the user in person, then by due date. It has no parameters and asks no permission: the employee and the roles are always those of
 // the request, so everyone reads their own steps only. Counts and groups of it are the work of rows-pipeline.
-public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "flow-tasks";
     public const int PageSize = 100, MaxPages = 50;
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => NoParameters(parameters, "flow-tasks; it has none");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

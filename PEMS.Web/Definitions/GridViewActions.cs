@@ -37,11 +37,8 @@ internal static class ViewScopes
 /// The saved views of a list for the signed-in user (filter <c>viewsKey</c>): <c>kind</c> <c>view</c> rows (<c>id</c>, <c>name</c>, <c>scope</c> = <c>user</c> or <c>role:Name</c>, <c>state</c> as JSON text) and <c>kind</c> <c>role</c> rows
 /// (<c>scope</c>, the roles the user may share a view with). A user view of another user is never returned.
 /// </summary>
-public sealed class GridViewsProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class GridViewsProvider(IServiceScopeFactory scopes) : DefinitionHandler("grid-views"), IGridDataProvider
 {
-    public string Key => "grid-views";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var viewsKey = WorkbenchRows.FilterValue(request, "viewsKey");
@@ -63,11 +60,9 @@ public sealed class GridViewsProvider(IServiceScopeFactory scopes) : IGridDataPr
 }
 
 /// <summary><c>grid.view.save</c>: posted <c>viewsKey</c>, <c>name</c>, <c>scope</c> (<c>user</c> or <c>role:Name</c> of a role the user holds) and <c>state</c> (a JSON object, at most 20000 characters). Saving a name that exists replaces it; 50 views per list and scope at most.</summary>
-public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "grid.view.save";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -102,11 +97,9 @@ public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : IActionHan
 }
 
 /// <summary><c>grid.view.delete</c>: posted <c>viewsKey</c>, <c>name</c> and <c>scope</c>; a user deletes their own views and the views of a role they hold.</summary>
-public sealed class GridViewDeleteAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class GridViewDeleteAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "grid.view.delete";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

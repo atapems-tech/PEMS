@@ -13,11 +13,9 @@ namespace PEMS.Web.Definitions;
 /// <c>definition.export</c>: the package of one version of a definition as a file. The posted <c>id</c> is the version reference of the history grid, <c>appKey:kind:key:number</c> (a reference without a number exports
 /// the published version). The file is a definitions package of the migrator (SCRUM-1272), so it imports anywhere through the definition import or the migrator center.
 /// </summary>
-public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "definition.export";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     /// <summary>The definition reference and the version number of <c>appKey:kind:key[:number]</c>; null for text that is not one.</summary>
     public static (string Reference, int? Version)? Parse(string? id)
@@ -45,12 +43,10 @@ public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : IActio
 /// creates drafts through the same checks as the REST import (kind, payload, content hash); nothing is published. A draft of a module, model, screen or workflow joins the importer's open change
 /// set, and the success message names it. An install, update or feed package is refused: it runs in the migrator center.
 /// </summary>
-public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "definition.import";
     public const long MaxBytes = 5 * 1024 * 1024;
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

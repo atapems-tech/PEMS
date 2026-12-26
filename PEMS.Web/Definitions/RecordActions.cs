@@ -13,11 +13,8 @@ namespace PEMS.Web.Definitions;
 // {id} and {field} placeholders). The record type adds its own rules: a required field must have a value, a unique field may not repeat, a value must fit the type, size and range of its field.
 // The posted id names the row for update, delete and toggle. The new row's id is returned as "id", so a following step reads it as step:{as}.id.
 
-public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : IActionHandler, IAccessGate<ActionInvocation>
+public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
-    public string Key => key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     protected virtual bool NeedsMap => true;
     protected abstract string? PermissionOf(RecordType t);
 
@@ -27,7 +24,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     /// <summary>SCRUM-1350: whether the verb works on one stored row, so its step may name the <c>permission</c> the row is found under (a change, a switch and a delete).</summary>
     protected virtual bool FindsRow => Changes;
 
-    public virtual IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
@@ -161,7 +158,6 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
             return Convert.ToDecimal(a, CultureInfo.InvariantCulture) == Convert.ToDecimal(b, CultureInfo.InvariantCulture);
         return string.Equals(EntityJson.Show(a), EntityJson.Show(b), StringComparison.Ordinal);
     }
-
 }
 
 public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.create")
@@ -389,18 +385,15 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
 /// same checks and rights as the two (create needs the create permission, update the edit permission; for a model both are <c>m.x.write</c>). SCRUM-1270: creating stays apart from changing:
 /// <c>"create"</c> and <c>"update"</c> may each be <c>false</c> (that mode is refused: no form offers it) or <c>{ "map": {...} }</c> (that mode writes only these fields, in place of <c>map</c>).
 /// </summary>
-public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHandler("record.save"), IActionHandler
 {
     private readonly RecordCreateAction _create = new(scopes);
     private readonly RecordUpdateAction _update = new(scopes);
 
-    public string Key => "record.save";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>SCRUM-1270: the parameters that set one mode apart.</summary>
     public static readonly IReadOnlyList<string> Modes = ["create", "update"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         if (parameters is null) return _create.ValidateParameters(parameters);
         var shared = (JsonObject)parameters.DeepClone();

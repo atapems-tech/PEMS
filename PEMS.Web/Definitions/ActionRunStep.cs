@@ -12,25 +12,18 @@ namespace PEMS.Web.Definitions;
 // "askWhenRun": true (SCRUM-1374) is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs, not before, so a user without it
 // can still go the other ways.
 
-public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.run")), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "action.run", AskWhenRun = "askWhenRun";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:action.run");
     private static readonly AsyncLocal<bool> Inside = new();
 
     /// <summary>SCRUM-1374: an action judged from here on is not run by this step but starts on its own (action.queue); it holds for the calling async method only.</summary>
     internal static void StartFresh() => Inside.Value = false;
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of action.run");
         if (EntityJson.Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$")) errors.Required("/action", "action is the key of the action to run.");
         if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _))) errors.WrongType("/" + AskWhenRun, "askWhenRun is true or false.");
-        return errors;
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)

@@ -21,21 +21,16 @@ namespace PEMS.Web.Definitions;
 // needs (SCRUM-1350): names of request parameters of which at least one must be given; without one there are no rows and nothing is read (a search over a large table that waits for a filter):
 //   "needs": ["classId", "area", "tag"]
 // permission (SCRUM-1090): the record sources of the pipeline that name none are read under it (RecordAccess.Permission), so a base source serves several pages and gives nothing when it is asked directly.
-public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "rows-pipeline";
     public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
     private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();   // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         new RowsPipelineChecks(errors).Check(parameters);
-        return errors;
     }
 
     private static JsonArray Stages(IReadOnlyDictionary<string, string?> parameters) => JsonNode.Parse(parameters.GetValueOrDefault("stages") ?? "[]") as JsonArray ?? [];

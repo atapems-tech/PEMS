@@ -120,7 +120,7 @@ public interface IStepResultKeys
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
 /// so the redirect of the action definition can use <c>{as.key}</c>. A definition may write a step shorter (SCRUM-1444): <see cref="StepShapes"/> writes it out before it comes here.
 /// </summary>
-public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>
     /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
@@ -166,16 +166,12 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
     }
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private Dictionary<string, IActionHandler> Handlers()
         => services.GetServices<IActionHandler>().Where(h => h.Key != HandlerKey).ToDictionary(h => h.Key, StringComparer.Ordinal);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) return [new("/steps", "required", "Def_Err_Required", "steps is a list of at least one step.")];
+        if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) { errors.Required("/steps", "steps is a list of at least one step."); return; }
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
         if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
         if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _))) errors.WrongType("/transaction", "transaction is true or false.");
@@ -212,7 +208,6 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 else if (!earlier.TryAdd(asName, returnedKeys)) errors.Duplicate($"{at}/as", $"The step name '{asName}' is used twice.");
             }
         }
-        return errors;
     }
 
     // one source of the values of a step; earlier: the named steps before it, each with the before. and after. keys it returns (null = not checked)

@@ -19,18 +19,14 @@ namespace PEMS.Web.Definitions;
 //    holds.{name} is true when the field holds the name of an existing role and, with a permission, that role holds it. An empty field gives false.
 
 /// <summary>The role names as the options of a field (value and label the role name), optionally only the roles that hold <c>permission</c> ("Module.Action").</summary>
-public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
+public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("role-options"), IDataSourceProvider
 {
     public const int MaxOptions = 1000;
-    public string Key => "role-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (parameters?["permission"] is { } p && RecordRuleHolds.Split(EntityJson.Str(p)) is null)
             errors.WrongType("/permission", "permission is \"Module.Action\": only the roles that hold it are options.");
-        return errors;
     }
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)

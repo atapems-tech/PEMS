@@ -218,22 +218,19 @@ public static class RecordSeeds
 }
 
 /// <summary>SCRUM-1250 (wave 2, P14): <c>record.read</c>, the step that loads one row for the steps after it (see the head of this file).</summary>
-public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.read";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
     /// <summary>SCRUM-1250 (ERP round 1): <c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
     /// <summary>SCRUM-1069: <c>"allRows": true</c> - a match reads the rows its where keeps, whoever may see them (a check over records of other users), as <c>allRows</c> of a grid source; the read right of the model is still asked.</summary>
     private static bool AllRows(JsonObject p) => On(p["allRows"]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.read");
         // SCRUM-1364: the row is read under this permission, not under the model's read right and row access
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
@@ -257,7 +254,6 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             errors.WrongType("/allRows", "allRows is true or false, on a read with match and a where that says which rows may be read.");
         if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !IsYesNo(optional)))
             errors.WrongType("/" + Optional, "optional is true or false, on a read with match and without missing: no row is then not a refusal.");
-        return errors;
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)

@@ -117,15 +117,12 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 }
 
 /// <summary><c>mail.check</c>: refuses the action while the mail sender of the server is switched off (see the head of the file).</summary>
-public sealed class MailCheckStep(IServiceScopeFactory scopes) : IActionHandler
+public sealed class MailCheckStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "mail.check";
     public static readonly TranslatableText Off = Msg("Email is switched off on this server.", "ایمیل روی این سرور خاموش است.");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => (parameters ?? []).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
 
     public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -136,27 +133,22 @@ public sealed class MailCheckStep(IServiceScopeFactory scopes) : IActionHandler
 }
 
 /// <summary><c>record.mail</c>: queues the sending of the queued rows a where keeps (see the head of the file).</summary>
-public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.mail";
     public const int MaxRows = 500;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.mail");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.mail");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where says which rows are sent (never every row). " + RecordFilter.WhereShape);
         RecordMailSpec.Check(parameters, errors);
-        return errors;
     }
 
     /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>

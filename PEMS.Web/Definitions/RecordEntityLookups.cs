@@ -106,11 +106,9 @@ public static class RecordEntityLookups
 /// the label the user's full name (the user name when it is empty). SCRUM-1080: <c>"value": "id"</c> gives the user id (for a field that stores one), <c>"exceptSelf": true</c> leaves the signed-in user out,
 /// <c>"withEmployee": true</c> keeps only the users with an active employee; inactive users are left out unless <c>activeOnly</c> is false. Any signed-in user may read it, as an assignment picker needs.
 /// </summary>
-public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
+public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-options"), IDataSourceProvider
 {
     public const int MaxOptions = 2000;
-    public string Key => "user-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
     {

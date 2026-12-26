@@ -13,24 +13,19 @@ namespace PEMS.Web.Definitions;
 // The value id names the record. action is the name of the audit row (1 to 50 characters); {name} in the text is a value of the step, each cut to max characters (1 to 4000, default
 // 1000), as the note of a deactivation is filled (RecordAuditNote). The user needs the edit right of the record type and must see the row. It changes nothing on the record itself.
 
-public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.note";
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, CatalogInputs.Of("action:record.note"), "", "a parameter of record.note");
         if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 50 }) errors.Required("/action", "action is the name of the audit row (1 to 50 characters).");
         if (EntityJson.Str(parameters["text"]) is not { Length: > 0 and <= 500 }) errors.Required("/text", "text is the line of the audit row (1 to 500 characters); {name} is a value of the step.");
         if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= RecordAuditNote.MaxText))
             errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {RecordAuditNote.MaxText}."));
-        return errors;
     }
 
     /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>

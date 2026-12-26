@@ -31,7 +31,7 @@ public sealed record FlowAsk(JsonNode? Deny, string? Permission, bool SkipIdle, 
 /// (<c>Approve</c>), the record by <c>recordId</c>; the value <c>participants</c> names who votes in the status entered; <c>idle</c>, <c>unavailable</c>: <see cref="FlowAsk"/>; <c>actAs</c>: <see cref="ActAs"/>;
 /// the value <c>voteAs</c> names the role whose vote is cast (<see cref="ModelFlowActors.VoteAs"/>).
 /// </summary>
-public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : DefinitionHandler("workflow.transition"), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>
     /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is named (the run refuses that
@@ -61,10 +61,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     private static string? Asked(ActionInvocation invocation)
         => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
 
-    public string Key => "workflow.transition";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();   // SCRUM-1250 (E4)
         RecordFields.CheckKey(parameters, errors);
@@ -126,7 +123,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
 /// the permission <c>m.x.{transition}</c> allow; one whose condition does not hold is shown disabled with the reason); <c>history</c> (title, detail from → to, actor, comment, when, tone).
 /// Derived for every model with a workflow as the data source <c>m.x.workflow</c>.
 /// </summary>
-public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : DefinitionHandler("model-workflow"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     /// <summary>SCRUM-1283: the read of the record type, as the run checks it once a record is named.</summary>
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
@@ -134,15 +131,10 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
     /// <summary>The values <c>f.part</c> may take besides <c>votes</c>.</summary>
     public static readonly IReadOnlySet<string> Parts = new HashSet<string>(StringComparer.Ordinal) { "instance", "stages", "actions", "history" };
 
-    public string Key => "model-workflow";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         FlowStep.CheckFlow(parameters, errors);
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

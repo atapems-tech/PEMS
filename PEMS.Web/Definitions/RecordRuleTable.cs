@@ -157,20 +157,16 @@ public static class RuleTableRun
 }
 
 /// <summary>The action record.apply-rules (see the head of the file).</summary>
-public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.apply-rules";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.apply-rules"), Tier = CatalogInputs.Of("action:record.apply-rules.tier"), Rule = CatalogInputs.Of("action:record.apply-rules.rule"),
         Result = CatalogInputs.Of("action:record.apply-rules.result"), Suggest = CatalogInputs.Of("action:record.apply-rules.suggest");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         void Set(JsonNode? node, string at)
         {
             if (node is not JsonObject { Count: > 0 } set) { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, code or literal:text."); return; }
@@ -199,7 +195,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
                     errors.WrongType("/suggest/once", "once is a list of fields of set.");
             }
         }
-        if (parameters["tiers"] is not JsonArray { Count: > 0 and <= 20 } tiers) { errors.Required("/tiers", "tiers is a list of 1 to 20 tiers."); return errors; }
+        if (parameters["tiers"] is not JsonArray { Count: > 0 and <= 20 } tiers) { errors.Required("/tiers", "tiers is a list of 1 to 20 tiers."); return; }
         for (var i = 0; i < tiers.Count; i++)
         {
             var at = $"/tiers/{i}";
@@ -219,7 +215,6 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
                 errors.ExpectOnly(rule, Rule, $"{at}/rules/{r}", "an input here");
             }
         }
-        return errors;
     }
 
     /// <summary>Whether the caller may change the records the rules fill.</summary>
@@ -245,21 +240,17 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
 }
 
 /// <summary>The grid source record-rule-match (see the head of the file).</summary>
-public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-rule-match"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-rule-match");
-    public string Key => "record-rule-match";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Required("/action", "action is the key of the record.apply-rules action that holds the rules.");
         if (!RecordSql.IsName(EntityJson.Str(parameters?["record"]))) errors.Required("/record", "record names the request parameter with the id of the record.");
         if (parameters?["labels"] is { } labels && (labels is not JsonObject texts || texts.Any(t => !RecordSql.IsName(t.Key) || EntityJson.Str(t.Value?["en"]) is null || EntityJson.Str(t.Value?["fa"]) is null)))
             errors.WrongType("/labels", "labels is an object: a compared field to its name in fa and en.");
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-rule-match");
-        return errors;
     }
 
     private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, CancellationToken ct)

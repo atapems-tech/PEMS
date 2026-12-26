@@ -27,7 +27,7 @@ namespace PEMS.Web.Definitions;
 //   "permission"      one Module.Action or several, of which the reader holds at least one; else the part is empty. The sources inside are read under that permission (as the sources of a
 //                     rows-pipeline are), so they need no permission of their own, and nobody reads them on their own without the right of their model;
 //   "name"            a part that cannot be read is left empty and its name stands in the property "failed"; without a name the part around it fails, and at the top the whole answer.
-public sealed class ObjectJsonProvider : IDataSourceProvider
+public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "object-json";
     public const int MaxParts = 60, MaxDepth = 4, MaxRows = 500, DefaultRows = 200;
@@ -35,15 +35,11 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled), Permission = new(@"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", RegexOptions.Compiled);
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:object-json"), PartInputs = CatalogInputs.Of("object-json.part"), FromInputs = CatalogInputs.Of("object-json.from");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         void Known(JsonObject node, CatalogInputs inputs, string at) => errors.ExpectOnly(node, inputs, at, "an input here");
         void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.", int.MaxValue);
         void Source(JsonNode? key, JsonNode? args, string at, string input)
@@ -96,7 +92,6 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         Known(p, Properties, "");
         if (p["failed"] is { } failed && (Str(failed) is not { } property || !Name.IsMatch(property))) errors.WrongType("/failed", "failed is the name of a property.");
         Object(p["object"], "/object", 1);
-        return errors;
     }
 
     private static List<string>? Permissions(JsonNode? node) => node switch

@@ -9,17 +9,14 @@ namespace PEMS.Web.Definitions;
 //   { "handler": "person.read", "as": "p", "when": "coalesce(values.personId, '') != ''", "values": { "employee": "field:personId" } }
 // Returned for step:{as}.{name}: "employee" (the id), "discipline" (its id) and "domain" (the organization domain of the own department, else of the nearest parent that has one). A value that
 // names no employee returns the three empty, so the rule that follows decides ("the person must belong to ..."). It takes no parameters and refuses nothing.
-public sealed class PersonReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class PersonReadStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "person.read", Employee = "employee", Discipline = "discipline", Domain = "domain";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:person.read");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Employee, Discipline, Domain];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => (parameters ?? []).Where(p => !Properties.Contains(p.Key)).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of person.read.")).ToList();
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

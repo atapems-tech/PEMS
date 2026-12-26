@@ -9,10 +9,8 @@ namespace PEMS.Web.Definitions;
 /// <c>ref</c> and <c>list</c> (with <c>item</c>, its owner) or <c>pointer</c>. Parameters: <c>url</c> (template with <c>{slug}</c>, <c>{item}</c>, <c>{pointer}</c>), <c>types</c> (the type of an item to its
 /// <c>icon</c> and <c>title</c>), <c>icon</c> (of the others) and <c>buttons</c> (card buttons, their values templates too). The key of a card is the row id the designer operations take.
 /// </summary>
-public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : StudioProvider(scopes)
+public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-cards")
 {
-    public override string Key => "definition-cards";
-
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
     {
         var (list, item, pointer) = (WorkbenchRows.FilterValue(request, "list"), WorkbenchRows.FilterValue(request, "item"), WorkbenchRows.FilterValue(request, "pointer"));

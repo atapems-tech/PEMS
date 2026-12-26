@@ -7,11 +7,8 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1250 (wave 2, P7): the flows a help picture can be drawn from, as options: <c>{ "kind": "provider", "provider": "flow-options" }</c>. One option per published flow (value
 /// <c>module|flow</c>). It takes no parameter; the data source definition names who may read it.
 /// </summary>
-public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
+public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-options"), IDataSourceProvider
 {
-    public string Key => "flow-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
         => parameters is { Count: > 0 } ? [new("/" + parameters.First().Key, "unknown-property", "Def_Err_UnknownProperty", "flow-options takes no parameter.")] : [];
 

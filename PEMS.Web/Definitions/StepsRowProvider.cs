@@ -16,25 +16,19 @@ namespace PEMS.Web.Definitions;
 // step that refuses (no such row, a refuse rule of values.compute) gives no row, so a form answers "not found". The row has the named columns: a value of the request (field:), of a step
 // (step:as.key) or a fixed text (literal:).
 
-public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:steps-row")), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "steps-row";
     public const int MaxColumns = 40;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:steps-row");
     /// <summary>The step handlers that only read: the only ones a data source may run.</summary>
     public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
     private static readonly AsyncLocal<int> Depth = new();   // rows.read may read another source, one that reads itself ends here
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,60}$", RegexOptions.Compiled);
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private StepsAction Steps() => new(services, services.GetService<IActionTransaction>()!);   // never used: the steps run with "transaction": false
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of steps-row");
         var steps = parameters?["steps"] as JsonArray;
         errors.AddRange(Steps().ValidateParameters(new JsonObject { ["steps"] = steps?.DeepClone() }));
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -48,7 +42,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         if (parameters?["row"] is not JsonObject row || row.Count is 0 or > MaxColumns)
         {
             errors.Required("/row", $"row is an object of 1 to {MaxColumns} columns, each with a source: field:name, step:name.key or literal:text.");
-            return errors;
+            return;
         }
         foreach (var (name, source) in row)
         {
@@ -62,7 +56,6 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
             else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6) && !text.StartsWith("literal:", StringComparison.Ordinal))
                 errors.Add(new($"/row/{name}", "wrong-source", "Def_Err_Type", "A source is field:name, step:name.key or literal:text."));
         }
-        return errors;
     }
 
     /// <summary>The request as the steps see it: the grid filters are the posted values (a later filter of one name wins).</summary>

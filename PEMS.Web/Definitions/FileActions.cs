@@ -55,7 +55,7 @@ public static class HostFiles
 /// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
 /// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
-public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
+public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.upload";
     private static readonly Regex Folder = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
@@ -75,12 +75,8 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     /// <summary>SCRUM-1296: the upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
     public static IReadOnlyCollection<string> ProfileNames => [.. Profiles.Keys];
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Allowed, "", "a setting of file.upload");
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the file comes in.");
@@ -90,7 +86,6 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
         errors.ExpectRange(parameters?["maxFileMb"], 1, 500, "/maxFileMb", "maxFileMb is a whole number from 1 to 500.");
         errors.Expect(parameters?["required"], IsYesNo, "/required", "required is true or false.");
-        return errors;
     }
 
     internal static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
@@ -165,19 +160,15 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 /// </list>
 /// Returns <c>url</c>.
 /// </summary>
-public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory scopes, EntityCatalog catalog) : IActionHandler
+public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "image.save";
     private const string PngPrefix = "data:image/png;base64,";
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:image.save");
     private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures, ProtectedImageStore.LetterImages };
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Allowed, "", "a setting of image.save");
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FileUploadAction.FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the image comes in.");
@@ -190,11 +181,11 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         {
             if (!On(inline) || parameters["row"] is not null || parameters["noRow"] is not null)
                 errors.Overlap("/inline", "inline is true, on a step without row and noRow: the picture is stored and its address returned.");
-            return errors;
+            return;
         }
-        if (parameters?["row"] is not JsonObject row) { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return errors; }
+        if (parameters?["row"] is not JsonObject row) { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return; }
         var entity = catalog.Get(EntityJson.Str(row["entity"]));
-        if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return errors; }
+        if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return; }
         var owner = EntityJson.Str(row["owner"]);
         var ownerType = owner is null ? null : entity.ClrType.GetProperty(owner)?.PropertyType;
         if (ownerType is null || (Nullable.GetUnderlyingType(ownerType) ?? ownerType) != typeof(int))
@@ -204,7 +195,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         var target = property is null || property == entity.KeyProperty || property == owner ? null : entity.ClrType.GetProperty(property);
         if (target?.SetMethod is null || target.PropertyType != typeof(string) || target.IsSecret())
             errors.UnknownField("/row/property", $"property is a text property of {entity.Name}, not its key or owner.");
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -291,7 +281,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// values and the rights of the user, gives <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused
 /// (a GET answers not found), so a record the user may not read gives no file at all.
 /// </summary>
-public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>SCRUM-1283: the run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden: refused).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -320,12 +310,8 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     }
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Allowed, "", "a setting of file.export");
         if (string.IsNullOrWhiteSpace(EntityJson.Str(parameters?["dataSource"])))
             errors.Required("/dataSource", "dataSource is the key of a grid data source definition.");
@@ -358,7 +344,6 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
                 if (c["format"] is { } f && (EntityJson.Str(f) is not { } fs || !DateFormat.IsMatch(fs)))
                     errors.WrongType($"/columns/{i}/format", "format is a date format of y M d H h m s f t : / . - and space.");
             }
-        return errors;
     }
 
     /// <summary>A text that a spreadsheet program would read as a formula gets a leading quote, so an exported cell can never run.</summary>
@@ -530,15 +515,12 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 /// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>GET /a/{key}</c>
 /// (<see cref="PEMS.Web.Controllers.ActionHostController.Show"/>). The POST hosts ignore the mark, so <c>POST /a/{key}</c> stays an attachment.
 /// </summary>
-public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class FileDownloadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.download";
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.download");
-
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     /// <summary>A key is served only inside the folder the definition names: it starts with <c>prefix/</c> and has no way out of it.</summary>
     public static bool KeyAllowed(string prefix, string? key)
@@ -548,9 +530,8 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     /// <summary>SCRUM-1296: whether the parameters of a <c>file.download</c> action declare <c>inline: true</c>.</summary>
     public static bool IsInline(JsonObject? parameters) => On(parameters?["inline"]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Allowed, "", "a setting of file.download");
         if (parameters is not null && parameters.ContainsKey("inline") && !(parameters["inline"] is JsonValue iv && iv.TryGetValue<bool>(out _)))
             errors.WrongType("/inline", "inline is true or false.");
@@ -573,7 +554,6 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
                     errors.Required("/authorizeBy/filter", "filter is the field of the data source that holds the file key.");
             }
         }
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -609,5 +589,4 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
         var name = UploadPolicy.SafeFileName(EntityJson.Str(p?["fileName"]) ?? invocation.Values.GetValueOrDefault("fileName") ?? Path.GetFileName(key!));
         return ActionOutcome.Download(new FileResult(buffer.ToArray(), name, UploadPolicy.ContentTypeFor(name), IsInline(p)));
     }
-
 }

@@ -62,7 +62,7 @@ public static class RecordHtml
 /// which <c>/a/{key}</c> passes on and the editor embeds: what <c>LetterCompose.EditorImage</c> does. No record is read or written; the definition's
 /// permission gates the run, and with <c>recordType</c> the user must also hold the model's create or edit permission (SCRUM-1302 G-CE: a creator adds pictures while creating).
 /// </summary>
-public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "editor.image";
 
@@ -89,9 +89,6 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
     };
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>No picture was posted (the words of <c>LetterCompose.EditorImage</c>).</summary>
     public static readonly TranslatableText NoPicture = Msg("Choose a picture.", "یک تصویر انتخاب کنید.");
 
@@ -104,22 +101,20 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     /// <summary>The posted picture is larger than the limit.</summary>
     public static TranslatableText TooLarge(int mb) => Msg($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
             if (name is not ("upload" or "recordType")) errors.Unknown("/" + name, $"'{name}' is not a setting of editor.image; it takes upload and recordType.");
         if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
             errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
-        if (parameters?["upload"] is not { } upload) return errors;
-        if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return errors; }
+        if (parameters?["upload"] is not { } upload) return;
+        if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
         foreach (var (name, node) in u)
         {
             if (name == "profile") { if (EntityJson.Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only.")); }
             else if (name == "maxFileMb") { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}."); }
             else errors.Unknown("/upload/" + name, "upload has profile and maxFileMb.");
         }
-        return errors;
     }
 
     /// <summary>SCRUM-1302 (G-CE): whether the user holds the create or the edit permission of the model <paramref name="recordType"/>.</summary>

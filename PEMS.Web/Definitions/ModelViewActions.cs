@@ -11,11 +11,8 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1294 (IB1b): <c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>). Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c>, <c>to</c>
 /// (the status the card was dropped on), <c>version</c> (the row version the board loaded) and an optional <c>comment</c>. The run is <see cref="ModelViews.WorkflowMoveAsync"/>.
 /// </summary>
-public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.WorkflowMoveHandler), IActionHandler, IAccessGate<ActionInvocation>
 {
-    public string Key => ScreenViews.WorkflowMoveHandler;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>
     /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row: false only when every live
     /// transition to the posted status is refused to these roles; true when none leads there (the run refuses that for another reason).
@@ -33,7 +30,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHan
         return false;
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the board moves.")];
@@ -180,12 +177,9 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
 /// <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves: the write right of the record (owner-edit; the pin model's own right does not stand in for it), then the posted
 /// file must be the previewed file of a record the user sees (<see cref="ScreenViews.PinSave"/>, ruling 4), then the pin is written through the record write (a new pin, or a pin of that record).
 /// </summary>
-public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "preview.pin";
-
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
         => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type : null;
@@ -197,16 +191,14 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         return await OwnerAsync(scope.ServiceProvider, invocation, ct) is { } type && await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.EditPermission, invocation.Roles, ct);
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "parameters.recordType is the address of the model whose records own the files.");
         var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
         if (parameters?["pins"] is null) errors.Required("/pins", "pins is the pin model of the preview.");
         errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
             .Select(e => e with { Pointer = e.Pointer["/view".Length..] }));
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

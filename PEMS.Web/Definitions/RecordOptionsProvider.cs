@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 /// puts fixed options before the rows and <c>exclude</c> leaves out the rows that have a row of another model (<see cref="OptionInputs"/>), and <c>"distinct": true</c> gives one option per
 /// distinct value and label. SCRUM-1350: <c>"permission": "Module.Action"</c> names the permission the rows are read under in place of the model's row access (as the step <c>record.read</c>), so a
 /// form of another module offers them and the model itself opens to nobody new.</summary>
-public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider, IAccessGate<DataSourceRequest>
+public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-options"), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
@@ -21,12 +21,9 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 
     public const int MaxOptions = 2000;
     public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);   // SCRUM-1384
-    public string Key => "record-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         OptionInputs.CheckOrder(parameters, errors);   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
         foreach (var k in new[] { "value", "label" })
@@ -47,7 +44,6 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         RecordKeptOption.Check(parameters, errors);   // SCRUM-1398
         RecordChoicesOf.Check(parameters, errors);
         RecordOptionRows.Check(parameters, errors);   // SCRUM-1350: more than the usual 2000 options
-        return errors;
     }
 
     /// <summary>SCRUM-1250 (wave 2, P7): the fields a value or a label reads: itself, or the placeholders of a template.</summary>

@@ -28,7 +28,7 @@ namespace PEMS.Web.Definitions;
 // action (how many rows were written and how many were left out):
 //   "message": { "fa": "{made} ردیف ساخته شد", "en": "{made} rows were made" }
 
-public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null, IEmailSender? mail = null) : IActionHandler, IStepResultKeys
+public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null, IEmailSender? mail = null) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.compute")), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
     public const int MaxValues = 30, MaxRefusals = 30, MaxExpression = 2000;
@@ -53,17 +53,12 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
     public static string TextIn(JsonNode? text, string? culture)
         => ModuleSettings.Text(text, culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private static JsonObject Values(JsonObject? parameters) => parameters?["values"] as JsonObject ?? [];
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Values(parameters).Select(v => v.Key).Concat(Texts(parameters).Select(t => t.Key)).ToList();
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:values.compute"), "", "a parameter of values.compute");
         // SCRUM-1350: texts in two languages, returned in the language of the user; a step with texts needs no values
         var hasTexts = false;
         if (parameters?["texts"] is { } textsNode)
@@ -105,7 +100,6 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                     else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
                 }
         }
-        return errors;
     }
 
     private static void Expression(JsonNode? node, string at, List<DefinitionFieldError> errors)

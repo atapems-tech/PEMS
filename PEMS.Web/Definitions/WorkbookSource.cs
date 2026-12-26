@@ -72,7 +72,7 @@ public static class FileDatasets
 }
 
 /// <summary>The data source provider <c>workbook</c> (see the head of the file).</summary>
-public sealed class WorkbookProvider : IDataSourceProvider
+public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "workbook";
     public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -82,17 +82,13 @@ public sealed class WorkbookProvider : IDataSourceProvider
     private static readonly Regex CellName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled), RangeName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}:[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled);
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?)?$", RegexOptions.Compiled);
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>A file has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         void Known(JsonObject o, CatalogInputs inputs, string at) => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
-        if (parameters is null) { errors.Required("/datasets", "datasets is required."); return errors; }
+        if (parameters is null) { errors.Required("/datasets", "datasets is required."); return; }
         Known(parameters, Properties, "");
         var datasets = parameters["datasets"] as JsonObject ?? [];
         if (datasets.Count == 0) errors.Required("/datasets", "datasets names the grid data sources of the file.");
@@ -109,7 +105,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
         }
         if (parameters["sheets"] is { } sheetsNode)
         {
-            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return errors; }
+            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
             foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
             {
                 Known(sheet, SheetProperties, at);
@@ -124,7 +120,6 @@ public sealed class WorkbookProvider : IDataSourceProvider
                 }
             }
         }
-        return errors;
     }
 
     /// <summary>The sheets the request asks for: the one whose key is <paramref name="asked"/>, else all of them.</summary>

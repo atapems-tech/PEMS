@@ -399,18 +399,11 @@ public static class RecordPosting
 }
 
 /// <summary>SCRUM-1250 (ERP round 1): <c>record.post</c>, a quantity posting as an action (see the head of this file). The action definition's own permission decides who may post.</summary>
-public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordPostAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.post";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-    {
-        var errors = new List<DefinitionFieldError>();
-        RecordPosting.Check(parameters, "", errors, action: true);
-        return errors;
-    }
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors) => RecordPosting.Check(parameters, "", errors, action: true);
 
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, invocation, ct);
 

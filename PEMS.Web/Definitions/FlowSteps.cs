@@ -16,13 +16,11 @@ namespace PEMS.Web.Definitions;
 // left as it is. It returns cancelled (true or false).
 
 /// <summary>What workflow.start and workflow.cancel share: their parameters, and the record they work on.</summary>
-public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public abstract class FlowStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     /// <summary>The parameter that names the flow beside the record.</summary>
     public const string Flow = "flow";
 
-    public abstract string Key { get; }
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     protected abstract string Result { get; }
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Result];
 
@@ -32,15 +30,13 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
 
     protected ActionOutcome Done(string value) => ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Result] = value });
 
-    public virtual IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a parameter of {Key}");
         CheckFlow(parameters, errors);
         if (parameters?[Flow] is null) errors.Required("/" + Flow, "flow is the address (module.flow) of the flow beside the record.");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
-        return errors;
     }
 
     /// <summary>The check of the parameter <see cref="Flow"/>, when it is there.</summary>
@@ -78,12 +74,11 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
 }
 
 /// <summary><c>workflow.start</c> (see the file comment).</summary>
-public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(scopes)
+public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(scopes, "workflow.start")
 {
     /// <summary>The value with the role names of the participants of the status the record enters.</summary>
     public const string Participants = "participants";
 
-    public override string Key => "workflow.start";
     protected override string Result => "instanceId";
     protected override string? RightOf(RecordType type) => type.CreatePermission ?? type.EditPermission;
 
@@ -96,12 +91,11 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(
 }
 
 /// <summary><c>workflow.cancel</c> (see the file comment).</summary>
-public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep(scopes)
+public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep(scopes, "workflow.cancel")
 {
     /// <summary>The parameter that names the transition the step takes.</summary>
     public const string Transition = "transition";
 
-    public override string Key => "workflow.cancel";
     protected override string Result => "cancelled";
     protected override string? RightOf(RecordType type) => type.EditPermission;
 
