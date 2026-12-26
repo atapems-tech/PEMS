@@ -18,6 +18,7 @@ import arrangements as ar
 import convert as cv
 import model_sections as ms
 import readable as rd
+import step_shapes
 
 TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
 DONE = Path(__file__).with_name("shortened.json")   # the modules whose containers are written short
@@ -291,7 +292,7 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        new = rd.written(shorten(docs[path], used)) + "\n"
+        new = rd.written(step_shapes.short(shorten(docs[path], used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")
