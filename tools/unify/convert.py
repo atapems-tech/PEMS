@@ -670,13 +670,48 @@ def convert(docs, menus=None, placements=None, areas=None) -> Converter:
 
 # ------------------------------------------------------------------------------------------------------------------------ unpacking
 
+DEFAULT_ORIGIN = {"model": "model", "flow": "workflow", "screen": "screen", "module": "module"}   # DefinitionSections.cs: DefaultOrigin
+HEAD_OWN = {"module", "slug", "origin", "replaces"}
+
+
+def origin_of(container: dict) -> dict:
+    """What the head of a container was made from: its `origin`, or without one its own kind's document under its key (DefinitionSections.cs: Head); empty when that document has no property."""
+    kind, payload = container["kind"], container["payload"]
+    head = payload.get(HEAD[kind])
+    if not isinstance(head, dict) or "origin" in head:
+        return (head or {}).get("origin") or {}
+    old, props, taken = DEFAULT_ORIGIN[kind], [], set()
+    if HEAD_MAP[old] is None:
+        props = [name for name in head if name not in HEAD_OWN]
+    for prop, (section, sub) in (HEAD_MAP[old] or {}).items():
+        held = payload.get(section) if sub is None else (payload.get(section) or {}).get(sub)
+        if held is not None and (section, sub) not in taken and not (prop == "stages" and "model" in head):
+            taken.add((section, sub))
+            props.append(prop)
+    return {"kind": old, "key": container["key"], "props": props} if props else {}
+
+
+def origin_is_spare(container: dict) -> bool:
+    """Whether the container gives the same head without its `origin`."""
+    head = container["payload"].get(HEAD[container["kind"]])
+    if not isinstance(head, dict) or "origin" not in head:
+        return False
+    said = head["origin"]
+    left = origin_of({**container, "payload": {**container["payload"], HEAD[container["kind"]]: {k: v for k, v in head.items() if k != "origin"}}})
+    if said["kind"] == "page":
+        return not left   # a page heads its own screen, and so it does without an origin when the screen section says nothing else
+    if not left or (said["kind"], said["key"]) != (left["kind"], left["key"]):
+        return False
+    # every place of the mapping is read with or without a name in props; only a flow reads its statuses and its legacy by what props says
+    return said["kind"] != "workflow" or all((prop in said["props"]) == (prop in left["props"]) for prop in ("stages", "legacy"))
+
+
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
     container = step_shapes.whole(container)
     kind, payload = container["kind"], model_sections.whole(container["payload"])
-    head = payload.get(HEAD[kind], {})
-    origin = head.get("origin") if isinstance(head, dict) else None
+    origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")
     if origin and origin["kind"] != "page":
         mapping = HEAD_MAP[origin["kind"]]

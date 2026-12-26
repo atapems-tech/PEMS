@@ -51,9 +51,9 @@ def bare_options(line):
 
 
 def bare_field(field: dict) -> dict:
-    """A field of a model without the title its name gives, its choices without the titles their values give."""
+    """A field of a model without the title its name gives and the type and size it has anyway, its choices without the titles their values give."""
     out = {**field, "choices": [bare(c, lambda x: ms.as_value(x, "title"), "title") for c in field["choices"]]} if isinstance(field.get("choices"), list) else field
-    return bare(out, ms.whole_field, "title")
+    return bare(out, ms.whole_field, "title", *ms.unsaid(field))
 
 
 def short_column(m: ms.Model, written, names: dict | None):
@@ -61,6 +61,8 @@ def short_column(m: ms.Model, written, names: dict | None):
     full = m.part_column(written, names)
     if not isinstance(full, dict) or "key" not in full:
         return written
+    if full["key"] == ms.BUTTONS_COLUMN["key"] and isinstance(full.get("actions"), list):
+        return shorter(written, [rd.without(ms.BUTTONS_COLUMN, full)])
     rest = {k: v for k, v in rd.without(m.part_column(full["key"], names), full).items() if k != "key"}
     return shorter(written, [{ms.FIELD: full["key"], **rest} if rest else full["key"]])
 

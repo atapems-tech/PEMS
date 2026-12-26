@@ -54,6 +54,9 @@ PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
 
 
+BUTTONS_COLUMN = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}   # nothing to sort or filter
+
+
 def standard(name: str | None) -> dict | None:
     """The standard text of a name (StandardTexts.cs): `order-no`, `orderNo` and `orderNoText` are one name; None when there is none."""
     key = re.sub("[-_](.)", lambda c: c[1].upper(), name or "")
@@ -70,9 +73,16 @@ def with_options(line: dict) -> dict:
     return {**line, "options": [as_value(o, "label") for o in line["options"]]} if isinstance(line.get("options"), list) else line
 
 
+def unsaid(field: dict) -> dict:
+    """What a field of a model is when it does not say it (StandardTexts.cs): a text, and a decimal of 18 digits with 2 after the point."""
+    kind = field.get("type", "text")
+    return {} if "slug" not in field else {"type": "text"} if kind == "text" else {"precision": 18, "scale": 2} if kind == "decimal" else {}
+
+
 def whole_field(field: dict) -> dict:
-    """A field with its title: without one it has the standard text of its name."""
-    out = {**field, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else field
+    """A field with its title, type and size: without a title it has the standard text of its name."""
+    out = {**unsaid(field), **field}
+    out = {**out, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else out
     return {**out, "choices": [as_value(c, "title") for c in out["choices"]]} if isinstance(out.get("choices"), list) else out
 
 
@@ -147,7 +157,10 @@ class Model:
         return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})   # the grid heads a system column itself
 
     def part_column(self, written, names: dict | None):
-        """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are the model's (`names`), else the standard text."""
+        """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are the model's (`names`), else the standard text.
+        One with `actions` and no `key` is the column of the buttons of a row."""
+        if isinstance(written, dict) and "key" not in written and isinstance(written.get("actions"), list):
+            return over(BUTTONS_COLUMN, written)
         if isinstance(written, dict) and ("key" in written or FIELD not in written):
             return written
         name = written[FIELD] if isinstance(written, dict) else written
@@ -288,8 +301,7 @@ def shown_as(m: Model, key: str, e: dict, names: dict, place: dict | None) -> di
     """What the component of a list is given: its rows, columns and buttons, and what the entry says in `args`."""
     columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
-        columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
-                        "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
+        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", 260), "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
     return over(list_args(key, e, place) | {"columns": columns} | ({"newUrl": "/f/" + key, "newLabel": e["new"]} if "new" in e else {}), e.get("args") or {})
 
 

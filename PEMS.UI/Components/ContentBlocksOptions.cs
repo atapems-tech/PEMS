@@ -30,10 +30,13 @@ public sealed record ContentBlock
     public string? Permission { get; init; }
     /// <summary>SCRUM-1385: an expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
     public string? ShowWhen { get; init; }
-    public required string Type { get; init; }
+    /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a text.</summary>
+    public string Type { get => _type ?? (Href is not null ? "link" : _level is not null ? "heading" : "text"); init => _type = value; }
+    private readonly string? _type;
     public TranslatableText? Text { get; init; }
     public TranslatableText? Title { get; init; }
-    public int Level { get; init; } = 3;
+    public int Level { get => _level ?? 3; init => _level = value; }
+    private readonly int? _level;
     public string Tone { get; init; } = "info";
     public bool Ordered { get; init; }
     public IReadOnlyList<TranslatableText> Items { get; init; } = [];

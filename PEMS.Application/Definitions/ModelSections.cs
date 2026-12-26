@@ -265,11 +265,7 @@ public static class ModelSections
         {
             var columns = Lines.Lines(written, n => fields.ListColumn(n, _names, entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)new JsonObject
-                {
-                    ["key"] = "_actions", ["type"] = "actions", ["width"] = entry["buttonsWidth"]?.DeepClone() ?? 260, ["sortable"] = false, ["filterable"] = false,
-                    ["actions"] = Lines.Lines(buttons, n => Lines.Button(n, key), "key"),
-                });
+                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 260, Lines.Lines(buttons, n => Lines.Button(n, key), "key")));
             var args = new JsonObject { ["url"] = "/d/" + (Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? key + (IsTable(entry) ? "" : "-grid")), ["columns"] = columns };
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
             if (Lines.Str(place?[List]) == Titled) (args["title"], args["density"]) = (entry["title"]?.DeepClone(), "compact");

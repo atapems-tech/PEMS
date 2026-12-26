@@ -643,7 +643,7 @@
       }
     },
     {
-      "about": "SCRUM-1443: labels a default gives: the standard text of a name, the title of the field, the value of a choice",
+      "about": "SCRUM-1443: labels a default gives: the standard text of a name, the title of the field, the value of a choice; SCRUM-1446: the type and size of a field, and the column of the buttons",
       "kind": "model",
       "key": "shop.tool",
       "appKey": "core",
@@ -654,8 +654,8 @@
         "fields": [
           { "slug": "status", "type": "choice", "choices": [{ "slug": "new", "value": "NEW" }, { "slug": "old", "value": "OLD", "title": { "en": "Old", "fa": "کهنه" } }] },
           { "slug": "project", "type": "lookup", "target": "shop.project" },
-          { "slug": "name", "type": "text", "title": { "en": "Tool name", "fa": "نام ابزار" } },
-          { "slug": "weight", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
+          { "slug": "name", "title": { "en": "Tool name", "fa": "نام ابزار" } },
+          { "slug": "weight", "type": "decimal", "title": { "en": "Weight", "fa": "وزن" } }
         ],
         "form": {
           "tool-add": {
@@ -683,7 +683,7 @@
                 {
                   "id": "own",
                   "component": "data-grid",
-                  "inputs": { "id": "own", "url": "/d/tool-rows?f.status=eq:NEW", "columns": ["name", "projectText", { "field": "weight", "width": 90 }, "isActive", { "key": "status" }] }
+                  "inputs": { "id": "own", "url": "/d/tool-rows?f.status=eq:NEW", "columns": ["name", "projectText", { "field": "weight", "width": 90 }, "isActive", { "key": "status" }, { "width": 80, "actions": [{ "key": "open", "url": "/p/tool?id={id}" }] }] }
                 },
                 {
                   "id": "other",
@@ -727,7 +727,8 @@
                       { "key": "projectText", "header": { "en": "Project", "fa": "پروژه" } },
                       { "key": "weight", "header": { "en": "Weight", "fa": "وزن" }, "type": "number", "width": 90 },
                       { "key": "isActive", "type": "bool" },
-                      { "key": "status" }
+                      { "key": "status" },
+                      { "key": "_actions", "type": "actions", "width": 80, "sortable": false, "filterable": false, "actions": [{ "key": "open", "url": "/p/tool?id={id}" }] }
                     ]
                   }
                 },
@@ -800,7 +801,7 @@
         },
         { "slug": "project", "type": "lookup", "target": "shop.project", "title": { "en": "Project", "fa": "پروژه" } },
         { "slug": "name", "type": "text", "title": { "en": "Tool name", "fa": "نام ابزار" } },
-        { "slug": "weight", "type": "number", "title": { "en": "Weight", "fa": "وزن" } }
+        { "slug": "weight", "type": "decimal", "precision": 18, "scale": 2, "title": { "en": "Weight", "fa": "وزن" } }
       ]
     }
   ]

@@ -109,8 +109,7 @@ def fold_list(m: ms.Model, key: str, out: dict, args: dict, names: dict, place: 
     """Writes what the component of a list is given into its entry: columns, buttons, and the rest as `args`."""
     args, columns = dict(args), list(args["columns"])
     args.pop("columns")
-    if columns and columns[-1].get("key") == "_actions" and ms.same({k: v for k, v in columns[-1].items() if k not in ("actions", "width")},
-                                                                 {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}):
+    if columns and ms.same({k: v for k, v in columns[-1].items() if k not in ("actions", "width")}, ms.BUTTONS_COLUMN):
         last = columns.pop()
         out["buttons"] = [fold_line(b, lambda n: m.button(n, key), "key") for b in last["actions"]]
         if last.get("width") != 260:
@@ -380,7 +379,7 @@ def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, d
     """The one model whose rows every source of a screen reads; None when it reads another thing too, or its container says more than its page."""
     p = doc["payload"]
     head = p.get("screen") or {}
-    if (head.get("origin") or {}).get("kind") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen", "menu", *MEMBERS}:
+    if cv.origin_of(doc).get("kind", "page") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen", "menu", *MEMBERS}:
         return None
     (page,) = p["pages"].values()
     found = set()
@@ -672,7 +671,7 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
 def compare(ref: str) -> int:
     """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a difference."""
     before, now = given(load(ref)), given(load())
-    moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now and ("page", before[(kind, key)]["payload"]["screen"]["origin"]["key"]) in now}
+    moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}
     for (kind, _), doc in before.items():
         if kind == "container" and doc["kind"] == "module" and (doc["payload"].get("contents") or {}).get("screens"):

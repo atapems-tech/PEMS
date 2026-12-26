@@ -194,6 +194,9 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
 - **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
+- **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
+- **The column of the buttons of a row** among the `columns` of a part is `{ "actions": [...] }`: without a `key` it is neither sorted nor filtered. A block of `blocks` without a `type` is a link when it has an `href`, a heading when it has a `level`, else a text.
+- **Nothing spare**: a property that holds what the engine takes without it is left out. `python tools/unify/spare.py --write` does so; its table names each default and where the engine gives it, and `--check` finds what came back.
 - **One layout of a file**: what fits in 170 characters stands on one line. `python tools/unify/shorten.py <module>` writes a module short and in this layout; it keeps a short version only when it gives back the same definition. `--check` says which files of the modules in `shortened.json` are not.
 
 **The screens at the address of the model (`/shop/order`, SCRUM-1424).** An entry whose key starts with the key of its own model and a dot gives a screen (`shop.order.list`), not a page under `/p`. `ModelArrangements.cs` gives the engines the same screen as a file of the kind screen did; `tools/unify/arrangements.py` moves such files (`--convert <module>`) and proves it (`--compare <revision>`). The inputs are in the catalog (`model.arrangement`). A new list, form or detail page of one model is written here, never as a screen.
@@ -238,8 +241,8 @@ container; its default key is taken by the model flow, so its key is `<module>.<
 | `actions` | old action payloads, by old key |
 | `help` | old help-article payloads read on this screen, by old key (added 2026-12-14: the platform help articles, see section 6) |
 
-A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "page", "key": "<page key>" }` and the page itself is in
-`pages`, with its route and permission unchanged.
+A page owned by no model heads its own screen: the section `screen` holds only `module` and `slug`, and the page itself is in `pages`,
+with its route and permission unchanged.
 
 ## 5. Module, `module/<appKey>/<slug>.json`
 
@@ -269,7 +272,8 @@ the platform permission sets.
 - **`origin`** (in the head section `model`, `flow`, `screen` or `module`): `{ "kind": "<old kind>", "key": "<old key>", "props": [...] }`,
   `props` being the old payload's property names in their order. It is how the old document is given back: for each name in `props`, take
   the value from its section by the table. What the converter added and `props` does not name (`module`, `slug`, a record type's
-  `model.legacy`, a record workflow's `legacy`) is not part of the old document.
+  `model.legacy`, a record workflow's `legacy`) is not part of the old document. A container without `origin` is its own kind's document
+  under its own key, which is what nearly all are, so it is written only where the old kind or key differs (SCRUM-1446).
 - **Unread places (SCRUM-1250).** A filled section that no row of the table (for the head's old kind) and no member section reads, and a
   property inside a read section that its row does not read (in a module `menu`, a property the menu does not read; in `contents`, a list
   other than `models`, `flows`, `screens`), has no effect. Saving or validating a container that adds one gets a problem in fa and en
