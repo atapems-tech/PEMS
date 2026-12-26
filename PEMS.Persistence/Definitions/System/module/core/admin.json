@@ -3,65 +3,28 @@
   "key": "admin",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مدیریت سامانه",
-    "en": "System administration"
-  },
+  "title": { "fa": "مدیریت سامانه", "en": "System administration" },
   "description": {
     "fa": "ماژول سیستمی که خود سامانه را تعریف می‌کند: ماژول‌ها، مدل‌ها، صفحه‌ها، گردش‌کارها، نسخه‌ها، بسته‌های تغییر و دفتر تغییرات شِما. جدول‌هایش در شِمای [admin] ساخته می‌شوند.",
     "en": "The system module that defines the system itself: modules, models, screens, workflows, versions, change sets and the schema ledger. Its tables are made in schema [admin]."
   },
   "payload": {
-    "module": {
-      "slug": "admin",
-      "enabled": true,
-      "order": 0,
-      "origin": {
-        "kind": "module",
-        "key": "admin",
-        "props": [
-          "enabled",
-          "order",
-          "settings"
-        ]
-      }
-    },
+    "module": { "slug": "admin", "enabled": true, "order": 0, "origin": { "kind": "module", "key": "admin", "props": ["enabled", "order", "settings"] } },
     "permissions": {
       "admin-defaults": {
         "version": 1,
-        "title": {
-          "en": "Default access of setup",
-          "fa": "دسترسی پیش‌فرض راه‌اندازی"
-        },
-        "payload": {
-          "module": "Admin",
-          "matrix": [
-            {
-              "role": "EngineeringManager",
-              "module": "Setup"
-            }
-          ]
-        }
+        "title": { "en": "Default access of setup", "fa": "دسترسی پیش‌فرض راه‌اندازی" },
+        "payload": { "module": "Admin", "matrix": [{ "role": "EngineeringManager", "module": "Setup" }] }
       },
       "admin-entities": {
         "version": 1,
-        "title": {
-          "en": "Entities of the module: who reads and writes which fields",
-          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
-        },
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Admin",
           "entities": {
             "ApplicationRole": {
               "key": "Id",
-              "roles": {
-                "read": [
-                  "SystemAdmin"
-                ],
-                "write": [
-                  "SystemAdmin"
-                ]
-              },
+              "roles": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] },
               "fields": {
                 "Name": "read-write",
                 "DisplayName": "read-write",
@@ -72,28 +35,13 @@
                 "SortOrder": "read"
               }
             },
-            "ApplicationUser": {
-              "key": "Id",
-              "roles": {
-                "read": [
-                  "SystemAdmin"
-                ]
-              },
-              "fields": {
-                "UserName": "read",
-                "FullName": "read",
-                "EmployeeId": "read"
-              }
-            }
+            "ApplicationUser": { "key": "Id", "roles": { "read": ["SystemAdmin"] }, "fields": { "UserName": "read", "FullName": "read", "EmployeeId": "read" } }
           }
         }
       },
       "platform-roles": {
         "version": 1,
-        "title": {
-          "en": "Base roles of the platform",
-          "fa": "نقش‌های پایه سامانه"
-        },
+        "title": { "en": "Base roles of the platform", "fa": "نقش‌های پایه سامانه" },
         "description": {
           "en": "The roles every installation starts with. Their rights are in the permission sets of the modules.",
           "fa": "نقش‌هایی که هر نصب با آن‌ها آغاز می‌شود. حقوق آن‌ها در مجموعه‌مجوزهای ماژول‌هاست."
@@ -103,10 +51,7 @@
           "roles": [
             {
               "name": "SystemAdmin",
-              "title": {
-                "en": "System Admin",
-                "fa": "مدیر سامانه"
-              },
+              "title": { "en": "System Admin", "fa": "مدیر سامانه" },
               "description": {
                 "en": "Platform administration: users, roles, permissions and configuration. Bypasses the permission matrix by design.",
                 "fa": "راهبری سامانه: کاربران، نقش‌ها، مجوزها و پیکربندی. بنا به طراحی از جدول مجوزها عبور می‌کند."
@@ -118,10 +63,7 @@
             },
             {
               "name": "EngineeringManager",
-              "title": {
-                "en": "Engineering Manager",
-                "fa": "مدیر مهندسی"
-              },
+              "title": { "en": "Engineering Manager", "fa": "مدیر مهندسی" },
               "description": {
                 "en": "Leads Engineering: document approval, cross-discipline review and final approval of Work Orders originating in Engineering.",
                 "fa": "سرپرستی مهندسی: تأیید مدارک، بازبینی میان‌دیسیپلینی و تأیید نهایی دستورکارهایی که از مهندسی آغاز شده‌اند."
@@ -133,10 +75,7 @@
             },
             {
               "name": "EngineeringSupervisor",
-              "title": {
-                "en": "Engineering Supervisor",
-                "fa": "سرپرست مهندسی"
-              },
+              "title": { "en": "Engineering Supervisor", "fa": "سرپرست مهندسی" },
               "description": {
                 "en": "Supervises Engineering work: document checks, work request approval and Work Order final approval.",
                 "fa": "نظارت بر کار مهندسی: کنترل مدارک، تأیید درخواست کار و تأیید نهایی دستورکار."
@@ -148,10 +87,7 @@
             },
             {
               "name": "DisciplineEngineer",
-              "title": {
-                "en": "Discipline Engineer",
-                "fa": "مهندس دیسیپلین"
-              },
+              "title": { "en": "Discipline Engineer", "fa": "مهندس دیسیپلین" },
               "description": {
                 "en": "Engineering discipline specialist: prepares documents and verifies completed work for the originating discipline.",
                 "fa": "کارشناس دیسیپلین مهندسی: مدارک را تهیه می‌کند و کار انجام‌شده را برای دیسیپلین آغازکننده بررسی می‌کند."
@@ -163,10 +99,7 @@
             },
             {
               "name": "DocumentController",
-              "title": {
-                "en": "Document Controller",
-                "fa": "کنترل‌کننده مدارک"
-              },
+              "title": { "en": "Document Controller", "fa": "کنترل‌کننده مدارک" },
               "description": {
                 "en": "Controls engineering documents and correspondence: issue, transmittals and client responses.",
                 "fa": "کنترل مدارک مهندسی و مکاتبات: صدور، ترنسمیتال و پاسخ کارفرما."
@@ -178,10 +111,7 @@
             },
             {
               "name": "MaintenanceEngineer",
-              "title": {
-                "en": "Maintenance Engineer",
-                "fa": "مهندس نگهداری و تعمیرات"
-              },
+              "title": { "en": "Maintenance Engineer", "fa": "مهندس نگهداری و تعمیرات" },
               "description": {
                 "en": "Maintenance engineering: equipment, plans, strategies, inspections and condition monitoring.",
                 "fa": "مهندسی نگهداری و تعمیرات: تجهیزات، برنامه‌ها، راهبردها، بازرسی و پایش وضعیت."
@@ -193,10 +123,7 @@
             },
             {
               "name": "ContractManager",
-              "title": {
-                "en": "Contract Manager",
-                "fa": "مدیر قراردادها"
-              },
+              "title": { "en": "Contract Manager", "fa": "مدیر قراردادها" },
               "description": {
                 "en": "Manages contracts, procurement packages and tenders, including their approval.",
                 "fa": "مدیریت قراردادها، بسته‌های خرید و مناقصه‌ها، همراه با تأیید آن‌ها."
@@ -208,10 +135,7 @@
             },
             {
               "name": "QAManager",
-              "title": {
-                "en": "QA Manager",
-                "fa": "مدیر تضمین کیفیت"
-              },
+              "title": { "en": "QA Manager", "fa": "مدیر تضمین کیفیت" },
               "description": {
                 "en": "Quality assurance: IRN disposition, NCR, MOC closure and permit health/safety review.",
                 "fa": "تضمین کیفیت: تعیین تکلیف IRN، NCR، بستن MOC و بازبینی ایمنی و بهداشت پروانه کار."
@@ -223,10 +147,7 @@
             },
             {
               "name": "Viewer",
-              "title": {
-                "en": "Viewer",
-                "fa": "مشاهده‌گر"
-              },
+              "title": { "en": "Viewer", "fa": "مشاهده‌گر" },
               "description": {
                 "en": "Read-only access to Engineering, CMMS and import status information. Cannot change data.",
                 "fa": "دسترسی فقط خواندنی به اطلاعات مهندسی، نگهداری و وضعیت واردسازی. داده را تغییر نمی‌دهد."
@@ -238,14 +159,8 @@
             },
             {
               "name": "Legal",
-              "title": {
-                "en": "Legal",
-                "fa": "حقوقی"
-              },
-              "description": {
-                "en": "Legal review participant in multi-discipline contract review.",
-                "fa": "مشارکت در بازبینی حقوقی قرارداد در بازبینی چنددیسیپلینی."
-              },
+              "title": { "en": "Legal", "fa": "حقوقی" },
+              "description": { "en": "Legal review participant in multi-discipline contract review.", "fa": "مشارکت در بازبینی حقوقی قرارداد در بازبینی چنددیسیپلینی." },
               "system": true,
               "domain": "Legal",
               "category": "Functional",
@@ -253,14 +168,8 @@
             },
             {
               "name": "Finance",
-              "title": {
-                "en": "Finance",
-                "fa": "مالی"
-              },
-              "description": {
-                "en": "Finance review participant in multi-discipline contract review.",
-                "fa": "مشارکت در بازبینی مالی قرارداد در بازبینی چنددیسیپلینی."
-              },
+              "title": { "en": "Finance", "fa": "مالی" },
+              "description": { "en": "Finance review participant in multi-discipline contract review.", "fa": "مشارکت در بازبینی مالی قرارداد در بازبینی چنددیسیپلینی." },
               "system": true,
               "domain": "Finance",
               "category": "Functional",
@@ -268,10 +177,7 @@
             },
             {
               "name": "HSE",
-              "title": {
-                "en": "HSE",
-                "fa": "ایمنی، بهداشت و محیط‌زیست"
-              },
+              "title": { "en": "HSE", "fa": "ایمنی، بهداشت و محیط‌زیست" },
               "description": {
                 "en": "Health, safety and environment review participant in multi-discipline contract review.",
                 "fa": "مشارکت در بازبینی ایمنی، بهداشت و محیط‌زیست قرارداد در بازبینی چنددیسیپلینی."
@@ -283,10 +189,7 @@
             },
             {
               "name": "MNT.Manager",
-              "title": {
-                "en": "Maintenance Manager",
-                "fa": "مدیر نگهداری و تعمیرات"
-              },
+              "title": { "en": "Maintenance Manager", "fa": "مدیر نگهداری و تعمیرات" },
               "description": {
                 "en": "Heads Maintenance: rejects or cancels Work Orders and gives final approval for Work Orders originating in Maintenance.",
                 "fa": "سرپرست نگهداری و تعمیرات: دستورکار را رد یا لغو می‌کند و دستورکارهای آغازشده از نگهداری را تأیید نهایی می‌کند."
@@ -298,10 +201,7 @@
             },
             {
               "name": "MNT.PlanningHead",
-              "title": {
-                "en": "Maintenance Planning Head",
-                "fa": "رئیس برنامه‌ریزی نگهداری"
-              },
+              "title": { "en": "Maintenance Planning Head", "fa": "رئیس برنامه‌ریزی نگهداری" },
               "description": {
                 "en": "Leads maintenance planning: creates, plans and prepares Work Orders and approves work requests.",
                 "fa": "سرپرستی برنامه‌ریزی نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند و درخواست کار را تأیید می‌کند."
@@ -313,14 +213,8 @@
             },
             {
               "name": "MNT.PlanningExpert",
-              "title": {
-                "en": "Maintenance Planning Expert",
-                "fa": "کارشناس برنامه‌ریزی نگهداری"
-              },
-              "description": {
-                "en": "Maintenance planner: creates, plans and prepares Work Orders.",
-                "fa": "برنامه‌ریز نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند."
-              },
+              "title": { "en": "Maintenance Planning Expert", "fa": "کارشناس برنامه‌ریزی نگهداری" },
+              "description": { "en": "Maintenance planner: creates, plans and prepares Work Orders.", "fa": "برنامه‌ریز نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند." },
               "system": true,
               "domain": "Maintenance",
               "category": "Functional",
@@ -328,10 +222,7 @@
             },
             {
               "name": "MNT.DisciplineHead",
-              "title": {
-                "en": "Maintenance Discipline Head",
-                "fa": "رئیس دیسیپلین نگهداری"
-              },
+              "title": { "en": "Maintenance Discipline Head", "fa": "رئیس دیسیپلین نگهداری" },
               "description": {
                 "en": "Leads a maintenance discipline: assigns executors, starts and executes work, verifies and gives final approval.",
                 "fa": "سرپرستی یک دیسیپلین نگهداری: مجری تعیین می‌کند، کار را آغاز و اجرا می‌کند، بررسی و تأیید نهایی می‌کند."
@@ -343,10 +234,7 @@
             },
             {
               "name": "MNT.SeniorExpert",
-              "title": {
-                "en": "Maintenance Senior Expert",
-                "fa": "کارشناس ارشد نگهداری"
-              },
+              "title": { "en": "Maintenance Senior Expert", "fa": "کارشناس ارشد نگهداری" },
               "description": {
                 "en": "Senior maintenance technician: executes and verifies work within the responsible discipline.",
                 "fa": "تکنسین ارشد نگهداری: کار را در دیسیپلین مسئول اجرا و بررسی می‌کند."
@@ -358,10 +246,7 @@
             },
             {
               "name": "MNT.Expert",
-              "title": {
-                "en": "Maintenance Expert",
-                "fa": "کارشناس نگهداری"
-              },
+              "title": { "en": "Maintenance Expert", "fa": "کارشناس نگهداری" },
               "description": {
                 "en": "Maintenance technician: executes assigned work within the responsible discipline.",
                 "fa": "تکنسین نگهداری: کار واگذارشده را در دیسیپلین مسئول اجرا می‌کند."
@@ -373,10 +258,7 @@
             },
             {
               "name": "OPS.IssueAuthority",
-              "title": {
-                "en": "Operations Issue Authority",
-                "fa": "مرجع صدور بهره‌برداری"
-              },
+              "title": { "en": "Operations Issue Authority", "fa": "مرجع صدور بهره‌برداری" },
               "description": {
                 "en": "Operations authority that issues (releases) Work Orders after permit/isolation/gas-test gates and verifies completed work.",
                 "fa": "مرجع بهره‌برداری که پس از گذر از پروانه کار، ایزوله‌سازی و آزمایش گاز دستورکار را صادر (آزاد) می‌کند و کار انجام‌شده را بررسی می‌کند."
@@ -388,10 +270,7 @@
             },
             {
               "name": "WH.Manager",
-              "title": {
-                "en": "Warehouse Manager",
-                "fa": "مدیر انبار"
-              },
+              "title": { "en": "Warehouse Manager", "fa": "مدیر انبار" },
               "description": {
                 "en": "Heads the warehouse: approves store requisitions. Separate from the storekeeper who creates them; cannot approve IRN quality dispositions.",
                 "fa": "سرپرست انبار: درخواست کالا از انبار را تأیید می‌کند. جدا از انبارداری که آن را ایجاد می‌کند؛ تعیین تکلیف کیفی IRN را تأیید نمی‌کند."
@@ -403,10 +282,7 @@
             },
             {
               "name": "WH.Storekeeper",
-              "title": {
-                "en": "Storekeeper",
-                "fa": "انباردار"
-              },
+              "title": { "en": "Storekeeper", "fa": "انباردار" },
               "description": {
                 "en": "Warehouse operator: creates store requisitions, records receipts and maintains stock master data. Cannot approve requisitions or IRN quality dispositions.",
                 "fa": "اپراتور انبار: درخواست کالا از انبار را ایجاد، رسیدها را ثبت و داده پایه موجودی را نگهداری می‌کند. درخواست‌ها و تعیین تکلیف کیفی IRN را تأیید نمی‌کند."
@@ -418,10 +294,7 @@
             },
             {
               "name": "PRC.Buyer",
-              "title": {
-                "en": "Buyer",
-                "fa": "کارشناس خرید"
-              },
+              "title": { "en": "Buyer", "fa": "کارشناس خرید" },
               "description": {
                 "en": "Procurement expert: works the pre-procurement queue and turns each demand into a material requisition line, accepts engineering MRs or dismisses / returns them with a reason. Cannot approve purchase orders.",
                 "fa": "کارشناس تدارکات: صف پیش از خرید را پیش می‌برد و هر نیاز را به یک ردیف درخواست خرید کالا تبدیل می‌کند، درخواست‌های مهندسی را می‌پذیرد یا با ذکر دلیل رد یا بازمی‌گرداند. سفارش خرید را تأیید نمی‌کند."
@@ -433,10 +306,7 @@
             },
             {
               "name": "PRC.Manager",
-              "title": {
-                "en": "Procurement Manager",
-                "fa": "مدیر خرید"
-              },
+              "title": { "en": "Procurement Manager", "fa": "مدیر خرید" },
               "description": {
                 "en": "Heads procurement: oversees the pre-procurement queue and can decide its items. Approval of purchase orders by amount comes from the purchase-order authority table; this role issues approved purchase orders (SCRUM-470).",
                 "fa": "سرپرست تدارکات: بر صف پیش از خرید نظارت دارد و می‌تواند درباره ردیف‌های آن تصمیم بگیرد. تأیید سفارش خرید بر پایه مبلغ از جدول اختیارات سفارش خرید می‌آید؛ این نقش سفارش‌های تأییدشده را صادر می‌کند."

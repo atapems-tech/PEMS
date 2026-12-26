@@ -3,122 +3,35 @@
   "key": "work.work-order-review",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بازبینی چند-دیسیپلینه WorkOrder",
-    "en": "Work order multi-discipline review"
-  },
+  "title": { "fa": "بازبینی چند-دیسیپلینه WorkOrder", "en": "Work order multi-discipline review" },
   "payload": {
     "flow": {
       "slug": "work-order-review",
       "of": "work.work-order",
-      "origin": {
-        "kind": "workflow",
-        "key": "work.work-order-review",
-        "props": [
-          "slug",
-          "of",
-          "legacy",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "work.work-order-review", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
     },
     "statuses": [
       {
         "slug": "discipline-review",
-        "title": {
-          "fa": "بازبینی دیسیپلین‌ها",
-          "en": "DisciplineReview"
-        },
+        "title": { "fa": "بازبینی دیسیپلین‌ها", "en": "DisciplineReview" },
         "initial": true,
-        "vote": {
-          "participants": {
-            "given": true
-          },
-          "strategy": "all",
-          "empty": "approve",
-          "approve": "approve",
-          "reject": "reject"
-        }
+        "vote": { "participants": { "given": true }, "strategy": "all", "empty": "approve", "approve": "approve", "reject": "reject" }
       },
-      {
-        "slug": "completed",
-        "title": {
-          "fa": "تکمیل‌شده",
-          "en": "Completed"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "cancelled",
-        "title": {
-          "fa": "لغوشده",
-          "en": "Cancelled"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
+      { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      {
-        "slug": "approve",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "discipline-review"
-        ],
-        "to": "completed",
-        "action": "Approve"
-      },
-      {
-        "slug": "reject",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "discipline-review"
-        ],
-        "to": "rejected",
-        "action": "Reject"
-      },
-      {
-        "slug": "cancel",
-        "title": {
-          "fa": "لغو",
-          "en": "Cancel"
-        },
-        "from": [
-          "discipline-review"
-        ],
-        "to": "cancelled",
-        "action": "Cancel",
-        "by": "step"
-      }
+      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["discipline-review"], "to": "completed", "action": "Approve" },
+      { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["discipline-review"], "to": "rejected", "action": "Reject" },
+      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["discipline-review"], "to": "cancelled", "action": "Cancel", "by": "step" }
     ],
     "legacy": {
       "workflow": "work-work-order-review",
       "module": "WorkOrder",
       "context": "MultiDisciplineReview",
-      "objectTypes": [
-        "WorkOrderMultiDisciplineReview",
-        "WorkOrder"
-      ],
-      "stages": {
-        "discipline-review": "discipline-review"
-      },
+      "objectTypes": ["WorkOrderMultiDisciplineReview", "WorkOrder"],
+      "stages": { "discipline-review": "discipline-review" },
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",

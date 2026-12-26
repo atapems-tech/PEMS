@@ -3,431 +3,138 @@
   "key": "core.discipline-workspaces",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline workspaces",
-    "fa": "فضای کاری دیسیپلین‌ها"
-  },
-  "description": {
-    "en": "Discipline workspaces list (page definition)",
-    "fa": "فهرست فضای کاری دیسیپلین‌ها (تعریف صفحه)"
-  },
+  "title": { "en": "Discipline workspaces", "fa": "فضای کاری دیسیپلین‌ها" },
+  "description": { "en": "Discipline workspaces list (page definition)", "fa": "فهرست فضای کاری دیسیپلین‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "discipline-workspaces",
-      "origin": {
-        "kind": "page",
-        "key": "discipline-workspaces"
-      }
-    },
-    "menu": { "in": "sec.eng", "order": 130, "key": "eng.disciplines", "title": {"en": "Disciplines", "fa": "دیسیپلین‌ها"}, "icon": "bi-diagram-3" },
+    "screen": { "module": "core", "slug": "discipline-workspaces", "origin": { "kind": "page", "key": "discipline-workspaces" } },
+    "menu": { "in": "sec.eng", "order": 130, "key": "eng.disciplines", "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" }, "icon": "bi-diagram-3" },
     "pages": {
       "discipline-workspaces": {
-        "version": 1,
-        "title": {
-          "en": "Discipline workspaces",
-          "fa": "فضای کاری دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Discipline workspaces list (page definition)",
-          "fa": "فهرست فضای کاری دیسیپلین‌ها (تعریف صفحه)"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "discipline-workspaces",
-          "permission": "DisciplineWorkspace.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/discipline-workspaces-grid",
-            "idField": "disciplineId",
-            "columns": [
-              {
-                "key": "code",
-                "width": 110
-              },
-              {
-                "key": "name",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
-                "width": 260
-              },
-              {
-                "key": "documentsCount",
-                "header": {
-                  "en": "Documents",
-                  "fa": "اسناد"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "pendingDocumentsCount",
-                "header": {
-                  "en": "Pending",
-                  "fa": "در انتظار"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "equipmentCount",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیزات"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "vDRItemsCount",
-                "header": {
-                  "en": "VDR",
-                  "fa": "VDR"
-                },
-                "width": 90,
-                "type": "number"
-              },
-              {
-                "key": "openTasksCount",
-                "header": {
-                  "en": "Open tasks",
-                  "fa": "وظایف باز"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "overdueTasksCount",
-                "header": {
-                  "en": "Overdue",
-                  "fa": "معوق"
-                },
-                "width": 100,
-                "type": "number"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 140,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "open",
-                    "label": {
-                      "en": "Open workspace",
-                      "fa": "باز کردن فضای کاری"
-                    },
-                    "url": "/p/discipline-workspace?id={id}",
-                    "method": "get"
-                  }
-                ]
-              }
-            ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
-        }
+        "title": { "en": "Discipline workspaces", "fa": "فضای کاری دیسیپلین‌ها" },
+        "description": { "en": "Discipline workspaces list (page definition)", "fa": "فهرست فضای کاری دیسیپلین‌ها (تعریف صفحه)" },
+        "buttons": [{ "key": "open", "url": "/p/discipline-workspace?id={id}", "label": { "en": "Open workspace", "fa": "باز کردن فضای کاری" } }],
+        "buttonsWidth": 140,
+        "width": 110,
+        "columns": [
+          "code",
+          { "key": "name", "width": 260, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
+          { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+          { "key": "pendingDocumentsCount", "header": { "en": "Pending", "fa": "در انتظار" }, "type": "number" },
+          { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "type": "number" },
+          { "key": "vDRItemsCount", "width": 90, "header": { "en": "VDR", "fa": "VDR" }, "type": "number" },
+          { "key": "openTasksCount", "header": { "en": "Open tasks", "fa": "وظایف باز" }, "type": "number" },
+          { "key": "overdueTasksCount", "width": 100, "header": { "en": "Overdue", "fa": "معوق" }, "type": "number" }
+        ],
+        "args": { "idField": "disciplineId", "viewsKey": null },
+        "layout": "list-page",
+        "permission": "DisciplineWorkspace.View"
       }
     },
     "sources": {
       "discipline-workspaces-grid": {
-        "version": 1,
-        "title": {
-          "en": "Discipline workspaces rows",
-          "fa": "ردیف‌های فضای کاری دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "The summary of each discipline workspace",
-          "fa": "خلاصه‌ی فضای کاری هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "dw-totals",
-            "permission": "DisciplineWorkspace.View",
-            "stages": [
-              {
-                "where": "row.active == true"
-              }
-            ]
-          },
-          "permission": "DisciplineWorkspace.View"
-        }
+        "title": { "en": "Discipline workspaces rows", "fa": "ردیف‌های فضای کاری دیسیپلین‌ها" },
+        "description": { "en": "The summary of each discipline workspace", "fa": "خلاصه‌ی فضای کاری هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "rows-pipeline",
+        "parameters": { "source": "dw-totals", "permission": "DisciplineWorkspace.View", "stages": [{ "where": "row.active == true" }] }
       },
       "dw-rows": {
-        "version": 1,
-        "title": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.discipline",
-            "fields": [
-              "id",
-              "code",
-              "name",
-              "is-active"
-            ],
-            "where": {
-              "id": "param:id?"
-            },
-            "sort": [
-              "name"
-            ],
-            "as": {
-              "disciplineId": "id",
-              "active": "is-active"
-            }
-          },
-          "permission": "DisciplineWorkspace.View"
-        }
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "permission": "DisciplineWorkspace.View",
+        "recordType": "organization.discipline",
+        "fields": ["id", "code", "name", "is-active"],
+        "where": { "id": "param:id?" },
+        "sort": ["name"],
+        "as": { "disciplineId": "id", "active": "is-active" }
       },
       "dw-document-counts": {
-        "version": 1,
-        "title": {
-          "en": "Active documents of each discipline",
-          "fa": "مدارک فعال هر دیسیپلین"
-        },
-        "description": {
-          "en": "Active documents of each discipline",
-          "fa": "مدارک فعال هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "documents.item",
-            "groupBy": "discipline",
-            "as": { "disciplineId": "discipline" },
-            "where": { "is-active": true },
-            "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } }],
-            "maxRows": 200000
-          },
-          "permission": "DisciplineWorkspace.View"
-        }
+        "title": { "en": "Active documents of each discipline", "fa": "مدارک فعال هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "record-aggregate",
+        "recordType": "documents.item",
+        "groupBy": "discipline",
+        "as": { "disciplineId": "discipline" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } }],
+        "maxRows": 200000
       },
       "dw-equipment-counts": {
-        "version": 1,
-        "title": {
-          "en": "Active equipment of each discipline",
-          "fa": "تجهیزات فعال هر دیسیپلین"
-        },
-        "description": {
-          "en": "Active equipment of each discipline",
-          "fa": "تجهیزات فعال هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "byGrant": true,
-            "groupBy": "discipline",
-            "as": { "disciplineId": "discipline" },
-            "where": { "is-active": true },
-            "measures": [{ "name": "equipment", "fn": "count" }],
-            "maxRows": 200000
-          },
-          "permission": "DisciplineWorkspace.View"
-        }
+        "title": { "en": "Active equipment of each discipline", "fa": "تجهیزات فعال هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "record-aggregate",
+        "recordType": "assets.equipment",
+        "byGrant": true,
+        "groupBy": "discipline",
+        "as": { "disciplineId": "discipline" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "equipment", "fn": "count" }],
+        "maxRows": 200000
       },
       "dw-task-counts": {
-        "version": 1,
-        "title": {
-          "en": "Open tasks of each discipline",
-          "fa": "وظایف باز هر دیسیپلین"
-        },
-        "description": {
-          "en": "Open tasks of each discipline",
-          "fa": "وظایف باز هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "workspace.discipline-task",
-            "groupBy": "discipline",
-            "as": { "disciplineId": "discipline" },
-            "where": { "is-active": true, "status": { "ne": "Completed" } },
-            "measures": [{ "name": "open", "fn": "count" }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
-            "maxRows": 200000
-          },
-          "permission": "DisciplineWorkspace.View"
-        }
+        "title": { "en": "Open tasks of each discipline", "fa": "وظایف باز هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "record-aggregate",
+        "recordType": "workspace.discipline-task",
+        "groupBy": "discipline",
+        "as": { "disciplineId": "discipline" },
+        "where": { "is-active": true, "status": { "ne": "Completed" } },
+        "measures": [{ "name": "open", "fn": "count" }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
+        "maxRows": 200000
       },
       "dw-vdr-counts": {
-        "version": 1,
-        "title": {
-          "en": "Vendor documents of each discipline",
-          "fa": "مدارک فروشنده‌ی هر دیسیپلین"
-        },
-        "description": {
-          "en": "Vendor documents of each discipline",
-          "fa": "مدارک فروشنده‌ی هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "vdr.item",
-            "permission": "DisciplineWorkspace.View",
-            "where": {
-              "discipline": {
-                "null": false
-              }
-            },
-            "groupBy": "discipline",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              }
-            ]
-          },
-          "permission": "DisciplineWorkspace.View"
+        "title": { "en": "Vendor documents of each discipline", "fa": "مدارک فروشنده‌ی هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "vdr.item",
+          "permission": "DisciplineWorkspace.View",
+          "where": { "discipline": { "null": false } },
+          "groupBy": "discipline",
+          "measures": [{ "name": "items", "fn": "count" }]
         }
       },
       "dw-vdr-code-counts": {
-        "version": 1,
-        "title": {
-          "en": "Vendor documents that name a discipline only by its code",
-          "fa": "مدارک فروشنده که دیسیپلین را فقط با کد نام برده‌اند"
-        },
-        "description": {
-          "en": "Vendor documents that name a discipline only by its code",
-          "fa": "مدارک فروشنده که دیسیپلین را فقط با کد نام برده‌اند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "vdr.item",
-            "permission": "DisciplineWorkspace.View",
-            "where": {
-              "discipline-code": {
-                "null": false
-              },
-              "notExists": {
-                "model": "organization.discipline",
-                "match": {
-                  "id": "discipline",
-                  "code": "discipline-code"
-                }
-              }
-            },
-            "groupBy": "discipline-code",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              }
-            ]
-          },
-          "permission": "DisciplineWorkspace.View"
+        "title": { "en": "Vendor documents that name a discipline only by its code", "fa": "مدارک فروشنده که دیسیپلین را فقط با کد نام برده‌اند" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "vdr.item",
+          "permission": "DisciplineWorkspace.View",
+          "where": { "discipline-code": { "null": false }, "notExists": { "model": "organization.discipline", "match": { "id": "discipline", "code": "discipline-code" } } },
+          "groupBy": "discipline-code",
+          "measures": [{ "name": "items", "fn": "count" }]
         }
       },
       "dw-totals": {
-        "version": 1,
-        "title": {
-          "en": "The totals of every discipline",
-          "fa": "جمع‌های هر دیسیپلین"
-        },
-        "description": {
-          "en": "The totals of every discipline",
-          "fa": "جمع‌های هر دیسیپلین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "dw-rows",
-            "args": {
-              "id": "param:id?"
-            },
-            "permission": "DisciplineWorkspace.View",
-            "stages": [
-              {
-                "join": {
-                  "source": "dw-document-counts",
-                  "match": {
-                    "disciplineId": "disciplineId"
-                  },
-                  "columns": {
-                    "documentsCount": "documents",
-                    "pendingDocumentsCount": "pending"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "dw-equipment-counts",
-                  "match": {
-                    "disciplineId": "disciplineId"
-                  },
-                  "columns": {
-                    "equipmentCount": "equipment"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "dw-task-counts",
-                  "match": {
-                    "disciplineId": "disciplineId"
-                  },
-                  "columns": {
-                    "openTasksCount": "open",
-                    "overdueTasksCount": "overdue"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "dw-vdr-counts",
-                  "match": {
-                    "disciplineId": "discipline"
-                  },
-                  "columns": {
-                    "vdrById": "items"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "dw-vdr-code-counts",
-                  "match": {
-                    "code": "discipline-code"
-                  },
-                  "columns": {
-                    "vdrByCode": "items"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "compute": {
-                  "vDRItemsCount": "row.vdrById + row.vdrByCode"
-                }
+        "title": { "en": "The totals of every discipline", "fa": "جمع‌های هر دیسیپلین" },
+        "permission": "DisciplineWorkspace.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "dw-rows",
+          "args": { "id": "param:id?" },
+          "permission": "DisciplineWorkspace.View",
+          "stages": [
+            {
+              "join": {
+                "source": "dw-document-counts",
+                "match": { "disciplineId": "disciplineId" },
+                "columns": { "documentsCount": "documents", "pendingDocumentsCount": "pending" },
+                "default": 0
               }
-            ]
-          },
-          "permission": "DisciplineWorkspace.View"
+            },
+            { "join": { "source": "dw-equipment-counts", "match": { "disciplineId": "disciplineId" }, "columns": { "equipmentCount": "equipment" }, "default": 0 } },
+            {
+              "join": {
+                "source": "dw-task-counts",
+                "match": { "disciplineId": "disciplineId" },
+                "columns": { "openTasksCount": "open", "overdueTasksCount": "overdue" },
+                "default": 0
+              }
+            },
+            { "join": { "source": "dw-vdr-counts", "match": { "disciplineId": "discipline" }, "columns": { "vdrById": "items" }, "default": 0 } },
+            { "join": { "source": "dw-vdr-code-counts", "match": { "code": "discipline-code" }, "columns": { "vdrByCode": "items" }, "default": 0 } },
+            { "compute": { "vDRItemsCount": "row.vdrById + row.vdrByCode" } }
+          ]
         }
       }
     }

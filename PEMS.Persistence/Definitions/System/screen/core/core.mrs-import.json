@@ -3,306 +3,98 @@
   "key": "core.mrs-import",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "MRS Import",
-    "fa": "ورود MRS"
-  },
+  "title": { "en": "MRS Import", "fa": "ورود MRS" },
   "description": {
     "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
     "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "mrs-import",
-      "origin": {
-        "kind": "page",
-        "key": "mrs-import"
-      },
-      "replaces": [
-        "mrs-import-review"
-      ]
-    },
+    "screen": { "module": "core", "slug": "mrs-import", "origin": { "kind": "page", "key": "mrs-import" }, "replaces": ["mrs-import-review"] },
     "pages": {
       "mrs-import": {
-        "version": 1,
-        "title": {
-          "en": "MRS Import",
-          "fa": "ورود MRS"
-        },
+        "title": { "en": "MRS Import", "fa": "ورود MRS" },
         "description": {
           "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
           "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "mrs-import",
-          "regions": {
-            "content": [
-              {
-                "id": "go",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "go",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/mrs-import-upload",
-                      "text": {
-                        "en": "Upload an MRS file (.xlsx)",
-                        "fa": "بارگذاری فایل MRS (.xlsx)"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/import-center",
-                      "text": {
-                        "en": "Import center",
-                        "fa": "مرکز ورود داده"
-                      }
-                    }
-                  ]
+        "parts": {
+          "content": [
+            {
+              "id": "go",
+              "blocks": [
+                { "type": "link", "href": "/f/mrs-import-upload", "text": { "en": "Upload an MRS file (.xlsx)", "fa": "بارگذاری فایل MRS (.xlsx)" } },
+                { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+              ]
+            },
+            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "دسته‌های ورود", "en": "Import batches" } }] },
+            { "id": "batches", "component": "def:mrs-import-batches-grid" },
+            {
+              "id": "h-earlier",
+              "blocks": [
+                {
+                  "type": "heading",
+                  "level": 6,
+                  "text": { "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)", "en": "Batches from before the staged import (read only)" }
                 }
-              },
-              {
-                "id": "h-batches",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-batches",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "fa": "دسته‌های ورود",
-                        "en": "Import batches"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "batches",
-                "component": "def:mrs-import-batches-grid"
-              },
-              {
-                "id": "h-earlier",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-earlier",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)",
-                        "en": "Batches from before the staged import (read only)"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "earlier",
-                "component": "def:mrs-import-batch"
-              }
-            ]
-          },
-          "permission": "MrsImport.View"
-        }
+              ]
+            },
+            { "id": "earlier", "component": "def:mrs-import-batch" }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "MrsImport.View"
       }
     },
     "forms": {
       "mrs-import-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload an MRS file",
-          "fa": "بارگذاری فایل MRS"
-        },
-        "description": {
-          "en": "Upload an MRS file",
-          "fa": "بارگذاری فایل MRS"
-        },
-        "payload": {
-          "id": "mrs-import-upload",
-          "title": {
-            "en": "Upload an MRS file",
-            "fa": "بارگذاری فایل MRS"
-          },
-          "submitLabel": {
-            "en": "Upload and stage",
-            "fa": "بارگذاری و مرحله‌بندی"
-          },
-          "actionKey": "mrs-import-stage",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "file",
-              "label": {
-                "en": "Excel file (.xlsx, .xlsm)",
-                "fa": "فایل Excel (.xlsx, .xlsm)"
-              },
-              "kind": "file",
-              "required": true
-            },
-            {
-              "name": "sheetName",
-              "label": {
-                "en": "Sheet name (optional)",
-                "fa": "نام شیت (اختیاری)"
-              },
-              "kind": "text",
-              "maxLength": 100
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Upload an MRS file", "fa": "بارگذاری فایل MRS" },
+        "submitLabel": { "en": "Upload and stage", "fa": "بارگذاری و مرحله‌بندی" },
+        "actionKey": "mrs-import-stage",
+        "fields": [
+          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx, .xlsm)", "fa": "فایل Excel (.xlsx, .xlsm)" }, "required": true },
+          { "name": "sheetName", "label": { "en": "Sheet name (optional)", "fa": "نام شیت (اختیاری)" }, "maxLength": 100 }
+        ]
       },
       "mrs-import-commit": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت نهایی ردیف‌های ورود MRS",
-          "en": "Commit MRS import rows"
-        },
-        "description": {
-          "fa": "ثبت نهایی ردیف‌های ورود MRS",
-          "en": "Commit MRS import rows"
-        },
-        "payload": {
-          "id": "mrs-import-commit",
-          "openIn": "dialog",
-          "title": {
-            "fa": "ثبت نهایی ردیف‌های ورود MRS",
-            "en": "Commit MRS import rows"
-          },
-          "submitLabel": {
-            "fa": "ثبت نهایی ردیف‌های انتخاب‌شده",
-            "en": "Commit the chosen rows"
-          },
-          "actionKey": "mrs-import-commit",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "fa": "شناسه‌ی دسته‌ی ورود",
-                "en": "Import batch ID"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
-            },
-            {
-              "name": "rows",
-              "label": {
-                "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)",
-                "en": "Row ids (separated by commas)"
-              },
-              "kind": "text",
-              "maxLength": 4000
-            },
-            {
-              "name": "status",
-              "label": {
-                "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)",
-                "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)"
-              },
-              "kind": "text",
-              "maxLength": 60
-            }
-          ]
-        }
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "fa": "ثبت نهایی ردیف‌های ورود MRS", "en": "Commit MRS import rows" },
+        "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
+          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
+            "maxLength": 60
+          }
+        ]
       },
       "mrs-import-discard": {
-        "version": 1,
-        "title": {
-          "fa": "لغو دسته‌ی ورود MRS",
-          "en": "Discard MRS import batch"
-        },
-        "description": {
-          "fa": "لغو دسته‌ی ورود MRS",
-          "en": "Discard MRS import batch"
-        },
-        "payload": {
-          "id": "mrs-import-discard",
-          "openIn": "dialog",
-          "title": {
-            "fa": "لغو دسته‌ی ورود MRS",
-            "en": "Discard MRS import batch"
-          },
-          "submitLabel": {
-            "fa": "تأیید لغو دسته",
-            "en": "Confirm discard"
-          },
-          "actionKey": "mrs-import-discard",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "fa": "شناسه‌ی دسته‌ی ورود",
-                "en": "Import batch ID"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
-            }
-          ]
-        }
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "fa": "لغو دسته‌ی ورود MRS", "en": "Discard MRS import batch" },
+        "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true }]
       },
       "mrs-import-reject": {
-        "version": 1,
-        "title": {
-          "fa": "رد ردیف‌های ورود MRS",
-          "en": "Reject MRS import rows"
-        },
-        "description": {
-          "fa": "رد ردیف‌های ورود MRS",
-          "en": "Reject MRS import rows"
-        },
-        "payload": {
-          "id": "mrs-import-reject",
-          "openIn": "dialog",
-          "title": {
-            "fa": "رد ردیف‌های ورود MRS",
-            "en": "Reject MRS import rows"
-          },
-          "submitLabel": {
-            "fa": "تأیید رد ردیف‌ها",
-            "en": "Confirm reject"
-          },
-          "actionKey": "mrs-import-reject",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "fa": "شناسه‌ی دسته‌ی ورود",
-                "en": "Import batch ID"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "fa": "رد ردیف‌های ورود MRS", "en": "Reject MRS import rows" },
+        "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
+          { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
+          {
+            "name": "status",
+            "label": {
+              "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
+              "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
             },
-            {
-              "name": "rows",
-              "label": {
-                "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)",
-                "en": "Row ids (separated by commas)"
-              },
-              "kind": "text",
-              "maxLength": 4000
-            },
-            {
-              "name": "status",
-              "label": {
-                "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
-                "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
-              },
-              "kind": "text",
-              "maxLength": 60
-            }
-          ]
-        }
+            "maxLength": 60
+          }
+        ]
       }
     }
   }

@@ -12,7 +12,16 @@
     "model": { "module": "part-catalogue", "slug": "limits", "singleton": true },
     "menu": { "in": "admin.sub.settings", "order": 40 },
     "fields": [
-      { "slug": "low-value-up-to", "type": "decimal", "title": { "fa": "دارایی کم‌ارزش تا قیمت (ریال)", "en": "Low value asset up to (IRR)" }, "precision": 18, "scale": 0, "required": true, "min": 0, "default": 250000 }
+      {
+        "slug": "low-value-up-to",
+        "type": "decimal",
+        "title": { "fa": "دارایی کم‌ارزش تا قیمت (ریال)", "en": "Low value asset up to (IRR)" },
+        "precision": 18,
+        "scale": 0,
+        "required": true,
+        "min": 0,
+        "default": 250000
+      }
     ],
     "access": { "permissions": { "read": "PartCatalogue.Admin", "create": "PartCatalogue.Admin", "edit": "PartCatalogue.Admin", "delete": "PartCatalogue.Admin" } }
   }

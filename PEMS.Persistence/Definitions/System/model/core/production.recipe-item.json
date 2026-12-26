@@ -3,32 +3,26 @@
   "key": "production.recipe-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Recipe item",
-    "fa": "قلم دستور ساخت"
-  },
-  "description": {
-    "en": "The materials of a recipe, on the ProductionRecipeItems table.",
-    "fa": "مواد یک دستور ساخت، روی جدول ProductionRecipeItems."
-  },
+  "title": { "en": "Recipe item", "fa": "قلم دستور ساخت" },
+  "description": { "en": "The materials of a recipe, on the ProductionRecipeItems table.", "fa": "مواد یک دستور ساخت، روی جدول ProductionRecipeItems." },
   "payload": {
     "model": { "module": "production", "slug": "recipe-item", "titleField": "material-name" },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" },
+        "same": [
+          "production-recipe",
+          "sequence-no",
+          "material-code",
+          "material-name",
+          "item-type",
+          "standard-quantity-per-base",
+          "unit",
+          "scrap-allowance-percent",
+          "is-critical",
+          "notes"
+        ],
         "write": true,
-        "columns": {
-          "production-recipe": "ProductionRecipeId",
-          "sequence-no": "SequenceNo",
-          "material-code": "MaterialCode",
-          "material-name": "MaterialName",
-          "item-type": "ItemType",
-          "standard-quantity-per-base": "StandardQuantityPerBase",
-          "unit": "Unit",
-          "scrap-allowance-percent": "ScrapAllowancePercent",
-          "is-critical": "IsCritical",
-          "notes": "Notes"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -154,15 +148,15 @@
           ]
         },
         "fields": [
-          { "name": "productionRecipeId", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "kind": "number", "required": true },
-          { "name": "sequence", "label": { "en": "Sequence", "fa": "ترتیب" }, "kind": "number" },
-          { "name": "componentCode", "label": { "en": "Component code", "fa": "کد قلم" }, "required": true, "maxLength": 64 },
-          { "name": "componentName", "label": { "en": "Component name", "fa": "نام قلم" }, "required": true, "maxLength": 200 },
-          { "name": "itemType", "label": { "en": "Item type", "fa": "نوع قلم" }, "kind": "select", "optionsFrom": "production.recipe-item.item-type.options" },
-          { "name": "quantityPerBaseOutput", "label": { "en": "Quantity per base output", "fa": "مقدار به ازای خروجی پایه" }, "kind": "number", "required": true },
-          { "name": "unit", "maxLength": 24 },
-          { "name": "scrapAllowancePercent", "label": { "en": "Scrap allowance (%)", "fa": "درصد پرت مجاز" }, "kind": "number" },
-          { "name": "isCritical", "label": { "en": "Critical component", "fa": "قلم بحرانی" }, "kind": "checkbox" },
+          { "field": "production-recipe", "kind": "number", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "optionsFrom": null },
+          { "field": "sequence-no", "name": "sequence", "min": null },
+          { "field": "material-code", "name": "componentCode" },
+          { "field": "material-name", "name": "componentName" },
+          { "field": "item-type", "maxLength": null },
+          { "field": "standard-quantity-per-base", "name": "quantityPerBaseOutput", "required": true },
+          { "field": "unit", "maxLength": 24 },
+          { "field": "scrap-allowance-percent" },
+          { "field": "is-critical" },
           "notes"
         ]
       }

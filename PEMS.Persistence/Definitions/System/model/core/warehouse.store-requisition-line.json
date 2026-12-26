@@ -3,10 +3,7 @@
   "key": "warehouse.store-requisition-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف درخواست کالا",
-    "en": "Store requisition line"
-  },
+  "title": { "fa": "ردیف درخواست کالا", "en": "Store requisition line" },
   "description": {
     "fa": "یک متریال از درخواست کالا روی جدول StoreRequisitionLines: مقدار درخواستی، تأییدشده و تحویل‌شده. ردیف فقط در وضعیت پیش‌نویس افزوده می‌شود.",
     "en": "One material of a store requisition on the table StoreRequisitionLines: requested, approved and issued quantities. A line is added while the requisition is a draft."
@@ -17,16 +14,9 @@
       "adopt": {
         "entity": "StoreRequisitionLine",
         "table": { "name": "StoreRequisitionLines", "key": "StoreRequisitionLineId" },
+        "same": ["store-requisition", "material-item", "requested-quantity", "approved-quantity", "issued-quantity"],
+        "columns": { "uom": "UomId", "work-order-material": "WorkOrderMaterialId" },
         "write": true,
-        "columns": {
-          "store-requisition": "StoreRequisitionId",
-          "material-item": "MaterialItemId",
-          "requested-quantity": "RequestedQuantity",
-          "approved-quantity": "ApprovedQuantity",
-          "issued-quantity": "IssuedQuantity",
-          "uom": "UomId",
-          "work-order-material": "WorkOrderMaterialId"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -136,43 +126,34 @@
       },
       "store-requisition-set-approved": {
         "title": { "en": "Set the approved quantity of a line", "fa": "تعیین مقدار تأییدشده‌ی یک قلم" },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
-          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
-          { "name": "approved", "label": { "en": "Approved quantity", "fa": "مقدار تأییدشده" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
+          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "field": "approved-quantity", "name": "approved", "required": true }
+        ]
       }
     },
     "sources": {
       "store-requisition-materials": {
-        "version": 1,
         "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "description": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } },
-          "permission": "StoreRequisition.View"
-        }
+        "permission": "StoreRequisition.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} - {description}",
+        "order": "material-code",
+        "where": { "is-stock-item": true }
       }
     },
     "actions": {
       "store-requisition-add-line": {
-        "version": 1,
         "title": { "fa": "افزودن ردیف", "en": "Add a line" },
-        "description": { "fa": "افزودن ردیف", "en": "Add a line" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "StoreRequisition.Create",
-          "parameters": {
-            "recordType": "warehouse.store-requisition-line",
-            "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
-          },
-          "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
-          "redirect": "/p/store-requisition-details?id={storeRequisitionId}"
-        }
+        "permission": "StoreRequisition.Create",
+        "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
+        "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
+        "handler": "record.create",
+        "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
       }
     }
   }

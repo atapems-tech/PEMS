@@ -3,10 +3,7 @@
   "key": "work.pm-plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی نگهداری پیشگیرانه",
-    "en": "Preventive maintenance plan"
-  },
+  "title": { "fa": "برنامه‌ی نگهداری پیشگیرانه", "en": "Preventive maintenance plan" },
   "description": {
     "fa": "برنامه‌ی نگهداری روی جدول MaintenancePlans: فهرست برنامه‌ها با تجهیز، استراتژی، بحرانیت و دیرکرد، و ثبت قرائت کنتور که سررسید کنتوری بعدی را جلو می‌برد.",
     "en": "The maintenance plan on the MaintenancePlans table: the list of plans with equipment, strategy, criticality and the overdue flag, and the meter reading that moves the next meter due."
@@ -18,25 +15,24 @@
       "adopt": {
         "entity": "MaintenancePlan",
         "table": { "name": "MaintenancePlans", "key": "MaintenancePlanId" },
-        "columns": {
-          "plan-number": "PlanNumber",
-          "title": "Title",
-          "equipment": "EquipmentId",
-          "strategy": "MaintenanceStrategyId",
-          "strategy-assignment": "MaintenanceStrategyAssignmentId",
-          "job-plan": "JobPlanId",
-          "trigger-type": "TriggerType",
-          "interval-days": "IntervalDays",
-          "meter-type": "MeterType",
-          "meter-interval": "MeterInterval",
-          "last-execution-meter-reading": "LastExecutionMeterReading",
-          "next-due-meter-reading": "NextDueMeterReading",
-          "schedule-mode": "ScheduleMode",
-          "last-execution-date": "LastExecutionDate",
-          "last-completion-date": "LastCompletionDate",
-          "next-due-date": "NextDueDate",
-          "description": "Description"
-        },
+        "same": [
+          "plan-number",
+          "title",
+          "equipment",
+          "job-plan",
+          "trigger-type",
+          "interval-days",
+          "meter-type",
+          "meter-interval",
+          "last-execution-meter-reading",
+          "next-due-meter-reading",
+          "schedule-mode",
+          "last-execution-date",
+          "last-completion-date",
+          "next-due-date",
+          "description"
+        ],
+        "columns": { "strategy": "MaintenanceStrategyId", "strategy-assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -168,14 +164,10 @@
           "content": [
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/p/maintenance-plan-assignments", "text": { "en": "New plan", "fa": "برنامه‌ی جدید" } },
-                  { "type": "link", "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/maintenance-plan-assignments", "text": { "en": "New plan", "fa": "برنامه‌ی جدید" } },
+                { "type": "link", "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
+              ]
             },
             { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
@@ -323,11 +315,7 @@
             {
               "as": "plan",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "work.pm-plan",
-                "missing": { "fa": "برنامه‌ی نگهداری پیدا نشد.", "en": "The maintenance plan was not found." },
-                "permission": "MaintenancePlan.Edit"
-              },
+              "parameters": { "missing": { "fa": "برنامه‌ی نگهداری پیدا نشد.", "en": "The maintenance plan was not found." }, "permission": "MaintenancePlan.Edit" },
               "values": { "id": "field:planId" }
             },
             {
@@ -343,11 +331,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "planId", "label": { "fa": "شناسه‌ی برنامه", "en": "Plan id" }, "kind": "number", "required": true },
-          { "name": "currentReading", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
+          { "name": "planId", "kind": "number", "label": { "fa": "شناسه‌ی برنامه", "en": "Plan id" }, "required": true },
+          { "name": "currentReading", "kind": "number", "label": { "fa": "قرائت فعلی", "en": "Current reading" }, "required": true }
+        ]
       },
       "maintenance-plan-create": {
         "title": { "en": "New maintenance plan", "fa": "برنامه‌ی نگهداری جدید" },
@@ -511,23 +499,17 @@
             {
               "as": "plan",
               "handler": "record.create",
-              "values": {
-                "title": "step:r.title",
-                "equipment": "step:a.equipment",
-                "strategy": "step:a.strategy",
-                "assignment": "step:a.id",
-                "jobPlan": "field:jobPlanId",
-                "trigger": "step:t.trigger",
-                "interval": "step:n.interval",
-                "due": "step:n.due",
-                "meterType": "step:n.metertype",
-                "meterInterval": "step:n.meterinterval",
-                "mode": "step:n.mode",
-                "description": "field:description"
-              },
+              "writes": ["description"],
               "parameters": {
-                "recordType": "work.pm-plan",
                 "gate": "create",
+                "required": ["title"],
+                "unique": [
+                  {
+                    "fields": ["equipment", "title"],
+                    "where": { "is-active": true },
+                    "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
+                  }
+                ],
                 "map": {
                   "title": "title",
                   "equipment": "equipment",
@@ -539,68 +521,25 @@
                   "due": "next-due-date",
                   "meterType": "meter-type",
                   "meterInterval": "meter-interval",
-                  "mode": "schedule-mode",
-                  "description": "description"
-                },
-                "required": ["title"],
-                "unique": [
-                  {
-                    "fields": ["equipment", "title"],
-                    "where": { "is-active": true },
-                    "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
-                  }
-                ]
+                  "mode": "schedule-mode"
+                }
+              },
+              "values": {
+                "title": "step:r.title",
+                "equipment": "step:a.equipment",
+                "strategy": "step:a.strategy",
+                "assignment": "step:a.id",
+                "jobPlan": "field:jobPlanId",
+                "trigger": "step:t.trigger",
+                "interval": "step:n.interval",
+                "due": "step:n.due",
+                "meterType": "step:n.metertype",
+                "meterInterval": "step:n.meterinterval",
+                "mode": "step:n.mode"
               }
             }
           ]
         },
-        "fields": [
-          { "name": "tag", "label": { "en": "Tag", "fa": "تگ" }, "readOnly": true },
-          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "optionsFrom": null, "required": null },
-          { "name": "failureMode", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "readOnly": true },
-          { "name": "title", "minLength": 5, "messages": { "required": { "en": "The title is required.", "fa": "عنوان الزامی است." } } },
-          { "name": "triggerType", "label": { "en": "Trigger type", "fa": "نوع محرک" }, "kind": "select", "optionsFrom": "work.pm-plan.trigger-type.options" },
-          {
-            "name": "intervalDays",
-            "label": { "en": "Interval (days)", "fa": "بازه (روز)" },
-            "kind": "number",
-            "min": 1,
-            "visible": "values.triggerType in ['Calendar', 'Both']"
-          },
-          { "name": "suggestedInterval", "label": { "en": "Suggested interval for the criticality", "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت" }, "readOnly": true },
-          { "name": "nextDueDate", "label": { "en": "Next due date", "fa": "سررسید بعدی" }, "kind": "date", "visible": "values.triggerType in ['Calendar', 'Both']" },
-          {
-            "name": "allowPastDueDate",
-            "label": { "en": "Allow a due date in the past", "fa": "اجازه‌ی سررسید گذشته" },
-            "kind": "switch",
-            "visible": "values.triggerType in ['Calendar', 'Both']"
-          },
-          {
-            "name": "meterType",
-            "label": { "en": "Meter type", "fa": "نوع کنتور" },
-            "kind": "select",
-            "optionsFrom": "work.pm-plan.meter-type.options",
-            "visible": "values.triggerType in ['Meter', 'Both']"
-          },
-          {
-            "name": "meterInterval",
-            "label": { "en": "Meter interval", "fa": "بازه‌ی کنتور" },
-            "kind": "number",
-            "min": 0.01,
-            "visible": "values.triggerType in ['Meter', 'Both']"
-          },
-          { "name": "scheduleMode", "label": { "en": "Schedule mode", "fa": "حالت زمان‌بندی" }, "kind": "select", "optionsFrom": "work.pm-plan.schedule-mode.options" },
-          {
-            "name": "jobPlanId",
-            "label": { "en": "Job plan", "fa": "طرح کار" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "maintenance-plan-job-plans",
-            "searched": true,
-            "messages": { "required": { "en": "The job plan is required.", "fa": "طرح کار الزامی است." } }
-          },
-          { "name": "description", "kind": "textArea", "maxLength": 2000, "span": null }
-        ],
         "reads": {
           "maintenance-plan-form": {
             "title": { "en": "Values of a new maintenance plan", "fa": "مقادیر برنامه‌ی نگهداری جدید" },
@@ -734,7 +673,34 @@
               "scheduleMode": "literal:Fixed"
             }
           }
-        }
+        },
+        "fields": [
+          { "name": "tag", "label": { "en": "Tag", "fa": "تگ" }, "readOnly": true },
+          { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "optionsFrom": null, "required": null },
+          { "name": "failureMode", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "readOnly": true },
+          { "field": "title", "minLength": 5, "messages": { "required": { "en": "The title is required.", "fa": "عنوان الزامی است." } } },
+          { "field": "trigger-type" },
+          { "field": "interval-days", "min": 1, "visible": "values.triggerType in ['Calendar', 'Both']" },
+          { "name": "suggestedInterval", "label": { "en": "Suggested interval for the criticality", "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت" }, "readOnly": true },
+          { "field": "next-due-date", "kind": "date", "label": { "en": "Next due date", "fa": "سررسید بعدی" }, "visible": "values.triggerType in ['Calendar', 'Both']" },
+          {
+            "name": "allowPastDueDate",
+            "kind": "switch",
+            "label": { "en": "Allow a due date in the past", "fa": "اجازه‌ی سررسید گذشته" },
+            "visible": "values.triggerType in ['Calendar', 'Both']"
+          },
+          { "field": "meter-type", "visible": "values.triggerType in ['Meter', 'Both']" },
+          { "field": "meter-interval", "min": 0.01, "visible": "values.triggerType in ['Meter', 'Both']" },
+          { "field": "schedule-mode" },
+          {
+            "field": "job-plan",
+            "required": true,
+            "optionsFrom": "maintenance-plan-job-plans",
+            "searched": true,
+            "messages": { "required": { "en": "The job plan is required.", "fa": "طرح کار الزامی است." } }
+          },
+          { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }
+        ]
       },
       "maintenance-plan-generate-due": {
         "title": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" },
@@ -874,7 +840,6 @@
                 "as": "plan",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "work.pm-plan",
                   "match": { "id": "plan" },
                   "where": { "is-active": true, "schedule-mode": "Floating" },
                   "missing": { "fa": "برنامه‌ی نگهداری پیدا نشد.", "en": "The maintenance plan was not found." },
@@ -967,7 +932,6 @@
               "as": "plan",
               "handler": "record.read",
               "parameters": {
-                "recordType": "work.pm-plan",
                 "match": { "id": "plan" },
                 "where": {
                   "is-active": true,
@@ -1201,20 +1165,19 @@
             }
           ]
         },
-        "fields": [{ "name": "planId", "label": { "en": "Plan id", "fa": "شناسه‌ی برنامه" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "planId", "kind": "number", "label": { "en": "Plan id", "fa": "شناسه‌ی برنامه" }, "required": true }]
       }
     },
     "sources": {
       "maintenance-plan-job-plans": {
-        "version": 1,
         "title": { "en": "Job plans", "fa": "طرح‌های کار" },
         "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "work.job-plan", "label": "{job-plan-number} - {title}", "order": "job-plan-number" }
-        }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "work.job-plan",
+        "label": "{job-plan-number} - {title}",
+        "order": "job-plan-number"
       }
     }
   }

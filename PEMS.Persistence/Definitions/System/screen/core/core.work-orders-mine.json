@@ -3,212 +3,88 @@
   "key": "core.work-orders-mine",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "My work orders",
-    "fa": "دستورکارهای من"
-  },
-  "description": {
-    "en": "My work orders",
-    "fa": "دستورکارهای من"
-  },
+  "title": { "en": "My work orders", "fa": "دستورکارهای من" },
+  "description": { "en": "My work orders", "fa": "دستورکارهای من" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "work-orders-mine",
-      "origin": {
-        "kind": "page",
-        "key": "work-orders-mine"
-      }
-    },
+    "screen": { "module": "core", "slug": "work-orders-mine", "origin": { "kind": "page", "key": "work-orders-mine" } },
     "pages": {
       "work-orders-mine": {
-        "version": 1,
-        "title": {
-          "en": "My work orders",
-          "fa": "دستورکارهای من"
-        },
-        "description": {
-          "en": "My work orders",
-          "fa": "دستورکارهای من"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "work-orders-mine",
-          "permission": "WorkOrder.View",
-          "regions": {
-            "content": [
-              {
+        "title": { "en": "My work orders", "fa": "دستورکارهای من" },
+        "parts": {
+          "content": [
+            {
+              "id": "work-orders-mine-notice",
+              "component": "record-view",
+              "settings": { "variant": "minimal" },
+              "inputs": {
                 "id": "work-orders-mine-notice",
-                "component": "record-view",
-                "settings": {
-                  "variant": "minimal"
-                },
-                "inputs": {
-                  "id": "work-orders-mine-notice",
-                  "fields": [],
-                  "notices": [
-                    {
-                      "when": "unlinked",
-                      "tone": "warning",
-                      "icon": "bi-person-exclamation",
-                      "text": {
-                        "en": "Your user account is not linked to an employee record, so no work order can be assigned to you. Ask an administrator to link it.",
-                        "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین دستورکاری به شما تخصیص نمی‌یابد. از مدیر سیستم بخواهید آن را متصل کند."
-                      }
+                "fields": [],
+                "notices": [
+                  {
+                    "when": "unlinked",
+                    "tone": "warning",
+                    "icon": "bi-person-exclamation",
+                    "text": {
+                      "en": "Your user account is not linked to an employee record, so no work order can be assigned to you. Ask an administrator to link it.",
+                      "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین دستورکاری به شما تخصیص نمی‌یابد. از مدیر سیستم بخواهید آن را متصل کند."
                     }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/work-orders-mine-account",
-                    "first": true
                   }
-                }
+                ]
               },
-              {
-                "id": "filters",
-                "component": "page-filters",
-                "inputs": {
-                  "id": "work-orders-mine-filters",
-                  "resetUrl": "/p/work-orders-mine",
-                  "fields": [
-                    {
-                      "name": "equipmentId",
-                      "kind": "select",
-                      "label": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      },
-                      "value": "{{params.equipmentId}}"
-                    },
-                    {
-                      "name": "status",
-                      "kind": "select",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      },
-                      "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "Open",
-                          "label": {
-                            "en": "Open",
-                            "fa": "باز"
-                          }
-                        },
-                        {
-                          "value": "Assigned",
-                          "label": {
-                            "en": "Assigned",
-                            "fa": "تخصیص‌یافته"
-                          }
-                        },
-                        {
-                          "value": "InProgress",
-                          "label": {
-                            "en": "In progress",
-                            "fa": "در حال انجام"
-                          }
-                        },
-                        {
-                          "value": "Completed",
-                          "label": {
-                            "en": "Completed",
-                            "fa": "تکمیل‌شده"
-                          }
-                        },
-                        {
-                          "value": "Closed",
-                          "label": {
-                            "en": "Closed",
-                            "fa": "بسته‌شده"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "bindings": {
-                  "filterOptions": [
-                    {
-                      "field": "equipmentId",
-                      "source": "/d/equipment-options",
-                      "valueField": "value",
-                      "labelField": "label",
-                      "searched": true
-                    }
-                  ]
-                },
-                "settings": {
-                  "variant": "minimal"
-                }
+              "bindings": { "record": { "source": "/d/work-orders-mine-account", "first": true } }
+            },
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "work-orders-mine-filters",
+                "resetUrl": "/p/work-orders-mine",
+                "fields": [
+                  { "name": "equipmentId", "kind": "select", "label": { "en": "Equipment", "fa": "تجهیز" }, "value": "{{params.equipmentId}}" },
+                  {
+                    "name": "status",
+                    "kind": "select",
+                    "label": { "en": "Status", "fa": "وضعیت" },
+                    "value": "{{params.status}}",
+                    "options": [
+                      { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
+                      { "value": "Assigned", "label": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
+                      { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
+                      { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+                      { "value": "Closed", "label": { "en": "Closed", "fa": "بسته‌شده" } }
+                    ]
+                  }
+                ]
               },
-              {
-                "id": "counts",
-                "component": "def:work-orders-mine-counts"
-              },
-              {
-                "id": "links",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "work-orders-mine-links",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/work-orders",
-                      "text": {
-                        "en": "All work orders",
-                        "fa": "همه‌ی دستورکارها"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/maintenance-calendar",
-                      "text": {
-                        "en": "Maintenance calendar",
-                        "fa": "تقویم نگهداری"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "list",
-                "component": "def:work-order-mine",
-                "inputs": {
-                  "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}"
-                }
+              "bindings": { "filterOptions": [{ "field": "equipmentId", "source": "/d/equipment-options", "valueField": "value", "labelField": "label", "searched": true }] },
+              "settings": { "variant": "minimal" }
+            },
+            { "id": "counts", "component": "def:work-orders-mine-counts" },
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "work-orders-mine-links",
+                "blocks": [
+                  { "type": "link", "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } },
+                  { "type": "link", "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
+                ]
               }
-            ]
-          }
-        }
+            },
+            { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}" } }
+          ]
+        },
+        "layout": "list-page",
+        "permission": "WorkOrder.View"
       }
     },
     "sources": {
       "work-orders-mine-account": {
-        "version": 1,
-        "title": {
-          "en": "My employee record",
-          "fa": "رکورد کارمندی من"
-        },
-        "description": {
-          "en": "Whether the account of the signed-in user is linked to an employee",
-          "fa": "آیا حساب کاربر به کارمندی وصل است"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "user-row",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "computed": [
-              {
-                "name": "unlinked",
-                "expression": "user.employee == null"
-              }
-            ]
-          }
-        }
+        "title": { "en": "My employee record", "fa": "رکورد کارمندی من" },
+        "description": { "en": "Whether the account of the signed-in user is linked to an employee", "fa": "آیا حساب کاربر به کارمندی وصل است" },
+        "permission": "WorkOrder.View",
+        "provider": "user-row",
+        "computed": [{ "name": "unlinked", "expression": "user.employee == null" }]
       }
     }
   }

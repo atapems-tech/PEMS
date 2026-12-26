@@ -3,10 +3,7 @@
   "key": "assets.instrument",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ابزار دقیق",
-    "en": "Instrument"
-  },
+  "title": { "fa": "ابزار دقیق", "en": "Instrument" },
   "description": {
     "fa": "پروفایل ابزار دقیق یک تجهیز روی جدول Instruments: فهرست اصلی با وضعیت کالیبراسیون (سررسید گذشته، ظرف ۳۰ روز، OK، نامشخص)، سربرگ شناسنامه، شمارنده‌ها، ثبت کالیبراسیون که تاریخ آخرین کالیبراسیون و سررسید بعدی ابزار را هم می‌نویسد و درخواست کار از روی علت و معلول در تعریف است.",
     "en": "The instrument profile of an equipment on the Instruments table: the master list with its calibration status (overdue, due within 30 days, OK, unknown), the passport head, the counts, the calibration that also sets the last and next due date of the instrument, and the work request raised from a cause and effect are data."
@@ -24,47 +21,45 @@
     "storage": {
       "adopt": {
         "entity": "Instrument",
+        "same": [
+          "equipment",
+          "instrument-type",
+          "unit",
+          "signal-type",
+          "loop-number",
+          "system",
+          "signal-class",
+          "process-variable",
+          "accuracy",
+          "output-signal",
+          "power-supply",
+          "communication",
+          "process-connection",
+          "electrical-connection",
+          "hazardous-area",
+          "ex-protection",
+          "zone",
+          "gas-group",
+          "temp-class",
+          "fail-action",
+          "junction-box",
+          "marshalling-cabinet",
+          "cable-number",
+          "barrier-relay",
+          "system-cabinet",
+          "current-status",
+          "range-min",
+          "range-max",
+          "alarm-setpoint",
+          "trip-setpoint",
+          "calibration-interval",
+          "last-calibration-date",
+          "next-calibration-due",
+          "last-maintenance-date",
+          "next-maintenance-due"
+        ],
+        "columns": { "ip-rating": "IPRating", "sil": "SIL", "io-card-channel": "IOCardChannel" },
         "write": true,
-        "columns": {
-          "equipment": "EquipmentId",
-          "instrument-type": "InstrumentType",
-          "unit": "Unit",
-          "signal-type": "SignalType",
-          "loop-number": "LoopNumber",
-          "system": "System",
-          "signal-class": "SignalClass",
-          "process-variable": "ProcessVariable",
-          "accuracy": "Accuracy",
-          "output-signal": "OutputSignal",
-          "power-supply": "PowerSupply",
-          "communication": "Communication",
-          "ip-rating": "IPRating",
-          "process-connection": "ProcessConnection",
-          "electrical-connection": "ElectricalConnection",
-          "hazardous-area": "HazardousArea",
-          "ex-protection": "ExProtection",
-          "zone": "Zone",
-          "gas-group": "GasGroup",
-          "temp-class": "TempClass",
-          "fail-action": "FailAction",
-          "sil": "SIL",
-          "junction-box": "JunctionBox",
-          "marshalling-cabinet": "MarshallingCabinet",
-          "cable-number": "CableNumber",
-          "barrier-relay": "BarrierRelay",
-          "io-card-channel": "IOCardChannel",
-          "system-cabinet": "SystemCabinet",
-          "current-status": "CurrentStatus",
-          "range-min": "RangeMin",
-          "range-max": "RangeMax",
-          "alarm-setpoint": "AlarmSetpoint",
-          "trip-setpoint": "TripSetpoint",
-          "calibration-interval": "CalibrationInterval",
-          "last-calibration-date": "LastCalibrationDate",
-          "next-calibration-due": "NextCalibrationDue",
-          "last-maintenance-date": "LastMaintenanceDate",
-          "next-maintenance-due": "NextMaintenanceDue"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -165,24 +160,24 @@
         "parts": {
           "content": [
             {
-              "id": "k-total",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "total" }, "first": true } }
-            },
-            {
-              "id": "k-overdue",
-              "component": "kpi-tile",
-              "settings": { "tone": "danger" },
-              "inputs": { "label": { "en": "Calibration overdue", "fa": "کالیبراسیون عقب‌افتاده" }, "icon": "bi-clock-history" },
-              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "overdue" }, "first": true } }
-            },
-            {
-              "id": "k-due-soon",
-              "component": "kpi-tile",
-              "settings": { "tone": "warning" },
-              "inputs": { "label": { "en": "Due within 30 days", "fa": "سررسید تا ۳۰ روز" }, "icon": "bi-hourglass-split" },
-              "bindings": { "record": { "source": "/d/instrument-counts", "map": { "value": "dueSoon" }, "first": true } }
+              "source": "/d/instrument-counts",
+              "tiles": [
+                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
+                {
+                  "id": "k-overdue",
+                  "value": "overdue",
+                  "label": { "en": "Calibration overdue", "fa": "کالیبراسیون عقب‌افتاده" },
+                  "icon": "bi-clock-history",
+                  "settings": { "tone": "danger" }
+                },
+                {
+                  "id": "k-due-soon",
+                  "value": "dueSoon",
+                  "label": { "en": "Due within 30 days", "fa": "سررسید تا ۳۰ روز" },
+                  "icon": "bi-hourglass-split",
+                  "settings": { "tone": "warning" }
+                }
+              ]
             },
             {
               "id": "export",
@@ -334,25 +329,18 @@
           "unique": [{ "fields": ["equipment"], "message": { "en": "This equipment already has an instrument profile.", "fa": "این تجهیز از قبل پروفایل ابزار دارد." } }]
         },
         "fields": [
-          {
-            "name": "equipmentId",
-            "label": { "en": "Equipment", "fa": "تجهیز" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "equipment-options",
-            "searched": true
-          },
-          { "name": "instrumentType", "label": { "en": "Instrument type", "fa": "نوع ابزار" }, "required": true, "maxLength": 100 },
-          { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "maxLength": 100 },
-          { "name": "system", "maxLength": 100 },
-          { "name": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" }, "maxLength": 100 },
-          { "name": "rangeMin", "label": { "en": "Range min", "fa": "حداقل محدوده" }, "kind": "number" },
-          { "name": "rangeMax", "label": { "en": "Range max", "fa": "حداکثر محدوده" }, "kind": "number" },
-          { "name": "unit", "maxLength": 50 },
-          { "name": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" }, "maxLength": 100 },
-          { "name": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 100 },
-          { "name": "accuracy", "maxLength": 100 },
-          { "name": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" }, "kind": "number" }
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "instrument-type", "maxLength": 100 },
+          { "field": "loop-number", "maxLength": 100 },
+          { "field": "system", "maxLength": 100 },
+          { "field": "signal-class", "maxLength": 100 },
+          { "field": "range-min" },
+          { "field": "range-max" },
+          { "field": "unit", "maxLength": 50 },
+          { "field": "signal-type", "maxLength": 100 },
+          { "field": "process-variable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 100 },
+          { "field": "accuracy", "maxLength": 100 },
+          { "field": "calibration-interval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } }
         ]
       },
       "instrument-edit": {
@@ -434,299 +422,266 @@
           "required": ["instrument-type"]
         },
         "fields": [
-          { "name": "instrumentType", "label": { "en": "Instrument type", "fa": "نوع ابزار" }, "required": true, "maxLength": 100 },
-          { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "maxLength": 200 },
-          { "name": "system", "maxLength": 200 },
-          { "name": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" }, "maxLength": 200 },
-          {
-            "name": "currentStatus",
-            "label": { "en": "Current status", "fa": "وضعیت فعلی" },
-            "kind": "select",
-            "optionsFrom": "assets.instrument.current-status.options"
-          },
-          { "name": "unit", "maxLength": 200 },
-          { "name": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" }, "maxLength": 200 },
-          { "name": "rangeMin", "label": { "en": "Range min", "fa": "حداقل محدوده" }, "kind": "number" },
-          { "name": "rangeMax", "label": { "en": "Range max", "fa": "حداکثر محدوده" }, "kind": "number" },
-          { "name": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 200 },
-          { "name": "accuracy", "maxLength": 200 },
-          { "name": "outputSignal", "label": { "en": "Output signal", "fa": "سیگنال خروجی" }, "maxLength": 200 },
-          { "name": "powerSupply", "label": { "en": "Power supply", "fa": "تغذیه" }, "maxLength": 200 },
-          { "name": "communication", "label": { "en": "Communication", "fa": "ارتباط" }, "maxLength": 200 },
-          { "name": "ipRating", "label": { "en": "IP rating", "fa": "درجه IP" }, "maxLength": 200 },
-          { "name": "processConnection", "label": { "en": "Process connection", "fa": "اتصال فرآیند" }, "maxLength": 200 },
-          { "name": "electricalConnection", "label": { "en": "Electrical connection", "fa": "اتصال الکتریکی" }, "maxLength": 200 },
-          { "name": "hazardousArea", "label": { "en": "Hazardous area", "fa": "منطقه خطرناک" }, "maxLength": 200 },
-          { "name": "exProtection", "label": { "en": "Ex protection", "fa": "حفاظت Ex" }, "maxLength": 200 },
-          { "name": "zone", "maxLength": 200 },
-          { "name": "gasGroup", "label": { "en": "Gas group", "fa": "گروه گاز" }, "maxLength": 200 },
-          { "name": "tempClass", "label": { "en": "Temperature class", "fa": "کلاس دما" }, "maxLength": 200 },
-          { "name": "failAction", "label": { "en": "Fail action", "fa": "اقدام خرابی" }, "maxLength": 200 },
-          { "name": "sil", "maxLength": 200 },
-          { "name": "junctionBox", "label": { "en": "Junction box", "fa": "جانکشن باکس" }, "maxLength": 200 },
-          { "name": "marshallingCabinet", "label": { "en": "Marshalling cabinet", "fa": "کابینت مارشالینگ" }, "maxLength": 200 },
-          { "name": "cableNumber", "label": { "en": "Cable number", "fa": "شماره کابل" }, "maxLength": 200 },
-          { "name": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" }, "maxLength": 200 },
-          { "name": "ioCardChannel", "label": { "en": "IO card channel", "fa": "کانال کارت IO" }, "maxLength": 200 },
-          { "name": "systemCabinet", "label": { "en": "System cabinet", "fa": "کابینت سیستم" }, "maxLength": 200 },
-          { "name": "alarmSetpoint", "label": { "en": "Alarm setpoint", "fa": "نقطه آلارم" }, "kind": "number" },
-          { "name": "tripSetpoint", "label": { "en": "Trip setpoint", "fa": "نقطه تریپ" }, "kind": "number" },
-          { "name": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" }, "kind": "number" }
+          { "field": "instrument-type", "maxLength": 100 },
+          { "field": "loop-number", "maxLength": 200 },
+          { "field": "system", "maxLength": 200 },
+          { "field": "signal-class", "maxLength": 200 },
+          { "field": "current-status" },
+          { "field": "unit", "maxLength": 200 },
+          { "field": "signal-type", "maxLength": 200 },
+          { "field": "range-min" },
+          { "field": "range-max" },
+          { "field": "process-variable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" }, "maxLength": 200 },
+          { "field": "accuracy", "maxLength": 200 },
+          { "field": "output-signal", "maxLength": 200 },
+          { "field": "power-supply", "label": { "en": "Power supply", "fa": "تغذیه" }, "maxLength": 200 },
+          { "field": "communication", "label": { "en": "Communication", "fa": "ارتباط" }, "maxLength": 200 },
+          { "field": "ip-rating", "label": { "en": "IP rating", "fa": "درجه IP" }, "maxLength": 200 },
+          { "field": "process-connection", "label": { "en": "Process connection", "fa": "اتصال فرآیند" }, "maxLength": 200 },
+          { "field": "electrical-connection", "maxLength": 200 },
+          { "field": "hazardous-area", "label": { "en": "Hazardous area", "fa": "منطقه خطرناک" }, "maxLength": 200 },
+          { "field": "ex-protection", "maxLength": 200 },
+          { "field": "zone", "maxLength": 200 },
+          { "field": "gas-group", "maxLength": 200 },
+          { "field": "temp-class", "maxLength": 200 },
+          { "field": "fail-action", "label": { "en": "Fail action", "fa": "اقدام خرابی" }, "maxLength": 200 },
+          { "field": "sil", "maxLength": 200 },
+          { "field": "junction-box", "label": { "en": "Junction box", "fa": "جانکشن باکس" }, "maxLength": 200 },
+          { "field": "marshalling-cabinet", "maxLength": 200 },
+          { "field": "cable-number", "maxLength": 200 },
+          { "field": "barrier-relay", "maxLength": 200 },
+          { "field": "io-card-channel", "label": { "en": "IO card channel", "fa": "کانال کارت IO" }, "maxLength": 200 },
+          { "field": "system-cabinet", "maxLength": 200 },
+          { "field": "alarm-setpoint", "label": { "en": "Alarm setpoint", "fa": "نقطه آلارم" } },
+          { "field": "trip-setpoint", "label": { "en": "Trip setpoint", "fa": "نقطه تریپ" } },
+          { "field": "calibration-interval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } }
         ]
       }
     },
     "sources": {
       "instrument-head": {
-        "version": 1,
         "title": { "en": "Instrument head", "fa": "ابزار Head" },
-        "description": { "en": "Instrument head", "fa": "ابزار Head" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.instrument",
-            "fields": [
-              "id",
-              "equipment",
-              "instrument-type",
-              "loop-number",
-              "system",
-              "signal-class",
-              "process-variable",
-              "range-min",
-              "range-max",
-              "unit",
-              "signal-type",
-              "accuracy",
-              "current-status",
-              "calibration-interval",
-              "last-calibration-date",
-              "next-calibration-due",
-              "is-active",
-              "output-signal",
-              "power-supply",
-              "communication",
-              "ip-rating",
-              "process-connection",
-              "electrical-connection",
-              "hazardous-area",
-              "ex-protection",
-              "zone",
-              "gas-group",
-              "temp-class",
-              "fail-action",
-              "alarm-setpoint",
-              "trip-setpoint",
-              "sil",
-              "junction-box",
-              "marshalling-cabinet",
-              "cable-number",
-              "barrier-relay",
-              "io-card-channel",
-              "system-cabinet"
-            ],
-            "where": { "id": "param:id" },
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
-              { "name": "equipmentName", "field": "equipment", "label": "Name" },
-              { "name": "manufacturer", "field": "equipment", "label": "Manufacturer" },
-              { "name": "model", "field": "equipment", "label": "Model" },
-              { "name": "description", "field": "equipment", "label": "Description" }
-            ],
-            "counts": [
-              {
-                "name": "latestMaintenanceDate",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "execution-date",
-                "order": "execution-date",
-                "everyRow": true
-              },
-              {
-                "name": "latestAction",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "action-taken",
-                "order": "execution-date",
-                "everyRow": true
-              },
-              {
-                "name": "latestDescription",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "description",
-                "order": "execution-date",
-                "everyRow": true
-              }
-            ],
-            "computed": [
-              {
-                "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-              },
-              {
-                "name": "range",
-                "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))"
-              },
-              {
-                "name": "setpoints",
-                "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))"
-              },
-              { "name": "latestMaintenance", "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction" }
-            ],
-            "as": {
-              "equipmentId": "equipment",
-              "instrumentType": "instrument-type",
-              "loopNumber": "loop-number",
-              "signalClass": "signal-class",
-              "processVariable": "process-variable",
-              "signalType": "signal-type",
-              "currentStatus": "current-status",
-              "calibrationInterval": "calibration-interval",
-              "lastCalibrationDate": "last-calibration-date",
-              "nextCalibrationDue": "next-calibration-due",
-              "isActive": "is-active",
-              "outputSignal": "output-signal",
-              "powerSupply": "power-supply",
-              "ipRating": "ip-rating",
-              "processConnection": "process-connection",
-              "electricalConnection": "electrical-connection",
-              "hazardousArea": "hazardous-area",
-              "exProtection": "ex-protection",
-              "gasGroup": "gas-group",
-              "tempClass": "temp-class",
-              "failAction": "fail-action",
-              "junctionBox": "junction-box",
-              "marshallingCabinet": "marshalling-cabinet",
-              "cableNumber": "cable-number",
-              "barrierRelay": "barrier-relay",
-              "ioCardChannel": "io-card-channel",
-              "systemCabinet": "system-cabinet"
-            }
+        "fields": [
+          "id",
+          "equipment",
+          "instrument-type",
+          "loop-number",
+          "system",
+          "signal-class",
+          "process-variable",
+          "range-min",
+          "range-max",
+          "unit",
+          "signal-type",
+          "accuracy",
+          "current-status",
+          "calibration-interval",
+          "last-calibration-date",
+          "next-calibration-due",
+          "is-active",
+          "output-signal",
+          "power-supply",
+          "communication",
+          "ip-rating",
+          "process-connection",
+          "electrical-connection",
+          "hazardous-area",
+          "ex-protection",
+          "zone",
+          "gas-group",
+          "temp-class",
+          "fail-action",
+          "alarm-setpoint",
+          "trip-setpoint",
+          "sil",
+          "junction-box",
+          "marshalling-cabinet",
+          "cable-number",
+          "barrier-relay",
+          "io-card-channel",
+          "system-cabinet"
+        ],
+        "where": { "id": "param:id" },
+        "lookups": {
+          "equipmentTag": "equipment.TagNumber",
+          "equipmentName": "equipment.Name",
+          "manufacturer": "equipment.Manufacturer",
+          "model": "equipment.Model",
+          "description": "equipment.Description"
+        },
+        "counts": [
+          {
+            "name": "latestMaintenanceDate",
+            "recordType": "work.maintenance-history",
+            "parent": "equipment",
+            "on": "equipment",
+            "measure": "latest",
+            "field": "execution-date",
+            "order": "execution-date",
+            "everyRow": true
+          },
+          {
+            "name": "latestAction",
+            "recordType": "work.maintenance-history",
+            "parent": "equipment",
+            "on": "equipment",
+            "measure": "latest",
+            "field": "action-taken",
+            "order": "execution-date",
+            "everyRow": true
+          },
+          {
+            "name": "latestDescription",
+            "recordType": "work.maintenance-history",
+            "parent": "equipment",
+            "on": "equipment",
+            "measure": "latest",
+            "field": "description",
+            "order": "execution-date",
+            "everyRow": true
           }
+        ],
+        "computed": [
+          {
+            "name": "calibrationStatus",
+            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+          },
+          { "name": "range", "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))" },
+          {
+            "name": "setpoints",
+            "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))"
+          },
+          { "name": "latestMaintenance", "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction" }
+        ],
+        "as": {
+          "equipmentId": "equipment",
+          "instrumentType": "instrument-type",
+          "loopNumber": "loop-number",
+          "signalClass": "signal-class",
+          "processVariable": "process-variable",
+          "signalType": "signal-type",
+          "currentStatus": "current-status",
+          "calibrationInterval": "calibration-interval",
+          "lastCalibrationDate": "last-calibration-date",
+          "nextCalibrationDue": "next-calibration-due",
+          "isActive": "is-active",
+          "outputSignal": "output-signal",
+          "powerSupply": "power-supply",
+          "ipRating": "ip-rating",
+          "processConnection": "process-connection",
+          "electricalConnection": "electrical-connection",
+          "hazardousArea": "hazardous-area",
+          "exProtection": "ex-protection",
+          "gasGroup": "gas-group",
+          "tempClass": "temp-class",
+          "failAction": "fail-action",
+          "junctionBox": "junction-box",
+          "marshallingCabinet": "marshalling-cabinet",
+          "cableNumber": "cable-number",
+          "barrierRelay": "barrier-relay",
+          "ioCardChannel": "io-card-channel",
+          "systemCabinet": "system-cabinet"
         }
       }
     },
     "actions": {
       "instrument-add-calibration": {
-        "version": 1,
         "title": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
-        "description": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "field:instrumentId" } },
-              {
-                "as": "due",
-                "handler": "values.compute",
-                "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
-                "values": { "interval": "step:inst.calibration-interval" }
-              },
-              {
-                "as": "cal",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "assets.calibration",
-                  "map": {
-                    "instrumentId": "instrument",
-                    "calibrationDate": "calibration-date",
-                    "calibrationType": "calibration-type",
-                    "standardReference": "standard-reference",
-                    "asFound": "as-found",
-                    "asLeft": "as-left",
-                    "result": "result",
-                    "technicianEmployeeId": "technician-employee",
-                    "certificateNo": "certificate-no",
-                    "nextDue": "next-due",
-                    "remarks": "remarks"
-                  },
-                  "defaults": { "calibration-type": "Routine", "result": "Pass" }
-                },
-                "values": { "nextDue": "step:due.nextDue" }
-              },
-              {
-                "handler": "record.update",
-                "parameters": { "recordType": "assets.instrument", "map": { "lastCalibrationDate": "last-calibration-date", "nextCalibrationDue": "next-calibration-due" } },
-                "values": { "id": "field:instrumentId", "lastCalibrationDate": "field:calibrationDate", "nextCalibrationDue": "step:due.nextDue" }
-              }
-            ]
+        "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
+        "redirect": "/p/instrument-passport?id={instrumentId}",
+        "steps": [
+          { "as": "inst", "handler": "record.read", "values": { "id": "field:instrumentId" } },
+          {
+            "as": "due",
+            "handler": "values.compute",
+            "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
+            "values": { "interval": "step:inst.calibration-interval" }
           },
-          "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
+          {
+            "as": "cal",
+            "handler": "record.create",
+            "parameters": {
+              "recordType": "assets.calibration",
+              "map": {
+                "instrumentId": "instrument",
+                "calibrationDate": "calibration-date",
+                "calibrationType": "calibration-type",
+                "standardReference": "standard-reference",
+                "asFound": "as-found",
+                "asLeft": "as-left",
+                "result": "result",
+                "technicianEmployeeId": "technician-employee",
+                "certificateNo": "certificate-no",
+                "nextDue": "next-due",
+                "remarks": "remarks"
+              },
+              "defaults": { "calibration-type": "Routine", "result": "Pass" }
+            },
+            "values": { "nextDue": "step:due.nextDue" }
+          },
+          {
+            "handler": "record.update",
+            "parameters": { "map": { "lastCalibrationDate": "last-calibration-date", "nextCalibrationDue": "next-calibration-due" } },
+            "values": { "id": "field:instrumentId", "lastCalibrationDate": "field:calibrationDate", "nextCalibrationDue": "step:due.nextDue" }
+          }
+        ]
       },
       "instrument-raise-work-request": {
-        "version": 1,
         "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
-        "description": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
-              { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
-              { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
-              {
-                "as": "text",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
-                  "values": {
-                    "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
-                    "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
-                    "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
-                  }
-                },
-                "values": {
-                  "employee": "context:employeeId",
-                  "alarmTag": "step:alarm.alarm-tag",
-                  "alarmType": "step:alarm.alarm-type",
-                  "alarmPriority": "step:alarm.priority",
-                  "cause": "step:ce.cause",
-                  "effect": "step:ce.effect",
-                  "actionType": "step:ce.action-type",
-                  "tripSignal": "step:ce.trip-signal",
-                  "equipment": "step:inst.equipment"
-                }
-              },
-              {
-                "as": "request",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "work.work-request",
-                  "map": {
-                    "title": "title",
-                    "description": "description",
-                    "requestedBy": "requested-by",
-                    "equipmentId": "equipment",
-                    "reportedCondition": "reported-condition",
-                    "requestedPriority": "requested-priority"
-                  }
-                },
-                "values": {
-                  "title": "step:text.title",
-                  "description": "step:text.condition",
-                  "reportedCondition": "step:text.condition",
-                  "requestedBy": "context:employeeId",
-                  "equipmentId": "step:inst.equipment",
-                  "requestedPriority": "step:text.priority"
-                }
+        "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
+        "redirect": "/p/instruments",
+        "redirectBack": true,
+        "steps": [
+          { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
+          { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
+          { "as": "inst", "handler": "record.read", "values": { "id": "step:alarm.instrument" } },
+          {
+            "as": "text",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
+              "values": {
+                "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
+                "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+                "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
               }
-            ]
+            },
+            "values": {
+              "employee": "context:employeeId",
+              "alarmTag": "step:alarm.alarm-tag",
+              "alarmType": "step:alarm.alarm-type",
+              "alarmPriority": "step:alarm.priority",
+              "cause": "step:ce.cause",
+              "effect": "step:ce.effect",
+              "actionType": "step:ce.action-type",
+              "tripSignal": "step:ce.trip-signal",
+              "equipment": "step:inst.equipment"
+            }
           },
-          "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
-          "redirect": "/p/instruments",
-          "redirectBack": true
-        }
+          {
+            "as": "request",
+            "handler": "record.create",
+            "parameters": {
+              "recordType": "work.work-request",
+              "map": {
+                "title": "title",
+                "description": "description",
+                "requestedBy": "requested-by",
+                "equipmentId": "equipment",
+                "reportedCondition": "reported-condition",
+                "requestedPriority": "requested-priority"
+              }
+            },
+            "values": {
+              "title": "step:text.title",
+              "description": "step:text.condition",
+              "reportedCondition": "step:text.condition",
+              "requestedBy": "context:employeeId",
+              "equipmentId": "step:inst.equipment",
+              "requestedPriority": "step:text.priority"
+            }
+          }
+        ]
       }
     }
   }

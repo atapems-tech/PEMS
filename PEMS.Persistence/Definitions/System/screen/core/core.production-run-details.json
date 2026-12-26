@@ -3,10 +3,7 @@
   "key": "core.production-run-details",
   "appKey": "core",
   "version": 2,
-  "title": {
-    "en": "Production run",
-    "fa": "اجرای تولید"
-  },
+  "title": { "en": "Production run", "fa": "اجرای تولید" },
   "description": {
     "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
     "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
@@ -15,102 +12,85 @@
     "screen": { "module": "core", "slug": "production-run-details", "origin": { "kind": "page", "key": "production-run-details" } },
     "pages": {
       "production-run-details": {
-        "version": 1,
         "title": { "en": "Production run", "fa": "اجرای تولید" },
         "description": {
           "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
           "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "production-run-details",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "production-run-record",
-                  "fields": [
-                    { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
-                    { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
-                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                    { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                    { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
-                    { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
-                    { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
-                    { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
-                    { "key": "shift", "label": { "en": "Shift", "fa": "شیفت" } },
-                    { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
-                    { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
-                    { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
-                    { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
-                    { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
-                    { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
-                    { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
-                  ]
-                },
-                "bindings": { "record": { "source": "/d/production-run-head", "idField": "id", "id": "{{params.id}}" } }
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "production-run-record",
+                "fields": [
+                  { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
+                  { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
+                  { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                  { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
+                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
+                  { "key": "shift", "label": { "en": "Shift", "fa": "شیفت" } },
+                  { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
+                  { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
+                  { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
+                  { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
+                  { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
+                ]
               },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
-                    { "type": "link", "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" } },
-                    { "type": "link", "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" } },
-                    { "type": "link", "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
-                    { "type": "link", "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
-                    { "type": "link", "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
-                    { "type": "link", "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
-                    { "type": "link", "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
-                    { "type": "link", "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
-                    { "type": "link", "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
-                  ]
-                }
-              },
-              { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-              { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-              { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-              { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-              {
-                "id": "h-variance",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-variance",
-                  "blocks": [{ "type": "heading", "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }]
-                }
-              },
-              { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
-            ]
-          },
-          "permission": "Production.View"
-        }
+              "bindings": { "record": { "source": "/d/production-run-head", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "type": "link", "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" } },
+                { "type": "link", "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" } },
+                { "type": "link", "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
+                { "type": "link", "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
+                { "type": "link", "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
+                { "type": "link", "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                { "type": "link", "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
+                { "type": "link", "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
+                { "type": "link", "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
+              ]
+            },
+            { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            {
+              "id": "h-variance",
+              "blocks": [{ "type": "heading", "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }]
+            },
+            { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "Production.View"
       }
     },
     "sources": {
       "production-materials": {
-        "version": 1,
         "title": { "en": "Materials", "fa": "مواد" },
-        "description": { "en": "Materials", "fa": "مواد" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} {description}", "order": "material-code" }
-        }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} {description}",
+        "order": "material-code"
       },
-      "production-uoms": {
-        "version": 1,
-        "title": { "en": "Units", "fa": "Units" },
-        "description": { "en": "Units", "fa": "Units" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "warehouse.unit", "label": "code" } }
-      },
+      "production-uoms": { "title": { "en": "Units", "fa": "Units" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
       "production-warehouses": {
-        "version": 1,
         "title": { "en": "Warehouses", "fa": "انبارها" },
-        "description": { "en": "Warehouses", "fa": "انبارها" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "warehouse.warehouse", "label": "{code} {name}", "order": "code" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.warehouse",
+        "label": "{code} {name}",
+        "order": "code"
       }
     }
   }

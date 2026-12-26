@@ -3,142 +3,43 @@
   "key": "core.irn-osd",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "OS&D report",
-    "fa": "گزارش OS&D"
-  },
-  "description": {
-    "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)",
-    "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)"
-  },
+  "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
+  "description": { "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)", "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "irn-osd",
-      "origin": {
-        "kind": "page",
-        "key": "irn-osd"
-      }
-    },
+    "screen": { "module": "core", "slug": "irn-osd", "origin": { "kind": "page", "key": "irn-osd" } },
     "pages": {
       "irn-osd": {
-        "version": 1,
-        "title": {
-          "en": "OS&D report",
-          "fa": "گزارش OS&D"
-        },
+        "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
         "description": {
           "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)",
           "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "irn-osd",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "irn-osd-record",
-                  "fields": [
-                    {
-                      "key": "irnNumber",
-                      "label": {
-                        "en": "IRN",
-                        "fa": "IRN"
-                      },
-                      "mono": true
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "vendorName",
-                      "label": {
-                        "en": "Vendor",
-                        "fa": "فروشنده"
-                      }
-                    },
-                    {
-                      "key": "warehouseCode",
-                      "label": {
-                        "en": "Warehouse",
-                        "fa": "انبار"
-                      }
-                    },
-                    {
-                      "key": "poNumber",
-                      "label": {
-                        "en": "Purchase order",
-                        "fa": "سفارش خرید"
-                      }
-                    },
-                    {
-                      "key": "receivedBy",
-                      "label": {
-                        "en": "Received by",
-                        "fa": "دریافت‌کننده"
-                      }
-                    },
-                    {
-                      "key": "receivingDate",
-                      "label": {
-                        "en": "Receiving date",
-                        "fa": "تاریخ دریافت"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "notes",
-                      "label": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      },
-                      "wide": true
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/irn-detail",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "irn-osd-record",
+                "fields": [
+                  { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "vendorName", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                  { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                  { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+                  { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+                  { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "wide": true }
+                ]
               },
-              {
-                "id": "back",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "back",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/irn-details?id={{params.id}}",
-                      "text": {
-                        "en": "Back to the receipt",
-                        "fa": "بازگشت به رسید"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "osd",
-                "component": "def:irn-osd-osd",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              }
-            ]
-          },
-          "permission": "IRN.View"
-        }
+              "bindings": { "record": { "source": "/d/irn-detail", "idField": "id", "id": "{{params.id}}" } }
+            },
+            { "id": "back", "blocks": [{ "type": "link", "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
+            { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "IRN.View"
       }
     }
   }

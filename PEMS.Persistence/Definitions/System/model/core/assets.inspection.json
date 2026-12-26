@@ -3,10 +3,7 @@
   "key": "assets.inspection",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بازرسی",
-    "en": "Inspection"
-  },
+  "title": { "fa": "بازرسی", "en": "Inspection" },
   "description": {
     "fa": "رکورد بازرسی تجهیز روی جدول InspectionRecords: نتیجه‌ی بازرسی جدید (Warning وقتی مقدار اندازه‌گیری بیرون از حدود است، وگرنه Acceptable)، وضعیت و سررسید فهرست در تعریف است.",
     "en": "The inspection record of an equipment on the InspectionRecords table: the result of a new inspection (Warning when the measured value is outside its limits, else Acceptable), the condition and the due status of the list are data."
@@ -17,22 +14,22 @@
     "storage": {
       "adopt": {
         "entity": "InspectionRecord",
+        "same": [
+          "equipment",
+          "inspection-type",
+          "inspection-date",
+          "inspector",
+          "result",
+          "condition",
+          "measurement-value",
+          "measurement-unit",
+          "lower-limit",
+          "upper-limit",
+          "recommendation",
+          "next-inspection-date",
+          "description"
+        ],
         "write": true,
-        "columns": {
-          "equipment": "EquipmentId",
-          "inspection-type": "InspectionType",
-          "inspection-date": "InspectionDate",
-          "inspector": "Inspector",
-          "result": "Result",
-          "condition": "Condition",
-          "measurement-value": "MeasurementValue",
-          "measurement-unit": "MeasurementUnit",
-          "lower-limit": "LowerLimit",
-          "upper-limit": "UpperLimit",
-          "recommendation": "Recommendation",
-          "next-inspection-date": "NextInspectionDate",
-          "description": "Description"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -287,44 +284,31 @@
           }
         },
         "fields": [
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "number", "hidden": true, "required": true },
-          {
-            "name": "inspectionType",
-            "label": { "en": "Inspection type", "fa": "نوع بازرسی" },
-            "required": true,
-            "span": 2,
-            "placeholder": { "en": "Vibration, Thickness, Visual...", "fa": "ارتعاش، ضخامت، چشمی..." }
-          },
-          { "name": "inspectionDate", "label": { "en": "Inspection date", "fa": "تاریخ بازرسی" }, "kind": "date", "required": true },
-          { "name": "inspector", "maxLength": null },
-          { "name": "measurementValue", "label": { "en": "Measurement value", "fa": "مقدار اندازه‌گیری" }, "kind": "number", "step": "0.01" },
-          { "name": "measurementUnit", "label": { "en": "Unit", "fa": "واحد" }, "placeholder": { "en": "mm/s, mm, °C...", "fa": "mm/s، mm، °C..." } },
-          { "name": "lowerLimit", "label": { "en": "Lower limit", "fa": "حد پایین" }, "kind": "number", "step": "0.01" },
-          { "name": "upperLimit", "label": { "en": "Upper limit", "fa": "حد بالا" }, "kind": "number", "step": "0.01" },
-          { "name": "nextInspectionDate", "label": { "en": "Next inspection date", "fa": "تاریخ بازرسی بعدی" }, "kind": "date" },
-          { "name": "recommendation", "kind": "textArea", "maxLength": null },
-          { "name": "description", "kind": "textArea", "maxLength": null }
+          { "field": "equipment", "kind": "number", "hidden": true },
+          { "field": "inspection-type", "span": 2, "placeholder": { "en": "Vibration, Thickness, Visual...", "fa": "ارتعاش، ضخامت، چشمی..." }, "maxLength": null },
+          { "field": "inspection-date", "kind": "date" },
+          { "field": "inspector", "maxLength": null },
+          { "field": "measurement-value", "step": "0.01" },
+          { "field": "measurement-unit", "placeholder": { "en": "mm/s, mm, °C...", "fa": "mm/s، mm، °C..." }, "maxLength": null },
+          { "field": "lower-limit", "step": "0.01" },
+          { "field": "upper-limit", "step": "0.01" },
+          { "field": "next-inspection-date", "kind": "date", "label": { "en": "Next inspection date", "fa": "تاریخ بازرسی بعدی" } },
+          { "field": "recommendation", "kind": "textArea", "maxLength": null },
+          { "field": "description", "kind": "textArea", "maxLength": null }
         ]
       }
     },
     "actions": {
       "inspection-raise-work-request": {
-        "version": 1,
         "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "description": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "WorkRequest.Create",
-          "parameters": {
-            "recordType": "work.work-request",
-            "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
-            "required": ["title"],
-            "defaults": { "requested-priority": "High" }
-          },
-          "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
-          "redirect": "/p/equipments"
-        }
+        "permission": "WorkRequest.Create",
+        "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+        "redirect": "/p/equipments",
+        "handler": "record.create",
+        "recordType": "work.work-request",
+        "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
+        "required": ["title"],
+        "defaults": { "requested-priority": "High" }
       }
     }
   }

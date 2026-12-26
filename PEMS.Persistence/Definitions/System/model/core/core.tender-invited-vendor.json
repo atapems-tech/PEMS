@@ -3,10 +3,7 @@
   "key": "core.tender-invited-vendor",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "فروشنده‌ی دعوت‌شده",
-    "en": "Invited vendor"
-  },
+  "title": { "fa": "فروشنده‌ی دعوت‌شده", "en": "Invited vendor" },
   "description": {
     "fa": "فروشندگان دعوت‌شده به یک مناقصه روی جدول TenderInvitedVendors؛ صلاحیت فروشنده در لحظه‌ی دعوت روی همین ردیف می‌ماند.",
     "en": "The vendors invited to a tender, on the table TenderInvitedVendors; the vendor's qualification at the time of the invitation stays on the row."
@@ -17,8 +14,8 @@
       "adopt": {
         "entity": "TenderInvitedVendor",
         "table": { "name": "TenderInvitedVendors", "key": "TenderInvitedVendorId" },
+        "same": ["tender", "vendor", "invited-date", "qualification-confirmed"],
         "write": true,
-        "columns": { "tender": "TenderId", "vendor": "VendorId", "invited-date": "InvitedDate", "qualification-confirmed": "QualificationConfirmed" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },

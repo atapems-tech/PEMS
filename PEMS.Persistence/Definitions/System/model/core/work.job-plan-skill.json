@@ -3,20 +3,15 @@
   "key": "work.job-plan-skill",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Required skill of a job plan",
-    "fa": "مهارت موردنیاز طرح کار"
-  },
-  "description": {
-    "en": "The skills of a job plan, copied to a work order made from it.",
-    "fa": "مهارت‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند."
-  },
+  "title": { "en": "Required skill of a job plan", "fa": "مهارت موردنیاز طرح کار" },
+  "description": { "en": "The skills of a job plan, copied to a work order made from it.", "fa": "مهارت‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند." },
   "payload": {
     "model": { "module": "work", "slug": "job-plan-skill", "titleField": "skill" },
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredSkills", "key": "JobPlanRequiredSkillId" },
-        "columns": { "job-plan": "JobPlanId", "skill": "SkillId", "minimum-level": "MinimumProficiencyLevel", "planned-hours": "PlannedHours" },
+        "same": ["job-plan", "skill", "planned-hours"],
+        "columns": { "minimum-level": "MinimumProficiencyLevel" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -101,13 +96,13 @@
           "required": ["job-plan", "skill"],
           "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }]
         },
+        "columns": 1,
         "fields": [
-          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
-          { "name": "skillId", "label": { "en": "Skill", "fa": "مهارت" }, "kind": "select", "required": true, "optionsFrom": "job-plan-skills" },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "skill", "optionsFrom": "job-plan-skills" },
           { "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "maxLength": 50 },
-          { "name": "plannedHours", "label": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" }, "kind": "number" }
-        ],
-        "columns": 1
+          { "field": "planned-hours" }
+        ]
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "assets.calibration",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "کالیبراسیون",
-    "en": "Calibration"
-  },
+  "title": { "fa": "کالیبراسیون", "en": "Calibration" },
   "description": {
     "fa": "سابقه‌ی کالیبراسیون یک ابزار روی جدول CalibrationHistories (فقط افزودنی، بدون پرچم فعال): نوع Routine و نتیجه Pass است وقتی فرم خالی بگذارد؛ سررسید بعدی را کنش از دوره‌ی کالیبراسیون ابزار حساب می‌کند.",
     "en": "The calibration history of an instrument on the CalibrationHistories table (append only, no active flag): the type is Routine and the result Pass when the form leaves them empty; the next due date is worked out by the action from the interval of the instrument."
@@ -16,21 +13,21 @@
     "storage": {
       "adopt": {
         "entity": "CalibrationHistory",
+        "same": [
+          "instrument",
+          "calibration-date",
+          "calibration-type",
+          "standard-reference",
+          "range-unit",
+          "as-found",
+          "as-left",
+          "result",
+          "technician-employee",
+          "certificate-no",
+          "next-due",
+          "remarks"
+        ],
         "write": true,
-        "columns": {
-          "instrument": "InstrumentId",
-          "calibration-date": "CalibrationDate",
-          "calibration-type": "CalibrationType",
-          "standard-reference": "StandardReference",
-          "range-unit": "RangeUnit",
-          "as-found": "AsFound",
-          "as-left": "AsLeft",
-          "result": "Result",
-          "technician-employee": "TechnicianEmployeeId",
-          "certificate-no": "CertificateNo",
-          "next-due": "NextDue",
-          "remarks": "Remarks"
-        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

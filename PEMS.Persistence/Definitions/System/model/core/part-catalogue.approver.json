@@ -3,10 +3,7 @@
   "key": "part-catalogue.approver",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تأییدکننده‌ی گام",
-    "en": "Step approver"
-  },
+  "title": { "fa": "تأییدکننده‌ی گام", "en": "Step approver" },
   "description": {
     "fa": "تأییدکننده‌های هر گام مسیر، روی جدول PartCatalogueApproverAssignments.",
     "en": "The approvers of each route step, on the table PartCatalogueApproverAssignments."
@@ -17,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueApproverAssignment",
         "table": { "name": "PartCatalogueApproverAssignments", "key": "ApproverAssignmentId" },
-        "columns": { "step-key": "StepKey", "employee": "EmployeeId" },
+        "same": ["step-key", "employee"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -95,22 +92,23 @@
             {
               "as": "approver",
               "handler": "record.save",
+              "writes": ["step-key"],
               "parameters": {
                 "recordType": "part-catalogue.approver",
                 "key": ["step-key", "employee"],
                 "onExisting": "update",
-                "map": { "stepKey": "step-key", "employeeId": "employee", "isActive": "is-active" },
-                "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
+                "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
+                "map": { "employeeId": "employee", "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "stepKey": "field:stepKey", "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
+              "values": { "id": "literal:", "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "stepKey", "label": { "en": "Step key", "fa": "کلید گام" }, "required": true, "maxLength": 100 },
-          { "name": "approverEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
+          { "field": "step-key", "maxLength": 100 },
+          { "name": "approverEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "required": true }
+        ]
       },
       "pc-admin-remove-approver": {
         "title": { "en": "Remove an approver", "fa": "حذف تأییدکننده" },

@@ -3,10 +3,7 @@
   "key": "quality.ncr",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گزارش عدم انطباق (NCR)",
-    "en": "Non-conformance report (NCR)"
-  },
+  "title": { "fa": "گزارش عدم انطباق (NCR)", "en": "Non-conformance report (NCR)" },
   "description": {
     "fa": "گزارش‌های عدم انطباق روی جدول NonConformanceReports، با فهرست، سرصفحه، ثبت، تعیین تکلیف، تأیید NCR بحرانی و بستن.",
     "en": "The non-conformance reports on the NonConformanceReports table, with their list, head, raising, disposition, the approval of a critical one and closing."
@@ -17,28 +14,30 @@
       "adopt": {
         "entity": "NonConformanceReport",
         "table": { "name": "NonConformanceReports", "key": "NonConformanceReportId" },
-        "write": true,
+        "same": [
+          "project",
+          "equipment",
+          "description",
+          "root-cause",
+          "corrective-action",
+          "preventive-action",
+          "raised-by",
+          "raised-date",
+          "dispositioned-by",
+          "dispositioned-date",
+          "closed-by",
+          "closed-date"
+        ],
         "columns": {
           "ncr-number": "NCRNumber",
-          "project": "ProjectId",
           "discipline": "QCDisciplineId",
-          "equipment": "EquipmentId",
           "itp-line": "ITPLineItemId",
           "inspection-record": "InspectionRecordId",
-          "description": "Description",
           "severity": { "column": "Severity", "values": { "minor": "Minor", "major": "Major", "critical": "Critical" } },
           "disposition": { "column": "Disposition", "values": { "use-as-is": "UseAsIs", "rework": "Rework", "repair": "Repair", "reject": "Reject", "concession": "Concession" } },
-          "root-cause": "RootCause",
-          "corrective-action": "CorrectiveAction",
-          "preventive-action": "PreventiveAction",
-          "status": { "column": "Status", "values": { "open": "Open", "pending-approval": "PendingApproval", "dispositioned": "Dispositioned", "closed": "Closed" } },
-          "raised-by": "RaisedById",
-          "raised-date": "RaisedDate",
-          "dispositioned-by": "DispositionedById",
-          "dispositioned-date": "DispositionedDate",
-          "closed-by": "ClosedById",
-          "closed-date": "ClosedDate"
+          "status": { "column": "Status", "values": { "open": "Open", "pending-approval": "PendingApproval", "dispositioned": "Dispositioned", "closed": "Closed" } }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -349,7 +348,6 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "quality.ncr",
                 "map": {
                   "ncrNumber": "ncr-number",
                   "projectId": "project",
@@ -365,19 +363,19 @@
           ]
         },
         "fields": [
-          { "name": "ncrNumber", "label": { "en": "NCR number", "fa": "شماره NCR" }, "required": true, "maxLength": 100 },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "qc-project-options" },
+          { "field": "ncr-number" },
+          { "field": "project", "optionsFrom": "qc-project-options" },
           {
             "name": "qcDisciplineId",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
             "kind": "select",
+            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
             "required": true,
             "optionsFrom": "qc-discipline-options"
           },
           "severity",
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "optionsFrom": "qc-equipment-options", "searched": true },
-          { "name": "itpLineItemId", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" }, "kind": "number" },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
+          { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
+          { "name": "itpLineItemId", "kind": "number", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" } },
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
         ]
       },
       "qc-ncr-approve": {
@@ -454,7 +452,6 @@
               "as": "texts",
               "handler": "record.update",
               "parameters": {
-                "recordType": "quality.ncr",
                 "required": ["disposition"],
                 "map": { "disposition": "disposition", "rootCause": "root-cause", "correctiveAction": "corrective-action", "preventiveAction": "preventive-action" }
               },
@@ -468,14 +465,14 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true },
-          { "name": "disposition", "label": { "en": "Disposition", "fa": "Disposition" }, "required": true },
-          { "name": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "kind": "textArea", "maxLength": 2000 },
-          { "name": "correctiveAction", "label": { "en": "Corrective action", "fa": "اقدام اصلاحی" }, "kind": "textArea", "maxLength": 2000 },
-          { "name": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "kind": "textArea", "maxLength": 2000 }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true },
+          { "field": "disposition", "label": { "en": "Disposition", "fa": "Disposition" }, "required": true },
+          { "field": "root-cause", "kind": "textArea", "span": null },
+          { "field": "corrective-action", "kind": "textArea", "span": null },
+          { "field": "preventive-action", "kind": "textArea", "span": null }
+        ]
       }
     },
     "detail": {
@@ -484,11 +481,7 @@
         "permission": "Inspection.View",
         "parts": {
           "content": [
-            {
-              "id": "links",
-              "component": "content-blocks",
-              "inputs": { "id": "links", "blocks": [{ "type": "link", "href": "/p/qc", "text": { "en": "Back to QC / QA", "fa": "بازگشت به QC / QA" } }] }
-            },
+            { "id": "links", "blocks": [{ "type": "link", "href": "/p/qc", "text": { "en": "Back to QC / QA", "fa": "بازگشت به QC / QA" } }] },
             { "id": "totals", "component": "def:qc-kpi-totals" },
             { "id": "by-discipline", "component": "def:qc-kpi-by-discipline" },
             { "id": "by-severity", "component": "def:qc-kpi-by-severity" },
@@ -583,32 +576,23 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/qc-ncr-disposition?id={{params.id}}",
-                    "text": { "en": "Record the disposition", "fa": "ثبت Disposition" },
-                    "showWhen": "record.canDisposition == true"
-                  },
-                  {
-                    "type": "link",
-                    "href": "/f/qc-ncr-approve?id={{params.id}}",
-                    "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد Disposition (مدیر QA)" },
-                    "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
-                  },
-                  {
-                    "type": "link",
-                    "href": "/f/qc-ncr-close?id={{params.id}}",
-                    "text": { "en": "Close the NCR", "fa": "بستن NCR" },
-                    "showWhen": "record.canClose == true"
-                  },
-                  { "type": "link", "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/qc-ncr-head", "idField": "id", "id": "{{params.id}}" } }
+              "bindings": { "record": { "source": "/d/qc-ncr-head", "idField": "id", "id": "{{params.id}}" } },
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/qc-ncr-disposition?id={{params.id}}",
+                  "text": { "en": "Record the disposition", "fa": "ثبت Disposition" },
+                  "showWhen": "record.canDisposition == true"
+                },
+                {
+                  "type": "link",
+                  "href": "/f/qc-ncr-approve?id={{params.id}}",
+                  "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد Disposition (مدیر QA)" },
+                  "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
+                },
+                { "type": "link", "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },
+                { "type": "link", "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             }
           ]
         },

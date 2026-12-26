@@ -3,14 +3,8 @@
   "key": "core.project",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Project",
-    "fa": "پروژه"
-  },
-  "description": {
-    "en": "A project, on the Projects table.",
-    "fa": "یک پروژه، روی جدول Projects."
-  },
+  "title": { "en": "Project", "fa": "پروژه" },
+  "description": { "en": "A project, on the Projects table.", "fa": "یک پروژه، روی جدول Projects." },
   "payload": {
     "model": { "module": "core", "slug": "project", "titleField": "project-code" },
     "menu": { "in": "sec.eng", "order": 20, "key": "eng.projects", "icon": "bi-kanban", "permission": "EngineeringDocuments.View" },
@@ -18,18 +12,7 @@
       "adopt": {
         "entity": "Project",
         "table": { "name": "Projects", "key": "ProjectId" },
-        "columns": {
-          "project-code": "ProjectCode",
-          "project-name": "ProjectName",
-          "client-name": "ClientName",
-          "status": "Status",
-          "end-date": "EndDate",
-          "job-number": "JobNumber",
-          "location": "Location",
-          "plant-code": "PlantCode",
-          "start-date": "StartDate",
-          "unit-code": "UnitCode"
-        },
+        "same": ["project-code", "project-name", "client-name", "status", "end-date", "job-number", "location", "plant-code", "start-date", "unit-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -143,27 +126,16 @@
             "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
+          { "field": "project-code", "kind": "text", "label": { "en": "Project code", "fa": "کد پروژه" }, "maxLength": 50, "span": null },
+          { "field": "project-name", "kind": "text", "label": { "en": "Project name", "fa": "نام پروژه" }, "maxLength": 200, "span": null },
+          { "field": "client-name", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "location", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "start-date", "kind": "date" },
+          { "field": "end-date", "kind": "date" },
           {
-            "name": "projectCode",
-            "label": { "en": "Project code", "fa": "کد پروژه" },
-            "maxLength": 50,
-            "required": true,
-            "messages": { "required": { "en": "Project code is required.", "fa": "کد پروژه الزامی است." } }
-          },
-          {
-            "name": "projectName",
-            "label": { "en": "Project name", "fa": "نام پروژه" },
-            "maxLength": 200,
-            "required": true,
-            "messages": { "required": { "en": "Project name is required.", "fa": "نام پروژه الزامی است." } }
-          },
-          { "name": "clientName", "label": { "en": "Client", "fa": "کارفرما" }, "maxLength": 200 },
-          { "name": "location", "kind": "text", "maxLength": 200, "span": null },
-          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date" },
-          { "name": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "kind": "date" },
-          {
-            "name": "status",
+            "field": "status",
             "kind": "select",
             "options": [
               { "value": "Planning", "label": { "en": "Planning", "fa": "برنامه‌ریزی" } },
@@ -172,7 +144,6 @@
               { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
             ],
             "required": true,
-            "messages": { "required": { "en": "Status is required.", "fa": "وضعیت الزامی است." } },
             "span": null
           },
           {

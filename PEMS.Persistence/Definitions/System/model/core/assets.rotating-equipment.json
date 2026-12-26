@@ -3,10 +3,7 @@
   "key": "assets.rotating-equipment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تجهیز دوار",
-    "en": "Rotating equipment"
-  },
+  "title": { "fa": "تجهیز دوار", "en": "Rotating equipment" },
   "description": {
     "fa": "زیررده‌ی دوار یک تجهیز مکانیکی روی جدول RotatingEquipments: یک ردیف برای هر تجهیز مکانیکی؛ تا وقتی زیررده‌ی ثابت دارد پذیرفته نمی‌شود.",
     "en": "The rotating sub-class of a mechanical equipment on the RotatingEquipments table: one row per mechanical equipment, refused while it has the static sub-class."
@@ -16,19 +13,9 @@
     "storage": {
       "adopt": {
         "entity": "RotatingEquipment",
+        "same": ["mechanical-equipment", "equipment-type", "flow-rate", "head", "driver-type", "bearing-type", "lubrication-type", "description"],
+        "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,
-        "columns": {
-          "mechanical-equipment": "MechanicalEquipmentId",
-          "equipment-type": "EquipmentType",
-          "flow-rate": "FlowRate",
-          "head": "Head",
-          "speed-rpm": "SpeedRPM",
-          "power-kw": "PowerKW",
-          "driver-type": "DriverType",
-          "bearing-type": "BearingType",
-          "lubrication-type": "LubricationType",
-          "description": "Description"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -123,16 +110,16 @@
           }
         },
         "fields": [
-          { "name": "mechanicalEquipmentId", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" }, "kind": "number" },
-          { "name": "equipmentType", "label": { "en": "Type", "fa": "نوع" }, "required": true, "maxLength": 100 },
-          { "name": "flowRate", "label": { "en": "Flow rate", "fa": "دبی" }, "kind": "number" },
+          { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
+          { "field": "equipment-type" },
+          { "field": "flow-rate" },
           "head",
-          { "name": "speedRPM", "label": { "en": "Speed (RPM)", "fa": "دور (RPM)" }, "kind": "number" },
-          { "name": "powerKW", "label": { "en": "Power (kW)", "fa": "توان (kW)" }, "kind": "number" },
-          { "name": "driverType", "label": { "en": "Driver type", "fa": "نوع محرک" }, "maxLength": 100 },
-          { "name": "bearingType", "label": { "en": "Bearing type", "fa": "نوع یاتاقان" }, "maxLength": 100 },
-          { "name": "lubricationType", "label": { "en": "Lubrication type", "fa": "نوع روانکاری" }, "maxLength": 100 },
-          { "name": "description", "kind": "textArea", "span": null }
+          { "field": "speed-rpm", "name": "speedRPM" },
+          { "field": "power-kw", "name": "powerKW" },
+          { "field": "driver-type" },
+          { "field": "bearing-type" },
+          { "field": "lubrication-type" },
+          { "field": "description", "kind": "textArea", "span": null }
         ]
       }
     }

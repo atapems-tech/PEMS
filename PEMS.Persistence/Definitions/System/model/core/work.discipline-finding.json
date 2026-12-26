@@ -3,30 +3,15 @@
   "key": "work.discipline-finding",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline finding",
-    "fa": "یافته‌ی دیسیپلین"
-  },
-  "description": {
-    "en": "The decision and findings a referred discipline recorded on a work order.",
-    "fa": "تصمیم و یافته‌ای که دیسیپلین ارجاع‌شده روی یک دستور کار ثبت کرده است."
-  },
+  "title": { "en": "Discipline finding", "fa": "یافته‌ی دیسیپلین" },
+  "description": { "en": "The decision and findings a referred discipline recorded on a work order.", "fa": "تصمیم و یافته‌ای که دیسیپلین ارجاع‌شده روی یک دستور کار ثبت کرده است." },
   "payload": {
     "model": { "module": "work", "slug": "discipline-finding", "titleField": "decision" },
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderDisciplineFindings", "key": "WorkOrderDisciplineFindingId" },
-        "columns": {
-          "work-order": "WorkOrderId",
-          "discipline": "DisciplineId",
-          "cycle": "CycleNumber",
-          "decision": "Decision",
-          "findings": "Findings",
-          "failure-mode-code": "FailureModeCode",
-          "failure-cause-code": "FailureCauseCode",
-          "responded-by": "RespondedById",
-          "responded-date": "RespondedDate"
-        },
+        "same": ["work-order", "discipline", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-by", "responded-date"],
+        "columns": { "cycle": "CycleNumber" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -176,22 +161,12 @@
             },
             {
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.discipline-finding",
-                "map": {
-                  "order": "work-order",
-                  "discipline": "discipline",
-                  "decision": "decision",
-                  "findings": "findings",
-                  "mode": "failure-mode-code",
-                  "cause": "failure-cause-code"
-                }
-              },
+              "writes": ["findings"],
+              "parameters": { "map": { "order": "work-order", "discipline": "discipline", "decision": "decision", "mode": "failure-mode-code", "cause": "failure-cause-code" } },
               "values": {
                 "order": "field:workOrderId",
                 "discipline": "step:me.discipline",
                 "decision": "step:answer.decision",
-                "findings": "field:findings",
                 "mode": "field:failureModeCode",
                 "cause": "field:failureCauseCode"
               }
@@ -199,9 +174,9 @@
           ]
         },
         "fields": [
-          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
           {
-            "name": "decision",
+            "field": "decision",
             "kind": "select",
             "options": [
               { "value": "Approve", "label": { "en": "Approve (no objection)", "fa": "تایید (بدون ایراد)" } },
@@ -210,19 +185,9 @@
             ],
             "maxLength": null
           },
-          { "name": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
-          {
-            "name": "failureModeCode",
-            "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" },
-            "kind": "select",
-            "optionsFrom": "work.discipline-finding.failure-mode-code.options"
-          },
-          {
-            "name": "failureCauseCode",
-            "label": { "en": "Failure cause (from this discipline, optional)", "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)" },
-            "kind": "select",
-            "optionsFrom": "work.discipline-finding.failure-cause-code.options"
-          }
+          { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
+          { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },
+          { "field": "failure-cause-code", "label": { "en": "Failure cause (from this discipline, optional)", "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)" } }
         ]
       }
     }

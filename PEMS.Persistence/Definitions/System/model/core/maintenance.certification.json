@@ -3,21 +3,15 @@
   "key": "maintenance.certification",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Certification",
-    "fa": "گواهینامه"
-  },
-  "description": {
-    "en": "The certificates a job may ask of a person, on the Certifications table.",
-    "fa": "گواهینامه‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Certifications."
-  },
+  "title": { "en": "Certification", "fa": "گواهینامه" },
+  "description": { "en": "The certificates a job may ask of a person, on the Certifications table.", "fa": "گواهینامه‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Certifications." },
   "payload": {
     "model": { "module": "maintenance", "slug": "certification", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Certifications", "key": "CertificationId" },
+        "same": ["name", "discipline", "description"],
         "write": true,
-        "columns": { "name": "Name", "discipline": "DisciplineId", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -78,12 +72,12 @@
           "required": ["name"],
           "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }]
         },
+        "columns": 1,
         "fields": [
-          { "name": "name", "maxLength": 500 },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "mmd-disciplines-choices" },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-toggle-certification-active": {
         "title": { "en": "Activate or deactivate certification", "fa": "فعال یا غیرفعال کردن گواهینامه" },

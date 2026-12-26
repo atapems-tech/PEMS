@@ -3,10 +3,7 @@
   "key": "part-catalogue.request-attachment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیوست درخواست",
-    "en": "Request attachment"
-  },
+  "title": { "fa": "پیوست درخواست", "en": "Request attachment" },
   "description": {
     "fa": "پیوست‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestAttachments.",
     "en": "The attachments of a part catalogue request, on the table PartCatalogueRequestAttachments."
@@ -17,16 +14,8 @@
       "adopt": {
         "entity": "PartCatalogueRequestAttachment",
         "table": { "name": "PartCatalogueRequestAttachments", "key": "RequestAttachmentId" },
-        "columns": {
-          "request": "PartCatalogueRequestId",
-          "file-name": "FileName",
-          "storage-key": "StorageKey",
-          "content-type": "ContentType",
-          "file-size": "FileSize",
-          "file-hash": "FileHash",
-          "kind": "Kind",
-          "uploaded-by": "UploadedByEmployeeId"
-        },
+        "same": ["file-name", "storage-key", "content-type", "file-size", "file-hash", "kind"],
+        "columns": { "request": "PartCatalogueRequestId", "uploaded-by": "UploadedByEmployeeId" },
         "system": { "is-active": "IsActive", "created-at": "UploadedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -123,14 +112,7 @@
             "title": { "en": "Remove the attachment", "fa": "حذف پیوست" },
             "permission": "PartCatalogue.Create",
             "success": { "en": "Removed.", "fa": "حذف شد." },
-            "steps": [
-              {
-                "as": "gone",
-                "handler": "record.delete",
-                "parameters": { "recordType": "part-catalogue.request-attachment", "gate": "edit", "deactivate": true },
-                "values": { "id": "field:id" }
-              }
-            ]
+            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "gate": "edit", "deactivate": true }, "values": { "id": "field:id" } }]
           },
           "pc-request-attachment": {
             "title": { "en": "Download an attachment", "fa": "دریافت پیوست" },
@@ -181,7 +163,6 @@
               "as": "row",
               "handler": "record.create",
               "parameters": {
-                "recordType": "part-catalogue.request-attachment",
                 "gate": "create",
                 "map": {
                   "request": "request",
@@ -209,15 +190,15 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Request", "fa": "درخواست" }, "kind": "number", "required": true, "hidden": true },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
           {
             "name": "file",
-            "label": { "en": "File", "fa": "فایل" },
             "kind": "file",
+            "label": { "en": "File", "fa": "فایل" },
             "required": true,
             "helpText": { "en": "If Pos/Item is mentioned, attach the related drawing or document.", "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید." }
           },
-          { "name": "kind", "default": "Document", "maxLength": null }
+          { "field": "kind", "default": "Document", "maxLength": null }
         ]
       }
     }

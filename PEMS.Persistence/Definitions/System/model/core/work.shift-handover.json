@@ -3,14 +3,8 @@
   "key": "work.shift-handover",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تحویل شیفت",
-    "en": "Shift handover"
-  },
-  "description": {
-    "en": "A shift handover: who hands over to whom, its status and dates.",
-    "fa": "یک تحویل شیفت: چه کسی به چه کسی تحویل می‌دهد، وضعیت و تاریخ‌های آن."
-  },
+  "title": { "fa": "تحویل شیفت", "en": "Shift handover" },
+  "description": { "en": "A shift handover: who hands over to whom, its status and dates.", "fa": "یک تحویل شیفت: چه کسی به چه کسی تحویل می‌دهد، وضعیت و تاریخ‌های آن." },
   "payload": {
     "model": { "module": "work", "slug": "shift-handover", "titleField": "shift-label" },
     "menu": { "in": "sec.cmms", "order": 110, "key": "cmms.shifthandover", "icon": "bi-arrow-left-right" },
@@ -18,18 +12,8 @@
       "adopt": {
         "entity": "ShiftHandover",
         "table": { "name": "ShiftHandovers", "key": "ShiftHandoverId" },
+        "same": ["shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date", "incoming-employee", "notes", "outgoing-employee"],
         "write": true,
-        "columns": {
-          "shift-label": "ShiftLabel",
-          "handover-date": "HandoverDate",
-          "status": "Status",
-          "prepared-date": "PreparedDate",
-          "acknowledged-date": "AcknowledgedDate",
-          "completed-date": "CompletedDate",
-          "incoming-employee": "IncomingEmployeeId",
-          "notes": "Notes",
-          "outgoing-employee": "OutgoingEmployeeId"
-        },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -106,11 +90,7 @@
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.shift-handover.status.options", "valueField": "value" }] }
             },
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },
             { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -160,22 +140,21 @@
               "as": "h",
               "handler": "record.create",
               "parameters": {
-                "recordType": "work.shift-handover",
                 "gate": "create",
-                "map": {
-                  "outgoingEmployeeId": "outgoing-employee",
-                  "incomingEmployeeId": "incoming-employee",
-                  "shiftLabel": "shift-label",
-                  "handoverDate": "handover-date",
-                  "notes": "notes"
-                },
                 "required": ["outgoing-employee", "incoming-employee", "handover-date"],
                 "deny": [
                   {
                     "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
                     "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
                   }
-                ]
+                ],
+                "map": {
+                  "outgoingEmployeeId": "outgoing-employee",
+                  "incomingEmployeeId": "incoming-employee",
+                  "shiftLabel": "shift-label",
+                  "handoverDate": "handover-date",
+                  "notes": "notes"
+                }
               }
             },
             {
@@ -190,35 +169,20 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
+          { "field": "outgoing-employee", "optionsFrom": "production-employees", "searched": true },
+          { "field": "incoming-employee", "optionsFrom": "production-employees", "searched": true },
+          { "field": "shift-label", "kind": "text", "maxLength": 100, "span": null },
           {
-            "name": "outgoingEmployeeId",
-            "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "production-employees",
-            "searched": true
-          },
-          {
-            "name": "incomingEmployeeId",
-            "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "production-employees",
-            "searched": true
-          },
-          { "name": "shiftLabel", "label": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
-          {
-            "name": "handoverDate",
-            "label": { "en": "Handover date", "fa": "تاریخ تحویل" },
-            "required": true,
+            "field": "handover-date",
+            "kind": "text",
             "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },
-          { "name": "notes", "kind": "text", "maxLength": 2000, "span": null }
-        ],
-        "columns": 1
+          { "field": "notes", "kind": "text", "maxLength": 2000, "span": null }
+        ]
       }
     }
   }

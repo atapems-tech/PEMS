@@ -3,188 +3,44 @@
   "key": "supply.plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی سالانه‌ی تأمین",
-    "en": "Annual procurement plan"
-  },
+  "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
   "payload": {
-    "screen": {
-      "module": "supply",
-      "slug": "plan",
-      "origin": {
-        "kind": "page",
-        "key": "supply-plan"
-      }
-    },
+    "screen": { "module": "supply", "slug": "plan", "origin": { "kind": "page", "key": "supply-plan" } },
     "pages": {
       "supply-plan": {
-        "version": 1,
-        "title": {
-          "fa": "برنامه‌ی سالانه‌ی تأمین",
-          "en": "Annual procurement plan"
+        "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
+        "description": null,
+        "parts": {
+          "content": [
+            {
+              "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "code", "value": "code", "label": { "fa": "شماره", "en": "Number" }, "icon": "bi-hash" },
+                { "id": "year", "value": "planYear", "label": { "fa": "سال", "en": "Year" }, "icon": "bi-calendar3" },
+                { "id": "status", "value": "status", "label": { "fa": "وضعیت", "en": "Status" }, "icon": "bi-flag" }
+              ]
+            },
+            { "id": "h-packages", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "بسته‌های برنامه", "en": "Plan packages" } }] },
+            {
+              "id": "new-package",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "fa": "بسته‌ی جدید", "en": "New package" }, "href": "/f/supply-plan-package" }
+            },
+            { "id": "packages", "component": "def:supply-plan-package-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
+            { "id": "h-demand", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "نیاز سالانه‌ی واحدها", "en": "Unit annual demand" } }] },
+            {
+              "id": "new-demand",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "fa": "ردیف نیاز جدید", "en": "New demand line" }, "href": "/f/supply-demand-line" }
+            },
+            { "id": "demand", "component": "def:supply-demand-line-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
+            { "id": "back", "blocks": [{ "type": "link", "href": "/p/supply-annual-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+          ]
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "supply-plan",
-          "permission": "Supply.View",
-          "regions": {
-            "content": [
-              {
-                "id": "code",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "شماره",
-                    "en": "Number"
-                  },
-                  "icon": "bi-hash"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "code"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "year",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "سال",
-                    "en": "Year"
-                  },
-                  "icon": "bi-calendar3"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "planYear"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "status",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "وضعیت",
-                    "en": "Status"
-                  },
-                  "icon": "bi-flag"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "status"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "h-packages",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-packages",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "fa": "بسته‌های برنامه",
-                        "en": "Plan packages"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "new-package",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "fa": "بسته‌ی جدید",
-                    "en": "New package"
-                  },
-                  "href": "/f/supply-plan-package"
-                }
-              },
-              {
-                "id": "packages",
-                "component": "def:supply-plan-package-grid",
-                "inputs": {
-                  "asked": "?f.planId={{params.id|url}}"
-                }
-              },
-              {
-                "id": "h-demand",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-demand",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "fa": "نیاز سالانه‌ی واحدها",
-                        "en": "Unit annual demand"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "new-demand",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "fa": "ردیف نیاز جدید",
-                    "en": "New demand line"
-                  },
-                  "href": "/f/supply-demand-line"
-                }
-              },
-              {
-                "id": "demand",
-                "component": "def:supply-demand-line-grid",
-                "inputs": {
-                  "asked": "?f.planId={{params.id|url}}"
-                }
-              },
-              {
-                "id": "back",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "back",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/supply-annual-plans",
-                      "text": {
-                        "fa": "بازگشت به فهرست",
-                        "en": "Back to the list"
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
+        "layout": "detail-page",
+        "permission": "Supply.View"
       }
     }
   }

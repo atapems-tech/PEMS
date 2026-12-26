@@ -3,10 +3,7 @@
   "key": "production.order",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "سفارش تولید",
-    "en": "Production order"
-  },
+  "title": { "fa": "سفارش تولید", "en": "Production order" },
   "description": {
     "fa": "سفارش‌های تولید روی جدول ProductionOrders، با فهرست، سرصفحه، فرم ایجاد و دستورهای وضعیت آن.",
     "en": "The production orders on the ProductionOrders table, with their list, head, create form and status commands."
@@ -18,13 +15,10 @@
       "adopt": {
         "entity": "ProductionOrder",
         "table": { "name": "ProductionOrders", "key": "ProductionOrderId" },
-        "write": true,
+        "same": ["order-number", "planned-quantity", "uom", "equipment", "notes", "cancellation-reason", "hold-reason"],
         "columns": {
-          "order-number": "OrderNumber",
           "material": "MaterialItemId",
           "product": "ProductionProductId",
-          "planned-quantity": "PlannedQuantity",
-          "uom": "UomId",
           "planned-start": "PlannedStartDate",
           "planned-finish": "PlannedFinishDate",
           "actual-start": "ActualStartDate",
@@ -44,12 +38,9 @@
           },
           "pre-hold-status": { "column": "PreHoldStatus", "values": { "released": "Released", "in-progress": "InProgress" } },
           "work-center": "ProductionWorkCenterId",
-          "equipment": "EquipmentId",
-          "responsible": "ResponsibleEmployeeId",
-          "notes": "Notes",
-          "cancellation-reason": "CancellationReason",
-          "hold-reason": "HoldReason"
+          "responsible": "ResponsibleEmployeeId"
         },
+        "write": true,
         "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": "IsActive" }
       }
     },
@@ -203,18 +194,14 @@
             },
             {
               "id": "new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "new",
-                "blocks": [
-                  { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
-                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
-                  { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
-                  { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                  { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
+              ]
             },
             { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
@@ -444,7 +431,6 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "production.order",
                 "gate": "create",
                 "map": {
                   "productionProductId": "product",
@@ -478,32 +464,26 @@
         "fields": [
           {
             "name": "productionProductId",
-            "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" },
             "kind": "select",
+            "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" },
             "optionsFrom": "production-product-choices"
           },
           {
             "name": "materialItemId",
-            "label": { "en": "Warehouse material", "fa": "کد انبار" },
             "kind": "select",
+            "label": { "en": "Warehouse material", "fa": "کد انبار" },
             "required": true,
             "optionsFrom": "production-materials",
             "searched": true
           },
-          { "name": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه‌ریزی‌شده" }, "kind": "number", "required": true },
-          { "name": "uomId", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "production-uoms" },
-          {
-            "name": "productionWorkCenterId",
-            "label": { "en": "Work center", "fa": "مرکز کار" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "production-work-centers"
-          },
-          { "name": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه‌ریزی‌شده" }, "kind": "date" },
-          { "name": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه‌ریزی‌شده" }, "kind": "date" },
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "optionsFrom": "production-equipment", "searched": true },
-          { "name": "responsibleEmployeeId", "label": { "en": "Responsible", "fa": "مسئول" }, "kind": "select", "optionsFrom": "production-employees", "searched": true },
-          { "name": "notes", "kind": "text", "span": null }
+          { "field": "planned-quantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه‌ریزی‌شده" } },
+          { "field": "uom", "optionsFrom": "production-uoms" },
+          { "field": "work-center", "name": "productionWorkCenterId", "optionsFrom": "production-work-centers" },
+          { "name": "plannedStartDate", "kind": "date", "label": { "en": "Planned start", "fa": "شروع برنامه‌ریزی‌شده" } },
+          { "name": "plannedFinishDate", "kind": "date", "label": { "en": "Planned finish", "fa": "پایان برنامه‌ریزی‌شده" } },
+          { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
+          { "field": "responsible", "name": "responsibleEmployeeId", "optionsFrom": "production-employees", "searched": true },
+          { "field": "notes", "kind": "text", "span": null }
         ]
       },
       "production-order-plan": {
@@ -566,10 +546,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.order",
                 "gate": "hold",
-                "map": { "reason": "hold-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
+                "map": { "reason": "hold-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -581,11 +560,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       },
       "production-order-resume": {
         "title": { "en": "Resume the order", "fa": "ازسرگیری سفارش" },
@@ -621,10 +600,9 @@
               "as": "reason",
               "handler": "record.update",
               "parameters": {
-                "recordType": "production.order",
                 "gate": "delete",
-                "map": { "reason": "cancellation-reason" },
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }]
+                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
+                "map": { "reason": "cancellation-reason" }
               },
               "values": { "id": "field:id", "reason": "field:reason" }
             },
@@ -636,11 +614,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       },
       "production-order-complete": {
         "title": { "en": "Complete the order", "fa": "تکمیل سفارش" },
@@ -719,30 +697,18 @@
             },
             {
               "id": "nav",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "nav",
-                "blocks": [
-                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                  { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                  { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
+              ]
             },
-            {
-              "id": "h-load",
-              "component": "content-blocks",
-              "inputs": { "id": "h-load", "blocks": [{ "type": "heading", "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] }
-            },
+            { "id": "h-load", "blocks": [{ "type": "heading", "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
             { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" } },
             {
               "id": "h-mps",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "h-mps",
-                "blocks": [{ "type": "heading", "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }]
-              }
+              "blocks": [{ "type": "heading", "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }]
             },
             {
               "id": "schedule",
@@ -884,67 +850,59 @@
     },
     "sources": {
       "production-order-head": {
-        "version": 1,
         "title": { "fa": "سرصفحه سفارش تولید", "en": "Production order head" },
         "description": {
           "fa": "یک سفارش با نام متریال، محصول، مرکز کار، تجهیز و مسئول آن.",
           "en": "One order with the names of its material, product, work center, equipment and responsible."
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.order",
-            "fields": [
-              "order-number",
-              "material",
-              "product",
-              "planned-quantity",
-              "uom",
-              "status",
-              "work-center",
-              "equipment",
-              "responsible",
-              "planned-start",
-              "planned-finish",
-              "actual-start",
-              "actual-finish",
-              "notes",
-              "hold-reason",
-              "cancellation-reason",
-              "created-by",
-              "created-at"
-            ],
-            "lookups": [
-              { "name": "materialName", "field": "material", "label": "{MaterialCode} {Description}" },
-              { "name": "uomCode", "field": "uom", "label": "Code" },
-              { "name": "statusName", "field": "status" },
-              { "name": "workCenterName", "field": "work-center", "label": "{Code} {Name}" },
-              { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-              { "name": "responsibleName", "field": "responsible", "label": "{FirstName} {LastName}" },
-              { "name": "catalogProduct", "field": "product", "label": "{Code} - {Name}" }
-            ],
-            "as": {
-              "productionOrderId": "id",
-              "orderNumber": "order-number",
-              "material": "materialName",
-              "plannedQuantity": "planned-quantity",
-              "uom": "uomCode",
-              "status": "statusName",
-              "workCenter": "workCenterName",
-              "equipment": "equipmentName",
-              "responsible": "responsibleName",
-              "plannedStartDate": "planned-start",
-              "plannedFinishDate": "planned-finish",
-              "actualStartDate": "actual-start",
-              "actualFinishDate": "actual-finish",
-              "holdReason": "hold-reason",
-              "cancellationReason": "cancellation-reason",
-              "createdBy": "created-by",
-              "createdDate": "created-at"
-            }
-          }
+        "permission": "Production.View",
+        "fields": [
+          "order-number",
+          "material",
+          "product",
+          "planned-quantity",
+          "uom",
+          "status",
+          "work-center",
+          "equipment",
+          "responsible",
+          "planned-start",
+          "planned-finish",
+          "actual-start",
+          "actual-finish",
+          "notes",
+          "hold-reason",
+          "cancellation-reason",
+          "created-by",
+          "created-at"
+        ],
+        "lookups": [
+          { "name": "materialName", "field": "material", "label": "{MaterialCode} {Description}" },
+          { "name": "uomCode", "field": "uom", "label": "Code" },
+          { "name": "statusName", "field": "status" },
+          { "name": "workCenterName", "field": "work-center", "label": "{Code} {Name}" },
+          { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+          { "name": "responsibleName", "field": "responsible", "label": "{FirstName} {LastName}" },
+          { "name": "catalogProduct", "field": "product", "label": "{Code} - {Name}" }
+        ],
+        "as": {
+          "productionOrderId": "id",
+          "orderNumber": "order-number",
+          "material": "materialName",
+          "plannedQuantity": "planned-quantity",
+          "uom": "uomCode",
+          "status": "statusName",
+          "workCenter": "workCenterName",
+          "equipment": "equipmentName",
+          "responsible": "responsibleName",
+          "plannedStartDate": "planned-start",
+          "plannedFinishDate": "planned-finish",
+          "actualStartDate": "actual-start",
+          "actualFinishDate": "actual-finish",
+          "holdReason": "hold-reason",
+          "cancellationReason": "cancellation-reason",
+          "createdBy": "created-by",
+          "createdDate": "created-at"
         }
       }
     }

@@ -3,10 +3,7 @@
   "key": "supply.code",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "کد تأمین",
-    "en": "Procurement code"
-  },
+  "title": { "fa": "کد تأمین", "en": "Procurement code" },
   "payload": {
     "model": {
       "module": "supply",
@@ -66,49 +63,76 @@
     },
     "sources": {
       "supply-code-bottleneck-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های گلوگاه", "en": "Bottleneck options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "bottleneck" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "bottleneck" }
       },
       "supply-code-committee-decision-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های تصمیم کمیسیون", "en": "Committee decision options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "committee-decision" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "committee-decision" }
       },
       "supply-code-evaluation-kind-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های نوع ارزیابی", "en": "Evaluation kind options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "evaluation-kind" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "evaluation-kind" }
       },
       "supply-code-finding-severity-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های شدت یافته", "en": "Finding severity options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "finding-severity" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "finding-severity" }
       },
       "supply-code-guarantee-state-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های وضعیت ضمانت‌نامه", "en": "Guarantee state options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "guarantee-state" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "guarantee-state" }
       },
       "supply-code-guarantee-type-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های نوع ضمانت‌نامه", "en": "Guarantee type options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "guarantee-type" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "guarantee-type" }
       },
       "supply-code-level-reason-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های دلیل تغییر سطح", "en": "Level change reason options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "level-reason" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "level-reason" }
       },
       "supply-code-overall-status-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های وضعیت کلی", "en": "Overall status options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "overall-status" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "overall-status" }
       },
       "supply-code-supplier-level-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های سطح تأمین‌کننده", "en": "Supplier level options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "supply.code", "value": "id", "where": { "list-key": "supplier-level" } } }
+        "description": null,
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "where": { "list-key": "supplier-level" }
       }
     }
   }

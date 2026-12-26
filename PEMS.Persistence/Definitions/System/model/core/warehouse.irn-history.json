@@ -3,10 +3,7 @@
   "key": "warehouse.irn-history",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تاریخچه‌ی وضعیت رسید ورودی",
-    "en": "Incoming receipt status history"
-  },
+  "title": { "fa": "تاریخچه‌ی وضعیت رسید ورودی", "en": "Incoming receipt status history" },
   "description": {
     "fa": "تاریخچه‌ی وضعیت یک رسید ورودی روی جدول IrnReceiptStatusHistories، فقط برای خواندن.",
     "en": "The status history of a goods receipt on the table IrnReceiptStatusHistories, read only."
@@ -17,8 +14,9 @@
       "adopt": {
         "entity": "IrnReceiptStatusHistory",
         "table": { "name": "IrnReceiptStatusHistories", "key": "IrnReceiptStatusHistoryId" },
+        "same": ["from-status", "to-status", "changed-by", "changed-date", "reason"],
+        "columns": { "irn": "IrnReceiptId" },
         "write": true,
-        "columns": { "irn": "IrnReceiptId", "from-status": "FromStatus", "to-status": "ToStatus", "changed-by": "ChangedById", "changed-date": "ChangedDate", "reason": "Reason" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

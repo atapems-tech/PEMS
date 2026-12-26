@@ -12,7 +12,15 @@
     "model": { "module": "production", "slug": "settings", "singleton": true },
     "menu": { "in": "admin.sub.settings", "order": 50 },
     "fields": [
-      { "slug": "near-capacity-from", "type": "number", "title": { "fa": "نزدیک ظرفیت از (٪)", "en": "Near capacity from (%)" }, "required": true, "min": 0, "max": 100, "default": 85 }
+      {
+        "slug": "near-capacity-from",
+        "type": "number",
+        "title": { "fa": "نزدیک ظرفیت از (٪)", "en": "Near capacity from (%)" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 85
+      }
     ]
   }
 }

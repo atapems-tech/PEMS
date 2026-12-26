@@ -3,21 +3,15 @@
   "key": "warehouse.warehouse",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Warehouse",
-    "fa": "انبار"
-  },
-  "description": {
-    "en": "The warehouses, on the Warehouses table.",
-    "fa": "انبارها، روی جدول Warehouses."
-  },
+  "title": { "en": "Warehouse", "fa": "انبار" },
+  "description": { "en": "The warehouses, on the Warehouses table.", "fa": "انبارها، روی جدول Warehouses." },
   "payload": {
     "model": { "module": "warehouse", "slug": "warehouse", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Warehouses", "key": "WarehouseId" },
+        "same": ["code", "name", "description"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -103,11 +97,8 @@
             }
           }
         },
-        "fields": [
-          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
-        ]
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     },
     "detail": {
@@ -135,16 +126,11 @@
     },
     "actions": {
       "warehouses-toggle": {
-        "version": 1,
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.warehouse", "permission": "InventoryMasterData.Edit" },
-          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-          "redirect": "/p/warehouses"
-        }
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "redirect": "/p/warehouses",
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     }
   }

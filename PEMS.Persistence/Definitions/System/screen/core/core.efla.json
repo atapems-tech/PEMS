@@ -3,248 +3,68 @@
   "key": "core.efla",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Equipment functional location assignment",
-    "fa": "تخصیص مکان عملیاتی به تجهیز"
-  },
-  "description": {
-    "en": "Equipment functional location assignment",
-    "fa": "تخصیص مکان عملیاتی به تجهیز"
-  },
+  "title": { "en": "Equipment functional location assignment", "fa": "تخصیص مکان عملیاتی به تجهیز" },
+  "description": { "en": "Equipment functional location assignment", "fa": "تخصیص مکان عملیاتی به تجهیز" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "efla",
-      "origin": {
-        "kind": "page",
-        "key": "efla"
-      },
-      "replaces": [
-        "efla-review"
-      ]
-    },
+    "screen": { "module": "core", "slug": "efla", "origin": { "kind": "page", "key": "efla" }, "replaces": ["efla-review"] },
     "pages": {
       "efla": {
-        "version": 1,
-        "title": {
-          "en": "Equipment functional location assignment",
-          "fa": "تخصیص مکان عملیاتی به تجهیز"
+        "title": { "en": "Equipment functional location assignment", "fa": "تخصیص مکان عملیاتی به تجهیز" },
+        "parts": {
+          "content": [
+            {
+              "id": "new",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Excel batches that assign equipment to functional locations; nothing changes until a batch is reviewed and committed. The file has Equipment Tag and Functional Location Code columns; optional Plant / Area / Unit columns only cross-check the resolved location. Only exact tag / code matches are resolved. Equipment that already has a different functional location is never overwritten silently: replacing an assignment needs a separate confirmation on the review page.",
+                    "fa": "دسته‌های اکسل که تجهیزات را به مکان‌های عملیاتی تخصیص می‌دهند؛ تا دسته بازبینی و ثبت نشود چیزی تغییر نمی‌کند. فایل ستون‌های تگ تجهیز و کد مکان عملیاتی دارد؛ ستون‌های اختیاری Plant / Area / Unit فقط برای کنترل مکان یافته‌شده است. فقط تطابق دقیق تگ / کد پذیرفته می‌شود. تجهیزی که مکان عملیاتی دیگری دارد هرگز بی‌صدا بازنویسی نمی‌شود: جایگزینی به تأیید جداگانه در صفحه‌ی بازبینی نیاز دارد."
+                  }
+                },
+                { "type": "link", "href": "/f/efla-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
+                { "type": "link", "href": "/p/equipments", "text": { "en": "Equipment list", "fa": "فهرست تجهیزات" } }
+              ]
+            },
+            { "id": "batches", "component": "def:efla-batches" }
+          ]
         },
-        "description": {
-          "en": "Equipment functional location assignment",
-          "fa": "تخصیص مکان عملیاتی به تجهیز"
-        },
-        "payload": {
-          "layout": "detail-page",
-          "route": "efla",
-          "regions": {
-            "content": [
-              {
-                "id": "new",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "new",
-                  "blocks": [
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "Excel batches that assign equipment to functional locations; nothing changes until a batch is reviewed and committed. The file has Equipment Tag and Functional Location Code columns; optional Plant / Area / Unit columns only cross-check the resolved location. Only exact tag / code matches are resolved. Equipment that already has a different functional location is never overwritten silently: replacing an assignment needs a separate confirmation on the review page.",
-                        "fa": "دسته‌های اکسل که تجهیزات را به مکان‌های عملیاتی تخصیص می‌دهند؛ تا دسته بازبینی و ثبت نشود چیزی تغییر نمی‌کند. فایل ستون‌های تگ تجهیز و کد مکان عملیاتی دارد؛ ستون‌های اختیاری Plant / Area / Unit فقط برای کنترل مکان یافته‌شده است. فقط تطابق دقیق تگ / کد پذیرفته می‌شود. تجهیزی که مکان عملیاتی دیگری دارد هرگز بی‌صدا بازنویسی نمی‌شود: جایگزینی به تأیید جداگانه در صفحه‌ی بازبینی نیاز دارد."
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/efla-upload",
-                      "text": {
-                        "en": "Upload a workbook",
-                        "fa": "بارگذاری فایل"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/equipments",
-                      "text": {
-                        "en": "Equipment list",
-                        "fa": "فهرست تجهیزات"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "batches",
-                "component": "def:efla-batches"
-              }
-            ]
-          },
-          "permission": "EquipmentFunctionalLocationAssignment.View"
-        }
+        "layout": "detail-page",
+        "permission": "EquipmentFunctionalLocationAssignment.View"
       }
     },
     "forms": {
       "efla-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
-        },
-        "description": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
-        },
-        "payload": {
-          "id": "efla-upload",
-          "title": {
-            "en": "Upload a workbook",
-            "fa": "بارگذاری فایل"
-          },
-          "submitLabel": {
-            "en": "Upload",
-            "fa": "بارگذاری"
-          },
-          "actionKey": "efla-stage",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "file",
-              "label": {
-                "en": "Excel file (.xlsx)",
-                "fa": "فایل Excel (.xlsx)"
-              },
-              "kind": "file",
-              "required": true
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
+        "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
+        "actionKey": "efla-stage",
+        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }]
       },
       "efla-commit": {
-        "version": 1,
-        "title": {
-          "en": "Commit the batch",
-          "fa": "ثبت دسته"
-        },
-        "description": {
-          "en": "Commit the batch",
-          "fa": "ثبت دسته"
-        },
-        "payload": {
-          "id": "efla-commit",
-          "openIn": "dialog",
-          "title": {
-            "en": "Commit the batch",
-            "fa": "ثبت دسته"
-          },
-          "submitLabel": {
-            "en": "Commit the selected assignments",
-            "fa": "ثبت تخصیص‌های انتخاب‌شده"
-          },
-          "actionKey": "efla-commit",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Import batch ID",
-                "fa": "شناسه‌ی دسته‌ی ایمپورت"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
-            }
-          ]
-        }
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
+        "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
       },
       "efla-discard": {
-        "version": 1,
-        "title": {
-          "en": "Discard the batch",
-          "fa": "حذف دسته"
-        },
-        "description": {
-          "en": "Discard the batch",
-          "fa": "حذف دسته"
-        },
-        "payload": {
-          "id": "efla-discard",
-          "openIn": "dialog",
-          "title": {
-            "en": "Discard the batch",
-            "fa": "حذف دسته"
-          },
-          "submitLabel": {
-            "en": "Discard the whole batch",
-            "fa": "حذف کل دسته"
-          },
-          "actionKey": "efla-discard",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Import batch ID",
-                "fa": "شناسه‌ی دسته‌ی ایمپورت"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
-            }
-          ]
-        }
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
+        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
       },
       "efla-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject assignment rows",
-          "fa": "رد ردیف‌های تخصیص"
-        },
-        "description": {
-          "en": "Reject assignment rows",
-          "fa": "رد ردیف‌های تخصیص"
-        },
-        "payload": {
-          "id": "efla-reject",
-          "openIn": "dialog",
-          "title": {
-            "en": "Reject assignment rows",
-            "fa": "رد ردیف‌های تخصیص"
-          },
-          "submitLabel": {
-            "en": "Confirm reject",
-            "fa": "تأیید رد ردیف‌ها"
-          },
-          "actionKey": "efla-reject",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Import batch ID",
-                "fa": "شناسه‌ی دسته‌ی ایمپورت"
-              },
-              "kind": "number",
-              "required": true,
-              "readonly": true
-            },
-            {
-              "name": "rows",
-              "label": {
-                "en": "Row ids to reject (separated by commas)",
-                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
-              },
-              "kind": "text",
-              "maxLength": 4000
-            },
-            {
-              "name": "status",
-              "label": {
-                "en": "Or the status of the rows",
-                "fa": "یا وضعیت ردیف‌ها"
-              },
-              "kind": "text",
-              "maxLength": 60
-            }
-          ]
-        }
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
+        "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
+          { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
+        ]
       }
     }
   }

@@ -3,262 +3,63 @@
   "key": "core.strategy-details",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maintenance strategy",
-    "fa": "استراتژی نگهداری"
-  },
-  "description": {
-    "en": "Maintenance strategy",
-    "fa": "استراتژی نگهداری"
-  },
+  "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
+  "description": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "strategy-details",
-      "origin": {
-        "kind": "page",
-        "key": "strategy-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "strategy-details", "origin": { "kind": "page", "key": "strategy-details" } },
     "pages": {
       "strategy-details": {
-        "version": 1,
-        "title": {
-          "en": "Maintenance strategy",
-          "fa": "استراتژی نگهداری"
+        "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
+        "parts": {
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/strategy-list" }
+            }
+          ],
+          "content": [
+            {
+              "id": "head",
+              "component": "record-view",
+              "inputs": {
+                "id": "strategy-head",
+                "fields": [
+                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "version", "label": { "en": "Version", "fa": "نسخه" }, "type": "number" },
+                  { "key": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
+                  { "key": "strategyType", "label": { "en": "Strategy type", "fa": "نوع استراتژی" } },
+                  { "key": "failureMode", "label": { "en": "Failure mode", "fa": "حالت خرابی" } },
+                  { "key": "consequence", "label": { "en": "Consequence", "fa": "پیامد" } },
+                  { "key": "taskType", "label": { "en": "Task type", "fa": "نوع وظیفه" } },
+                  { "key": "ownerDiscipline", "label": { "en": "Owner discipline", "fa": "رشته‌ی مسئول" } },
+                  { "key": "frequency", "label": { "en": "Frequency", "fa": "تناوب" } },
+                  { "key": "source", "label": { "en": "Source", "fa": "منبع" } },
+                  { "key": "functionalFailure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
+                  { "key": "failureEffect", "label": { "en": "Failure effect", "fa": "اثر خرابی" } },
+                  { "key": "cbm", "label": { "en": "CBM parameter", "fa": "پارامتر CBM" } },
+                  { "key": "thresholds", "label": { "en": "Alarm / trip", "fa": "هشدار / تریپ" } },
+                  { "key": "pfIntervalDays", "label": { "en": "P-F interval", "fa": "فاصله‌ی P-F" }, "type": "number" },
+                  { "key": "inspectionIntervalDays", "label": { "en": "Inspection interval", "fa": "فاصله‌ی بازرسی" }, "type": "number" },
+                  { "key": "justification", "label": { "en": "Justification", "fa": "توجیه" }, "wide": true },
+                  { "key": "reviewDate", "label": { "en": "Review date", "fa": "تاریخ بازبینی" }, "type": "date" },
+                  { "key": "approved", "label": { "en": "Approved by", "fa": "تاییدکننده" } },
+                  { "key": "legacyTag", "label": { "en": "Legacy tag", "fa": "تگ قدیمی" } }
+                ]
+              },
+              "bindings": { "record": { "source": "/d/strategy-head", "idField": "id", "id": "{{params.id}}" } }
+            },
+            { "id": "actions", "component": "def:strategy-head", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            { "id": "versions", "component": "def:strategy-versions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "assignments", "component": "def:strategy-assignments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "plans", "component": "def:strategy-plans", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "history", "component": "def:strategy-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
         },
-        "description": {
-          "en": "Maintenance strategy",
-          "fa": "استراتژی نگهداری"
-        },
-        "payload": {
-          "layout": "detail-page",
-          "route": "strategy-details",
-          "permission": "MaintenanceStrategy.View",
-          "regions": {
-            "header": [
-              {
-                "id": "back",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Back to the list",
-                    "fa": "بازگشت به فهرست"
-                  },
-                  "href": "/p/strategy-list"
-                }
-              }
-            ],
-            "content": [
-              {
-                "id": "head",
-                "component": "record-view",
-                "inputs": {
-                  "id": "strategy-head",
-                  "fields": [
-                    {
-                      "key": "title",
-                      "label": {
-                        "en": "Title",
-                        "fa": "عنوان"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "version",
-                      "label": {
-                        "en": "Version",
-                        "fa": "نسخه"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "equipmentClass",
-                      "label": {
-                        "en": "Equipment class",
-                        "fa": "کلاس تجهیز"
-                      }
-                    },
-                    {
-                      "key": "strategyType",
-                      "label": {
-                        "en": "Strategy type",
-                        "fa": "نوع استراتژی"
-                      }
-                    },
-                    {
-                      "key": "failureMode",
-                      "label": {
-                        "en": "Failure mode",
-                        "fa": "حالت خرابی"
-                      }
-                    },
-                    {
-                      "key": "consequence",
-                      "label": {
-                        "en": "Consequence",
-                        "fa": "پیامد"
-                      }
-                    },
-                    {
-                      "key": "taskType",
-                      "label": {
-                        "en": "Task type",
-                        "fa": "نوع وظیفه"
-                      }
-                    },
-                    {
-                      "key": "ownerDiscipline",
-                      "label": {
-                        "en": "Owner discipline",
-                        "fa": "رشته‌ی مسئول"
-                      }
-                    },
-                    {
-                      "key": "frequency",
-                      "label": {
-                        "en": "Frequency",
-                        "fa": "تناوب"
-                      }
-                    },
-                    {
-                      "key": "source",
-                      "label": {
-                        "en": "Source",
-                        "fa": "منبع"
-                      }
-                    },
-                    {
-                      "key": "functionalFailure",
-                      "label": {
-                        "en": "Functional failure",
-                        "fa": "خرابی کارکردی"
-                      }
-                    },
-                    {
-                      "key": "failureEffect",
-                      "label": {
-                        "en": "Failure effect",
-                        "fa": "اثر خرابی"
-                      }
-                    },
-                    {
-                      "key": "cbm",
-                      "label": {
-                        "en": "CBM parameter",
-                        "fa": "پارامتر CBM"
-                      }
-                    },
-                    {
-                      "key": "thresholds",
-                      "label": {
-                        "en": "Alarm / trip",
-                        "fa": "هشدار / تریپ"
-                      }
-                    },
-                    {
-                      "key": "pfIntervalDays",
-                      "label": {
-                        "en": "P-F interval",
-                        "fa": "فاصله‌ی P-F"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "inspectionIntervalDays",
-                      "label": {
-                        "en": "Inspection interval",
-                        "fa": "فاصله‌ی بازرسی"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "justification",
-                      "label": {
-                        "en": "Justification",
-                        "fa": "توجیه"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "reviewDate",
-                      "label": {
-                        "en": "Review date",
-                        "fa": "تاریخ بازبینی"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "approved",
-                      "label": {
-                        "en": "Approved by",
-                        "fa": "تاییدکننده"
-                      }
-                    },
-                    {
-                      "key": "legacyTag",
-                      "label": {
-                        "en": "Legacy tag",
-                        "fa": "تگ قدیمی"
-                      }
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/strategy-head",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
-              },
-              {
-                "id": "actions",
-                "component": "def:strategy-head",
-                "inputs": {
-                  "asked": "?f.id=eq:{{params.id|url}}"
-                }
-              },
-              {
-                "id": "versions",
-                "component": "def:strategy-versions",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              },
-              {
-                "id": "assignments",
-                "component": "def:strategy-assignments",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              },
-              {
-                "id": "plans",
-                "component": "def:strategy-plans",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              },
-              {
-                "id": "history",
-                "component": "def:strategy-history",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              }
-            ]
-          }
-        }
+        "layout": "detail-page",
+        "permission": "MaintenanceStrategy.View"
       }
     }
   }

@@ -3,459 +3,339 @@
   "key": "core.discipline-workspace",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline workspace",
-    "fa": "فضای کاری دیسیپلین"
-  },
-  "description": {
-    "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)",
-    "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)"
-  },
+  "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
+  "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "discipline-workspace", "origin": { "kind": "page", "key": "discipline-workspace" } },
     "pages": {
       "discipline-workspace": {
-        "version": 1,
         "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
         "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
-        "payload": {
-          "layout": "dashboard-page",
-          "route": "discipline-workspace",
-          "permission": "DisciplineWorkspace.View",
-          "regions": {
-            "header": [
-              {
-                "id": "hero",
-                "component": "record-view",
-                "settings": { "variant": "minimal" },
-                "inputs": { "id": "dw-hero", "hero": { "titleKey": "title" }, "fields": [] },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true } }
+        "parts": {
+          "header": [
+            {
+              "id": "hero",
+              "component": "record-view",
+              "settings": { "variant": "minimal" },
+              "inputs": { "id": "dw-hero", "hero": { "titleKey": "title" }, "fields": [] },
+              "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true } }
+            },
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "dw-filters",
+                "resetUrl": "/p/discipline-workspaces",
+                "fields": [
+                  { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.id}}", "options": [] },
+                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] }
+                ]
               },
-              {
-                "id": "filters",
-                "component": "page-filters",
-                "inputs": {
-                  "id": "dw-filters",
-                  "resetUrl": "/p/discipline-workspaces",
-                  "fields": [
-                    { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.id}}", "options": [] },
-                    { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}", "options": [] }
-                  ]
+              "bindings": {
+                "filterOptions": [
+                  { "field": "id", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" },
+                  { "field": "projectId", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" }
+                ]
+              },
+              "settings": { "variant": "minimal" }
+            },
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral", "css": "pems-btn--floating" },
+              "inputs": { "label": { "en": "Workspaces", "fa": "فضاهای کاری" }, "href": "/p/discipline-workspaces" }
+            }
+          ],
+          "kpis": [
+            {
+              "source": "/d/dw-summary?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "t-documents", "value": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text" },
+                {
+                  "id": "t-pending",
+                  "value": "pending",
+                  "label": { "en": "Pending", "fa": "در انتظار" },
+                  "icon": "bi-hourglass-split",
+                  "settings": { "tone": "warning" }
                 },
-                "bindings": {
-                  "filterOptions": [
-                    { "field": "id", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" },
-                    { "field": "projectId", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" }
-                  ]
-                },
-                "settings": { "variant": "minimal" }
-              },
-              {
-                "id": "back",
-                "component": "button",
-                "settings": { "tone": "neutral", "css": "pems-btn--floating" },
-                "inputs": { "label": { "en": "Workspaces", "fa": "فضاهای کاری" }, "href": "/p/discipline-workspaces" }
-              }
-            ],
-            "kpis": [
-              {
-                "id": "t-documents",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "documents" } } }
-              },
-              {
-                "id": "t-pending",
-                "component": "kpi-tile",
-                "settings": { "tone": "warning" },
-                "inputs": { "label": { "en": "Pending", "fa": "در انتظار" }, "icon": "bi-hourglass-split" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "pending" } } }
-              },
-              {
-                "id": "t-equipment",
-                "component": "kpi-tile",
-                "settings": { "tone": "success" },
-                "inputs": { "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "equipment" } } }
-              },
-              {
-                "id": "t-vdr",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "vdrItems" } } }
-              },
-              {
-                "id": "t-open-tasks",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "Open tasks", "fa": "وظایف باز" }, "icon": "bi-list-task" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "openTasks" } } }
-              },
-              {
-                "id": "t-overdue",
-                "component": "kpi-tile",
-                "settings": { "tone": "danger" },
-                "inputs": { "label": { "en": "Overdue tasks", "fa": "وظایف معوق" }, "icon": "bi-exclamation-triangle" },
-                "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true, "map": { "value": "overdueTasks" } } }
-              }
-            ],
-            "footer": [
-              {
-                "id": "add-task",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "add-task",
-                  "blocks": [{ "type": "link", "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
-                },
-                "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true, "variant": "minimal" }
-              },
-              {
+                { "id": "t-equipment", "value": "equipment", "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear", "settings": { "tone": "success" } },
+                { "id": "t-vdr", "value": "vdrItems", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check" },
+                { "id": "t-open-tasks", "value": "openTasks", "label": { "en": "Open tasks", "fa": "وظایف باز" }, "icon": "bi-list-task" },
+                {
+                  "id": "t-overdue",
+                  "value": "overdueTasks",
+                  "label": { "en": "Overdue tasks", "fa": "وظایف معوق" },
+                  "icon": "bi-exclamation-triangle",
+                  "settings": { "tone": "danger" }
+                }
+              ]
+            }
+          ],
+          "footer": [
+            {
+              "id": "add-task",
+              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true, "variant": "minimal" },
+              "blocks": [{ "type": "link", "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
+            },
+            {
+              "id": "tasks",
+              "component": "data-grid",
+              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
+              "inputs": {
                 "id": "tasks",
-                "component": "data-grid",
-                "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-                "inputs": {
-                  "id": "tasks",
-                  "idField": "disciplineTaskId",
-                  "columns": [
-                    { "key": "type", "width": 120, "type": "badge" },
-                    { "key": "title", "width": 260 },
-                    { "key": "project", "width": 160 },
-                    { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
-                    { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                    { "key": "status", "width": 120, "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
-                    { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
-                    {
-                      "key": "_actions",
-                      "header": { "en": "Status", "fa": "وضعیت" },
-                      "type": "actions",
-                      "width": 280,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post" },
-                        { "key": "progress", "label": { "en": "In progress", "fa": "در جریان" }, "url": "/a/discipline-task-in-progress", "method": "post" },
-                        { "key": "done", "label": { "en": "Completed", "fa": "تکمیل" }, "url": "/a/discipline-task-completed", "method": "post" }
-                      ]
-                    }
-                  ],
-                  "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
-                  "rowToneField": "overdue",
-                  "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] }
-                },
-                "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" }
+                "idField": "disciplineTaskId",
+                "columns": [
+                  { "key": "type", "width": 120, "type": "badge" },
+                  { "key": "title", "width": 260 },
+                  { "key": "project", "width": 160 },
+                  { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
+                  { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                  { "key": "status", "width": 120, "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
+                  { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
+                  {
+                    "key": "_actions",
+                    "header": { "en": "Status", "fa": "وضعیت" },
+                    "type": "actions",
+                    "width": 280,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post" },
+                      { "key": "progress", "label": { "en": "In progress", "fa": "در جریان" }, "url": "/a/discipline-task-in-progress", "method": "post" },
+                      { "key": "done", "label": { "en": "Completed", "fa": "تکمیل" }, "url": "/a/discipline-task-completed", "method": "post" }
+                    ]
+                  }
+                ],
+                "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                "rowToneField": "overdue",
+                "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] }
               },
-              {
+              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" }
+            },
+            {
+              "id": "documents",
+              "component": "data-grid",
+              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
+              "inputs": {
                 "id": "documents",
-                "component": "data-grid",
-                "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-                "inputs": {
-                  "id": "documents",
-                  "idField": "documentId",
-                  "columns": [
-                    { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
-                    { "key": "title", "width": 320 },
-                    {
-                      "key": "status",
-                      "width": 140,
-                      "type": "badge",
-                      "tones": {
-                        "Draft": "info",
-                        "Submitted": "warning",
-                        "IDC Review": "warning",
-                        "Approved": "success",
-                        "Issued": "success",
-                        "Client Approved": "success",
-                        "Rejected": "danger"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 110,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
+                  { "key": "title", "width": 320 },
+                  {
+                    "key": "status",
+                    "width": 140,
+                    "type": "badge",
+                    "tones": {
+                      "Draft": "info",
+                      "Submitted": "warning",
+                      "IDC Review": "warning",
+                      "Approved": "success",
+                      "Issued": "success",
+                      "Client Approved": "success",
+                      "Rejected": "danger"
                     }
-                  ],
-                  "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                },
-                "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true }
+                  },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+                  }
+                ],
+                "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
               },
-              {
-                "id": "equipment",
-                "component": "def:dw-equipment",
-                "tab": { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear", "showCount": true },
-                "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
-              },
-              {
+              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true }
+            },
+            {
+              "id": "equipment",
+              "component": "def:dw-equipment",
+              "tab": { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear", "showCount": true },
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+            },
+            {
+              "id": "vdr",
+              "component": "data-grid",
+              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
+              "inputs": {
                 "id": "vdr",
-                "component": "data-grid",
-                "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-                "inputs": {
-                  "id": "vdr",
-                  "idField": "vdrItemId",
-                  "columns": [
-                    { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
-                    { "key": "vendor", "width": 240 },
-                    {
-                      "key": "status",
-                      "width": 140,
-                      "type": "badge",
-                      "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 110,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [{ "key": "open", "url": "/VDR/Details/{id}", "method": "get" }]
-                    }
-                  ],
-                  "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                },
-                "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true }
+                "idField": "vdrItemId",
+                "columns": [
+                  { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
+                  { "key": "vendor", "width": 240 },
+                  {
+                    "key": "status",
+                    "width": 140,
+                    "type": "badge",
+                    "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" }
+                  },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 110,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "url": "/VDR/Details/{id}", "method": "get" }]
+                  }
+                ],
+                "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
               },
-              {
-                "id": "mrs",
-                "component": "def:dw-mrs",
-                "tab": { "key": "mrs", "label": { "en": "MR / MRQ", "fa": "MR / MRQ" }, "icon": "bi-cart-check", "showCount": true },
-                "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
-              }
-            ]
-          }
-        }
+              "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true }
+            },
+            {
+              "id": "mrs",
+              "component": "def:dw-mrs",
+              "tab": { "key": "mrs", "label": { "en": "MR / MRQ", "fa": "MR / MRQ" }, "icon": "bi-cart-check", "showCount": true },
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+            }
+          ]
+        },
+        "layout": "dashboard-page",
+        "permission": "DisciplineWorkspace.View"
       }
     },
     "forms": {
       "discipline-task": {
-        "version": 1,
-        "title": { "en": "Add a task", "fa": "افزودن وظیفه" },
+        "title": { "en": "Task", "fa": "وظیفه" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "name": { "en": "Add a task", "fa": "افزودن وظیفه" },
         "description": { "en": "Add a task, activity or deliverable to a discipline workspace", "fa": "افزودن وظیفه، فعالیت یا خروجی به فضای کاری دیسیپلین" },
-        "payload": {
-          "id": "discipline-task",
-          "title": { "en": "Task", "fa": "وظیفه" },
-          "submitLabel": { "en": "Add", "fa": "افزودن" },
-          "actionKey": "discipline-task-add",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "disciplineId",
-              "label": { "en": "Discipline", "fa": "دیسیپلین" },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "skills-discipline-id-options",
-              "messages": { "required": { "en": "Discipline is required.", "fa": "دیسیپلین الزامی است." } }
-            },
-            {
-              "name": "type",
-              "label": { "en": "Type", "fa": "نوع" },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "workspace.discipline-task.type.options",
-              "messages": { "required": { "en": "Type is required.", "fa": "نوع الزامی است." } }
-            },
-            {
-              "name": "title",
-              "label": { "en": "Title", "fa": "عنوان" },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200,
-              "span": 2,
-              "messages": { "required": { "en": "Title is required.", "fa": "عنوان الزامی است." } }
-            },
-            { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textarea", "maxLength": 1000, "span": 2 },
-            { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "optionsFrom": "report-projects" },
-            { "name": "responsibleEmployeeId", "label": { "en": "Responsible", "fa": "مسئول" }, "kind": "select", "optionsFrom": "team-employees", "searched": true },
-            { "name": "dueDate", "label": { "en": "Due", "fa": "سررسید" }, "kind": "date" }
-          ]
-        }
+        "actionKey": "discipline-task-add",
+        "save": {
+          "title": { "en": "Add a discipline task", "fa": "افزودن وظیفه دیسیپلین" },
+          "success": { "en": "Task added.", "fa": "وظیفه افزوده شد." },
+          "redirect": "/p/discipline-workspace?id={disciplineId}",
+          "handler": "record.create",
+          "recordType": "workspace.discipline-task",
+          "gate": "create",
+          "map": {
+            "disciplineId": "discipline",
+            "title": "title",
+            "type": "type",
+            "projectId": "project",
+            "description": "description",
+            "responsibleEmployeeId": "responsible-employee",
+            "dueDate": "due-date"
+          },
+          "required": ["discipline", "title"]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "disciplineId", "kind": "select", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "required": true, "optionsFrom": "skills-discipline-id-options" },
+          { "name": "type", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "required": true, "optionsFrom": "workspace.discipline-task.type.options" },
+          { "name": "title", "label": { "en": "Title", "fa": "عنوان" }, "required": true, "maxLength": 200, "span": 2 },
+          { "name": "description", "kind": "textarea", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 1000, "span": 2 },
+          { "name": "projectId", "kind": "select", "label": { "en": "Project", "fa": "پروژه" }, "optionsFrom": "report-projects" },
+          { "name": "responsibleEmployeeId", "kind": "select", "label": { "en": "Responsible", "fa": "مسئول" }, "optionsFrom": "team-employees", "searched": true },
+          { "name": "dueDate", "kind": "date", "label": { "en": "Due", "fa": "سررسید" } }
+        ]
       }
     },
     "sources": {
       "dw-documents": {
-        "version": 1,
         "title": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },
-        "description": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "documents.item",
-            "fields": ["document-no", "title", "status", "created-at"],
-            "as": { "documentNo": "document-no", "createdDate": "created-at", "documentId": "id" },
-            "sort": ["-created-at"],
-            "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" }
-          }
-        }
+        "recordType": "documents.item",
+        "fields": ["document-no", "title", "status", "created-at"],
+        "as": { "documentNo": "document-no", "createdDate": "created-at", "documentId": "id" },
+        "sort": ["-created-at"],
+        "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" }
       },
       "dw-summary": {
-        "version": 1,
         "title": { "en": "Discipline workspace totals", "fa": "جمع‌های فضای کاری دیسیپلین" },
-        "description": { "en": "Discipline workspace totals", "fa": "جمع‌های فضای کاری دیسیپلین" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "dw-totals",
-            "args": { "id": "param:id" },
-            "permission": "DisciplineWorkspace.View",
-            "stages": [
-              {
-                "compute": {
-                  "title": "row.code + ' - ' + row.name",
-                  "documents": "row.documentsCount",
-                  "pending": "row.pendingDocumentsCount",
-                  "equipment": "row.equipmentCount",
-                  "vdrItems": "row.vDRItemsCount",
-                  "openTasks": "row.openTasksCount",
-                  "overdueTasks": "row.overdueTasksCount"
-                }
+        "permission": "DisciplineWorkspace.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "dw-totals",
+          "args": { "id": "param:id" },
+          "permission": "DisciplineWorkspace.View",
+          "stages": [
+            {
+              "compute": {
+                "title": "row.code + ' - ' + row.name",
+                "documents": "row.documentsCount",
+                "pending": "row.pendingDocumentsCount",
+                "equipment": "row.equipmentCount",
+                "vdrItems": "row.vDRItemsCount",
+                "openTasks": "row.openTasksCount",
+                "overdueTasks": "row.overdueTasksCount"
               }
-            ]
-          },
-          "permission": "DisciplineWorkspace.View"
+            }
+          ]
         }
       },
       "dw-tasks": {
-        "version": 1,
         "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
-        "description": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "workspace.discipline-task",
-            "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
-            "as": {
-              "project": "projectText",
-              "disciplineId": "discipline",
-              "projectId": "project",
-              "responsibleEmployeeId": "responsible-employee",
-              "dueDate": "due-date",
-              "disciplineTaskId": "id"
-            },
-            "sort": ["due-date"],
-            "where": { "is-active": true },
-            "lookups": [
-              { "name": "projectText", "field": "project", "label": "project-name" },
-              { "name": "responsible", "field": "responsible-employee", "label": "{first-name} {last-name}" }
-            ],
-            "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
-          }
-        }
+        "recordType": "workspace.discipline-task",
+        "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
+        "as": {
+          "project": "projectText",
+          "disciplineId": "discipline",
+          "projectId": "project",
+          "responsibleEmployeeId": "responsible-employee",
+          "dueDate": "due-date",
+          "disciplineTaskId": "id"
+        },
+        "sort": ["due-date"],
+        "where": { "is-active": true },
+        "lookups": { "projectText": "project.project-name", "responsible": "responsible-employee.{first-name} {last-name}" },
+        "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
       },
       "dw-vdr-items": {
-        "version": 1,
         "title": { "en": "Discipline workspace VDR items", "fa": "اقلام VDR فضای کاری دیسیپلین" },
-        "description": { "en": "Discipline workspace VDR items", "fa": "اقلام VDR فضای کاری دیسیپلین" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "vdr.item",
-            "permission": "DisciplineWorkspace.View",
-            "fields": ["id", "document-number", "workflow-status", { "name": "vendor", "hidden": true }],
-            "where": {
-              "is-active": true,
-              "project": "param:projectId?",
-              "$or": [
-                { "discipline": "param:id" },
-                { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }
-              ]
-            },
-            "sort": ["id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name", "labelAccess": "grid" }],
-            "as": { "vdrItemId": "id", "documentNumber": "document-number", "vendor": "vendorName", "status": "workflow-status" }
+        "permission": "DisciplineWorkspace.View",
+        "parameters": {
+          "recordType": "vdr.item",
+          "permission": "DisciplineWorkspace.View",
+          "fields": ["id", "document-number", "workflow-status", { "name": "vendor", "hidden": true }],
+          "where": {
+            "is-active": true,
+            "project": "param:projectId?",
+            "$or": [{ "discipline": "param:id" }, { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }]
           },
-          "permission": "DisciplineWorkspace.View"
+          "sort": ["id"],
+          "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name", "labelAccess": "grid" }],
+          "as": { "vdrItemId": "id", "documentNumber": "document-number", "vendor": "vendorName", "status": "workflow-status" }
         }
       }
     },
     "actions": {
-      "discipline-task-add": {
-        "version": 1,
-        "title": { "en": "Add a discipline task", "fa": "افزودن وظیفه دیسیپلین" },
-        "description": { "en": "Add a discipline task", "fa": "افزودن وظیفه دیسیپلین" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "workspace.discipline-task",
-            "gate": "create",
-            "map": {
-              "disciplineId": "discipline",
-              "title": "title",
-              "type": "type",
-              "projectId": "project",
-              "description": "description",
-              "responsibleEmployeeId": "responsible-employee",
-              "dueDate": "due-date"
-            },
-            "required": ["discipline", "title"]
-          },
-          "success": { "en": "Task added.", "fa": "وظیفه افزوده شد." },
-          "redirect": "/p/discipline-workspace?id={disciplineId}"
-        }
-      },
       "discipline-task-completed": {
-        "version": 1,
         "title": { "en": "Complete task", "fa": "تکمیل وظیفه" },
-        "description": { "en": "Complete task", "fa": "تکمیل وظیفه" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "task",
-                "handler": "record.update",
-                "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status", "completedDate": "completed-date" } },
-                "values": { "id": "field:id", "status": "literal:Completed", "completedDate": "literal:$now" }
-              }
-            ]
-          },
-          "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." }
-        }
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status", "completedDate": "completed-date" } },
+            "values": { "id": "field:id", "status": "literal:Completed", "completedDate": "literal:$now" }
+          }
+        ]
       },
       "discipline-task-in-progress": {
-        "version": 1,
         "title": { "en": "Task in progress", "fa": "وظیفه در جریان" },
-        "description": { "en": "Task in progress", "fa": "وظیفه در جریان" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "task",
-                "handler": "record.update",
-                "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
-                "values": { "id": "field:id", "status": "literal:InProgress" }
-              }
-            ]
-          },
-          "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." }
-        }
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+            "values": { "id": "field:id", "status": "literal:InProgress" }
+          }
+        ]
       },
       "discipline-task-open": {
-        "version": 1,
         "title": { "en": "Reopen task", "fa": "بازگشایی وظیفه" },
-        "description": { "en": "Reopen task", "fa": "بازگشایی وظیفه" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "task",
-                "handler": "record.update",
-                "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
-                "values": { "id": "field:id", "status": "literal:Open" }
-              }
-            ]
-          },
-          "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." }
-        }
+        "success": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+            "values": { "id": "field:id", "status": "literal:Open" }
+          }
+        ]
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "supply.annual-plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی سالانه‌ی تأمین",
-    "en": "Annual procurement plan"
-  },
+  "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
   "payload": {
     "model": {
       "module": "supply",

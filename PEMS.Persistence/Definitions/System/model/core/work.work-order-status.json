@@ -3,10 +3,7 @@
   "key": "work.work-order-status",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Work order status change",
-    "fa": "تغییر وضعیت دستور کار"
-  },
+  "title": { "en": "Work order status change", "fa": "تغییر وضعیت دستور کار" },
   "description": {
     "en": "The status history of a work order on the WorkOrderStatusHistories table, read only.",
     "fa": "تاریخچه وضعیت دستور کار روی جدول WorkOrderStatusHistories، فقط خواندنی."
@@ -16,14 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderStatusHistories", "key": "WorkOrderStatusHistoryId" },
-        "columns": {
-          "work-order": "WorkOrderId",
-          "from-status": { "column": "FromStatus", "empty": "" },
-          "to-status": "ToStatus",
-          "changed-by": "ChangedById",
-          "changed-date": "ChangedDate",
-          "reason": "Reason"
-        },
+        "same": ["work-order", "to-status", "changed-by", "changed-date", "reason"],
+        "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

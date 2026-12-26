@@ -3,10 +3,7 @@
   "key": "help.visual",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تصویر راهنما",
-    "en": "Help visual"
-  },
+  "title": { "fa": "تصویر راهنما", "en": "Help visual" },
   "description": {
     "fa": "تصاویر یک مقاله‌ی راهنما روی جدول HelpVisuals: تصویر یک گردش‌کار واقعی یا تعریف دستی گره‌ها و یال‌ها، همراه با فهرست و فرم آن‌ها.",
     "en": "The visuals of a help article on the HelpVisuals table: a picture of a real workflow, or a hand-written one of nodes and edges, with their list and form."
@@ -16,21 +13,16 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpVisuals", "key": "HelpVisualId" },
+        "same": ["visual-type", "display-order", "is-published", "caption-fa", "legend-fa", "related-help-key"],
         "columns": {
           "article": "HelpArticleId",
-          "visual-type": "VisualType",
-          "display-order": "DisplayOrder",
-          "is-published": "IsPublished",
           "source-category": "SourceWorkflowCategory",
           "source-module": "SourceWorkflowModule",
           "definition": "DefinitionJson",
           "caption": "CaptionEn",
-          "caption-fa": "CaptionFa",
           "legend": "LegendEn",
-          "legend-fa": "LegendFa",
           "accessibility": "AccessibilityDescriptionEn",
-          "accessibility-fa": "AccessibilityDescriptionFa",
-          "related-help-key": "RelatedHelpKey"
+          "accessibility-fa": "AccessibilityDescriptionFa"
         },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" },
         "write": true
@@ -155,7 +147,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.visual", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:true" }
               }
             ]
@@ -168,7 +160,7 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "recordType": "help.visual", "map": { "isPublished": "is-published" } },
+                "parameters": { "map": { "isPublished": "is-published" } },
                 "values": { "id": "field:id", "isPublished": "literal:false" }
               }
             ]
@@ -290,10 +282,12 @@
             ]
           }
         },
+        "reads": {
+          "help-workflow-sources": { "title": { "en": "Workflow sources", "fa": "Workflow sources" }, "permission": "help.visual.write", "kind": "provider", "provider": "flow-options" }
+        },
         "fields": [
           {
-            "name": "visualType",
-            "label": { "en": "Visual type", "fa": "نوع تصویر" },
+            "field": "visual-type",
             "kind": "select",
             "required": true,
             "options": [
@@ -303,46 +297,32 @@
               { "value": "DecisionTree", "label": { "en": "DecisionTree", "fa": "DecisionTree" } },
               { "value": "StepGuide", "label": { "en": "StepGuide", "fa": "StepGuide" } },
               { "value": "EntityRelationship", "label": { "en": "EntityRelationship", "fa": "EntityRelationship" } }
-            ]
+            ],
+            "maxLength": null
           },
-          { "name": "displayOrder", "label": { "en": "Display order", "fa": "ترتیب" }, "kind": "number", "min": 0 },
-          { "name": "isPublished", "label": { "en": "Published", "fa": "منتشرشده" }, "kind": "switch" },
+          { "field": "display-order", "min": 0 },
+          { "field": "is-published", "kind": "switch" },
           {
             "name": "sourceWorkflowModule",
-            "label": { "en": "Real workflow source (WorkflowDiagram)", "fa": "منبع گردش‌کار" },
             "kind": "select",
+            "label": { "en": "Real workflow source (WorkflowDiagram)", "fa": "منبع گردش‌کار" },
             "optionsFrom": "help-workflow-sources"
           },
           {
             "name": "manualDefinitionText",
-            "label": { "en": "Manual definition (NODE|id|Label EN|Label FA and EDGE|from|to|Label EN|Label FA|kind, one per line)", "fa": "تعریف دستی" },
             "kind": "textArea",
+            "label": { "en": "Manual definition (NODE|id|Label EN|Label FA and EDGE|from|to|Label EN|Label FA|kind, one per line)", "fa": "تعریف دستی" },
             "maxLength": 8000,
             "span": 2
           },
-          { "name": "captionEn", "label": { "en": "Caption (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "captionFa", "label": { "en": "Caption (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 300, "kind": null },
-          { "name": "legendEn", "label": { "en": "Legend (English)", "fa": "راهنمای نمودار (انگلیسی)" }, "maxLength": 1000, "kind": null },
-          { "name": "legendFa", "label": { "en": "Legend (Persian)", "fa": "راهنمای نمودار (فارسی)" }, "maxLength": 1000, "kind": null },
-          {
-            "name": "accessibilityDescriptionEn",
-            "label": { "en": "Accessibility description (English)", "fa": "توصیف دسترسی‌پذیری (انگلیسی)" },
-            "kind": "textArea",
-            "required": true,
-            "maxLength": 1000
-          },
-          {
-            "name": "accessibilityDescriptionFa",
-            "label": { "en": "Accessibility description (Persian)", "fa": "توصیف دسترسی‌پذیری (فارسی)" },
-            "kind": "textArea",
-            "required": true,
-            "maxLength": 1000
-          },
-          { "name": "relatedHelpKey", "label": { "en": "Related help key (optional)", "fa": "کلید راهنمای مرتبط" }, "maxLength": 200, "kind": null }
-        ],
-        "reads": {
-          "help-workflow-sources": { "title": { "en": "Workflow sources", "fa": "Workflow sources" }, "permission": "help.visual.write", "kind": "provider", "provider": "flow-options" }
-        }
+          { "field": "caption", "name": "captionEn", "required": true, "maxLength": 300, "kind": null },
+          { "field": "caption-fa", "required": true, "maxLength": 300, "kind": null },
+          { "field": "legend", "name": "legendEn", "kind": null },
+          { "field": "legend-fa", "kind": null },
+          { "field": "accessibility", "name": "accessibilityDescriptionEn", "kind": "textArea", "required": true, "span": null },
+          { "field": "accessibility-fa", "name": "accessibilityDescriptionFa", "kind": "textArea", "required": true, "span": null },
+          { "field": "related-help-key", "label": { "en": "Related help key (optional)", "fa": "کلید راهنمای مرتبط" }, "kind": null }
+        ]
       }
     }
   }

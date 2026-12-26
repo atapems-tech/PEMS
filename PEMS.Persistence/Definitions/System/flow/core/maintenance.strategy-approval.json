@@ -3,100 +3,42 @@
   "key": "maintenance.strategy-approval",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تایید استراتژی نگهداری (RCM)",
-    "en": "Maintenance strategy approval (RCM)"
-  },
+  "title": { "fa": "تایید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
   "payload": {
     "flow": {
       "slug": "strategy-approval",
       "of": "maintenance.strategy",
-      "origin": {
-        "kind": "workflow",
-        "key": "maintenance.strategy-approval",
-        "props": [
-          "slug",
-          "of",
-          "legacy",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "maintenance.strategy-approval", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
     },
     "statuses": [
-      {
-        "slug": "strategyreview",
-        "title": {
-          "fa": "بازبینی استراتژی",
-          "en": "StrategyReview"
-        },
-        "initial": true
-      },
-      {
-        "slug": "completed",
-        "title": {
-          "fa": "تکمیل‌شده",
-          "en": "Completed"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "StrategyReview" }, "initial": true },
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],
     "transitions": [
       {
         "slug": "approve",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "strategyreview"
-        ],
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["strategyreview"],
         "to": "completed",
         "action": "Approve",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringSupervisor",
-          "EngineeringManager"
-        ]
+        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
       },
       {
         "slug": "reject",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "strategyreview"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["strategyreview"],
         "to": "rejected",
         "action": "Reject",
-        "roles": [
-          "SystemAdmin",
-          "EngineeringSupervisor",
-          "EngineeringManager"
-        ]
+        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
       }
     ],
     "legacy": {
       "workflow": "maintenance-strategy-approval",
       "module": "CMMS",
       "context": "StrategyApproval",
-      "objectTypes": [
-        "MaintenanceStrategy"
-      ],
-      "stages": {
-        "strategyreview": "strategyreview"
-      },
+      "objectTypes": ["MaintenanceStrategy"],
+      "stages": { "strategyreview": "strategyreview" },
       "completed": "completed",
       "rejected": "rejected",
       "returned": "strategyreview",

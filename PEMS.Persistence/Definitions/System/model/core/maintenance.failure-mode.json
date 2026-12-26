@@ -3,10 +3,7 @@
   "key": "maintenance.failure-mode",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Failure mode",
-    "fa": "حالت خرابی"
-  },
+  "title": { "en": "Failure mode", "fa": "حالت خرابی" },
   "description": {
     "en": "The controlled ISO 14224 failure mode catalogue on the FailureModes table: a mode belongs to an equipment class (or to all classes) and lists its failure causes.",
     "fa": "کاتالوگ کنترل‌شده‌ی حالت‌های خرابی ISO 14224 روی جدول FailureModes: هر حالت به یک کلاس تجهیز (یا همه‌ی کلاس‌ها) تعلق دارد و علل خرابی خود را فهرست می‌کند."
@@ -16,14 +13,9 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
+        "same": ["code", "name", "name-fa", "description", "equipment-class", "display-order"],
         "columns": {
-          "code": "Code",
-          "name": "Name",
-          "name-fa": "NameFa",
-          "description": "Description",
-          "equipment-class": "EquipmentClassId",
           "system-default": "IsSystemDefault",
-          "display-order": "DisplayOrder",
           "causes": { "links": "FailureModeCause", "key": "FailureModeId", "value": "FailureCauseId", "table": "FailureModeCauses" },
           "effect": "FailureEffectId",
           "consequence": "FailureConsequenceId"
@@ -98,19 +90,15 @@
           "content": [
             {
               "id": "intro",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "intro",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Controlled ISO 14224 catalogue (failure mode → causes) per equipment class. The same list feeds strategies and work order completion.",
-                      "fa": "کاتالوگ کنترل‌شده‌ی ISO 14224 (حالت خرابی ← علل) به‌ازای کلاس تجهیز. همین فهرست برای استراتژی‌ها و تکمیل دستور کار استفاده می‌شود."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Controlled ISO 14224 catalogue (failure mode → causes) per equipment class. The same list feeds strategies and work order completion.",
+                    "fa": "کاتالوگ کنترل‌شده‌ی ISO 14224 (حالت خرابی ← علل) به‌ازای کلاس تجهیز. همین فهرست برای استراتژی‌ها و تکمیل دستور کار استفاده می‌شود."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "filters",
@@ -167,7 +155,7 @@
               {
                 "as": "mode",
                 "handler": "record.update",
-                "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
+                "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
                 "values": { "id": "field:id", "active": "literal:false" }
               }
             ]
@@ -262,20 +250,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "code", "required": true },
-          { "name": "name", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true },
-          { "name": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
-          {
-            "name": "equipmentClassId",
-            "label": { "en": "Equipment class (empty: all classes)", "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)" },
-            "kind": "select",
-            "optionsFrom": "strategy-bulk-classes"
-          },
-          { "name": "causeIds", "label": { "en": "Failure causes", "fa": "علل خرابی" }, "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options" },
-          { "name": "description", "kind": "textArea", "span": null },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "switch" }
-        ],
         "reads": {
           "failure-mode-cause-options": {
             "title": { "en": "failure-mode-cause-options", "fa": "failure-mode-cause-options" },
@@ -284,7 +258,20 @@
             "recordType": "maintenance.failure-cause",
             "label": "name"
           }
-        }
+        },
+        "fields": [
+          { "field": "code", "required": true },
+          { "field": "name", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true },
+          { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
+          {
+            "field": "equipment-class",
+            "label": { "en": "Equipment class (empty: all classes)", "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)" },
+            "optionsFrom": "strategy-bulk-classes"
+          },
+          { "field": "causes", "name": "causeIds", "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options", "maxLength": null },
+          { "field": "description", "kind": "textArea", "span": null },
+          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } }
+        ]
       },
       "mmd-toggle-failure-mode-active": {
         "title": { "en": "Activate or deactivate failure mode", "fa": "فعال یا غیرفعال کردن حالت خرابی" },

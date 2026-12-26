@@ -3,10 +3,7 @@
   "key": "supply.expediting-report",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گزارش پیگیری سفارش",
-    "en": "Expediting report"
-  },
+  "title": { "fa": "گزارش پیگیری سفارش", "en": "Expediting report" },
   "payload": {
     "model": {
       "module": "supply",
@@ -189,20 +186,10 @@
     },
     "sources": {
       "supply-stats-expediting": {
-        "version": 1,
         "title": { "fa": "پیشرفت پیگیری", "en": "Expediting progress" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "supply.expediting-report",
-            "measures": [
-              { "name": "count", "fn": "count" },
-              { "name": "progress", "fn": "avg", "field": "weighted-progress" },
-              { "name": "delay", "fn": "avg", "field": "delay-days" }
-            ]
-          }
-        }
+        "description": null,
+        "provider": "record-aggregate",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "progress", "fn": "avg", "field": "weighted-progress" }, { "name": "delay", "fn": "avg", "field": "delay-days" }]
       }
     }
   }

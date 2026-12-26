@@ -3,563 +3,189 @@
   "key": "core.purchase-order-details",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Purchase order",
-    "fa": "سفارش خرید"
-  },
+  "title": { "en": "Purchase order", "fa": "سفارش خرید" },
   "description": {
     "en": "The order: lines, approval route, receiving and inspection release (page definition)",
     "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "purchase-order-details",
-      "origin": {
-        "kind": "page",
-        "key": "purchase-order-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "purchase-order-details", "origin": { "kind": "page", "key": "purchase-order-details" } },
     "pages": {
       "purchase-order-details": {
-        "version": 1,
-        "title": {
-          "en": "Purchase order",
-          "fa": "سفارش خرید"
-        },
+        "title": { "en": "Purchase order", "fa": "سفارش خرید" },
         "description": {
           "en": "The order: lines, approval route, receiving and inspection release (page definition)",
           "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "purchase-order-details",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "po-record",
-                  "fields": [
-                    {
-                      "key": "poNumber",
-                      "label": {
-                        "en": "PO",
-                        "fa": "سفارش"
-                      },
-                      "mono": true,
-                      "section": {
-                        "en": "Purchase order",
-                        "fa": "سفارش خرید"
-                      },
-                      "sectionIcon": "bi-receipt"
-                    },
-                    {
-                      "key": "project",
-                      "label": {
-                        "en": "Project",
-                        "fa": "پروژه"
-                      }
-                    },
-                    {
-                      "key": "vendor",
-                      "label": {
-                        "en": "Vendor",
-                        "fa": "فروشنده"
-                      }
-                    },
-                    {
-                      "key": "contract",
-                      "label": {
-                        "en": "Contract",
-                        "fa": "قرارداد"
-                      }
-                    },
-                    {
-                      "key": "value",
-                      "label": {
-                        "en": "Value",
-                        "fa": "مبلغ"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "currency",
-                      "label": {
-                        "en": "Currency",
-                        "fa": "ارز"
-                      }
-                    },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "po-record",
+                "fields": [
+                  {
+                    "key": "poNumber",
+                    "label": { "en": "PO", "fa": "سفارش" },
+                    "mono": true,
+                    "section": { "en": "Purchase order", "fa": "سفارش خرید" },
+                    "sectionIcon": "bi-receipt"
+                  },
+                  { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
+                  { "key": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                  { "key": "contract", "label": { "en": "Contract", "fa": "قرارداد" } },
+                  { "key": "value", "label": { "en": "Value", "fa": "مبلغ" }, "type": "number" },
+                  { "key": "currency", "label": { "en": "Currency", "fa": "ارز" } },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "type": "badge" },
+                  { "key": "requisition", "label": { "en": "MR", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
+                  { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true },
+                  {
+                    "key": "total",
+                    "label": { "en": "Total", "fa": "جمع" },
+                    "type": "number",
+                    "section": { "en": "Approval", "fa": "تأیید" },
+                    "sectionIcon": "bi-shield-check"
+                  },
+                  { "key": "approverRole", "label": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
+                  { "key": "authorityLevel", "label": { "en": "Authority level", "fa": "سطح اختیار" }, "type": "number" },
+                  { "key": "submittedBy", "label": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
+                  { "key": "submittedAt", "label": { "en": "Submitted", "fa": "ارسال" }, "type": "date" },
+                  { "key": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
+                  { "key": "approvedAt", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                  { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجادکننده" } },
+                  { "key": "routeInvalid", "label": { "en": "Route invalid (route again)", "fa": "مسیر نامعتبر (مسیریابی دوباره)" }, "type": "bool" },
+                  { "key": "responsibleNotSet", "label": { "en": "Approver not set", "fa": "تأییدکننده تعیین نشده" }, "type": "bool" }
+                ],
+                "hero": {
+                  "titleKey": "poNumber",
+                  "subtitleKey": "vendor",
+                  "metaTemplate": "{{project}} · {{contract}}",
+                  "badges": [
                     {
                       "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      },
-                      "type": "badge"
-                    },
-                    {
-                      "key": "requisition",
-                      "label": {
-                        "en": "MR",
-                        "fa": "MR"
-                      },
-                      "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}"
-                    },
-                    {
-                      "key": "description",
-                      "label": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "total",
-                      "label": {
-                        "en": "Total",
-                        "fa": "جمع"
-                      },
-                      "type": "number",
-                      "section": {
-                        "en": "Approval",
-                        "fa": "تأیید"
-                      },
-                      "sectionIcon": "bi-shield-check"
-                    },
-                    {
-                      "key": "approverRole",
-                      "label": {
-                        "en": "Approver role",
-                        "fa": "نقش تأییدکننده"
-                      }
-                    },
-                    {
-                      "key": "authorityLevel",
-                      "label": {
-                        "en": "Authority level",
-                        "fa": "سطح اختیار"
-                      },
-                      "type": "number"
-                    },
-                    {
-                      "key": "submittedBy",
-                      "label": {
-                        "en": "Submitted by",
-                        "fa": "ارسال‌کننده"
-                      }
-                    },
-                    {
-                      "key": "submittedAt",
-                      "label": {
-                        "en": "Submitted",
-                        "fa": "ارسال"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "approvedBy",
-                      "label": {
-                        "en": "Approved by",
-                        "fa": "تأییدکننده"
-                      }
-                    },
-                    {
-                      "key": "approvedAt",
-                      "label": {
-                        "en": "Approved",
-                        "fa": "تأیید"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "createdBy",
-                      "label": {
-                        "en": "Created by",
-                        "fa": "ایجادکننده"
-                      }
-                    },
-                    {
-                      "key": "routeInvalid",
-                      "label": {
-                        "en": "Route invalid (route again)",
-                        "fa": "مسیر نامعتبر (مسیریابی دوباره)"
-                      },
-                      "type": "bool"
-                    },
-                    {
-                      "key": "responsibleNotSet",
-                      "label": {
-                        "en": "Approver not set",
-                        "fa": "تأییدکننده تعیین نشده"
-                      },
-                      "type": "bool"
+                      "tone": "info",
+                      "tones": { "Draft": "neutral", "Submitted": "warning", "Approved": "success", "Issued": "success", "Closed": "neutral", "Cancelled": "danger" }
                     }
                   ],
-                  "hero": {
-                    "titleKey": "poNumber",
-                    "subtitleKey": "vendor",
-                    "metaTemplate": "{{project}} · {{contract}}",
-                    "badges": [
-                      {
-                        "key": "status",
-                        "tone": "info",
-                        "tones": {
-                          "Draft": "neutral",
-                          "Submitted": "warning",
-                          "Approved": "success",
-                          "Issued": "success",
-                          "Closed": "neutral",
-                          "Cancelled": "danger"
-                        }
-                      }
-                    ],
-                    "notices": [
-                      {
-                        "key": "returnedBecause",
-                        "tone": "warning",
-                        "icon": "bi-arrow-counterclockwise",
-                        "prefix": {
-                          "en": "Returned to draft:",
-                          "fa": "برگشت به پیش‌نویس:"
-                        }
+                  "notices": [
+                    {
+                      "key": "returnedBecause",
+                      "tone": "warning",
+                      "icon": "bi-arrow-counterclockwise",
+                      "prefix": { "en": "Returned to draft:", "fa": "برگشت به پیش‌نویس:" }
+                    },
+                    {
+                      "text": {
+                        "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
+                        "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
                       },
-                      {
-                        "text": {
-                          "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
-                          "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
-                        },
-                        "when": "ownOrderNote",
-                        "tone": "neutral",
-                        "icon": "bi-lock"
-                      }
-                    ],
-                    "actions": [
-                      {
-                        "label": {
-                          "en": "Add lines from MR",
-                          "fa": "افزودن اقلام از MR"
-                        },
-                        "href": "/f/po-add-lines?id={{poId}}",
-                        "icon": "bi-plus",
-                        "modal": true,
-                        "when": "canAddFromMr"
-                      },
-                      {
-                        "label": {
-                          "en": "Submit for approval",
-                          "fa": "ارسال برای تأیید"
-                        },
-                        "href": "/f/po-submit?id={{poId}}",
-                        "icon": "bi-send",
-                        "primary": true,
-                        "modal": true,
-                        "when": "canSubmit"
-                      },
-                      {
-                        "label": {
-                          "en": "Route again",
-                          "fa": "مسیردهی دوباره"
-                        },
-                        "href": "/f/po-route?id={{poId}}",
-                        "icon": "bi-arrow-repeat",
-                        "modal": true,
-                        "when": "canRoute"
-                      },
-                      {
-                        "label": {
-                          "en": "Approve",
-                          "fa": "تأیید"
-                        },
-                        "href": "/f/po-approve?id={{poId}}",
-                        "icon": "bi-check2-circle",
-                        "primary": true,
-                        "modal": true,
-                        "when": "canApprove"
-                      },
-                      {
-                        "label": {
-                          "en": "Return to draft",
-                          "fa": "برگشت به پیش‌نویس"
-                        },
-                        "href": "/f/po-reject?id={{poId}}",
-                        "icon": "bi-arrow-counterclockwise",
-                        "modal": true,
-                        "when": "canReject"
-                      },
-                      {
-                        "label": {
-                          "en": "Issue",
-                          "fa": "صدور"
-                        },
-                        "href": "/f/po-issue?id={{poId}}",
-                        "icon": "bi-box-arrow-up-right",
-                        "primary": true,
-                        "modal": true,
-                        "when": "canIssue"
-                      }
-                    ]
-                  }
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/purchase-order-detail",
-                    "idField": "poId",
-                    "id": "{{params.id}}"
-                  }
+                      "when": "ownOrderNote",
+                      "tone": "neutral",
+                      "icon": "bi-lock"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "label": { "en": "Add lines from MR", "fa": "افزودن اقلام از MR" },
+                      "href": "/f/po-add-lines?id={{poId}}",
+                      "icon": "bi-plus",
+                      "modal": true,
+                      "when": "canAddFromMr"
+                    },
+                    {
+                      "label": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
+                      "href": "/f/po-submit?id={{poId}}",
+                      "icon": "bi-send",
+                      "primary": true,
+                      "modal": true,
+                      "when": "canSubmit"
+                    },
+                    {
+                      "label": { "en": "Route again", "fa": "مسیردهی دوباره" },
+                      "href": "/f/po-route?id={{poId}}",
+                      "icon": "bi-arrow-repeat",
+                      "modal": true,
+                      "when": "canRoute"
+                    },
+                    {
+                      "label": { "en": "Approve", "fa": "تأیید" },
+                      "href": "/f/po-approve?id={{poId}}",
+                      "icon": "bi-check2-circle",
+                      "primary": true,
+                      "modal": true,
+                      "when": "canApprove"
+                    },
+                    {
+                      "label": { "en": "Return to draft", "fa": "برگشت به پیش‌نویس" },
+                      "href": "/f/po-reject?id={{poId}}",
+                      "icon": "bi-arrow-counterclockwise",
+                      "modal": true,
+                      "when": "canReject"
+                    },
+                    {
+                      "label": { "en": "Issue", "fa": "صدور" },
+                      "href": "/f/po-issue?id={{poId}}",
+                      "icon": "bi-box-arrow-up-right",
+                      "primary": true,
+                      "modal": true,
+                      "when": "canIssue"
+                    }
+                  ]
                 }
               },
-              {
-                "id": "lines",
-                "component": "def:purchase-order-lines",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              },
-              {
-                "id": "receiving",
-                "component": "def:purchase-order-receiving",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              }
-            ]
-          },
-          "permission": "PurchaseOrder.View"
-        }
+              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId", "id": "{{params.id}}" } }
+            },
+            { "id": "lines", "component": "def:purchase-order-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "receiving", "component": "def:purchase-order-receiving", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "PurchaseOrder.View"
       }
     },
     "forms": {
       "po-add-lines": {
-        "version": 1,
-        "title": {
-          "en": "Add the lines of an MR",
-          "fa": "افزودن اقلام یک MR"
-        },
-        "description": {
-          "en": "Add the lines of an MR",
-          "fa": "افزودن اقلام یک MR"
-        },
-        "payload": {
-          "id": "po-add-lines",
-          "title": {
-            "en": "Add the lines of an MR",
-            "fa": "افزودن اقلام یک MR"
-          },
-          "submitLabel": {
-            "en": "Add",
-            "fa": "افزودن"
-          },
-          "actionKey": "po-add-lines",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "mrId",
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "po-requisitions"
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Add the lines of an MR", "fa": "افزودن اقلام یک MR" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+          { "name": "mrId", "kind": "select", "label": { "en": "MR", "fa": "MR" }, "required": true, "optionsFrom": "po-requisitions" }
+        ]
       },
       "po-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve the order",
-          "fa": "تأیید سفارش"
-        },
-        "description": {
-          "en": "Approve the order",
-          "fa": "تأیید سفارش"
-        },
-        "payload": {
-          "id": "po-approve",
-          "title": {
-            "en": "Approve the order",
-            "fa": "تأیید سفارش"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "po-approve",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Approve the order", "fa": "تأیید سفارش" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
       },
       "po-issue": {
-        "version": 1,
-        "title": {
-          "en": "Issue the order",
-          "fa": "صدور سفارش"
-        },
-        "description": {
-          "en": "Issue the order",
-          "fa": "صدور سفارش"
-        },
-        "payload": {
-          "id": "po-issue",
-          "title": {
-            "en": "Issue the order",
-            "fa": "صدور سفارش"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "po-issue",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Issue the order", "fa": "صدور سفارش" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
       },
       "po-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject the order",
-          "fa": "رد سفارش"
-        },
-        "description": {
-          "en": "Reject the order",
-          "fa": "رد سفارش"
-        },
-        "payload": {
-          "id": "po-reject",
-          "title": {
-            "en": "Reject the order",
-            "fa": "رد سفارش"
-          },
-          "submitLabel": {
-            "en": "Reject",
-            "fa": "رد"
-          },
-          "actionKey": "po-reject",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "textArea",
-              "required": true,
-              "maxLength": 500
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Reject the order", "fa": "رد سفارش" },
+        "submitLabel": { "en": "Reject", "fa": "رد" },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+          { "name": "reason", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
+        ]
       },
       "po-route": {
-        "version": 1,
-        "title": {
-          "en": "Route again",
-          "fa": "مسیریابی دوباره"
-        },
-        "description": {
-          "en": "Route again",
-          "fa": "مسیریابی دوباره"
-        },
-        "payload": {
-          "id": "po-route",
-          "title": {
-            "en": "Route again",
-            "fa": "مسیریابی دوباره"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "po-route",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Route again", "fa": "مسیریابی دوباره" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
       },
       "po-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit for approval",
-          "fa": "ارسال برای تأیید"
-        },
-        "description": {
-          "en": "Submit for approval",
-          "fa": "ارسال برای تأیید"
-        },
-        "payload": {
-          "id": "po-submit",
-          "title": {
-            "en": "Submit for approval",
-            "fa": "ارسال برای تأیید"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "po-submit",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Order id",
-                "fa": "شناسه‌ی سفارش"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
+        "columns": 1,
+        "title": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
       }
     }
   }

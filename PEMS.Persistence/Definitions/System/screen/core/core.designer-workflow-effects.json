@@ -3,454 +3,203 @@
   "key": "core.designer-workflow-effects",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Workflow designer: effects of a transition",
-    "fa": "طراح گردش‌کار: اثرهای یک گذار"
-  },
+  "title": { "en": "Workflow designer: effects of a transition", "fa": "طراح گردش‌کار: اثرهای یک گذار" },
   "description": {
     "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
     "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "designer-workflow-effects",
-      "origin": {
-        "kind": "page",
-        "key": "designer-workflow-effects"
-      }
-    },
+    "screen": { "module": "core", "slug": "designer-workflow-effects", "origin": { "kind": "page", "key": "designer-workflow-effects" } },
     "pages": {
       "designer-workflow-effects": {
-        "version": 1,
-        "title": {
-          "en": "Workflow designer: effects of a transition",
-          "fa": "طراح گردش‌کار: اثرهای یک گذار"
-        },
+        "title": { "en": "Workflow designer: effects of a transition", "fa": "طراح گردش‌کار: اثرهای یک گذار" },
         "description": {
           "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
           "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "designer-workflow-effects",
-          "permission": "Definitions.View",
-          "regions": {
-            "header": [
-              {
-                "id": "back",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Back to the workflow",
-                    "fa": "بازگشت به گردش‌کار"
-                  },
-                  "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-                }
-              },
-              {
-                "id": "add-effect",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Add an effect",
-                    "fa": "افزودن اثر"
-                  },
-                  "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
-                }
+        "parts": {
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": {
+                "label": { "en": "Back to the workflow", "fa": "بازگشت به گردش‌کار" },
+                "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
               }
-            ],
-            "content": [
-              {
-                "id": "effects-title",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "effects-title",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 2,
-                      "text": {
-                        "en": "What happens after the step",
-                        "fa": "پس از گام چه رخ می‌دهد"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "In this order, after the record has moved.",
-                        "fa": "به همین ترتیب، پس از جابه‌جایی رکورد."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "effects",
-                "component": "card-list",
-                "inputs": {
-                  "id": "studio-effects",
-                  "label": {
-                    "en": "Effects",
-                    "fa": "اثرها"
-                  },
-                  "empty": {
-                    "en": "Nothing happens yet. Add the first effect.",
-                    "fa": "هنوز چیزی رخ نمی‌دهد. نخستین اثر را بیفزایید."
-                  },
-                  "moveUrl": "/a/designer-move-to"
-                },
-                "col": {
-                  "lg": 8
-                },
-                "bindings": {
-                  "fill": {
-                    "source": "/d/designer-effect-cards?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}",
-                    "into": "items"
-                  }
-                }
-              },
-              {
-                "id": "panel",
-                "component": "side-panel",
-                "inputs": {
-                  "id": "studio-panel",
-                  "title": {
-                    "en": "Properties",
-                    "fa": "ویژگی‌ها"
-                  },
-                  "empty": {
-                    "en": "Add an effect: set a field, make a record or tell someone.",
-                    "fa": "اثری بیفزایید: گذاشتن مقدار فیلد، ساختن رکورد یا خبر دادن به کسی."
-                  },
-                  "forms": [
-                    "designer-workflow-effect"
-                  ],
-                  "refresh": [
-                    "studio-effects"
-                  ]
-                },
-                "col": {
-                  "lg": 4
-                }
+            },
+            {
+              "id": "add-effect",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": {
+                "label": { "en": "Add an effect", "fa": "افزودن اثر" },
+                "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
               }
-            ]
-          }
-        }
+            }
+          ],
+          "content": [
+            {
+              "id": "effects-title",
+              "blocks": [
+                { "type": "heading", "level": 2, "text": { "en": "What happens after the step", "fa": "پس از گام چه رخ می‌دهد" } },
+                { "type": "text", "text": { "en": "In this order, after the record has moved.", "fa": "به همین ترتیب، پس از جابه‌جایی رکورد." } }
+              ]
+            },
+            {
+              "id": "effects",
+              "component": "card-list",
+              "inputs": {
+                "id": "studio-effects",
+                "label": { "en": "Effects", "fa": "اثرها" },
+                "empty": { "en": "Nothing happens yet. Add the first effect.", "fa": "هنوز چیزی رخ نمی‌دهد. نخستین اثر را بیفزایید." },
+                "moveUrl": "/a/designer-move-to"
+              },
+              "col": { "lg": 8 },
+              "bindings": {
+                "fill": { "source": "/d/designer-effect-cards?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}", "into": "items" }
+              }
+            },
+            {
+              "id": "panel",
+              "component": "side-panel",
+              "inputs": {
+                "id": "studio-panel",
+                "title": { "en": "Properties", "fa": "ویژگی‌ها" },
+                "empty": { "en": "Add an effect: set a field, make a record or tell someone.", "fa": "اثری بیفزایید: گذاشتن مقدار فیلد، ساختن رکورد یا خبر دادن به کسی." },
+                "forms": ["designer-workflow-effect"],
+                "refresh": ["studio-effects"]
+              },
+              "col": { "lg": 4 }
+            }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "Definitions.View"
       }
     },
     "forms": {
       "designer-workflow-effect": {
-        "version": 1,
-        "title": {
-          "en": "Effect of a transition",
-          "fa": "اثر گذار"
+        "title": { "en": "Add an effect", "fa": "افزودن اثر" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:effects", "item": "param:item" } },
+        "name": { "en": "Effect of a transition", "fa": "اثر گذار" },
+        "description": { "en": "Add an effect to a transition of a workflow (workflow designer)", "fa": "افزودن اثر به گذار یک گردش‌کار (طراح گردش‌کار)" },
+        "actionKey": "designer-add-workflow-effect",
+        "save": {
+          "title": { "en": "Add an effect to a transition", "fa": "افزودن اثر به گذار" },
+          "description": { "en": "Add an effect to a transition in the draft of a workflow", "fa": "افزودن یک اثر به گذار در پیش‌نویس گردش‌کار" },
+          "success": { "en": "The effect was added to the transition.", "fa": "اثر به گذار افزوده شد." },
+          "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "AddWorkflowEffect",
+          "args": {
+            "reference": "field:ref",
+            "item": "field:item",
+            "kind": "field:kind",
+            "field": "field:field",
+            "value": "field:value",
+            "model": "field:target",
+            "roles": "field:roles",
+            "textEn": "field:textEn",
+            "textFa": "field:textFa",
+            "actor": "context:userName"
+          }
         },
-        "description": {
-          "en": "Add an effect to a transition of a workflow (workflow designer)",
-          "fa": "افزودن اثر به گذار یک گردش‌کار (طراح گردش‌کار)"
-        },
-        "payload": {
-          "id": "designer-workflow-effect",
-          "title": {
-            "en": "Add an effect",
-            "fa": "افزودن اثر"
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "item", "label": { "en": "Transition", "fa": "گذار" }, "hidden": true, "maxLength": 60 },
+          {
+            "name": "kind",
+            "kind": "select",
+            "label": { "en": "What it does", "fa": "چه می‌کند" },
+            "required": true,
+            "span": 2,
+            "options": [
+              { "value": "set-field", "label": { "en": "Set a field", "fa": "تنظیم یک فیلد" } },
+              { "value": "create-record", "label": { "en": "Create a record", "fa": "ساخت یک رکورد" } },
+              { "value": "notify", "label": { "en": "Notify", "fa": "آگاه کردن" } }
+            ]
           },
-          "submitLabel": {
-            "en": "Add",
-            "fa": "افزودن"
+          {
+            "name": "field",
+            "kind": "select",
+            "label": { "en": "Field", "fa": "فیلد" },
+            "optionsFrom": "designer-field-options",
+            "optionsArgs": { "ref": "ref" },
+            "visible": "values.kind == 'set-field'",
+            "requiredWhen": "values.kind == 'set-field'"
           },
-          "actionKey": "designer-add-workflow-effect",
-          "permission": "Definitions.Edit",
-          "columns": 2,
-          "warnOnLeave": true,
-          "load": {
-            "model": "Designer",
-            "action": "SlugItem",
-            "args": {
-              "reference": "param:ref",
-              "list": "literal:effects",
-              "item": "param:item"
-            }
+          { "name": "value", "label": { "en": "Value", "fa": "مقدار" }, "maxLength": 2000, "visible": "values.kind == 'set-field'", "dir": "ltr" },
+          {
+            "name": "target",
+            "kind": "select",
+            "label": { "en": "Model of the new record", "fa": "مدل رکورد تازه" },
+            "optionsFrom": "designer-model-options",
+            "visible": "values.kind == 'create-record'",
+            "requiredWhen": "values.kind == 'create-record'",
+            "span": 2
           },
-          "fields": [
-            {
-              "name": "ref",
-              "label": {
-                "en": "Definition",
-                "fa": "تعریف"
-              },
-              "kind": "text",
-              "hidden": true,
-              "maxLength": 300
-            },
-            {
-              "name": "module",
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "kind": "text",
-              "hidden": true,
-              "maxLength": 60
-            },
-            {
-              "name": "model",
-              "label": {
-                "en": "Model slug",
-                "fa": "شناسه‌ی مدل"
-              },
-              "kind": "text",
-              "hidden": true,
-              "maxLength": 60
-            },
-            {
-              "name": "item",
-              "label": {
-                "en": "Transition",
-                "fa": "گذار"
-              },
-              "kind": "text",
-              "hidden": true,
-              "maxLength": 60
-            },
-            {
-              "name": "kind",
-              "label": {
-                "en": "What it does",
-                "fa": "چه می‌کند"
-              },
-              "kind": "select",
-              "required": true,
-              "span": 2,
-              "options": [
-                {
-                  "value": "set-field",
-                  "label": {
-                    "en": "Set a field",
-                    "fa": "تنظیم یک فیلد"
-                  }
-                },
-                {
-                  "value": "create-record",
-                  "label": {
-                    "en": "Create a record",
-                    "fa": "ساخت یک رکورد"
-                  }
-                },
-                {
-                  "value": "notify",
-                  "label": {
-                    "en": "Notify",
-                    "fa": "آگاه کردن"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "field",
-              "label": {
-                "en": "Field",
-                "fa": "فیلد"
-              },
-              "kind": "select",
-              "optionsFrom": "designer-field-options",
-              "optionsArgs": {
-                "ref": "ref"
-              },
-              "visible": "values.kind == 'set-field'",
-              "requiredWhen": "values.kind == 'set-field'"
-            },
-            {
-              "name": "value",
-              "label": {
-                "en": "Value",
-                "fa": "مقدار"
-              },
-              "kind": "text",
-              "maxLength": 2000,
-              "visible": "values.kind == 'set-field'",
-              "dir": "ltr"
-            },
-            {
-              "name": "target",
-              "label": {
-                "en": "Model of the new record",
-                "fa": "مدل رکورد تازه"
-              },
-              "kind": "select",
-              "optionsFrom": "designer-model-options",
-              "visible": "values.kind == 'create-record'",
-              "requiredWhen": "values.kind == 'create-record'",
-              "span": 2
-            },
-            {
-              "name": "roles",
-              "label": {
-                "en": "Roles to notify",
-                "fa": "نقش‌هایی که آگاه می‌شوند"
-              },
-              "kind": "tags",
-              "maxLength": 4000,
-              "span": 2,
-              "visible": "values.kind == 'notify'",
-              "requiredWhen": "values.kind == 'notify'"
-            },
-            {
-              "name": "textEn",
-              "label": {
-                "en": "Message (English)",
-                "fa": "پیام (انگلیسی)"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "visible": "values.kind == 'notify'"
-            },
-            {
-              "name": "textFa",
-              "label": {
-                "en": "Message (Persian)",
-                "fa": "پیام (فارسی)"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "visible": "values.kind == 'notify'"
-            }
-          ]
-        }
+          {
+            "name": "roles",
+            "kind": "tags",
+            "label": { "en": "Roles to notify", "fa": "نقش‌هایی که آگاه می‌شوند" },
+            "maxLength": 4000,
+            "span": 2,
+            "visible": "values.kind == 'notify'",
+            "requiredWhen": "values.kind == 'notify'"
+          },
+          { "name": "textEn", "label": { "en": "Message (English)", "fa": "پیام (انگلیسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" },
+          { "name": "textFa", "label": { "en": "Message (Persian)", "fa": "پیام (فارسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" }
+        ]
       }
     },
     "sources": {
       "designer-field-options": {
-        "version": 1,
-        "title": {
-          "en": "Designer: fields of a model",
-          "fa": "طراح: فیلدهای یک مدل"
-        },
+        "title": { "en": "Designer: fields of a model", "fa": "طراح: فیلدهای یک مدل" },
         "description": {
           "en": "The fields of a model (or of the model of a workflow) as choices (the form passes ref).",
           "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌عنوان گزینه (فرم ref را می‌فرستد)."
         },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Designer",
-            "action": "SlugOptions",
-            "args": {
-              "reference": "param:ref",
-              "list": "literal:fields",
-              "culture": "context:culture"
-            },
-            "value": "value",
-            "label": "label"
-          }
-        }
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "Designer",
+        "action": "SlugOptions",
+        "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
       },
       "designer-effect-cards": {
-        "version": 1,
-        "title": {
-          "en": "Designer: effects of a step",
-          "fa": "طراح: اثرهای یک گام"
-        },
-        "description": {
-          "en": "The effects of a step as sentences (f.ref, f.list=effects, f.item).",
-          "fa": "اثرهای یک گام به‌صورت جمله (f.ref، f.list=effects، f.item)."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "definition-cards",
-          "permission": "Definitions.View",
-          "parameters": {
-            "icon": "bi-lightning",
-            "buttons": [
-              {
-                "label": {
-                  "en": "Remove",
-                  "fa": "حذف"
-                },
-                "action": "designer-remove-line-row",
-                "icon": "bi-trash",
-                "confirm": {
-                  "en": "Remove this effect from the draft?",
-                  "fa": "این اثر از پیش‌نویس حذف شود؟"
-                }
-              }
-            ]
+        "title": { "en": "Designer: effects of a step", "fa": "طراح: اثرهای یک گام" },
+        "description": { "en": "The effects of a step as sentences (f.ref, f.list=effects, f.item).", "fa": "اثرهای یک گام به‌صورت جمله (f.ref، f.list=effects، f.item)." },
+        "permission": "Definitions.View",
+        "provider": "definition-cards",
+        "icon": "bi-lightning",
+        "buttons": [
+          {
+            "label": { "en": "Remove", "fa": "حذف" },
+            "action": "designer-remove-line-row",
+            "icon": "bi-trash",
+            "confirm": { "en": "Remove this effect from the draft?", "fa": "این اثر از پیش‌نویس حذف شود؟" }
           }
-        }
+        ]
       }
     },
     "actions": {
-      "designer-add-workflow-effect": {
-        "version": 1,
-        "title": {
-          "en": "Add an effect to a transition",
-          "fa": "افزودن اثر به گذار"
-        },
-        "description": {
-          "en": "Add an effect to a transition in the draft of a workflow",
-          "fa": "افزودن یک اثر به گذار در پیش‌نویس گردش‌کار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "success": {
-            "en": "The effect was added to the transition.",
-            "fa": "اثر به گذار افزوده شد."
-          },
-          "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
-          "parameters": {
-            "model": "Designer",
-            "action": "AddWorkflowEffect",
-            "args": {
-              "reference": "field:ref",
-              "item": "field:item",
-              "kind": "field:kind",
-              "field": "field:field",
-              "value": "field:value",
-              "model": "field:target",
-              "roles": "field:roles",
-              "textEn": "field:textEn",
-              "textFa": "field:textFa",
-              "actor": "context:userName"
-            }
-          }
-        }
-      },
       "designer-remove-line-row": {
-        "version": 1,
-        "title": {
-          "en": "Remove an effect",
-          "fa": "حذف یک اثر"
-        },
-        "description": {
-          "en": "Remove an effect of a step from the draft",
-          "fa": "حذف اثر یک گام از پیش‌نویس"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "success": {
-            "en": "The effect was removed from the draft.",
-            "fa": "اثر از پیش‌نویس حذف شد."
-          },
-          "redirect": "/p/definition-workbench",
-          "parameters": {
-            "model": "Designer",
-            "action": "RemoveRow",
-            "args": {
-              "rowId": "field:rowId",
-              "actor": "context:userName"
-            }
-          }
-        }
+        "title": { "en": "Remove an effect", "fa": "حذف یک اثر" },
+        "description": { "en": "Remove an effect of a step from the draft", "fa": "حذف اثر یک گام از پیش‌نویس" },
+        "success": { "en": "The effect was removed from the draft.", "fa": "اثر از پیش‌نویس حذف شد." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "RemoveRow",
+        "args": { "rowId": "field:rowId", "actor": "context:userName" }
       }
     }
   }

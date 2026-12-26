@@ -3,21 +3,15 @@
   "key": "warehouse.material-category",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Material category",
-    "fa": "گروه کالا"
-  },
-  "description": {
-    "en": "The tree of material categories, on the MaterialCategories table.",
-    "fa": "درخت گروه‌های کالا، روی جدول MaterialCategories."
-  },
+  "title": { "en": "Material category", "fa": "گروه کالا" },
+  "description": { "en": "The tree of material categories, on the MaterialCategories table.", "fa": "درخت گروه‌های کالا، روی جدول MaterialCategories." },
   "payload": {
     "model": { "module": "warehouse", "slug": "material-category", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "MaterialCategories", "key": "MaterialCategoryId" },
+        "same": ["code", "name", "description", "parent-category"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "description": "Description", "parent-category": "ParentCategoryId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -111,17 +105,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          {
-            "name": "parentCategoryId",
-            "label": { "en": "Parent category", "fa": "دسته‌ی والد" },
-            "kind": "select",
-            "optionsFrom": "material-categories-parent-category-id-options"
-          },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
-        ],
         "reads": {
           "material-categories-parent-category-id-options": {
             "title": { "en": "Parent category options", "fa": "گزینه‌های دسته‌ی والد" },
@@ -130,7 +113,14 @@
             "provider": "record-options",
             "label": "name"
           }
-        }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          "code",
+          { "field": "name", "maxLength": 100 },
+          { "field": "parent-category", "optionsFrom": "material-categories-parent-category-id-options" },
+          { "field": "description", "kind": "textArea", "maxLength": 500 }
+        ]
       }
     },
     "detail": {
@@ -159,16 +149,11 @@
     },
     "actions": {
       "material-categories-toggle": {
-        "version": 1,
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.material-category", "permission": "InventoryMasterData.Edit" },
-          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-          "redirect": "/p/material-categories"
-        }
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "redirect": "/p/material-categories",
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     }
   }

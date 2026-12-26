@@ -3,10 +3,7 @@
   "key": "supply.contract-approval-rule",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract approval rule",
-    "fa": "قاعده‌ی اختیار تأیید قرارداد"
-  },
+  "title": { "en": "Contract approval rule", "fa": "قاعده‌ی اختیار تأیید قرارداد" },
   "description": {
     "en": "Who approves a contract, by its value and criticality class; the first active rule by priority decides (the authority of the approve step of the contract flow).",
     "fa": "چه نقشی قرارداد را تأیید می‌کند، بر پایه‌ی ارزش و کلاس بحرانی‌بودن؛ اولین قاعده‌ی فعال به ترتیب اولویت تصمیم می‌گیرد (اختیار گام تأیید در گردش‌کار قرارداد)."
@@ -24,15 +21,9 @@
       "adopt": {
         "entity": "ContractApprovalAuthorityRule",
         "table": { "name": "ContractApprovalAuthorityRules", "key": "ContractApprovalAuthorityRuleId" },
+        "same": ["min-value", "max-value", "criticality-class", "description", "priority"],
+        "columns": { "approver-role": "RequiredApproverRole" },
         "write": true,
-        "columns": {
-          "min-value": "MinValue",
-          "max-value": "MaxValue",
-          "criticality-class": "CriticalityClass",
-          "approver-role": "RequiredApproverRole",
-          "description": "Description",
-          "priority": "Priority"
-        },
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
       }
     },
@@ -165,21 +156,6 @@
             }
           }
         },
-        "fields": [
-          { "name": "minValue", "label": { "en": "From value", "fa": "از مبلغ" }, "kind": "number", "min": 0 },
-          { "name": "maxValue", "label": { "en": "To value", "fa": "تا مبلغ" }, "kind": "number", "min": 0 },
-          { "name": "criticalityClass", "label": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
-          {
-            "name": "requiredApproverRole",
-            "label": { "en": "Approver role", "fa": "نقش تأییدکننده" },
-            "kind": "select",
-            "required": true,
-            "messages": { "required": { "en": "Approver role is required.", "fa": "نقش تأییدکننده الزامی است." } },
-            "optionsFrom": "contract-approval-authority-required-approver-role-options"
-          },
-          { "name": "priority", "label": { "en": "Priority (smaller is checked first)", "fa": "اولویت (کوچک‌تر اول بررسی می‌شود)" }, "min": 0 },
-          { "name": "description", "kind": "textArea", "span": 2 }
-        ],
         "reads": {
           "contract-approval-authority-required-approver-role-options": {
             "title": { "en": "Approver role options", "fa": "گزینه‌های نقش تأییدکننده" },
@@ -191,7 +167,22 @@
             "label": "name",
             "activeOnly": false
           }
-        }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "min-value", "label": { "en": "From value", "fa": "از مبلغ" }, "min": 0 },
+          { "field": "max-value", "label": { "en": "To value", "fa": "تا مبلغ" }, "min": 0 },
+          { "field": "criticality-class" },
+          {
+            "field": "approver-role",
+            "name": "requiredApproverRole",
+            "kind": "select",
+            "optionsFrom": "contract-approval-authority-required-approver-role-options",
+            "maxLength": null
+          },
+          { "field": "priority", "label": { "en": "Priority (smaller is checked first)", "fa": "اولویت (کوچک‌تر اول بررسی می‌شود)" }, "min": 0 },
+          { "field": "description", "kind": "textArea", "span": 2 }
+        ]
       }
     },
     "detail": {

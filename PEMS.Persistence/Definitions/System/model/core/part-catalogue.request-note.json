@@ -3,10 +3,7 @@
   "key": "part-catalogue.request-note",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "یادداشت درخواست",
-    "en": "Request note"
-  },
+  "title": { "fa": "یادداشت درخواست", "en": "Request note" },
   "description": {
     "fa": "یادداشت‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestNotes.",
     "en": "The notes of a part catalogue request, on the table PartCatalogueRequestNotes."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "PartCatalogueRequestNote",
         "table": { "name": "PartCatalogueRequestNotes", "key": "RequestNoteId" },
-        "columns": { "request": "PartCatalogueRequestId", "text": "Text", "author": "AuthorEmployeeId", "step-key": "StepKey" },
+        "same": ["text", "step-key"],
+        "columns": { "request": "PartCatalogueRequestId", "author": "AuthorEmployeeId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -93,22 +91,22 @@
             {
               "as": "note",
               "handler": "record.create",
-              "parameters": { "recordType": "part-catalogue.request-note", "gate": "create", "map": { "request": "request", "text": "text", "author": "author", "step": "step-key" } },
+              "parameters": { "gate": "create", "map": { "request": "request", "text": "text", "author": "author", "step": "step-key" } },
               "values": { "id": "literal:", "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
           {
-            "name": "text",
+            "field": "text",
             "label": { "en": "Note", "fa": "یادداشت" },
             "kind": "text",
             "placeholder": { "en": "Write a note or reply...", "fa": "یادداشت یا پاسخ بنویسید..." },
             "span": null
           }
-        ],
-        "columns": 1
+        ]
       }
     }
   }

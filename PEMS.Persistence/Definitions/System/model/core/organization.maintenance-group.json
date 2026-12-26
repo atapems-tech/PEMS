@@ -3,10 +3,7 @@
   "key": "organization.maintenance-group",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maintenance group",
-    "fa": "گروه نگهداری"
-  },
+  "title": { "en": "Maintenance group", "fa": "گروه نگهداری" },
   "description": {
     "en": "A maintenance group of a discipline, on the MaintenanceGroups table: the teams sit in a group and take its discipline.",
     "fa": "یک گروه نگهداری از یک دیسیپلین، روی جدول MaintenanceGroups: تیم‌ها در یک گروه‌اند و دیسیپلین آن را دارند."
@@ -17,14 +14,8 @@
       "adopt": {
         "entity": "MaintenanceGroup",
         "table": { "name": "MaintenanceGroups", "key": "MaintenanceGroupId" },
-        "columns": {
-          "code": "Code",
-          "name": "Name",
-          "discipline": "DisciplineId",
-          "parent-group": "ParentMaintenanceGroupId",
-          "description": "Description",
-          "is-system-default": "IsSystemDefault"
-        },
+        "same": ["code", "name", "discipline", "description", "is-system-default"],
+        "columns": { "parent-group": "ParentMaintenanceGroupId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       },
@@ -173,18 +164,12 @@
             }
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          {
-            "name": "disciplineId",
-            "label": { "en": "Discipline", "fa": "دیسیپلین" },
-            "kind": "select",
-            "required": true,
-            "messages": { "required": { "en": "Discipline is required.", "fa": "دیسیپلین الزامی است." } },
-            "optionsFrom": "skills-discipline-id-options"
-          },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+          "code",
+          { "field": "name", "maxLength": 100 },
+          { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
         ]
       },
       "mmd-create-group": {
@@ -209,13 +194,13 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "code", "maxLength": 500 },
-          { "name": "name", "maxLength": 500 },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "mmd-disciplines-choices" },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "code", "maxLength": 500 },
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-create-sub-group": {
         "title": { "en": "Create maintenance sub-group", "fa": "ایجاد زیرگروه تعمیراتی" },
@@ -244,20 +229,20 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "code", "maxLength": 500 },
-          { "name": "name", "maxLength": 500 },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "mmd-disciplines-choices" },
+          { "field": "code", "maxLength": 500 },
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
           {
             "name": "parentMaintenanceGroupId",
-            "label": { "en": "Parent group", "fa": "گروه والد" },
             "kind": "select",
+            "label": { "en": "Parent group", "fa": "گروه والد" },
             "required": true,
             "optionsFrom": "mmd-groups-choices"
           },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-move-group": {
         "title": { "en": "Move maintenance group", "fa": "جابه‌جایی گروه تعمیراتی" },
@@ -313,51 +298,30 @@
     },
     "sources": {
       "team-chart-groups": {
-        "version": 1,
         "title": { "en": "Chart: maintenance groups", "fa": "نمودار: گروه‌های نگهداری" },
-        "description": { "en": "Chart: maintenance groups", "fa": "نمودار: گروه‌های نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Team.View",
-          "parameters": {
-            "recordType": "organization.maintenance-group",
-            "fields": ["code", "name", "discipline", "parent-group", "is-active"],
-            "where": { "discipline": "param:disciplineId?" },
-            "sort": ["name"],
-            "as": { "maintenanceGroupId": "id", "parentGroupId": "parent-group", "disciplineId": "discipline", "isActive": "is-active" },
-            "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "Name" }]
-          }
-        }
+        "permission": "Team.View",
+        "fields": ["code", "name", "discipline", "parent-group", "is-active"],
+        "where": { "discipline": "param:disciplineId?" },
+        "sort": ["name"],
+        "as": { "maintenanceGroupId": "id", "parentGroupId": "parent-group", "disciplineId": "discipline", "isActive": "is-active" },
+        "lookups": { "disciplineName": "discipline.Name" }
       },
       "team-chart-discipline-rows": {
-        "version": 1,
         "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
-        "description": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Team.View",
-          "parameters": {
-            "recordType": "organization.maintenance-group",
-            "fields": ["discipline"],
-            "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
-            "sort": ["id"],
-            "as": { "value": "discipline" },
-            "lookups": [{ "name": "label", "field": "discipline", "label": "Name" }]
-          }
-        }
+        "permission": "Team.View",
+        "fields": ["discipline"],
+        "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+        "sort": ["id"],
+        "as": { "value": "discipline" },
+        "lookups": { "label": "discipline.Name" }
       },
       "team-chart-discipline-list": {
-        "version": 1,
         "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
-        "description": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-union",
-          "permission": "Team.View",
-          "parameters": { "sources": ["team-chart-discipline-rows"], "distinct": "value", "sort": ["label"] }
-        }
+        "permission": "Team.View",
+        "provider": "rows-union",
+        "sources": ["team-chart-discipline-rows"],
+        "distinct": "value",
+        "sort": ["label"]
       }
     }
   }

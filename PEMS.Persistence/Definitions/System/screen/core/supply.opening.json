@@ -3,170 +3,37 @@
   "key": "supply.opening",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "صورتجلسه‌ی بازگشایی",
-    "en": "Opening minutes"
-  },
+  "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
   "payload": {
-    "screen": {
-      "module": "supply",
-      "slug": "opening",
-      "origin": {
-        "kind": "page",
-        "key": "supply-opening"
-      }
-    },
+    "screen": { "module": "supply", "slug": "opening", "origin": { "kind": "page", "key": "supply-opening" } },
     "pages": {
       "supply-opening": {
-        "version": 1,
-        "title": {
-          "fa": "صورتجلسه‌ی بازگشایی",
-          "en": "Opening minutes"
+        "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
+        "description": null,
+        "parts": {
+          "content": [
+            {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "code", "value": "code", "label": { "fa": "شماره", "en": "Number" }, "icon": "bi-hash" },
+                { "id": "tender", "value": "tenderReference", "label": { "fa": "مناقصه یا استعلام", "en": "Tender or inquiry" }, "icon": "bi-briefcase" },
+                { "id": "date", "value": "openingDate", "label": { "fa": "تاریخ بازگشایی", "en": "Opening date" }, "icon": "bi-calendar" },
+                { "id": "status", "value": "status", "label": { "fa": "وضعیت", "en": "Status" }, "icon": "bi-flag" }
+              ]
+            },
+            { "id": "h-offers", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "پیشنهادهای بازگشایی‌شده", "en": "Opened offers" } }] },
+            {
+              "id": "new-offer",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope" }
+            },
+            { "id": "offers", "component": "def:supply-opening-envelope-grid", "inputs": { "asked": "?f.minutesId={{params.id|url}}" } },
+            { "id": "back", "blocks": [{ "type": "link", "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+          ]
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "supply-opening",
-          "permission": "Supply.View",
-          "regions": {
-            "content": [
-              {
-                "id": "code",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "شماره",
-                    "en": "Number"
-                  },
-                  "icon": "bi-hash"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "code"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "tender",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "مناقصه یا استعلام",
-                    "en": "Tender or inquiry"
-                  },
-                  "icon": "bi-briefcase"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "tenderReference"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "date",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "تاریخ بازگشایی",
-                    "en": "Opening date"
-                  },
-                  "icon": "bi-calendar"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "openingDate"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "status",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "fa": "وضعیت",
-                    "en": "Status"
-                  },
-                  "icon": "bi-flag"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "status"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "h-offers",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-offers",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "fa": "پیشنهادهای بازگشایی‌شده",
-                        "en": "Opened offers"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "new-offer",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "fa": "ثبت پیشنهاد",
-                    "en": "Record an offer"
-                  },
-                  "href": "/f/supply-opening-envelope"
-                }
-              },
-              {
-                "id": "offers",
-                "component": "def:supply-opening-envelope-grid",
-                "inputs": {
-                  "asked": "?f.minutesId={{params.id|url}}"
-                }
-              },
-              {
-                "id": "back",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "back",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/supply-openings",
-                      "text": {
-                        "fa": "بازگشت به فهرست",
-                        "en": "Back to the list"
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
+        "layout": "detail-page",
+        "permission": "Supply.View"
       }
     }
   }

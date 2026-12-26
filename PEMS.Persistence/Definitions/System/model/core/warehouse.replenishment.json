@@ -3,10 +3,7 @@
   "key": "warehouse.replenishment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "توصیه‌ی تأمین",
-    "en": "Replenishment recommendation"
-  },
+  "title": { "fa": "توصیه‌ی تأمین", "en": "Replenishment recommendation" },
   "description": {
     "fa": "کمبود یک متریال در یک انبار، روی جدول ReplenishmentRecommendations. اجرای محاسبه تقاضا، موجودی و خرید در راه را می‌خواند و توصیه‌ها را می‌سازد، به‌روز می‌کند یا می‌بندد؛ هیچ سفارش، رزرو یا حرکت موجودی نمی‌سازد.",
     "en": "The shortage of a material in a warehouse, on the table ReplenishmentRecommendations. The run reads demand, stock and incoming purchases and creates, updates or closes the recommendations; it makes no order, reservation or stock movement."
@@ -18,39 +15,41 @@
       "adopt": {
         "entity": "ReplenishmentRecommendation",
         "table": { "name": "ReplenishmentRecommendations", "key": "ReplenishmentRecommendationId" },
-        "write": true,
+        "same": [
+          "material-item",
+          "warehouse",
+          "revision",
+          "on-hand-quantity",
+          "reserved-quantity",
+          "usable-quantity",
+          "unreserved-demand",
+          "shortage-quantity",
+          "recommended-quantity",
+          "notice-codes",
+          "input-fingerprint",
+          "stock-last-updated-at",
+          "demand-last-changed-at",
+          "first-run",
+          "last-run",
+          "first-detected-at",
+          "last-evaluated-at",
+          "dismissed-at",
+          "dismissed-reason",
+          "dismissed-source-keys",
+          "closed-at",
+          "closed-reason"
+        ],
         "columns": {
-          "material-item": "MaterialItemId",
-          "warehouse": "WarehouseId",
           "state": { "column": "Status", "values": { "open": "Open", "dismissed": "Dismissed", "converted": "Converted", "superseded": "Superseded", "closed": "Closed" } },
-          "revision": "Revision",
           "uom": "UomId",
-          "on-hand-quantity": "OnHandQuantity",
-          "reserved-quantity": "ReservedQuantity",
-          "usable-quantity": "UsableQuantity",
           "gross-demand": "GrossEligibleDemand",
           "covered-quantity": "CoveredByReservations",
-          "unreserved-demand": "UnreservedDemand",
-          "shortage-quantity": "ShortageQuantity",
-          "recommended-quantity": "RecommendedQuantity",
-          "notice-codes": "NoticeCodes",
           "is-definitive": "IsCurrentlyDefinitive",
           "blocking-codes": "BlockingIssueCodes",
-          "input-fingerprint": "InputFingerprint",
-          "stock-last-updated-at": "StockLastUpdatedAt",
-          "demand-last-changed-at": "DemandLastChangedAt",
-          "first-run": "FirstRunId",
-          "last-run": "LastRunId",
-          "first-detected-at": "FirstDetectedAt",
-          "last-evaluated-at": "LastEvaluatedAt",
-          "dismissed-at": "DismissedAt",
           "dismissed-by": "DismissedByEmployeeId",
-          "dismissed-reason": "DismissedReason",
-          "dismissed-shortage": "DismissedShortageQuantity",
-          "dismissed-source-keys": "DismissedSourceKeys",
-          "closed-at": "ClosedAt",
-          "closed-reason": "ClosedReason"
+          "dismissed-shortage": "DismissedShortageQuantity"
         },
+        "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -401,19 +400,15 @@
           "content": [
             {
               "id": "note",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "note",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "This page only looks at stock. It creates no requisition, order, reservation or stock movement; a shortage reaches procurement only when you send it.",
-                      "fa": "این صفحه فقط موجودی را می‌سنجد. هیچ درخواست، سفارش، رزرو یا حرکت موجودی نمی‌سازد؛ کمبود فقط با ارسال شما به خرید می‌رسد."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "This page only looks at stock. It creates no requisition, order, reservation or stock movement; a shortage reaches procurement only when you send it.",
+                    "fa": "این صفحه فقط موجودی را می‌سنجد. هیچ درخواست، سفارش، رزرو یا حرکت موجودی نمی‌سازد؛ کمبود فقط با ارسال شما به خرید می‌رسد."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "filters",
@@ -453,85 +448,47 @@
               "inputs": { "action": "replenishment-run", "label": { "en": "Run the calculation", "fa": "اجرای محاسبه" }, "icon": "bi-calculator" }
             },
             {
-              "id": "t-run",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Last run", "fa": "آخرین اجرا" }, "icon": "bi-hash" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "runId" } } }
-            },
-            {
-              "id": "t-run-status",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Run status", "fa": "وضعیت اجرا" }, "icon": "bi-flag" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "status" } } }
-            },
-            {
-              "id": "t-run-evaluated",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Evaluated", "fa": "بررسی‌شده" }, "icon": "bi-search" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "evaluated" } } }
-            },
-            {
-              "id": "t-run-created",
-              "component": "kpi-tile",
-              "settings": { "tone": "success" },
-              "inputs": { "label": { "en": "New", "fa": "جدید" }, "icon": "bi-plus-circle" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "created" } } }
-            },
-            {
-              "id": "t-run-updated",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Updated", "fa": "به‌روز" }, "icon": "bi-arrow-repeat" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "updated" } } }
-            },
-            {
-              "id": "t-run-closed",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Closed", "fa": "بسته‌شده" }, "icon": "bi-x-circle" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "closed" } } }
-            },
-            {
-              "id": "t-run-nd",
-              "component": "kpi-tile",
-              "settings": { "tone": "warning" },
-              "inputs": { "label": { "en": "Not definitive", "fa": "غیرقطعی" }, "icon": "bi-exclamation-triangle" },
-              "bindings": { "record": { "source": "/d/replenishment-last-run", "first": true, "map": { "value": "notDefinitive" } } }
+              "source": "/d/replenishment-last-run",
+              "tiles": [
+                { "id": "t-run", "value": "runId", "label": { "en": "Last run", "fa": "آخرین اجرا" }, "icon": "bi-hash" },
+                { "id": "t-run-status", "value": "status", "label": { "en": "Run status", "fa": "وضعیت اجرا" }, "icon": "bi-flag" },
+                { "id": "t-run-evaluated", "value": "evaluated", "label": { "en": "Evaluated", "fa": "بررسی‌شده" }, "icon": "bi-search" },
+                { "id": "t-run-created", "value": "created", "label": { "en": "New", "fa": "جدید" }, "icon": "bi-plus-circle", "settings": { "tone": "success" } },
+                { "id": "t-run-updated", "value": "updated", "label": { "en": "Updated", "fa": "به‌روز" }, "icon": "bi-arrow-repeat" },
+                { "id": "t-run-closed", "value": "closed", "label": { "en": "Closed", "fa": "بسته‌شده" }, "icon": "bi-x-circle" },
+                {
+                  "id": "t-run-nd",
+                  "value": "notDefinitive",
+                  "label": { "en": "Not definitive", "fa": "غیرقطعی" },
+                  "icon": "bi-exclamation-triangle",
+                  "settings": { "tone": "warning" }
+                }
+              ]
             },
             {
               "id": "fresh",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "fresh",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "The figures are as of the last run; stock and demand may have changed since.",
-                      "fa": "ارقام مربوط به آخرین اجرا است؛ موجودی و تقاضا ممکن است از آن زمان تغییر کرده باشند."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "The figures are as of the last run; stock and demand may have changed since.",
+                    "fa": "ارقام مربوط به آخرین اجرا است؛ موجودی و تقاضا ممکن است از آن زمان تغییر کرده باشند."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "h-attribution",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "h-attribution",
-                "blocks": [
-                  {
-                    "type": "heading",
-                    "text": { "en": "Work-order demand without a warehouse (never assigned by inference)", "fa": "تقاضای دستور کار بدون انبار (هرگز با حدس نسبت داده نمی‌شود)" },
-                    "level": 3
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "heading",
+                  "text": { "en": "Work-order demand without a warehouse (never assigned by inference)", "fa": "تقاضای دستور کار بدون انبار (هرگز با حدس نسبت داده نمی‌شود)" },
+                  "level": 3
+                }
+              ]
             },
             { "id": "attribution", "component": "def:replenishment-notes-attribution" },
-            {
-              "id": "h-notrec",
-              "component": "content-blocks",
-              "inputs": { "id": "h-notrec", "blocks": [{ "type": "heading", "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] }
-            },
+            { "id": "h-notrec", "blocks": [{ "type": "heading", "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
             { "id": "not-recommended", "component": "def:replenishment-notes-other" },
             {
               "id": "recommendations",
@@ -1501,20 +1458,16 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
-                    "text": { "en": "Send the shortage to procurement (open and definitive only)", "fa": "ارسال کمبود به خرید (فقط باز و قطعی)" }
-                  },
-                  { "type": "link", "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" } },
-                  { "type": "link", "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
-                  { "type": "link", "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
+                  "text": { "en": "Send the shortage to procurement (open and definitive only)", "fa": "ارسال کمبود به خرید (فقط باز و قطعی)" }
+                },
+                { "type": "link", "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" } },
+                { "type": "link", "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
+                { "type": "link", "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             { "id": "sources", "component": "def:replenishment-sources", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "history", "component": "def:replenishment-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }

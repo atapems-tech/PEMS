@@ -3,10 +3,7 @@
   "key": "production.event",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "رویداد تولید",
-    "en": "Production event"
-  },
+  "title": { "fa": "رویداد تولید", "en": "Production event" },
   "description": {
     "fa": "ردپای ماژول تولید روی جدول ProductionEvents: یک ردیف برای هر ایجاد و هر تغییر وضعیت سفارش، اجرا و بچ.",
     "en": "The trail of the production module on the ProductionEvents table: one row per create and per status change of an order, a run and a batch."
@@ -17,8 +14,9 @@
       "adopt": {
         "entity": "ProductionEvent",
         "table": { "name": "ProductionEvents", "key": "ProductionEventId" },
+        "same": ["event-type", "event-date", "employee", "details"],
+        "columns": { "order": "ProductionOrderId", "run": "ProductionRunId" },
         "write": true,
-        "columns": { "order": "ProductionOrderId", "run": "ProductionRunId", "event-type": "EventType", "event-date": "EventDate", "employee": "EmployeeId", "details": "Details" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

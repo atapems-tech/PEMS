@@ -3,10 +3,7 @@
   "key": "part-catalogue.step",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گام مسیر",
-    "en": "Route step"
-  },
+  "title": { "fa": "گام مسیر", "en": "Route step" },
   "description": {
     "fa": "گام‌های مسیر تأیید درخواست کاتالوگ قطعه، روی جدول PartCatalogueWorkflowSteps.",
     "en": "The steps of the approval route of a part catalogue request, on the table PartCatalogueWorkflowSteps."
@@ -17,16 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueWorkflowStep",
         "table": { "name": "PartCatalogueWorkflowSteps", "key": "WorkflowStepId" },
-        "columns": {
-          "step-key": "StepKey",
-          "step-order": "StepOrder",
-          "name-en": "NameEn",
-          "name-fa": "NameFa",
-          "kind": "Kind",
-          "approver-source": "ApproverSource",
-          "condition-key": "ConditionKey",
-          "needs-confirmation": "NeedsConfirmation"
-        },
+        "same": ["step-key", "step-order", "name-en", "name-fa", "kind", "approver-source", "condition-key", "needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -94,9 +82,8 @@
           "steps": [
             {
               "handler": "record.update",
+              "writes": ["step-order", "is-active", "condition-key"],
               "parameters": {
-                "recordType": "part-catalogue.step",
-                "map": { "order": "step-order", "isActive": "is-active", "conditionKey": "condition-key", "confirm": "needs-confirmation" },
                 "deny": [
                   {
                     "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
@@ -106,19 +93,20 @@
                     "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
                     "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
                   }
-                ]
+                ],
+                "map": { "confirm": "needs-confirmation" }
               },
-              "values": { "id": "field:id", "order": "field:order", "isActive": "field:isActive", "conditionKey": "field:conditionKey", "confirm": "literal:false" }
+              "values": { "id": "field:id", "confirm": "literal:false" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "order", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "required": true },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" },
-          { "name": "conditionKey", "label": { "en": "Condition", "fa": "شرط" }, "maxLength": 100 }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
+          { "field": "step-order", "name": "order" },
+          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } },
+          { "field": "condition-key", "maxLength": 100 }
+        ]
       }
     }
   }
