@@ -17,11 +17,5 @@ public class CrewConfiguration : IEntityTypeConfiguration<Crew>
         builder.HasIndex(x => x.Code).IsUnique();
 
         builder.Restrict(x => x.WorkOrder);
-
-        builder.HasMany(x => x.Members)
-            .WithOne(x => x.Crew)
-            .HasForeignKey(x => x.CrewId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }
-
