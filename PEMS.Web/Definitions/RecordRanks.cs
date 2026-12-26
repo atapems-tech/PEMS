@@ -388,7 +388,7 @@ public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bo
 {
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (RankOf(type, p) is not { } rank) return NotSetUp();
+        if (RankOf(type, p) is not { } rank) return ActionOutcome.NotSetUp;
         var (field, spec) = rank;
         if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return type.NotFound();
         var (id, row) = visible;
@@ -419,7 +419,7 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (RankOf(type, p) is not { } rank) return NotSetUp();
+        if (RankOf(type, p) is not { } rank) return ActionOutcome.NotSetUp;
         var (field, spec) = rank;
         var ids = Ids(invocation.Values.GetValueOrDefault("ids"));
         if (ids is null || ids.Count is 0 or > RecordRanks.MaxReorder) return Refusal(RecordRanks.Reorder(true, [], []).Refusal!);   // stale, before any read
@@ -455,13 +455,13 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (RankOf(type, p) is not { } rank || EntityJson.Str(p["scope"]) is not { } scopeName || !rank.Spec.Scope.Contains(scopeName)
-            || RecordFields.Of(type, scopeName) is not { } scopeField) return NotSetUp();
+            || RecordFields.Of(type, scopeName) is not { } scopeField) return ActionOutcome.NotSetUp;
         var (field, spec) = rank;
         if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return type.NotFound();
         var (id, row) = visible;
         var posted = invocation.Values.GetValueOrDefault(scopeName);
         var value = string.IsNullOrWhiteSpace(posted) || posted == "0" ? null : RecordValues.Convert(scopeField, posted, invocation.UserName);
-        if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(scopeName, Msg("The value is not valid.", "مقدار معتبر نیست."));
+        if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(scopeName, RefusalTexts.NotValid);
         var moved = new Dictionary<string, object?>(row, StringComparer.Ordinal) { [scopeName] = value };
         var may = await MayRankAsync(db, type, spec, id, invocation.UserName, ct);
         var target = spec.Targets.GetValueOrDefault(scopeName);

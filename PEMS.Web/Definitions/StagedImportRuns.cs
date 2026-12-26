@@ -185,8 +185,7 @@ public static class StagedImportRuns
     /// <summary>The first refusal of a check that holds for a row, or null; an expression that cannot be worked out does not hold (the action decides at the commit). Pure.</summary>
     public static TranslatableText? Refused(JsonObject check, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> values)
     {
-        static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?> given) => given.ToDictionary(x => x.Key, x => RecordValues.Shown(x.Value), StringComparer.Ordinal);
-        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = Shown(row), ["values"] = Shown(values) }, DateTime.Now);
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row), ["values"] = RecordPosting.Shown(values) }, DateTime.Now);
         foreach (var refusal in Objects(check["refuse"]))
         {
             try { if (ExpressionCompiler.Compile(Str(refusal["when"]) ?? "false", CheckRoots).EvaluateCondition(context)) return Filled(TextOf(refusal["message"]), row) ?? Msg("This row is refused.", "این ردیف پذیرفته نمی‌شود."); }

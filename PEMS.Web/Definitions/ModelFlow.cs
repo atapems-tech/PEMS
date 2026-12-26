@@ -272,7 +272,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    private static IReadOnlyList<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().Where(s => s.Length > 0).ToList();
+    private static IReadOnlyList<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(Str).OfType<string>().Where(s => s.Length > 0).ToList();
 
     private static (string? En, string? Fa) Text(JsonNode? node) => node is JsonObject o ? (Str(o["en"]), Str(o["fa"])) : (Str(node), Str(node));
 
@@ -308,7 +308,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         {
             PerRole = On(vote["perRole"]), EachVote = On(vote["eachVote"]), Each = EachOf(people), EmptyApproves = Str(vote["empty"]) == "approve",   // SCRUM-1250 (G1)
             Given = On(people?["given"]),
-            Choices = (vote["choices"] as JsonArray)?.Select(KindChecks.Str).OfType<string>().Select(c => c.ToLowerInvariant()).ToList(),
+            Choices = (vote["choices"] as JsonArray)?.Select(Str).OfType<string>().Select(c => c.ToLowerInvariant()).ToList(),
         };
     }
 

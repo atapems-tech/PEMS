@@ -39,8 +39,6 @@ public static class RecordGates
     private const int MaxDepth = 3;
     private static readonly CatalogInputs GateProperties = CatalogInputs.Of("gate");
 
-    public static readonly TranslatableText Forbidden = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
-
     private static bool IsName(string? name) => name is { Length: > 0 and <= 40 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
     /// <summary>The gates and conditions of a model; null when it names none. An entry that does not validate is left out (a draft that does not validate is never read).</summary>
@@ -240,7 +238,7 @@ public static class RecordGates
 
     /// <summary>The refusal text of a gate: its <c>message</c>, else the engine's "You may not do this.".</summary>
     public static TranslatableText MessageOf(RecordType type, string gateName)
-        => type.Gates?.Gates.GetValueOrDefault(gateName)?.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Forbidden;
+        => type.Gates?.Gates.GetValueOrDefault(gateName)?.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.NotPermitted;
 
     // ---------- the questions ----------
 

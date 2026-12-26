@@ -234,15 +234,10 @@ public static class ModelAttachments
     public static UploadProfile? ProfileOf(string profile)
         => FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal) && Enum.TryParse<UploadProfile>(profile, ignoreCase: true, out var p) ? p : null;
 
-    private static TranslatableText Text(string en, string fa) => Msg(en, fa);
-
     // the refusals of the old upload path (operation.invoke with "upload"), word for word
-    public static readonly TranslatableText NotSetUp = Text("The action is not set up.", "کنش درست تنظیم نشده است.");
-    public static readonly TranslatableText ChooseFile = Text("Choose a file.", "یک فایل انتخاب کنید.");
-    public static readonly TranslatableText NotAllowed = Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
-    public static readonly TranslatableText RecordGone = Text("The record no longer exists.", "رکورد دیگر وجود ندارد.");
-    public static TranslatableText TooLarge(string fileName, int mb) => Text($"File {fileName} is larger than {mb} MB.", $"حجم فایل {fileName} بیش از {mb} مگابایت است.");
-    public static TranslatableText Refused(string fileName, string? error) => Text($"File {fileName} was refused ({error}).", $"فایل {fileName} رد شد ({error}).");
+    public static readonly TranslatableText ChooseFile = Msg("Choose a file.", "یک فایل انتخاب کنید.");
+    public static TranslatableText TooLarge(string fileName, int mb) => Msg($"File {fileName} is larger than {mb} MB.", $"حجم فایل {fileName} بیش از {mb} مگابایت است.");
+    public static TranslatableText Refused(string fileName, string? error) => Msg($"File {fileName} was refused ({error}).", $"فایل {fileName} رد شد ({error}).");
 
     /// <summary>
     /// The stored name of an upload: the name typed in the definition's name field (its last path part), else the name the upload guard gave the chosen file. A form may ask for the name
@@ -334,15 +329,15 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(ModelAttachments.NotSetUp);
-        if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(ModelAttachments.NotAllowed);
+        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
+        if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var modelKey = Str(p!["recordType"])!;
         var fileField = Str(p["file"]) ?? "file";
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         if (await ModelAttachments.SpecAsync(services, modelKey, ct) is not { } spec || ModelAttachments.ProfileOf(spec.Profile) is not { } profile)
-            return ActionOutcome.Refused(ModelAttachments.NotSetUp);
+            return ActionOutcome.NotSetUp;
 
         // SCRUM-1080: "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
@@ -361,7 +356,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var posted = invocation.Values.GetValueOrDefault(Str(p["id"]) ?? "id");
         if (RecordLookups.Id(posted is null ? null : FormEngine.NormalizeDigits(posted.Trim())) is not { } id
             || !await ModelAttachments.MayReadRecordAsync(services, modelKey, id, invocation.Roles, invocation.UserName, ct))
-            return ActionOutcome.Refused(ModelAttachments.RecordGone);
+            return ActionOutcome.Refused(RefusalTexts.Gone);
 
         var db = services.GetRequiredService<PEMSDbContext>();
         var by = (await EntityUser.OfAsync(db, invocation.UserName, ct)).EmployeeId;

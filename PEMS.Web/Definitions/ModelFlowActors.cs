@@ -204,8 +204,7 @@ public static class ModelFlowActors
             .Select(v => (object?)int.Parse(v, CultureInfo.InvariantCulture)).ToList();
         if (keys.Count == 0 || each is not { TitleEntity: { } entity, TitleLabel: { } label }) return [];
         if (RecordWhere.EntityKeyTable(entity) is not { } table || !table.Columns.TryGetValue(label, out var title)) return [];
-        var places = string.Join(", ", keys.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {table.Key}, {title} FROM {table.Table} WHERE {table.Key} IN ({places});", keys, ["key", "title"], ct);
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {table.Key}, {title} FROM {table.Table} WHERE {table.Key} IN ({RecordDb.Marks(keys)});", keys, ["key", "title"], ct);
         return rows.Where(r => r["title"] is string { Length: > 0 }).ToDictionary(r => Convert.ToString(r["key"], CultureInfo.InvariantCulture)!, r => (string)r["title"]!, StringComparer.Ordinal);
     }
 

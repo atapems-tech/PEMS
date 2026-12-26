@@ -16,6 +16,4 @@ internal static class KindChecks
     {
         foreach (var p in node) if (!allowed.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property here.");
     }
-
-    public static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 }

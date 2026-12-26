@@ -137,7 +137,7 @@ public static class StagedImportRelations
         var parameters = new List<object?>();
         var filter = new RecordFilter(child, parameters);
         filter.Add($"{RecordSql.Column(child, link)} = {filter.Param(parentId)}");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, child, existing["where"] as JsonObject, null, ct), userName);
+        await filter.WhereAsync(services, existing["where"] as JsonObject, null, userName, ct);
         var names = RecordFields.All(child);
         return await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(child, "id")};", parameters, names, ct);
     }

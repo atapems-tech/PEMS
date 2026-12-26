@@ -44,7 +44,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
     {
         foreach (var source in Sources(p))
         {
-            if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(NotSetUp());
+            if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(ActionOutcome.NotSetUp);
             if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(ActionOutcome.NotPermitted);
             if (RecordCreateManySources.IsLines(source)) continue;
             var gate = await RecordCreateManySources.GateAsync(services, source, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct);
@@ -99,7 +99,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
             foreach (var (name, spec) in map)
             {
                 row[name] = RecordValues.Convert(type.Field(name)!, valueOf((JsonObject)spec!), invocation.UserName);
-                if (row[name] is EntityJson.NotConvertible) return ([], ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست.")));
+                if (row[name] is EntityJson.NotConvertible) return ([], ActionOutcome.Refused(RefusalTexts.NotValid));
             }
             rows.Add(row);
         }

@@ -163,7 +163,7 @@ public static class ModelInbox
         if (ModelFlow.StatusField(type) is not { } statusField || (roleStatuses.Count == 0 && candidateRecords.Count == 0 && voting.Count == 0)) return [];
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var parameters = new List<object?> { module, model, MaxPerModel, page * MaxPerModel };
-        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(parameters, value);
 
         var any = new List<string>();
         var place = type.Beside is null ? RecordSql.Column(type, statusField.Name) : "t.[inbox:status]";

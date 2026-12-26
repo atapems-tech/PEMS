@@ -540,7 +540,6 @@ public sealed class RecordTypeKind : IDefinitionKind
     }
 
     /// <summary>SCRUM-1284: a definition message in en and then fa (every user-visible text is in both).</summary>
-    private static string Both(string en, string fa) => en + " | " + fa;
 }
 
 /// <summary>

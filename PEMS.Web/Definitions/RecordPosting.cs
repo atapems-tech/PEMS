@@ -333,7 +333,7 @@ public static class RecordPosting
             if ((slug == RowId ? RecordFields.Of(type, slug) : type.Field(slug)) is not { } field || EntityJson.Str(node) is not { } expression)
                 return NotSetUp();
             var value = RecordValues.ConvertHeld(field, Text(ExpressionCompiler.Compile(expression, allowed).Evaluate(context)), invocation.UserName);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(RefusalTexts.NotValid);
             key[slug] = value;
         }
         var activeOnly = On(leg["activeOnly"]);

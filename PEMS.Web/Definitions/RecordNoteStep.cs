@@ -16,7 +16,6 @@ namespace PEMS.Web.Definitions;
 public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.note";
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -38,9 +37,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
-            return (null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
+            return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
-            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+            : (null, GateResult.Deny(ActionOutcome.NotPermitted));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -54,7 +53,7 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var notSetUp = ActionOutcome.NotSetUp;
         if (p is null || EntityJson.Str(p["action"]) is not { Length: > 0 } action || EntityJson.Str(p["text"]) is not { Length: > 0 } text) return notSetUp;
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } refused) return refused;

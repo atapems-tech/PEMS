@@ -27,7 +27,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");
-    private static readonly TranslatableText Denied = RecordGates.Forbidden;
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -120,7 +119,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         var p = invocation.Parameters;
         if (p?["values"] is not JsonObject || await TypeAsync(services, invocation, ct) is not { } type) return ActionOutcome.NotSetUp;
         if (ModelSystemTables.Refuse(type) is { } kept) return kept;
-        if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.Refused(Denied);
+        if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
 
         var db = services.GetRequiredService<PEMSDbContext>();

@@ -57,7 +57,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return Refuse("The action is not set up.", "کنش درست تنظیم نشده است.");
+        if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         string? Value(string name) => invocation.Values.GetValueOrDefault(name)?.Trim() is { Length: > 0 } text ? text : null;
         if (Value("userName") is not { } userName) return Refuse("A user name is required for an account.", "برای ساخت یوزر، نام کاربری الزامی است.");
         if (!int.TryParse(Value("employeeId"), out var employeeId) || employeeId <= 0) return Refuse("The account needs a person.", "حساب کاربری به یک فرد نیاز دارد.");

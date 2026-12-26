@@ -248,7 +248,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         var into = EntityJson.Names(p["into"]);
         var pattern = EntityJson.Str(p["pattern"]);
         if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null)
-            return NotSetUp();
+            return ActionOutcome.NotSetUp;
         if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return ActionOutcome.NotPermitted;
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();

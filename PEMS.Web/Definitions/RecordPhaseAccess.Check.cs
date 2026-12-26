@@ -28,7 +28,7 @@ public sealed partial record RecordPhaseAccess
         public void Run(RecordType type)
         {
             KindChecks.UnknownProperties(o, At, PhaseInputs.PhaseAccess, errors);
-            if (KindChecks.Str(o["status"]) is not { } status || RecordFields.Of(type, status) is not { } statusField || statusField.Type is not ("text" or "choice" or "status"))
+            if (Str(o["status"]) is not { } status || RecordFields.Of(type, status) is not { } statusField || statusField.Type is not ("text" or "choice" or "status"))
                 errors.UnknownField(At + "/status", "status is the text, choice or status field of the model that holds the status of a record.");
             Phases();
             Correction(Parts());
@@ -40,7 +40,7 @@ public sealed partial record RecordPhaseAccess
 
         private void Texts(JsonNode? text, string where) { if (!KindChecks.IsText(text)) errors.Add(new(where, "missing-translation", "Def_Err_Translation", "A text needs both fa and en.")); }
         private void Permission(JsonNode? permission, string where)
-        { if (KindChecks.Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)) errors.Required(where, "A permission is named Resource.Action."); }
+        { if (Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)) errors.Required(where, "A permission is named Resource.Action."); }
         private void Tokens(string? text, string where, params string[] known)
         {
             foreach (Match m in Token().Matches(text ?? ""))
@@ -63,7 +63,7 @@ public sealed partial record RecordPhaseAccess
         {
             if (node is not JsonObject p) { errors.WrongType(here, "A phase is an object."); return; }
             KindChecks.UnknownProperties(p, here, PhaseInputs.Phases, errors);
-            if (KindChecks.Str(p["key"]) is not { } key || !IsName(key))
+            if (Str(p["key"]) is not { } key || !IsName(key))
                 errors.InvalidName(here + "/key", "A phase has a key: letters, digits, - and _, starting with a letter.");
             else if (!_keys.Add(key)) errors.Add(new(here + "/key", "duplicate", "Def_Err_Type", $"The phase '{key}' is listed twice."));
             Texts(p["title"], here + "/title");
@@ -74,7 +74,7 @@ public sealed partial record RecordPhaseAccess
             {
                 if (p[name] is null) continue;
                 rules++;
-                if (KindChecks.Str(p[name]) is not { Length: > 0 } text) errors.WrongType($"{here}/{name}", $"{name} is a text.");
+                if (Str(p[name]) is not { Length: > 0 } text) errors.WrongType($"{here}/{name}", $"{name} is a text.");
                 else if (!taken.Add(name + "|" + text)) errors.Add(new($"{here}/{name}", "duplicate", "Def_Err_Type", $"Another phase already answers to {name} '{text}'."));
             }
             if (On(p["final"]) && p["status"] is null) errors.Required(here + "/status", "A final phase is known by its status.");
@@ -95,7 +95,7 @@ public sealed partial record RecordPhaseAccess
                 KindChecks.UnknownProperties(p, here, PhaseInputs.Parts, errors);
                 Texts(p["title"], here + "/title");
                 Permission(p["permission"], here + "/permission");
-                if (Level(KindChecks.Str(p["default"])) is not { } other)
+                if (Level(Str(p["default"])) is not { } other)
                     errors.Required(here + "/default", "default is the access in every phase not listed. " + Levels);
                 else corrects |= other == PhaseLevel.Correct;
                 if (p["access"] is null) continue;
@@ -103,7 +103,7 @@ public sealed partial record RecordPhaseAccess
                 foreach (var (phase, level) in access)
                 {
                     if (!_keys.Contains(phase)) errors.Add(new($"{here}/access/{phase}", "unknown-phase", "Def_Err_UnknownField", $"'{phase}' is not a phase of the model."));
-                    if (Level(KindChecks.Str(level)) is not { } known) errors.WrongType($"{here}/access/{phase}", Levels);
+                    if (Level(Str(level)) is not { } known) errors.WrongType($"{here}/access/{phase}", Levels);
                     else corrects |= known == PhaseLevel.Correct;
                 }
             }
@@ -147,9 +147,9 @@ public sealed partial record RecordPhaseAccess
                 var here = $"{At}/messages/{name}";
                 if (messages[name] is not JsonObject message) { errors.Required(here, "Each refusal has a message: { code, text }."); continue; }
                 KindChecks.UnknownProperties(message, here, PhaseInputs.Message, errors);
-                if (!IsName(KindChecks.Str(message["code"]))) errors.InvalidName(here + "/code", "A code is one word: letters, digits, - and _.");
+                if (!IsName(Str(message["code"]))) errors.InvalidName(here + "/code", "A code is one word: letters, digits, - and _.");
                 Texts(message["text"], here + "/text");
-                foreach (var language in new[] { "en", "fa" }) Tokens(KindChecks.Str((message["text"] as JsonObject)?[language]), here + "/text", "part", "phase", "permission");
+                foreach (var language in new[] { "en", "fa" }) Tokens(Str((message["text"] as JsonObject)?[language]), here + "/text", "part", "phase", "permission");
             }
         }
 
@@ -158,18 +158,18 @@ public sealed partial record RecordPhaseAccess
             if (o["log"] is JsonObject log)
             {
                 KindChecks.UnknownProperties(log, At + "/log", PhaseInputs.Log, errors);
-                if (!Tables.Value.TryGetValue(KindChecks.Str(log["entity"]) ?? "", out var entity))
+                if (!Tables.Value.TryGetValue(Str(log["entity"]) ?? "", out var entity))
                     errors.Add(new(At + "/log/entity", "unknown-entity", "Def_Err_UnknownEntity", "entity is the entity of the change log."));
                 var map = log["map"] as JsonObject ?? [];
                 foreach (var (property, source) in map)
                 {
-                    if (!LogValues.TryGetValue(KindChecks.Str(source) ?? "", out var given)) { errors.Add(new($"{At}/log/map/{property}", "wrong-source", "Def_Err_Type", $"A log value is one of: {string.Join(", ", LogValues.Keys)}.")); continue; }
+                    if (!LogValues.TryGetValue(Str(source) ?? "", out var given)) { errors.Add(new($"{At}/log/map/{property}", "wrong-source", "Def_Err_Type", $"A log value is one of: {string.Join(", ", LogValues.Keys)}.")); continue; }
                     if (entity is null) continue;
                     var target = entity.GetProperty(property);
                     if (target is not { CanWrite: true } || target.IsSecret() || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
                         errors.Unknown($"{At}/log/map/{property}", $"'{property}' is not a {given.Name} property of {entity.Name}.");
                 }
-                var sources = map.Select(m => KindChecks.Str(m.Value)).ToHashSet();
+                var sources = map.Select(m => Str(m.Value)).ToHashSet();
                 foreach (var needed in LogRequired) if (!sources.Contains(needed)) errors.Required(At + "/log/map", $"The log keeps '{needed}'.");
             }
             else if (o["log"] is not null) errors.WrongType(At + "/log", "log is { entity, map }.");
@@ -182,7 +182,7 @@ public sealed partial record RecordPhaseAccess
                 KindChecks.UnknownProperties(denial, At + "/denial", PhaseInputs.Denial, errors);
                 foreach (var name in new[] { "resource", "action", "reason" })
                 {
-                    if (KindChecks.Str(denial[name]) is not { Length: > 0 } text) { errors.Required($"{At}/denial/{name}", "denial is { resource, action, reason }."); continue; }
+                    if (Str(denial[name]) is not { Length: > 0 } text) { errors.Required($"{At}/denial/{name}", "denial is { resource, action, reason }."); continue; }
                     if (name == "resource") Tokens(text, $"{At}/denial/{name}"); else Tokens(text, $"{At}/denial/{name}", "part", "action", "phase", "code");
                 }
             }

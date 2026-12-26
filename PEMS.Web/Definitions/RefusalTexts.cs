@@ -132,6 +132,7 @@ public static class RefusalTexts
     public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
 
     public static readonly TranslatableText NotSetUp = Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
+    public static readonly TranslatableText NotPermitted = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
     public static readonly TranslatableText Gone = Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.");
     public static readonly TranslatableText Missing = Msg("The record is missing.", "رکورد مشخص نیست.");
     public static readonly TranslatableText NotValid = Msg("The value is not valid.", "مقدار معتبر نیست.");

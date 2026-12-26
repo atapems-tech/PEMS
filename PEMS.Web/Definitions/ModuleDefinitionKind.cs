@@ -82,7 +82,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 KindChecks.UnknownProperties(m, at, CatalogInputs.Of("module.codeMatcher"), errors);
                 foreach (var property in new[] { "entity", "code", "name" }) if (!PlainName(Str(m[property]))) errors.Required($"{at}/{property}", $"{property} is a plain name.");
                 foreach (var property in new[] { "aliases", "active" }) if (m[property] is { } optional && !PlainName(Str(optional))) errors.WrongType($"{at}/{property}", $"{property} is a plain name.");
-                var steps = m["steps"] is JsonArray list ? list.Select(KindChecks.Str).ToList() : null;
+                var steps = m["steps"] is JsonArray list ? list.Select(Str).ToList() : null;
                 if (steps is not { Count: > 0 } || steps.Any(x => x is null || !PEMS.Application.Numbering.CodeListSteps.All.Contains(x)))
                     errors.WrongType($"{at}/steps", $"steps is a list of {string.Join(", ", PEMS.Application.Numbering.CodeListSteps.All)}, tried in that order.");
                 else if (steps.Contains("alias") && m["aliases"] is null) errors.Required($"{at}/aliases", "The alias step reads the aliases property.");

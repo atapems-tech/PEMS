@@ -122,12 +122,8 @@ public interface IStepResultKeys
 /// </summary>
 public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
 {
-    /// <summary>SCRUM-1283: the run's check of a step's handler roles (a step runs only for a user its handler's roles allow).</summary>
-    private static bool StepAllowed(IActionHandler handler, IReadOnlyCollection<string> roles)
-        => handler.AllowedRoles is null || handler.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
-
     /// <summary>
-    /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="StepAllowed"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
+    /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
     /// A step that names no registered handler is refused for the definition, not the user.
     /// </summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -135,8 +131,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         var handlers = Handlers();
         foreach (var node in (invocation.Parameters?["steps"] as JsonArray ?? []).OfType<JsonObject>())
         {
-            if (DataSourceDefinitionKind.Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
-            if (!StepAllowed(handler, invocation.Roles)) return false;
+            if (Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
+            if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles)) return false;
             if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = node["parameters"] as JsonObject }, ct)) return false;
         }
         return true;
@@ -191,7 +187,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             var at = $"/steps/{i}";
             if (steps[i] is not JsonObject step) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A step is an object.")); continue; }
             foreach (var p in step) if (!StepProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a step."));
-            var handlerKey = DataSourceDefinitionKind.Str(step["handler"]);
+            var handlerKey = Str(step["handler"]);
             IReadOnlyCollection<string>? returnedKeys = null;
             if (handlerKey == HandlerKey) errors.Add(new($"{at}/handler", "nested-steps", "Def_Err_Type", "A step cannot be another action.steps."));
             else if (string.IsNullOrEmpty(handlerKey)) errors.Add(new($"{at}/handler", "required", "Def_Err_Required", "A step needs a handler key."));
@@ -203,7 +199,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             }
 
             if (step["values"] is JsonObject values)
-                foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", DataSourceDefinitionKind.Str(source) ?? "", earlier, errors);
+                foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
             else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
             if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _)))
@@ -212,7 +208,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
 
             if (step["as"] is { } alias)
             {
-                var asName = DataSourceDefinitionKind.Str(alias);
+                var asName = Str(alias);
                 if (asName is null || !Name.IsMatch(asName)) errors.Add(new($"{at}/as", "invalid-name", "Def_Err_Type", "as is a name of letters, digits and _, starting with a letter."));
                 else if (!earlier.TryAdd(asName, returnedKeys)) errors.Add(new($"{at}/as", "duplicate", "Def_Err_Duplicate", $"The step name '{asName}' is used twice."));
             }
@@ -251,7 +247,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
     private static void CheckWhen(string at, JsonNode when, List<DefinitionFieldError> errors)
     {
-        if (DataSourceDefinitionKind.Str(when) is not { Length: > 0 and <= 2000 } expression)
+        if (Str(when) is not { Length: > 0 and <= 2000 } expression)
             errors.Add(new(at, "wrong-type", "Def_Err_Type", "when is an expression over values and steps."));
         else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots))
             errors.Add(new(at, whenError!.Code, "Def_Err_Expression", whenError.Message));
@@ -301,19 +297,19 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
             foreach (var node in steps.OfType<JsonObject>())
             {
-                var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
-                try { if (!Runs(DataSourceDefinitionKind.Str(node["when"]), invocation.Values, returned)) continue; }   // SCRUM-1250 (wave 2, P14): skipped, not refused
+                var handler = handlers[Str(node["handler"])!];
+                try { if (!Runs(Str(node["when"]), invocation.Values, returned)) continue; }   // SCRUM-1250 (wave 2, P14): skipped, not refused
                 catch (PEMS.Application.Expressions.ExpressionException e)
                 {
-                    return BrokenConditions.Refused(services, e, $"the step {DataSourceDefinitionKind.Str(node["as"]) ?? handler.Key} of an action", invocation.Values.GetValueOrDefault("id"));
+                    return BrokenConditions.Refused(services, e, $"the step {Str(node["as"]) ?? handler.Key} of an action", invocation.Values.GetValueOrDefault("id"));
                 }
-                if (!StepAllowed(handler, invocation.Roles))
-                    return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+                if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles))
+                    return ActionOutcome.NotPermitted;
 
                 var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);
                 foreach (var (target, source) in node["values"] as JsonObject ?? [])
                 {
-                    var text = DataSourceDefinitionKind.Str(source) ?? "";
+                    var text = Str(source) ?? "";
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                         : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
@@ -325,7 +321,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 if (node[AfterRefusal] is JsonValue kv && kv.TryGetValue<bool>(out var keep) && keep) { kept.Add(() => handler.ExecuteAsync(call, ct)); continue; }
                 var outcome = await handler.ExecuteAsync(call, ct);
                 if (!outcome.Ok) return outcome;                      // the first refusal stops everything; the transaction is rolled back by the runner
-                var alias = DataSourceDefinitionKind.Str(node["as"]);
+                var alias = Str(node["as"]);
                 if (alias is not null && outcome.Returned is not null)
                     foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
                 last = outcome;

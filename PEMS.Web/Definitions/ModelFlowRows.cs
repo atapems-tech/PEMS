@@ -220,7 +220,7 @@ public static class ModelFlowRows
         return await RecordTransaction.RunAsync(db, async () =>
         {
             var parameters = new List<object?>();
-            string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+            string Param(object? v) => RecordDb.Param(parameters, v);
             var set = string.Join(", ", changes.Select(c => { var (column, value) = ModelAdoptions.WriteColumn(type, c.Key, c.Value); return $"{column} = {Param(value)}"; }));
             var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = {Param(stored)}";
             var moved = await RecordAudit.UpdateAsync(db, type, set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))), $"{RecordSql.Sys(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);

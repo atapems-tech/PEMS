@@ -92,7 +92,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         // SCRUM-1250 (Tasks): "version" = the posted name of the row version the page was built on, "stale" = the refusal text; a changed row is refused before the move
         if (Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
         {
-            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RecordWrites.Stale;
+            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RefusalTexts.Stale;
             var column = ModelViews.VersionColumnOf(type);
             var bytes = RecordWrites.Version(postedVersion);
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();

@@ -443,7 +443,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         {
             var head = await data.QueryAsync(fromKey, Page(narrowing, 1, 1), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
             if (head.Status != DataStatus.Ok || head.Items is not { Count: > 0 } found)
-                return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+                return ActionOutcome.Refused(RefusalTexts.Gone);
             var held = (JsonSerializer.SerializeToNode(found[0], Web) as JsonObject)?[fromField];
             var value = held is JsonValue v && v.TryGetValue<string>(out var s) ? s : held?.ToJsonString().Trim('"');
             if (!string.IsNullOrWhiteSpace(value)) named = FileNamePart(value) + (EntityJson.Str(nameFrom["suffix"]) ?? "");
@@ -504,7 +504,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             var refused = result.Status switch
             {
                 DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
-                DataStatus.Forbidden => RecordGates.Forbidden,
+                DataStatus.Forbidden => RefusalTexts.NotPermitted,
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
                 _ when result.Total > maxRows => Msg($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),

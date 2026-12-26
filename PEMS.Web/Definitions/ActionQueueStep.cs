@@ -21,7 +21,6 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : IActionHandle
     public const string HandlerKey = "action.queue";
     private const int MaxTries = 5;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:action.queue");
-    private static readonly TranslatableText NotSetUp = TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -50,12 +49,12 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : IActionHandle
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.Refused(NotSetUp);
-        if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
+        if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var key = EntityJson.Str(invocation.Parameters!["action"])!;
-        if (services.GetService<IBackgroundJobClient>() is not { } jobs || (await services.GetRequiredService<ActionExecutor>().ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.Refused(NotSetUp);
+        if (services.GetService<IBackgroundJobClient>() is not { } jobs || (await services.GetRequiredService<ActionExecutor>().ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.NotSetUp;
 
         var values = EntityJson.Names(invocation.Parameters["pass"]).ToDictionary(n => n, n => invocation.Values.GetValueOrDefault(n), StringComparer.Ordinal);
         var (culture, roles, userName, failed) = (invocation.Culture, invocation.Roles.ToArray(), invocation.UserName, EntityJson.Str(invocation.Parameters["failed"]));

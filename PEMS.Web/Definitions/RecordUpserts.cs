@@ -88,7 +88,7 @@ public static class RecordUpserts
         var p = invocation.Parameters!;
         var notSetUp = ActionOutcome.NotSetUp;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (notSetUp, null);
-        if (KeyValues(type, p, invocation) is not { } values) return (ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست.")), null);
+        if (KeyValues(type, p, invocation) is not { } values) return (ActionOutcome.Refused(RefusalTexts.NotValid), null);
         var (sql, parameters) = FindSql(type, EntityJson.Names(p["key"]), values, p["keyWhere"] as JsonObject);
         return (null, RecordLookups.Id(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ct)));
     }
@@ -115,7 +115,7 @@ public static class RecordUpserts
     }
 
     public static TranslatableText ExistsMessage(JsonObject? parameters)
-        => parameters?["existsMessage"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+        => parameters?["existsMessage"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
 }
 
 /// <summary>One row a create seeds: its model, the lookup to the new record, its name for later rows, and its values (a text, or <c>seed:name</c>).</summary>

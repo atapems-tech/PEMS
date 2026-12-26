@@ -142,7 +142,7 @@ public static class StagedImportChildren
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             filter.Add($"{RecordSql.Column(type, field)} IN ({string.Join(", ", chunk.Select(v => filter.Param(v)))})");
-            filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, null, ct), userName);
+            await filter.WhereAsync(services, where, null, userName, ct);
             found.AddRange(await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};", parameters, names, ct));
         }
         return found;

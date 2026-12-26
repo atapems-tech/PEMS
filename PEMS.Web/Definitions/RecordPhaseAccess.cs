@@ -62,7 +62,7 @@ public enum PhaseLevel { Hidden, Read, Edit, Correct }
 /// <summary>A text of the definition in its two languages.</summary>
 public sealed record PhaseText(string En, string Fa)
 {
-    internal static PhaseText Parse(JsonNode? node) => new(KindChecks.Str((node as JsonObject)?["en"]) ?? "", KindChecks.Str((node as JsonObject)?["fa"]) ?? "");
+    internal static PhaseText Parse(JsonNode? node) => new(Str((node as JsonObject)?["en"]) ?? "", Str((node as JsonObject)?["fa"]) ?? "");
     public string In(bool persian) => persian ? Fa : En;
 }
 
@@ -143,41 +143,41 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     /// <summary>The phase access of a valid definition; null when the model has none or it cannot be used (a draft that does not validate is never published).</summary>
     public static RecordPhaseAccess? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || KindChecks.Str(o["status"]) is not { } status) return null;
-        RecordPhase PhaseOf(JsonObject p) => new(KindChecks.Str(p["key"])!, PhaseText.Parse(p["title"]),
-            KindChecks.Str(p["status"]), KindChecks.Str(p["stage"]), KindChecks.Str(p["stageStartsWith"]), On(p["final"]), On(p["default"]));
-        var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(KindChecks.Str(p["key"]))).Select(PhaseOf).ToList();
+        if (node is not JsonObject o || Str(o["status"]) is not { } status) return null;
+        RecordPhase PhaseOf(JsonObject p) => new(Str(p["key"])!, PhaseText.Parse(p["title"]),
+            Str(p["status"]), Str(p["stage"]), Str(p["stageStartsWith"]), On(p["final"]), On(p["default"]));
+        var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(Str(p["key"]))).Select(PhaseOf).ToList();
         if (phases.Count(p => p.Default) != 1) return null;
         var parts = new Dictionary<string, PhasePart>(StringComparer.Ordinal);
         foreach (var (key, value) in o["parts"] as JsonObject ?? [])
-            if (value is JsonObject p && KindChecks.Str(p["permission"]) is { } permission && Level(KindChecks.Str(p["default"])) is { } other)
+            if (value is JsonObject p && Str(p["permission"]) is { } permission && Level(Str(p["default"])) is { } other)
             {
                 var levels = new Dictionary<string, PhaseLevel>(StringComparer.Ordinal);
                 foreach (var (phase, word) in p["access"] as JsonObject ?? [])
-                    if (Level(KindChecks.Str(word)) is { } level) levels[phase] = level;
+                    if (Level(Str(word)) is { } level) levels[phase] = level;
                 parts[key] = new PhasePart(key, PhaseText.Parse(p["title"]), permission, levels, other);
             }
         var flags = new Dictionary<string, PhaseFlag>(StringComparer.Ordinal);
         foreach (var (name, value) in o["flags"] as JsonObject ?? [])
-            if (value is JsonObject f && KindChecks.Str(f["permission"]) is { } permission)
+            if (value is JsonObject f && Str(f["permission"]) is { } permission)
                 flags[name] = new PhaseFlag(EntityJson.Names(f["phases"]).ToHashSet(StringComparer.Ordinal), permission);
-        var messages = (o["messages"] as JsonObject ?? []).Where(m => m.Value is JsonObject && KindChecks.Str(m.Value["code"]) is not null)
-            .ToDictionary(m => m.Key, m => new PhaseMessage(KindChecks.Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
+        var messages = (o["messages"] as JsonObject ?? []).Where(m => m.Value is JsonObject && Str(m.Value["code"]) is not null)
+            .ToDictionary(m => m.Key, m => new PhaseMessage(Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
         if (Cases.Any(c => !messages.ContainsKey(c))) return null;
-        return new RecordPhaseAccess(status, phases, parts, KindChecks.Str((o["correct"] as JsonObject)?["permission"]), flags, messages, ParseLog(o["log"]), ParseDenial(o["denial"]));
+        return new RecordPhaseAccess(status, phases, parts, Str((o["correct"] as JsonObject)?["permission"]), flags, messages, ParseLog(o["log"]), ParseDenial(o["denial"]));
     }
 
     private static PhaseLog? ParseLog(JsonNode? node)
     {
-        if (node is not JsonObject o || !Tables.Value.TryGetValue(KindChecks.Str(o["entity"]) ?? "", out var entity)) return null;
+        if (node is not JsonObject o || !Tables.Value.TryGetValue(Str(o["entity"]) ?? "", out var entity)) return null;
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (property, value) in o["map"] as JsonObject ?? [])
-            if (entity.GetProperty(property)?.IsSecret() == false && KindChecks.Str(value) is { } source && LogValues.ContainsKey(source)) map[property] = source;
+            if (entity.GetProperty(property)?.IsSecret() == false && Str(value) is { } source && LogValues.ContainsKey(source)) map[property] = source;
         return new PhaseLog(entity, map);
     }
 
     private static PhaseDenial? ParseDenial(JsonNode? node)
-        => node is JsonObject o && KindChecks.Str(o["resource"]) is { } resource && KindChecks.Str(o["action"]) is { } action && KindChecks.Str(o["reason"]) is { } reason
+        => node is JsonObject o && Str(o["resource"]) is { } resource && Str(o["action"]) is { } action && Str(o["reason"]) is { } reason
             ? new PhaseDenial(resource, action, reason) : null;
 
     /// <summary>The phase of a record with this status and this workflow stage (null when it has no running one).</summary>

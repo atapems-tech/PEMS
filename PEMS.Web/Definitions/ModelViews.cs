@@ -71,7 +71,7 @@ public sealed record ConflictRule(string Overlap, string Start, string End, IRea
                 foreach (var (field, values) in o)
                 {
                     if (values is not JsonArray list) return null;
-                    except[field] = list.Select(KindChecks.Str).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    except[field] = list.Select(Str).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
                 }
                 break;
             default: return null;
@@ -332,8 +332,7 @@ public static class ModelViews
     {
         var versions = new Dictionary<int, string?>();
         if (ids.Count == 0 || !type.IsModel || VersionColumnOf(type) is not { } versionColumn) return versions;   // SCRUM-1311: an adopted table without a mapped version offers none
-        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ("
-                  + string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture))) + ");";
+        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ({RecordDb.Marks(ids)});";
         foreach (var row in await RecordDb.RowsAsync(db, sql, ids.Cast<object?>().ToList(), ["id", "version"], ct))
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is { } id) versions[id] = Version(row.GetValueOrDefault("version"));
         return versions;
@@ -375,7 +374,7 @@ public static class ModelViews
         if (copy["lookups"] is not JsonArray lookups) copy["lookups"] = lookups = new JsonArray();
         var named = lookups.OfType<JsonObject>().Select(l => Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var paths = (pathsJson is null ? null : JsonNode.Parse(pathsJson)) as JsonArray ?? [];
-        foreach (var path in paths.Select(KindChecks.Str).OfType<string>())
+        foreach (var path in paths.Select(Str).OfType<string>())
         {
             var steps = path.Split('.');
             if (steps.Length != 2 || !Slug.IsValid(steps[0]) || !Slug.IsValid(steps[1]) || !named.Add(path)) continue;

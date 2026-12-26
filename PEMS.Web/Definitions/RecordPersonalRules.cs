@@ -34,12 +34,12 @@ public static class RecordPersonalRules
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
         KindChecks.UnknownProperties(rules, at + "/rules", Properties, errors);
-        if (!Slug.IsValid(KindChecks.Str(rules["owner"]))) errors.Required(at + "/rules/owner", "owner is the field of a rule that holds the user id of its owner.");
-        if (rules["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.InvalidName(at + "/rules/order", "order is a field of a rule.");
+        if (!Slug.IsValid(Str(rules["owner"]))) errors.Required(at + "/rules/owner", "owner is the field of a rule that holds the user id of its owner.");
+        if (rules["order"] is { } order && !Slug.IsValid(Str(order))) errors.InvalidName(at + "/rules/order", "order is a field of a rule.");
         if (rules["to"] is null) errors.Required(at + "/rules/to", "to names whose rules run (the targets of a notify effect).");
         else RecordNotify.Check(new JsonObject { ["to"] = rules["to"]!.DeepClone() }, at + "/rules", errors);
         if (rules["when"] is { } when) CheckWhen(when, at + "/rules/when", errors);
-        if (rules["lookups"] is { } lookups && !(lookups is JsonObject { Count: >= 1 and <= MaxLookups } named && named.All(l => RecordLookups.IsName(l.Key) && Slug.IsValid(KindChecks.Str(l.Value)))))
+        if (rules["lookups"] is { } lookups && !(lookups is JsonObject { Count: >= 1 and <= MaxLookups } named && named.All(l => RecordLookups.IsName(l.Key) && Slug.IsValid(Str(l.Value)))))
             errors.WrongType(at + "/rules/lookups", $"lookups is an object of 1 to {MaxLookups} names, each a lookup field of a rule.");
         if (rules["set"] is { } set && set is not JsonObject { Count: > 0 })
             errors.WrongType(at + "/rules/set", "set is an object: a field of the rule to an expression.");
@@ -47,12 +47,12 @@ public static class RecordPersonalRules
         for (var i = 0; i < then.Count; i++)
         {
             var e = $"{at}/rules/then/{i}";
-            if (then[i] is not JsonObject one || !ThenKinds.Contains(KindChecks.Str(one["kind"]))) { errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ThenKinds) + ".")); continue; }
-            if (one["subordinate"] is { } below && !Slug.IsValid(KindChecks.Str(below)))
+            if (then[i] is not JsonObject one || !ThenKinds.Contains(Str(one["kind"]))) { errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ThenKinds) + ".")); continue; }
+            if (one["subordinate"] is { } below && !Slug.IsValid(Str(below)))
                 errors.InvalidName(e + "/subordinate", "subordinate is the field of the rule that holds an employee.");
-            if (one["when"] is { } only && KindChecks.Str(one["kind"]) != "notify") CheckWhen(only, e + "/when", errors);
+            if (one["when"] is { } only && Str(one["kind"]) != "notify") CheckWhen(only, e + "/when", errors);
         }
-        effects(new JsonArray(then.OfType<JsonObject>().Select(t => { var copy = (JsonObject)t.DeepClone(); copy.Remove("subordinate"); if (KindChecks.Str(copy["kind"]) != "notify") copy.Remove("when"); return (JsonNode)copy; }).ToArray()), at + "/rules/then");
+        effects(new JsonArray(then.OfType<JsonObject>().Select(t => { var copy = (JsonObject)t.DeepClone(); copy.Remove("subordinate"); if (Str(copy["kind"]) != "notify") copy.Remove("when"); return (JsonNode)copy; }).ToArray()), at + "/rules/then");
     }
 
     private static void CheckWhen(JsonNode when, string at, List<DefinitionFieldError> errors)
@@ -71,7 +71,7 @@ public static class RecordPersonalRules
     /// <summary>Runs the rules of everybody the record reaches. <paramref name="effect"/> runs one flow effect for a rule, as its owner.</summary>
     internal static Task RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record, JsonObject spec, ActionInvocation invocation,
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
-        => AloneAsync(services, db, $"the personal rules of {KindChecks.Str(spec["model"])} on {type.Key}", id, () => ApplyAsync(services, db, type, id, record, spec, invocation, effect, ct), ct);
+        => AloneAsync(services, db, $"the personal rules of {Str(spec["model"])} on {type.Key}", id, () => ApplyAsync(services, db, type, id, record, spec, invocation, effect, ct), ct);
 
     /// <summary>Runs <paramref name="work"/> so that its failure is logged and undone alone: the step, and (SCRUM-1417) the other rules, go on without it.</summary>
     public static async Task AloneAsync(IServiceProvider services, PEMSDbContext db, string what, int id, Func<Task> work, CancellationToken ct)
@@ -95,7 +95,7 @@ public static class RecordPersonalRules
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(KindChecks.Str(spec["model"]), ct) is not { IsModel: true } ruleType || ruleType.Field(KindChecks.Str(rules["owner"])) is not { } owner) return;
+        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { IsModel: true } ruleType || ruleType.Field(Str(rules["owner"])) is not { } owner) return;
         var people = await RecordNotify.FindAsync(services, db, type, id, record, (rules["to"] as JsonArray ?? []).OfType<JsonObject>(), ct);
         var bound = await RecordRowAccess.BindAsync(services, type, [], ct);
         foreach (var (personId, name) in people.DistinctBy(p => p.Id))
@@ -106,7 +106,7 @@ public static class RecordPersonalRules
             mine.Fixed(spec["where"] as JsonObject, name);
             mine.Add($"{RecordSql.Column(ruleType, owner.Name)} = {mine.Param(personId)}");
             var ruleId = RecordSql.Sys(ruleType, "id");
-            var order = KindChecks.Str(rules["order"]) is { } by && ruleType.Field(by) is not null ? RecordSql.Column(ruleType, by) + ", " + ruleId : ruleId;
+            var order = Str(rules["order"]) is { } by && ruleType.Field(by) is not null ? RecordSql.Column(ruleType, by) + ", " + ruleId : ruleId;
             var ids = (await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxRules}) {ruleId} FROM {RecordSql.Quoted(ruleType.Key)}{mine.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => RecordLookups.Id(r["id"])).OfType<int>().ToList();
             if (ids.Count == 0) continue;
 
@@ -133,14 +133,14 @@ public static class RecordPersonalRules
         if (await RecordFields.RowAsync(db, ruleType, one, ct) is not { } rule) return;
         var lookups = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (alias, field) in rules["lookups"] as JsonObject ?? [])
-            lookups[alias] = ruleType.Field(KindChecks.Str(field))?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType && RecordLookups.Id(rule.GetValueOrDefault(KindChecks.Str(field)!)) is { } targetId
+            lookups[alias] = ruleType.Field(Str(field))?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType && RecordLookups.Id(rule.GetValueOrDefault(Str(field)!)) is { } targetId
                 ? (await RecordFields.RowAsync(db, targetType, targetId, ct))?.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal) : null;
-        if (!Holds(KindChecks.Str(rules["when"]), rule, record, person, lookups, DateTime.Now)) return;
+        if (!Holds(Str(rules["when"]), rule, record, person, lookups, DateTime.Now)) return;
         foreach (var then in (rules["then"] as JsonArray ?? []).OfType<JsonObject>())
         {
-            var notify = KindChecks.Str(then["kind"]) == "notify";
-            if (!notify && !Holds(KindChecks.Str(then["when"]), rule, record, person, lookups, DateTime.Now)) continue;
-            if (KindChecks.Str(then["subordinate"]) is { } employeeField)
+            var notify = Str(then["kind"]) == "notify";
+            if (!notify && !Holds(Str(then["when"]), rule, record, person, lookups, DateTime.Now)) continue;
+            if (Str(then["subordinate"]) is { } employeeField)
             {
                 if (RecordLookups.Id(rule.GetValueOrDefault(employeeField)) is not { } employee || !(await below()).Contains(employee)) continue;
             }

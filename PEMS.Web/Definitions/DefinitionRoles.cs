@@ -12,7 +12,7 @@ public static class DefinitionRoles
 
     /// <summary>The role names of a payload; null when it names none.</summary>
     private static IReadOnlyList<string>? Of(JsonObject root)
-        => root[Property] is not { } node ? null : node is JsonArray list ? list.Select(DataSourceDefinitionKind.Str).Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r!).ToList() : [];
+        => root[Property] is not { } node ? null : node is JsonArray list ? list.Select(Str).Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r!).ToList() : [];
 
     /// <summary>The definition check: a list of 1 to <see cref="MaxRoles"/> role names; the conventional action of a key takes its rights from its record type.</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
@@ -37,7 +37,7 @@ public static class DefinitionRoles
     public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles) => HasOne(Of(root), roles);
 
     /// <summary>Whether the user has one of the roles that are <paramref name="wanted"/>; null wants none.</summary>
-    private static bool HasOne(IEnumerable<string>? wanted, IReadOnlyCollection<string> roles) => wanted is null || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+    internal static bool HasOne(IEnumerable<string>? wanted, IReadOnlyCollection<string> roles) => wanted is null || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>SCRUM-1283: an executor's own decision before a run or a read: the permission of the definition (with its grants), its roles, and the roles its handler or provider asks for.</summary>
     public static async Task<bool> MayAsync(IDefinitionAccess access, string kind, string key, JsonObject root, IReadOnlyCollection<string>? wanted, IReadOnlyCollection<string> roles, CancellationToken ct)

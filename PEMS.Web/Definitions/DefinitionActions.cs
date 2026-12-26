@@ -55,7 +55,7 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     public static readonly ActionOutcome NotSetUp = Refused(RefusalTexts.NotSetUp);
 
     /// <summary>The refusal of a caller without the right.</summary>
-    public static readonly ActionOutcome NotPermitted = Refused(RecordGates.Forbidden);
+    public static readonly ActionOutcome NotPermitted = Refused(RefusalTexts.NotPermitted);
 
     public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
     public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });
@@ -207,8 +207,6 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         }
         catch (JsonException) { errors.WrongType(at, "A text is an object with fa and en."); }
     }
-
-    internal static string? Str(JsonNode? n) => EntityJson.Str(n);
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 }

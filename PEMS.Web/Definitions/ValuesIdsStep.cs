@@ -87,7 +87,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var name = RecordEntityLookups.EntityName(EntityJson.Str(p!["target"]))!;
@@ -126,7 +126,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
 
         var labels = new Dictionary<int, string?>();
         foreach (var part in ids.Chunk(Chunk))
-            foreach (var row in await RowsAsync(RecordLookups.Names(label).ToList(), $" AND {key} IN ({string.Join(", ", part.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))})", part.Select(i => (object?)i).ToList()))
+            foreach (var row in await RowsAsync(RecordLookups.Names(label).ToList(), $" AND {key} IN ({RecordDb.Marks(part)})", part.Select(i => (object?)i).ToList()))
                 labels[IdOf(row)] = Form(label, row)?.Trim();
         if (labels.Count != ids.Count) return ActionOutcome.Refused(Unknown);
         var twice = EntityJson.Names(p["notIn"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).Where(labels.ContainsKey).Distinct().ToList();

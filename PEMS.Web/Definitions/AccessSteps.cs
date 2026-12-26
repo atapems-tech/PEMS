@@ -65,7 +65,7 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>
     public static TranslatableText? Refusal(AccessDecision? decision, bool strict, TranslatableText? sod, TranslatableText? denied)
     {
-        var refused = denied ?? Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
+        var refused = denied ?? RefusalTexts.NotPermitted;
         if (decision is null) return strict ? refused : null;
         if (!decision.Allowed && decision.Reason == AccessDecisionReason.DeniedBySoD)
             return sod ?? RefusalTexts.Sod(decision);

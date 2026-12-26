@@ -115,7 +115,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var endField = Str(p["end"]) ?? startField;   // without an end the start alone moves
         var laneField = Str(p["lane"]);
         if (steps.Count == 0 || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
-            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return NotSetUp();
+            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return ActionOutcome.NotSetUp;
 
         var values = invocation.Values;
         int id = 0;

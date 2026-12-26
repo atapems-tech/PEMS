@@ -30,7 +30,6 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
     protected abstract string? RightOf(RecordType type);
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct);
 
-    protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     protected ActionOutcome Done(string value) => ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Result] = value });
 
     public virtual IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -55,7 +54,7 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
     {
         var p = invocation.Parameters;
         if (await FlowPlace.NamedAsync(services, EntityJson.Str(p?["recordType"]), EntityJson.Str(p?[Flow]), ct) is not { } type) return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
-        var denied = GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
+        var denied = GateResult.Deny(ActionOutcome.NotPermitted);
         if (!await RecordAccess.CanWriteAsync(services, type, RightOf(type), invocation.Roles, ct)) return (null, denied);
         return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is { } rows ? (rows, GateResult.Pass) : (null, denied);
     }
@@ -69,7 +68,7 @@ public abstract class FlowStep(IServiceScopeFactory scopes) : IActionHandler, IS
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId") ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id))
-            return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
+            return ActionOutcome.Refused(RefusalTexts.Missing);
         using var scope = ActionScope.Open(scopes);
         var (type, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
         if (gate.Refusal is { } refused) return refused;

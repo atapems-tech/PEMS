@@ -50,7 +50,7 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
             .Where(f => PEMS.Application.Definitions.Slug.IsValid(f.Slug)).ToList();
         if (ModelAdoption.Parse(payload["adopt"]) is { } adopt) fields = fields.Where(f => adopt.IsOwn(f.Slug)).ToList();   // SCRUM-1418: the schema makes only the columns that are the model's own
         var indexes = Objects(payload["indexes"])
-            .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), On(i["unique"])))
+            .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), On(i["unique"])))
             .Where(i => i.Fields.Count > 0).ToList();
         return new ModelTable(module, slug, fields, indexes, version)
         {

@@ -51,9 +51,6 @@ public static class RecordWrites
         _ => [],
     };
 
-    /// <summary>SCRUM-1302 (A13, E2 IB1): the refusal of an update whose expected row version is not the row's any more (the text of the workflow move).</summary>
-    public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
-
     /// <summary>SCRUM-1302 (E1-A1): the <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
     private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
@@ -186,7 +183,7 @@ public static class RecordWrites
         var version = expectedVersion is null ? null : Version(expectedVersion);
         KeepSameLinks(type, id, current, changes);
         // SCRUM-1250 (Tasks): the action's own refusal text
-        var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? Stale;
+        var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Stale;
         // SCRUM-1311: no version column, nothing to check against
         if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);
         var written = 0;
@@ -393,7 +390,7 @@ public static class RecordWrites
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = FormField(parameters, name);
-            missing.Add((formField, formField is null ? Msg($"'{name}' is required.", $"«{name}» الزامی است.") : Msg("This field is required.", "این فیلد الزامی است.")));
+            missing.Add((formField, formField is null ? Msg($"'{name}' is required.", $"«{name}» الزامی است.") : RefusalTexts.Required));
         }
         return ActionOutcome.RefusedAll(missing);
     }
@@ -466,7 +463,7 @@ public static class RecordWrites
             var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
             if (!await TakenAsync(db, type, fields, values, rule, self, userName, ct)) continue;
-            var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+            var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
             var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
             var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row };
             taken.Add((formField, await RefusalTexts.FillAsync(services, type, message, roots, "values", ct)));   // SCRUM-1250 (wave 2): {field}
