@@ -43,7 +43,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
             errors.Required("", "parameters is required.");
             return errors;
         }
-        foreach (var name in _allowed.Unknown(parameters)) errors.Unknown("/" + name, $"'{name}' is not a setting of {Key}.");
+        errors.ExpectOnly(parameters, _allowed, "", $"a setting of {Key}");
         Check(parameters, errors);
         return errors;
     }

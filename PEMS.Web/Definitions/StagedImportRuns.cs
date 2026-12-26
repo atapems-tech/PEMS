@@ -73,7 +73,7 @@ public static class StagedImportRuns
                     if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
                     Unknown(spec, FindInputs, at);
                     Source(spec, at);
-                    if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Add(new(at, "overlap", "Def_Err_Overlap", "A field is found by find or by lookups, not by both."));
+                    if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
                     if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) errors.WrongType(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
                     if (spec["value"] is { } value && string.IsNullOrWhiteSpace(EntityJson.Str(value))) errors.WrongType(at + "/value", "value names a column of the source.");
                     if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) errors.WrongType(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
@@ -96,7 +96,7 @@ public static class StagedImportRuns
                     {
                         var into = $"{at}/refuse/{r}";
                         if (EntityJson.Str(refusals[r]?["when"]) is not { Length: > 0 } when) errors.Required(into + "/when", "when is an expression over row and values.");
-                        else if (!ExpressionCompiler.TryCompile(when, out _, out var problem, CheckRoots)) errors.Add(new(into + "/when", problem!.Code, "Def_Err_Expression", problem.Message));
+                        else errors.CheckExpression(when, CheckRoots, into + "/when");
                         if (!IsText(refusals[r]?["message"])) errors.Required(into + "/message", "message is { fa, en }.");
                     }
                 }
@@ -111,7 +111,7 @@ public static class StagedImportRuns
             foreach (var name in new[] { "id", "done" }) if (run[name] is { } given && string.IsNullOrWhiteSpace(EntityJson.Str(given))) errors.WrongType(at + "/" + name, name + " names a value the action returns.");
             if (run["id"] is null && EntityJson.Str(p["commit"]!["mode"]) != StagedImportCommit.Group) errors.Required(at + "/id", "id names the returned value that is the record a row made.");
             foreach (var other in new[] { "groups", "links", "post", "taken", "fill", "split", "existing" })
-                if (p[other] is not null) errors.Add(new("/" + other, "overlap", "Def_Err_Overlap", $"'{other}' is work of the engine's own write; an import that runs an action leaves it to the action."));
+                if (p[other] is not null) errors.Overlap("/" + other, $"'{other}' is work of the engine's own write; an import that runs an action leaves it to the action.");
         }
     }
 

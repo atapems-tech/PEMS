@@ -36,7 +36,7 @@ public static class ModelReferences
         }
         if (field["targets"] is not JsonArray targets || targets.Count is 0 or > MaxTargets)
         {
-            errors.Add(new(at + "/targets", "required", "Def_Err_Required", $"A reference names 1 to {MaxTargets} targets (module.model or entity:Name). | فیلد ارجاع چندگانه 1 تا {MaxTargets} مقصد نام می‌برد."));
+            errors.Required(at + "/targets", $"A reference names 1 to {MaxTargets} targets (module.model or entity:Name). | فیلد ارجاع چندگانه 1 تا {MaxTargets} مقصد نام می‌برد.");
             return;
         }
         var seen = new HashSet<string>(StringComparer.Ordinal);

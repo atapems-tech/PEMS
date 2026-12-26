@@ -87,8 +87,6 @@ public sealed record ConflictRule(string Overlap, string Start, string End, IRea
 /// <summary>SCRUM-1293: the pure parts of the model views (see the file comment).</summary>
 public static class ModelViews
 {
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     /// <summary>A drop on a column no single transition leads to (the text of the task board).</summary>
     public static readonly TranslatableText NotAllowed = Msg("Only allowed transitions are accepted.", "فقط گذارهای مجاز پذیرفته می‌شود.");
 

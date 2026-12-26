@@ -73,8 +73,8 @@ public sealed class CodeImageProvider : IDataSourceProvider
         var p = parameters ?? [];
         var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of code-image.")).ToList();
         errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
-        if (!RecordSql.IsName(EntityJson.Str(p["code"]))) errors.Add(new("/code", "required", "Def_Err_Required", "code is the column that holds the text to draw."));
-        if (p["symbology"] is { } symbology && !RecordSql.IsName(EntityJson.Str(symbology))) errors.Add(new("/symbology", "wrong-type", "Def_Err_Type", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}."));
+        if (!RecordSql.IsName(EntityJson.Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
+        if (p["symbology"] is { } symbology && !RecordSql.IsName(EntityJson.Str(symbology))) errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
         if (p["format"] is { } format && EntityJson.Str(format) is not ("svg" or "png")) errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
         return errors;
     }

@@ -34,7 +34,7 @@ public static class ModelOpenAccess
     {
         if (root[Property] is not { } node) return;
         if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission."));
+            errors.WrongType("/" + Property, $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public static class ModelDerivedOff
     {
         if (root[Property] is not { } node) return;
         if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer."));
+            errors.WrongType("/" + Property, $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer.");
     }
 
     /// <summary>The list button of each verb (<see cref="ScreenArrangement.ButtonNames"/>).</summary>
@@ -141,7 +141,7 @@ public static class ModelLabelWith
     {
         if (field[Property] is not { } node) return;
         if (EntityJson.Str(node) != Model || EntityJson.Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(EntityJson.Str(field["target"])) is null || EntityJson.Str(field["targetLabel"]) is null)
-            errors.Add(new(at + "/" + Property, "wrong-type", "Def_Err_Type", "labelWith is model, on a lookup to a platform entity (entity:Name) with its targetLabel: the label and the choices are read with the model's read right."));
+            errors.WrongType(at + "/" + Property, "labelWith is model, on a lookup to a platform entity (entity:Name) with its targetLabel: the label and the choices are read with the model's read right.");
     }
 
     /// <summary>

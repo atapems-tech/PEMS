@@ -200,7 +200,7 @@ public static class StagedImportFill
     private static void CheckExpression(string? source, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
         if (string.IsNullOrWhiteSpace(source)) errors.Required(at, "An expression is expected here.");
-        else if (!ExpressionCompiler.TryCompile(source, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+        else errors.CheckExpression(source, roots, at);
     }
 
     private static void CheckParentCode(JsonObject lookup, string at, List<DefinitionFieldError> errors)
@@ -224,7 +224,7 @@ public static class StagedImportFill
             return;
         }
         var name = EntityJson.Str(step["as"]);
-        if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.Add(new(at + "/as", "invalid-name", "Def_Err_Key", "as is a new name that starts with a small letter and has letters and digits only."));
+        if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.InvalidName(at + "/as", "as is a new name that starts with a small letter and has letters and digits only.");
         if (string.IsNullOrWhiteSpace(EntityJson.Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
         if ((step["id"] is null) == (step["where"] is null)) errors.WrongType(at, "A read names the row by id or by where, one of the two.");
         if (step["id"] is { } id) CheckExpression(EntityJson.Str(id), at + "/id", names, errors);

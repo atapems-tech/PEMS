@@ -228,7 +228,7 @@ public static partial class ModelFlows
     {
         var id = RecordSql.Sys(target, "id");
         if (effect.First is not { } first || RecordFields.Of(target, KindChecks.Str(first["order"])) is not { } field) return ("", id);
-        var down = first["desc"] is JsonValue d && d.TryGetValue<bool>(out var desc) && desc ? " DESC" : "";
+        var down = On(first["desc"]) ? " DESC" : "";
         return ("TOP (1) ", $"{RecordSql.Column(target, field.Name)}{down}, {id}{down}");
     }
 

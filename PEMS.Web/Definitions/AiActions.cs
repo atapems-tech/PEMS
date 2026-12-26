@@ -42,38 +42,37 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
     private static readonly CatalogInputs AnswerProperties = CatalogInputs.Of("action:answer.ask.answer");
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)\}", RegexOptions.Compiled);
     private static readonly Regex Tags = new("<[^>]+>", RegexOptions.Compiled);
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", "answer.ask needs part, question, context and prompt.")];
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of answer.ask."));
-        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Add(new("/part", "required", "Def_Err_Required", "part is the key of a named part of the AI engine (for example grounded-answer)."));
-        if (EntityJson.Str(parameters["question"]) is not { Length: > 0 and <= 64 }) errors.Add(new("/question", "required", "Def_Err_Required", "question is the name of the posted value with the question."));
-        if (parameters["maxQuestion"] is { } mq && !(mq is JsonValue mqv && mqv.TryGetValue<int>(out var max) && max is >= 1 and <= 4000)) errors.Add(new("/maxQuestion", "out-of-range", "Def_Err_Range", "maxQuestion is a whole number from 1 to 4000."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of answer.ask");
+        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
+        if (EntityJson.Str(parameters["question"]) is not { Length: > 0 and <= 64 }) errors.Required("/question", "question is the name of the posted value with the question.");
+        if (parameters["maxQuestion"] is { } mq && WholeNumber(mq) is not (>= 1 and <= 4000)) errors.Add(new("/maxQuestion", "out-of-range", "Def_Err_Range", "maxQuestion is a whole number from 1 to 4000."));
         if (EntityJson.Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt } prompt || !prompt.Contains("{context}", StringComparison.Ordinal) || !prompt.Contains("{question}", StringComparison.Ordinal))
-            errors.Add(new("/prompt", "required", "Def_Err_Required", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and {{question}} (and {{language}})."));
+            errors.Required("/prompt", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and {{question}} (and {{language}}).");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1)) errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        if (parameters["maxTokens"] is { } mt && !(mt is JsonValue mtv && mtv.TryGetValue<int>(out var tokens) && tokens is >= 16 and <= 4000)) errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
+        if (parameters["maxTokens"] is { } mt && WholeNumber(mt) is not (>= 16 and <= 4000)) errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
         foreach (var name in new[] { "empty", "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
-        if (parameters["context"] is not JsonObject context) errors.Add(new("/context", "required", "Def_Err_Required", "context is { recordType, match, where, text, missing, none }: the record whose text the answer is limited to."));
+        if (parameters["context"] is not JsonObject context) errors.Required("/context", "context is { recordType, match, where, text, missing, none }: the record whose text the answer is limited to.");
         else
         {
-            foreach (var p in context) if (!ContextProperties.Contains(p.Key)) errors.Add(new("/context/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of context."));
-            if (!RecordSql.IsTypeKey(EntityJson.Str(context["recordType"]))) errors.Add(new("/context/recordType", "required", "Def_Err_Required", "context.recordType is the key of a record type or the address of a model."));
+            errors.ExpectOnly(context, ContextProperties, "/context", "a property of context");
+            if (!RecordSql.IsTypeKey(EntityJson.Str(context["recordType"]))) errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
             if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key) || EntityJson.Str(match.First().Value) is not { Length: > 0 })
-                errors.Add(new("/context/match", "required", "Def_Err_Required", "context.match is one entry: a field of the record to the name of the posted value that finds it."));
-            if (context["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/context/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-            if (EntityJson.Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text)) errors.Add(new("/context/text", "required", "Def_Err_Required", "context.text is the content given to the AI engine, with {field} slots of the record."));
-            foreach (var name in new[] { "missing", "none" }) if (context[name] is { } fallback && EntityJson.Str(fallback) is not { Length: > 0 and <= 1000 }) errors.Add(new("/context/" + name, "wrong-type", "Def_Err_Type", name + " is a text of at most 1000 characters."));
+                errors.Required("/context/match", "context.match is one entry: a field of the record to the name of the posted value that finds it.");
+            if (context["where"] is { } w && !RecordFilter.IsWhere(w)) errors.WrongType("/context/where", RecordFilter.WhereShape);
+            if (EntityJson.Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text)) errors.Required("/context/text", "context.text is the content given to the AI engine, with {field} slots of the record.");
+            foreach (var name in new[] { "missing", "none" }) if (context[name] is { } fallback && EntityJson.Str(fallback) is not { Length: > 0 and <= 1000 }) errors.WrongType("/context/" + name, name + " is a text of at most 1000 characters.");
         }
-        if (parameters["answer"] is not JsonObject answer) errors.Add(new("/answer", "required", "Def_Err_Required", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown."));
+        if (parameters["answer"] is not JsonObject answer) errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown.");
         else
         {
-            foreach (var p in answer) if (!AnswerProperties.Contains(p.Key)) errors.Add(new("/answer/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of answer."));
+            errors.ExpectOnly(answer, AnswerProperties, "/answer", "a property of answer");
             foreach (var name in new[] { "title", "label", "backLabel" })
-                if (answer[name] is null) errors.Add(new("/answer/" + name, "required", "Def_Err_Required", name + " is a text in fa and en."));
+                if (answer[name] is null) errors.Required("/answer/" + name, name + " is a text in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);
             if (answer["note"] is { } note) DataSourceDefinitionKind.CheckLabel(note, "/answer/note", errors);
             foreach (var name in new[] { "back", "backNone" })
@@ -123,7 +122,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
             return ActionOutcome.Refused(questionField, p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("Write a question.", "سؤال خود را بنویسید."));
-        var maxQuestion = p["maxQuestion"] is JsonValue mq && mq.TryGetValue<int>(out var max) ? max : DefaultMaxQuestion;
+        var maxQuestion = WholeNumber(p["maxQuestion"]) ?? DefaultMaxQuestion;
         if (question.Length > maxQuestion) return ActionOutcome.Refused(questionField, Msg($"The question has at most {maxQuestion} characters.", $"سؤال حداکثر {maxQuestion} نویسه دارد."));
 
         using var scope = ActionScope.Open(scopes);
@@ -149,7 +148,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
             }
         }
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, content, question, invocation.Culture),
-            p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, p["maxTokens"] is JsonValue mt && mt.TryGetValue<int>(out var tokens) ? tokens : 300), ct);
+            p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
 
         TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
         var answerText = TranslatableText.Of(("en", "Answer"), ("fa", "پاسخ"));

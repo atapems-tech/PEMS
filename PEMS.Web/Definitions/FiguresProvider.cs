@@ -37,21 +37,21 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Known(JsonObject node, CatalogInputs inputs, string at) { foreach (var name in inputs.Unknown(node)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
+        void Wrong(string at, string message) => errors.WrongType(at, message);
+        void Known(JsonObject node, CatalogInputs inputs, string at) { errors.ExpectOnly(node, inputs, at, "an input here"); }
         void Expression(JsonNode? node, string at)
         {
             if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over figures, param and user is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+            else errors.CheckExpression(source, Roots, at);
         }
 
         var names = new HashSet<string>(StringComparer.Ordinal);
 
-        if (parameters is null) { errors.Add(new("/figures", "required", "Def_Err_Required", "figures is required.")); return errors; }
+        if (parameters is null) { errors.Required("/figures", "figures is required."); return errors; }
         Known(parameters, Parameters, "");
         IReadsUnderPermission.Check(parameters, errors);
         if (parameters["figures"] is null && parameters["rows"] is not null) { }   // a fixed list
-        else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures) errors.Add(new("/figures", "required", "Def_Err_Required", $"figures is an object of 1 to {MaxFigures} named figures."));
+        else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures) errors.Required("/figures", $"figures is an object of 1 to {MaxFigures} named figures.");
         else
             foreach (var (name, node) in figures)
             {
@@ -65,8 +65,8 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                     if (figure["source"] is not null) Wrong(at, "A figure is read from a source or worked out with expr, not both.");
                     continue;
                 }
-                if (!Slug.IsValid(EntityJson.Str(figure["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-                if (EntityJson.Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Add(new(at + "/column", "required", "Def_Err_Required", "column is the column of the source the figure reads."));
+                if (!Slug.IsValid(EntityJson.Str(figure["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
+                if (EntityJson.Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Required(at + "/column", "column is the column of the source the figure reads.");
                 if (figure["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
                     Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
                 if (figure["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 and <= 10 }) Wrong(at + "/join", "join is the text between the values, 1 to 10 characters.");
@@ -79,19 +79,19 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public static List<DefinitionFieldError> CheckRows(JsonNode node, string place, IReadOnlySet<string>? names)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Known(JsonObject given, string at) { foreach (var name in RowInputs.Unknown(given)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
+        void Wrong(string at, string message) => errors.WrongType(at, message);
+        void Known(JsonObject given, string at) { errors.ExpectOnly(given, RowInputs, at, "an input here"); }
         void Expression(JsonNode? given, string at)
         {
             if (EntityJson.Str(given) is not { Length: > 0 } source) Wrong(at, "An expression over figures, param and user is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+            else errors.CheckExpression(source, Roots, at);
         }
         void Words(JsonObject text, string at)
         {
             DataSourceDefinitionKind.CheckLabel(text, at, errors);
             if (names is null) return;
             foreach (var asked in text.SelectMany(t => Placeholder.Matches(EntityJson.Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
-                errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"'{asked}' is not one of the figures."));
+                errors.UnknownField(at, $"'{asked}' is not one of the figures.");
         }
 
         if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { Wrong(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }

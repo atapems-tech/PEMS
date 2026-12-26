@@ -70,10 +70,10 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         RecordFields.CheckKey(parameters, errors);
         FlowStep.CheckFlow(parameters, errors);
         foreach (var name in new[] { "idle", "unavailable" })
-            if (parameters?[name] is { } skip && EntityJson.Str(skip) != "skip") errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", name + " is \"skip\"."));
+            if (parameters?[name] is { } skip && EntityJson.Str(skip) != "skip") errors.WrongType("/" + name, name + " is \"skip\".");
         if (parameters?[ActAs] is { } actAs && !(EntityJson.Str(actAs) is { Length: > 0 and <= 100 } template && (template.Contains("{employee}", StringComparison.Ordinal) || template.Contains("{discipline}", StringComparison.Ordinal))))
-            errors.Add(new("/" + ActAs, "wrong-type", "Def_Err_Type", "actAs is a participant name with {employee} or {discipline} of the signed-in user."));
-        if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.Add(new("/version", "wrong-type", "Def_Err_Type", "version is the name of the posted row version."));
+            errors.WrongType("/" + ActAs, "actAs is a participant name with {employee} or {discipline} of the signed-in user.");
+        if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.WrongType("/version", "version is the name of the posted row version.");
         if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;

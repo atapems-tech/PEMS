@@ -35,11 +35,11 @@ public static class OpenCounts
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "openCounts is true or false.")); return; }
+        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
         if (!on) return;
         if (!Allowed(parameters["measures"], parameters["where"]))
-            errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads a parameter of the request."));
-        foreach (var name in Refused.Where(parameters.ContainsKey)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' does not go with {Key}."));
+            errors.WrongType("/" + Key, "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads a parameter of the request.");
+        foreach (var name in Refused.Where(parameters.ContainsKey)) errors.Unknown("/" + name, $"'{name}' does not go with {Key}.");
     }
 
     private static bool Allowed(JsonNode? measures, JsonNode? where)

@@ -28,7 +28,7 @@ public static class RefusalTexts
         foreach (var slot in (message as JsonObject ?? []).Select(t => EntityJson.Str(t.Value)).OfType<string>().SelectMany(t => Slot.Matches(t)))
             if (slot.Groups["expression"] is { Success: true } expression)
             {
-                if (!ExpressionCompiler.TryCompile(expression.Value, out _, out var problem, roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+                errors.CheckExpression(expression.Value, roots, at);
             }
             else if (slot.Groups["root"] is { Success: true } root && !roots.Contains(root.Value))
                 errors.Add(new(at, "unknown-variable", "Def_Err_Expression", $"'{root.Value}' is not a root of this text; it has {string.Join(", ", roots)}."));

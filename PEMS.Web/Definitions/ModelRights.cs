@@ -50,6 +50,6 @@ public static class ModelRights
                 "wrong-permission", "Def_Err_Type", "permissions names a permission Module.Action for each of read, create, edit and delete, and stands without rights. | permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."));
         if (root[Property] is not { } node) return;
         if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", "rights lists create and/or edit, once each. | rights فهرستی از create و/یا edit است، هر کدام یک بار."));
+            errors.WrongType("/" + Property, "rights lists create and/or edit, once each. | rights فهرستی از create و/یا edit است، هر کدام یک بار.");
     }
 }

@@ -24,9 +24,9 @@ public sealed class NotificationReadAction(IServiceScopeFactory scopes) : IActio
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters?["resolve"] is { } resolve && !(resolve is JsonValue rv && rv.TryGetValue<bool>(out _))) errors.Add(new("/resolve", "wrong-type", "Def_Err_Type", "resolve is true or false."));
-        if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100)) errors.Add(new("/relatedType", "required", "Def_Err_Required", "relatedType is the kind of record the notifications are about, as the notification effect writes it."));
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of notification.read."));
+        errors.Expect(parameters?["resolve"], IsYesNo, "/resolve", "resolve is true or false.");
+        if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100)) errors.Required("/relatedType", "relatedType is the kind of record the notifications are about, as the notification effect writes it.");
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.read");
         return errors;
     }
 
@@ -40,7 +40,7 @@ public sealed class NotificationReadAction(IServiceScopeFactory scopes) : IActio
             || !int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return ActionOutcome.Done();
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var resolve = invocation.Parameters?["resolve"] is JsonValue rv && rv.TryGetValue<bool>(out var yes) && yes;
+        var resolve = On(invocation.Parameters?["resolve"]);
         var userId = resolve && int.TryParse(invocation.Values.GetValueOrDefault("employee"), NumberStyles.None, CultureInfo.InvariantCulture, out var employee)
             ? await db.Users.Where(u => u.EmployeeId == employee).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct)
             : await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);

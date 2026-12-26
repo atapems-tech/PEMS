@@ -22,10 +22,10 @@ public sealed class CalendarProvider : IGridDataProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of calendar."));
-        if (EntityJson.Str(parameters?["unit"]) is not ("period" or "month")) errors.Add(new("/unit", "required", "Def_Err_Required", "unit is period or month."));
-        if (parameters?["preset"] is { } preset && !(EntityJson.Str(preset) is { } named && named != Custom && Presets.Contains(named))) errors.Add(new("/preset", "wrong-type", "Def_Err_Type", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + "."));
-        if (parameters?["openMonths"] is { } open && !(open is JsonValue v && v.TryGetValue<int>(out var months) && months is >= 1 and <= MaxMonths)) errors.Add(new("/openMonths", "wrong-type", "Def_Err_Type", $"openMonths is a whole number from 1 to {MaxMonths}."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of calendar");
+        if (EntityJson.Str(parameters?["unit"]) is not ("period" or "month")) errors.Required("/unit", "unit is period or month.");
+        if (parameters?["preset"] is { } preset && !(EntityJson.Str(preset) is { } named && named != Custom && Presets.Contains(named))) errors.WrongType("/preset", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + ".");
+        if (parameters?["openMonths"] is { } open && WholeNumber(open) is not (>= 1 and <= MaxMonths)) errors.WrongType("/openMonths", $"openMonths is a whole number from 1 to {MaxMonths}.");
         return errors;
     }
 

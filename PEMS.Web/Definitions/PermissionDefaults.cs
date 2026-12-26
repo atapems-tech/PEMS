@@ -26,9 +26,9 @@ public static class PermissionDefaults
 
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
-        void Type(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Required(string at, string message) => errors.Add(new(at, "required", "Def_Err_Required", message));
-        void Unknown(string at, string name) => errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a default access row."));
+        void Type(string at, string message) => errors.WrongType(at, message);
+        void Required(string at, string message) => errors.Required(at, message);
+        void Unknown(string at, string name) => errors.Unknown($"{at}/{name}", $"'{name}' is not a property of a default access row.");
 
         foreach (var (row, at) in Rows(root, "matrix", errors))
         {
@@ -48,7 +48,7 @@ public static class PermissionDefaults
         // SCRUM-1417: a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
         for (var i = 0; i < ((root["grants"] as JsonArray)?.Count ?? 0); i++)
             if (root["grants"]![i] is JsonObject grant && EntityJson.Str(grant["permission"])?.Split('.') is [var module, { Length: > 1 } action] && char.ToLowerInvariant(action[0]) + action[1..] is var flag && flag != "view" && Flags.ContainsKey(flag))
-                foreach (var row in Section([root], "matrix").Where(r => EntityJson.Str(r["module"]) == module && EntityJson.Names(grant["roles"]).Contains(EntityJson.Str(r["role"]) ?? "") && !IsOn(r[flag])))
+                foreach (var row in Section([root], "matrix").Where(r => EntityJson.Str(r["module"]) == module && EntityJson.Names(grant["roles"]).Contains(EntityJson.Str(r["role"]) ?? "") && !On(r[flag])))
                     errors.Add(new($"/grants/{i}/roles", "not-in-row", "Def_Err_Required", $"The default row of {EntityJson.Str(row["role"])} in {module} needs {flag}: true, else the grant is switched off."));
         if (root["viewWithAny"] is { } view && (EntityJson.Names(view) is not { Count: > 0 } modules || !modules.All(PermissionSetKind.ModuleName.IsMatch))) Type("/viewWithAny", "viewWithAny lists modules in PascalCase.");
     }
@@ -56,12 +56,12 @@ public static class PermissionDefaults
     private static IEnumerable<(JsonObject Row, string At)> Rows(JsonObject root, string section, List<DefinitionFieldError> errors)
     {
         if (root[section] is not { } node) yield break;
-        if (node is not JsonArray rows) { errors.Add(new("/" + section, "wrong-type", "Def_Err_Type", section + " is a list.")); yield break; }
+        if (node is not JsonArray rows) { errors.WrongType("/" + section, section + " is a list."); yield break; }
         for (var i = 0; i < rows.Count; i++)
         {
             var at = $"/{section}/{i}";
-            if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object.")); continue; }
-            if (EntityJson.Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Add(new($"{at}/module", "required", "Def_Err_Required", "A row names its module in PascalCase."));
+            if (rows[i] is not JsonObject row) { errors.WrongType(at, "A row is an object."); continue; }
+            if (EntityJson.Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Required($"{at}/module", "A row names its module in PascalCase.");
             yield return (row, at);
         }
     }
@@ -88,7 +88,7 @@ public static class PermissionDefaults
             var late = EntityJson.Str(row["only"]) switch { NewModule => oldModules.Contains(module), NewRole => oldRoles.Contains(role), _ => false };
             if (late || !known.Add(Key(role, module))) continue;
             var added = new RolePermission { RoleName = role, ModuleName = module, CanView = true, CreatedDate = DateTime.Now };
-            foreach (var (word, flag) in Flags) if (row[word] is not null) flag.SetValue(added, IsOn(row[word]));
+            foreach (var (word, flag) in Flags) if (row[word] is not null) flag.SetValue(added, On(row[word]));
             db.RolePermissions.Add(added);
             matrix.Add(added);
         }
@@ -131,6 +131,5 @@ public static class PermissionDefaults
 
     private static IEnumerable<JsonObject> Section(IReadOnlyList<JsonObject> sets, string name) => sets.SelectMany(s => (s[name] as JsonArray ?? []).OfType<JsonObject>());
     private static string Key(params string[] parts) => string.Join('\u001f', parts);
-    private static bool IsOn(JsonNode? node) => node is JsonValue value && value.TryGetValue<bool>(out var on) && on;
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

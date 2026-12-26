@@ -16,9 +16,9 @@ public static class RowsOfLines
         if (node is not JsonObject lines || Properties.Unknown(lines).Any() || EntityJson.Str(lines["of"]) is not { Length: > 0 }
             || lines["limit"] is { } limit && !(limit is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)
             || (lines["cells"] is null) != (lines["separator"] is null))
-            errors.Add(new("/lines", "wrong-type", "Def_Err_Type", "lines is { of, limit, separator, cells }: the step value whose lines are the rows, the most lines taken, and the cells of a line (both or none)."));
+            errors.WrongType("/lines", "lines is { of, limit, separator, cells }: the step value whose lines are the rows, the most lines taken, and the cells of a line (both or none).");
         else if (lines["cells"] is { } cells && !IsCells(cells, EntityJson.Str(lines["separator"])))
-            errors.Add(new("/lines/cells", "wrong-type", "Def_Err_Type", $"cells names the 1 to {RecordLines.MaxCells} cells of a line, each once and not index; separator is 1 to {RecordLines.MaxSeparator} characters."));
+            errors.WrongType("/lines/cells", $"cells names the 1 to {RecordLines.MaxCells} cells of a line, each once and not index; separator is 1 to {RecordLines.MaxSeparator} characters.");
     }
 
     private static bool IsCells(JsonNode node, string? separator)

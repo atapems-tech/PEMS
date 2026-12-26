@@ -55,7 +55,7 @@ public static class PermissionSetApplier
             db.Permissions.Add(new Permission
             {
                 Name = name, ResourceName = name[..dot], ActionName = name[(dot + 1)..], IsActive = true, CreatedDate = DateTime.Now,
-                IsDestructive = Is(p["destructive"]), Description = Text(p["description"] ?? p["title"], "en"),
+                IsDestructive = On(p["destructive"]), Description = Text(p["description"] ?? p["title"], "en"),
             });
         }
         await db.SaveChangesAsync(ct);
@@ -83,7 +83,7 @@ public static class PermissionSetApplier
                     if (!roles.TryGetValue(roleName, out var role)) { problems.Add($"permission-set {set.Key}: the role '{roleName}' does not exist; '{name}' is not granted to it."); continue; }
                     if (stored.TryGetValue((role, permission), out var existing))
                     {
-                        if (Is(g["keepActive"]) && !existing.IsActive) { existing.IsActive = true; reactivated++; }
+                        if (On(g["keepActive"]) && !existing.IsActive) { existing.IsActive = true; reactivated++; }
                         continue;
                     }
                     stored[(role, permission)] = db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = role, PermissionId = permission, IsActive = true, CreatedDate = DateTime.Now }).Entity;
@@ -157,8 +157,6 @@ public static class PermissionSetApplier
 
     internal static string? Text(JsonNode? text, string language)
         => text is JsonObject o ? EntityJson.Str(o[language]) ?? o.Select(x => EntityJson.Str(x.Value)).FirstOrDefault(x => x is not null) : null;
-
-    internal static bool Is(JsonNode? node) => node is JsonValue value && value.TryGetValue<bool>(out var on) && on;
 
     private static IEnumerable<JsonObject> Rows(JsonObject root, string section) => (root[section] as JsonArray ?? []).OfType<JsonObject>();
 }

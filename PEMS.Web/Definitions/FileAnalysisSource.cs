@@ -35,28 +35,28 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of the grid data source that names the file.")];
-        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of file-analysis."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of file-analysis");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         var shared = parameters["setup"] is not null;   // what is left out is given by the other source
-        if (shared && !Slug.IsValid(EntityJson.Str(parameters["setup"]))) errors.Add(new("/setup", "wrong-type", "Def_Err_Type", "setup is the key of another file-analysis data source."));
+        if (shared && !Slug.IsValid(EntityJson.Str(parameters["setup"]))) errors.WrongType("/setup", "setup is the key of another file-analysis data source.");
         if (!shared || parameters["source"] is not null) RowsReadStep.CheckSource(parameters, 1, errors);
         foreach (var name in new[] { "file", "name", "read", "part" })
-            if (EntityJson.Str(parameters[name]) is not { Length: > 0 } && !(shared && name != "part" && parameters[name] is null)) errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is required."));
+            if (EntityJson.Str(parameters[name]) is not { Length: > 0 } && !(shared && name != "part" && parameters[name] is null)) errors.Required("/" + name, $"{name} is required.");
         if (EntityJson.Str(parameters["read"]) is { } read) CheckWay(read, "/read", parameters, shared, errors);
-        if (!shared && parameters["answer"] is null) errors.Add(new("/answer", "required", "Def_Err_Required", "answer says what is read in the file."));
+        if (!shared && parameters["answer"] is null) errors.Required("/answer", "answer says what is read in the file.");
         if (parameters["answer"] is { } answer && EntityJson.Str(parameters["part"]) is { } part && part is not ("head" or "warnings") && FileAnswer.Of(answer as JsonObject).List(part) is null)
             errors.Add(new("/part", "invalid", "Def_Err_Type", "part is head, warnings or a list of the input answer."));
         new FileReadingSetup(errors).Check(parameters);
-        if (parameters["hint"] is { } hint && EntityJson.Str(hint) is not { Length: > 0 }) errors.Add(new("/hint", "wrong-type", "Def_Err_Type", "hint is the name of a request parameter."));
+        if (parameters["hint"] is { } hint && EntityJson.Str(hint) is not { Length: > 0 }) errors.WrongType("/hint", "hint is the name of a request parameter.");
         if (parameters["readWhen"] is { } choices)
         {
-            if (choices is not JsonObject { Count: > 0 } map) errors.Add(new("/readWhen", "wrong-type", "Def_Err_Type", "readWhen maps a way to read to a condition over param."));
+            if (choices is not JsonObject { Count: > 0 } map) errors.WrongType("/readWhen", "readWhen maps a way to read to a condition over param.");
             else
                 foreach (var (name, condition) in map)
                 {
                     CheckWay(name, "/readWhen/" + name, parameters, shared, errors);
-                    if (EntityJson.Str(condition) is not { Length: > 0 } text) errors.Add(new("/readWhen/" + name, "wrong-type", "Def_Err_Type", "An expression over param is expected."));
-                    else if (!ExpressionCompiler.TryCompile(text, out _, out var problem, Roots)) errors.Add(new("/readWhen/" + name, problem!.Code, "Def_Err_Expression", problem.Message));
+                    if (EntityJson.Str(condition) is not { Length: > 0 } text) errors.WrongType("/readWhen/" + name, "An expression over param is expected.");
+                    else errors.CheckExpression(text, Roots, "/readWhen/" + name);
                 }
         }
         return errors;
@@ -65,7 +65,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     private static void CheckWay(string way, string at, JsonObject parameters, bool shared, List<DefinitionFieldError> errors)
     {
         if (!Ways.Contains(way)) errors.Add(new(at, "invalid", "Def_Err_Type", $"read is one of: {string.Join(", ", Ways)}."));
-        else if (!shared && parameters[way] is null) errors.Add(new("/" + way, "required", "Def_Err_Required", $"The way {way} needs the input {way}."));
+        else if (!shared && parameters[way] is null) errors.Required("/" + way, $"The way {way} needs the input {way}.");
     }
 
     /// <summary>Whether the caller may read the source that names the file.</summary>

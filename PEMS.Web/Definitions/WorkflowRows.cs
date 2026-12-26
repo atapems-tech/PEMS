@@ -27,10 +27,10 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDat
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        foreach (var name in Parameters.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of {ProviderKey}."));
+        errors.ExpectOnly(parameters, Parameters, "", $"a parameter of {ProviderKey}");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         FlowStep.CheckFlow(parameters, errors);
-        if (EntityJson.Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.Add(new("/rows", "wrong-type", "Def_Err_Type", $"rows is {Instance}, {History} or {Tasks}."));
+        if (EntityJson.Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.WrongType("/rows", $"rows is {Instance}, {History} or {Tasks}.");
         return errors;
     }
 

@@ -83,8 +83,6 @@ public static class AggregateMeasureRows
 
     private static bool IsFlag(JsonNode? node) => node is null || (node is JsonValue v && (v.GetValueKind() == JsonValueKind.True || v.GetValueKind() == JsonValueKind.False));
 
-    private static bool On(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.True;
-
     private static bool IsText(JsonNode node)
         => EntityJson.Str(node) is { Length: > 0 } || (node is JsonObject { Count: > 0 } texts && texts.All(t => EntityJson.Str(t.Value) is { Length: > 0 }));
 

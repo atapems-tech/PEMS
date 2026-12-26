@@ -42,27 +42,27 @@ public static class ModelFlowAuthority
     /// <summary>The shape check of the definition (the fields are checked against the models when the step is asked: an authority that names a missing field is not set up, fail closed).</summary>
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject a) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "authority is { model, where, order, range, equal, role, none, noMatch, notHolder }.")); return; }
+        if (node is not JsonObject a) { errors.WrongType(at, "authority is { model, where, order, range, equal, role, none, noMatch, notHolder }."); return; }
         KindChecks.UnknownProperties(a, at, Properties, errors);
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(a["model"]), out _, out _, out _)) errors.Add(new(at + "/model", "required", "Def_Err_Required", "authority names the model of the rule rows as module.model (slugs)."));
-        if (!Slug.IsValid(KindChecks.Str(a["role"]))) errors.Add(new(at + "/role", "required", "Def_Err_Required", "role is the field of a rule row that names the role the actor must hold."));
-        if (a["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.Add(new(at + "/order", "invalid-name", "Def_Err_Key", "order is a field of the rule rows (the smallest is asked first)."));
-        if (a["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-        if (a["none"] is { } none && KindChecks.Str(none) is not ("allow" or "refuse")) errors.Add(new(at + "/none", "wrong-type", "Def_Err_Type", "none is allow (with no rule row the step is not limited) or refuse."));
+        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(a["model"]), out _, out _, out _)) errors.Required(at + "/model", "authority names the model of the rule rows as module.model (slugs).");
+        if (!Slug.IsValid(KindChecks.Str(a["role"]))) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
+        if (a["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
+        if (a["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.WrongType(at + "/where", RecordFilter.WhereShape);
+        if (a["none"] is { } none && KindChecks.Str(none) is not ("allow" or "refuse")) errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
         foreach (var name in new[] { "noMatch", "notHolder" })
-            if (a[name] is { } text && !KindChecks.IsText(text)) errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type", name + " is a text in fa and en."));
+            if (a[name] is { } text && !KindChecks.IsText(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
         if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)))))
-            errors.Add(new(at + "/equal", "wrong-type", "Def_Err_Type", "equal is an object of at most 5 pairs: a field of the rule row to a field of the record."));
+            errors.WrongType(at + "/equal", "equal is an object of at most 5 pairs: a field of the rule row to a field of the record.");
         if (a["range"] is not { } rangeNode) return;
-        if (rangeNode is not JsonObject range) { errors.Add(new(at + "/range", "wrong-type", "Def_Err_Type", "range is { value, min, max }.")); return; }
+        if (rangeNode is not JsonObject range) { errors.WrongType(at + "/range", "range is { value, min, max }."); return; }
         KindChecks.UnknownProperties(range, at + "/range", RangeProperties, errors);
-        if (KindChecks.Str(range["value"]) is not { Length: > 0 and <= 2000 } value) errors.Add(new(at + "/range/value", "required", "Def_Err_Required", "value is an expression over record: the number the ranges are asked for."));
+        if (KindChecks.Str(range["value"]) is not { Length: > 0 and <= 2000 } value) errors.Required(at + "/range/value", "value is an expression over record: the number the ranges are asked for.");
         else
             try { ExpressionCompiler.Compile(value, ValueRoots); }
             catch (ExpressionException e) { errors.Add(new(at + "/range/value", "expression", "Def_Err_Expression", "The value is not a valid expression over record: " + e.Message)); }
-        if (range["min"] is null && range["max"] is null) errors.Add(new(at + "/range", "required", "Def_Err_Required", "A range names the min field, the max field or both of a rule row."));
+        if (range["min"] is null && range["max"] is null) errors.Required(at + "/range", "A range names the min field, the max field or both of a rule row.");
         foreach (var name in new[] { "min", "max" })
-            if (range[name] is { } bound && !Slug.IsValid(KindChecks.Str(bound))) errors.Add(new($"{at}/range/{name}", "invalid-name", "Def_Err_Key", name + " is a number field of the rule rows."));
+            if (range[name] is { } bound && !Slug.IsValid(KindChecks.Str(bound))) errors.InvalidName($"{at}/range/{name}", name + " is a number field of the rule rows.");
     }
 
     /// <summary>The fields of a rule row the authority reads.</summary>

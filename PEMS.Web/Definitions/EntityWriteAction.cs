@@ -23,8 +23,6 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
     protected abstract IReadOnlyList<DefinitionFieldError> Check(EntityRegistration entity, JsonObject p);
 
-    protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);

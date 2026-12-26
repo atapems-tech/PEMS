@@ -134,7 +134,7 @@ public static class RowsPipelineStages
     {
         var columns = EntityJson.Names(stage["columns"]);
         string name = EntityJson.Str(stage["name"]) ?? "key", value = EntityJson.Str(stage["value"]) ?? "value";
-        var skip = stage["skipEmpty"] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+        var skip = On(stage["skipEmpty"]);
         return rows.SelectMany(row => columns.Where(c => !skip || !string.IsNullOrEmpty(Text(row.GetValueOrDefault(c)))).Select(c =>
         {
             var one = row.Where(r => !columns.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);

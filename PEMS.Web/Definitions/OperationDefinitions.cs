@@ -185,7 +185,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             {
                 // SCRUM-635: the bytes of an uploaded file: args names the form field as file:field and the action names the upload profile
                 if (!(EntityJson.Str(args[p.Name!]) ?? "").StartsWith("file:")) errors.Add(new("/args/" + p.Name, "wrong-source", "Def_Err_Type", $"The file parameter '{p.Name}' of {op.Name} takes file:field."));
-                if (parameters["upload"] is not JsonObject up || !UploadProfiles.ContainsKey(EntityJson.Str(up["profile"]) ?? "")) errors.Add(new("/upload", "required", "Def_Err_Required", $"upload: {{ profile, maxFileMb }} is required for a file parameter; profile is one of: {string.Join(", ", UploadProfiles.Keys)}."));
+                if (parameters["upload"] is not JsonObject up || !UploadProfiles.ContainsKey(EntityJson.Str(up["profile"]) ?? "")) errors.Required("/upload", $"upload: {{ profile, maxFileMb }} is required for a file parameter; profile is one of: {string.Join(", ", UploadProfiles.Keys)}.");
                 continue;
             }
             if (IsIdList(p.ParameterType)) continue;      // field:name, a comma separated list of numbers
@@ -422,7 +422,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var uploadGuard = services.GetService<IUploadGuard>();
         if (uploadGuard is null || upload is null || !UploadProfiles.TryGetValue(EntityJson.Str(upload["profile"]) ?? "", out var profile))
             return (null, ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."))));
-        var limitMb = upload["maxFileMb"] is JsonValue lv && lv.TryGetValue<int>(out var mb) ? mb : 0;
+        var limitMb = WholeNumber(upload["maxFileMb"]) ?? 0;
         var read = new List<OperationFile>();
         foreach (var file in type == typeof(OperationFile) || type == typeof(byte[]) ? chosen.Take(1) : chosen)
         {

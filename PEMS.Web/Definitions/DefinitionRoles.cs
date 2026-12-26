@@ -19,9 +19,9 @@ public static class DefinitionRoles
     {
         if (root[Property] is not { } node) return;
         if (node is not JsonArray list || list.Count is < 1 or > MaxRoles || Of(root)!.Count != list.Count)
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"roles is a list of 1 to {MaxRoles} role names: only a user in one of them may use this part."));
+            errors.WrongType("/" + Property, $"roles is a list of 1 to {MaxRoles} role names: only a user in one of them may use this part.");
         if (DataSourceDefinitionKind.Str(root["kind"]) == ActionConventions.Kind)
-            errors.Add(new("/" + Property, "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its rights from its record type, not from roles."));
+            errors.Unknown("/" + Property, "An action of kind convention takes its rights from its record type, not from roles.");
     }
 
     /// <summary>Whether a user with these roles may use the part: it names no role, or the user has one of them.</summary>

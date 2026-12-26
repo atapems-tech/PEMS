@@ -102,30 +102,29 @@ public static class ModelAttachments
     {
         const string at = "/" + Property;
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "attachments is { link, folder, profile, maxFileMb, access }, { fields, access } or { own, access }.")); return; }
+        if (node is not JsonObject o) { errors.WrongType(at, "attachments is { link, folder, profile, maxFileMb, access }, { fields, access } or { own, access }."); return; }
         foreach (var (name, _) in o)
-            if (!Allowed.Contains(name)) errors.Add(new(at + "/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb, access, fields, own)."));
+            if (!Allowed.Contains(name)) errors.Unknown(at + "/" + name, $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb, access, fields, own).");
         RecordRowAccess.Validate(o[AccessProperty], type, errors, $"{at}/{AccessProperty}");
         if (o[FieldsProperty] is not null || o[OwnProperty] is not null)
         {
             var name = o[FieldsProperty] is not null ? FieldsProperty : OwnProperty;
             foreach (var (other, _) in o)
-                if (other != name && other != AccessProperty && Allowed.Contains(other)) errors.Add(new($"{at}/{other}", "unknown-property", "Def_Err_UnknownProperty", $"attachments with {name} has only access besides."));
-            if (o[name] is not JsonArray list || name == FieldsProperty && list.Count == 0) { errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type", $"{name} is a list of names.")); return; }
+                if (other != name && other != AccessProperty && Allowed.Contains(other)) errors.Unknown($"{at}/{other}", $"attachments with {name} has only access besides.");
+            if (o[name] is not JsonArray list || name == FieldsProperty && list.Count == 0) { errors.WrongType($"{at}/{name}", $"{name} is a list of names."); return; }
             for (var i = 0; i < list.Count; i++)
                 if (name == FieldsProperty ? type.Field(EntityJson.Str(list[i]) ?? "") is not { Type: "number" or "lookup" } : LinkProperty(EntityJson.Str(list[i])) is null)
-                    errors.Add(new($"{at}/{name}/{i}", "unknown-field", "Def_Err_UnknownField", name == FieldsProperty ? "fields names number or lookup fields of the model that hold the number of a file."
-                        : "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId)."));
+                    errors.UnknownField($"{at}/{name}/{i}", name == FieldsProperty ? "fields names number or lookup fields of the model that hold the number of a file."
+                        : "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId).");
             return;
         }
         if (LinkProperty(EntityJson.Str(o["link"])) is null)
-            errors.Add(new(at + "/link", "unknown-field", "Def_Err_UnknownField", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId)."));
+            errors.UnknownField(at + "/link", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId).");
         if (EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
             errors.Add(new(at + "/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example docs/files)."));
         if (o["profile"] is { } profile && (EntityJson.Str(profile) is not { } p || !FileUploadAction.ProfileNames.Contains(p, StringComparer.Ordinal)))
             errors.Add(new(at + "/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
-        if (o["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb))
-            errors.Add(new(at + "/maxFileMb", "range", "Def_Err_Range", $"maxFileMb is a whole number from 1 to {MaxFileMb}."));
+        errors.ExpectRange(o["maxFileMb"], 1, MaxFileMb, at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
     }
 
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
@@ -263,9 +262,9 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : IGr
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (name != "recordType") errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {ProviderKey}; it takes recordType."));
+            if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the address of the model (m.x) whose attachments are listed."));
+            errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
         return errors;
     }
 
@@ -307,13 +306,13 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash."));
+            if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
-            if (parameters?[name] is { } on && !(on is JsonValue onValue && onValue.TryGetValue<bool>(out _))) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", $"{name} is true or false."));
-        if (parameters?["role"] is { } role && EntityJson.Str(role) is not { Length: > 0 and <= 30 }) errors.Add(new("/role", "wrong-type", "Def_Err_Type", "role is a text of 1 to 30 characters: what the file is of the record."));   // SCRUM-1130
-        if (parameters?["maxFiles"] is { } most && !(most is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 100)) errors.Add(new("/maxFiles", "range", "Def_Err_Range", "maxFiles is a whole number from 1 to 100."));
+            errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
+        if (parameters?["role"] is { } role && EntityJson.Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");   // SCRUM-1130
+        errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the address of the model (m.x) whose record gets the file."));
+            errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
         foreach (var name in new[] { "id", "file", "nameField" })
             if (parameters?[name] is { } node && (EntityJson.Str(node) is not { } text || !FieldName.IsMatch(text)))
                 errors.Add(new("/" + name, "invalid-field", "Def_Err_Type", $"{name} is the name of a posted form field."));

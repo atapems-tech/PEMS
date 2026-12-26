@@ -46,7 +46,6 @@ public static partial class ModelFlows
         return posted.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).Take(MaxListed).ToList();
     }
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     internal static readonly TranslatableText NotSetUpText = TranslatableText.Of(("en", "The workflow is not set up."), ("fa", "گردش‌کار درست تنظیم نشده است."));
 
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(NotSetUpText);

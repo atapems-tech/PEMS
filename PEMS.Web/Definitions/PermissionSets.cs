@@ -37,9 +37,9 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
-        foreach (var p in root) if (!CatalogInputs.Of("permission-set").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
+        errors.ExpectOnly(root, CatalogInputs.Of("permission-set"), "", "a property of a permission set");
         var module = EntityJson.Str(root["module"]);
-        if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
+        if (module is null || !ModuleName.IsMatch(module)) { errors.Required("/module", "module is the module name in PascalCase (the first part of every permission and role name)."); return errors; }
 
         var set = new Parts(root, module, new(StringComparer.OrdinalIgnoreCase), errors);
         set.Permissions();
@@ -73,7 +73,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (role, at) in Each("roles", "role", "name, title, description", CatalogInputs.Of("permission-set.role")))
             {
-                var system = PermissionSetApplier.Is(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
+                var system = On(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
                 Named(role, at, roles, n => RoleName.IsMatch(n) && (system || IsOwn(n)), "role", $"A role of the module is named {Module}.Role.");
                 Label(role, at);
                 foreach (var word in new[] { "domain", "category" })

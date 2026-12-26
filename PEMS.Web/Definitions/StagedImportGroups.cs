@@ -153,7 +153,7 @@ public static class StagedImportGroups
         foreach (var (name, spec) in groups)
         {
             var at = "/groups/" + name;
-            if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A group name is lower-case letters, digits and hyphens."));
+            if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.InvalidName(at, "A group name is lower-case letters, digits and hyphens.");
             if (spec is not JsonObject g) { errors.WrongType(at, "A group is an object."); continue; }
             if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.WrongType(at + "/bounds", "bounds is midpoint.");
             if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.WrongType(at + "/pick", "pick is nearest.");

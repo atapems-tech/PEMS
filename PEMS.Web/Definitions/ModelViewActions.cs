@@ -71,12 +71,12 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     {
         var errors = base.ValidateParameters(parameters).ToList();
         var mode = EntityJson.Str(parameters?["mode"]);
-        if (mode is null || !Modes.Contains(mode)) errors.Add(new("/mode", "required", "Def_Err_Required", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane)."));
+        if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane).");
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
             if (parameters?[name] is { } node ? !Slug.IsValid(EntityJson.Str(node)) : needed)
-                errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the slug of the field the move writes."));
+                errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
-            errors.Add(new("/guards", "wrong-type", "Def_Err_Type", "guards is a list of rules { when, message }: one that holds refuses the move with its message."));
+            errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
         errors.AddRange(PhaseGuard.Validate(parameters?[PhaseGuard.Setting], IsSource));
         return errors;
     }
@@ -201,9 +201,9 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
     {
         var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of the model whose records own the files."));
+            errors.Required("/recordType", "parameters.recordType is the address of the model whose records own the files.");
         var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
-        if (parameters?["pins"] is null) errors.Add(new("/pins", "required", "Def_Err_Required", "pins is the pin model of the preview."));
+        if (parameters?["pins"] is null) errors.Required("/pins", "pins is the pin model of the preview.");
         errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
             .Select(e => e with { Pointer = e.Pointer["/view".Length..] }));
         return errors;

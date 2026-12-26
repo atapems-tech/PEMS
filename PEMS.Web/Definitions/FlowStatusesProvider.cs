@@ -18,9 +18,9 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : IGridDat
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of flow-statuses."));
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]) ?? "", out _, out _)) errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the model the flow belongs to (module.model)."));
-        if (parameters?["responsible"] is { } only && !(only is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/responsible", "wrong-type", "Def_Err_Type", "responsible is true or false."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of flow-statuses");
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]) ?? "", out _, out _)) errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
+        errors.Expect(parameters?["responsible"], IsYesNo, "/responsible", "responsible is true or false.");
         return errors;
     }
 

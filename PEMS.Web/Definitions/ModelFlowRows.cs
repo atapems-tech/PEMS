@@ -27,7 +27,6 @@ public static class ModelFlowRows
     private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.rows");
     private static readonly CatalogInputs StatusProperties = CatalogInputs.Of("flow.rows.statuses");
     private static readonly CatalogInputs TransitionProperties = CatalogInputs.Of("flow.rows.transitions");
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     public static readonly TranslatableText NoInitial = Msg("The scope has no active initial status.", "این دامنه وضعیت آغازین فعال ندارد.");
 
     public static string StatusSlug(int id) => "s" + id.ToString(CultureInfo.InvariantCulture);
@@ -40,16 +39,16 @@ public static class ModelFlowRows
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root["rows"] is not { } node) return;
-        void Bad(string at, string message) => errors.Add(new("/rows" + at, "wrong-type", "Def_Err_Type", message));
+        void Bad(string at, string message) => errors.WrongType("/rows" + at, message);
         if (node is not JsonObject rows) { Bad("", "rows is { scope, statuses, transitions, field, mirror, onFinal, onReopen, gate }."); return; }
-        foreach (var p in rows) if (!Properties.Contains(p.Key)) errors.Add(new("/rows/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rows."));
+        errors.ExpectOnly(rows, Properties, "/rows", "a property of rows");
         foreach (var name in new[] { "scope", "field" }) if (!RecordSql.IsName(EntityJson.Str(rows[name]))) Bad("/" + name, name + " is the slug of a field of the model.");
         static bool Match(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && RecordSql.IsName(EntityJson.Str(e.Value)));
         static bool Pick(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && e.Value is JsonValue);
         if (rows["statuses"] is not JsonObject st) Bad("/statuses", "statuses is { model, match, title, active, order, initial, final }.");
         else
         {
-            foreach (var p in st) if (!StatusProperties.Contains(p.Key)) errors.Add(new("/rows/statuses/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of statuses."));
+            errors.ExpectOnly(st, StatusProperties, "/rows/statuses", "a property of statuses");
             if (!RecordSql.IsModelKey(EntityJson.Str(st["model"]), out _, out _)) Bad("/statuses/model", "model is the address of the model of the status rows.");
             if (!Match(st["match"])) Bad("/statuses/match", "match is { field of the status row: field of the record }.");
             if (!RecordSql.IsName(EntityJson.Str(st["title"]))) Bad("/statuses/title", "title is the field with the title of a status row.");
@@ -60,7 +59,7 @@ public static class ModelFlowRows
         if (rows["transitions"] is not JsonObject tr) Bad("/transitions", "transitions is { model, match, from, to }.");
         else
         {
-            foreach (var p in tr) if (!TransitionProperties.Contains(p.Key)) errors.Add(new("/rows/transitions/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of transitions."));
+            errors.ExpectOnly(tr, TransitionProperties, "/rows/transitions", "a property of transitions");
             if (!RecordSql.IsModelKey(EntityJson.Str(tr["model"]), out _, out _)) Bad("/transitions/model", "model is the address of the model of the transition rows.");
             if (!Match(tr["match"])) Bad("/transitions/match", "match is { field of the transition row: field of the record }.");
             foreach (var name in new[] { "from", "to" }) if (!RecordSql.IsName(EntityJson.Str(tr[name]))) Bad("/transitions/" + name, name + " is the lookup of the transition row to a status row.");

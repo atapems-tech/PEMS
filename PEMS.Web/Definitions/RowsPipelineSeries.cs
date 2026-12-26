@@ -85,11 +85,11 @@ public static class RowsPipelineSeries
         foreach (var name in kind == "ancestors" ? ["id", "parent", "as"] : SimulateColumns) column(body[name], $"{at}/{name}");
         foreach (var name in new[] { "level", "seed" }) if (body[name] is { } given) column(given, $"{at}/{name}");
         if (kind == "ancestors") return;
-        if (body["columns"] is not JsonObject { Count: > 0 } columns) { errors.Add(new(at + "/columns", "required", "Def_Err_Required", "columns maps a new column to a measure.")); return; }
+        if (body["columns"] is not JsonObject { Count: > 0 } columns) { errors.Required(at + "/columns", "columns maps a new column to a measure."); return; }
         foreach (var (name, measure) in columns)
         {
             column(JsonValue.Create(name), $"{at}/columns/{name}");
-            if (EntityJson.Str(measure) is not { } of || !Measures.Contains(of)) errors.Add(new($"{at}/columns/{name}", "wrong-type", "Def_Err_Type", "A measure of simulate is one of: " + string.Join(", ", Measures) + "."));
+            if (EntityJson.Str(measure) is not { } of || !Measures.Contains(of)) errors.WrongType($"{at}/columns/{name}", "A measure of simulate is one of: " + string.Join(", ", Measures) + ".");
         }
     }
 }

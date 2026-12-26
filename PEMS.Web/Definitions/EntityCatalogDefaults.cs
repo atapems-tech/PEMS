@@ -39,7 +39,7 @@ internal static class EntityCatalogDefaults
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root[Section] is not { } node) return;
-        if (node is not JsonObject entities) { errors.Add(new("/" + Section, "wrong-type", "Def_Err_Type", "entities is an object: entity name to its access.")); return; }
+        if (node is not JsonObject entities) { errors.WrongType("/" + Section, "entities is an object: entity name to its access."); return; }
         var catalog = new EntityCatalog();
         foreach (var (name, row) in entities)
         {

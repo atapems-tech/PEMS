@@ -43,15 +43,15 @@ public static partial class SlugWorkflowShape
             if (KindChecks.Str(effect["link"]) is { } link && !(model.Field(link) is { Type: "lookup" } self && self.Target == model.Key))
                 errors.Add(new(at + "/link", "not-self-lookup", "Def_Err_UnknownField", "link is a lookup of this model to itself."));
             foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
-                if (slug == status || model.Field(slug) is null) errors.Add(new($"{at}/set/{slug}", "unknown-field", "Def_Err_UnknownField", "set names a field of this model that is not its status."));
+                if (slug == status || model.Field(slug) is null) errors.UnknownField($"{at}/set/{slug}", "set names a field of this model that is not its status.");
             var children = effect["children"] as JsonArray ?? [];
             for (var c = 0; c < children.Count; c++)
                 if (children[c] is JsonObject child && KindChecks.Str(child["model"]) is { } key
                     && (!models.TryGetValue(key, out var childModel) || childModel.Field(KindChecks.Str(child["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != model.Key))
-                    errors.Add(new($"{at}/children/{c}", "unknown-field", "Def_Err_UnknownField", $"{key} is a model with a lookup to this model named parent."));
+                    errors.UnknownField($"{at}/children/{c}", $"{key} is a model with a lookup to this model named parent.");
                 else if (children[c] is JsonObject skipped && KindChecks.Str(skipped["model"]) is { } skippedKey && models.TryGetValue(skippedKey, out var skippedModel))
                     foreach (var name in skipped["skip"] as JsonArray ?? [])
-                        if (skippedModel.Field(KindChecks.Str(name) ?? "") is null) errors.Add(new($"{at}/children/{c}/skip", "unknown-field", "Def_Err_UnknownField", $"'{KindChecks.Str(name)}' is not a field of {skippedKey}."));
+                        if (skippedModel.Field(KindChecks.Str(name) ?? "") is null) errors.UnknownField($"{at}/children/{c}/skip", $"'{KindChecks.Str(name)}' is not a field of {skippedKey}.");
         }
         return errors;
     }
@@ -70,10 +70,10 @@ public static partial class SlugWorkflowShape
             var status = ModelFlow.StatusField(target)?.Name;
             foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
                 if (slug == status) errors.Add(new($"{at}/set/{slug}", "status-field", "Def_Err_Type", "set never names the status; a status changes through the step of its own workflow (transition)."));
-                else if (target.Field(slug) is null) errors.Add(new($"{at}/set/{slug}", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of {key}."));
+                else if (target.Field(slug) is null) errors.UnknownField($"{at}/set/{slug}", $"'{slug}' is not a field of {key}.");
             foreach (var (theirs, mine) in effect["match"] as JsonObject ?? [])
                 if (RecordFields.Of(target, theirs) is null || (KindChecks.Str(mine)?.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) != true && RecordFields.Of(source, KindChecks.Str(mine)) is null))
-                    errors.Add(new($"{at}/match/{theirs}", "unknown-field", "Def_Err_UnknownField", $"match names a field of {key} and a field of this model."));
+                    errors.UnknownField($"{at}/match/{theirs}", $"match names a field of {key} and a field of this model.");
         }
         return errors;
     }
@@ -89,7 +89,7 @@ public static partial class SlugWorkflowShape
         foreach (var (effect, at) in OfKind(root, "set-field"))
         {
             if (KindChecks.Str(effect["field"]) is not { } slug) continue;   // told by the shape
-            if (model.Field(slug) is not { } field) errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of the model {model.Key}."));
+            if (model.Field(slug) is not { } field) errors.UnknownField(at + "/field", $"'{slug}' is not a field of the model {model.Key}.");
             else if (slug == status) errors.Add(new(at + "/field", "status-field", "Def_Err_Type", "set-field never names the status; the step itself changes it."));
             else if (field.Rollup is not null) errors.Add(new(at + "/field", "computed-field", "Def_Err_Type", $"'{slug}' is worked out from other records, no effect writes it."));
             else if (!Fits(field, KindChecks.Str(effect["value"]))) errors.Add(new(at + "/value", "wrong-value", "Def_Err_Type", $"The value does not fit the field '{slug}' ({field.Type})."));
@@ -132,7 +132,7 @@ public static partial class SlugWorkflowShape
         foreach (var (effect, at) in OfKind(root, "create-record"))
             if (effect["values"] is JsonObject values && KindChecks.Str(effect["model"]) is { } key && targets.TryGetValue(key, out var target))
                 foreach (var (slug, _) in values.Where(v => target.Field(v.Key) is null))
-                    errors.Add(new($"{at}/values/{slug}", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of {key}."));
+                    errors.UnknownField($"{at}/values/{slug}", $"'{slug}' is not a field of {key}.");
         return errors;
     }
 
@@ -161,11 +161,11 @@ public static partial class SlugWorkflowShape
                 errors.Add(new($"/transitions/{t}/gate", "unknown-gate", "Def_Err_UnknownField", $"'{gateName}' is not a gate of the model {model.Key}."));
         for (var i = 0; i < statuses.Count; i++)   // SCRUM-1250 (G1): the list field of each-participants is a field of the model
             if ((statuses[i] as JsonObject)?["vote"]?["participants"]?["each"] is { } eachNode && KindChecks.Str(eachNode) is { } eachField && model.Field(eachField) is null)
-                errors.Add(new($"/statuses/{i}/vote/participants/each", "unknown-field", "Def_Err_UnknownField", $"'{eachField}' is not a field of the model {model.Key}."));
+                errors.UnknownField($"/statuses/{i}/vote/participants/each", $"'{eachField}' is not a field of the model {model.Key}.");
         for (var i = 0; i < statuses.Count; i++)
             foreach (var (owner, at) in Owners(statuses[i] as JsonObject, $"/statuses/{i}/responsible"))
                 if (KindChecks.Str(owner["kind"]) == ShippedResponsible.RecordField && KindChecks.Str(owner["field"]) is { } field && model.Field(field) is not { Type: "user" })
-                    errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", $"'{field}' is not a user field of the model {model.Key}."));
+                    errors.UnknownField(at + "/field", $"'{field}' is not a user field of the model {model.Key}.");
         return errors;
     }
 

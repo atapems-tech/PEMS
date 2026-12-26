@@ -64,34 +64,34 @@ public static class ModelFlowRouting
     {
         if (root["facts"] is { } facts)
         {
-            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named) errors.Add(new("/facts", "wrong-type", "Def_Err_Type", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}."));
+            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named) errors.WrongType("/facts", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}.");
             else foreach (var (name, node) in named)
             {
                 var at = "/facts/" + name;
-                if (!FactName.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A fact name has letters, digits and -."));
-                if (node is not JsonObject fact) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A fact is { field, lookup, none }.")); continue; }
+                if (!FactName.IsMatch(name)) errors.InvalidName(at, "A fact name has letters, digits and -.");
+                if (node is not JsonObject fact) { errors.WrongType(at, "A fact is { field, lookup, none }."); continue; }
                 KindChecks.UnknownProperties(fact, at, FactProperties, errors);
-                if (!Slug.IsValid(EntityJson.Str(fact["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", "field is the field that holds the value."));
-                if (fact["lookup"] is { } lookup && !Slug.IsValid(EntityJson.Str(lookup))) errors.Add(new(at + "/lookup", "invalid-name", "Def_Err_Key", "lookup is a lookup field of the model."));
-                if (fact["none"] is { } none && none is not JsonValue) errors.Add(new(at + "/none", "wrong-type", "Def_Err_Type", "none is a text, a number, true or false."));
+                if (!Slug.IsValid(EntityJson.Str(fact["field"]))) errors.Required(at + "/field", "field is the field that holds the value.");
+                if (fact["lookup"] is { } lookup && !Slug.IsValid(EntityJson.Str(lookup))) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
+                if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
             }
         }
         var transitions = (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         for (var i = 0; i < transitions.Count; i++)
         {
             var at = $"/transitions/{i}";
-            if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.Add(new(at + "/comment", "wrong-type", "Def_Err_Type", "comment is \"required\"."));
-            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.Add(new(at + "/by", "wrong-type", "Def_Err_Type", "by is \"gate\", on a transition that names its gate, or \"step\"."));
+            if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.WrongType(at + "/comment", "comment is \"required\".");
+            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
-            if (route is not JsonObject r) { errors.Add(new(at + "/route", "wrong-type", "Def_Err_Type", "route is { otherwise, states, reason, explain }.")); continue; }
+            if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
             var leaves = EntityJson.Names(transitions[i]["from"]);
             if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => EntityJson.Str(t["slug"]) == EntityJson.Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
                 errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
-            if (EntityJson.Names(r["states"]).Count == 0) errors.Add(new(at + "/route/states", "required", "Def_Err_Required", "states lists the resolver's states that lead to otherwise."));
+            if (EntityJson.Names(r["states"]).Count == 0) errors.Required(at + "/route/states", "states lists the resolver's states that lead to otherwise.");
             if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
-            if (r["reason"] is { } reason && !Slug.IsValid(EntityJson.Str(reason))) errors.Add(new(at + "/route/reason", "invalid-name", "Def_Err_Key", "reason is the field the reason is written into."));
-            if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.Add(new(at + "/route/explain", "wrong-type", "Def_Err_Type", "explain is the permission of who sees the resolver's state."));
+            if (r["reason"] is { } reason && !Slug.IsValid(EntityJson.Str(reason))) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
+            if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
         }
     }
 

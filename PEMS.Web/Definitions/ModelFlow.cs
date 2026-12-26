@@ -272,8 +272,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    private static IEnumerable<JsonObject> Objects(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
-
     private static IReadOnlyList<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().Where(s => s.Length > 0).ToList();
 
     private static (string? En, string? Fa) Text(JsonNode? node) => node is JsonObject o ? (KindChecks.Str(o["en"]), KindChecks.Str(o["fa"])) : (KindChecks.Str(node), KindChecks.Str(node));

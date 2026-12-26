@@ -80,11 +80,11 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
     private JsonObject? Known(JsonNode? node, string at, CatalogInputs inputs)
     {
         if (node is not JsonObject given) { Wrong(at, "An object is expected."); return null; }
-        foreach (var name in inputs.Unknown(given)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property here."));
+        errors.ExpectOnly(given, inputs, at, "a property here");
         return given;
     }
 
     private static bool Positive(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var n) && n > 0;
 
-    private void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
+    private void Wrong(string at, string message) => errors.WrongType(at, message);
 }

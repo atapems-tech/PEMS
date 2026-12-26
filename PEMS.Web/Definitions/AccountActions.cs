@@ -40,11 +40,11 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of account.create."));
-        if (parameters?["secret"] is not JsonObject secret) { errors.Add(new("/secret", "required", "Def_Err_Required", "secret holds the texts of the page that shows the one-time password.")); return errors; }
-        foreach (var name in SecretProperties.Unknown(secret)) errors.Add(new("/secret/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a part of secret."));
-        foreach (var name in Texts) if (Text(secret, name) is null) errors.Add(new("/secret/" + name, "required", "Def_Err_Required", $"{name} is a text in fa and en."));
-        if (secret["backUrl"] is { } back && EntityJson.Str(back)?.StartsWith('/') != true) errors.Add(new("/secret/backUrl", "wrong-type", "Def_Err_Type", "backUrl is an address of this site."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of account.create");
+        if (parameters?["secret"] is not JsonObject secret) { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return errors; }
+        errors.ExpectOnly(secret, SecretProperties, "/secret", "a part of secret");
+        foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
+        if (secret["backUrl"] is { } back && EntityJson.Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
         return errors;
     }
 
@@ -98,9 +98,9 @@ public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : IGri
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of accounts."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of accounts");
         if (EntityJson.Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
-            errors.Add(new("/employeeId", "required", "Def_Err_Required", "employeeId is param:name, the request parameter that names the person: the accounts are never listed."));
+            errors.Required("/employeeId", "employeeId is param:name, the request parameter that names the person: the accounts are never listed.");
         return errors;
     }
 

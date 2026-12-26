@@ -235,9 +235,9 @@ public static partial class FormEngine
         if (f.Searched && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || !sourced || !string.IsNullOrEmpty(f.SearchSource) || !string.IsNullOrEmpty(f.DependsOn) || f.Ordered || f.Tree is not null))
             errors.Add(new(at + "/searched", "field-not-allowed", "Def_Err_Type", "searched belongs to a select or multiSelect field with optionsFrom or optionsSource, without searchSource, dependsOn, ordered and tree."));
         if (f.OptionsArgs is not { Count: > 0 } optionsArgs) return;
-        if (!sourced) errors.Add(new(at + "/optionsArgs", "overlap", "Def_Err_Overlap", "optionsArgs needs optionsFrom or optionsSource."));
+        if (!sourced) errors.Overlap(at + "/optionsArgs", "optionsArgs needs optionsFrom or optionsSource.");
         foreach (var (argument, requestName) in optionsArgs)
-            if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.Add(new($"{at}/optionsArgs/{argument}", "pattern", "Def_Err_Pattern", "An argument and a request value are names of letters and digits."));
+            if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.WrongPattern($"{at}/optionsArgs/{argument}", "An argument and a request value are names of letters and digits.");
     }
 
     /// <summary>What is wrong with a form definition as a definition (not with a post): unknown kinds of rule, expressions that do not compile or read another variable, a missing translation, an unknown field in a rule, a pattern that is not a regular expression.</summary>

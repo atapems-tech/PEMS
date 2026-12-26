@@ -62,7 +62,7 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
             .ToDictionary(p => p.Key, p => p.Child!, StringComparer.Ordinal);   // SCRUM-1250 (P3)
         var links = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Links: AdoptedLinks.Parse(p.Value))).Where(p => p.Links is not null)
             .ToDictionary(p => p.Key, p => p.Links!, StringComparer.Ordinal);   // SCRUM-1250 (P4)
-        return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), o["write"] is JsonValue w && w.TryGetValue<bool>(out var write) && write)
+        return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), On(o["write"]))
         {
             Named = (o["columns"] as JsonObject ?? []).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),
             References = references, Values = values, Children = children, Links = links, Store = store,

@@ -27,37 +27,37 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
     {
         var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose rows the view shows."));
+            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose rows the view shows.");
         if (EntityJson.Str(parameters?["view"]) == "attachments")   // SCRUM-1294 IB5
         {
             if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["model"]), out _, out _))
-                errors.Add(new("/model", "required", "Def_Err_Required", "parameters.model is the address of the file model (module.model)."));
+                errors.Required("/model", "parameters.model is the address of the file model (module.model).");
             foreach (var name in new[] { "owner", "file" })
                 if (parameters?[name] is { } fileNode && !Slug.IsValid(EntityJson.Str(fileNode)))
-                    errors.Add(new("/" + name, "invalid-name", "Def_Err_Key", $"parameters.{name} is a field slug of the file model."));
-            if (!Slug.IsValid(EntityJson.Str(parameters?["owner"]))) errors.Add(new("/owner", "required", "Def_Err_Required", "parameters.owner is the reference field of the file model that names the record."));
+                    errors.InvalidName("/" + name, $"parameters.{name} is a field slug of the file model.");
+            if (!Slug.IsValid(EntityJson.Str(parameters?["owner"]))) errors.Required("/owner", "parameters.owner is the reference field of the file model that names the record.");
         }
         if (EntityJson.Str(parameters?["view"]) is not { } view || !ScreenFields.ViewKinds.ContainsKey(view))
-            errors.Add(new("/view", "required", "Def_Err_Required", "parameters.view is one of " + string.Join(", ", ScreenFields.ViewKinds.Keys) + "."));
+            errors.Required("/view", "parameters.view is one of " + string.Join(", ", ScreenFields.ViewKinds.Keys) + ".");
         foreach (var name in FieldNames)
             if (parameters?[name] is { } node && !ScreenFields.IsPath(EntityJson.Str(node)))
-                errors.Add(new("/" + name, "invalid-name", "Def_Err_Key", $"parameters.{name} is a field slug."));
+                errors.InvalidName("/" + name, $"parameters.{name} is a field slug.");
         if (parameters?["paths"] is { } paths && (paths is not JsonArray list || list.Any(p => !ScreenFields.IsPath(EntityJson.Str(p)))))
-            errors.Add(new("/paths", "wrong-type", "Def_Err_Type", "parameters.paths is a list of field paths (assigned-team.name)."));
+            errors.WrongType("/paths", "parameters.paths is a list of field paths (assigned-team.name).");
         if (parameters?["flags"] is { } flags)
         {
-            if (flags is not JsonObject flagSet) errors.Add(new("/flags", "wrong-type", "Def_Err_Type", "parameters.flags is { overdue, conflict }."));
+            if (flags is not JsonObject flagSet) errors.WrongType("/flags", "parameters.flags is { overdue, conflict }.");
             else
             {
                 if (flagSet["overdue"] is { } overdue && !Slug.IsValid(EntityJson.Str(overdue)))
-                    errors.Add(new("/flags/overdue", "invalid-name", "Def_Err_Key", "flags.overdue is the slug of the field that says a row is overdue."));
+                    errors.InvalidName("/flags/overdue", "flags.overdue is the slug of the field that says a row is overdue.");
                 if (flagSet["conflict"] is { } conflict && ConflictRule.Parse(conflict as JsonObject) is null)
-                    errors.Add(new("/flags/conflict", "wrong-type", "Def_Err_Type", "flags.conflict is { overlap, start, end, except }."));
+                    errors.WrongType("/flags/conflict", "flags.conflict is { overlap, start, end, except }.");
             }
         }
         if (parameters?["window"] is { } window
             && (window is not JsonObject w || ViewWindow.Parse(EntityJson.Str(w["from"]), EntityJson.Str(w["to"]), DateTime.Today) is null))
-            errors.Add(new("/window", "wrong-type", "Def_Err_Type", "parameters.window is { from, to }: days from today (-90d, +365d) or dates (2026-01-01), from before to."));
+            errors.WrongType("/window", "parameters.window is { from, to }: days from today (-90d, +365d) or dates (2026-01-01), from before to.");
         return errors;
     }
 

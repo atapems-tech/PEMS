@@ -66,7 +66,7 @@ public static class StagedImportProfile
     public static void CheckProfileKey(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (parameters["profile"] is { } node && (EntityJson.Str(node) is not { } key || !KeyRule.IsMatch(key)))
-            errors.Add(new("/profile", "invalid-name", "Def_Err_Key", "profile is the key of the record.import.stage action that holds the import profile."));
+            errors.InvalidName("/profile", "profile is the key of the record.import.stage action that holds the import profile.");
     }
 
     /// <summary><c>columns</c>: source header (or 1-based number) to field (AVL), or field to a list of header aliases, or field to a 1-based column number.</summary>
@@ -174,7 +174,7 @@ public static class StagedImportProfile
         if (EntityJson.Str(sheets["mode"]) == "named" && string.IsNullOrWhiteSpace(EntityJson.Str(sheets["name"]))) errors.Required("/sheets/name", "A named sheet needs its name.");
         errors.Expect(sheets["skip"], IsTextList, "/sheets/skip", "sheets.skip is a list of words.");
         errors.Expect(sheets["prefer"], IsTextList, "/sheets/prefer", "sheets.prefer is a list of words.");
-        foreach (var name in CatalogInputs.Of("import.profile.sheets").Unknown(sheets)) errors.Unknown("/sheets/" + name, $"'{name}' is not a property of sheets.");
+        errors.ExpectOnly(sheets, CatalogInputs.Of("import.profile.sheets"), "/sheets", "a property of sheets");
     }
 
     private static void CheckHeader(JsonNode? node, List<DefinitionFieldError> errors)
@@ -305,7 +305,7 @@ public static class StagedImportProfile
         errors.ExpectOptionalField(commit["parentKey"], "/commit/parentKey");
         errors.Expect(commit["partial"], IsYesNo, "/commit/partial", "partial is true or false.");
         errors.Expect(commit["auto"], IsYesNo, "/commit/auto", "auto is true or false.");
-        foreach (var name in CatalogInputs.Of("import.profile.commit").Unknown(commit)) errors.Unknown("/commit/" + name, $"'{name}' is not a property of commit.");
+        errors.ExpectOnly(commit, CatalogInputs.Of("import.profile.commit"), "/commit", "a property of commit");
     }
 
     private static void CheckPermissions(JsonNode? node, List<DefinitionFieldError> errors)

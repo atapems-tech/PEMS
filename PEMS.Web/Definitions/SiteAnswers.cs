@@ -36,13 +36,13 @@ public sealed class RowsJsonProvider : IDataSourceProvider
     {
         var p = parameters ?? [];
         var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows-json.")).ToList();
-        if (!Slug.IsValid(EntityJson.Str(p["source"]))) errors.Add(new("/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+        if (!Slug.IsValid(EntityJson.Str(p["source"]))) errors.Required("/source", "source is the key of a grid data source.");
         if (p["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal) && !text.StartsWith("literal:", StringComparison.Ordinal))))
-            errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args maps a filter of the source to param:name, param:name? or literal:text."));
-        if (p["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxRows)) errors.Add(new("/maxRows", "wrong-type", "Def_Err_Type", $"maxRows is a whole number from 1 to {MaxRows}."));
-        if (p["first"] is { } first && !(first is JsonValue f && f.TryGetValue<bool>(out _))) errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is true or false."));
+            errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+        if (p["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) errors.WrongType("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+        errors.Expect(p["first"], IsYesNo, "/first", "first is true or false.");
         if (p["texts"] is { } texts && (texts is not JsonObject named || named.Any(t => !Name.IsMatch(t.Key) || EntityJson.Str(t.Value) is not { Length: > 0 and <= 300 })))
-            errors.Add(new("/texts", "wrong-type", "Def_Err_Type", "texts maps a new column to a text with {column} in it."));
+            errors.WrongType("/texts", "texts maps a new column to a text with {column} in it.");
         return errors;
     }
 
@@ -60,8 +60,8 @@ public sealed class RowsJsonProvider : IDataSourceProvider
     {
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
         if (RowsPipelineProvider.Filters(parameters["args"] as JsonObject, given) is not { } filters) return (null, false);
-        var first = parameters["first"] is JsonValue f && f.TryGetValue<bool>(out var one) && one;
-        var max = first ? 1 : parameters["maxRows"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : DefaultRows;
+        var first = On(parameters["first"]);
+        var max = first ? 1 : WholeNumber(parameters["maxRows"]) ?? DefaultRows;
         filters.Add(new("pageSize", max.ToString(CultureInfo.InvariantCulture)));
         var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(EntityJson.Str(parameters["source"])!, filters, request.Culture, request.Roles, request.UserName, "core", ct);
         if (result.Status == DataStatus.Forbidden) return (null, true);
@@ -96,10 +96,10 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : IDataSour
     {
         var p = parameters ?? [];
         var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of link-to.")).ToList();
-        if (EntityJson.Str(p["target"]) is not { } target) errors.Add(new("/target", "required", "Def_Err_Required", "target names what to lead to."));
+        if (EntityJson.Str(p["target"]) is not { } target) errors.Required("/target", "target names what to lead to.");
         else if (targets.All(t => t.Key != target)) errors.Add(new("/target", "unknown-target", "Def_Err_Required", $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
-        if (EntityJson.Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Add(new("/id", "required", "Def_Err_Required", "id is param:name, the request value that holds the id."));
-        if (p["else"] is { } other && Local(EntityJson.Str(other)) is null) errors.Add(new("/else", "wrong-type", "Def_Err_Type", "else is a path of this site."));
+        if (EntityJson.Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Required("/id", "id is param:name, the request value that holds the id.");
+        if (p["else"] is { } other && Local(EntityJson.Str(other)) is null) errors.WrongType("/else", "else is a path of this site.");
         return errors;
     }
 

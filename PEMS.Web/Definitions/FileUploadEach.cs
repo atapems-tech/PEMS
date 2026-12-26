@@ -32,9 +32,9 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = _one.ValidateParameters(Upload(parameters)).ToList();
-        if (parameters?["steps"] is not JsonArray { Count: > 0 }) errors.Add(new("/steps", "required", "Def_Err_Required", "steps is the list of steps that run for each file."));
+        if (parameters?["steps"] is not JsonArray { Count: > 0 }) errors.Required("/steps", "steps is the list of steps that run for each file.");
         else if (Runner is { } runner) errors.AddRange(runner.ValidateParameters(Steps(parameters)));
-        if (parameters?["maxFiles"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxFiles)) errors.Add(new("/maxFiles", "range", "Def_Err_Range", $"maxFiles is a whole number from 1 to {MaxFiles}."));
+        errors.ExpectRange(parameters?["maxFiles"], 1, MaxFiles, "/maxFiles", $"maxFiles is a whole number from 1 to {MaxFiles}.");
         return errors;
     }
 
@@ -46,7 +46,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
         if (Runner is not { } runner) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
         var field = EntityJson.Str(p?["field"]) ?? "";
         var files = invocation.Files?.Where(f => f.Field == field).ToList() ?? [];
-        var most = p?["maxFiles"] is JsonValue v && v.TryGetValue<int>(out var number) ? number : DefaultFiles;
+        var most = WholeNumber(p?["maxFiles"]) ?? DefaultFiles;
         if (files.Count > most) return ActionOutcome.Refused(field, TranslatableText.Of(("en", $"Choose at most {most} files at a time."), ("fa", $"در هر بار حداکثر {most} فایل انتخاب کنید.")));
         if (files.Count == 0 && await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [] }, ct) is { Ok: false } none) return none;   // required
         foreach (var file in files)

@@ -20,8 +20,8 @@ public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : IGri
     {
         var errors = new List<DefinitionFieldError>();
         KindChecks.UnknownProperties(parameters ?? [], "", CatalogInputs.Of("source:" + Key), errors);
-        if (parameters?["perType"] is { } node && !(node is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MostPerType))
-            errors.Add(new("/perType", "wrong-type", "Def_Err_Type", $"perType is a whole number from 1 to {MostPerType}."));
+        if (parameters?["perType"] is { } node && WholeNumber(node) is not (>= 1 and <= MostPerType))
+            errors.WrongType("/perType", $"perType is a whole number from 1 to {MostPerType}.");
         return errors;
     }
 

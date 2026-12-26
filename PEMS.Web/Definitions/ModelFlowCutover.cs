@@ -50,7 +50,7 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
         {
             Workflow = EntityJson.Str(legacy["module"]) is { } module && EntityJson.Str(legacy["context"]) is { } context ? (module, context) : null,
             Permissions = (legacy["permissions"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(),
-            KeepsStatus = legacy["keepsStatus"] is JsonValue keeps && keeps.TryGetValue<bool>(out var on) && on,
+            KeepsStatus = On(legacy["keepsStatus"]),
             Follows = CutoverFollows.Parse(legacy["follows"]),
         };
     }
@@ -195,7 +195,7 @@ public static class ModelFlowCutover
         if (CutoverLegacy.Of(root) is not { } legacy) return [];
         var errors = new List<DefinitionFieldError>();
         bool Known(string? slug) => slug is not null && flow.Status(slug) is { Retired: false };
-        if (legacy.ObjectTypes.Count == 0) errors.Add(new("/legacy/recordType", "required", "Def_Err_Required", "legacy.recordType (or objectTypes) is what the old instances are bound to."));
+        if (legacy.ObjectTypes.Count == 0) errors.Required("/legacy/recordType", "legacy.recordType (or objectTypes) is what the old instances are bound to.");
         foreach (var (stage, status) in legacy.Stages)
             if (!Known(status)) errors.Add(new($"/legacy/stages/{stage}", "unmapped", "Def_Err_UnknownField", $"The old stage '{stage}' is not mapped to a status of the flow."));
         foreach (var (name, slug) in new[] { ("completed", legacy.Completed), ("rejected", legacy.Rejected), ("returned", legacy.Returned), ("cancelled", legacy.Cancelled) })

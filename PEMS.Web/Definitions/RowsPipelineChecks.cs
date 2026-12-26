@@ -155,13 +155,13 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 
     private void Known(JsonObject node, CatalogInputs inputs, string at)
     {
-        foreach (var name in inputs.Unknown(node)) errors.Unknown($"{at}/{name}", $"'{name}' is not an input here.");
+        errors.ExpectOnly(node, inputs, at, "an input here");
     }
 
     private void Expression(JsonNode? node, string at)
     {
         if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and param is expected.");
-        else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, RowsPipelineStages.Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        else errors.CheckExpression(source, RowsPipelineStages.Roots, at);
     }
 
     private void ColumnAt(JsonNode? node, string at)

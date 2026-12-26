@@ -32,7 +32,7 @@ internal static class AccessSteps
             errors.Add(new("/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a setting of this step ({string.Join(", ", known)})."));
         foreach (var name in new[] { "resource", "action" })
             if (EntityJson.Str(parameters?[name]) is not { Length: > 0 and <= 100 } text || !text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
-                errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the {name} name of the access decision (letters and digits, at most 100)."));
+                errors.Required("/" + name, $"{name} is the {name} name of the access decision (letters and digits, at most 100).");
     }
 
     public static TranslatableText? Text(JsonNode? node) => node is JsonObject ? node.Deserialize<TranslatableText>(PemsJson.Options) : null;
@@ -56,9 +56,9 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
         var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
         if (parameters?["mode"] is { } mode && EntityJson.Str(mode) is not ("sod" or "strict"))
-            errors.Add(new("/mode", "wrong-type", "Def_Err_Type", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it)."));
+            errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
         foreach (var name in new[] { "sod", "denied" })
-            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", name + " is a text in fa and en."));
+            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
         return errors;
     }
 
@@ -121,7 +121,7 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHan
         var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
         if (parameters?["reason"] is { } reason && EntityJson.Str(reason) is not { Length: > 0 and <= 500 })
-            errors.Add(new("/reason", "wrong-type", "Def_Err_Type", "reason is the text kept with the event (at most 500 characters)."));
+            errors.WrongType("/reason", "reason is the text kept with the event (at most 500 characters).");
         return errors;
     }
 

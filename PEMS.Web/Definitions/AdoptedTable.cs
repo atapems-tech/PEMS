@@ -161,12 +161,12 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
     /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set, where, table, order, text, separator, always, target, targetLabel, max }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
-            ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
+            ? new AdoptedLinks(links, key, value, On(o["exceptSelf"]),
                 (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]), Order = EntityJson.Str(o["order"]),
                     Where = (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
                     Text = EntityJson.Str(o["text"]), Separator = EntityJson.Str(o["separator"]) ?? " = ",
                     Always = o["always"] is JsonObject a && EntityJson.Str(a["name"]) is { } name ? (name, EntityJson.Str(a["text"]) ?? "") : null,
-                    Target = EntityJson.Str(o["target"]), TargetLabel = EntityJson.Str(o["targetLabel"]), Max = o["max"] is JsonValue m && m.TryGetValue<int>(out var max) ? max : null }
+                    Target = EntityJson.Str(o["target"]), TargetLabel = EntityJson.Str(o["targetLabel"]), Max = WholeNumber(o["max"]) }
             : null;
 
     /// <summary>

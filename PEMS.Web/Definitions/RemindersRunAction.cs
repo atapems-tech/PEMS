@@ -23,10 +23,10 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : IActionHan
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of reminders.run."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of reminders.run");
         var types = Types(parameters);
         if (types.Count is 0 or > MaxTypes || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
-            errors.Add(new("/recordTypes", "required", "Def_Err_Required", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message."));
+            errors.Required("/recordTypes", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
         return errors;
     }
 

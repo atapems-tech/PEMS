@@ -1,6 +1,7 @@
 global using static PEMS.Web.Definitions.DefinitionChecks;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -9,6 +10,15 @@ namespace PEMS.Web.Definitions;
 internal static class DefinitionChecks
 {
     public static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    /// <summary>The message of a wrong definition in both languages, one text.</summary>
+    public static string Both(string en, string fa) => en + " | " + fa;
+
+    /// <summary>The text a node holds; null for a missing node or another kind of value.</summary>
+    public static string? Str(JsonNode? node) => EntityJson.Str(node);
+
+    /// <summary>The objects of a list; none for a missing node, and an entry that is no object is left out.</summary>
+    public static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
 
     /// <summary>True only for the value true; a missing value or another one is off.</summary>
     public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
@@ -19,11 +29,14 @@ internal static class DefinitionChecks
 
     public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
 
-    public static bool IsTextList(JsonNode? node) => node is JsonArray a && a.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x)));
+    public static bool IsTextList(JsonNode? node) => node is JsonArray a && a.All(x => !string.IsNullOrWhiteSpace(Str(x)));
 
-    public static bool IsTextMap(JsonNode? node) => node is JsonObject o && o.All(x => EntityJson.Str(x.Value) is not null);
+    public static bool IsTextMap(JsonNode? node) => node is JsonObject o && o.All(x => Str(x.Value) is not null);
 
-    public static bool IsLocalPath(JsonNode? node) => EntityJson.Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
+    /// <summary>The plain name of a property, table or column: a letter first, then letters and digits.</summary>
+    public static bool IsPropertyName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
+
+    public static bool IsLocalPath(JsonNode? node) => Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
 
     public static void WrongType(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
 
@@ -34,6 +47,44 @@ internal static class DefinitionChecks
     public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", message));
 
     public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
+
+    public static void UnknownField(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", message));
+
+    public static void InvalidName(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "invalid-name", "Def_Err_Key", message));
+
+    public static void WrongPattern(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "pattern", "Def_Err_Pattern", message));
+
+    public static void Overlap(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "overlap", "Def_Err_Overlap", message));
+
+    /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property of a page").</summary>
+    public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at, string what)
+    {
+        foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
+    }
+
+    /// <summary>Refuses an expression that does not compile over <paramref name="roots"/>, with the compiler's own words.</summary>
+    public static void CheckExpression(this List<DefinitionFieldError> errors, string source, IReadOnlyCollection<string>? roots, string at)
+    {
+        if (!ExpressionCompiler.TryCompile(source, out _, out var problem, roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+    }
+
+    /// <summary>The value is an expression over <paramref name="roots"/>; <paramref name="message"/> tells it when there is none.</summary>
+    public static void ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string>? roots, string at, string message)
+    {
+        if (Str(node) is { Length: > 0 } source) errors.CheckExpression(source, roots, at);
+        else errors.WrongType(at, message);
+    }
+
+    /// <summary>Whether a true or false value is on; refuses a given value that is neither.</summary>
+    public static bool ExpectFlag(this List<DefinitionFieldError> errors, JsonNode? node, string at, string message)
+    {
+        errors.Expect(node, IsYesNo, at, message);
+        return On(node);
+    }
+
+    /// <summary>The value, when it is given, is a list of one or more of <paramref name="words"/>, each once.</summary>
+    public static void ExpectWords(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string> words, string at, string message)
+        => errors.Expect(node, n => n is JsonArray { Count: > 0 } list && list.All(w => Str(w) is { } word && words.Contains(word)) && list.Select(Str).Distinct().Count() == list.Count, at, message);
 
     /// <summary>Refuses a value that is given and is not <paramref name="right"/>; a missing one is fine.</summary>
     public static void Expect(this List<DefinitionFieldError> errors, JsonNode? node, Func<JsonNode, bool> right, string at, string message)
@@ -50,7 +101,7 @@ internal static class DefinitionChecks
     /// <summary>The value is the name of one field.</summary>
     public static void ExpectField(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
-        if (EntityJson.Str(node) is { } name) RecordFields.CheckNames([name], at, errors);
+        if (Str(node) is { } name) RecordFields.CheckNames([name], at, errors);
         else errors.WrongType(at, "This is a field name.");
     }
 

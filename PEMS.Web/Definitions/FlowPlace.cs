@@ -25,11 +25,11 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
 
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject beside) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "beside is an object: { flow, status }.")); return; }
+        if (node is not JsonObject beside) { errors.WrongType(at, "beside is an object: { flow, status }."); return; }
         KindChecks.UnknownProperties(beside, at, Inputs, errors);
-        if (!RecordSql.IsModelKey(EntityJson.Str(beside["flow"]), out _, out _)) errors.Add(new(at + "/flow", "required", "Def_Err_Required", "flow is the address (module.flow) of the flow beside the record."));
+        if (!RecordSql.IsModelKey(EntityJson.Str(beside["flow"]), out _, out _)) errors.Required(at + "/flow", "flow is the address (module.flow) of the flow beside the record.");
         if (beside["status"] is { } status && !(status is JsonArray { Count: > 0 } list && list.All(s => Slug.IsValid(EntityJson.Str(s)))))
-            errors.Add(new(at + "/status", "wrong-type", "Def_Err_Type", "status is a list of statuses of the flow beside the record."));
+            errors.WrongType(at + "/status", "status is a list of statuses of the flow beside the record.");
     }
 
     /// <summary>Whether the flow beside the record stands where the step asks; <paramref name="place"/> is null when it was not started.</summary>

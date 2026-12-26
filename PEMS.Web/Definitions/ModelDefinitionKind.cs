@@ -39,7 +39,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A model is an object.")];
         var errors = new List<DefinitionFieldError>();
         KindChecks.UnknownProperties(root, "", Properties, errors);
-        if (root["fields"] is not JsonArray fields) { errors.Add(new("/fields", "required", "Def_Err_Required", "fields is the list of the model's fields.")); return errors; }
+        if (root["fields"] is not JsonArray fields) { errors.Required("/fields", "fields is the list of the model's fields."); return errors; }
 
         var slugs = new HashSet<string>(StringComparer.Ordinal);
         var unindexable = new HashSet<string>(StringComparer.Ordinal);
@@ -54,7 +54,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     private static void ValidateField(JsonObject root, JsonArray fields, int i, HashSet<string> slugs, HashSet<string> unindexable, List<DefinitionFieldError> errors)
     {
         var at = $"/fields/{i}";
-        if (fields[i] is not JsonObject f) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A field is an object.")); return; }
+        if (fields[i] is not JsonObject f) { errors.WrongType(at, "A field is an object."); return; }
         KindChecks.UnknownProperties(f, at, FieldProperties, errors);
         var slug = KindChecks.Str(f["slug"]);
         if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
@@ -62,17 +62,17 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         else if (!slugs.Add(slug!)) errors.Add(new(at + "/slug", "duplicate", "Def_Err_Type", $"Two fields have the slug '{slug}'."));
         var type = KindChecks.Str(f["type"]);
         if (type is null || !Types.Contains(type)) errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
-        if (!KindChecks.IsText(f["title"])) errors.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
-        if (f["help"] is { } help && !KindChecks.IsText(help)) errors.Add(new(at + "/help", "wrong-type", "Def_Err_Type", "help is a text in fa and en."));
-        if (f["shortTitle"] is { } shortTitle && !KindChecks.IsText(shortTitle)) errors.Add(new(at + "/shortTitle", "wrong-type", "Def_Err_Type", "shortTitle is a text in fa and en: the header of the field's list column."));   // SCRUM-1270
-        var maxLength = Int(f["maxLength"]);
+        if (!KindChecks.IsText(f["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
+        if (f["help"] is { } help && !KindChecks.IsText(help)) errors.WrongType(at + "/help", "help is a text in fa and en.");
+        if (f["shortTitle"] is { } shortTitle && !KindChecks.IsText(shortTitle)) errors.WrongType(at + "/shortTitle", "shortTitle is a text in fa and en: the header of the field's list column.");   // SCRUM-1270
+        var maxLength = WholeNumber(f["maxLength"]);
         if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000)) errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
-        var precision = Int(f["precision"]) ?? 18;
-        var scale = Int(f["scale"]) ?? 2;
+        var precision = WholeNumber(f["precision"]) ?? 18;
+        var scale = WholeNumber(f["scale"]) ?? 2;
         if (precision is < 1 or > 38 || scale < 0 || scale > precision) errors.Add(new(at + "/precision", "range", "Def_Err_Type", "precision is 1 to 38 and scale 0 to precision."));
         ValidateTarget(f, type, slug, at, fields, errors);
         ValidateValue(f, type, at, fields, errors);
-        if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
+        if (type == "text" && maxLength is null && On(f["multiline"]) && slug is not null) unindexable.Add(slug);
         ValidateChoices(root, f, type, slug, at, errors);
     }
 
@@ -82,43 +82,43 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1302 (E1-A9 part a): or a platform entity of the catalog, entity:{Name}, labelled by one of its readable properties (targetLabel); the catalog is checked at start
         var entityTarget = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(KindChecks.Str(f["target"]) ?? "");
         if (type == "lookup" && !entityTarget && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
-            errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
+            errors.Required(at + "/target", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد."));
         // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
         ModelLabelWith.Validate(f, at, errors);   // SCRUM-1250 (E6b)
         ModelReferences.Validate(f, at, errors);   // SCRUM-1302 (A8): a reference's targets
         if (f["format"] is { } format && (type != "text" || !RecordHtml.IsHtml(KindChecks.Str(format))))
-            errors.Add(new(at + "/format", "wrong-type", "Def_Err_Type", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی.")));
+            errors.WrongType(at + "/format", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی."));
         if (f["images"] is { } imagesNode && (!RecordHtml.IsHtml(KindChecks.Str(f["format"])) || imagesNode is not JsonValue imv || !imv.TryGetValue<bool>(out _)))
-            errors.Add(new(at + "/images", "wrong-type", "Def_Err_Type", Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html.")));
+            errors.WrongType(at + "/images", Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html."));
         if (f[ConvertedKeys.FormerOptions] is { } former && (f["choices"] is null || KindChecks.Str(former) is not { } list || !RecordSql.TypeKey.IsMatch(list)))
-            errors.Add(new($"{at}/{ConvertedKeys.FormerOptions}", "wrong-type", "Def_Err_Type", Both("formerOptions is the key of the choice list the choices of this field replaced.", "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند.")));
+            errors.WrongType($"{at}/{ConvertedKeys.FormerOptions}", Both("formerOptions is the key of the choice list the choices of this field replaced.", "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند."));
         if (f["rank"] is not null && type != "decimal")
-            errors.Add(new(at + "/rank", "wrong-type", "Def_Err_Type", Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است.")));
+            errors.WrongType(at + "/rank", Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است."));
         // SCRUM-1302 (E1-A7, A11): tree (a bool on a lookup; the start check holds it to the model itself) and its maxDepth (2 to 50, with tree only)
         if (f["tree"] is { } tree && (type != "lookup" || entityTarget || tree is not JsonValue tv || !tv.TryGetValue<bool>(out _)))
-            errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", Both("tree is true or false, on a lookup of the model to itself.", "tree مقدار true یا false است، روی فیلد ارجاعیِ مدل به خودش.")));
+            errors.WrongType(at + "/tree", Both("tree is true or false, on a lookup of the model to itself.", "tree مقدار true یا false است، روی فیلد ارجاعیِ مدل به خودش."));
         if (f["maxDepth"] is { } maxDepth && (f["tree"] is not JsonValue treeOn || !treeOn.TryGetValue<bool>(out var isTree) || !isTree
                                               || maxDepth is not JsonValue mv || !mv.TryGetValue<int>(out var depth) || depth is < RecordTrees.MinDepth or > RecordTrees.MaxDepth))
             errors.Add(new(at + "/maxDepth", "out-of-range", "Def_Err_Range", Both($"maxDepth is a whole number from {RecordTrees.MinDepth} to {RecordTrees.MaxDepth}, with tree.", $"maxDepth عددی صحیح از {RecordTrees.MinDepth} تا {RecordTrees.MaxDepth} است، همراه tree.")));
         // SCRUM-1302 (E1-A1): requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
         if (f["requireActive"] is { } requireActive && (type != "lookup" || entityTarget || requireActive is not JsonValue rav || !rav.TryGetValue<bool>(out _)))
-            errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
+            errors.WrongType(at + "/requireActive", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل."));
         // SCRUM-1250 (wave 2): mustExist, on a lookup to an entity: { "where": { "IsActive": true }, "message": { "fa", "en" } } (RecordWrites.EntityLookupProblemAsync)
         if (f["mustExist"] is { } mustExist && (!entityTarget || mustExist is not JsonObject me || me.Any(p => !CatalogInputs.Of("model.field.mustExist").Contains(p.Key)) || !KindChecks.IsText(me["message"])
                 || me["where"] is { } mw && (mw is not JsonObject mwo || mwo.Count == 0 || mwo.Any(w => !System.Text.RegularExpressions.Regex.IsMatch(w.Key, "^[A-Za-z][A-Za-z0-9]{0,63}$") || w.Value is not JsonValue))))
-            errors.Add(new(at + "/mustExist", "wrong-type", "Def_Err_Type", Both("mustExist is { where, message } on a lookup to an entity: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی به یک موجودیت است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ message متن رد به فارسی و انگلیسی است.")));
+            errors.WrongType(at + "/mustExist", Both("mustExist is { where, message } on a lookup to an entity: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی به یک موجودیت است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ message متن رد به فارسی و انگلیسی است."));
         if (entityTarget && f["targetLabel"] is null)
-            errors.Add(new(at + "/targetLabel", "required", "Def_Err_Required", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel).")));
+            errors.Required(at + "/targetLabel", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel)."));
         else if (f["targetLabel"] is { } targetLabel && (!(entityTarget || ModelReferences.TargetsOf(f)?.Any(t => RecordEntityLookups.EntityName(t) is not null) == true)   // SCRUM-1302 (A8): or a reference with an entity target
                      || !(RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")
                           // SCRUM-1250 (wave 2, P6): or a template of property names ("{FirstName} {LastName}"), on a lookup
                           || type == "lookup" && EntityLabel.IsTemplate(KindChecks.Str(targetLabel)) && RecordLookups.IsLabel(KindChecks.Str(targetLabel)) && RecordLookups.Names(KindChecks.Str(targetLabel)!).All(n => RecordLookups.Label.IsMatch(n) || RecordLookups.IsPath(n)))))
-            errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\".")));
+            errors.WrongType(at + "/targetLabel", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\"."));
         // SCRUM-1250 (wave 2, P6): the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
         if (f["twin"] is { } twin && (type != "text" || !Slug.IsValid(KindChecks.Str(twin)) || KindChecks.Str(twin) == slug
                 || !fields.OfType<JsonObject>().Any(o => KindChecks.Str(o["slug"]) == KindChecks.Str(twin) && KindChecks.Str(o["type"]) == "text" && o["twin"] is null)))
-            errors.Add(new(at + "/twin", "wrong-type", "Def_Err_Type", Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد.")));
+            errors.WrongType(at + "/twin", Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد."));
     }
 
     /// <summary>The values a field takes: normalized, numbered, worked out by a formula or summed up, and the roles that read or write it.</summary>
@@ -129,24 +129,24 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         RecordNumberScheme.Validate(f, type, at, fields, errors);   // SCRUM-1250 (ERP round 1): numberingScheme
         FieldCodecs.Validate(f, type, at, errors);
         // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
-        if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));
+        if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.WrongType(at + "/formula", "formula is a text of at most 2000 characters.");
         // SCRUM-1263: the engine works the formula out on every write (root values: the row; a slug with a dash is read as values['due-date']), so it compiles and fits a field it can fill
         else if (KindChecks.Str(f["formula"]) is { } source)
         {
-            if (type is not null && !CanCompute(type)) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "A formula is for a text, number, decimal, date, datetime, bool or choice field."));
+            if (type is not null && !CanCompute(type)) errors.WrongType(at + "/formula", "A formula is for a text, number, decimal, date, datetime, bool or choice field.");
             else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out _, out var ex, FormulaRoots)) errors.Add(new(at + "/formula", "invalid-expression", "Def_Err_Expression", "formula does not compile: " + ex!.Message));
             if (f["default"] is not null) errors.Add(new(at + "/default", "overlap", "Def_Err_Type", "A field with a formula is worked out by the engine, so it has no default."));
-            if (ComputedSettings.Asked(source) && f["settings"] is null) errors.Add(new(at + "/settings", "required", "Def_Err_Required", "The formula reads settings, so it names the settings record type or model (settings)."));
+            if (ComputedSettings.Asked(source) && f["settings"] is null) errors.Required(at + "/settings", "The formula reads settings, so it names the settings record type or model (settings).");
         }
         // SCRUM-1263: the settings a formula reads, the newest active row of a record type or a model (as a record type's computed field, SCRUM-1027)
         if (f["settings"] is { } settings)
         {
-            if (f["formula"] is null) errors.Add(new(at + "/settings", "wrong-type", "Def_Err_Type", "settings is for a field with a formula."));
+            if (f["formula"] is null) errors.WrongType(at + "/settings", "settings is for a field with a formula.");
             ComputedSettings.Check(settings, at + "/settings", fields.OfType<JsonObject>().Select(x => KindChecks.Str(x["slug"])), errors);
         }
         foreach (var access in new[] { "read", "write" })
             if (f[access] is { } roles && (roles is not JsonArray roleList || roleList.Count == 0 || roleList.Any(r => KindChecks.Str(r) is not { Length: > 0 and <= 256 })))
-                errors.Add(new(at + "/" + access, "wrong-type", "Def_Err_Type", access + " is a list of role names."));
+                errors.WrongType(at + "/" + access, access + " is a list of role names.");
         if (type is not null) RecordRollups.Validate(f, type, at, errors);   // SCRUM-1260: a total of child rows, as a record type's rollup field
         // SCRUM-1284: a field that is unique among the rows (true or false), and a numbered text field (not with a formula), as a record type's
         RecordTypeKind.ValidateUniqueField(f, at, errors);
@@ -165,13 +165,13 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (fields[i] is JsonObject cf && KindChecks.Str(cf["numbering"]) is { } composed && RecordNumbers.IsComposed(composed))
             {
                 if (RecordNumbers.Problem(composed, n => KindChecks.Str(fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == n)?["type"]), withId: false) is { } numberProblem)
-                    errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", numberProblem));
+                    errors.UnknownField($"/fields/{i}/numbering", numberProblem);
             }
             else if (fields[i] is JsonObject nf && KindChecks.Str(nf["numbering"]) is { } numberingPattern)
                 foreach (var path in RecordNumbering.Tokens(numberingPattern))
                     if (fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == path.Split('.')[0]) is not { } tokenField || KindChecks.Str(tokenField["type"]) != "lookup"
                         || (RecordEntityLookups.EntityName(KindChecks.Str(tokenField["target"])) is not null && path.Split('.')[1] != RecordNumbering.IdToken))   // SCRUM-1250 (E10): {field:x.id} on any lookup
-                        errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود.")));
+                        errors.UnknownField($"/fields/{i}/numbering", Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."));
             if (fields[i] is JsonObject rf && KindChecks.Str(rf["type"]) == "decimal") RecordRanks.Validate(rf["rank"], slugs.Append("is-active").ToList(), $"/fields/{i}/rank", errors);   // SCRUM-1302 (A13)
         }
     }
@@ -221,24 +221,22 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     private static void ValidateIndexes(JsonObject root, HashSet<string> slugs, HashSet<string> unindexable, List<DefinitionFieldError> errors)
     {
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
-        if (root["titleField"] is { } tf && (KindChecks.Str(tf) is not { } title || !known.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is the slug of a field."));
+        if (root["titleField"] is { } tf && (KindChecks.Str(tf) is not { } title || !known.Contains(title))) errors.UnknownField("/titleField", "titleField is the slug of a field.");
         if (root["workflow"] is { } wf && !Slug.IsValid(KindChecks.Str(wf))) errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } indexesNode) return;
-        if (indexesNode is not JsonArray indexes) { errors.Add(new("/indexes", "wrong-type", "Def_Err_Type", "indexes is a list.")); return; }
+        if (indexesNode is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         for (var i = 0; i < indexes.Count; i++)
         {
             var at = $"/indexes/{i}";
-            if (indexes[i] is not JsonObject index) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An index is an object.")); continue; }
+            if (indexes[i] is not JsonObject index) { errors.WrongType(at, "An index is an object."); continue; }
             KindChecks.UnknownProperties(index, at, IndexProperties, errors);
             var names = (index["fields"] as JsonArray ?? []).Select(KindChecks.Str).ToList();
-            if (names.Count == 0) errors.Add(new(at + "/fields", "required", "Def_Err_Required", "An index names one field or more."));
+            if (names.Count == 0) errors.Required(at + "/fields", "An index names one field or more.");
             foreach (var n in names)
-                if (n is null || !known.Contains(n)) errors.Add(new(at + "/fields", "unknown-field", "Def_Err_UnknownField", $"'{n}' is not a field of the model."));
+                if (n is null || !known.Contains(n)) errors.UnknownField(at + "/fields", $"'{n}' is not a field of the model.");
                 else if (unindexable.Contains(n)) errors.Add(new(at + "/fields", "unindexable", "Def_Err_Type", $"'{n}' is a long text with no maxLength; it cannot be indexed."));
         }
     }
-
-    private static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
 
     /// <summary>SCRUM-1302: the most entries of a lookup's <c>filter</c>.</summary>
     public const int MaxFilters = 3;
@@ -248,29 +246,29 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     {
         // SCRUM-1425: a choice field may take its choices from a value list whose rows an administrator edits, as a record type's
         if (f["list"] is { } rows && (type != "choice" || f["choices"] is not null || KindChecks.Str(rows) is not { Length: > 0 and <= 80 }))
-            errors.Add(new(at + "/list", "wrong-type", "Def_Err_Type", Both("list is the key of a value list, for a choice field without its own choices.", "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش.")));
+            errors.WrongType(at + "/list", Both("list is the key of a value list, for a choice field without its own choices.", "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش."));
         if (f["choices"] is not { } choices) return;
         // SCRUM-1420: the choices of a text field are offered, not enforced
         // SCRUM-1425: and those of a number (a level from 1 to 5), each with the number the row holds as its value
-        if (type is not (null or "choice" or "text" or "number" or "decimal")) errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", Both("choices is for a choice, a text or a number field.", "choices برای فیلد انتخابی، متنی یا عددی است.")));
-        if (choices is not JsonArray list) { errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", "choices is a list.")); return; }
+        if (type is not (null or "choice" or "text" or "number" or "decimal")) errors.WrongType(at + "/choices", Both("choices is for a choice, a text or a number field.", "choices برای فیلد انتخابی، متنی یا عددی است."));
+        if (choices is not JsonArray list) { errors.WrongType(at + "/choices", "choices is a list."); return; }
         var (seen, held) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
         for (var c = 0; c < list.Count; c++)
         {
             var cat = $"{at}/choices/{c}";
-            if (list[c] is not JsonObject choice) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A choice is an object.")); continue; }
+            if (list[c] is not JsonObject choice) { errors.WrongType(cat, "A choice is an object."); continue; }
             KindChecks.UnknownProperties(choice, cat, ChoiceProperties, errors);
             var cs = KindChecks.Str(choice["slug"]);
             if (!Slug.IsValid(cs)) errors.Add(new(cat + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
             else if (!seen.Add(cs!)) errors.Add(new(cat + "/slug", "duplicate", "Def_Err_Type", $"Two choices have the slug '{cs}'."));
             // SCRUM-1420: the word an old table keeps for the choice; not beside the map of an adopted column, which keeps the slug in the model
             if (choice["value"] is { } word && (KindChecks.Str(word) is not { Length: <= 100 } || (((root["adopt"] as JsonObject)?["columns"] as JsonObject)?[slug ?? ""] as JsonObject)?["values"] is not null))
-                errors.Add(new(cat + "/value", "wrong-type", "Def_Err_Type",
-                    Both("value is the text the table keeps, at most 100 characters, on a field without a map of values.", "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values.")));
+                errors.WrongType(cat + "/value",
+                    Both("value is the text the table keeps, at most 100 characters, on a field without a map of values.", "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values."));
             else if (type is "number" or "decimal" && !decimal.TryParse(KindChecks.Str(choice["value"]), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out _))
-                errors.Add(new(cat + "/value", "wrong-type", "Def_Err_Type", Both("A choice of a number field has the number as its value.", "گزینهٔ یک فیلد عددی، عدد را در value دارد.")));
+                errors.WrongType(cat + "/value", Both("A choice of a number field has the number as its value.", "گزینهٔ یک فیلد عددی، عدد را در value دارد."));
             else if ((KindChecks.Str(choice["value"]) ?? cs) is { } kept && !held.Add(kept)) errors.Add(new(cat + "/value", "duplicate", "Def_Err_Type", Both($"Two choices hold '{kept}'.", $"دو گزینه مقدار '{kept}' دارند.")));
-            if (!KindChecks.IsText(choice["title"])) errors.Add(new(cat + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
+            if (!KindChecks.IsText(choice["title"])) errors.Required(cat + "/title", "title is a text in fa and en.");
         }
     }
 
@@ -282,7 +280,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     {
         if (KindChecks.Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(KindChecks.Str(field["target"])) is not null || node is not JsonObject filter || filter.Count == 0)
         {
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", Both("filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد.")));
+            errors.WrongType(at, Both("filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."));
             return;
         }
         if (filter.Count > MaxFilters) errors.Add(new(at, "too-many", "Def_Err_Range", Both($"A filter has at most {MaxFilters} entries.", $"filter حداکثر {MaxFilters} مورد دارد.")));
@@ -291,7 +289,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         {
             if (!Slug.IsValid(targetField)) errors.Add(new($"{at}/{targetField}", "slug", "Def_Err_Type", Both("A filter names a field slug of the target model.", "filter نام فیلدی از مدل مقصد را می‌آورد.")));
             var by = KindChecks.Str(value);
-            if (by is null || !slugs.Contains(by)) errors.Add(new($"{at}/{targetField}", "unknown-field", "Def_Err_UnknownField", Both($"'{by}' is not a field of the model.", $"«{by}» فیلدی از این مدل نیست.")));
+            if (by is null || !slugs.Contains(by)) errors.UnknownField($"{at}/{targetField}", Both($"'{by}' is not a field of the model.", $"«{by}» فیلدی از این مدل نیست."));
             else if (by == own) errors.Add(new($"{at}/{targetField}", "self-reference", "Def_Err_Type", Both("A lookup is not filtered by itself.", "یک فیلد ارجاعی با خودش پالایش نمی‌شود.")));
         }
     }
@@ -336,24 +334,24 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         if (root["openLabel"] is { } openLabel) DataSourceDefinitionKind.CheckLabel(openLabel, "/openLabel", errors);
         if (root["titles"] is { } titles)
         {
-            if (titles is not JsonObject titleTexts) errors.Add(new("/titles", "wrong-type", "Def_Err_Type", "titles is { create, edit }, each a text in fa and en."));
+            if (titles is not JsonObject titleTexts) errors.WrongType("/titles", "titles is { create, edit }, each a text in fa and en.");
             else
                 foreach (var (mode, text) in titleTexts)
                 {
-                    if (mode is not ("create" or "edit")) errors.Add(new("/titles/" + mode, "unknown-property", "Def_Err_UnknownProperty", "titles has create and edit."));
+                    if (mode is not ("create" or "edit")) errors.Unknown("/titles/" + mode, "titles has create and edit.");
                     else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);
                 }
         }
         if (root["openIn"] is { } openIn && (KindChecks.Str(openIn) is not { } where || !ScreenArrangement.OpenIns.Contains(where)))
-            errors.Add(new("/openIn", "wrong-type", "Def_Err_Type", "openIn is " + string.Join(" or ", ScreenArrangement.OpenIns) + "."));
+            errors.WrongType("/openIn", "openIn is " + string.Join(" or ", ScreenArrangement.OpenIns) + ".");
         // SCRUM-1270: where the derived save goes, and the buttons a derived list offers
         if (root["afterSave"] is { } afterSave && (KindChecks.Str(afterSave) is not { } after || !ScreenArrangement.AfterSaves.Contains(after)))
-            errors.Add(new("/afterSave", "wrong-type", "Def_Err_Type", "afterSave is " + string.Join(" or ", ScreenArrangement.AfterSaves) + ": where a save of the form goes."));
+            errors.WrongType("/afterSave", "afterSave is " + string.Join(" or ", ScreenArrangement.AfterSaves) + ": where a save of the form goes.");
         if (root["buttons"] is { } buttons && (buttons is not JsonArray buttonList || buttonList.Any(b => KindChecks.Str(b) is not { } name || !ScreenArrangement.ButtonNames.Contains(name))))
-            errors.Add(new("/buttons", "wrong-type", "Def_Err_Type", "buttons is a list of " + string.Join(", ", ScreenArrangement.ButtonNames) + ": the buttons a list offers."));
+            errors.WrongType("/buttons", "buttons is a list of " + string.Join(", ", ScreenArrangement.ButtonNames) + ": the buttons a list offers.");
         // SCRUM-1270: the modes the form (derived or the screen's own) and the save offer ([] for none)
         if (root["modes"] is { } modes && (modes is not JsonArray modeList || modeList.Any(m => KindChecks.Str(m) is not { } name || !ScreenArrangement.ModeNames.Contains(name))))
-            errors.Add(new("/modes", "wrong-type", "Def_Err_Type", "modes is a list of " + string.Join(", ", ScreenArrangement.ModeNames) + ": the modes the form offers ([] for none); a mode left out is not offered at its address."));
+            errors.WrongType("/modes", "modes is a list of " + string.Join(", ", ScreenArrangement.ModeNames) + ": the modes the form offers ([] for none); a mode left out is not offered at its address.");
         return errors;
     }
 

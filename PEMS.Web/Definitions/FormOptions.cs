@@ -30,7 +30,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             // SCRUM-1250 (model basis, E3): optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
-            options[name] = oneField || field["searched"] is JsonValue v && v.TryGetValue<bool>(out var searched) && searched ? []
+            options[name] = oneField || On(field["searched"]) ? []
                 : await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request, QueryOf(field["optionsArgs"].Deserialize<Dictionary<string, string>>(), request), problems, ct, inline);
         }
         definition.Hydrated[OptionsKey] = options;

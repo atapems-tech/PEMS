@@ -149,38 +149,38 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
         root = ParameterSettings.Checked(root);
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a data source."));
+        errors.ExpectOnly(root, Allowed, "", "a property of a data source");
         DefinitionRoles.Check(root, errors);
         var kind = Str(root["kind"]);
-        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Add(new("/opened", "overlap", "Def_Err_Overlap", "Only a grid data source has opened."));   // SCRUM-1082
+        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Overlap("/opened", "Only a grid data source has opened.");   // SCRUM-1082
         switch (kind)
         {
             case "static":
-                if (root["items"] is not JsonArray items || items.Count == 0) { errors.Add(new("/items", "required", "Def_Err_Required", "A static data source needs items.")); break; }
+                if (root["items"] is not JsonArray items || items.Count == 0) { errors.Required("/items", "A static data source needs items."); break; }
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 for (var i = 0; i < items.Count; i++)
                 {
                     var value = items[i] is JsonObject o ? Str(o["value"]) : null;
-                    if (string.IsNullOrEmpty(value)) errors.Add(new($"/items/{i}/value", "required", "Def_Err_Required", "An item needs a value."));
+                    if (string.IsNullOrEmpty(value)) errors.Required($"/items/{i}/value", "An item needs a value.");
                     else if (!seen.Add(value)) errors.Add(new($"/items/{i}/value", "duplicate", "Def_Err_Duplicate", $"The value '{value}' is used twice."));
                     if (items[i] is JsonObject lo) CheckLabel(lo["label"], $"/items/{i}/label", errors);
                 }
-                if (root["provider"] is not null) errors.Add(new("/provider", "overlap", "Def_Err_Overlap", "A static data source has no provider."));
+                if (root["provider"] is not null) errors.Overlap("/provider", "A static data source has no provider.");
                 break;
             case "provider":
                 var provider = Str(root["provider"]);
-                if (string.IsNullOrEmpty(provider)) errors.Add(new("/provider", "required", "Def_Err_Required", "A provider data source needs a provider key."));
+                if (string.IsNullOrEmpty(provider)) errors.Required("/provider", "A provider data source needs a provider key.");
                 else if (!_providers.TryGetValue(provider, out var registered)) errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{provider}' is not a registered data source provider."));
                 else errors.AddRange(registered.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
-                if (root["items"] is not null) errors.Add(new("/items", "overlap", "Def_Err_Overlap", "A provider data source has no inline items."));
+                if (root["items"] is not null) errors.Overlap("/items", "A provider data source has no inline items.");
                 break;
             case "grid":
                 var gridProvider = Str(root["provider"]);
-                if (string.IsNullOrEmpty(gridProvider)) errors.Add(new("/provider", "required", "Def_Err_Required", "A grid data source needs a provider key."));
+                if (string.IsNullOrEmpty(gridProvider)) errors.Required("/provider", "A grid data source needs a provider key.");
                 else if (!_grids.TryGetValue(gridProvider, out var registeredGrid)) errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{gridProvider}' is not a registered grid data provider."));
                 else errors.AddRange(registeredGrid.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
-                if (root["items"] is not null) errors.Add(new("/items", "overlap", "Def_Err_Overlap", "A grid data source has no inline items."));
-                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.Add(new("/opened", "wrong-type", "Def_Err_Type", "opened is the key of an action."));   // SCRUM-1082
+                if (root["items"] is not null) errors.Overlap("/items", "A grid data source has no inline items.");
+                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.WrongType("/opened", "opened is the key of an action.");   // SCRUM-1082
                 break;
             default:
                 errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is static, provider or grid."));
@@ -196,7 +196,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
             var text = label?.Deserialize<TranslatableText>(PemsJson.Options);
             if (text is null || text.MissingLanguages(["fa", "en"]).Count > 0) errors.Add(new(at, "missing-translation", "Def_Err_Translation", "A text needs both fa and en."));
         }
-        catch (JsonException) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A text is an object with fa and en.")); }
+        catch (JsonException) { errors.WrongType(at, "A text is an object with fa and en."); }
     }
 
     internal static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
@@ -217,32 +217,32 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
         root = ParameterSettings.Checked(root);
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of an action."));
+        errors.ExpectOnly(root, Allowed, "", "a property of an action");
         DefinitionRoles.Check(root, errors);
         var kind = DataSourceDefinitionKind.Str(root["kind"]);
         var handler = DataSourceDefinitionKind.Str(root["handler"]);
         if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key
         else if (kind != "handler") errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a record type."));
-        else if (string.IsNullOrEmpty(handler)) errors.Add(new("/handler", "required", "Def_Err_Required", "An action needs a handler key."));
+        else if (string.IsNullOrEmpty(handler)) errors.Required("/handler", "An action needs a handler key.");
         else if (!_handlers.TryGetValue(handler, out var registered)) errors.Add(new("/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handler}' is not a registered action handler."));
         else
         {
-            if (root["parameters"] is not null and not JsonObject) errors.Add(new("/parameters", "wrong-type", "Def_Err_Type", "parameters is an object."));
+            if (root["parameters"] is not null and not JsonObject) errors.WrongType("/parameters", "parameters is an object.");
             else errors.AddRange(registered.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         }
         if (root["stepUp"] is { } stepUp)
         {
-            if (stepUp is not JsonObject su) errors.Add(new("/stepUp", "wrong-type", "Def_Err_Type", "stepUp is an object: { resource, action }."));
+            if (stepUp is not JsonObject su) errors.WrongType("/stepUp", "stepUp is an object: { resource, action }.");
             else
             {
-                foreach (var p in su) if (!CatalogInputs.Of("action.stepUp").Contains(p.Key)) errors.Add(new("/stepUp/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a stepUp setting (resource, action)."));
+                errors.ExpectOnly(su, CatalogInputs.Of("action.stepUp"), "/stepUp", "a stepUp setting (resource, action)");
                 if (string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(su["resource"])) || string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(su["action"])))
-                    errors.Add(new("/stepUp", "required", "Def_Err_Required", "stepUp names the resource and the action that are audited when the confirmation is refused (for example Permit and Close)."));
+                    errors.Required("/stepUp", "stepUp names the resource and the action that are audited when the confirmation is refused (for example Permit and Close).");
             }
         }
         if (root["success"] is { } success) DataSourceDefinitionKind.CheckLabel(success, "/success", errors);
         if (root["confirm"] is { } confirm) DataSourceDefinitionKind.CheckLabel(confirm, "/confirm", errors);
-        if (root["redirectBack"] is { } back && !(back is JsonValue bv && bv.TryGetValue<bool>(out _))) errors.Add(new("/redirectBack", "wrong-type", "Def_Err_Type", "redirectBack is true or false: go back to the local address the form posted as returnUrl (else to redirect)."));
+        errors.Expect(root["redirectBack"], IsYesNo, "/redirectBack", "redirectBack is true or false: go back to the local address the form posted as returnUrl (else to redirect).");
         var redirect = DataSourceDefinitionKind.Str(root["redirect"]);
         if (redirect is not null && (!redirect.StartsWith('/') || redirect.StartsWith("//") || redirect.Contains('\\'))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site (starts with one /)."));
         return errors;
@@ -256,16 +256,16 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     /// </summary>
     private void ValidateOverride(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root.ContainsKey("handler")) errors.Add(new("/handler", "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its handler from the verb of its key."));
+        if (root.ContainsKey("handler")) errors.Unknown("/handler", "An action of kind convention takes its handler from the verb of its key.");
         if (root["parameters"] is null) return;
-        if (root["parameters"] is not JsonObject parameters) { errors.Add(new("/parameters", "wrong-type", "Def_Err_Type", "parameters is an object.")); return; }
-        if (parameters.ContainsKey("recordType")) errors.Add(new("/parameters/recordType", "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its record type from its key."));
+        if (root["parameters"] is not JsonObject parameters) { errors.WrongType("/parameters", "parameters is an object."); return; }
+        if (parameters.ContainsKey("recordType")) errors.Unknown("/parameters/recordType", "An action of kind convention takes its record type from its key.");
         if (!_handlers.TryGetValue("record.delete", out var check)) return;   // the record handlers are not registered (a test host): only the shape above
         var copy = (JsonObject)parameters.DeepClone();
         copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
         errors.AddRange(check.ValidateParameters(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         if (parameters["field"] is { } f && !System.Text.RegularExpressions.Regex.IsMatch(DataSourceDefinitionKind.Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
-            errors.Add(new("/parameters/field", "invalid-name", "Def_Err_Key", "field is a bool field (isActive when omitted)."));
+            errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
     }
 
     /// <summary>SCRUM-1236: the shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's verb and record type).</summary>
@@ -365,7 +365,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
                 var v = outcome.Returned is not null && outcome.Returned.TryGetValue(name, out var r) ? r : invocation.Values.GetValueOrDefault(name);
                 return Uri.EscapeDataString(v ?? "");
             });
-        return new ActionResult(ActionStatus.Ok, outcome, outcome.Message ?? success, redirect, null, root["redirectBack"] is JsonValue back && back.TryGetValue<bool>(out var goBack) && goBack);
+        return new ActionResult(ActionStatus.Ok, outcome, outcome.Message ?? success, redirect, null, On(root["redirectBack"]));
     }
 }
 

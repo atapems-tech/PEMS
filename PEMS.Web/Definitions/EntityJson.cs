@@ -110,10 +110,10 @@ public static class EntityJson
         if (deny is not JsonArray rules) return [new("/deny", "wrong-type", "Def_Err_Type", "deny is a list of rules.")];
         for (var i = 0; i < rules.Count; i++)
         {
-            if (rules[i] is not JsonObject r) { errors.Add(new($"/deny/{i}", "wrong-type", "Def_Err_Type", "A deny rule is an object.")); continue; }
+            if (rules[i] is not JsonObject r) { errors.WrongType($"/deny/{i}", "A deny rule is an object."); continue; }
             var when = Str(r["when"]);
-            if (string.IsNullOrWhiteSpace(when)) errors.Add(new($"/deny/{i}/when", "required", "Def_Err_Required", "A deny rule needs a condition."));
-            else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, RuleRoots)) errors.Add(new($"/deny/{i}/when", ex!.Code, "Def_Err_Expression", ex.Message));
+            if (string.IsNullOrWhiteSpace(when)) errors.Required($"/deny/{i}/when", "A deny rule needs a condition.");
+            else errors.CheckExpression(when, RuleRoots, $"/deny/{i}/when");
             RefusalTexts.Check(r["message"], $"/deny/{i}/message", textRoots ?? RuleRoots, errors);
         }
         return errors;
