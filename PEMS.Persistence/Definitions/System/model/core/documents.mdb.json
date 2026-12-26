@@ -171,16 +171,7 @@
             "sort": ["-created-at"],
             "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "planned": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" },
-                  "index-submitted": { "fa": "فهرست محتوا ارسال شد", "en": "Index submitted" },
-                  "final-issued": { "fa": "صدور نهایی", "en": "Final issued" },
-                  "delivered": { "fa": "تحویل‌شده", "en": "Delivered" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
               { "name": "indexDue", "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null" },
               {
                 "name": "indexOverdue",
@@ -656,16 +647,7 @@
             "where": { "id": "param:id" },
             "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "planned": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" },
-                  "index-submitted": { "fa": "فهرست محتوا ارسال شد", "en": "Index submitted" },
-                  "final-issued": { "fa": "صدور نهایی", "en": "Final issued" },
-                  "delivered": { "fa": "تحویل‌شده", "en": "Delivered" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
               { "name": "indexDue", "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null" },
               {
                 "name": "indexOverdue",

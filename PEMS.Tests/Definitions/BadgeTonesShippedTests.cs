@@ -33,7 +33,7 @@ public sealed class BadgeTonesShippedTests
     [Theory]
     [InlineData("core.change-sets", "statusText", "status")]
     [InlineData("core.change-set", "severityText", "severity")]
-    [InlineData("core.eng-docs", "statusText", "statusKey")]
+    [InlineData("documents.item", "statusText", "statusKey")]
     [InlineData("correspondence.letter", "reason", "reasonKey")]
     public void A_translated_state_takes_its_tone_from_the_row(string file, string key, string field)
         => Assert.Contains(Badges(), b => b.Place == file + ": " + key && (string?)b.Column["toneField"] == field);

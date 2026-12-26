@@ -13,6 +13,14 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "revision", "titleField": "revision-no" },
+    "menu": {
+      "in": "sec.eng",
+      "order": 50,
+      "key": "eng.revisions",
+      "title": { "en": "Document Revision", "fa": "ویرایش مدرک" },
+      "icon": "bi-clock-history",
+      "permission": "EngineeringDocuments.View"
+    },
     "storage": {
       "adopt": {
         "entity": "DocumentRevision",
@@ -78,7 +86,19 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" } },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": { "en": "Reason", "fa": "دلیل" },
+        "choices": [
+          { "slug": "design-change", "value": "Design Change", "title": { "fa": "تغییر طراحی", "en": "Design change" } },
+          { "slug": "client-comment", "value": "Client Comment", "title": { "fa": "نظر کارفرما", "en": "Client comment" } },
+          { "slug": "vendor-update", "value": "Vendor Update", "title": { "fa": "به‌روزرسانی فروشنده", "en": "Vendor update" } },
+          { "slug": "internal-review", "value": "Internal Review", "title": { "fa": "بازبینی داخلی", "en": "Internal review" } },
+          { "slug": "regulatory-requirement", "value": "Regulatory Requirement", "title": { "fa": "الزام قانونی", "en": "Regulatory requirement" } },
+          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+        ]
+      },
       { "slug": "change-description", "type": "text", "title": { "en": "What changed", "fa": "شرح تغییر" } },
       { "slug": "vendor-comment", "type": "text", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
       {
@@ -115,6 +135,98 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] },
       "gates": { "create": { "permission": "EngineeringDocuments.Create" } },
       "grants": [{ "permission": "EngineeringDocuments.Edit", "fields": ["document", "revision-no", "status", "is-active"] }]
+    },
+    "list": {
+      "document-revisions": {
+        "title": { "en": "Document Revision", "fa": "Revision مدارک" },
+        "description": { "en": "The revision history of the engineering documents (page definition)", "fa": "تاریخچه‌ی Revision مدارک مهندسی (تعریف صفحه)" },
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "document-revisions-filters",
+                "resetUrl": "/p/document-revisions",
+                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "select", "value": "{{params.documentId}}", "options": [] }]
+              },
+              "bindings": {
+                "filterOptions": [{ "field": "documentId", "source": "/d/document-revisions-documents-filter", "valueField": "value", "labelField": "label", "searched": true }]
+              }
+            },
+            {
+              "id": "revisions",
+              "component": "data-grid",
+              "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "revisions",
+                "url": "/d/document-revisions?f.documentId={{params.documentId|url}}",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 150 },
+                  { "key": "revisionNo", "header": { "en": "Revision", "fa": "Revision" }, "width": 90 },
+                  { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
+                  { "key": "issuePurposeText", "header": { "en": "Issue purpose", "fa": "هدف صدور" }, "width": 160 },
+                  { "key": "revisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
+                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 150 },
+                  { "key": "checkedBy", "header": { "en": "Checked by", "fa": "بررسی‌کننده" }, "width": 150 },
+                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 150 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 150,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": "get" }]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "document-revisions": {
+            "title": { "en": "Document revisions", "fa": "Revision های مدارک" },
+            "permission": "EngineeringDocuments.View",
+            "parameters": {
+              "permission": "EngineeringDocuments.View",
+              "fields": [
+                "id",
+                "document",
+                "revision-no",
+                "previous-revision-no",
+                "status",
+                "issue-purpose",
+                "revision-date",
+                { "name": "prepared-by", "hidden": true },
+                { "name": "checked-by", "hidden": true },
+                { "name": "approved-by", "hidden": true }
+              ],
+              "where": { "document": "param:documentId?", "is-active": true },
+              "sort": ["-revision-date", "-id"],
+              "lookups": {
+                "documentNo": "document.document-no",
+                "preparedBy": "prepared-by.{FirstName} {LastName}",
+                "checkedBy": "checked-by.{FirstName} {LastName}",
+                "approvedBy": "approved-by.{FirstName} {LastName}"
+              },
+              "as": {
+                "documentId": "document",
+                "revisionNo": "revision-no",
+                "previousRevisionNo": "previous-revision-no",
+                "issuePurpose": "issue-purpose",
+                "revisionDate": "revision-date"
+              },
+              "computed": [
+                { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" },
+                { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
+              ]
+            }
+          }
+        }
+      }
     },
     "search": {
       "type": "DocumentRevision",
@@ -184,27 +296,12 @@
               { "name": "supersedes", "field": "superseded-revision", "label": "revision-no" }
             ],
             "computed": [
-              {
-                "name": "statusText",
-                "expression": "coalesce(row['status'], 'Draft')",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "Submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                  "IDC Review": { "en": "IDC Review", "fa": "بازبینی IDC" },
-                  "Checked": { "en": "Checked", "fa": "بررسی‌شده" },
-                  "Approved": { "en": "Approved", "fa": "تاییدشده" },
-                  "Issued": { "en": "Issued", "fa": "صادرشده" },
-                  "Rejected": { "en": "Rejected", "fa": "ردشده" },
-                  "Revise & Resubmit": { "en": "Revise & Resubmit", "fa": "اصلاح و ارسال مجدد" },
-                  "Client Approved": { "en": "Client Approved", "fa": "تایید کارفرما" },
-                  "Archived": { "en": "Archived", "fa": "بایگانی‌شده" },
-                  "Superseded": { "en": "Superseded", "fa": "منسوخ‌شده" }
-                }
-              },
+              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
               {
                 "name": "clientReview",
                 "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
-              }
+              },
+              { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
             ],
             "as": {
               "revision": "revision-no",
@@ -231,47 +328,6 @@
             "label": "Rev {revision-no} ({status})",
             "where": { "document": "param:documentId" },
             "order": "-id"
-          }
-        }
-      },
-      "document-revisions": {
-        "version": 1,
-        "title": { "en": "Document revisions", "fa": "Revision های مدارک" },
-        "description": { "en": "Document revisions", "fa": "Revision های مدارک" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.revision",
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "document",
-              "revision-no",
-              "previous-revision-no",
-              "status",
-              "issue-purpose",
-              "revision-date",
-              { "name": "prepared-by", "hidden": true },
-              { "name": "checked-by", "hidden": true },
-              { "name": "approved-by", "hidden": true }
-            ],
-            "where": { "document": "param:documentId?", "is-active": true },
-            "sort": ["-revision-date", "-id"],
-            "lookups": [
-              { "name": "documentNo", "field": "document", "label": "document-no" },
-              { "name": "preparedBy", "field": "prepared-by", "label": "{FirstName} {LastName}" },
-              { "name": "checkedBy", "field": "checked-by", "label": "{FirstName} {LastName}" },
-              { "name": "approvedBy", "field": "approved-by", "label": "{FirstName} {LastName}" }
-            ],
-            "as": {
-              "documentId": "document",
-              "revisionNo": "revision-no",
-              "previousRevisionNo": "previous-revision-no",
-              "issuePurpose": "issue-purpose",
-              "revisionDate": "revision-date"
-            }
           }
         }
       }
