@@ -13,18 +13,15 @@ namespace PEMS.Web.Definitions;
 // pass: the request parameters handed on to every source (as they came: "q", or the filter "f.q"). The rows come in the order of the sources. distinct: a column; a later row whose
 // value of it (case and outer spaces left out) was already given is left out. limit: the most rows of the answer and of each source (50 when left out).
 // require: request parameters that must hold a text of at least min characters (1 when left out), else the answer has no row (a search box that reads nothing until something is typed).
-public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const int MaxSources = 16, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
     public const string ProviderKey = "rows-union";
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-union");
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Required("/sources", "sources is required."); return errors; }
+        if (parameters is null) { errors.Required("/sources", "sources is required."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-union");
         if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !IsSlug(s)))
             errors.WrongType("/sources", $"sources is a list of 1 to {MaxSources} grid data source keys.");
@@ -38,7 +35,6 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
             errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         RowsUnionList.Check(parameters, errors);   // SCRUM-1111 (ERP finish B3): "sort": the whole list, sorted and paged as a grid
-        return errors;
     }
 
     /// <summary>The names of a list parameter (it arrives as JSON text).</summary>

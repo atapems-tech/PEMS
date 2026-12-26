@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -10,23 +9,17 @@ namespace PEMS.Persistence.Configurations;
 /// (Status, CompletionDate) - این دو ایندکس دقیقاً همان الگوی Query جدید این فاز را پوشش
 /// می‌دهند؛ کانفیگ افزودنی مجزا طبق الگوی چندکلاسه‌ی همین پروژه.
 /// </summary>
-public class ReliabilityIndexConfiguration : IEntityTypeConfiguration<FailureRecord>
+public sealed class ReliabilityIndexConfiguration() : Mapping<FailureRecord>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureRecord> builder)
-    {
-        builder.HasIndex(x => new { x.IsActive, x.FailureDate })
-            .HasDatabaseName("IX_FailureRecords_IsActive_FailureDate");
-    }
-}
+    builder.HasIndex(x => new { x.IsActive, x.FailureDate })
+        .HasDatabaseName("IX_FailureRecords_IsActive_FailureDate");
+});
 
-public class WorkOrderReliabilityIndexConfiguration : IEntityTypeConfiguration<WorkOrder>
+public sealed class WorkOrderReliabilityIndexConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrder> builder)
-    {
-        builder.HasIndex(x => new { x.Status, x.CompletionDate })
-            .HasDatabaseName("IX_WorkOrders_Status_CompletionDate");
-    }
-}
+    builder.HasIndex(x => new { x.Status, x.CompletionDate })
+        .HasDatabaseName("IX_WorkOrders_Status_CompletionDate");
+});
 
 /// <summary>
 /// طبق «PEMS Phase 7 — Maintenance Intelligence» بند ۲۷: این دو ایندکس دقیقاً همان الگوی
@@ -35,34 +28,25 @@ public class WorkOrderReliabilityIndexConfiguration : IEntityTypeConfiguration<W
 /// (GetMaintenanceTypeBreakdownAsync)، و (EquipmentId, FailureModeId, FailureDate) برای
 /// تشخیص خرابی تکراری با پنجره‌ی زمانی روی هر ترکیب تجهیز+حالت‌خرابی (GetRepeatFailuresAsync).
 /// </summary>
-public class WorkOrderMaintenanceIntelligenceIndexConfiguration : IEntityTypeConfiguration<WorkOrder>
+public sealed class WorkOrderMaintenanceIntelligenceIndexConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrder> builder)
-    {
-        builder.HasIndex(x => new { x.WorkOrderType, x.CreatedDate })
-            .HasDatabaseName("IX_WorkOrders_WorkOrderType_CreatedDate");
-    }
-}
+    builder.HasIndex(x => new { x.WorkOrderType, x.CreatedDate })
+        .HasDatabaseName("IX_WorkOrders_WorkOrderType_CreatedDate");
+});
 
-public class FailureRecordRepeatFailureIndexConfiguration : IEntityTypeConfiguration<FailureRecord>
+public sealed class FailureRecordRepeatFailureIndexConfiguration() : Mapping<FailureRecord>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureRecord> builder)
-    {
-        builder.HasIndex(x => new { x.EquipmentId, x.FailureModeId, x.FailureDate })
-            .HasDatabaseName("IX_FailureRecords_EquipmentId_FailureModeId_FailureDate");
-    }
-}
+    builder.HasIndex(x => new { x.EquipmentId, x.FailureModeId, x.FailureDate })
+        .HasDatabaseName("IX_FailureRecords_EquipmentId_FailureModeId_FailureDate");
+});
 
 /// <summary>
 /// طبق «PEMS — Work Request/Work Order Scheduling &amp; Maintenance Calendar»: تقویم نگهداری
 /// برای هر بازه‌ی تاریخی (روز/هفته/ماه) روی (PlannedStart, PlannedFinish) فیلتر می‌کند - این
 /// ایندکس دقیقاً همان الگوی Query تازه را پوشش می‌دهد، بدون بارگذاری کل جدول.
 /// </summary>
-public class WorkOrderCalendarIndexConfiguration : IEntityTypeConfiguration<WorkOrder>
+public sealed class WorkOrderCalendarIndexConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrder> builder)
-    {
-        builder.HasIndex(x => new { x.PlannedStart, x.PlannedFinish })
-            .HasDatabaseName("IX_WorkOrders_PlannedStart_PlannedFinish");
-    }
-}
+    builder.HasIndex(x => new { x.PlannedStart, x.PlannedFinish })
+        .HasDatabaseName("IX_WorkOrders_PlannedStart_PlannedFinish");
+});

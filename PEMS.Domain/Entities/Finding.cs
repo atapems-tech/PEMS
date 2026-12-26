@@ -2,18 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Standards-Based Mechanical Equipment Passport &amp; Condition Monitoring» بند ۳۶:
-/// یک یافته - چرا این رکورد وجود دارد باید از خودش قابل‌فهم باشد (تجهیز، منبع، وضعیت، توضیح).
-/// عمداً منبع را از طریق دو FK اختیاری جدا (ConditionReading یا InspectionRecord) پیوند می‌دهد،
-/// نه یک نوعِ چندریختی/Polymorphic - دقیقاً یکی از این دو باید پر باشد (اعتبارسنجی سطح سرویس،
-/// نه محدودیت پایگاه‌داده، چون EF Core محدودیت XOR ندارد).
-///
-/// این Entity هرگز WorkRequest را تکرار نمی‌کند (بند ۳۶: «Do not duplicate Work Request») - فقط
-/// وقتی به یک WorkRequest واقعی متصل شود، از طریق WorkRequestId موجود، نه فیلدهای اجرایی خودش.
-/// همچنین هرگز طبقه‌بندی خرابی را دوباره اختراع نمی‌کند - به FailureMode/FailureCause موجود
-/// (RCM-FMEA، PEMS.Domain/Entities/FailureTaxonomy.cs) پیوند می‌خورد.
-/// </summary>
+/// <summary>A finding, readable by itself: equipment, source, status and description. Its source is exactly one of two optional keys, a condition reading or an inspection record (checked by the service;
+/// EF has no such constraint). It repeats neither the work request (WorkRequestId links it) nor the failure classification (it links FailureMode and FailureCause of FailureTaxonomy.cs).</summary>
 public class Finding : BaseEntity
 {
     public int FindingId { get; set; }

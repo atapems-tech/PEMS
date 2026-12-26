@@ -19,20 +19,17 @@ namespace PEMS.Web.Definitions;
 //   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
 //   target: the key of a registered ILinkTarget, which finds the page of the thing with that id for the signed-in user.
 //   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
-public sealed class RowsJsonProvider : IDataSourceProvider
+public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-json";
     public const int DefaultRows = 50, MaxRows = 500;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-json");
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled), Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
         var errors = new List<DefinitionFieldError>();
@@ -82,18 +79,15 @@ public interface ILinkTarget
 }
 
 /// <summary>Leads on to the page of a registered <see cref="ILinkTarget"/> (see the head of the file).</summary>
-public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : IDataSourceProvider
+public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "link-to";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:link-to");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
         var errors = new List<DefinitionFieldError>();

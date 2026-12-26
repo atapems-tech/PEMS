@@ -3,18 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// یک بسته‌ی ارسال رسمی مدارک مهندسی به یک گیرنده (کارفرما، پیمانکار، دیسیپلین دیگر و ...).
-///
-/// طبق ممیزی حاکمیت Transmittal (بخش G): پس از Status != "Draft" (یعنی "Sent" یا بالاتر)،
-/// شماره/تاریخ/مدارک/گیرندگان/هدف صدور دیگر قابل تغییر بی‌صدا نیستند - هیچ اکشن Edit روی
-/// ترانسمیتال ارسال‌شده وجود ندارد (فقط Cancel و سپس Reissue که رکورد جدید می‌سازد، بدون
-/// دستکاری تاریخچه‌ی رکورد قدیمی). RowVersion (از طریق SaveChanges عمومی) تضمین می‌کند دو
-/// کاربر هم‌زمان نتوانند یک رکورد را ناهماهنگ ذخیره کنند.
-/// </summary>
+/// <summary>A formal package of engineering documents sent to a receiver. Once it is no longer Draft, its number, date, documents, receivers and purpose cannot be edited:
+/// it is cancelled and issued again as a new record, and the old one keeps its history. RowVersion stops two users from saving over each other.</summary>
 public class Transmittal
 {
-    [Key]
     public int TransmittalId { get; set; }
 
     public string TransmittalNo { get; set; } = string.Empty;

@@ -296,14 +296,10 @@ public static class PdfLayoutRenderer
 }
 
 /// <summary>SCRUM-839: the data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
-public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvider
+public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandler("pdf"), IDataSourceProvider
 {
-    public string Key => "pdf";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         var datasets = parameters?["datasets"] as JsonObject ?? [];
         foreach (var (name, spec) in datasets)
         {
@@ -311,7 +307,6 @@ public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvi
             foreach (var e in reader.Validate(spec as JsonObject)) errors.Add(new($"/datasets/{name}{e.Pointer}", e.Code, e.MessageKey, e.Message));
         }
         errors.AddRange(PdfLayoutRenderer.Validate(parameters?["layout"] as JsonObject, datasets.Select(d => d.Key).ToList()));
-        return errors;
     }
 
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);

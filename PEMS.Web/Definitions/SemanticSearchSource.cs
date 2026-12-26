@@ -11,24 +11,17 @@ namespace PEMS.Web.Definitions;
 // text names the filter of the request with the text (f.q); without that filter the search box of a grid (q) is the text. top is the number of nearest entries asked for (10), of which types (the
 // entry types of the model input "index") and least (the least similarity, 0 to 1) keep some. The columns: id (1, 2, ...), sourceType, sourceId, content, similarityScore and percent.
 // No text, or no model to compare with: no rows. Only records the reader may find are searched and counted (RecordFindable, SCRUM-1342).
-public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:semantic-search")), IGridDataProvider
 {
     public const string ProviderKey = "semantic-search";
     public const int DefaultTop = 10, MaxTop = 100;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:semantic-search");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of semantic-search");
         if (Str(parameters?["text"]) is not { Length: > 0 and <= 64 }) errors.Required("/text", "text is the name of the filter with the text.");
         if (parameters?["top"] is { } top && !(top is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxTop)) errors.Add(new("/top", "out-of-range", "Def_Err_Range", $"top is a whole number from 1 to {MaxTop}."));
         if (parameters?["least"] is { } least && !(least is JsonValue share && share.TryGetValue<double>(out var part) && part is >= 0 and <= 1)) errors.Add(new("/least", "out-of-range", "Def_Err_Range", "least is a number from 0 to 1."));
         if (parameters?["types"] is { } types && (types is not JsonArray { Count: > 0 } list || list.Any(t => Str(t) is not { Length: > 0 }))) errors.WrongType("/types", "types is a list of entry types.");
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

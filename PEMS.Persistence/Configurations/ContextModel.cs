@@ -37,26 +37,18 @@ internal static class ContextModel
         model.Entity<Document>().Property(x => x.RowVersion).IsRowVersion();
 
         model.Entity<Transmittal>().Restrict(x => x.Project, x => x.SentBy, x => x.SupersedesTransmittal);
-        model.Entity<TransmittalItem>().Restrict(x => x.Document)
-            .HasOne(x => x.Transmittal).WithMany(x => x.Items).HasForeignKey(x => x.TransmittalId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<TransmittalRecipient>()
-            .HasOne(x => x.Transmittal).WithMany(x => x.Recipients).HasForeignKey(x => x.TransmittalId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<MaterialRequisitionItem>()
-            .HasOne(x => x.MR).WithMany(x => x.Items).HasForeignKey(x => x.MRId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<TransmittalItem>().Restrict(x => x.Document).PartOf(x => x.Transmittal, x => x.Items);
+        model.Entity<TransmittalRecipient>().PartOf(x => x.Transmittal, x => x.Recipients);
+        model.Entity<MaterialRequisitionItem>().PartOf(x => x.MR, x => x.Items);
 
-        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
-            .HasOne(x => x.Attachment).WithMany(x => x.ExtractedTags).HasForeignKey(x => x.AttachmentId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<AIDocumentClassification>().Restrict(x => x.Attachment).Precision(5, 4, x => x.ConfidenceScore)
-            .HasOne(x => x.Document).WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence)
-            .HasOne(x => x.Document).WithMany(x => x.Attachments).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence).PartOf(x => x.Attachment, x => x.ExtractedTags);
+        model.Entity<AIDocumentClassification>().Restrict(x => x.Attachment).Precision(5, 4, x => x.ConfidenceScore).PartOf(x => x.Document);
+        model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence).RowOf(x => x.Document, x => x.Attachments);
 
-        model.Entity<DocumentRevision>().Restrict(x => x.Reviewer, x => x.CreatedBy, x => x.SupersededRevision)
-            .HasOne(x => x.Document).WithMany(x => x.Revisions).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<DocumentRevision>().Restrict(x => x.Reviewer, x => x.CreatedBy, x => x.SupersededRevision).RowOf(x => x.Document, x => x.Revisions);
         // no document has the same revision number twice, also when two people make a revision at the same time
         model.Entity<DocumentRevision>().HasIndex(x => new { x.DocumentId, x.RevisionNo }).IsUnique();
-        model.Entity<DocumentWorkflow>()
-            .HasOne(x => x.Document).WithMany(x => x.Workflows).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<DocumentWorkflow>().RowOf(x => x.Document, x => x.Workflows);
 
         model.Entity<DisciplineTask>().Restrict(x => x.Discipline, x => x.Project, x => x.ResponsibleEmployee);
     }
@@ -73,11 +65,11 @@ internal static class ContextModel
     /// <summary>A deleted location or parent would leave its equipment without a place, so it is refused.</summary>
     private static void Assets(ModelBuilder model)
     {
-        model.Entity<FunctionalLocation>().HasOne(x => x.Parent).WithMany(x => x.Children).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<FunctionalLocation>().RowOf(x => x.Parent, x => x.Children);
         model.Entity<Asset>().HasOne(x => x.FunctionalLocationRef).WithMany().HasForeignKey(x => x.FunctionalLocationId).OnDelete(DeleteBehavior.Restrict);
         var equipment = model.Entity<Equipment>();
         equipment.HasOne(x => x.FunctionalLocationRef).WithMany().HasForeignKey(x => x.FunctionalLocationId).OnDelete(DeleteBehavior.Restrict);
-        equipment.HasOne(x => x.ParentEquipment).WithMany(x => x.ChildEquipments).HasForeignKey(x => x.ParentEquipmentId).OnDelete(DeleteBehavior.Restrict);
+        equipment.RowOf(x => x.ParentEquipment, x => x.ChildEquipments);
 
         // An equipment has one instrument profile and one mechanical profile at most, and a mechanical profile one rotating and one static part. Rows without an equipment are not limited.
         model.Entity<Instrument>().Precision(18, 3, x => x.RangeMin, x => x.RangeMax, x => x.AlarmSetpoint, x => x.TripSetpoint).HasIndex(x => x.EquipmentId).IsUnique();
@@ -125,13 +117,13 @@ internal static class ContextModel
             x => x.IsolatedByEmployee, x => x.VerifiedByEmployee, x => x.DeisolatedByEmployee);
 
         model.Entity<GasTest>().Restrict(x => x.Permit, x => x.Equipment, x => x.FunctionalLocation, x => x.TesterEmployee);
-        model.Entity<GasReading>().HasOne(x => x.GasTest).WithMany(x => x.Readings).HasForeignKey(x => x.GasTestId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<GasReading>().RowOf(x => x.GasTest, x => x.Readings);
 
         model.Entity<SimopsConflict>().Restrict(x => x.PermitA, x => x.PermitB,
             x => x.RaisedByEmployee, x => x.AssessedByEmployee, x => x.ResolvedByEmployee, x => x.AcceptedByEmployee);
 
         model.Entity<ShiftHandover>().Restrict(x => x.OutgoingEmployee, x => x.IncomingEmployee);
-        model.Entity<ShiftHandoverItem>().HasOne(x => x.ShiftHandover).WithMany(x => x.Items).HasForeignKey(x => x.ShiftHandoverId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<ShiftHandoverItem>().RowOf(x => x.ShiftHandover, x => x.Items);
         model.Entity<ShiftHandoverStatusHistory>().Restrict(x => x.ShiftHandover, x => x.ChangedBy);
     }
 }

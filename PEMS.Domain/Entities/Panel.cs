@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class Panel
 {
-    [Key]
     public int PanelId { get; set; }
 
     // شماره تابلو

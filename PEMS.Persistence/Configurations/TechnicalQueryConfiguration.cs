@@ -1,23 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class TechnicalQueryConfiguration : IEntityTypeConfiguration<TechnicalQuery>
+public sealed class TechnicalQueryConfiguration() : Mapping<TechnicalQuery>(builder =>
 {
-    public void Configure(EntityTypeBuilder<TechnicalQuery> builder)
-    {
-        builder.ToTable("TechnicalQueries");
-        builder.HasKey(x => x.TechnicalQueryId);
+    builder.Length(100, x => x.QueryNumber);
+    builder.Length(10, x => x.QueryType);
+    builder.Length(30, x => x.Status);
+    builder.Length(20, x => x.Priority);
 
-        builder.Property(x => x.QueryNumber).HasMaxLength(100).IsRequired();
-        builder.Property(x => x.QueryType).HasMaxLength(10).IsRequired();
-        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Priority).HasMaxLength(20).IsRequired();
+    builder.HasIndex(x => new { x.ProjectId, x.QueryNumber }).IsUnique();
 
-        builder.HasIndex(x => new { x.ProjectId, x.QueryNumber }).IsUnique();
-
-        builder.Restrict(x => x.Discipline, x => x.RelatedDocument, x => x.RelatedEquipment);
-    }
-}
+    builder.Restrict(x => x.Discipline, x => x.RelatedDocument, x => x.RelatedEquipment);
+});

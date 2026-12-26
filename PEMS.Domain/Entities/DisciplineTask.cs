@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// Task/Activity/Deliverable سطح یک Discipline، طبق سند راهنما
@@ -9,7 +7,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class DisciplineTask
 {
-    [Key]
     public int DisciplineTaskId { get; set; }
 
     public int DisciplineId { get; set; }

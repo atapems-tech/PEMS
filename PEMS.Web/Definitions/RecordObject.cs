@@ -21,15 +21,13 @@ namespace PEMS.Web.Definitions;
 // It is served by GET /x/{key} (the file host). No matching row answers { "found": false }; else found is true, with the fields, the added texts, each list as an array of objects
 // (the rows a link-list field of the record points to, read with their own read right and row access) and each flag as a bool (a child row exists). Gate: the model's read right.
 
-public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : IDataSourceProvider, IAccessGate<DataSourceRequest>
+public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
     /// <summary>The gate the surface asks: the read right of the model the parameters name (the read itself checks it again with the row access).</summary>
     public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => scopes is null ? Task.FromResult(true) : RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     public const string ProviderKey = "record-object";
     public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-object");
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
@@ -44,11 +42,10 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             errors.WrongType(at, $"fields is an object of 1 to {MaxNames} entries: a JSON name to a field of the record.");
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
         if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
@@ -83,8 +80,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                     errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         }
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();
-        if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Add(new("/fields", "duplicate", "Def_Err_Duplicate", "A JSON name is used once among fields, add, lists, flags and found."));
-        return errors;
+        if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Duplicate("/fields", "A JSON name is used once among fields, add, lists, flags and found.");
     }
 
     /// <summary>The ORDER BY of the pick: rows with a <c>first</c> value before the others, then the sort fields, then the id.</summary>

@@ -14,11 +14,8 @@ namespace PEMS.Web.Definitions;
 /// <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "DefinitionGrantSummary", "fields": ["Kind", "RoleCount"], "search": ["Kind"], "sort": ["Kind", "-RoleCount"] } }</c>.
 /// Every other table is read by the record sources.
 /// </summary>
-public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    public string Key => "entity";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private static IReadOnlyList<string> Names(GridDataRequest request, string key) => EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]"));
 
     private static async Task<bool> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
@@ -68,7 +65,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         _ => value,
     };
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();

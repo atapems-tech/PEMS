@@ -12,15 +12,13 @@ namespace PEMS.Web.Definitions;
 //       "steps": [ { "as": "row", "handler": "record.create", "parameters": { ... }, "values": { "path": "field:key", "name": "field:fileName" } }, ... ] } }
 // Every file is checked and stored as file.upload does it. The steps are those of action.steps: they read the posted values and key, fileName, size, contentType, extension and hash of the
 // stored file (a posted value of these names is never used), and run in the transaction of the calling action, so one refused file refuses all of them. The step returns count.
-public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory scopes, IServiceProvider? services) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory scopes, IServiceProvider? services) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "file.upload-each";
     public const int DefaultFiles = 50, MaxFiles = 200;
     private static readonly string[] Own = ["steps", "maxFiles"];
     private readonly FileUploadAction _one = new(guard, scopes);
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
     private static JsonObject Upload(JsonObject? parameters) => new((parameters ?? []).Where(p => !Own.Contains(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
@@ -29,7 +27,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     /// <summary>The runner of the steps; null in a check that has no handlers to ask.</summary>
     private StepsAction? Runner => services is null ? null : new StepsAction(services, null!);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = _one.ValidateParameters(Upload(parameters)).ToList();
         if (parameters?["steps"] is not JsonArray { Count: > 0 }) errors.Required("/steps", "steps is the list of steps that run for each file.");

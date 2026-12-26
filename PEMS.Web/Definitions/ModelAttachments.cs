@@ -252,23 +252,18 @@ public static class ModelAttachments
 /// (<c>/d/{key}?f.id=12</c>); without one there are no rows. The model's read right is the gate; a record the user may not see (row access) or that does not exist has no files.
 /// Rows: <c>attachmentId</c>, <c>fileName</c>, <c>fileSize</c>, <c>uploadDate</c>, oldest first; the download is <c>/Files/Download/{attachmentId}</c>.
 /// </summary>
-public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-attachments";
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
             if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
-        return errors;
     }
 
     /// <summary>The record id of the grid filter <c>id</c>; null when none is given.</summary>
@@ -296,18 +291,14 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : IGr
 /// read right and row access); then the file is stored in the model's folder by the storage provider and its row written (the link column, the user's employee, local time, the AI status
 /// NotApplicable, the plain byte type), as the old upload of a module function wrote it. Returns <c>attachmentId</c>. The definition's own permission and <c>success</c>/<c>redirect</c> say the rest.
 /// </summary>
-public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.attach";
     private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.attach");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
             if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
@@ -319,7 +310,6 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         foreach (var name in new[] { "id", "file", "nameField" })
             if (parameters?[name] is { } node && (Str(node) is not { } text || !FieldName.IsMatch(text)))
                 errors.Add(new("/" + name, "invalid-field", "Def_Err_Type", $"{name} is the name of a posted form field."));
-        return errors;
     }
 
     /// <summary>The run's first check, asked by the executor too: the model's read right (its row access is asked for the record itself).</summary>

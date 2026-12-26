@@ -120,7 +120,7 @@ public interface IStepResultKeys
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
 /// so the redirect of the action definition can use <c>{as.key}</c>. A definition may write a step shorter (SCRUM-1444): <see cref="StepShapes"/> writes it out before it comes here.
 /// </summary>
-public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>
     /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
@@ -166,31 +166,27 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
     }
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private Dictionary<string, IActionHandler> Handlers()
         => services.GetServices<IActionHandler>().Where(h => h.Key != HandlerKey).ToDictionary(h => h.Key, StringComparer.Ordinal);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) return [new("/steps", "required", "Def_Err_Required", "steps is a list of at least one step.")];
+        if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) { errors.Required("/steps", "steps is a list of at least one step."); return; }
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
         if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
-        if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _))) errors.Add(new("/transaction", "wrong-type", "Def_Err_Type", "transaction is true or false."));
+        if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _))) errors.WrongType("/transaction", "transaction is true or false.");
 
         var handlers = Handlers();
         var earlier = new Dictionary<string, IReadOnlyCollection<string>?>(StringComparer.Ordinal);   // step name -> the before./after. keys it returns (SCRUM-1164), null = not checked
         for (var i = 0; i < steps.Count; i++)
         {
             var at = $"/steps/{i}";
-            if (steps[i] is not JsonObject step) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A step is an object.")); continue; }
-            foreach (var p in step) if (!StepProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a step."));
+            if (steps[i] is not JsonObject step) { errors.WrongType(at, "A step is an object."); continue; }
+            errors.ExpectOnly(step, StepProperties, at, "a property of a step");
             var handlerKey = Str(step["handler"]);
             IReadOnlyCollection<string>? returnedKeys = null;
             if (handlerKey == HandlerKey) errors.Add(new($"{at}/handler", "nested-steps", "Def_Err_Type", "A step cannot be another action.steps."));
-            else if (string.IsNullOrEmpty(handlerKey)) errors.Add(new($"{at}/handler", "required", "Def_Err_Required", "A step needs a handler key."));
+            else if (string.IsNullOrEmpty(handlerKey)) errors.Required($"{at}/handler", "A step needs a handler key.");
             else if (!handlers.TryGetValue(handlerKey, out var handler)) errors.Add(new($"{at}/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handlerKey}' is not a registered action handler."));
             else
             {
@@ -200,20 +196,18 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
 
             if (step["values"] is JsonObject values)
                 foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
-            else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
+            else if (step["values"] is not null) errors.WrongType($"{at}/values", "values is an object.");
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
             if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _)))
-                errors.Add(new($"{at}/{AfterRefusal}", "wrong-type", "Def_Err_Type",
-                    "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone."));
+                errors.WrongType($"{at}/{AfterRefusal}", "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone.");
 
             if (step["as"] is { } alias)
             {
                 var asName = Str(alias);
                 if (asName is null || !Name.IsMatch(asName)) errors.Add(new($"{at}/as", "invalid-name", "Def_Err_Type", "as is a name of letters, digits and _, starting with a letter."));
-                else if (!earlier.TryAdd(asName, returnedKeys)) errors.Add(new($"{at}/as", "duplicate", "Def_Err_Duplicate", $"The step name '{asName}' is used twice."));
+                else if (!earlier.TryAdd(asName, returnedKeys)) errors.Duplicate($"{at}/as", $"The step name '{asName}' is used twice.");
             }
         }
-        return errors;
     }
 
     // one source of the values of a step; earlier: the named steps before it, each with the before. and after. keys it returns (null = not checked)
@@ -248,7 +242,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     private static void CheckWhen(string at, JsonNode when, List<DefinitionFieldError> errors)
     {
         if (Str(when) is not { Length: > 0 and <= 2000 } expression)
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", "when is an expression over values and steps."));
+            errors.WrongType(at, "when is an expression over values and steps.");
         else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots))
             errors.Add(new(at, whenError!.Code, "Def_Err_Expression", whenError.Message));
     }

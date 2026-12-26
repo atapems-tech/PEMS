@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class LetterContactGroup
 {
-    [Key]
     public int LetterContactGroupId { get; set; }
 
     [MaxLength(120)]
@@ -27,7 +26,6 @@ public class LetterContactGroup
 /// <summary>عضو یک گروه مخاطبین: دقیقاً یکی از EmployeeId (داخلی) یا CorrespondentPartyId (خارجی) پر است.</summary>
 public class LetterContactGroupMember
 {
-    [Key]
     public int LetterContactGroupMemberId { get; set; }
 
     public int LetterContactGroupId { get; set; }

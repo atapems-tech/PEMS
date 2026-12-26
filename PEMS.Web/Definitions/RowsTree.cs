@@ -15,12 +15,10 @@ namespace PEMS.Web.Definitions;
 //                  "id": "id", "parent": "parentId", "lists": { ... } } } } }
 // With "source" alone the answer is the flat list. Every source is read as the signed-in user (its own permission, roles, gate and row access): a refused first source refuses the answer, a
 // refused list is empty. A row whose parent is not among the rows is a root; the rows of a loop are left out. The columns are those of the sources ("as", computed).
-public sealed class RowsTreeProvider : IDataSourceProvider
+public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-tree";
     public const int MaxDepth = 4, MaxLists = 5, MaxPass = 10;
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-tree"), ListProperties = CatalogInputs.Of("source:rows-tree.list");
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
@@ -28,14 +26,12 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     /// <summary>A tree has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Required("/source", "source is required."); return errors; }
+        if (parameters is null) { errors.Required("/source", "source is required."); return; }
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !IsName(n))))
             errors.WrongType("/pass", $"pass is a list of 1 to {MaxPass} request parameter names handed on to the first source.");
         CheckLevel(parameters, "", Properties, 1, errors);
-        return errors;
     }
 
     private static bool IsName(JsonNode? node) => Str(node) is { } text && Name.IsMatch(text);

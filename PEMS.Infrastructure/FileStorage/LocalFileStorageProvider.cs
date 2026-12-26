@@ -2,18 +2,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>
-/// طبق ممیزی امنیتی (P0 - Engineering File Security Containment): پیاده‌سازی محلی
-/// IFileStorageService با ریشه‌ی ذخیره‌سازی عمداً بیرون از wwwroot - این دقیقاً همان تغییری است
-/// که آسیب‌پذیری اصلی را می‌بندد (UseStaticFiles فقط داخل wwwroot سرویس می‌دهد؛ اگر بایت‌ها اصلاً
-/// آن‌جا نباشند، هیچ URL مستقیمی نمی‌تواند به آن‌ها برسد، صرف‌نظر از تنظیمات Middleware).
-///
-/// سازگاری با داده‌ی موجود: ردیف‌های قدیمی DocumentAttachment.FilePath به شکل
-/// "/uploads/vdr/comments/x.pdf" ذخیره شده‌اند (از دورانی که FilePath یک URL عمومی بود، نه
-/// یک Key ذخیره‌سازی). این پیاده‌سازی پیشوند "/uploads/" را در ورودی هر متد نادیده می‌گیرد تا
-/// همان مقادیر قدیمی، بدون هیچ UPDATE روی دیتابیس، به مسیر فیزیکی جدید (زیر ریشه‌ی امن) نگاشت
-/// شوند - فقط فایل‌های فیزیکی به ریشه‌ی جدید کپی می‌شوند، نه ردیف‌های دیتابیس.
-/// </summary>
+/// <summary>IFileStorageService on the local disk, with its root outside wwwroot on purpose: UseStaticFiles serves only wwwroot, so no direct URL can reach a file.
+/// Older rows of DocumentAttachment.FilePath hold a public URL ("/uploads/vdr/comments/x.pdf"): the prefix "/uploads/" is ignored in every method, so those rows need no update.</summary>
 public class LocalFileStorageProvider : IFileStorageService
 {
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;

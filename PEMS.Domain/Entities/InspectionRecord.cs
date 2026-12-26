@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class InspectionRecord
 {
-    [Key]
     public int InspectionRecordId { get; set; }
 
     // تجهیز مورد بازرسی

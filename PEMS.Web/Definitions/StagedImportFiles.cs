@@ -228,7 +228,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     /// <summary>SCRUM-1250: a template of its own columns with no record type and no profile (the definition's permission decides).</summary>
     private static bool Standalone(JsonObject? p) => p is not null && p["recordType"] is null && p["profile"] is null;
 
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
+    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (!Standalone(parameters)) RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
@@ -271,7 +271,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     public const string HandlerKey = "record.import.errors";
     private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "sourceRowNumber", "sheetName"];
 
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
+    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);

@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 public class LicenseSealRecord
 {
     /// <summary>Always 1: there is one seal per installation.</summary>
-    [Key]
     public int LicenseSealRecordId { get; set; } = 1;
 
     /// <summary>JSON bundle: signed seal envelope plus the active licence text. Verified by signature, never trusted as plain data.</summary>

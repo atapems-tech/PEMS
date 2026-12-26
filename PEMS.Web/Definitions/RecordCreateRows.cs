@@ -19,7 +19,7 @@ namespace PEMS.Web.Definitions;
 //       "start": { "flow": "shop.notice-approval", "permission": "Notice.Edit" },          each new record starts this flow beside it: the parameters of workflow.start without recordType
 //       "empty": { fa, en } } }                                                            no row refuses with it (left out: no row is a success, count 0)
 // It returns count. A field that is not named takes its default.
-public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.create-rows";
     public const string Start = "start";
@@ -28,14 +28,11 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return errors; }
+        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
@@ -59,7 +56,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
         else if (parameters[Start] is not null) errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
-        return errors;
     }
 
     /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the record type of the step. Pure.</summary>

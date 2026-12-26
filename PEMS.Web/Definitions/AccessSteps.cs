@@ -43,23 +43,18 @@ internal static class AccessSteps
     public static string? ResourceId(ActionInvocation invocation) => invocation.Values.GetValueOrDefault(ResourceIdValue) is { } id && !string.IsNullOrWhiteSpace(id) ? id.Trim() : null;
 }
 
-public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.check";
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.check");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
         if (parameters?["mode"] is { } mode && Str(mode) is not ("sod" or "strict"))
             errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
         foreach (var name in new[] { "sod", "denied" })
             if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
-        return errors;
     }
 
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>
@@ -106,21 +101,16 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
     }
 }
 
-public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class AccessRecordAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.record";
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.record");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         AccessSteps.Named(parameters, Known, errors);
         if (parameters?["reason"] is { } reason && Str(reason) is not { Length: > 0 and <= 500 })
             errors.WrongType("/reason", "reason is the text kept with the event (at most 500 characters).");
-        return errors;
     }
 
     /// <summary>The event row of an allowed act of <paramref name="userId"/> on the record. Pure.</summary>

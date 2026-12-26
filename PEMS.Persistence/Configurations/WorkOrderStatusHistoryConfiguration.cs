@@ -1,20 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class WorkOrderStatusHistoryConfiguration : IEntityTypeConfiguration<WorkOrderStatusHistory>
+public sealed class WorkOrderStatusHistoryConfiguration() : Mapping<WorkOrderStatusHistory>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrderStatusHistory> builder)
-    {
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.WorkOrder);
 
-        builder.Restrict(x => x.ChangedBy);
-
-        builder.HasIndex(x => x.WorkOrderId);
-    }
-}
+    builder.Restrict(x => x.ChangedBy);
+});

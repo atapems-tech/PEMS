@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -10,38 +9,29 @@ namespace PEMS.Persistence.Configurations;
 /// بی‌صدا ناپدید شود. FK از ConditionReading به ConditionMonitoringPoint یک مسیر ساده‌ی
 /// والد-فرزند است، پس Cascade امن است (بدون ریسک چرخه/مسیر چندگانه).
 /// </summary>
-public class ConditionMonitoringPointConfiguration : IEntityTypeConfiguration<ConditionMonitoringPoint>
+public sealed class ConditionMonitoringPointConfiguration() : Mapping<ConditionMonitoringPoint>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ConditionMonitoringPoint> builder)
-    {
-        builder.Restrict(x => x.Equipment);
+    builder.Restrict(x => x.Equipment);
 
-        // طبق فاز ۱ سند CM: پیوند اختیاری به پروفایل ارزیابی - Restrict، مثل Equipment بالا
-        builder.Restrict(x => x.EvaluationProfile);
+    // طبق فاز ۱ سند CM: پیوند اختیاری به پروفایل ارزیابی - Restrict، مثل Equipment بالا
+    builder.Restrict(x => x.EvaluationProfile);
 
-        builder.HasIndex(x => x.EquipmentId)
-            .HasDatabaseName("IX_ConditionMonitoringPoints_EquipmentId");
-    }
-}
+    builder.HasIndex(x => x.EquipmentId)
+        .HasDatabaseName("IX_ConditionMonitoringPoints_EquipmentId");
+});
 
-public class ConditionReadingConfiguration : IEntityTypeConfiguration<ConditionReading>
+public sealed class ConditionReadingConfiguration() : Mapping<ConditionReading>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ConditionReading> builder)
-    {
-        builder.HasOne(x => x.ConditionMonitoringPoint)
-            .WithMany(x => x.Readings)
-            .HasForeignKey(x => x.ConditionMonitoringPointId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.ConditionMonitoringPoint, x => x.Readings);
 
-        // طبق فاز ۱ سند CM: HasDefaultValue صریح - بدون آن، قرائت‌های موجود این ستون تازه را
-        // "" می‌گیرند نه "NotEvaluated" (بند ۲۹: هرگز نباید به‌صورت خاموش Normal/خالی فرض شود).
-        builder.Property(x => x.EvaluationStatus).HasMaxLength(30).IsRequired().HasDefaultValue("NotEvaluated");
+    // طبق فاز ۱ سند CM: HasDefaultValue صریح - بدون آن، قرائت‌های موجود این ستون تازه را
+    // "" می‌گیرند نه "NotEvaluated" (بند ۲۹: هرگز نباید به‌صورت خاموش Normal/خالی فرض شود).
+    builder.Property(x => x.EvaluationStatus).HasMaxLength(30).IsRequired().HasDefaultValue("NotEvaluated");
 
-        builder.HasIndex(x => new { x.ConditionMonitoringPointId, x.ReadingDate })
-            .HasDatabaseName("IX_ConditionReadings_PointId_ReadingDate");
+    builder.HasIndex(x => new { x.ConditionMonitoringPointId, x.ReadingDate })
+        .HasDatabaseName("IX_ConditionReadings_PointId_ReadingDate");
 
-        // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §3.3: پیوند اختیاری - حذف یک
-        // Instrument نباید هیچ قرائت تاریخی را پاک کند (Append-only).
-        builder.Restrict(x => x.Instrument);
-    }
-}
+    // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §3.3: پیوند اختیاری - حذف یک
+    // Instrument نباید هیچ قرائت تاریخی را پاک کند (Append-only).
+    builder.Restrict(x => x.Instrument);
+});

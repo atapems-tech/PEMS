@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -13,7 +12,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class KnowledgeBaseEntry : BaseEntity
 {
-    [Key]
     public int KnowledgeBaseEntryId { get; set; }
 
     // Document, VDRComment, ProcurementCommunication, DisciplineTask, ...

@@ -12,10 +12,8 @@ namespace PEMS.Web.Definitions;
 /// other pages). Parameters: <c>url</c> (template with <c>{pointer}</c>, <c>{row}</c>, <c>{view}</c>) and <c>buttons</c> (their values also with <c>{lines}</c>, the pointer of the list, and
 /// <c>{field}</c>).
 /// </summary>
-public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes) : StudioProvider(scopes)
+public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-lines")
 {
-    public override string Key => "definition-lines";
-
     protected override Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
         => Task.FromResult(Rows(view, WorkbenchRows.FilterValue(request, "section"), WorkbenchRows.FilterValue(request, "view"), WorkbenchRows.FilterValue(request, "show"),
             request.Parameters.GetValueOrDefault("url"), Json(request, "buttons")));

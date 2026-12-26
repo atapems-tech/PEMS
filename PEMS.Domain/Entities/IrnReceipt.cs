@@ -2,15 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق ممیزی «Material Management Audit» (Gap A) + «Step 1 Closure Report»: سند رسمی دریافت
-/// مادی (Inspection/Material Receipt Note) - جدا از MrsImportBatch/Row که صرفاً مکانیزم
-/// Import اکسل است. IRN نقطه‌ی ورودی زنجیره‌ی Receiving→IRN→QC/Disposition→Stock است؛ طبق
-/// مرز صریح Step 2، این Entity فقط تا آماده‌سازی برای بازرسی (Submitted) می‌رود - گیت
-/// QC/Disposition و تعیین این‌که چه زمانی موجودی واقعاً Available می‌شود، عمداً به Step 3
-/// موکول شده و این‌جا پیاده‌سازی/فرض نمی‌شود. ثبت این سند به‌تنهایی هیچ InventoryTransaction/
-/// MaterialStock ای نمی‌سازد یا تغییر نمی‌دهد.
-/// </summary>
+/// <summary>The official receipt note of materials, not the MrsImportBatch of the Excel import. It opens the chain receiving, receipt note, quality control, stock, and goes only as far as Submitted:
+/// when stock becomes available is decided later. Saving it creates and changes no InventoryTransaction and no MaterialStock.</summary>
 public class IrnReceipt : BaseEntity
 {
     public int IrnReceiptId { get; set; }

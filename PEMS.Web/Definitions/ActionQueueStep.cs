@@ -16,24 +16,17 @@ namespace PEMS.Web.Definitions;
 // "tries": 3 (1 to 5, 1 when left out; SCRUM-1386) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment needs no person. Each run starts
 // clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
 
-public sealed class ActionQueueStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "action.queue";
     private const int MaxTries = 5;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:action.queue");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of action.queue."));
-        if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Add(new("/action", "required", "Def_Err_Required", "action is the key of the action to run."));
-        if (parameters?["failed"] is { } failed && !Slug.IsValid(EntityJson.Str(failed))) errors.Add(new("/failed", "wrong-type", "Def_Err_Type", "failed is the key of the action that notes a failure."));
-        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries) errors.Add(new("/tries", "wrong-type", "Def_Err_Type", "tries is how often a run that broke is started, 1 to 5."));
-        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count) errors.Add(new("/pass", "required", "Def_Err_Required", "pass is the list of 1 to 20 values the action is given."));
-        return errors;
+        if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Required("/action", "action is the key of the action to run.");
+        if (parameters?["failed"] is { } failed && !Slug.IsValid(EntityJson.Str(failed))) errors.WrongType("/failed", "failed is the key of the action that notes a failure.");
+        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries) errors.WrongType("/tries", "tries is how often a run that broke is started, 1 to 5.");
+        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count) errors.Required("/pass", "pass is the list of 1 to 20 values the action is given.");
     }
 
     /// <summary>How often a run that broke is started; 1 when left out, 0 for a value that is not a number.</summary>

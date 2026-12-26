@@ -511,24 +511,20 @@ public static partial class PhaseGuard
 // value "status" of record is the status the row names when the change itself moved the record (else the status it has now).
 // The row of a refusal is kept: with "transaction": false it is written at once; inside a transaction, where it is rolled back with everything else, the refusal is logged again after the
 // rollback, in a scope of its own (ActionAfterRollback). The row of a change is written with the change.
-public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandler
+public abstract class PhaseGuardStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler
 {
     protected IServiceScopeFactory Scopes => scopes;
-    public abstract string Key { get; }
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     protected abstract CatalogInputs Properties { get; }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("", "required", "Def_Err_Required", $"{Key} needs parameters: recordType, part and action.")];
+        if (parameters is null) { errors.Required("", $"{Key} needs parameters: recordType, part and action."); return; }
         errors.ExpectOnly(parameters, Properties, "", $"a parameter of {Key}");
         errors.AddRange(PhaseGuard.CheckNames(parameters, ""));
         errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false: a row that belongs to no record is not guarded.");
         foreach (var name in new[] { "audit", "before" })
             if (parameters[name] is { } text && EntityJson.Str(text) is not { Length: > 0 and <= 500 })
                 errors.WrongType("/" + name, $"{name} is a text with {{value}} placeholders of the step's values.");
-        return errors;
     }
 
     /// <summary>Whether the step has nothing to do: it is optional and the step was given no record.</summary>
@@ -555,10 +551,9 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct);
 }
 
-public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes), IStepResultKeys
+public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes, HandlerKey), IStepResultKeys
 {
     public const string HandlerKey = "phase.check";
-    public override string Key => HandlerKey;
     protected override CatalogInputs Properties => PhaseInputs.Check;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["phase", "stage"];
 
@@ -583,10 +578,9 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
     }
 }
 
-public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes)
+public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes, HandlerKey)
 {
     public const string HandlerKey = "phase.record";
-    public override string Key => HandlerKey;
     protected override CatalogInputs Properties => PhaseInputs.Record;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)

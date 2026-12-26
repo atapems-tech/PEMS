@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// ثبت خودکار هر تغییر (Insert/Update/Delete) روی هر موجودیت سیستم، طبق سند Security
@@ -9,7 +7,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class AuditLog
 {
-    [Key]
     public int AuditLogId { get; set; }
 
     public string EntityName { get; set; } = string.Empty;

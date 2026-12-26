@@ -2,16 +2,8 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۲: نمای کسب‌وکاری جدید و چند-Provider -
-/// ماژول‌ها فقط "چه فایلی" را می‌دانند، نه "کجا فیزیکی ذخیره می‌شود". این Interface کاملاً
-/// افزودنی است و IFileStorageService موجود (که ~۸ کنترلر واقعی امروز از آن استفاده می‌کنند) را
-/// جایگزین نمی‌کند - آن‌ها دست‌نخورده به کار خود ادامه می‌دهند تا زمانی که آگاهانه به این
-/// سرویس جدید مهاجرت داده شوند (طبق بند ۲۲: مهاجرت اجباری این فاز نیست).
-///
-/// مسیر فیزیکی همیشه قطعی و امن تولید می‌شود: {Module}/{Year}/{EntityId?}/{Guid}{Ext} - هرگز
-/// از نام فایل ورودی کاربر مشتق نمی‌شود (بند ۲۰).
-/// </summary>
+/// <summary>File storage over several providers: a module knows which file, not where it lies. It stands beside IFileStorageService, which the older controllers keep using.
+/// The physical path is always generated, {Module}/{Year}/{EntityId?}/{Guid}{Ext}, never taken from the file name the user sent.</summary>
 public interface IEnterpriseFileStorageService
 {
     Task<EnterpriseStorageResultDto> SaveAsync(

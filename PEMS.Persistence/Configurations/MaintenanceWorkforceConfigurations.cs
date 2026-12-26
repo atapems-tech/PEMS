@@ -1,151 +1,99 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class MaintenanceRoleConfiguration : IEntityTypeConfiguration<MaintenanceRole>
+public sealed class MaintenanceRoleConfiguration() : Mapping<MaintenanceRole>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaintenanceRole> builder)
-    {
-        builder.ToTable("MaintenanceRoles");
-        builder.HasKey(x => x.MaintenanceRoleId);
+    builder.Length(150, x => x.Name);
+    builder.Length(20, x => x.Level);
 
-        builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
-        builder.Property(x => x.Level).HasMaxLength(20).IsRequired();
+    builder.HasIndex(x => new { x.DisciplineId, x.Name }).IsUnique();
 
-        builder.HasIndex(x => new { x.DisciplineId, x.Name }).IsUnique();
-
-        builder.Restrict(x => x.Discipline);
-    }
-}
+    builder.Restrict(x => x.Discipline);
+});
 
 // طبق PEMS_CMMS_MAINTENANCE_ORGANIZATION_BLUEPRINT.md بخش ۲: MaintenanceGroup یک لایه‌ی
 // گروه‌بندی تعمیراتی دقیق‌تر از Discipline است - Team زیر آن تعریف می‌شود، نه مستقیم زیر Discipline
-public class MaintenanceGroupConfiguration : IEntityTypeConfiguration<MaintenanceGroup>
+public sealed class MaintenanceGroupConfiguration() : Mapping<MaintenanceGroup>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaintenanceGroup> builder)
-    {
-        builder.ToTable("MaintenanceGroups");
-        builder.HasKey(x => x.MaintenanceGroupId);
+    builder.Length(30, x => x.Code);
+    builder.Length(150, x => x.Name);
 
-        builder.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
+    builder.HasIndex(x => x.Code).IsUnique();
+    builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasIndex(x => x.Code).IsUnique();
-        builder.HasIndex(x => x.Name).IsUnique();
+    builder.Restrict(x => x.Discipline);
 
-        builder.Restrict(x => x.Discipline);
-
-        // طبق «PEMS Dynamic Maintenance Organization» بخش ۵/۹: تودرتویی دلخواه گروه‌های
-        // تعمیراتی (مثلاً Mechanical Maintenance ⊃ Rotating Equipment) - خودارجاع، هم‌الگوی
-        // Department.ParentDepartmentId. گروه‌های امروز (بدون این ستون) به‌طور پیش‌فرض ریشه
-        // می‌مانند.
-        builder.HasOne(x => x.ParentMaintenanceGroup)
-            .WithMany(x => x.Children)
-            .HasForeignKey(x => x.ParentMaintenanceGroupId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    // طبق «PEMS Dynamic Maintenance Organization» بخش ۵/۹: تودرتویی دلخواه گروه‌های
+    // تعمیراتی (مثلاً Mechanical Maintenance ⊃ Rotating Equipment) - خودارجاع، هم‌الگوی
+    // Department.ParentDepartmentId. گروه‌های امروز (بدون این ستون) به‌طور پیش‌فرض ریشه
+    // می‌مانند.
+    builder.RowOf(x => x.ParentMaintenanceGroup, x => x.Children);
+});
 
 // طبق سند معماری Employee/Team/Labor: جایگزین MaintenanceCrewConfiguration
-public class TeamConfiguration : IEntityTypeConfiguration<Team>
+public sealed class TeamConfiguration() : Mapping<Team>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Team> builder)
-    {
-        builder.ToTable("Teams");
-        builder.HasKey(x => x.TeamId);
+    builder.Length(30, x => x.Code);
+    builder.Length(150, x => x.Name);
+    // طبق «PEMS Dynamic Maintenance Organization»: HasDefaultValue صریح چون فقط CLR-Default
+    // (initializer) روی رکوردهای امروز که ستون تازه‌ای می‌گیرند اعمال نمی‌شود؛ Migration
+    // بدون این خط مقدار خالی "" را برای تیم‌های موجود می‌نشاند، نه "Team".
+    builder.Property(x => x.NodeKind).HasMaxLength(30).IsRequired().HasDefaultValue("Team");
 
-        builder.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
-        // طبق «PEMS Dynamic Maintenance Organization»: HasDefaultValue صریح چون فقط CLR-Default
-        // (initializer) روی رکوردهای امروز که ستون تازه‌ای می‌گیرند اعمال نمی‌شود؛ Migration
-        // بدون این خط مقدار خالی "" را برای تیم‌های موجود می‌نشاند، نه "Team".
-        builder.Property(x => x.NodeKind).HasMaxLength(30).IsRequired().HasDefaultValue("Team");
+    builder.HasIndex(x => x.Code).IsUnique();
+    builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasIndex(x => x.Code).IsUnique();
-        builder.HasIndex(x => x.Name).IsUnique();
+    builder.Restrict(x => x.MaintenanceGroup, x => x.SupervisorEmployee);
 
-        builder.Restrict(x => x.MaintenanceGroup, x => x.SupervisorEmployee);
+    builder.HasMany(x => x.Members)
+        .WithOne(x => x.Team)
+        .HasForeignKey(x => x.TeamId)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(x => x.Members)
-            .WithOne(x => x.Team)
-            .HasForeignKey(x => x.TeamId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // طبق «PEMS Dynamic Maintenance Organization» بخش ۲/۱۳: تودرتویی دلخواه زیر یک Team
-        // (زیرتیم، شیفت به‌عنوان گره - Shift A/B/C، واحد عملیاتی) - خودارجاع. NodeKind فقط
-        // برچسب نمایشی است؛ هیچ رفتاری بر اساس آن مشروط نشده.
-        builder.HasOne(x => x.ParentTeam)
-            .WithMany(x => x.Children)
-            .HasForeignKey(x => x.ParentTeamId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    // طبق «PEMS Dynamic Maintenance Organization» بخش ۲/۱۳: تودرتویی دلخواه زیر یک Team
+    // (زیرتیم، شیفت به‌عنوان گره - Shift A/B/C، واحد عملیاتی) - خودارجاع. NodeKind فقط
+    // برچسب نمایشی است؛ هیچ رفتاری بر اساس آن مشروط نشده.
+    builder.RowOf(x => x.ParentTeam, x => x.Children);
+});
 
 // طبق سند معماری: جایگزین MaintenanceCrewMemberConfiguration - طبق بند ۷ سند (جلوگیری از
 // Duplicate Membership فعال)، Unique Index فقط شرطی روی رکوردهای فعال اعمال می‌شود تا
 // Reactivate بعد از ترک تیم ممکن بماند.
-public class TeamMemberConfiguration : IEntityTypeConfiguration<TeamMember>
+public sealed class TeamMemberConfiguration() : Mapping<TeamMember>(builder =>
 {
-    public void Configure(EntityTypeBuilder<TeamMember> builder)
-    {
-        builder.ToTable("TeamMembers");
-        builder.HasKey(x => x.TeamMemberId);
+    builder.HasIndex(x => new { x.TeamId, x.EmployeeId, x.IsActive })
+        .IsUnique()
+        .HasFilter("[IsActive] = 1");
 
-        builder.HasIndex(x => new { x.TeamId, x.EmployeeId, x.IsActive })
-            .IsUnique()
-            .HasFilter("[IsActive] = 1");
-
-        builder.Restrict(x => x.Employee, x => x.Role);
-    }
-}
+    builder.Restrict(x => x.Employee, x => x.Role);
+});
 
 // طبق سند معماری Labor Cost: تاریخچه‌ی نرخ دستمزد
-public class EmployeeLaborRateConfiguration : IEntityTypeConfiguration<EmployeeLaborRate>
+public sealed class EmployeeLaborRateConfiguration() : Mapping<EmployeeLaborRate>(builder =>
 {
-    public void Configure(EntityTypeBuilder<EmployeeLaborRate> builder)
-    {
-        builder.ToTable("EmployeeLaborRates");
-        builder.HasKey(x => x.EmployeeLaborRateId);
+    builder.Length(20, x => x.RateType);
+    builder.Length(10, x => x.Currency);
+    builder.Stored("decimal(18,2)", x => x.Rate);
 
-        builder.Property(x => x.RateType).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.Currency).HasMaxLength(10).IsRequired();
-        builder.Property(x => x.Rate).HasColumnType("decimal(18,2)");
-
-        builder.Restrict(x => x.Employee);
-    }
-}
+    builder.Restrict(x => x.Employee);
+});
 
 // طبق سند معماری Labor Cost: ثبت واقعی ساعت‌کار با Snapshot نرخ
-public class WorkOrderLaborConfiguration : IEntityTypeConfiguration<WorkOrderLabor>
+public sealed class WorkOrderLaborConfiguration() : Mapping<WorkOrderLabor>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrderLabor> builder)
-    {
-        builder.ToTable("WorkOrderLabors");
-        builder.HasKey(x => x.WorkOrderLaborId);
+    builder.Stored("decimal(10,2)", x => x.RegularHours, x => x.OvertimeHours);
+    builder.Stored("decimal(18,2)", x => x.Rate, x => x.OvertimeRate, x => x.LaborCost);
 
-        builder.Property(x => x.RegularHours).HasColumnType("decimal(10,2)");
-        builder.Property(x => x.OvertimeHours).HasColumnType("decimal(10,2)");
-        builder.Property(x => x.Rate).HasColumnType("decimal(18,2)");
-        builder.Property(x => x.OvertimeRate).HasColumnType("decimal(18,2)");
-        builder.Property(x => x.LaborCost).HasColumnType("decimal(18,2)");
+    builder.RowOf(x => x.WorkOrder, x => x.LaborEntries);
 
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany(x => x.LaborEntries)
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.Restrict(x => x.Employee, x => x.Team);
+});
 
-        builder.Restrict(x => x.Employee, x => x.Team);
-    }
-}
-
-public class WorkOrderAssignmentConfiguration : IEntityTypeConfiguration<WorkOrder>
+public sealed class WorkOrderAssignmentConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrder> builder)
-    {
-        builder.HasIndex(x => x.WorkOrderNumber).IsUnique();
+    builder.HasIndex(x => x.WorkOrderNumber).IsUnique();
 
-        builder.Restrict(x => x.Equipment, x => x.MaintenancePlan, x => x.AssignedTeam, x => x.AssignedEmployee);
-    }
-}
+    builder.Restrict(x => x.Equipment, x => x.MaintenancePlan, x => x.AssignedTeam, x => x.AssignedEmployee);
+});

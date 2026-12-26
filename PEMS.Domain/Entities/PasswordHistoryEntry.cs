@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -10,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class PasswordHistoryEntry
 {
-    [Key]
     public int PasswordHistoryEntryId { get; set; }
 
     /// <summary>AspNetUsers.Id of the owner.</summary>

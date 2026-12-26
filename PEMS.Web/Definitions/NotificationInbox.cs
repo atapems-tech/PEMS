@@ -12,22 +12,12 @@ namespace PEMS.Web.Definitions;
 //                                                                                   it), status (Unread, Read, Dismissed), isRead, isUnread; the filter "filter" is all, unread, read or dismissed
 //   { "kind": "grid", "provider": "notifications", "parameters": { "count": true } }  one row { unread }: how many active ones are not read
 //   { "kind": "handler", "handler": "notification.mark", "parameters": { "mark": "read" | "dismissed", "all": true } }   without all: the one whose id was posted
-public sealed class NotificationsProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:notifications")), IGridDataProvider
 {
     public const string ProviderKey = "notifications", Filter = "filter";
     public const int PageSize = 100, MaxPages = 10;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:notifications");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-    {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of notifications");
-        errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
-        return errors;
-    }
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors) => errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -63,21 +53,14 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : IGridDa
 }
 
 /// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file). The bell of the user's open pages is told by the service.</summary>
-public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:notification.mark")), IActionHandler
 {
     public const string HandlerKey = "notification.mark";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:notification.mark");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.mark");
         if (Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
         errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

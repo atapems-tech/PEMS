@@ -15,15 +15,13 @@ namespace PEMS.Web.Definitions;
 /// <c>label</c> is a property or an <see cref="EntityLabel"/> template (<c>"{Code} - {Name}"</c>); <c>active</c> keeps the rows where that property is true. The choices of a model's lookup to a table
 /// (<see cref="ModelDefaults.EntityOptions"/>) are derived in this form, with <c>model</c> and <c>field</c> when the model gives the right to read the label (SCRUM-1250, E6b).
 /// </summary>
-public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IDataSourceProvider, IAccessGate<DataSourceRequest>
+public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity-options"), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
     public const string ModelParameter = "model", FieldParameter = "field";
 
     /// <summary>The most choices one list holds; a searched field (SCRUM-1384) reads them a page at a time.</summary>
     public const int MostRows = 2000;
 
-    public string Key => "entity-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);
 
     /// <summary>The properties the choices read.</summary>
@@ -75,7 +73,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         return request.Search is null ? options.OrderBy(o => o.Label.ToString(), StringComparer.CurrentCultureIgnoreCase).ToList() : options.ToList();
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();

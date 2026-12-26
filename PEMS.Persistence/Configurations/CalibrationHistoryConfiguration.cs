@@ -1,18 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class CalibrationHistoryConfiguration : IEntityTypeConfiguration<CalibrationHistory>
+public sealed class CalibrationHistoryConfiguration() : Mapping<CalibrationHistory>(builder =>
 {
-    public void Configure(EntityTypeBuilder<CalibrationHistory> builder)
-    {
-        builder.Restrict(x => x.Instrument);
+    builder.Restrict(x => x.Instrument);
 
-        builder.HasOne(x => x.Technician)
-            .WithMany()
-            .HasForeignKey(x => x.TechnicianEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.HasOne(x => x.Technician)
+        .WithMany()
+        .HasForeignKey(x => x.TechnicianEmployeeId)
+        .OnDelete(DeleteBehavior.Restrict);
+});

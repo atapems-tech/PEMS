@@ -10,24 +10,18 @@ namespace PEMS.Web.Definitions;
 // Every reminder of these models without a time of its own is run, also one with "daily": false. A reminder sent twice on one day takes the place of the earlier one (RecordReminders). It
 // returns sent, the number of notifications; SCRUM-1385: recordTypes as { "orders": "shop.order", "lines": "shop.order-line" } also returns the number of each name. The action's own permission or roles say who may press it: the texts are the system's, to the people the records name.
 
-public sealed class RemindersRunAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:reminders.run")), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "reminders.run";
     public const int MaxTypes = 10;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:reminders.run");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["sent", .. (parameters?["recordTypes"] as JsonObject ?? []).Select(p => p.Key)];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of reminders.run");
         var types = Types(parameters);
         if (types.Count is 0 or > MaxTypes || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
             errors.Required("/recordTypes", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
-        return errors;
     }
 
     /// <summary>The models of the action, each with the name its number is returned by (none in a list).</summary>

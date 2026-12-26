@@ -1,13 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// تاریخچه‌ی تایید یک Procurement Package (بخشی از "Approval History" که سند خواسته است).
 /// </summary>
 public class ProcurementApproval
 {
-    [Key]
     public int ProcurementApprovalId { get; set; }
 
     public int ProcurementPackageId { get; set; }

@@ -2,23 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Operations &amp; Production Architecture Spec v1» بخش U/Z: هویت پایدار داخلی برای
-/// بچ/لات تولیدشده - نه فقط یک رشته‌ی آزاد. Quantity یک مجموع نگهداری‌شده است (مثل
-/// MaterialStock.OnHandQuantity) که فقط داخل ProductionRunService، هم‌زمان با ثبت هر
-/// ProductionOutput، به‌روزرسانی می‌شود.
-///
-/// QualityStatus طبق بند «Quality Gate» سند معماری: Produced -> AwaitingQC -> Released یا
-/// Blocked/Rejected. این‌جا فقط Placeholder سطح دامنه است (بدون موتور Workflow چندنقشی) -
-/// دقیقاً هم‌تراز با روندِ اصلی خودِ WorkOrder.Status که هم مستقیم توسط WorkOrderLifecycleService
-/// مدیریت می‌شود. اگر در فازهای بعد یک زنجیره‌ی تایید چندنقشی واقعی لازم شد، یک
-/// گردش‌کار (flow) همان نقطه‌ی توسعه است - بدون نیاز به تغییر شکل این Entity.
-///
-/// شناسه‌ی بارکد/QR این بچ به‌صورت مستقیم روی این Entity نگه داشته نمی‌شود - طبق الگوی موجود
-/// Equipment/MaterialItem (که آن‌ها هم فیلد BarcodeIdentityId ندارند)، از طریق
-/// مدل barcode.identity (target-type = ProductionBatch، target-id = ProductionBatchId) به‌صورت معکوس
-/// Resolve می‌شود.
-/// </summary>
+/// <summary>The stable identity of a produced batch. Quantity is a kept total that only ProductionRunService changes, with every ProductionOutput it saves.
+/// QualityStatus goes from Produced to AwaitingQC to Released, or to Blocked or Rejected.
+/// The barcode is not kept here, as with Equipment and MaterialItem: the model barcode.identity finds it (target-type = ProductionBatch, target-id = ProductionBatchId).</summary>
 public class ProductionBatch : BaseEntity
 {
     public int ProductionBatchId { get; set; }

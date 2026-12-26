@@ -1,20 +1,11 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق ممیزی Package Procurement Contract Finalization (§D/§I قاعده‌ی ۸، Phase 4.4): معماری
-/// ماتریس تایید بر مبنای ارزش/بحرانی‌بودن قرارداد - عمداً بدون هیچ آستانه‌ی پولی از پیش Seed شده
-/// (طبق دستور صریح: هیچ محدودیت مالی خاص شرکت اختراع نشود). تا وقتی هیچ ردیفی برای این جدول
-/// پیکربندی نشده، the contract flow definition از همان گیت مجوز نقشی موجود استفاده
-/// می‌کند (بدون تغییر رفتار) - این ماتریس فقط وقتی حداقل یک قاعده تعریف شده باشد فعال می‌شود، و
-/// از آن نقطه به بعد برای هر ترکیب ارزش/بحرانی‌بودنی که هیچ قاعده‌ای با آن مطابقت ندارد،
-/// Fail-Closed عمل می‌کند (رد صریح، نه تایید ضمنی).
-/// </summary>
+/// <summary>The approval matrix by the value and criticality of a contract. No money limit is seeded: the company sets its own.
+/// Without any rule the contract flow uses the role gate alone; once one rule exists, a combination that no rule matches is refused, never silently approved.</summary>
 public class ContractApprovalAuthorityRule : BaseEntity
 {
-    [Key]
     public int ContractApprovalAuthorityRuleId { get; set; }
 
     // null = بدون کف

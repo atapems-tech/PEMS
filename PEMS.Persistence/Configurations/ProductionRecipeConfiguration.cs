@@ -1,41 +1,26 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public sealed class ProductionRecipeConfiguration : IEntityTypeConfiguration<ProductionRecipe>
+public sealed class ProductionRecipeConfiguration() : Mapping<ProductionRecipe>(b =>
 {
-    public void Configure(EntityTypeBuilder<ProductionRecipe> b)
-    {
-        b.ToTable("ProductionRecipes");
-        b.HasKey(x => x.ProductionRecipeId);
-        b.Property(x => x.Code).HasMaxLength(64).IsRequired();
-        b.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        b.Property(x => x.ProductCode).HasMaxLength(64);
-        b.Property(x => x.ProductName).HasMaxLength(200);
-        b.Property(x => x.ManufacturingMode).HasMaxLength(32).IsRequired();
-        b.Property(x => x.BaseOutputQuantity).HasPrecision(18, 4);
-        b.Property(x => x.BaseOutputUnit).HasMaxLength(32).IsRequired();
-        b.Property(x => x.Notes).HasMaxLength(1000);
-        b.HasIndex(x => new { x.Code, x.VersionNumber }).IsUnique();
-        b.HasMany(x => x.Items).WithOne(x => x.ProductionRecipe).HasForeignKey(x => x.ProductionRecipeId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
+    b.Length(64, x => x.Code, x => x.ProductCode);
+    b.Length(200, x => x.Name, x => x.ProductName);
+    b.Length(32, x => x.ManufacturingMode, x => x.BaseOutputUnit);
+    b.Property(x => x.BaseOutputQuantity).HasPrecision(18, 4);
+    b.Length(1000, x => x.Notes);
+    b.HasIndex(x => new { x.Code, x.VersionNumber }).IsUnique();
+    b.HasMany(x => x.Items).WithOne(x => x.ProductionRecipe).HasForeignKey(x => x.ProductionRecipeId).OnDelete(DeleteBehavior.Cascade);
+});
 
-public sealed class ProductionRecipeItemConfiguration : IEntityTypeConfiguration<ProductionRecipeItem>
+public sealed class ProductionRecipeItemConfiguration() : Mapping<ProductionRecipeItem>(b =>
 {
-    public void Configure(EntityTypeBuilder<ProductionRecipeItem> b)
-    {
-        b.ToTable("ProductionRecipeItems");
-        b.HasKey(x => x.ProductionRecipeItemId);
-        b.Property(x => x.MaterialCode).HasMaxLength(64).IsRequired();
-        b.Property(x => x.MaterialName).HasMaxLength(200).IsRequired();
-        b.Property(x => x.ItemType).HasMaxLength(32).IsRequired();
-        b.Property(x => x.StandardQuantityPerBase).HasPrecision(18, 4);
-        b.Property(x => x.Unit).HasMaxLength(32).IsRequired();
-        b.Property(x => x.ScrapAllowancePercent).HasPrecision(6, 2);
-        b.Property(x => x.Notes).HasMaxLength(500);
-        b.HasIndex(x => new { x.ProductionRecipeId, x.SequenceNo });
-    }
-}
+    b.Length(64, x => x.MaterialCode);
+    b.Length(200, x => x.MaterialName);
+    b.Length(32, x => x.ItemType, x => x.Unit);
+    b.Property(x => x.StandardQuantityPerBase).HasPrecision(18, 4);
+    b.Property(x => x.ScrapAllowancePercent).HasPrecision(6, 2);
+    b.Length(500, x => x.Notes);
+    b.HasIndex(x => new { x.ProductionRecipeId, x.SequenceNo });
+});

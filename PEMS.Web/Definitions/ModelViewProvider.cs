@@ -13,19 +13,15 @@ namespace PEMS.Web.Definitions;
 /// columns, row access and hidden fields, read by the record grid provider), each with <c>version</c> (its row version), <c>allowed</c> on a board of the workflow's status (the statuses the card
 /// may be dropped on, <see cref="ModelViews.Allowed"/>) and <c>flags</c> when the view names flags.
 /// </summary>
-public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.Provider), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     /// <summary>SCRUM-1283: the read of the model, as the record grid it reads through checks it.</summary>
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
-    public string Key => ScreenViews.Provider;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     private static readonly string[] FieldNames = ["date", "end", "lane", "group", "parent", "title", "subtitle", "badge", "image"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose rows the view shows.");
         if (Str(parameters?["view"]) == "attachments")   // SCRUM-1294 IB5
@@ -58,7 +54,6 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (parameters?["window"] is { } window
             && (window is not JsonObject w || ViewWindow.Parse(Str(w["from"]), Str(w["to"]), DateTime.Today) is null))
             errors.WrongType("/window", "parameters.window is { from, to }: days from today (-90d, +365d) or dates (2026-01-01), from before to.");
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

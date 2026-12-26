@@ -4,15 +4,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۱۰/۱۱: پیاده‌سازی مشترک برای Local و
-/// NetworkShare - از دید .NET، یک مسیر UNC (\\SERVER01\PEMS\Documents) و یک مسیر محلی
-/// (D:\PEMS\Storage) هر دو فقط رشته‌های Path/Directory/File معمولی هستند؛ هیچ تفاوت کدی واقعی
-/// بین این دو نوع Provider وجود ندارد، فقط برچسب پیکربندی. همان منطق اثبات‌شده‌ی حفاظت در برابر
-/// Path Traversal LocalFileStorageProvider موجود این‌جا مستقل بازپیاده‌سازی شده (نه فراخوانی آن
-/// کلاس، چون قرارداد Interface فرق دارد و LocalFileStorageProvider موجود نباید برای این ویژگی
-/// جدید تغییر کند - بند ۳۱: «Do not rewrite existing upload/document modules unnecessarily»).
-/// </summary>
+/// <summary>One implementation for Local and NetworkShare: to .NET a network path and a local path are the same. The guard against path traversal is written again here,
+/// because LocalFileStorageProvider has another contract and is not changed for this.</summary>
 public class FileSystemStorageProviderClient : IStorageProviderClient
 {
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;

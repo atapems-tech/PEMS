@@ -8,12 +8,9 @@ namespace PEMS.Web.Definitions;
 /// edited), taken (comma-separated slugs of siblings only the form has). One row: <c>slug</c>, <c>available</c>, <c>suggestion</c> (the first free slug), <c>problem</c> and <c>message</c> (in the
 /// language of the request). The data source definition decides who may ask. SCRUM-1265: the siblings are the published definitions and those that exist only as drafts.
 /// </summary>
-public sealed class SlugAvailableProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class SlugAvailableProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "slug-available";
-
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {

@@ -8,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class GridSavedView
 {
-    [Key]
     public int GridSavedViewId { get; set; }
 
     [MaxLength(100)]

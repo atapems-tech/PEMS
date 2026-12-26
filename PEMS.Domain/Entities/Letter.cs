@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class Letter : BaseEntity
 {
-    [Key]
     public int LetterId { get; set; }
 
     // Incoming, Outgoing, Internal
@@ -78,17 +77,8 @@ public class Letter : BaseEntity
     public string? SignedByName { get; set; }
     public DateTime? SignedDate { get; set; }
 
-    // ==============================================================================
-    // طبق «PEMS Letter Details — Controlled Lifecycle» بند ۴-۱۱: برگشت برای اصلاح (Returned
-    // For Revision) یک وضعیت کسب‌وکاری کاملاً جدا از Rejected است - نامه رد نشده، فقط نیاز به
-    // اصلاح دارد و باید توسط همان نویسنده‌ی اصلی (RegisteredById) دوباره ویرایش و ارسال شود.
-    // این سه فیلد فقط Cache آخرین برگشت هستند (دقیقاً همون الگوی DocumentRevision.
-    // ClientReviewStatus از فاز ۲ EDMS) - تاریخچه‌ی کامل چند-دوره‌ای در LetterReview است.
-    //
-    // *UserId عمداً بدون Navigation/FK پیکربندی‌شده - دقیقاً همون قرارداد موجود RegisteredById/
-    // ApprovedById در همین Entity (شناسه‌ی ApplicationUser، نه Employee - نامش هم برای وضوح
-    // همین الان اصلاح شد).
-    // ==============================================================================
+    // Returned for revision is a state of its own, not a rejection: the author (RegisteredById) edits the letter and sends it again.
+    // These three fields hold only the last return; the whole history is in LetterReview. The user id is that of an ApplicationUser, without a navigation, as RegisteredById and ApprovedById.
     public int? ReturnedByUserId { get; set; }
     public DateTime? ReturnedDate { get; set; }
     public string? ReturnReason { get; set; }

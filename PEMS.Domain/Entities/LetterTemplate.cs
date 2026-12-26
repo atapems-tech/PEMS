@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class LetterTemplate : BaseEntity
 {
-    [Key]
     public int LetterTemplateId { get; set; }
 
     [Required, MaxLength(150)]

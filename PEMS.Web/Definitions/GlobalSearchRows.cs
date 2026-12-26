@@ -9,20 +9,15 @@ namespace PEMS.Web.Definitions;
 /// two lines of the hit and its page. Only what the reader may open, with the checks of <see cref="GlobalSearchService"/>; a text under two characters finds nothing. <c>perType</c> (1 to 20, else 15)
 /// is the most rows of one group.
 /// </summary>
-public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler("global-search"), IGridDataProvider
 {
     private const int PerType = 15, MostPerType = 20;
 
-    public string Key => "global-search";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         KindChecks.UnknownProperties(parameters ?? [], "", CatalogInputs.Of("source:" + Key), errors);
         if (parameters?["perType"] is { } node && WholeNumber(node) is not (>= 1 and <= MostPerType))
             errors.WrongType("/perType", $"perType is a whole number from 1 to {MostPerType}.");
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

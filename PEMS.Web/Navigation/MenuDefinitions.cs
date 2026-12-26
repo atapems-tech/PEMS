@@ -33,16 +33,16 @@ public sealed class MenuDefinitionKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A menu is an object.")];
         // "visibility" and the names of MenuSection.Obsolete were written before SCRUM-1387; a customized menu may still have them, nothing reads them but the fallbacks of MenuDefinitions.From
-        foreach (var p in root) if (p.Key is not ("items" or "visibility")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a menu."));
-        if (root["items"] is not JsonArray items || items.Count == 0) { errors.Add(new("/items", "required", "Def_Err_Required", "A menu has at least one item.")); return errors; }
+        foreach (var p in root) if (p.Key is not ("items" or "visibility")) errors.Unknown("/" + p.Key, $"'{p.Key}' is not a property of a menu.");
+        if (root["items"] is not JsonArray items || items.Count == 0) { errors.Required("/items", "A menu has at least one item."); return errors; }
         if (items.Count > MaxItems) errors.Add(new("/items", "too-many", "Def_Err_Range", $"A menu definition has at most {MaxItems} items."));
 
         var keys = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < items.Count; i++)
         {
             var at = $"/items/{i}";
-            if (items[i] is not JsonObject item) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An item is an object.")); continue; }
-            foreach (var p in item) if (!MenuSection.ItemProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a menu item."));
+            if (items[i] is not JsonObject item) { errors.WrongType(at, "An item is an object."); continue; }
+            foreach (var p in item) if (!MenuSection.ItemProperties.Contains(p.Key)) errors.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of a menu item.");
             CheckPlace(item, at, keys, errors);
             CheckLook(item, at, errors);
             CheckCondition(item, at, errors);
@@ -54,9 +54,9 @@ public sealed class MenuDefinitionKind : IDefinitionKind
     {
         var key = Str(item["key"]);
         if (key is null || key.Length > 80 || !KeyShape.IsMatch(key)) errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "key is lower-case letters, digits and . _ - (at most 80)."));
-        else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The key '{key}' is used twice."));
+        else if (!keys.Add(key)) errors.Duplicate($"{at}/key", $"The key '{key}' is used twice.");
         if (item["parent"] is { } parent && (Str(parent) is not { } pk || !KeyShape.IsMatch(pk) || pk == key)) errors.Add(new($"{at}/parent", "invalid-key", "Def_Err_Key", "The submenu is the key of another item."));
-        if (!(item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) && order is >= 0 and <= 100000)) errors.Add(new($"{at}/order", "range", "Def_Err_Range", "order is a whole number from 0 to 100000."));
+        if (!(item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) && order is >= 0 and <= 100000)) errors.OutOfRange($"{at}/order", "order is a whole number from 0 to 100000.");
 
         var kind = Str(item["kind"]);
         if (!Kinds.Contains(kind)) errors.Add(new($"{at}/kind", "unknown-kind", "Def_Err_Kind", "kind is link, section or subheading."));
@@ -66,7 +66,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
             if (targets.Count > 0) errors.Add(new($"{at}/{targets[0]}", "target", "Def_Err_Overlap", "A section or subheading has no target."));
         }
         else if (targets.Count != 1) errors.Add(new($"{at}/page", "target", "Def_Err_Required", "A link points at exactly one of page, form, model, screen or url."));
-        else if (Str(item[targets[0]]) is not { } target) errors.Add(new($"{at}/{targets[0]}", "wrong-type", "Def_Err_Type", $"{targets[0]} is text."));
+        else if (Str(item[targets[0]]) is not { } target) errors.WrongType($"{at}/{targets[0]}", $"{targets[0]} is text.");
         else if (targets[0] == "url" ? !target.StartsWith('/') || target.StartsWith("//") || target.Contains('\\') || target.Length > 300 : !KeyShape.IsMatch(target))
             errors.Add(new($"{at}/{targets[0]}", "invalid-target", "Def_Err_Redirect", targets[0] == "url" ? "url is a path of this site (starts with one /)." : $"{targets[0]} is the key of a definition."));
     }
@@ -75,10 +75,10 @@ public sealed class MenuDefinitionKind : IDefinitionKind
     {
         // SCRUM-1250: a link may leave its title out: it shows the title of what it opens (MenuDefinitions.WithTitlesAsync)
         if (item["title"] is not null) DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", errors);
-        else if (item["titleKey"] is null && MenuSection.Targets.All(t => t == "url" || item[t] is null)) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "An item has a title in both languages."));
+        else if (item["titleKey"] is null && MenuSection.Targets.All(t => t == "url" || item[t] is null)) errors.Required($"{at}/title", "An item has a title in both languages.");
         if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(Str(icon))) errors.Add(new($"{at}/icon", "invalid-icon", "Def_Err_Type", "icon is a Bootstrap icon name such as bi-box."));
         foreach (var flag in new[] { "newTab", "hidden" })
-            if (item[flag] is { } f && !(f is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
+            if (item[flag] is { } f && !(f is JsonValue v && v.TryGetValue<bool>(out _))) errors.WrongType($"{at}/{flag}", $"{flag} is true or false.");
     }
 
     private static void CheckCondition(JsonObject item, string at, List<DefinitionFieldError> errors)
@@ -86,8 +86,8 @@ public sealed class MenuDefinitionKind : IDefinitionKind
         if (item["permission"] is { } permission && !(Str(permission)?.Split('|').All(r => Right.IsMatch(r)) ?? false))
             errors.Add(new($"{at}/permission", "invalid-rule", "Def_Err_Type", "permission is a right such as Stock.View, or several with | between them."));
         if (item["roles"] is { } roles && !(roles is JsonArray { Count: > 0 } list && list.All(r => Str(r) is { } role && !role.Contains('|'))))
-            errors.Add(new($"{at}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
-        if (item["permission"] is not null && item["roles"] is not null) errors.Add(new($"{at}/roles", "overlap", "Def_Err_Overlap", "An entry has a permission or roles, not both."));
+            errors.WrongType($"{at}/roles", "roles is a list of role names.");
+        if (item["permission"] is not null && item["roles"] is not null) errors.Overlap($"{at}/roles", "An entry has a permission or roles, not both.");
         if (MenuDefinitions.Condition(item).Length > 400) errors.Add(new($"{at}/roles", "too-long", "Def_Err_Range", "The condition of an entry is too long; use a permission."));
     }
 

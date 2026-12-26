@@ -1,21 +1,16 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
 /// <summary>SCRUM-591: one grant per definition and role.</summary>
-public class DefinitionGrantConfiguration : IEntityTypeConfiguration<DefinitionGrant>
+public sealed class DefinitionGrantConfiguration() : Mapping<DefinitionGrant>(builder =>
 {
-    public void Configure(EntityTypeBuilder<DefinitionGrant> builder)
-    {
-        builder.ToTable("DefinitionGrants");
-        builder.HasIndex(x => new { x.Kind, x.DefinitionKey, x.RoleName }).IsUnique();
-        builder.Property(x => x.Kind).HasMaxLength(40).IsRequired();
-        builder.Property(x => x.DefinitionKey).HasMaxLength(120).IsRequired();
-        builder.Property(x => x.RoleName).HasMaxLength(256).IsRequired();
-        builder.Property(x => x.Effect).HasMaxLength(10).IsRequired();
-        builder.Property(x => x.Reason).HasMaxLength(500);
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-    }
-}
+    builder.HasIndex(x => new { x.Kind, x.DefinitionKey, x.RoleName }).IsUnique();
+    builder.Length(40, x => x.Kind);
+    builder.Length(120, x => x.DefinitionKey);
+    builder.Length(256, x => x.RoleName);
+    builder.Length(10, x => x.Effect);
+    builder.Length(500, x => x.Reason);
+    builder.Length(200, x => x.CreatedBy);
+});

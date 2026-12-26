@@ -20,7 +20,7 @@ namespace PEMS.Web.Definitions;
 // The file is read through the row its source gives, with the rights and the row access of that source; permission is the right a base source of it is read under. No row: no rows. A file that
 // cannot be read is a head with success false and the reason. One reading serves every part: it is kept for ten minutes for its reader (a failure for one), and inside an action
 // for that action only, so an action that runs again reads the file again.
-public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCache? cache = null) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCache? cache = null) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "file-analysis";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file-analysis");
@@ -28,13 +28,9 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
 
     private static readonly string[] Ways = ["ask", "table"];
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of the grid data source that names the file.")];
+        if (parameters is null) { errors.Required("/source", "source is the key of the grid data source that names the file."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of file-analysis");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         var shared = parameters["setup"] is not null;   // what is left out is given by the other source
@@ -59,7 +55,6 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
                     else errors.CheckExpression(text, Roots, "/readWhen/" + name);
                 }
         }
-        return errors;
     }
 
     private static void CheckWay(string way, string at, JsonObject parameters, bool shared, List<DefinitionFieldError> errors)

@@ -92,7 +92,7 @@ public static class RecordReminders
             errors.ExpectOnly(o, Properties, at, "a property of a reminder");
             if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name))
                 errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
-            else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));
+            else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
             // SCRUM-1080: at and stamp come together, two date-time fields of the record type
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })

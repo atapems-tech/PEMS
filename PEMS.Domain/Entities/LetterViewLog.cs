@@ -5,7 +5,6 @@ namespace PEMS.Domain.Entities;
 /// <summary>چه کسی، کی و چند بار یک نامه را باز کرده است (یک ردیف به‌ازای هر نامه و کاربر؛ برای گزارش انطباق).</summary>
 public class LetterViewLog
 {
-    [Key]
     public int LetterViewLogId { get; set; }
 
     public int LetterId { get; set; }

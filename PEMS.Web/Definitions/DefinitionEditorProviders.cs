@@ -61,11 +61,8 @@ public static class DefinitionEditorPayload
 /// it is the manifest of that component. Rows: name, type, required, present (in this definition), seen (present / parents), examples, description, source, pointer, editUrl, openUrl (a part with parts of its own).
 /// </summary>
 // The kinds are read from the request scope, never taken in the constructor: DataSourceDefinitionKind takes every IGridDataProvider, so a provider that took the kinds would make a cycle.
-public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : IGridDataProvider
+public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : DefinitionHandler("definition-schema"), IGridDataProvider
 {
-    public string Key => "definition-schema";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
@@ -155,11 +152,8 @@ public static class DefinitionEditorProblems
 /// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer). SCRUM-767: a container shows the problems of everything it holds (its
 /// publish is refused for any of them); one inside another definition is opened under that definition's own reference.
 /// </summary>
-public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-problems"), IGridDataProvider
 {
-    public string Key => "definition-problems";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
@@ -225,11 +219,8 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
 /// does not ship, or one with nothing different, has no rows. SCRUM-1317: an old definition a stored container holds shows the difference of that member between the container's published
 /// and shipped versions (<see cref="IDefinitionService.GetHeldUpstreamAsync"/>; its own row is archived), with pointers into the old document, which the editor opens by the same reference.
 /// </summary>
-public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-upstream"), IGridDataProvider
 {
-    public string Key => "definition-upstream";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");

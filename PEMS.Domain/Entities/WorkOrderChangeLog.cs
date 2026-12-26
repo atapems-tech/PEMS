@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class WorkOrderChangeLog
 {
-    [Key]
     public int WorkOrderChangeLogId { get; set; }
 
     public int WorkOrderId { get; set; }

@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class IOPoint
 {
-    [Key]
     public int IOPointId { get; set; }
 
     // ارتباط با Instrument

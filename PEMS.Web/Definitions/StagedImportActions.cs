@@ -14,10 +14,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-1379: what the actions of the staged import share: the check of their parameters, the right of their verb on the profile (<see cref="StagedImportGate"/>), and the batch they work on.
 /// </summary>
-public abstract class StagedImportAction(IServiceScopeFactory scopes, string key, string verb) : IActionHandler, IAccessGate<ActionInvocation>
+public abstract class StagedImportAction(IServiceScopeFactory scopes, string key, string verb) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
-    private readonly CatalogInputs _allowed = CatalogInputs.Of("action:" + key);
-
     protected static TranslatableText NotSetUp => Msg("The import action is not set up.", "کنش ایمپورت درست تنظیم نشده است.");
     protected static TranslatableText NoTypes => Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند.");
     protected static TranslatableText NoBatchId => Msg("Batch ID is missing or invalid.", "شناسه دسته ایمپورت معتبر نیست.");
@@ -25,8 +23,6 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected static TranslatableText MayNotCommit => Msg("You do not have permission to commit this import.", "اجازه‌ی ثبت نهایی این ایمپورت را ندارید.");
 
     protected IServiceScopeFactory Scopes { get; } = scopes;
-    public string Key { get; } = key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     /// <summary>SCRUM-1283: the right the run asks. With no record type, no parameters or a profile that is not available the gate lets the run refuse it (the definition's fault, not the user's).</summary>
     public virtual async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -35,20 +31,19 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
         return (await OpenAsync(scope.ServiceProvider, invocation, ct)).May;
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null)
-        {
-            errors.Required("", "parameters is required.");
-            return errors;
-        }
-        errors.ExpectOnly(parameters, _allowed, "", $"a setting of {Key}");
-        Check(parameters, errors);
-        return errors;
+        if (parameters is null) { errors.Required("", "parameters is required."); return; }
+        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a setting of {Key}");
+        CheckGiven(parameters, errors);
     }
 
-    protected abstract void Check(JsonObject parameters, List<DefinitionFieldError> errors);
+    protected virtual void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
+    {
+        RecordFields.CheckKey(parameters, errors);
+        StagedImportProfile.CheckProfileKey(parameters, errors);
+        errors.ExpectRedirect(parameters);
+    }
 
     public abstract Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct);
 
@@ -127,7 +122,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
 {
     public const string HandlerKey = "record.import.commit";
 
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
+    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);
@@ -179,13 +174,6 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
 {
     public const string HandlerKey = "record.import.discard";
 
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
-    {
-        RecordFields.CheckKey(parameters, errors);
-        StagedImportProfile.CheckProfileKey(parameters, errors);
-        errors.ExpectRedirect(parameters);
-    }
-
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The discard action is not set up.", "کنش لغو درست تنظیم نشده است."));
@@ -211,13 +199,6 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
 {
     public const string HandlerKey = "record.import.reject";
     public const int MaxRows = 1000;
-
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
-    {
-        RecordFields.CheckKey(parameters, errors);
-        StagedImportProfile.CheckProfileKey(parameters, errors);
-        errors.ExpectRedirect(parameters);
-    }
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

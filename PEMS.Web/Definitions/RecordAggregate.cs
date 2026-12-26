@@ -17,7 +17,7 @@ namespace PEMS.Web.Definitions;
 /// field, SCRUM-1027); null when it does not work out or the settings row is missing. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). SCRUM-1204: <c>"filterable": ["parentId"]</c>
 /// lets the page filter those fields (<c>/d/x?f.parentId=7</c>, the operators of the record grid); other request filters are refused, and without it none is applied.
 /// </summary>
-public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-aggregate"), IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     /// <summary>SCRUM-1082: one row may hold the count of every folder of a list page.</summary>
     public const int MaxMeasures = 20;
@@ -68,7 +68,6 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio", "expr" };
     private static bool IsDerived(JsonObject measure) => Derived.Contains(EntityJson.Str(measure["fn"]) ?? "");
     private static readonly IReadOnlyCollection<string> ExprRoots = ["measures", "settings"];   // SCRUM-1209
-    public string Key => "record-aggregate";
 
     /// <summary>The group fields: one name, or a list of one or two (JSON text in the request).</summary>
     public static IReadOnlyList<string> GroupNames(JsonNode? node)
@@ -180,11 +179,9 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         double d => (decimal)d,
         _ => decimal.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var x) ? x : null,
     };
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
         OpenCounts.Check(parameters, errors);   // SCRUM-1087
@@ -201,7 +198,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || WholeNumber(monthsNode) is not (>= 1 and <= AggregateGroups.MaxMonths)))
             errors.OutOfRange("/months", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0.");
         errors.ExpectRange(parameters?["maxRows"], 1, AggregateGroups.AbsoluteMost, "/maxRows", $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}.");
-        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} aggregates."); return errors; }
+        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} aggregates."); return; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
         for (var i = 0; i < measures.Count; i++)
@@ -209,7 +206,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             if (measures[i] is not JsonObject m) { errors.WrongType($"/measures/{i}", "A measure is an object."); continue; }
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name))
-                errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
+                errors.Duplicate($"/measures/{i}/name", "A measure has a name of its own (the column key).");
             var fn = EntityJson.Str(m["fn"]);
             if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
             // SCRUM-1250 (E13): a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
@@ -238,7 +235,6 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         bool IsSecondName(KeyValuePair<string, JsonNode?> x) => RecordLookups.Label.IsMatch(x.Key) && groups.Contains(EntityJson.Str(x.Value) ?? "");
         errors.Expect(parameters["as"], n => n is JsonObject second && second.All(IsSecondName), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");   // SCRUM-1398
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
-        return errors;
     }
 
     private static int MostGroups(IReadOnlyDictionary<string, string?> parameters)

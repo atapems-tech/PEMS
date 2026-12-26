@@ -1,20 +1,11 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۵: قانون مسیریابی «کدام ماژول/نوع سند
-/// روی کدام StorageProvider ذخیره شود». ترتیب تفکیک (Resolution Order، طبق IStorageRouteResolver):
-/// ۱) یک Route فعال دقیقاً برای Module+DocumentType مشخص
-/// ۲) یک Route فعال Module-Default (DocumentType=null، IsDefault=true) برای همان Module
-/// ۳) StorageProvider سراسری پیش‌فرض (IsDefault=true, IsEnabled=true)
-/// اگر هیچ‌کدام یافت نشود، خطای صریح StorageConfigurationInvalid داده می‌شود - هرگز حدس زده
-/// نمی‌شود کدام Provider درست است.
-/// </summary>
+/// <summary>Which module and document type is stored at which StorageProvider. The order (IStorageRouteResolver): an active route of the module and document type; the active default route of the module
+/// (DocumentType = null, IsDefault); the enabled default provider. With none of them the error StorageConfigurationInvalid is raised, never a guess.</summary>
 public class StorageRoute : BaseEntity
 {
-    [Key]
     public int StorageRouteId { get; set; }
 
     // مثلاً "EngineeringDocuments", "VDR", "Contracts", "MaterialRequisition", "Equipment", "AIKnowledgeBase"

@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 // rows: each row stands when its "when" holds (always when left out). A column is a text { en, fa }, in which {figure} is the value of that figure, a list of texts { when, en, fa } of which
 // the ones that stand are joined with "; " (a state in words, what is missing), or an expression over figures, param, user (user.roles; hasPermission('Module.Action')) and site (ValuesComputeStep).
 // Rows without figures are a fixed list, such as the names of the parts of a page. Sources read by several figures with the same args are read once. Without rows the answer is the one row of the figures. "permission": the record sources that name none are read under it, as in rows-pipeline.
-public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<FiguresProvider>? logger = null) : IGridDataProvider, IReadsUnderPermission
+public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<FiguresProvider>? logger = null) : DefinitionHandler(ProviderKey), IGridDataProvider, IReadsUnderPermission
 {
     public const string ProviderKey = "figures";
     public const int MaxFigures = 60, MaxRows = 60, MaxColumns = 20, JoinedRows = 200;
@@ -31,17 +31,13 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:figures"), FigureInputs = CatalogInputs.Of("figures.figure"), RowInputs = CatalogInputs.Of("figures.row");
     private static readonly AsyncLocal<int> Depth = new();   // figures over figures are allowed, one that reads itself ends here
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         void Expression(JsonNode? node, string at) => errors.ExpectExpression(node, Roots, at, "An expression over figures, param and user is expected.", int.MaxValue);
 
         var names = new HashSet<string>(StringComparer.Ordinal);
 
-        if (parameters is null) { errors.Required("/figures", "figures is required."); return errors; }
+        if (parameters is null) { errors.Required("/figures", "figures is required."); return; }
         errors.ExpectOnly(parameters, Parameters, "", "an input here");
         IReadsUnderPermission.Check(parameters, errors);
         if (parameters["figures"] is null && parameters["rows"] is not null) { }   // a fixed list
@@ -65,7 +61,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 if (figure["join"] is { } join && Str(join) is not { Length: > 0 and <= 10 }) errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");
             }
         if (parameters["rows"] is { } rows) errors.AddRange(CheckRows(rows, "/rows", names));
-        return errors;
     }
 
     /// <summary>The check of a list of rows (<see cref="Rows"/>), also for a part of another engine with the same list; <paramref name="names"/> are the figures a text may show (null: not checked).</summary>

@@ -1,50 +1,30 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class IrnReceiptConfiguration : IEntityTypeConfiguration<IrnReceipt>
+public sealed class IrnReceiptConfiguration() : Mapping<IrnReceipt>(builder =>
 {
-    public void Configure(EntityTypeBuilder<IrnReceipt> builder)
-    {
-        builder.ToTable("IrnReceipts");
-        builder.HasKey(x => x.IrnReceiptId);
+    builder.Length(50, x => x.IrnNumber);
+    builder.Length(30, x => x.Status);
 
-        builder.Property(x => x.IrnNumber).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
+    builder.HasIndex(x => x.IrnNumber).IsUnique();
 
-        builder.HasIndex(x => x.IrnNumber).IsUnique();
+    builder.Restrict(x => x.Vendor, x => x.Warehouse, x => x.PurchaseOrder, x => x.MrsImportBatch, x => x.ReceivedBy);
+});
 
-        builder.Restrict(x => x.Vendor, x => x.Warehouse, x => x.PurchaseOrder, x => x.MrsImportBatch, x => x.ReceivedBy);
-    }
-}
-
-public class IrnReceiptLineConfiguration : IEntityTypeConfiguration<IrnReceiptLine>
+public sealed class IrnReceiptLineConfiguration() : Mapping<IrnReceiptLine>(builder =>
 {
-    public void Configure(EntityTypeBuilder<IrnReceiptLine> builder)
-    {
-        builder.ToTable("IrnReceiptLines");
-        builder.HasKey(x => x.IrnReceiptLineId);
+    builder.Stored("decimal(18,3)", x => x.ReceivedQuantity, x => x.AcceptedQuantity, x => x.RejectedQuantity, x => x.HoldQuantity);
+    builder.Ignore(x => x.HasOpenHold);
 
-        builder.Property(x => x.ReceivedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.AcceptedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.RejectedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.HoldQuantity).HasColumnType("decimal(18,3)");
-        builder.Ignore(x => x.HasOpenHold);
+    // SCRUM-473: receiving against the PO line, the buyer's rejection decision (D6b) and the Hold resolution (D7)
+    builder.Length(20, x => x.RejectionAction);
+    builder.Length(256, x => x.RejectionDecidedByUserName, x => x.HoldResolvedByUserName);
+    builder.Stored("decimal(18,3)", x => x.HoldAcceptedQuantity, x => x.HoldRejectedQuantity);
+    builder.Length(1000, x => x.HoldResolutionNotes);
+    builder.RowOf(x => x.PurchaseOrderLine, x => x.ReceiptLines);
 
-        // SCRUM-473: receiving against the PO line, the buyer's rejection decision (D6b) and the Hold resolution (D7)
-        builder.Property(x => x.RejectionAction).HasMaxLength(20);
-        builder.Property(x => x.RejectionDecidedByUserName).HasMaxLength(256);
-        builder.Property(x => x.HoldAcceptedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.HoldRejectedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.HoldResolvedByUserName).HasMaxLength(256);
-        builder.Property(x => x.HoldResolutionNotes).HasMaxLength(1000);
-        builder.HasOne(x => x.PurchaseOrderLine).WithMany(x => x.ReceiptLines).HasForeignKey(x => x.PurchaseOrderLineId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasIndex(x => x.PurchaseOrderLineId);
-
-        builder.HasOne(x => x.IrnReceipt).WithMany(x => x.Lines).HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.StorageLocation);
-    }
-}
-
+    builder.PartOf(x => x.IrnReceipt, x => x.Lines);
+    builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.StorageLocation);
+});

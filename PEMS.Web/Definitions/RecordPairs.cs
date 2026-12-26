@@ -25,18 +25,15 @@ namespace PEMS.Web.Definitions;
 //   has none. Nobody else's record is ever read, so no permission is asked. computed may be left out then.
 
 /// <summary>The cells of a matrix of pairs (see the head of the file).</summary>
-public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-pairs"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxRows = 40;
-    public string Key => "record-pairs";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-pairs");
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-pairs");
         errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
@@ -47,7 +44,6 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
             errors.Required("/pair", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups.");
         if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id)))
             errors.WrongType("/id", "id names the request parameter each cell carries as its id.");
-        return errors;
     }
 
     /// <summary>Every ordered pair of two different rows, in the order of the rows; <paramref name="joined"/> holds the pairs a pair row joins.</summary>
@@ -103,11 +99,10 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
 }
 
 /// <summary>One row about the reader (see the head of the file).</summary>
-public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row", CatalogInputs.Of("source:user-row")), IGridDataProvider
 {
     /// <summary>What a reader may see of their own employee record here.</summary>
     public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath", "SignaturePath"];
-    private static readonly CatalogInputs Inputs = CatalogInputs.Of("source:user-row");
     private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z]+)\}"), Column = new("^[A-Za-z][A-Za-z0-9]{0,60}$");
 
     /// <summary>The texts of the reader's own employee record; every one is empty without a record. Pure.</summary>
@@ -115,13 +110,8 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
         => texts.ToDictionary(t => t.Key, t => (object?)(employee is null ? "" : Slot.Replace(EntityJson.Str(t.Value) ?? "",
             m => EmployeeFields.Contains(m.Groups[1].Value) ? Convert.ToString(typeof(PEMS.Domain.Entities.Employee).GetProperty(m.Groups[1].Value)?.GetValue(employee), CultureInfo.InvariantCulture) ?? "" : "").Trim()), StringComparer.Ordinal);
 
-    public string Key => "user-row";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Inputs, "", "a parameter of user-row");
         if (parameters?["employee"] is { } own)
         {
             if (own is not JsonObject { Count: > 0 and <= 20 } texts || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || EntityJson.Str(t.Value) is not { Length: > 0 and <= 300 }))
@@ -130,7 +120,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
                 foreach (var asked in Slot.Matches(EntityJson.Str(text)!).Select(m => m.Groups[1].Value).Where(f => !EmployeeFields.Contains(f)))
                     errors.UnknownField("/employee/" + name, $"'{asked}' is not one of {string.Join(", ", EmployeeFields)}.");
         }
-        if (parameters?["computed"] is null && parameters?["employee"] is not null) return errors;
+        if (parameters?["computed"] is null && parameters?["employee"] is not null) return;
         if (parameters?["computed"] is not JsonArray computed || computed.Count == 0)
             errors.Required("/computed", "computed is the list of the row's columns: { name, expression over user, texts }.");
         else
@@ -139,7 +129,6 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
             if (computed.OfType<JsonObject>().Any(c => c["gate"] is not null))
                 errors.WrongType("/computed", "A column of user-row is an expression; it has no row to ask a gate for.");
         }
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

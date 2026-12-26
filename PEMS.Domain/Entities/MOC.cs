@@ -2,16 +2,8 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ==============================================================================
-/// Management of Change (MOC) - طبق فاز ۲ نقشه‌راه معماری و رویه‌ی استاندارد PSM/ایمنی
-/// فرآیند در صنعت پتروشیمی: هیچ تغییری (دائم یا موقت) در تجهیز، فرآیند یا مدرک بدون گذر از
-/// این چرخه رسمی نباید اعمال شود.
-///
-/// چرخه: درخواست → ارزیابی ریسک → تایید (چندمرحله‌ای اگر ریسک بالا باشد) → اجرا → بستن
-/// (به‌روزرسانی مدارک + آموزش به‌عنوان چک‌لیست قبل از بستن نهایی، نه مراحل گردش‌کار جدا).
-/// ==============================================================================
-/// </summary>
+/// <summary>Management of change, after the process safety practice of the petrochemical industry: no permanent or temporary change of equipment, process or document without this cycle:
+/// request, risk assessment, approval (several steps when the risk is high), execution, closing (documents updated and training done, as a checklist).</summary>
 public class MOC : BaseEntity
 {
     public int MOCId { get; set; }

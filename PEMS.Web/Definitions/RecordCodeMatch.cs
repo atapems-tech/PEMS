@@ -85,10 +85,8 @@ public static class CodeMatches
 }
 
 /// <summary>The rows of one or more models that carry a typed code (see the head of the file).</summary>
-public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-code-match"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    public string Key => "record-code-match";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-code-match");
     private static readonly CatalogInputs SourceProperties = CatalogInputs.Of("source:record-code-match.source");
     private static readonly CatalogInputs HolderProperties = CatalogInputs.Of("source:record-code-match.holder");
@@ -109,10 +107,9 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         _ => null,
     };
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Required("/sources", "record-code-match needs probes and sources."); return errors; }
+        if (parameters is null) { errors.Required("/sources", "record-code-match needs probes and sources."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-code-match");
         var probes = parameters["probes"] as JsonObject;
         if (probes is null || probes.Count is 0 or > 5 || probes.Any(p => !RecordLookups.ColumnName.IsMatch(p.Key) || !IsParameter(p.Value)))
@@ -134,7 +131,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
                 || (holder["recordType"] is { } holderType && !IsType(holderType)) || (holder["field"] is { } holderField && !RecordSql.IsName(EntityJson.Str(holderField))))
                 errors.WrongType("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, recordType and field: the model and its name field }.");
         }
-        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5) { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return errors; }
+        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5) { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return; }
         for (var i = 0; i < sources.Count; i++)
         {
             var at = $"/sources/{i}";
@@ -166,7 +163,6 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order)))
                 errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
         }
-        return errors;
     }
 
     private static JsonNode? Json(GridDataRequest request, string name) => request.Parameters.GetValueOrDefault(name) is { Length: > 0 } text ? JsonNode.Parse(text) : null;

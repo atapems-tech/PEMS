@@ -8,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class ReferenceDataRowState
 {
-    [Key]
     public int ReferenceDataRowStateId { get; set; }
 
     /// <summary>The list key of the reference-data definition, e.g. <c>material-uom</c>.</summary>

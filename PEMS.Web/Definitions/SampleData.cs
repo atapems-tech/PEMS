@@ -49,11 +49,8 @@ public static class SampleData
 }
 
 /// <summary>SCRUM-1269: a source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
-internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : IGridDataProvider
+internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : DefinitionHandler(key), IGridDataProvider
 {
-    public string Key => key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         JsonObject? model = null;
@@ -65,11 +62,8 @@ internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : I
 }
 
 /// <summary>SCRUM-1269: a source of choices as the preview answers it: a few sample choices; the real provider is never called.</summary>
-internal sealed class SampleOptionsProvider(string key) : IDataSourceProvider
+internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key), IDataSourceProvider
 {
-    public string Key => key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
     {
         var culture = CultureInfo.GetCultureInfo(request.Culture);

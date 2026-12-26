@@ -15,23 +15,18 @@ namespace PEMS.Web.Definitions;
 //   history   what happened since its last start, the oldest first: id (1..), actionDate, actionType, fromStage, toStage, decision, role, comment
 //   tasks     what waits for the reader, over all records: id (the record), stage, since; the oldest first
 // The rows of a record need the read right of the model (or permission) and the row access of the record; tasks are the reader's own.
-public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "workflow-rows", Instance = "instance", History = "history", Tasks = "tasks", Running = "Running";
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:workflow-rows");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         errors.ExpectOnly(parameters, Parameters, "", $"a parameter of {ProviderKey}");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         FlowStep.CheckFlow(parameters, errors);
         if (Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.WrongType("/rows", $"rows is {Instance}, {History} or {Tasks}.");
-        return errors;
     }
 
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);

@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class LetterLink
 {
-    [Key]
     public int LetterLinkId { get; set; }
 
     public int LetterId { get; set; }

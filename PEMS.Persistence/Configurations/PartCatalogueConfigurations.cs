@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -7,272 +6,169 @@ namespace PEMS.Persistence.Configurations;
 // پیکربندی EF «درخواست کاتالوگ قطعه» (Warehouse). همه‌ی FK ها به Employee/Equipment/MaterialUOM «Restrict» هستند
 // (تاریخچه‌ی درخواست و تأییدها هرگز با حذف رکوردهای دیگر ناپدید نشود)؛ فقط فرزندانِ مالکیتیِ خودِ درخواست Cascade دارند.
 
-public class PartCatalogueTechnicalClassConfiguration : IEntityTypeConfiguration<PartCatalogueTechnicalClass>
+public sealed class PartCatalogueTechnicalClassConfiguration() : Mapping<PartCatalogueTechnicalClass>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueTechnicalClass> b)
-    {
-        b.ToTable("PartCatalogueTechnicalClasses");
-        b.HasKey(x => x.TechnicalClassId);
-        b.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        b.Property(x => x.Description).HasMaxLength(200).IsRequired();
-        b.HasIndex(x => x.Code).IsUnique();
-        b.HasIndex(x => x.Description);
-    }
-}
+    b.HasKey(x => x.TechnicalClassId);
+    b.Length(30, x => x.Code);
+    b.Length(200, x => x.Description);
+    b.HasIndex(x => x.Code).IsUnique();
+    b.HasIndex(x => x.Description);
+});
 
-public class PartCatalogueCommodityGroupConfiguration : IEntityTypeConfiguration<PartCatalogueCommodityGroup>
+public sealed class PartCatalogueCommodityGroupConfiguration() : Mapping<PartCatalogueCommodityGroup>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueCommodityGroup> b)
-    {
-        b.ToTable("PartCatalogueCommodityGroups");
-        b.HasKey(x => x.CommodityGroupId);
-        b.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        b.Property(x => x.Description).HasMaxLength(200).IsRequired();
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.CommodityGroupId);
+    b.Length(30, x => x.Code);
+    b.Length(200, x => x.Description);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueProductFamilyConfiguration : IEntityTypeConfiguration<PartCatalogueProductFamily>
+public sealed class PartCatalogueProductFamilyConfiguration() : Mapping<PartCatalogueProductFamily>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueProductFamily> b)
-    {
-        b.ToTable("PartCatalogueProductFamilies");
-        b.HasKey(x => x.ProductFamilyId);
-        b.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        b.Property(x => x.Description).HasMaxLength(200).IsRequired();
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.ProductFamilyId);
+    b.Length(30, x => x.Code);
+    b.Length(200, x => x.Description);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueSectionConfiguration : IEntityTypeConfiguration<PartCatalogueSection>
+public sealed class PartCatalogueSectionConfiguration() : Mapping<PartCatalogueSection>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueSection> b)
-    {
-        b.ToTable("PartCatalogueSections");
-        b.HasKey(x => x.SectionId);
-        b.Property(x => x.Code).HasMaxLength(60).IsRequired();
-        b.Property(x => x.NameFa).HasMaxLength(100);
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.SectionId);
+    b.Length(60, x => x.Code);
+    b.Length(100, x => x.NameFa);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueManufacturerConfiguration : IEntityTypeConfiguration<PartCatalogueManufacturer>
+public sealed class PartCatalogueManufacturerConfiguration() : Mapping<PartCatalogueManufacturer>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueManufacturer> b)
-    {
-        b.ToTable("PartCatalogueManufacturers");
-        b.HasKey(x => x.ManufacturerId);
-        b.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        b.Property(x => x.NormalizedName).HasMaxLength(200).IsRequired();
-        b.HasIndex(x => x.NormalizedName);
-        b.HasIndex(x => x.Name);
-    }
-}
+    b.HasKey(x => x.ManufacturerId);
+    b.Length(200, x => x.Name, x => x.NormalizedName);
+    b.HasIndex(x => x.NormalizedName);
+    b.HasIndex(x => x.Name);
+});
 
-public class PartCatalogueSupplierConfiguration : IEntityTypeConfiguration<PartCatalogueSupplier>
+public sealed class PartCatalogueSupplierConfiguration() : Mapping<PartCatalogueSupplier>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueSupplier> b)
-    {
-        b.ToTable("PartCatalogueSuppliers");
-        b.HasKey(x => x.SupplierId);
-        b.Property(x => x.Name).HasMaxLength(300).IsRequired();
-        b.Property(x => x.NormalizedName).HasMaxLength(300).IsRequired();
-        b.HasIndex(x => x.NormalizedName);
-        b.HasIndex(x => x.Name);
-    }
-}
+    b.HasKey(x => x.SupplierId);
+    b.Length(300, x => x.Name, x => x.NormalizedName);
+    b.HasIndex(x => x.NormalizedName);
+    b.HasIndex(x => x.Name);
+});
 
-public class PartCatalogueCurrencyConfiguration : IEntityTypeConfiguration<PartCatalogueCurrency>
+public sealed class PartCatalogueCurrencyConfiguration() : Mapping<PartCatalogueCurrency>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueCurrency> b)
-    {
-        b.ToTable("PartCatalogueCurrencies");
-        b.HasKey(x => x.CurrencyId);
-        b.Property(x => x.Code).HasMaxLength(10).IsRequired();
-        b.Property(x => x.Name).HasMaxLength(60).IsRequired();
-        b.Property(x => x.NameFa).HasMaxLength(60);
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.CurrencyId);
+    b.Length(10, x => x.Code);
+    b.Length(60, x => x.Name, x => x.NameFa);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueStockGradeConfiguration : IEntityTypeConfiguration<PartCatalogueStockGrade>
+public sealed class PartCatalogueStockGradeConfiguration() : Mapping<PartCatalogueStockGrade>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueStockGrade> b)
-    {
-        b.ToTable("PartCatalogueStockGrades");
-        b.HasKey(x => x.StockGradeId);
-        b.Property(x => x.Description).HasMaxLength(400).IsRequired();
-        b.Property(x => x.DescriptionFa).HasMaxLength(400);
-        b.HasIndex(x => x.Grade).IsUnique();
-    }
-}
+    b.HasKey(x => x.StockGradeId);
+    b.Length(400, x => x.Description, x => x.DescriptionFa);
+    b.HasIndex(x => x.Grade).IsUnique();
+});
 
-public class PartCataloguePlanningMethodConfiguration : IEntityTypeConfiguration<PartCataloguePlanningMethod>
+public sealed class PartCataloguePlanningMethodConfiguration() : Mapping<PartCataloguePlanningMethod>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCataloguePlanningMethod> b)
-    {
-        b.ToTable("PartCataloguePlanningMethods");
-        b.HasKey(x => x.PlanningMethodId);
-        b.Property(x => x.Code).HasMaxLength(5).IsRequired();
-        b.Property(x => x.Description).HasMaxLength(200);
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.PlanningMethodId);
+    b.Length(5, x => x.Code);
+    b.Length(200, x => x.Description);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueTypeDesignationConfiguration : IEntityTypeConfiguration<PartCatalogueTypeDesignation>
+public sealed class PartCatalogueTypeDesignationConfiguration() : Mapping<PartCatalogueTypeDesignation>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueTypeDesignation> b)
-    {
-        b.ToTable("PartCatalogueTypeDesignations");
-        b.HasKey(x => x.TypeDesignationId);
-        b.Property(x => x.Code).HasMaxLength(60).IsRequired();
-        b.HasIndex(x => x.Code).IsUnique();
-    }
-}
+    b.HasKey(x => x.TypeDesignationId);
+    b.Length(60, x => x.Code);
+    b.HasIndex(x => x.Code).IsUnique();
+});
 
-public class PartCatalogueApproverAssignmentConfiguration : IEntityTypeConfiguration<PartCatalogueApproverAssignment>
+public sealed class PartCatalogueApproverAssignmentConfiguration() : Mapping<PartCatalogueApproverAssignment>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueApproverAssignment> b)
-    {
-        b.ToTable("PartCatalogueApproverAssignments");
-        b.HasKey(x => x.ApproverAssignmentId);
-        b.Property(x => x.StepKey).HasMaxLength(50).IsRequired();
-        b.Restrict(x => x.Employee);
-        b.HasIndex(x => new { x.StepKey, x.EmployeeId }).IsUnique();
-    }
-}
+    b.HasKey(x => x.ApproverAssignmentId);
+    b.Length(50, x => x.StepKey);
+    b.Restrict(x => x.Employee);
+    b.HasIndex(x => new { x.StepKey, x.EmployeeId }).IsUnique();
+});
 
-public class PartCatalogueRequestConfiguration : IEntityTypeConfiguration<PartCatalogueRequest>
+public sealed class PartCatalogueRequestConfiguration() : Mapping<PartCatalogueRequest>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueRequest> b)
-    {
-        b.ToTable("PartCatalogueRequests");
-        b.HasKey(x => x.PartCatalogueRequestId);
+    b.Length(40, x => x.RequestNumber, x => x.RouteStatus);
+    b.Length(10, x => x.RequestType);
+    b.Length(20, x => x.Status, x => x.AssetType);
+    b.Length(50, x => x.CurrentStepKey, x => x.ExistingPartNumber, x => x.AssignedPartNumber);
+    b.HasIndex(x => x.WorkflowInstanceId);
+    b.Length(100, x => x.RoutingBlockReason, x => x.ManufacturerPartNumber, x => x.SupplierPartNumber, x => x.SparePartSerialNo);
+    b.Length(200, x => x.NewManufacturerName, x => x.OldManufacturerName);
+    b.Length(100, x => x.EquipmentSerialNo, x => x.ManufacturerDrawingNo, x => x.DocumentNo, x => x.StorageVolume);
+    b.Length(100, x => x.OldManufacturerPartNumber);
 
-        b.Property(x => x.RequestNumber).HasMaxLength(40);
-        b.Property(x => x.RequestType).HasMaxLength(10).IsRequired();
-        b.Property(x => x.Status).HasMaxLength(20).IsRequired();
-        b.Property(x => x.CurrentStepKey).HasMaxLength(50);
-        b.HasIndex(x => x.WorkflowInstanceId);
-        b.Property(x => x.RoutingBlockReason).HasMaxLength(100);
-        b.Property(x => x.RouteStatus).HasMaxLength(40);
-        b.Property(x => x.AssetType).HasMaxLength(20).IsRequired();
-        b.Property(x => x.NewManufacturerName).HasMaxLength(200);
-        b.Property(x => x.ManufacturerPartNumber).HasMaxLength(100);
-        b.Property(x => x.SupplierPartNumber).HasMaxLength(100);
-        b.Property(x => x.SparePartSerialNo).HasMaxLength(100);
-        b.Property(x => x.EquipmentSerialNo).HasMaxLength(100);
-        b.Property(x => x.ManufacturerDrawingNo).HasMaxLength(100);
-        b.Property(x => x.DocumentNo).HasMaxLength(100);
-        b.Property(x => x.StorageVolume).HasMaxLength(100);
-        b.Property(x => x.ExistingPartNumber).HasMaxLength(50);
-        b.Property(x => x.OldManufacturerName).HasMaxLength(200);
-        b.Property(x => x.OldManufacturerPartNumber).HasMaxLength(100);
-        b.Property(x => x.AssignedPartNumber).HasMaxLength(50);
+    b.Stored("decimal(18,2)", x => x.PartPrice);
+    b.Stored("decimal(18,4)", x => x.MinimumStock, x => x.MaxConsumptionRate, x => x.FirstPurchaseQuantity, x => x.IssuedQty);
 
-        b.Property(x => x.PartPrice).HasColumnType("decimal(18,2)");
-        b.Property(x => x.MinimumStock).HasColumnType("decimal(18,4)");
-        b.Property(x => x.MaxConsumptionRate).HasColumnType("decimal(18,4)");
-        b.Property(x => x.FirstPurchaseQuantity).HasColumnType("decimal(18,4)");
-        b.Property(x => x.IssuedQty).HasColumnType("decimal(18,4)");
+    // شماره‌ی درخواست تا قبل از کلیک «شماره‌دهی» Null است → ایندکس یکتای فیلترشده
+    b.HasIndex(x => x.RequestNumber).IsUnique().HasFilter("[RequestNumber] IS NOT NULL");
+    b.HasIndex(x => new { x.Status, x.Urgent, x.CreatedDate });
+    b.HasIndex(x => x.CurrentStepKey);
+    b.HasIndex(x => x.ExistingPartNumber);
 
-        // شماره‌ی درخواست تا قبل از کلیک «شماره‌دهی» Null است → ایندکس یکتای فیلترشده
-        b.HasIndex(x => x.RequestNumber).IsUnique().HasFilter("[RequestNumber] IS NOT NULL");
-        b.HasIndex(x => new { x.Status, x.Urgent, x.CreatedDate });
-        b.HasIndex(x => x.RequesterEmployeeId);
-        b.HasIndex(x => x.CurrentStepKey);
-        b.HasIndex(x => x.SectionId);
-        b.HasIndex(x => x.ExistingPartNumber);
+    b.HasOne(x => x.Requester).WithMany().HasForeignKey(x => x.RequesterEmployeeId).OnDelete(DeleteBehavior.Restrict);
+    b.Restrict(x => x.Section, x => x.TechnicalClass, x => x.CommodityGroup1, x => x.CommodityGroup2, x => x.ProductFamily, x => x.UnitOfMeasure, x => x.Manufacturer,
+        x => x.Supplier, x => x.Currency, x => x.TypeDesignation, x => x.PlanningMethod, x => x.StockGrade);
+});
 
-        b.HasOne(x => x.Requester).WithMany().HasForeignKey(x => x.RequesterEmployeeId).OnDelete(DeleteBehavior.Restrict);
-        b.Restrict(x => x.Section, x => x.TechnicalClass, x => x.CommodityGroup1, x => x.CommodityGroup2, x => x.ProductFamily, x => x.UnitOfMeasure, x => x.Manufacturer,
-            x => x.Supplier, x => x.Currency, x => x.TypeDesignation, x => x.PlanningMethod, x => x.StockGrade);
-    }
-}
-
-public class PartCatalogueRequestEquipmentConfiguration : IEntityTypeConfiguration<PartCatalogueRequestEquipment>
+public sealed class PartCatalogueRequestEquipmentConfiguration() : Mapping<PartCatalogueRequestEquipment>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestEquipment> b)
-    {
-        b.ToTable("PartCatalogueRequestEquipment");
-        b.HasKey(x => x.RequestEquipmentId);
-        b.Property(x => x.EquipmentText).HasMaxLength(300);
-        b.Property(x => x.InstalledQuantity).HasColumnType("decimal(18,4)");
-        b.HasOne(x => x.Request).WithMany(r => r.Equipment).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.Restrict(x => x.Equipment);
-        b.HasIndex(x => x.PartCatalogueRequestId);
-    }
-}
+    b.HasKey(x => x.RequestEquipmentId);
+    b.Length(300, x => x.EquipmentText);
+    b.Stored("decimal(18,4)", x => x.InstalledQuantity);
+    b.HasOne(x => x.Request).WithMany(r => r.Equipment).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
+    b.Restrict(x => x.Equipment);
+});
 
-public class PartCatalogueRequestAttributeConfiguration : IEntityTypeConfiguration<PartCatalogueRequestAttribute>
+public sealed class PartCatalogueRequestAttributeConfiguration() : Mapping<PartCatalogueRequestAttribute>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestAttribute> b)
-    {
-        b.ToTable("PartCatalogueRequestAttributes");
-        b.HasKey(x => x.RequestAttributeId);
-        b.Property(x => x.Name).HasMaxLength(100).IsRequired();
-        b.HasOne(x => x.Request).WithMany(r => r.Attributes).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasIndex(x => new { x.PartCatalogueRequestId, x.Name });
-    }
-}
+    b.HasKey(x => x.RequestAttributeId);
+    b.Length(100, x => x.Name);
+    b.HasOne(x => x.Request).WithMany(r => r.Attributes).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
+    b.HasIndex(x => new { x.PartCatalogueRequestId, x.Name });
+});
 
-public class WorkflowActorResponsibilityConfiguration : IEntityTypeConfiguration<WorkflowActorResponsibility>
+public sealed class WorkflowActorResponsibilityConfiguration() : Mapping<WorkflowActorResponsibility>(b =>
 {
-    public void Configure(EntityTypeBuilder<WorkflowActorResponsibility> b)
-    {
-        b.ToTable("WorkflowActorResponsibilities");
-        b.HasKey(x => x.WorkflowActorResponsibilityId);
-        b.Property(x => x.ResponsibilityKey).HasMaxLength(100).IsRequired();
-        b.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
-        b.Property(x => x.DisplayNameFa).HasMaxLength(200);
-        b.Property(x => x.Description).HasMaxLength(500);
-        b.Property(x => x.Kind).HasMaxLength(30).IsRequired();
-        b.Property(x => x.RequiredModule).HasMaxLength(60);
-        b.Property(x => x.RequiredAction).HasMaxLength(60);
-        b.Property(x => x.RoleName).HasMaxLength(100);
-        b.Property(x => x.ScopeType).HasMaxLength(30).IsRequired();
-        b.Property(x => x.ScopeValue).HasMaxLength(200);
-        b.Property(x => x.SelectionStrategy).HasMaxLength(20).IsRequired();
-        b.HasIndex(x => x.ResponsibilityKey).IsUnique();
-    }
-}
+    b.Length(100, x => x.ResponsibilityKey, x => x.RoleName);
+    b.Length(200, x => x.DisplayName, x => x.DisplayNameFa, x => x.ScopeValue);
+    b.Length(500, x => x.Description);
+    b.Length(30, x => x.Kind, x => x.ScopeType);
+    b.Length(60, x => x.RequiredModule, x => x.RequiredAction);
+    b.Length(20, x => x.SelectionStrategy);
+    b.HasIndex(x => x.ResponsibilityKey).IsUnique();
+});
 
-public class WorkflowActorResponsibilityPositionConfiguration : IEntityTypeConfiguration<WorkflowActorResponsibilityPosition>
+public sealed class WorkflowActorResponsibilityPositionConfiguration() : Mapping<WorkflowActorResponsibilityPosition>(b =>
 {
-    public void Configure(EntityTypeBuilder<WorkflowActorResponsibilityPosition> b)
-    {
-        b.ToTable("WorkflowActorResponsibilityPositions");
-        b.HasKey(x => x.WorkflowActorResponsibilityPositionId);
-        b.HasOne(x => x.Responsibility).WithMany(x => x.Positions).HasForeignKey(x => x.WorkflowActorResponsibilityId).OnDelete(DeleteBehavior.Cascade);
-        b.Restrict(x => x.Position);
-        b.HasIndex(x => new { x.WorkflowActorResponsibilityId, x.PositionId }).IsUnique();
-    }
-}
+    b.HasOne(x => x.Responsibility).WithMany(x => x.Positions).HasForeignKey(x => x.WorkflowActorResponsibilityId).OnDelete(DeleteBehavior.Cascade);
+    b.Restrict(x => x.Position);
+    b.HasIndex(x => new { x.WorkflowActorResponsibilityId, x.PositionId }).IsUnique();
+});
 
 /// <summary>تنظیمات سراسری ماژول (یک ردیف): روش تولید شماره‌ی قطعه و قالب آن.</summary>
-public class PartCatalogueSettingsConfiguration : IEntityTypeConfiguration<PartCatalogueSettings>
+public sealed class PartCatalogueSettingsConfiguration() : Mapping<PartCatalogueSettings>(b =>
 {
-    public void Configure(EntityTypeBuilder<PartCatalogueSettings> b)
-    {
-        b.ToTable("PartCatalogueSettings", t => t.HasCheckConstraint("CK_PartCatalogueSettings_Method", "[PartNoGenerationMethod] IN ('MANUAL','API')"));
-        b.HasKey(x => x.PartCatalogueSettingsId);
-        b.Property(x => x.SingletonKey).HasDefaultValue(1);
-        b.HasIndex(x => x.SingletonKey).IsUnique();   // حداکثر یک ردیف تنظیمات
-        b.Property(x => x.PartNoGenerationMethod).HasMaxLength(20).IsRequired().HasDefaultValue(PartNoGenerationMethods.Manual);
-        b.Property(x => x.PartNoFormat).HasMaxLength(50);
-    }
-}
+    b.ToTable("PartCatalogueSettings", t => t.HasCheckConstraint("CK_PartCatalogueSettings_Method", "[PartNoGenerationMethod] IN ('MANUAL','API')"));
+    b.Property(x => x.SingletonKey).HasDefaultValue(1);
+    b.HasIndex(x => x.SingletonKey).IsUnique();   // حداکثر یک ردیف تنظیمات
+    b.Property(x => x.PartNoGenerationMethod).HasMaxLength(20).IsRequired().HasDefaultValue(PartNoGenerationMethods.Manual);
+    b.Length(50, x => x.PartNoFormat);
+});
 
 /// <summary>The table of the model reliability.kpi-target: one row for each KPI key.</summary>
-public class KpiTargetConfiguration : IEntityTypeConfiguration<KpiTarget>
+public sealed class KpiTargetConfiguration() : Mapping<KpiTarget>(b =>
 {
-    public void Configure(EntityTypeBuilder<KpiTarget> b)
-    {
-        b.ToTable("KpiTargets");
-        b.HasKey(x => x.KpiTargetId);
-        b.Property(x => x.KpiKey).HasMaxLength(60).IsRequired();
-        b.HasIndex(x => x.KpiKey).IsUnique();
-        b.Property(x => x.TargetValue).HasPrecision(18, 4);
-        b.Property(x => x.WarnValue).HasPrecision(18, 4);
-    }
-}
+    b.Length(60, x => x.KpiKey);
+    b.HasIndex(x => x.KpiKey).IsUnique();
+    b.Property(x => x.TargetValue).HasPrecision(18, 4);
+    b.Property(x => x.WarnValue).HasPrecision(18, 4);
+});

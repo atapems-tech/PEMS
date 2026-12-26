@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class CauseEffect
 {
-    [Key]
     public int CauseEffectId { get; set; }
 
     // آلارم یا سیگنال ایجاد کننده

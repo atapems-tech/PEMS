@@ -13,25 +13,20 @@ namespace PEMS.Web.Definitions;
 /// of a lookup does. The rows are read as the signed-in user, in the order of the source, so a source they may not read gives no choices; <c>args</c> take the values of the request (the
 /// field's optionsArgs) as in a rows-pipeline. A row without a value is no choice.
 /// </summary>
-public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : IDataSourceProvider, IAccessGate<DataSourceRequest>
+public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
     public const string ProviderKey = "rows-options";
     public const int DefaultRows = 5000, MaxRows = 5000;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-options");
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
+        if (parameters is null) { errors.Required("/source", "source is the key of a grid data source."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-options");
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         if (parameters["value"] is { } value && !(Str(value) is { } column && Column.IsMatch(column))) errors.WrongType("/value", "value is the name of a column of the source.");
         if (!RecordLookups.IsLabel(Str(parameters["label"]))) errors.Required("/label", "label is a column of the rows, or a text with {column} places such as \"{unitName} - {title}\".");
-        return errors;
     }
 
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
