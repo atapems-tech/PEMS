@@ -237,9 +237,11 @@ def form_title(payload: dict):
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
     """Every old document the sections give: (member section, key, entry, pointer of the section entry)."""
     m, out = Model(key, doc), []
+    head = doc["payload"].get("model") or {}
+    own = f"{head.get('module')}.{head.get('slug')}."   # SCRUM-1424: an entry under this key gives a screen (arrangements.py)
     for section in SECTIONS:
         for k, e in (doc["payload"].get(section) or {}).items():
-            if not isinstance(e, dict):
+            if not isinstance(e, dict) or (section != "views" and k.startswith(own)):
                 continue   # list.page, detail.page: an address
             given = form(m, k, e) if section == FORM else [("pages", k, member(e, page(m, section, k, e), None)), *attached(m, k, e, e["title"])]
             out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
@@ -248,7 +250,9 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
 
 def pages_of(kind: str, payload: dict) -> list[str]:
     """The addresses of the pages a container holds, as members or as entries."""
-    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict))]
+    head = payload.get("model") or {}
+    own = f"{head.get('module')}.{head.get('slug')}."   # as in expand
+    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict) and (s == "views" or not k.startswith(own)))]
 
 
 def own_page(kind: str, payload: dict) -> str | None:
