@@ -113,8 +113,9 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
             else if (reader is not null)
             {
                 // the same check a data source gets: the operation exists, its arguments are its parameters, their sources are param:, literal: or context:
-                var parameters = new System.Text.Json.Nodes.JsonObject { ["model"] = load.Model, ["action"] = load.Action, ["args"] = new System.Text.Json.Nodes.JsonObject() };
-                foreach (var (name, source) in load.Args ?? new Dictionary<string, string> { ["id"] = "param:id" }) ((System.Text.Json.Nodes.JsonObject)parameters["args"]!)[name] = source;
+                var args = new JsonObject();
+                foreach (var (name, source) in load.Args ?? new Dictionary<string, string> { ["id"] = "param:id" }) args[name] = source;
+                var parameters = new JsonObject { ["model"] = load.Model, ["action"] = load.Action, ["args"] = args };
                 errors.AddRange(reader.Validate(parameters).Select(e => e with { Pointer = "/load" + e.Pointer }));
             }
         }
@@ -162,7 +163,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     private static string GroupOf(string component, string pointer)
     {
         var first = pointer.TrimStart('/').Split('/')[0];
-        return first.Length > 0 && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, first) ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
+        return first.Length > 0 && ComponentSettings.IsSetting(component, first) ? ComponentSettings.SettingsKey : ComponentSettings.InputsKey;
     }
 
     private readonly IPemsComponentRegistry _registry;
@@ -179,31 +180,35 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     /// <summary>What a page says about itself besides its parts: address, access and frame.</summary>
     private static void ValidateHead(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root["route"] is { } route && !(route is JsonValue rv && rv.GetValueKind() == JsonValueKind.String)) errors.WrongType("/route", "The route must be text.");
-        if (root["permission"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() == JsonValueKind.String)) errors.WrongType("/permission", "The permission must be text.");
-        if (root[RowGrantOpenGate.Property] is { } grant && !(grant is JsonValue gv && gv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)gv)))
-            errors.WrongType("/" + RowGrantOpenGate.Property, "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312).");
-        if (root["context"] is { } contextNode && !(contextNode is JsonValue cxv && cxv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)cxv) && ((string)cxv!).Length <= 100))
-            errors.WrongType("/context", "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
-        if (root["public"] is { } pub && pub.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.WrongType("/public", "public is true or false: a public page opens without signing in (the status page).");
-        if (root["frame"] is { } frame && !(frame is JsonValue fv && fv.GetValueKind() == JsonValueKind.String && (string?)fv is "card" or "showcase"))
+        errors.Expect(root["route"], IsWord, "/route", "The route must be text.");
+        errors.Expect(root["permission"], IsWord, "/permission", "The permission must be text.");
+        errors.Expect(root[RowGrantOpenGate.Property], grant => !string.IsNullOrWhiteSpace(Str(grant)), "/" + RowGrantOpenGate.Property,
+            "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312).");
+        errors.Expect(root["context"], context => Str(context) is { Length: <= 100 } key && !string.IsNullOrWhiteSpace(key), "/context",
+            "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
+        errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
+        if (root["frame"] is { } frame && Str(frame) is not ("card" or "showcase"))
             errors.Add(new("/frame", "invalid", "Def_Err_Type", "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
     }
+
+    private static bool IsWord(JsonNode node) => Str(node) is not null;
+
+    /// <summary>A text in one language or more: <c>{ "en": ..., "fa": ... }</c>.</summary>
+    private static bool IsTexts(JsonNode node) => node is JsonObject { Count: > 0 } && IsTextMap(node);
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
         errors.ExpectOnly(root, Allowed, "", "a property of a page");
-        if (root[PEMS.Application.Definitions.PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // SCRUM-1241: the details page this list page holds
-        if (root["layout"] is not JsonValue lv || lv.GetValueKind() != JsonValueKind.String || string.IsNullOrWhiteSpace((string?)lv))
-            errors.Required("/layout", "A page needs a layout key.");
+        if (root[PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // SCRUM-1241: the details page this list page holds
+        if (string.IsNullOrWhiteSpace(Str(root["layout"]))) errors.Required("/layout", "A page needs a layout key.");
         ValidateHead(root, errors);
 
         // SCRUM-589: a page may be a template (a component definition that supplies the regions) with its arguments; its own regions are added after the template's
-        var template = root["template"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : null;
+        var template = Str(root["template"]);
         if (root["template"] is not null && string.IsNullOrWhiteSpace(template)) errors.WrongType("/template", "template is the key of a component definition.");
-        if (root["args"] is { } args && args is not JsonObject) errors.WrongType("/args", "args is an object.");
+        errors.Expect(root["args"], args => args is JsonObject, "/args", "args is an object.");
         if (root["args"] is not null && template is null) errors.Overlap("/args", "args needs a template.");
         if (root["regions"] is null && template is not null) return errors;
         if (root["regions"] is not JsonObject regions) { errors.Required("/regions", "A page needs regions (an object of instance lists) or a template."); return errors; }
@@ -215,7 +220,11 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
             if (list is not JsonArray items) { errors.WrongType($"/regions/{region}", "A region is a list of component instances."); continue; }
             for (var i = 0; i < items.Count; i++)
             {
-                if (++count > limits.MaxInstancesPerPage) { errors.Add(new("/regions", "too-many-instances", "Def_Err_TooMany", $"A page may hold at most {limits.MaxInstancesPerPage} component instances.")); return errors; }
+                if (++count > limits.MaxInstancesPerPage)
+                {
+                    errors.Add(new("/regions", "too-many-instances", "Def_Err_TooMany", $"A page may hold at most {limits.MaxInstancesPerPage} component instances."));
+                    return errors;
+                }
                 ValidatePart(items[i], $"/regions/{region}/{i}", ids, errors);
             }
         }
@@ -228,47 +237,61 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         if (node is not JsonObject inst) { errors.WrongType(at, "A component instance is an object."); return; }
         errors.ExpectOnly(inst, AllowedInstance, at, "a property of a component instance");
 
-        var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
+        var id = Str(inst["id"]);
         if (string.IsNullOrWhiteSpace(id)) errors.Required(at + "/id", "An instance needs an id.");
         else if (!ids.Add(id)) errors.Duplicate(at + "/id", $"The instance id '{id}' is used twice on this page.");
 
-        if (inst["permission"] is { } instPermission && !(instPermission is JsonValue ipv && ipv.GetValueKind() == JsonValueKind.String))
-            errors.WrongType(at + "/permission", "The permission of an instance must be text.");   // SCRUM-1270
+        errors.Expect(inst["permission"], IsWord, at + "/permission", "The permission of an instance must be text.");   // SCRUM-1270
 
-        var component = inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? (string?)cv : null;
+        var component = Str(inst["component"]);
         if (string.IsNullOrWhiteSpace(component)) { errors.Required(at + "/component", "An instance needs a component key."); return; }
         if (ComponentTemplate.IsDefinitionRef(component)) return;   // a component definition (SCRUM-589): its arguments are checked when it is expanded
-        if (!_registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase)) { errors.Add(new(at + "/component", "unknown-component", "Def_Err_UnknownComponent", $"'{component}' is not a registered component.")); return; }
+        if (!_registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))
+        {
+            errors.Add(new(at + "/component", "unknown-component", "Def_Err_UnknownComponent", $"'{component}' is not a registered component."));
+            return;
+        }
 
         // visible is an expression (ADR-0015): it must parse and read only the variables a page offers; checked at load, not at run time
-        if (inst["visible"] is { } visible)
-        {
-            if (visible is JsonValue vv && vv.GetValueKind() == JsonValueKind.String)
-            {
-                if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile((string)vv!, out _, out var ex, PageExpressionRoots))
-                    errors.Add(new(at + "/visible", ex!.Code, "Def_Err_Expression", ex.Message));
-            }
-            else errors.WrongType(at + "/visible", "visible is an expression (text).");
-        }
+        if (Str(inst["visible"]) is { } visible) errors.CheckExpression(visible, PageExpressionRoots, at + "/visible");
+        else errors.Expect(inst["visible"], IsWord, at + "/visible", "visible is an expression (text).");
         PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors);   // SCRUM-1385
         ValidatePlace(inst, at, errors);
         PageBindingCheck.Run(inst["bindings"], at + "/bindings", errors);
 
-        // SCRUM-1217 (guideline 10 section 0.4a): a rendered component is name + settings + inputs; each option sits in its own group
-        var wrongGroup = false;
-        foreach (var group in new[] { PEMS.UI.Abstractions.ComponentSettings.SettingsKey, PEMS.UI.Abstractions.ComponentSettings.InputsKey })
+        if (!GroupsFit(inst, component, at, errors)) return;
+        foreach (var e in _catalog.Validate(component, ComponentSettings.Options(inst).ToJsonString(), Bound(component, inst["bindings"] as JsonObject)).Errors)
+            errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
+    }
+
+    /// <summary>SCRUM-1217 (guideline 10 section 0.4a): a rendered component is name + settings + inputs; each option sits in its own group. False when a group is no object.</summary>
+    private static bool GroupsFit(JsonObject inst, string component, string at, List<DefinitionFieldError> errors)
+    {
+        const string settings = ComponentSettings.SettingsKey, inputs = ComponentSettings.InputsKey;
+        var fit = true;
+        foreach (var (group, other, word) in new[] { (settings, inputs, "an input"), (inputs, settings, "a setting") })
         {
             if (inst[group] is null) continue;
-            if (inst[group] is not JsonObject groupValues) { errors.WrongType(at + "/" + group, $"The {group} are an object."); wrongGroup = true; continue; }
-            foreach (var name in groupValues.Select(x => x.Key))
-                if (PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, name) != (group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey))
-                    errors.Add(new(at + "/" + group + "/" + name, "wrong-group", "Def_Err_WrongGroup", $"'{name}' is {(group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey ? "an input" : "a setting")} of {component}: write it under {(group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey ? PEMS.UI.Abstractions.ComponentSettings.InputsKey : PEMS.UI.Abstractions.ComponentSettings.SettingsKey)}."));
+            if (inst[group] is not JsonObject options) { errors.WrongType(at + "/" + group, $"The {group} are an object."); fit = false; continue; }
+            foreach (var name in options.Select(x => x.Key).Where(name => ComponentSettings.IsSetting(component, name) != (group == settings)))
+                errors.Add(new($"{at}/{group}/{name}", "wrong-group", "Def_Err_WrongGroup", $"'{name}' is {word} of {component}: write it under {other}."));
         }
-        if (wrongGroup) return;
-        var options = PEMS.UI.Abstractions.ComponentSettings.Options(inst);
-        var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("workflowHistory")) supplied.Add("entries"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); if (bnds["fill"] is JsonObject fill) supplied.AddRange(KindChecks.Str(fill["into"]) is { } into ? [into] : _catalog.Get(component).Options.AsObject()["properties"] is JsonObject all ? all.Select(x => x.Key) : []); }
-        foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
-            errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
+        return fit;
+    }
+
+    /// <summary>The options each binding fills, so a part that has it needs not give them.</summary>
+    private static readonly IReadOnlyList<(string Binding, string[] Options)> FilledBy =
+        [("steps", ["steps"]), ("navItems", ["items"]), ("threadItems", ["comments"]), ("workflowHistory", ["entries"]), ("matrix", ["rows", "columns"])];
+
+    private List<string> Bound(string component, JsonObject? bindings)
+    {
+        if (bindings is null) return [];
+        var bound = FilledBy.Where(b => bindings.ContainsKey(b.Binding)).SelectMany(b => b.Options).ToList();
+        if (bindings["each"]?["map"] is JsonObject map) bound.AddRange(map.Select(x => x.Key.Split('.')[0]));
+        if (bindings["fill"] is not JsonObject fill) return bound;
+        if (Str(fill["into"]) is { } into) bound.Add(into);
+        else if (_catalog.Get(component).Options.AsObject()["properties"] is JsonObject all) bound.AddRange(all.Select(x => x.Key));
+        return bound;
     }
 
     /// <summary>SCRUM-944: the layout grid (col, row) and the card frame of a part.</summary>
@@ -276,26 +299,19 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     {
         if (inst["col"] is { } col)
         {
-            if (col is not JsonObject co || co.Count == 0) errors.WrongType(at + "/col", "col is an object of widths: xs, sm, md, lg, xl, xxl.");
+            if (col is not JsonObject { Count: > 0 } widths) errors.WrongType(at + "/col", "col is an object of widths: xs, sm, md, lg, xl, xxl.");
             else
-                foreach (var (bp, width) in co)
-                    if (!PageRenderer.ColWidths.Contains(bp)) errors.Unknown(at + "/col/" + bp, $"'{bp}' is not a breakpoint (xs, sm, md, lg, xl, xxl).");
-                    else if (!(width is JsonValue wv && (wv.TryGetValue<int>(out var w) && w is >= 1 and <= 12 || wv.GetValueKind() == JsonValueKind.String && (string?)wv is "auto" or "")))
-                        errors.Add(new(at + "/col/" + bp, "invalid", "Def_Err_Type", "A width is 1 to 12, \"auto\" or \"\" (equal)."));
+                foreach (var (size, width) in widths)
+                    if (!PageRenderer.ColWidths.Contains(size)) errors.Unknown(at + "/col/" + size, $"'{size}' is not a breakpoint (xs, sm, md, lg, xl, xxl).");
+                    else if (WholeNumber(width) is not (>= 1 and <= 12) && Str(width) is not ("auto" or ""))
+                        errors.Add(new(at + "/col/" + size, "invalid", "Def_Err_Type", "A width is 1 to 12, \"auto\" or \"\" (equal)."));
         }
-        if (inst["row"] is { } rowStart && !(rowStart is JsonValue rsv && rsv.GetValueKind() == JsonValueKind.String && (string?)rsv == "new"))
-            errors.Add(new(at + "/row", "invalid", "Def_Err_Type", "row is \"new\": the part starts a new row."));
+        if (inst["row"] is { } row && Str(row) != "new") errors.Add(new(at + "/row", "invalid", "Def_Err_Type", "row is \"new\": the part starts a new row."));
         if (inst["row"] is not null && inst["col"] is null) errors.Overlap(at + "/row", "row needs col.");
-        if (inst["card"] is { } cardNode)
-        {
-            if (cardNode is not JsonObject cardObj) errors.WrongType(at + "/card", "card is an object: { title }.");
-            else
-            {
-                foreach (var extra in cardObj.Select(x => x.Key).Where(k => k != "title")) errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
-                if (cardObj["title"] is { } cardTitle && !(cardTitle is JsonValue ctv && ctv.GetValueKind() == JsonValueKind.String || cardTitle is JsonObject cto && cto.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
-                    errors.WrongType(at + "/card/title", "title is a text: { \"en\": ..., \"fa\": ... }.");
-            }
-        }
+        if (inst["card"] is not { } node) return;
+        if (node is not JsonObject card) { errors.WrongType(at + "/card", "card is an object: { title }."); return; }
+        foreach (var extra in card.Select(x => x.Key).Where(k => k != "title")) errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
+        errors.Expect(card["title"], title => IsWord(title) || IsTextMap(title), at + "/card/title", "title is a text: { \"en\": ..., \"fa\": ... }.");
     }
 
     /// <summary>SCRUM-1241: <c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details again).</summary>
@@ -305,10 +321,9 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         if (node is not JsonObject block) { errors.WrongType(at, "details is an object: { title, description, payload }."); return; }
         errors.ExpectOnly(block, CatalogInputs.Of("page.details"), at, "a property of details");
         foreach (var name in new[] { "title", "description" })
-            if (block[name] is { } text && !(text is JsonObject to && to.Count > 0 && to.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
-                errors.WrongType(at + "/" + name, name + " is a text: { \"en\": ..., \"fa\": ... }.");
+            errors.Expect(block[name], IsTexts, at + "/" + name, name + " is a text: { \"en\": ..., \"fa\": ... }.");
         if (block["payload"] is not JsonObject payload) { errors.Required(at + "/payload", "details needs the payload of the details page."); return; }
-        if (payload.ContainsKey(PEMS.Application.Definitions.PageDetails.Property)) { errors.Overlap(at + "/payload/details", "A details page cannot hold details again."); return; }
+        if (payload.ContainsKey(PageDetails.Property)) { errors.Overlap(at + "/payload/details", "A details page cannot hold details again."); return; }
         foreach (var e in Validate(payload.ToJsonString(), limits)) errors.Add(e with { Pointer = at + "/payload" + e.Pointer });
     }
 
@@ -327,10 +342,10 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     {
         var refs = new List<DefinitionRef>();
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
-        if (root[PEMS.Application.Definitions.PageDetails.Property] is JsonObject details && details["payload"] is JsonObject detailsPayload && !detailsPayload.ContainsKey(PEMS.Application.Definitions.PageDetails.Property))
+        if (root[PageDetails.Property] is JsonObject details && details["payload"] is JsonObject detailsPayload && !detailsPayload.ContainsKey(PageDetails.Property))
             refs.AddRange(ReferencesOf(detailsPayload.ToJsonString()));   // SCRUM-1241: what the held details page uses
-        if (root["layout"] is JsonValue layoutKey && layoutKey.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)layoutKey)) refs.Add(new DefinitionRef("layout", (string)layoutKey!, "frames"));
-        if (root["template"] is JsonValue tpl && tpl.GetValueKind() == JsonValueKind.String) refs.Add(new DefinitionRef("component-definition", (string)tpl!, "templates"));
+        if (Str(root["layout"]) is { } layout && !string.IsNullOrWhiteSpace(layout)) refs.Add(new DefinitionRef("layout", layout, "frames"));
+        if (Str(root["template"]) is { } template) refs.Add(new DefinitionRef("component-definition", template, "templates"));
         // the /d/{key} urls in the arguments of a template are bindings too (the template puts them into a grid)
         if (root["args"] is JsonObject templateArgs) refs.AddRange(SourcesIn(templateArgs, "binds"));
         if (root["regions"] is JsonObject regions)
@@ -341,13 +356,13 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     /// <summary>What a part of a page or of a component definition uses (SCRUM-437): its component, the sources it is bound to or reads ("/d/{key}"), and the action a button runs.</summary>
     internal static IEnumerable<DefinitionRef> ReferencesOfPart(JsonObject part)
     {
-        var component = KindChecks.Str(part["component"]);
+        var component = Str(part["component"]);
         if (component is not null) yield return ComponentTemplate.IsDefinitionRef(component) ? new("component-definition", ComponentTemplate.KeyOf(component), "renders") : new("component", component, "renders");
         foreach (var binding in new[] { "matrix", "chart", "record" })
             foreach (var bound in SourcesIn(((part["bindings"] as JsonObject)?[binding] as JsonObject)?["source"], "binds")) yield return bound;
-        var options = PEMS.UI.Abstractions.ComponentSettings.Options(part);
+        var options = ComponentSettings.Options(part);
         foreach (var read in SourcesIn(options, "reads")) yield return read;
-        if (component == "action-button" && KindChecks.Str(options["action"]) is { } action) yield return new("action", action, "runs");
+        if (component == "action-button" && Str(options["action"]) is { } action) yield return new("action", action, "runs");
     }
 
     // the sources whose address a text is; a component definition may end it with a parameter ("/d/{key}${asked}")

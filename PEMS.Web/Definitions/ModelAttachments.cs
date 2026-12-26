@@ -103,28 +103,36 @@ public static class ModelAttachments
         const string at = "/" + Property;
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType(at, "attachments is { link, folder, profile, maxFileMb, access }, { fields, access } or { own, access }."); return; }
-        foreach (var (name, _) in o)
-            if (!Allowed.Contains(name)) errors.Unknown(at + "/" + name, $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb, access, fields, own).");
+        errors.ExpectOnly(o, Allowed, at, "a property of attachments (link, folder, profile, maxFileMb, access, fields, own)");
         RecordRowAccess.Validate(o[AccessProperty], type, errors, $"{at}/{AccessProperty}");
         if (o[FieldsProperty] is not null || o[OwnProperty] is not null)
         {
-            var name = o[FieldsProperty] is not null ? FieldsProperty : OwnProperty;
-            foreach (var (other, _) in o)
-                if (other != name && other != AccessProperty && Allowed.Contains(other)) errors.Unknown($"{at}/{other}", $"attachments with {name} has only access besides.");
-            if (o[name] is not JsonArray list || name == FieldsProperty && list.Count == 0) { errors.WrongType($"{at}/{name}", $"{name} is a list of names."); return; }
-            for (var i = 0; i < list.Count; i++)
-                if (name == FieldsProperty ? type.Field(EntityJson.Str(list[i]) ?? "") is not { Type: "number" or "lookup" } : LinkProperty(EntityJson.Str(list[i])) is null)
-                    errors.UnknownField($"{at}/{name}/{i}", name == FieldsProperty ? "fields names number or lookup fields of the model that hold the number of a file."
-                        : "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId).");
+            ValidateHolder(o, o[FieldsProperty] is not null, type, errors, at);
             return;
         }
         if (LinkProperty(EntityJson.Str(o["link"])) is null)
             errors.UnknownField(at + "/link", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId).");
         if (EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
             errors.Add(new(at + "/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example docs/files)."));
-        if (o["profile"] is { } profile && (EntityJson.Str(profile) is not { } p || !FileUploadAction.ProfileNames.Contains(p, StringComparer.Ordinal)))
+        if (o["profile"] is { } profile && !IsOneOf(profile, FileUploadAction.ProfileNames))
             errors.Add(new(at + "/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
         errors.ExpectRange(o["maxFileMb"], 1, MaxFileMb, at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
+    }
+
+    /// <summary>SCRUM-1417: a model whose records hold files in <paramref name="fields"/> of their own, or a file model that names the link columns that own nothing.</summary>
+    private static void ValidateHolder(JsonObject o, bool fields, RecordType type, List<DefinitionFieldError> errors, string at)
+    {
+        var name = fields ? FieldsProperty : OwnProperty;
+        foreach (var other in o.Select(p => p.Key).Where(p => p != name && p != AccessProperty && Allowed.Contains(p))) errors.Unknown($"{at}/{other}", $"attachments with {name} has only access besides.");
+        if (o[name] is not JsonArray list || fields && list.Count == 0) { errors.WrongType($"{at}/{name}", $"{name} is a list of names."); return; }
+        for (var i = 0; i < list.Count; i++)
+        {
+            var column = Str(list[i]);
+            if (fields && type.Field(column ?? "") is not { Type: "number" or "lookup" })
+                errors.UnknownField($"{at}/{name}/{i}", "fields names number or lookup fields of the model that hold the number of a file.");
+            if (!fields && LinkProperty(column) is null)
+                errors.UnknownField($"{at}/{name}/{i}", "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId).");
+        }
     }
 
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
