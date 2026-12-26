@@ -14,20 +14,19 @@
         "recordType": "services-settings",
         "columns": { "titleFa": "title-fa", "flightQuotaPerYear": "flight-quota-per-year" },
         "views": [{ "key": "services-settings" }]
-      },
-      "origin": { "kind": "model", "key": "services.settings", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "title", "maxLength": 100, "required": true },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       {
         "slug": "flight-quota-per-year",
         "type": "number",
         "title": { "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)", "en": "Flights per person per year (default for the groups)" },
         "min": 0
       },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "services.settings.list": {

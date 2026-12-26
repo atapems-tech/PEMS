@@ -35,15 +35,14 @@
       { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },
       { "slug": "inspection-record", "type": "lookup", "title": { "en": "Inspection record", "fa": "بازرسی" }, "target": "assets.inspection" },
       { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
-      { "slug": "recommended-action", "type": "text", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
-      { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
+      { "slug": "recommended-action", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
+      { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
       { "slug": "failure-mode", "type": "lookup", "title": { "en": "Failure mode", "fa": "حالت خرابی" }, "target": "maintenance.failure-mode" },
       { "slug": "failure-cause", "type": "lookup", "title": { "en": "Failure cause", "fa": "علت خرابی" }, "target": "maintenance.failure-cause" },
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
       {
         "slug": "status",
-        "type": "text",
         "multiline": true,
         "default": "Open",
         "choices": [
@@ -79,7 +78,7 @@
                 "resetUrl": "/p/findings",
                 "fields": [
                   { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
+                  { "name": "status", "value": "{{params.status}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.finding.status.options", "valueField": "value" }] }
@@ -93,7 +92,7 @@
                 "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
                 "idField": "findingId",
                 "columns": [
-                  { "key": "equipment", "width": 140 },
+                  { "key": "equipment" },
                   { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
                   { "field": "condition", "width": 110 },
                   { "field": "description", "width": 300 },
@@ -104,20 +103,15 @@
                   { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
                   { "field": "workRequestId", "width": 110, "type": "number" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 320,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "wr",
                         "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
-                        "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
-                        "method": "get"
+                        "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}"
                       },
-                      { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": "get" },
-                      { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}", "method": "get" }
+                      { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}" },
+                      { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}" }
                     ]
                   }
                 ]

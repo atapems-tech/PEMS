@@ -14,15 +14,14 @@
         "recordType": "services-staff-evaluation-line",
         "columns": { "evaluationId": "evaluation", "criterionId": "criterion", "maxScore": "max-score", "itemOrder": "item-order" },
         "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }]
-      },
-      "origin": { "kind": "model", "key": "services.staff-evaluation-line", "props": ["titleField", "fields", "rules", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "required": true, "target": "services.staff-evaluation" },
       { "slug": "criterion", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "services.staff-criterion" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (تا وزن معیار)", "en": "Score (up to the criterion weight)" }, "min": 0, "max": 100 },
       { "slug": "max-score", "type": "number", "title": { "fa": "وزن معیار", "en": "Criterion weight" }, "min": 0, "max": 100 },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "rules": {

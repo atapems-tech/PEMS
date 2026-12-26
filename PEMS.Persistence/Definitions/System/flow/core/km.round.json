@@ -9,7 +9,7 @@
     "en": "The unit reviews its critical knowledge once a year and the process owner approves the round."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "round", "origin": { "kind": "workflow", "key": "km.round", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "round" },
     "statuses": [
       { "slug": "unit-review", "title": { "fa": "بررسی واحد", "en": "Unit review" }, "initial": true },
       { "slug": "owner-approval", "title": { "fa": "تأیید متولی فرآیند", "en": "Process owner approval" } },

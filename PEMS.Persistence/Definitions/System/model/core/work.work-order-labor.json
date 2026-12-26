@@ -31,12 +31,12 @@
       },
       { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "work-date", "type": "datetime", "title": { "en": "Work date", "fa": "تاریخ کار" }, "required": true },
-      { "slug": "regular-hours", "type": "decimal", "title": { "en": "Regular hours", "fa": "ساعت عادی" }, "precision": 18, "scale": 2 },
-      { "slug": "overtime-hours", "type": "decimal", "title": { "en": "Overtime hours", "fa": "ساعت اضافه‌کاری" }, "precision": 18, "scale": 2 },
-      { "slug": "rate", "type": "decimal", "title": { "en": "Rate", "fa": "نرخ" }, "precision": 18, "scale": 2 },
-      { "slug": "overtime-rate", "type": "decimal", "title": { "en": "Overtime rate", "fa": "نرخ اضافه‌کاری" }, "precision": 18, "scale": 2 },
-      { "slug": "labor-cost", "type": "decimal", "title": { "en": "Labor cost", "fa": "هزینه نیروی کار" }, "precision": 18, "scale": 2 },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true }
+      { "slug": "regular-hours", "type": "decimal", "title": { "en": "Regular hours", "fa": "ساعت عادی" } },
+      { "slug": "overtime-hours", "type": "decimal", "title": { "en": "Overtime hours", "fa": "ساعت اضافه‌کاری" } },
+      { "slug": "rate", "type": "decimal", "title": { "en": "Rate", "fa": "نرخ" } },
+      { "slug": "overtime-rate", "type": "decimal", "title": { "en": "Overtime rate", "fa": "نرخ اضافه‌کاری" } },
+      { "slug": "labor-cost", "type": "decimal", "title": { "en": "Labor cost", "fa": "هزینه نیروی کار" } },
+      { "slug": "notes", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create"],

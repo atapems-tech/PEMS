@@ -6,7 +6,7 @@
   "title": { "en": "Model designer: choices of a field", "fa": "طراح مدل: گزینه‌های یک فیلد" },
   "description": { "en": "The choices of one field of a model (open it with ?key=module.model&field=slug)", "fa": "گزینه‌های یک فیلد مدل (با ?key=module.model&field=slug باز کنید)" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-model-choices", "origin": { "kind": "page", "key": "designer-model-choices" } },
+    "screen": { "module": "core", "slug": "designer-model-choices" },
     "pages": {
       "designer-model-choices": {
         "title": { "en": "Model designer: choices of a field", "fa": "طراح مدل: گزینه‌های یک فیلد" },
@@ -25,7 +25,7 @@
             {
               "id": "add-choice",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Add a choice", "fa": "افزودن گزینه" }, "href": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}" }
             }
           ],
@@ -33,9 +33,8 @@
             {
               "id": "choices-title",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "Choices", "fa": "گزینه‌ها" } },
+                { "level": 2, "text": { "en": "Choices", "fa": "گزینه‌ها" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Each choice has a slug (the stored value) and its names in English and Persian. The slug is unique among the choices of this field.",
                     "fa": "هر گزینه یک شناسه (مقدار ذخیره‌شده) و نام انگلیسی و فارسی دارد. شناسه در میان گزینه‌های همین فیلد یکتاست."
@@ -46,7 +45,7 @@
             {
               "id": "choices",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "choices",
                 "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
@@ -57,17 +56,9 @@
                   { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 220, "sortable": false, "filterable": false },
                   { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 300,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      {
-                        "key": "edit",
-                        "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit",
-                        "method": "get"
-                      },
+                      { "key": "edit", "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit" },
                       { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
                       { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
                       {

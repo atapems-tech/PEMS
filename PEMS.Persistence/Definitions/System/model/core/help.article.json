@@ -183,53 +183,39 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 150, "normalize": ["trim"], "unique": true },
+      { "slug": "code", "maxLength": 150, "normalize": ["trim"], "unique": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته", "en": "Category" }, "target": "help.category" },
-      { "slug": "article-type", "type": "text", "title": { "fa": "نوع مقاله", "en": "Article type" }, "maxLength": 30 },
-      { "slug": "help-key", "type": "text", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      { "slug": "relevant-roles", "type": "text", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
+      { "slug": "article-type", "title": { "fa": "نوع مقاله", "en": "Article type" }, "maxLength": 30 },
+      { "slug": "help-key", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "relevant-roles", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" }, "default": 0 },
       { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "normalize": ["trim"], "twin": "title-fa" },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "normalize": ["trim"], "twin": "title-fa" },
       {
         "slug": "summary",
-        "type": "text",
         "title": { "fa": "خلاصه (انگلیسی)", "en": "Summary (English)" },
         "maxLength": 1000,
         "multiline": true,
         "normalize": ["trim"],
         "twin": "summary-fa"
       },
-      {
-        "slug": "content",
-        "type": "text",
-        "title": { "fa": "محتوا (انگلیسی)", "en": "Content (English)" },
-        "multiline": true,
-        "sanitize": "rich-text",
-        "twin": "content-fa"
-      },
-      { "slug": "keywords", "type": "text", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000 },
-      { "slug": "title-fa", "type": "text", "maxLength": 300, "normalize": ["trim"] },
-      { "slug": "summary-fa", "type": "text", "title": { "fa": "خلاصه (فارسی)", "en": "Summary (Persian)" }, "maxLength": 1000, "multiline": true, "normalize": ["trim"] },
-      { "slug": "content-fa", "type": "text", "title": { "fa": "محتوا (فارسی)", "en": "Content (Persian)" }, "multiline": true, "sanitize": "rich-text" },
-      { "slug": "keywords-fa", "type": "text", "title": { "fa": "کلیدواژه‌ها (فارسی)", "en": "Search keywords (Persian)" }, "maxLength": 1000 },
-      { "slug": "related", "type": "text", "title": { "fa": "مقاله‌های مرتبط", "en": "Related articles" }, "maxLength": 500 },
-      {
-        "slug": "std-identifier",
-        "type": "text",
-        "title": { "fa": "شناسه‌ی استاندارد", "en": "Standard identifier" },
-        "maxLength": 50,
-        "normalize": ["trim", "collapse"]
-      },
-      { "slug": "std-issuer", "type": "text", "title": { "fa": "سازمان منتشرکننده", "en": "Issuing organization" }, "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "std-edition", "type": "text", "title": { "fa": "ویرایش یا سال", "en": "Edition or year" }, "maxLength": 200 },
-      { "slug": "std-url", "type": "text", "title": { "fa": "نشانی مرجع رسمی", "en": "Official reference URL" }, "maxLength": 500 },
-      { "slug": "std-module", "type": "text", "title": { "fa": "ماژول مرتبط", "en": "Related module" }, "maxLength": 200 },
-      { "slug": "std-applicability", "type": "text", "title": { "fa": "کاربردپذیری", "en": "Applicability" }, "maxLength": 30 },
-      { "slug": "std-verification", "type": "text", "title": { "fa": "راستی‌آزمایی", "en": "Verification" }, "maxLength": 30 },
-      { "slug": "std-implementation", "type": "text", "title": { "fa": "پیاده‌سازی در PEMS", "en": "PEMS implementation" }, "maxLength": 40 },
-      { "slug": "std-evidence", "type": "text", "title": { "fa": "مسیر شواهد", "en": "Evidence path" }, "maxLength": 300 },
-      { "slug": "std-notes", "type": "text", "title": { "fa": "یادداشت‌ها", "en": "Notes" }, "maxLength": 1000, "multiline": true }
+      { "slug": "content", "title": { "fa": "محتوا (انگلیسی)", "en": "Content (English)" }, "multiline": true, "sanitize": "rich-text", "twin": "content-fa" },
+      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000 },
+      { "slug": "title-fa", "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "summary-fa", "title": { "fa": "خلاصه (فارسی)", "en": "Summary (Persian)" }, "maxLength": 1000, "multiline": true, "normalize": ["trim"] },
+      { "slug": "content-fa", "title": { "fa": "محتوا (فارسی)", "en": "Content (Persian)" }, "multiline": true, "sanitize": "rich-text" },
+      { "slug": "keywords-fa", "title": { "fa": "کلیدواژه‌ها (فارسی)", "en": "Search keywords (Persian)" }, "maxLength": 1000 },
+      { "slug": "related", "title": { "fa": "مقاله‌های مرتبط", "en": "Related articles" }, "maxLength": 500 },
+      { "slug": "std-identifier", "title": { "fa": "شناسه‌ی استاندارد", "en": "Standard identifier" }, "maxLength": 50, "normalize": ["trim", "collapse"] },
+      { "slug": "std-issuer", "title": { "fa": "سازمان منتشرکننده", "en": "Issuing organization" }, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "std-edition", "title": { "fa": "ویرایش یا سال", "en": "Edition or year" }, "maxLength": 200 },
+      { "slug": "std-url", "title": { "fa": "نشانی مرجع رسمی", "en": "Official reference URL" }, "maxLength": 500 },
+      { "slug": "std-module", "title": { "fa": "ماژول مرتبط", "en": "Related module" }, "maxLength": 200 },
+      { "slug": "std-applicability", "title": { "fa": "کاربردپذیری", "en": "Applicability" }, "maxLength": 30 },
+      { "slug": "std-verification", "title": { "fa": "راستی‌آزمایی", "en": "Verification" }, "maxLength": 30 },
+      { "slug": "std-implementation", "title": { "fa": "پیاده‌سازی در PEMS", "en": "PEMS implementation" }, "maxLength": 40 },
+      { "slug": "std-evidence", "title": { "fa": "مسیر شواهد", "en": "Evidence path" }, "maxLength": 300 },
+      { "slug": "std-notes", "title": { "fa": "یادداشت‌ها", "en": "Notes" }, "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -251,7 +237,7 @@
         "title": { "en": "Help administration", "fa": "مدیریت راهنما" },
         "description": { "en": "Help articles (page definition)", "fa": "مقاله‌های راهنما (تعریف صفحه)" },
         "columns": [
-          { "key": "code", "width": 160, "header": null },
+          { "key": "code", "width": 160 },
           { "key": "title", "width": 300, "header": null },
           { "key": "categoryName", "width": 180 },
           { "key": "articleType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
@@ -466,7 +452,7 @@
         "table": "def:related-table",
         "buttons": [{ "key": "open", "url": "/p/help-article-view?code={code}" }],
         "buttonsWidth": 120,
-        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type", "width": 140 }],
+        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type" }],
         "args": { "id": "related", "idField": "id", "title": null }
       }
     },
@@ -982,7 +968,7 @@
                 "resetUrl": "/p/help",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "categoryId", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "value": "{{params.categoryId}}", "options": [] }
+                  { "name": "categoryId", "label": { "en": "Category", "fa": "دسته" }, "value": "{{params.categoryId}}", "options": [] }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/help-categories", "valueField": "value", "labelField": "label" }] }
@@ -1015,7 +1001,7 @@
             {
               "id": "ask",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": {
                 "label": { "en": "Ask PEMS AI about this article", "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله" },
                 "href": "/f/help-ask?articleCode={{params.code|url}}"
@@ -1037,7 +1023,7 @@
               },
               "bindings": { "record": { "source": "/d/help-article-row?f.code={{params.code|url}}", "first": true } }
             },
-            { "id": "h-related", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
+            { "id": "h-related", "blocks": [{ "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
             { "id": "related", "component": "def:help-article-related", "inputs": { "asked": "?f.code={{params.code|url}}" } }
           ]
         },

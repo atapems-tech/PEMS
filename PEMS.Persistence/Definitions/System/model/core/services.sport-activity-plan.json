@@ -20,12 +20,11 @@
           { "column": "venueId", "field": "venue", "recordType": "services-sport-venue", "value": "code" }
         ],
         "views": [{ "key": "services-sport-activity-plan", "columns": { "activityName": "activity", "disciplineName": "discipline", "venueName": "venue" } }]
-      },
-      "origin": { "kind": "model", "key": "services.sport-activity-plan", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 61, "key": "services-sport-activity-plan" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },
+      { "slug": "number", "maxLength": 30, "numbering": "SP-{jyyyy}-{seq:4}" },
       { "slug": "activity-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
       {
         "slug": "activity",
@@ -67,13 +66,13 @@
           { "slug": "other", "title": { "fa": "سایر اماکن", "en": "Other venue" } }
         ]
       },
-      { "slug": "occasion", "type": "text", "title": { "fa": "مناسبت", "en": "Occasion" }, "maxLength": 150 },
+      { "slug": "occasion", "title": { "fa": "مناسبت", "en": "Occasion" }, "maxLength": 150 },
       { "slug": "planned-participants", "type": "number", "title": { "fa": "شرکت‌کننده‌ی پیش‌بینی‌شده", "en": "Planned participants" }, "min": 0 },
-      { "slug": "planned-cost", "type": "decimal", "title": { "fa": "هزینه‌ی پیش‌بینی‌شده", "en": "Planned cost" }, "precision": 18, "scale": 0, "min": 0 },
+      { "scale": 0, "slug": "planned-cost", "type": "decimal", "title": { "fa": "هزینه‌ی پیش‌بینی‌شده", "en": "Planned cost" }, "min": 0 },
       { "slug": "participants", "type": "number", "title": { "fa": "شرکت‌کننده (واقعی)", "en": "Participants (actual)" }, "min": 0 },
-      { "slug": "cost", "type": "decimal", "title": { "fa": "هزینه (واقعی)", "en": "Cost (actual)" }, "precision": 18, "scale": 0, "min": 0 },
+      { "scale": 0, "slug": "cost", "type": "decimal", "title": { "fa": "هزینه (واقعی)", "en": "Cost (actual)" }, "min": 0 },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول ورزش", "en": "Sport officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -164,8 +163,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/sport-registration/new?activity={{params.id}}", "text": { "fa": "ثبت‌نام", "en": "Register" } },
-                  { "type": "link", "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/sport-registration/new?activity={{params.id}}", "text": { "fa": "ثبت‌نام", "en": "Register" } },
+                  { "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -192,7 +191,6 @@
                 "id": "rows",
                 "title": { "fa": "ثبت‌نام‌ها", "en": "Registrations" },
                 "url": "/d/services.sport-registration?f.activity={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "person-name", "header": { "fa": "شرکت‌کننده", "en": "Participant" }, "width": 170 },
                   { "key": "unit", "width": 130 },
@@ -208,8 +206,8 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "accept", "label": { "fa": "پذیرش", "en": "Accept" }, "url": "/f/services.sport-registration.accept/{id}", "method": "get" },
-                      { "key": "edit", "url": "/services/sport-registration/{id}/edit", "method": "get" },
+                      { "key": "accept", "label": { "fa": "پذیرش", "en": "Accept" }, "url": "/f/services.sport-registration.accept/{id}" },
+                      { "key": "edit", "url": "/services/sport-registration/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/services.sport-registration.delete",

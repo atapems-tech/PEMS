@@ -35,15 +35,15 @@
         ],
         "required": true
       },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300 },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
+      { "slug": "subject", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300 },
+      { "slug": "body", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "raised-by-name", "type": "text", "title": { "fa": "ثبت‌کننده", "en": "Raised by" }, "default": "$user" },
+      { "slug": "raised-by-name", "title": { "fa": "ثبت‌کننده", "en": "Raised by" }, "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
-      { "slug": "action-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
-      { "slug": "response-text", "type": "text", "title": { "fa": "پاسخ", "en": "Response" }, "multiline": true },
-      { "slug": "responded-by-name", "type": "text", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" } },
+      { "slug": "action-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
+      { "slug": "response-text", "title": { "fa": "پاسخ", "en": "Response" }, "multiline": true },
+      { "slug": "responded-by-name", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" } },
       { "slug": "response-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" } }
     ],
     "access": {
@@ -60,7 +60,7 @@
         "title": { "en": "Clarifications and communications", "fa": "شفاف‌سازی‌ها و مکاتبات" },
         "table": "def:related-table",
         "columns": [
-          { "key": "type", "header": null },
+          { "key": "type" },
           { "key": "subject", "width": 220 },
           { "key": "body", "width": 300 },
           { "key": "vendorName", "width": 160 },
@@ -113,11 +113,11 @@
         "title": { "en": "Clarifications", "fa": "شفاف‌سازی‌ها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "type", "width": 190, "sortable": false, "filterable": false, "header": null },
+          { "key": "type", "width": 190, "sortable": false, "filterable": false },
           { "key": "subject", "width": 220, "sortable": false, "filterable": false },
           { "key": "vendorName", "width": 160, "sortable": false, "filterable": false },
           { "key": "body", "header": { "en": "Question", "fa": "پرسش" }, "width": 320, "sortable": false, "filterable": false },
-          { "key": "status", "width": 100, "sortable": false, "filterable": false, "header": null },
+          { "key": "status", "width": 100, "sortable": false, "filterable": false },
           { "key": "responses", "header": { "en": "Responses", "fa": "پاسخ‌ها" }, "width": 360, "sortable": false, "filterable": false }
         ],
         "buttons": [

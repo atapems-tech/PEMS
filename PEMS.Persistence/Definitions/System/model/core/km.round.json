@@ -11,18 +11,17 @@
       "slug": "round",
       "titleField": "code",
       "workflow": "approval",
-      "legacy": { "recordType": "km-round", "columns": { "unitFa": "unit-fa", "roundYear": "round-year", "reviewDate": "review-date" } },
-      "origin": { "kind": "model", "key": "km.round", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      "legacy": { "recordType": "km-round", "columns": { "unitFa": "unit-fa", "roundYear": "round-year", "reviewDate": "review-date" } }
     },
     "menu": { "in": "km", "order": 30, "title": { "en": "Identification rounds", "fa": "دورهای شناسایی" }, "icon": "bi-calendar-check", "page": "km-rounds" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KH-{jyyyy}-{seq:3}" },
-      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
-      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KH-{jyyyy}-{seq:3}" },
+      { "slug": "unit", "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "round-year", "type": "number", "title": { "fa": "سال (شمسی)", "en": "Year (Jalali)" }, "required": true, "min": 1300, "max": 1600 },
       { "slug": "reviewer", "type": "user", "title": { "fa": "بررسی‌کننده (نام کاربری)", "en": "Reviewer (user name)" }, "required": true },
       { "slug": "review-date", "type": "date", "title": { "fa": "تاریخ بررسی", "en": "Review date" }, "required": true },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
+      { "slug": "notes", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
@@ -36,12 +35,12 @@
         "title": { "fa": "دورهای شناسایی دانش حیاتی", "en": "Identification rounds" },
         "description": { "fa": "دورهای شناسایی دانش حیاتی (مدیریت دانش).", "en": "Identification rounds (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "unit", "header": null },
+          { "key": "code" },
+          { "key": "unit" },
           { "key": "roundYear", "width": 120 },
           "reviewer",
           { "key": "reviewDate", "width": 130 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,
@@ -114,13 +113,13 @@
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": { "id": "km-round-workflow", "url": "/d/km-round-workflow?f.id={{params.id|url}}", "action": "/a/km-round-workflow-execute", "history": true }
+              "inputs": { "id": "km-round-workflow", "url": "/d/km-round-workflow?f.id={{params.id|url}}", "action": "/a/km-round-workflow-execute" }
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             }
           ]

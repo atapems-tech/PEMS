@@ -10,13 +10,12 @@
       "module": "erm",
       "slug": "audit-kind",
       "titleField": "title",
-      "legacy": { "recordType": "erm-audit-kind", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } },
-      "origin": { "kind": "model", "key": "erm.audit-kind", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-audit-kind", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 40, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 40, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },

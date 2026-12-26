@@ -9,7 +9,7 @@
     "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "contract-details", "origin": { "kind": "page", "key": "contract-details" } },
+    "screen": { "module": "core", "slug": "contract-details" },
     "pages": {
       "contract-details": {
         "title": { "en": "Contract", "fa": "قرارداد" },
@@ -186,19 +186,11 @@
                 "id": "kickoffs",
                 "title": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" },
                 "url": "/d/contract-kickoffs?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "title", "width": 260 },
-                  { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 140, "type": "date" },
+                  { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                   { "key": "status", "width": 110 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}", "method": "get" }]
-                  }
+                  { "width": 120, "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}" }] }
                 ],
                 "density": "compact"
               }

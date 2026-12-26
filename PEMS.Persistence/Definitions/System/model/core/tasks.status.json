@@ -21,11 +21,10 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "category",
-        "type": "text",
         "title": { "fa": "دسته", "en": "Category" },
         "maxLength": 20,
         "choices": [

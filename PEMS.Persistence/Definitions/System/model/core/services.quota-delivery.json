@@ -15,19 +15,18 @@
         "recordType": "services-quota-delivery",
         "columns": { "deliveryDate": "delivery-date", "receiverName": "receiver-name" },
         "views": [{ "key": "services-quota-delivery" }]
-      },
-      "origin": { "kind": "model", "key": "services.quota-delivery", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },
-      { "slug": "period", "type": "text", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
+      { "slug": "number", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },
+      { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
       { "slug": "delivery-date", "type": "date", "title": { "fa": "تاریخ تحویل", "en": "Delivery date" }, "required": true, "default": "$now" },
-      { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "maxLength": 150, "required": true },
-      { "slug": "receiver-name", "type": "text", "title": { "fa": "تحویل‌گیرنده", "en": "Receiver" }, "maxLength": 100, "required": true },
+      { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "maxLength": 150, "required": true },
+      { "slug": "receiver-name", "title": { "fa": "تحویل‌گیرنده", "en": "Receiver" }, "maxLength": 100, "required": true },
       { "slug": "receiver", "type": "user", "title": { "fa": "کاربر تحویل‌گیرنده", "en": "Receiver user" } },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول اسکان", "en": "Accommodation officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -107,8 +106,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -136,7 +135,6 @@
                 "id": "rows",
                 "title": { "fa": "ردیف‌ها", "en": "Rows" },
                 "url": "/d/services.quota-delivery-line?f.delivery={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "item_label", "header": { "fa": "قلم", "en": "Item" }, "width": 220 },
                   { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 100, "type": "number" },
@@ -149,7 +147,7 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit", "method": "get" },
+                      { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/services.quota-delivery-line.delete",

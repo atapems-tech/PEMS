@@ -9,11 +9,7 @@
     "fa": "برنامه و گزارش فعالیت ورزشی: گردش کار مدل services.sport-activity-plan، برگردانده از گردش کار رکورد services-sport-activity-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "sport-activity-plan",
-      "origin": { "kind": "workflow", "key": "services.sport-activity-plan", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "sport-activity-plan" },
     "statuses": [
       { "slug": "plan-approval", "title": { "fa": "تأیید برنامه توسط مدیر خدمات", "en": "Plan approval by the services manager" }, "initial": true },
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده: ثبت‌نام و اجرا", "en": "Planned: registration and running" } },

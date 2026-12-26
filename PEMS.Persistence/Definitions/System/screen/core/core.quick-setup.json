@@ -6,7 +6,7 @@
   "title": { "en": "Quick Setup", "fa": "راه‌اندازی سریع" },
   "description": { "en": "How ready the system is for operational use (page definition)", "fa": "آمادگی سیستم برای استفاده عملیاتی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "quick-setup", "origin": { "kind": "page", "key": "quick-setup" } },
+    "screen": { "module": "core", "slug": "quick-setup" },
     "menu": { "order": 30, "key": "quicksetup", "icon": "bi-rocket-takeoff" },
     "pages": {
       "quick-setup": {
@@ -28,18 +28,11 @@
                   { "key": "status", "width": 200 },
                   { "key": "missing", "header": { "en": "Missing", "fa": "کمبودها" }, "width": 300 },
                   { "key": "actionLabel", "header": { "en": "Next", "fa": "اقدام" }, "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "{raw.url}", "method": "get" }]
-                  }
+                  { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
                 ]
               }
             },
-            { "id": "import", "blocks": [{ "type": "link", "href": "/p/import-center", "text": { "en": "Import Center", "fa": "مرکز ایمپورت" } }] }
+            { "id": "import", "blocks": [{ "href": "/p/import-center", "text": { "en": "Import Center", "fa": "مرکز ایمپورت" } }] }
           ]
         },
         "layout": "detail-page",

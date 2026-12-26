@@ -9,7 +9,7 @@
     "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "barcode-bulk", "origin": { "kind": "page", "key": "barcode-bulk" } },
+    "screen": { "module": "core", "slug": "barcode-bulk" },
     "pages": {
       "barcode-bulk": {
         "title": { "en": "Bulk generate equipment barcodes", "fa": "ساخت گروهی بارکد تجهیزات" },
@@ -26,14 +26,8 @@
                 "id": "bulk-filters",
                 "resetUrl": "/p/barcode-bulk",
                 "fields": [
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
-                  {
-                    "name": "equipmentType",
-                    "label": { "en": "Equipment type", "fa": "نوع تجهیز" },
-                    "kind": "select",
-                    "value": "{{params.equipmentType}}",
-                    "options": []
-                  },
+                  { "name": "disciplineId", "value": "{{params.disciplineId}}", "options": [] },
+                  { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "value": "{{params.equipmentType}}", "options": [] },
                   { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "تگ شامل" }, "kind": "text", "value": "{{params.tagSearch}}" }
                 ]
               },
@@ -47,18 +41,14 @@
             {
               "id": "go",
               "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/barcode-bulk-generate",
-                  "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" }
-                },
-                { "type": "link", "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
+                { "href": "/f/barcode-bulk-generate", "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" } },
+                { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
               ]
             },
             {
               "id": "candidates",
               "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 480, "selectable": true, "variant": "embedded", "density": "compact" },
+              "settings": { "pageSize": 50, "selectable": true, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "candidates",
                 "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
@@ -67,7 +57,7 @@
                   { "key": "equipmentId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
                   { "key": "tagNumber", "width": 160 },
                   { "key": "name", "width": 240 },
-                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 140 },
+                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
                   { "key": "alreadyBarcoded", "header": { "en": "Has a barcode", "fa": "بارکد دارد" }, "width": 120, "type": "bool" }
                 ],
                 "bulkActions": [

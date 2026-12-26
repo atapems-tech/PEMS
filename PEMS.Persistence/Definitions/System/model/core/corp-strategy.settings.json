@@ -21,13 +21,12 @@
           "nearThreshold": "near-threshold",
           "swotAlpha": "swot-alpha"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.settings", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 48, "key": "corp-strategy-settings-link" },
     "fields": [
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
       {
         "slug": "mandatory-total",
         "type": "number",
@@ -37,11 +36,10 @@
         "max": 21
       },
       {
+        "precision": 5,
         "slug": "mandatory-share",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)", "en": "Scorecard share for a mandatory notice (%)" },
-        "precision": 5,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 100
@@ -55,31 +53,28 @@
         "max": 21
       },
       {
+        "precision": 5,
         "slug": "achieved-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی تحقق (درصد)", "en": "Achieved from (%)" },
-        "precision": 5,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 120
       },
       {
+        "precision": 5,
         "slug": "near-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)", "en": "Near target from (%); under it a corrective action" },
-        "precision": 5,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 120
       },
       {
+        "precision": 5,
         "slug": "swot-alpha",
         "type": "decimal",
         "title": { "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)", "en": "Share of SWOT importance in the computed weight (%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "default": 50
@@ -95,7 +90,7 @@
         "description": { "fa": "فهرست تنظیمات استراتژی (تعریف صفحه)", "en": "Strategy settings list (page definition)" },
         "columns": [
           "title",
-          { "key": "titleFa", "header": null },
+          { "key": "titleFa" },
           "mandatoryTotal",
           "mandatoryShare",
           "watchTotal",

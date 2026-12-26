@@ -9,7 +9,7 @@
     "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "pc-admin-diagnose", "origin": { "kind": "page", "key": "pc-admin-diagnose" } },
+    "screen": { "module": "core", "slug": "pc-admin-diagnose" },
     "pages": {
       "pc-admin-diagnose": {
         "title": { "en": "Diagnose a responsibility", "fa": "تشخیص مسئولیت" },
@@ -27,18 +27,11 @@
                 "resetUrl": "/p/pc-admin-diagnose",
                 "submit": { "en": "Diagnose", "fa": "تشخیص" },
                 "fields": [
-                  { "name": "key", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "kind": "select", "value": "{{params.key}}", "options": [] },
-                  {
-                    "name": "requesterEmployeeId",
-                    "label": { "en": "Requester", "fa": "درخواست‌دهنده" },
-                    "kind": "select",
-                    "value": "{{params.requesterEmployeeId}}",
-                    "options": []
-                  },
+                  { "name": "key", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "value": "{{params.key}}", "options": [] },
+                  { "name": "requesterEmployeeId", "label": { "en": "Requester", "fa": "درخواست‌دهنده" }, "value": "{{params.requesterEmployeeId}}", "options": [] },
                   {
                     "name": "commodityGroupId",
                     "label": { "en": "Commodity group", "fa": "گروه کالایی" },
-                    "kind": "select",
                     "value": "{{params.commodityGroupId}}",
                     "options": [],
                     "allText": { "en": "All groups (no restriction)", "fa": "همه گروه‌ها (بدون محدودیت)" }
@@ -75,7 +68,7 @@
                 "texts": { "empty": { "en": "Choose a responsibility and a requester, then Diagnose.", "fa": "یک مسئولیت و درخواست‌دهنده را انتخاب کنید، سپس تشخیص را بزنید." } }
               }
             },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/pc-admin", "text": { "en": "Back to the administration", "fa": "بازگشت به مدیریت" } }] }
+            { "id": "back", "blocks": [{ "href": "/p/pc-admin", "text": { "en": "Back to the administration", "fa": "بازگشت به مدیریت" } }] }
           ]
         },
         "layout": "detail-page"

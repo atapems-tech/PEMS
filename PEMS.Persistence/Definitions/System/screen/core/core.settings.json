@@ -6,7 +6,7 @@
   "title": { "en": "Settings", "fa": "تنظیمات" },
   "description": { "en": "Personal settings and links to the system settings (page definition)", "fa": "تنظیمات شخصی و پیوند به تنظیمات سیستم (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "settings", "origin": { "kind": "page", "key": "settings" } },
+    "screen": { "module": "core", "slug": "settings" },
     "menu": { "in": "sec.admin", "order": 10, "key": "admin.settings", "icon": "bi-gear", "roles": ["SystemAdmin"] },
     "pages": {
       "settings": {
@@ -17,7 +17,7 @@
             {
               "id": "preferences",
               "blocks": [
-                { "type": "heading", "level": 5, "text": { "en": "My Preferences", "fa": "ترجیحات من" } },
+                { "level": 5, "text": { "en": "My Preferences", "fa": "ترجیحات من" } },
                 {
                   "type": "cards",
                   "columns": 3,
@@ -50,7 +50,7 @@
               "id": "administration",
               "visible": "'SystemAdmin' in user.roles or 'EngineeringManager' in user.roles",
               "blocks": [
-                { "type": "heading", "level": 5, "text": { "en": "System Administration", "fa": "مدیریت سیستم" } },
+                { "level": 5, "text": { "en": "System Administration", "fa": "مدیریت سیستم" } },
                 {
                   "type": "cards",
                   "columns": 4,

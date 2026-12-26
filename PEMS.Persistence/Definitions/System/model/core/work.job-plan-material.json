@@ -27,7 +27,7 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "required": true },
       { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],
     "access": {
@@ -41,7 +41,7 @@
         "title": { "en": "Required materials", "fa": "مواد لازم" },
         "table": "def:related-table",
         "columns": [
-          { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" }, "width": 140 },
+          { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" } },
           { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 300 },
           { "key": "requiredQuantity", "header": { "en": "Quantity", "fa": "مقدار" }, "width": 100 }
         ],

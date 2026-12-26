@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "normalized-name", "type": "text", "title": { "fa": "نام نرمال‌شده", "en": "Compared name" }, "maxLength": 200, "normalize": ["alphanumeric", "upper"] },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "normalized-name", "title": { "fa": "نام نرمال‌شده", "en": "Compared name" }, "maxLength": 200, "normalize": ["alphanumeric", "upper"] },
       { "slug": "is-local", "type": "bool", "title": { "fa": "داخلی (LOCAL)", "en": "Local" }, "default": false },
       { "slug": "is-wrong", "type": "bool", "title": { "fa": "نادرست", "en": "Wrong" }, "default": false }
     ],

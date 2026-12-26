@@ -6,7 +6,7 @@
   "title": { "en": "Crews", "fa": "گروه‌های کاری" },
   "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "crews", "origin": { "kind": "page", "key": "crews" } },
+    "screen": { "module": "core", "slug": "crews" },
     "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": { "en": "Crews", "fa": "خدمه" }, "icon": "bi-people-fill" },
     "pages": {
       "crews": {
@@ -14,9 +14,9 @@
         "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
         "parts": {
           "content": [
-            { "id": "actions", "blocks": [{ "type": "link", "href": "/f/crew-create", "text": { "en": "New crew", "fa": "گروه جدید" } }] },
+            { "id": "actions", "blocks": [{ "href": "/f/crew-create", "text": { "en": "New crew", "fa": "گروه جدید" } }] },
             { "id": "crews", "component": "def:crew-list" },
-            { "id": "h-members", "blocks": [{ "type": "heading", "text": { "en": "Members", "fa": "اعضا" }, "level": 3 }] },
+            { "id": "h-members", "blocks": [{ "text": { "en": "Members", "fa": "اعضا" }, "level": 3 }] },
             { "id": "members", "component": "def:crew-members" }
           ]
         },

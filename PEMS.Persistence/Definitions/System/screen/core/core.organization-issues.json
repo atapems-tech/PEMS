@@ -6,7 +6,7 @@
   "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
   "description": { "en": "Organization issues (page definition)", "fa": "مشکلات ساختار سازمانی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "organization-issues", "origin": { "kind": "page", "key": "organization-issues" } },
+    "screen": { "module": "core", "slug": "organization-issues" },
     "pages": {
       "organization-issues": {
         "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
@@ -19,9 +19,9 @@
               "inputs": {
                 "id": "organization-issues-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/organization-positions", "text": { "en": "Organization Structure", "fa": "ساختار سازمانی" } },
-                  { "type": "link", "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
-                  { "type": "link", "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } }
+                  { "href": "/p/organization-positions", "text": { "en": "Organization Structure", "fa": "ساختار سازمانی" } },
+                  { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
+                  { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } }
                 ]
               }
             },
@@ -32,7 +32,6 @@
                 "id": "organization-issues-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Structural problems that prevent the Direct Manager from being resolved, and requests currently waiting for the structure to be completed. P1 blocks resolution, P2 is a warning, P3 is informational.",
                       "fa": "مشکلات ساختاری که تعیین مدیر مستقیم را ناممکن می‌کنند و درخواست‌هایی که منتظر تکمیل ساختارند. P1 مانع تعیین است، P2 هشدار و P3 اطلاعاتی است."
@@ -41,7 +40,7 @@
                 ]
               }
             },
-            { "id": "h-readiness", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Master data readiness", "fa": "آمادگی داده‌های پایه" } }] },
+            { "id": "h-readiness", "blocks": [{ "level": 6, "text": { "en": "Master data readiness", "fa": "آمادگی داده‌های پایه" } }] },
             {
               "source": "/d/organization-readiness-rows",
               "tiles": [
@@ -116,7 +115,7 @@
                   { "key": "employeeDepartment", "header": { "en": "Employee department", "fa": "دپارتمان کارمند" }, "width": 200 },
                   { "key": "primaryPositionTitle", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 220 },
                   { "key": "positionDepartment", "header": { "en": "Position department", "fa": "دپارتمان سمت" }, "width": 200 },
-                  { "key": "status", "width": 140 }
+                  { "key": "status" }
                 ],
                 "density": "compact"
               }
@@ -131,8 +130,8 @@
                 "idField": "employeeId",
                 "columns": [
                   { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 240 },
-                  { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "width": 140, "type": "number" },
-                  { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 140, "type": "number" },
+                  { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "type": "number" },
+                  { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
                   { "key": "status", "width": 160 }
                 ],
                 "density": "compact"

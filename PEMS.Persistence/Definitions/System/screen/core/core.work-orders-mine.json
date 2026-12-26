@@ -6,7 +6,7 @@
   "title": { "en": "My work orders", "fa": "دستورکارهای من" },
   "description": { "en": "My work orders", "fa": "دستورکارهای من" },
   "payload": {
-    "screen": { "module": "core", "slug": "work-orders-mine", "origin": { "kind": "page", "key": "work-orders-mine" } },
+    "screen": { "module": "core", "slug": "work-orders-mine" },
     "pages": {
       "work-orders-mine": {
         "title": { "en": "My work orders", "fa": "دستورکارهای من" },
@@ -40,10 +40,9 @@
                 "id": "work-orders-mine-filters",
                 "resetUrl": "/p/work-orders-mine",
                 "fields": [
-                  { "name": "equipmentId", "kind": "select", "value": "{{params.equipmentId}}" },
+                  { "name": "equipmentId", "value": "{{params.equipmentId}}" },
                   {
                     "name": "status",
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
@@ -65,8 +64,8 @@
               "inputs": {
                 "id": "work-orders-mine-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } },
-                  { "type": "link", "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
+                  { "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } },
+                  { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
                 ]
               }
             },

@@ -41,10 +41,10 @@
         "choices": [{ "slug": "routine", "value": "Routine" }, { "slug": "post-repair", "value": "PostRepair" }, { "slug": "pre-commissioning", "value": "PreCommissioning" }],
         "required": true
       },
-      { "slug": "standard-reference", "type": "text", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
-      { "slug": "range-unit", "type": "text", "title": { "fa": "واحد محدوده", "en": "Range unit" }, "maxLength": 50 },
-      { "slug": "as-found", "type": "text", "title": { "fa": "As found", "en": "As found" }, "maxLength": 200 },
-      { "slug": "as-left", "type": "text", "title": { "fa": "As left", "en": "As left" }, "maxLength": 200 },
+      { "slug": "standard-reference", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
+      { "slug": "range-unit", "title": { "fa": "واحد محدوده", "en": "Range unit" }, "maxLength": 50 },
+      { "slug": "as-found", "title": { "fa": "As found", "en": "As found" }, "maxLength": 200 },
+      { "slug": "as-left", "title": { "fa": "As left", "en": "As left" }, "maxLength": 200 },
       {
         "slug": "result",
         "type": "choice",
@@ -60,9 +60,9 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "certificate-no", "type": "text", "title": { "fa": "شماره گواهی", "en": "Certificate no" }, "maxLength": 200 },
+      { "slug": "certificate-no", "title": { "fa": "شماره گواهی", "en": "Certificate no" }, "maxLength": 200 },
       { "slug": "next-due", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 2000, "multiline": true }
+      { "slug": "remarks", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {

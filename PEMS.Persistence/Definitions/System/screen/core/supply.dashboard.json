@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "داشبورد تأمین", "en": "Procurement dashboard" },
   "payload": {
-    "screen": { "module": "supply", "slug": "dashboard", "origin": { "kind": "page", "key": "supply-dashboard" } },
+    "screen": { "module": "supply", "slug": "dashboard" },
     "menu": { "in": "sourcing", "order": 1, "title": { "en": "Dashboard", "fa": "داشبورد" } },
     "pages": {
       "supply-dashboard": {
@@ -46,12 +46,9 @@
                 { "id": "guarantee-amount", "value": "amount", "label": { "fa": "مبلغ ضمانت‌نامه‌ها", "en": "Guarantee amount" }, "icon": "bi-safe" }
               ]
             },
-            { "id": "h-levels", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "درخواست‌ها به تفکیک سطح معامله", "en": "Requests by deal level" } }] },
+            { "id": "h-levels", "blocks": [{ "level": 6, "text": { "fa": "درخواست‌ها به تفکیک سطح معامله", "en": "Requests by deal level" } }] },
             { "id": "by-level", "component": "def:supply-stats-routes-by-level" },
-            {
-              "id": "h-bands",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "ارزیابی‌ها به تفکیک سطح تأمین‌کننده", "en": "Evaluations by supplier level" } }]
-            },
+            { "id": "h-bands", "blocks": [{ "level": 6, "text": { "fa": "ارزیابی‌ها به تفکیک سطح تأمین‌کننده", "en": "Evaluations by supplier level" } }] },
             { "id": "by-band", "component": "def:supply-stats-evaluations-by-level" }
           ]
         },

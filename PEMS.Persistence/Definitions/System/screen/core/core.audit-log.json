@@ -6,7 +6,7 @@
   "title": { "en": "Audit log", "fa": "گزارش ممیزی" },
   "description": { "en": "Audit log list (page definition)", "fa": "فهرست گزارش ممیزی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "audit-log", "origin": { "kind": "page", "key": "audit-log" } },
+    "screen": { "module": "core", "slug": "audit-log" },
     "menu": { "in": "admin.sub.monitoring", "order": 10, "key": "admin.auditlog", "title": { "en": "Audit Log", "fa": "گزارش رخدادها" }, "icon": "bi-clock-history" },
     "pages": {
       "audit-log": {
@@ -52,7 +52,6 @@
               "id": "audit-log-intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": { "en": "Administrative changes with user, entity, action and time.", "fa": "تغییرات مدیریتی با کاربر، موجودیت، اقدام و زمان." }
                 }

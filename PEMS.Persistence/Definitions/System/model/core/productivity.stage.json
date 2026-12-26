@@ -10,12 +10,11 @@
       "module": "productivity",
       "slug": "stage",
       "titleField": "name",
-      "legacy": { "recordType": "productivity-stage", "columns": { "nameFa": "name-fa", "displayOrder": "display-order" }, "views": [{ "key": "productivity-stages" }] },
-      "origin": { "kind": "model", "key": "productivity.stage", "props": ["titleField", "fields", "unique", "legacy"] }
+      "legacy": { "recordType": "productivity-stage", "columns": { "nameFa": "name-fa", "displayOrder": "display-order" }, "views": [{ "key": "productivity-stages" }] }
     },
     "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "required": true, "unique": true },
+      { "slug": "code", "maxLength": 20, "required": true, "unique": true },
       {
         "slug": "approach",
         "type": "choice",
@@ -26,8 +25,8 @@
           { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
         ]
       },
-      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
+      { "slug": "name", "maxLength": 100, "required": true },
+      { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },

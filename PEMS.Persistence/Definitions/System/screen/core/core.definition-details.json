@@ -6,7 +6,7 @@
   "title": { "en": "Definition details", "fa": "جزئیات تعریف" },
   "description": { "en": "One definition and where it is used", "fa": "یک تعریف و محل استفاده" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-details", "origin": { "kind": "page", "key": "definition-details" } },
+    "screen": { "module": "core", "slug": "definition-details" },
     "pages": {
       "definition-details": {
         "title": { "en": "Definition details", "fa": "جزئیات تعریف" },
@@ -35,15 +35,15 @@
             {
               "id": "usages",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "definition-usages",
                 "url": "/d/definition-usages-grid?f.ref=eq:{{params.id|url}}",
                 "idField": "ref",
                 "columns": [
-                  { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" }, "width": 140 },
+                  { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" } },
                   { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
-                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 140 }
+                  { "key": "role", "header": { "en": "Role", "fa": "نقش" } }
                 ],
                 "texts": {
                   "search": { "en": "Search", "fa": "جستجو" },
@@ -72,7 +72,7 @@
             {
               "id": "edit",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F" }
             },
             {

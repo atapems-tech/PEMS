@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
-      { "slug": "text", "type": "text", "title": { "fa": "متن", "en": "Text" }, "maxLength": 2000, "required": true, "multiline": true, "normalize": ["trim"] },
+      { "slug": "text", "title": { "fa": "متن", "en": "Text" }, "maxLength": 2000, "required": true, "multiline": true, "normalize": ["trim"] },
       {
         "slug": "author",
         "type": "lookup",
@@ -31,7 +31,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "required": true
       },
-      { "slug": "step-key", "type": "text", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 }
+      { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -48,7 +48,7 @@
         "columns": [
           { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
           { "key": "author", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
-          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140 },
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" } },
           { "key": "text", "width": 420 }
         ],
         "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },

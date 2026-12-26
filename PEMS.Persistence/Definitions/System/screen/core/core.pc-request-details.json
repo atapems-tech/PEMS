@@ -9,7 +9,7 @@
     "fa": "یک درخواست: اطلاعات قطعه، مسیر، تاریخچه، یادداشت‌ها، تجهیزات و پیوست‌ها، با دستورهای گردش کار (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "pc-request-details", "origin": { "kind": "page", "key": "pc-request-details" } },
+    "screen": { "module": "core", "slug": "pc-request-details" },
     "pages": {
       "pc-request-details": {
         "title": { "en": "Part catalogue request", "fa": "درخواست کاتالوگ قطعه" },
@@ -23,10 +23,10 @@
               "id": "edit-tools",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/f/pc-request-generate-number?id={{params.id}}", "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" } },
-                { "type": "link", "href": "/f/pc-request-load-part?id={{params.id}}", "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" } },
-                { "type": "link", "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" } },
-                { "type": "link", "href": "/f/pc-request-upload-attachment?id={{params.id}}", "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" } }
+                { "href": "/f/pc-request-generate-number?id={{params.id}}", "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" } },
+                { "href": "/f/pc-request-load-part?id={{params.id}}", "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" } },
+                { "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" } },
+                { "href": "/f/pc-request-upload-attachment?id={{params.id}}", "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" } }
               ]
             },
             {
@@ -241,7 +241,7 @@
             {
               "id": "steps-heading",
               "component": "content-blocks",
-              "inputs": { "id": "steps-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Approval route", "fa": "مسیر تأیید" } }] }
+              "inputs": { "id": "steps-title", "blocks": [{ "level": 6, "text": { "en": "Approval route", "fa": "مسیر تأیید" } }] }
             },
             {
               "id": "steps",
@@ -271,25 +271,25 @@
             {
               "id": "equipment-heading",
               "component": "content-blocks",
-              "inputs": { "id": "equipment-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }] }
+              "inputs": { "id": "equipment-title", "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }] }
             },
             { "id": "equipment", "component": "def:pc-request-equipment", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "attachments-heading",
               "component": "content-blocks",
-              "inputs": { "id": "attachments-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Attachments", "fa": "پیوست‌ها" } }] }
+              "inputs": { "id": "attachments-title", "blocks": [{ "level": 6, "text": { "en": "Attachments", "fa": "پیوست‌ها" } }] }
             },
             { "id": "attachments", "component": "def:pc-request-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "approvals-heading",
               "component": "content-blocks",
-              "inputs": { "id": "approvals-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Approval history", "fa": "سابقه تأیید" } }] }
+              "inputs": { "id": "approvals-title", "blocks": [{ "level": 6, "text": { "en": "Approval history", "fa": "سابقه تأیید" } }] }
             },
             { "id": "approvals", "component": "def:pc-request-approvals", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "notes-heading",
               "component": "content-blocks",
-              "inputs": { "id": "notes-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Notes", "fa": "یادداشت‌ها" } }] }
+              "inputs": { "id": "notes-title", "blocks": [{ "level": 6, "text": { "en": "Notes", "fa": "یادداشت‌ها" } }] }
             },
             { "id": "notes", "component": "def:pc-request-notes", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]

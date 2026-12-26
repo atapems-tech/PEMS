@@ -6,7 +6,7 @@
   "title": { "en": "CMMS / work order report", "fa": "گزارش CMMS و دستورکار" },
   "description": { "en": "Work orders by month, type, priority and equipment (page definition)", "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-cmms", "origin": { "kind": "page", "key": "report-cmms" } },
+    "screen": { "module": "core", "slug": "report-cmms" },
     "pages": {
       "report-cmms": {
         "title": { "en": "CMMS / work order report", "fa": "گزارش CMMS و دستورکار" },
@@ -17,13 +17,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -35,7 +35,6 @@
                 "fields": [
                   {
                     "name": "status",
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open" },
@@ -50,7 +49,6 @@
                   },
                   {
                     "name": "priority",
-                    "kind": "select",
                     "value": "{{params.priority}}",
                     "options": [{ "value": "Low" }, { "value": "Normal" }, { "value": "High" }, { "value": "Critical" }]
                   },
@@ -131,7 +129,6 @@
                 "url": "/d/report-cmms-chart-volume-by-month?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                 "monthly": true

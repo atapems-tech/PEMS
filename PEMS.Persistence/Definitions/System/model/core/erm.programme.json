@@ -23,16 +23,15 @@
           "assessedOn": "assessed-on",
           "highestLevel": "highest-level"
         }
-      },
-      "origin": { "kind": "model", "key": "erm.programme", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "برنامه (انگلیسی)", "en": "Programme (English)" }, "maxLength": 300, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "برنامه (فارسی)", "en": "Programme (Persian)" }, "maxLength": 300, "required": true },
-      { "slug": "perspective", "type": "text", "title": { "fa": "منظر (انگلیسی)", "en": "Perspective (English)" }, "maxLength": 100, "twin": "perspective-fa" },
-      { "slug": "perspective-fa", "type": "text", "title": { "fa": "منظر (فارسی)", "en": "Perspective (Persian)" }, "maxLength": 100 },
+      { "slug": "code", "maxLength": 20, "unique": true, "required": true },
+      { "slug": "title", "title": { "fa": "برنامه (انگلیسی)", "en": "Programme (English)" }, "maxLength": 300, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "برنامه (فارسی)", "en": "Programme (Persian)" }, "maxLength": 300, "required": true },
+      { "slug": "perspective", "title": { "fa": "منظر (انگلیسی)", "en": "Perspective (English)" }, "maxLength": 100, "twin": "perspective-fa" },
+      { "slug": "perspective-fa", "title": { "fa": "منظر (فارسی)", "en": "Perspective (Persian)" }, "maxLength": 100 },
       { "slug": "declaration-result", "type": "choice", "list": "erm-declaration-result", "title": { "fa": "نتیجه‌ی اعلام", "en": "Declaration" } },
       { "slug": "declared-on", "type": "date", "title": { "fa": "تاریخ اعلام", "en": "Declared on" } },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" } },
@@ -51,7 +50,7 @@
           "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
           "en": "Main programmes declared by the strategy office and the result of their risk assessment."
         },
-        "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
+        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
         "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" },

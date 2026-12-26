@@ -6,7 +6,7 @@
   "title": { "en": "Work request", "fa": "درخواست کار" },
   "description": { "en": "One work request with its workflow, actions and history (page definition)", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "work-request-details", "origin": { "kind": "page", "key": "work-request-details" } },
+    "screen": { "module": "core", "slug": "work-request-details" },
     "pages": {
       "work-request-details": {
         "title": { "en": "Work request", "fa": "درخواست کار" },
@@ -92,11 +92,7 @@
                   { "key": "allowed", "header": { "fa": "مجاز", "en": "Allowed" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   { "key": "deniedReason", "header": { "fa": "دلیل عدم امکان", "en": "Why not" }, "width": 320, "sortable": false, "filterable": false },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 300,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "submit",
@@ -110,21 +106,17 @@
                         "key": "do",
                         "label": { "fa": "انجام", "en": "Do" },
                         "url": "/f/work-request-workflow-action?actionType={id}&id={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.allowed == true and row.actionType != 'submit' and row.actionType != 'convert' and row.actionType != 'reject' and row.actionType != 'cancel'"
                       },
                       {
                         "key": "convert",
                         "label": { "fa": "تبدیل به دستورکار", "en": "Convert to a work order" },
                         "url": "/f/work-request-convert?id={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.allowed == true and row.actionType == 'convert'"
                       },
                       {
                         "key": "reject",
-                        "label": { "fa": "رد", "en": "Reject" },
                         "url": "/f/work-request-reject?id={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.allowed == true and row.actionType == 'reject'",
                         "tone": "danger"
                       },
@@ -132,7 +124,6 @@
                         "key": "cancel",
                         "label": { "fa": "لغو درخواست", "en": "Cancel the request" },
                         "url": "/f/work-request-cancel?id={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.allowed == true and row.actionType == 'cancel'"
                       }
                     ]

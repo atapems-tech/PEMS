@@ -17,11 +17,7 @@
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30 },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "description", "type": "text", "multiline": true }
-    ],
+    "fields": [{ "slug": "code", "maxLength": 30 }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -39,9 +35,9 @@
         "description": { "en": "Departments list (page definition)", "fa": "فهرست دپارتمان‌ها (تعریف صفحه)" },
         "context": "Departments.Index",
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "name", "width": 260, "header": null },
-          { "key": "description", "width": 320, "header": null },
+          { "key": "code" },
+          { "key": "name", "width": 260 },
+          { "key": "description", "width": 320 },
           { "key": "employees", "header": { "en": "Active employees", "fa": "کارکنان فعال" }, "type": "number", "href": "/p/employees?departmentId={id}" },
           { "key": "isActive", "width": 100 }
         ],

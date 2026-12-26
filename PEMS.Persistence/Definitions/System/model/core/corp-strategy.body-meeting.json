@@ -10,22 +10,14 @@
       "module": "corp-strategy",
       "slug": "body-meeting",
       "titleField": "meeting",
-      "legacy": { "recordType": "corp-strategy-body-meeting", "columns": { "meetingId": "meeting", "decisionFa": "decision-fa" } },
-      "origin": { "kind": "model", "key": "corp-strategy.body-meeting", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-body-meeting", "columns": { "meetingId": "meeting", "decisionFa": "decision-fa" } }
     },
     "menu": { "in": "corp-strategy", "order": 15, "key": "corp-strategy-body-meeting-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },
       { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
-      {
-        "slug": "decision",
-        "type": "text",
-        "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "twin": "decision-fa"
-      },
-      { "slug": "decision-fa", "type": "text", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "decision", "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" }, "multiline": true, "maxLength": 2000, "twin": "decision-fa" },
+      { "slug": "decision-fa", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

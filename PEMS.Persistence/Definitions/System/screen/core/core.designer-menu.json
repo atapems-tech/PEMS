@@ -6,7 +6,7 @@
   "title": { "en": "Menu designer: items (open it with ?ref=appKey:kind:key)", "fa": "طراح منو: آیتم‌ها" },
   "description": { "en": "Menu designer: items (open it with ?ref=appKey:kind:key)", "fa": "طراح منو: آیتم‌ها" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-menu", "origin": { "kind": "page", "key": "designer-menu" } },
+    "screen": { "module": "core", "slug": "designer-menu" },
     "menu": {
       "in": "definition-studio",
       "order": 40,

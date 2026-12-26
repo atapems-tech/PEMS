@@ -51,7 +51,7 @@
       "work-order-review": {
         "title": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" },
         "table": "def:related-table",
-        "columns": [{ "key": "discipline", "width": 200, "header": null }, { "key": "status", "width": 140 }],
+        "columns": [{ "key": "discipline", "width": 200 }, { "key": "status" }],
         "buttons": [
           {
             "key": "respond",

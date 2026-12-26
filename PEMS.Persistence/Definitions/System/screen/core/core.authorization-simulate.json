@@ -6,7 +6,7 @@
   "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
   "description": { "en": "Permission simulator (page definition)", "fa": "شبیه‌ساز مجوز (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-simulate", "origin": { "kind": "page", "key": "authorization-simulate" } },
+    "screen": { "module": "core", "slug": "authorization-simulate" },
     "pages": {
       "authorization-simulate": {
         "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },

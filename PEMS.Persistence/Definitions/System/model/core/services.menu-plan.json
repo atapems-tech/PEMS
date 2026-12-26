@@ -18,8 +18,7 @@
           { "column": "approvalId", "field": "approval", "recordType": "services-menu-approval", "value": "code" }
         ],
         "views": [{ "key": "services-menu-plan", "columns": { "mealName": "meal", "approvalName": "approval" } }]
-      },
-      "origin": { "kind": "model", "key": "services.menu-plan", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 31, "key": "services-menu-plan" },
     "fields": [
@@ -36,7 +35,7 @@
           { "slug": "night", "title": { "fa": "وعده‌ی شب", "en": "Night meal" } }
         ]
       },
-      { "slug": "menu", "type": "text", "title": { "fa": "منو", "en": "Menu" }, "maxLength": 300, "required": true },
+      { "slug": "menu", "title": { "fa": "منو", "en": "Menu" }, "maxLength": 300, "required": true },
       {
         "slug": "approval",
         "type": "choice",
@@ -47,7 +46,7 @@
           { "slug": "needs-change", "title": { "fa": "نیاز به اصلاح", "en": "Needs change" } }
         ]
       },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "prepared-by", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Prepared by" }, "default": "$user" }
     ],
     "list": {

@@ -20,8 +20,8 @@
     },
     "fields": [
       { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
-      { "slug": "file-name", "type": "text", "title": { "en": "File name", "fa": "نام فایل" } },
-      { "slug": "method", "type": "text", "title": { "en": "Method", "fa": "روش" }, "default": "Deterministic" },
+      { "slug": "file-name", "title": { "en": "File name", "fa": "نام فایل" } },
+      { "slug": "method", "title": { "en": "Method", "fa": "روش" }, "default": "Deterministic" },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" }, "default": 0 },
       {
         "slug": "staged-by",
@@ -301,39 +301,32 @@
                 "idField": "tableExtractionRowId",
                 "selectable": true,
                 "columns": [
-                  { "key": "tag", "width": 140, "header": { "en": "Tag", "fa": "تگ" } },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" } },
                   { "key": "description", "width": 260, "header": { "en": "Description", "fa": "شرح" } },
                   { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
                   { "key": "cableNo", "width": 110, "header": { "en": "Cable No", "fa": "شماره کابل" } },
                   { "key": "dcsTagNo", "width": 110, "header": { "en": "Dcs Tag", "fa": "تگ DCS" } },
                   { "key": "matchStatusText", "width": 160, "header": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "equipment", "width": 140, "sortable": false, "filterable": false },
+                  { "key": "equipment", "sortable": false, "filterable": false },
                   { "key": "instrument", "width": 110, "header": { "en": "Instrument", "fa": "ابزار دقیق" }, "sortable": false, "filterable": false },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 360,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "confirm",
                         "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
-                        "method": "get",
                         "showWhen": "row.canConfirm == true",
                         "label": { "en": "Confirm", "fa": "تأیید" }
                       },
                       {
                         "key": "reject",
                         "url": "/f/table-extraction-reject-row?rowId={id}&batchId={{params.batchId}}",
-                        "method": "get",
                         "showWhen": "row.canConfirm == true",
                         "tone": "danger"
                       },
                       {
                         "key": "link",
                         "url": "/f/table-extraction-confirm-row-manual?rowId={id}&batchId={{params.batchId}}",
-                        "method": "get",
                         "showWhen": "row.canLink == true",
                         "label": { "en": "Link", "fa": "پیوند" }
                       }

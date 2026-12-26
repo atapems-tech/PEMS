@@ -6,7 +6,7 @@
   "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
   "description": { "en": "Storage routing list (page definition)", "fa": "فهرست مسیریابی ذخیره‌سازی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "storage-routing", "origin": { "kind": "page", "key": "storage-routing" } },
+    "screen": { "module": "core", "slug": "storage-routing" },
     "pages": {
       "storage-routing": {
         "title": { "en": "Storage routing", "fa": "مسیریابی ذخیره‌سازی" },
@@ -61,7 +61,6 @@
                   }
                 },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Which module / document type is meant for which storage provider.",

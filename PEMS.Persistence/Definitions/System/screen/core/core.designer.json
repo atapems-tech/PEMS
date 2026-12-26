@@ -6,7 +6,7 @@
   "title": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
   "description": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer", "origin": { "kind": "page", "key": "designer" } },
+    "screen": { "module": "core", "slug": "designer" },
     "pages": {
       "designer": {
         "title": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },

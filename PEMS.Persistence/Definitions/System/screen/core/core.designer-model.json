@@ -9,7 +9,7 @@
     "fa": "فیلدهای یک مدل (با ?key=module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-model", "origin": { "kind": "page", "key": "designer-model" } },
+    "screen": { "module": "core", "slug": "designer-model" },
     "pages": {
       "designer-model": {
         "title": { "en": "Model designer", "fa": "طراح مدل" },
@@ -104,7 +104,7 @@
             {
               "id": "add-field",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Add a field", "fa": "افزودن فیلد" }, "icon": "bi-plus-lg", "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}" },
               "visible": "isEmpty(params.part) || params.part == 'fields'"
             },
@@ -142,8 +142,8 @@
               "id": "list-title",
               "visible": "params.part == 'list'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "What the list shows", "fa": "فهرست چه نشان می‌دهد" } },
-                { "type": "text", "text": { "en": "The columns in the order the users see them.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند." } }
+                { "level": 2, "text": { "en": "What the list shows", "fa": "فهرست چه نشان می‌دهد" } },
+                { "text": { "en": "The columns in the order the users see them.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند." } }
               ]
             },
             {
@@ -243,8 +243,8 @@
               "id": "form-title",
               "visible": "params.part == 'form'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "What the form asks", "fa": "فرم چه می‌پرسد" } },
-                { "type": "text", "text": { "en": "The fields in the order the users fill them in.", "fa": "فیلدها به ترتیبی که کاربران پر می‌کنند." } }
+                { "level": 2, "text": { "en": "What the form asks", "fa": "فرم چه می‌پرسد" } },
+                { "text": { "en": "The fields in the order the users fill them in.", "fa": "فیلدها به ترتیبی که کاربران پر می‌کنند." } }
               ]
             },
             {
@@ -324,8 +324,8 @@
               "id": "rules-title",
               "visible": "params.part == 'rules'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
-                { "type": "text", "text": { "en": "Each rule with the message the users see.", "fa": "هر قاعده با پیامی که کاربران می‌بینند." } }
+                { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
+                { "text": { "en": "Each rule with the message the users see.", "fa": "هر قاعده با پیامی که کاربران می‌بینند." } }
               ]
             },
             {
@@ -343,9 +343,8 @@
               "id": "access-title",
               "visible": "params.part == 'access'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
+                { "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "The rights of the module of this model, each with the roles that have it; they are published with the module. Who may read or write a single field is set at the field, under More.",
                     "fa": "حق‌های ماژولِ این مدل، هرکدام با نقش‌هایی که آن را دارند؛ با ماژول منتشر می‌شوند. خواندن و نوشتنِ یک فیلد در خود فیلد، زیر «بیشتر»، تعیین می‌شود."
@@ -356,7 +355,7 @@
             {
               "id": "rights",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "rights",
                 "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
@@ -366,17 +365,12 @@
                   { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
                   { "key": "roles", "header": { "en": "Roles", "fa": "نقش‌ها" }, "width": 320, "sortable": false, "filterable": false },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 120,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "edit",
                         "label": { "en": "Choose roles", "fa": "انتخاب نقش‌ها" },
-                        "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}",
-                        "method": "get"
+                        "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}"
                       }
                     ]
                   }
@@ -388,20 +382,20 @@
             {
               "id": "usages-title",
               "visible": "params.part == 'advanced'",
-              "blocks": [{ "type": "heading", "level": 2, "text": { "en": "Where the model is used", "fa": "مدل کجا به کار رفته است" } }]
+              "blocks": [{ "level": 2, "text": { "en": "Where the model is used", "fa": "مدل کجا به کار رفته است" } }]
             },
             {
               "id": "usages",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "definition-usages",
                 "url": "/d/definition-usages-grid?f.ref=eq:core:model:{{params.key|url}}",
                 "idField": "ref",
                 "columns": [
-                  { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" }, "width": 140 },
+                  { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" } },
                   { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
-                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 140 }
+                  { "key": "role", "header": { "en": "Role", "fa": "نقش" } }
                 ],
                 "texts": {
                   "search": { "en": "Search", "fa": "جستجو" },
@@ -440,9 +434,8 @@
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "Pages, rights and rules of the model", "fa": "صفحه‌ها، حق‌ها و قاعده‌های مدل" } },
+                { "level": 2, "text": { "en": "Pages, rights and rules of the model", "fa": "صفحه‌ها، حق‌ها و قاعده‌های مدل" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Everything else the model says: its lists, forms and details pages, who may do what, rules, search, reminders and settings. Open a part to add to it or change it with its own inputs.",
                     "fa": "هرچه مدل جز فیلدها می‌گوید: فهرست‌ها، فرم‌ها و صفحه‌های جزئیات، اینکه چه کسی چه کاری می‌تواند بکند، قاعده‌ها، جست‌وجو، یادآورها و تنظیمات. هر بخش را باز کنید تا با ورودی‌های خودش چیزی به آن بیفزایید یا آن را تغییر دهید."
@@ -453,24 +446,20 @@
             {
               "id": "parts",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "parts",
                 "url": "/d/definition-schema-grid?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/",
                 "idField": "rowId",
                 "columns": [
-                  { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "width": 140, "sortable": false, "filterable": false },
+                  { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
                   { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
                   { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 160,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "url": "{raw.openUrl}", "method": "get", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-                      { "key": "edit", "url": "{raw.editUrl}", "method": "get", "showWhen": "row.editUrl != ''" }
+                      { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
+                      { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
                     ]
                   }
                 ],
@@ -482,9 +471,8 @@
               "id": "problems-title",
               "visible": "params.part == 'advanced'",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
+                { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "What the check of the kind finds in the draft; publish when the list is empty.",
                     "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
@@ -495,7 +483,7 @@
             {
               "id": "problems",
               "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
+              "settings": { "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "problems",
                 "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}",
@@ -503,14 +491,7 @@
                 "columns": [
                   { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
                   { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "{raw.openUrl}", "method": "get", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }]
-                  }
+                  { "width": 120, "actions": [{ "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }] }
                 ],
                 "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
               },

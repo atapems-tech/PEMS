@@ -6,7 +6,7 @@
   "title": { "en": "Menu", "fa": "منو" },
   "description": { "en": "The menu tree and its editor (page definition)", "fa": "درخت منو و ویرایشگر آن (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "navigation-menu", "origin": { "kind": "page", "key": "navigation-menu" } },
+    "screen": { "module": "core", "slug": "navigation-menu" },
     "menu": { "in": "admin.sub.access", "order": 35, "key": "admin.navmenu", "title": { "en": "Navigation Menu", "fa": "منوی ناوبری" }, "icon": "bi-menu-button-wide" },
     "pages": {
       "navigation-menu": {
@@ -55,20 +55,15 @@
                     "type": "bool"
                   },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 420,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/f/navigation-menu-edit/{id}", "method": "get" },
+                      { "key": "edit", "url": "/f/navigation-menu-edit/{id}" },
                       { "key": "up", "url": "/a/navigation-menu-up", "method": "post", "showWhen": "row.isFirst == false" },
                       { "key": "down", "url": "/a/navigation-menu-down", "method": "post", "showWhen": "row.isLast == false" },
                       {
                         "key": "child",
                         "label": { "en": "Add a link here", "fa": "افزودن پیوند در اینجا" },
                         "url": "/f/navigation-menu-create?parentKey={id}",
-                        "method": "get",
                         "showWhen": "row.kind != 'Link'"
                       },
                       {

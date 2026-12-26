@@ -22,12 +22,12 @@
     },
     "fields": [
       { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item" },
-      { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "required": true, "maxLength": 260 },
-      { "slug": "file-extension", "type": "text", "title": { "fa": "پسوند", "en": "Extension" }, "maxLength": 20 },
-      { "slug": "file-path", "type": "text", "title": { "fa": "کلید ذخیره‌سازی", "en": "Storage key" }, "required": true, "maxLength": 500 },
+      { "slug": "file-name", "title": { "fa": "نام فایل", "en": "File name" }, "required": true, "maxLength": 260 },
+      { "slug": "file-extension", "title": { "fa": "پسوند", "en": "Extension" }, "maxLength": 20 },
+      { "slug": "file-path", "title": { "fa": "کلید ذخیره‌سازی", "en": "Storage key" }, "required": true, "maxLength": 500 },
       { "slug": "file-size", "type": "number", "title": { "fa": "حجم", "en": "Size" } },
-      { "slug": "mime-type", "type": "text", "title": { "fa": "نوع محتوا", "en": "Content type" }, "maxLength": 200 },
-      { "slug": "ai-status", "type": "text", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 50 }
+      { "slug": "mime-type", "title": { "fa": "نوع محتوا", "en": "Content type" }, "maxLength": 200 },
+      { "slug": "ai-status", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 50 }
     ],
     "access": {
       "everyone": ["create"],

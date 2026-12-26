@@ -6,7 +6,7 @@
   "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
   "description": { "en": "Effective permissions of a user (page definition)", "fa": "مجوزهای مؤثر یک کاربر (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-effective-user", "origin": { "kind": "page", "key": "authorization-effective-user" } },
+    "screen": { "module": "core", "slug": "authorization-effective-user" },
     "pages": {
       "authorization-effective-user": {
         "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
@@ -20,7 +20,6 @@
                 "id": "authorization-effective-user-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "See what a User can do, and which Role/Scope grants it.",
                       "fa": "ببینید یک کاربر چه کارهایی می‌تواند انجام دهد و کدام نقش/دامنه آن را اعطا می‌کند."
@@ -34,8 +33,8 @@
                       "fa": "کاربری که نقش SystemAdmin را دارد طبق طراحی از ماتریس مجوزها عبور می‌کند."
                     }
                   },
-                  { "type": "link", "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "type": "link", "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                  { "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
                 ]
               }
             },
@@ -45,7 +44,7 @@
               "inputs": {
                 "id": "effective-user-filters",
                 "resetUrl": "/p/authorization-effective-user",
-                "fields": [{ "name": "userId", "label": { "en": "User", "fa": "کاربر" }, "kind": "select", "value": "{{params.userId}}" }]
+                "fields": [{ "name": "userId", "label": { "en": "User", "fa": "کاربر" }, "value": "{{params.userId}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "userId", "source": "/d/users-grid", "valueField": "id", "labelField": "userName" }] },
               "settings": { "variant": "minimal" }
@@ -57,7 +56,6 @@
                 "id": "effective-user-roles",
                 "title": { "en": "Roles and scope", "fa": "نقش‌ها و دامنه" },
                 "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.userId|url}}",
-                "idField": "id",
                 "pageSize": 20,
                 "columns": [
                   { "key": "roleName", "header": { "en": "Role", "fa": "نقش" } },

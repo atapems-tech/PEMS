@@ -6,7 +6,7 @@
   "title": { "en": "Navigation visibility", "fa": "نمایش ناوبری" },
   "description": { "en": "Roles whose navigation can be overridden (page definition)", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "navigation-visibility", "origin": { "kind": "page", "key": "navigation-visibility" } },
+    "screen": { "module": "core", "slug": "navigation-visibility" },
     "pages": {
       "navigation-visibility": {
         "title": { "en": "Navigation visibility", "fa": "نمایش ناوبری" },
@@ -20,15 +20,14 @@
                 "id": "navvis-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
                       "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
                     }
                   },
-                  { "type": "link", "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "type": "link", "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
-                  { "type": "link", "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                  { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
+                  { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
                 ]
               }
             },

@@ -27,8 +27,8 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "minimum-level", "type": "text", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
-      { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" }, "precision": 18, "scale": 2 }
+      { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
+      { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],

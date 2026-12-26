@@ -20,8 +20,8 @@
     },
     "fields": [
       { "slug": "alarm", "type": "lookup", "title": { "fa": "آلارم", "en": "Alarm" }, "target": "assets.alarm", "required": true },
-      { "slug": "cause", "type": "text", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 500, "required": true },
-      { "slug": "effect", "type": "text", "title": { "fa": "معلول", "en": "Effect" }, "maxLength": 500, "required": true },
+      { "slug": "cause", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 500, "required": true },
+      { "slug": "effect", "title": { "fa": "معلول", "en": "Effect" }, "maxLength": 500, "required": true },
       {
         "slug": "action-type",
         "type": "choice",
@@ -34,8 +34,8 @@
           { "slug": "stop", "value": "Stop" }
         ]
       },
-      { "slug": "trip-signal", "type": "text", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
+      { "slug": "trip-signal", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
+      { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {

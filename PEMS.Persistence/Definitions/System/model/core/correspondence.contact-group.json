@@ -43,10 +43,10 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام گروه", "en": "Group name" }, "required": true, "maxLength": 120 },
+      { "slug": "name", "title": { "fa": "نام گروه", "en": "Group name" }, "required": true, "maxLength": 120 },
       { "slug": "owner", "type": "number", "title": { "fa": "صاحب (کاربر)", "en": "Owner (user)" } },
-      { "slug": "employees", "type": "text", "title": { "fa": "کارکنان", "en": "Employees" }, "maxLength": 4000 },
-      { "slug": "parties", "type": "text", "title": { "fa": "طرف‌های خارجی", "en": "External parties" }, "maxLength": 4000 }
+      { "slug": "employees", "title": { "fa": "کارکنان", "en": "Employees" }, "maxLength": 4000 },
+      { "slug": "parties", "title": { "fa": "طرف‌های خارجی", "en": "External parties" }, "maxLength": 4000 }
     ],
     "rules": {
       "validation": [
@@ -195,11 +195,11 @@
             }
           ],
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
             {
               "id": "groups",
               "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520 },
+              "settings": { "variant": "minimal", "fit": "viewport", "height": 520 },
               "inputs": {
                 "id": "groups",
                 "url": "/d/cartable-group-list",
@@ -217,13 +217,9 @@
                     "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
                   },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 120,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/f/cartable-group-create/{id}", "method": "get", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
+                      { "key": "edit", "url": "/f/cartable-group-create/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
                       {
                         "key": "delete",
                         "url": "/a/cartable-group-delete",

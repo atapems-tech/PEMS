@@ -9,16 +9,15 @@
       "module": "supply",
       "slug": "purchase-model",
       "titleField": "title",
-      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } },
-      "origin": { "kind": "model", "key": "supply.purchase-model", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } }
     },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "documents", "type": "text", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400, "twin": "documents-fa" },
-      { "slug": "documents-fa", "type": "text", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "documents", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400, "twin": "documents-fa" },
+      { "slug": "documents-fa", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
       { "slug": "sort-order", "type": "number" }
     ],
     "access": {
@@ -31,15 +30,7 @@
         "title": { "fa": "مدل‌های خرید", "en": "Purchase models" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [
-          { "key": "code", "header": null },
-          { "key": "title", "header": null },
-          "titleFa",
-          "documents",
-          "documentsFa",
-          { "key": "sortOrder", "width": 160, "header": null },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code" }, { "key": "title" }, "titleFa", "documents", "documentsFa", { "key": "sortOrder", "width": 160 }, { "key": "isActive", "width": 90 }],
         "width": 200,
         "buttons": [{ "key": "edit", "url": "/f/supply-purchase-model/{id}" }, { "key": "toggle", "url": "/a/supply-purchase-model-toggle" }],
         "buttonsWidth": 240,

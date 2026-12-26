@@ -19,8 +19,8 @@
       }
     },
     "fields": [
-      { "slug": "user-name", "type": "text", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
-      { "slug": "full-name", "type": "text", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
+      { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
+      { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
       { "slug": "employee-id", "type": "number", "title": { "en": "Employee", "fa": "کارمند" } }
     ],
     "access": {

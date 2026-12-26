@@ -9,7 +9,7 @@
     "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "intake-review", "origin": { "kind": "page", "key": "intake-review" } },
+    "screen": { "module": "core", "slug": "intake-review" },
     "pages": {
       "intake-review": {
         "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
@@ -55,13 +55,9 @@
             {
               "id": "actions",
               "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/intake-route?attachmentId={{params.id}}",
-                  "text": { "en": "Confirm or correct, then route", "fa": "تأیید یا اصلاح و مسیریابی" }
-                },
-                { "type": "link", "href": "/f/intake-reject?attachmentId={{params.id}}", "text": { "en": "Reject this file", "fa": "رد این فایل" } },
-                { "type": "link", "href": "/p/intake", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
+                { "href": "/f/intake-route?attachmentId={{params.id}}", "text": { "en": "Confirm or correct, then route", "fa": "تأیید یا اصلاح و مسیریابی" } },
+                { "href": "/f/intake-reject?attachmentId={{params.id}}", "text": { "en": "Reject this file", "fa": "رد این فایل" } },
+                { "href": "/p/intake", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
               ]
             }
           ]

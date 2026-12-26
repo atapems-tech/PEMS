@@ -18,11 +18,10 @@
       }
     },
     "fields": [
-      { "slug": "shift-label", "type": "text", "title": { "fa": "شیفت", "en": "Shift" }, "multiline": true },
+      { "slug": "shift-label", "title": { "fa": "شیفت", "en": "Shift" }, "multiline": true },
       { "slug": "handover-date", "type": "datetime", "title": { "fa": "تاریخ تحویل", "en": "Handover date" }, "required": true },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
           { "slug": "prepared", "value": "Prepared", "title": { "fa": "آماده", "en": "Prepared" } },
@@ -43,7 +42,7 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true },
+      { "slug": "notes", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true },
       {
         "slug": "outgoing-employee",
         "type": "lookup",
@@ -70,7 +69,7 @@
           "shiftLabel",
           { "key": "outgoing", "width": 180 },
           { "key": "incoming", "width": 180 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" }
         ],
         "width": 120,
@@ -82,10 +81,10 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "shift-handover-filters", "resetUrl": "/p/shift-handovers", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
+              "inputs": { "id": "shift-handover-filters", "resetUrl": "/p/shift-handovers", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.shift-handover.status.options", "valueField": "value" }] }
             },
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },
             { "id": "handovers", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -113,8 +112,8 @@
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "table": "data-grid",
         "columns": [
-          { "key": "handoverId", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "width": 140, "sortable": false, "filterable": false },
-          { "key": "status", "width": 120, "sortable": false, "filterable": false, "header": null },
+          { "key": "handoverId", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "sortable": false, "filterable": false },
+          { "key": "status", "width": 120, "sortable": false, "filterable": false },
           { "key": "preparedDate", "header": { "en": "Prepared", "fa": "تاریخ آماده‌سازی" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" }
         ],
         "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],

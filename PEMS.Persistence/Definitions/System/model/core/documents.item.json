@@ -165,16 +165,14 @@
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
       {
         "slug": "document-no",
-        "type": "text",
         "title": { "fa": "شماره مدرک", "en": "Document number" },
         "required": true,
         "maxLength": 200,
         "numbering": "{field:project.ProjectCode:else:PRJ}-{field:discipline.Code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
       },
-      { "slug": "title", "type": "text", "maxLength": 1000 },
+      { "slug": "title", "maxLength": 1000 },
       {
         "slug": "document-type",
-        "type": "text",
         "title": { "fa": "نوع مدرک", "en": "Document type" },
         "maxLength": 100,
         "choices": [
@@ -184,13 +182,12 @@
           { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات فنی", "en": "Specification" } }
         ]
       },
-      { "slug": "area", "type": "text", "title": { "fa": "ناحیه", "en": "Area" }, "maxLength": 200 },
-      { "slug": "revision-no", "type": "text", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
-      { "slug": "status", "type": "text", "maxLength": 50 },
-      { "slug": "comment-status", "type": "text", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50 },
+      { "slug": "area", "title": { "fa": "ناحیه", "en": "Area" }, "maxLength": 200 },
+      { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
+      { "slug": "status", "maxLength": 50 },
+      { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50 },
       {
         "slug": "issue-purpose",
-        "type": "text",
         "title": { "fa": "هدف صدور", "en": "Purpose of issue" },
         "maxLength": 100,
         "choices": [
@@ -204,14 +201,14 @@
           { "slug": "for-review", "value": "For Review", "title": { "fa": "برای بازبینی (قدیمی)", "en": "For Review (legacy)" } }
         ]
       },
-      { "slug": "description", "type": "text", "title": { "fa": "ملاحظات", "en": "Remark" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "description", "title": { "fa": "ملاحظات", "en": "Remark" }, "multiline": true, "maxLength": 4000 },
       { "slug": "actual-date", "type": "datetime", "title": { "fa": "تاریخ واقعی", "en": "Actual date" } },
       { "slug": "planned-date", "type": "datetime", "title": { "en": "Planned date", "fa": "تاریخ برنامه‌ریزی‌شده" } },
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
       { "slug": "frozen-date", "type": "datetime", "title": { "fa": "تاریخ انجماد", "en": "Frozen on" } },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
-      { "slug": "document-kind", "type": "text", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50 },
-      { "slug": "ai-stage", "type": "text", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
+      { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50 },
+      { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
       {
         "slug": "related-mr",
         "type": "lookup",
@@ -239,7 +236,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "freeze-reason", "type": "text", "title": { "en": "Freeze reason", "fa": "دلیل انجماد" } },
+      { "slug": "freeze-reason", "title": { "en": "Freeze reason", "fa": "دلیل انجماد" } },
       { "slug": "unfrozen-date", "type": "datetime", "title": { "en": "Unfrozen on", "fa": "تاریخ رفع انجماد" } },
       {
         "slug": "unfrozen-by",
@@ -249,8 +246,8 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "unfreeze-reason", "type": "text", "title": { "en": "Unfreeze reason", "fa": "دلیل رفع انجماد" } },
-      { "slug": "prepared-by-name", "type": "text", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
+      { "slug": "unfreeze-reason", "title": { "en": "Unfreeze reason", "fa": "دلیل رفع انجماد" } },
+      { "slug": "prepared-by-name", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
       {
         "slug": "prepared-by",
         "type": "lookup",
@@ -259,7 +256,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "checked-by-name", "type": "text", "title": { "en": "Checked by", "fa": "بررسی‌کننده" } },
+      { "slug": "checked-by-name", "title": { "en": "Checked by", "fa": "بررسی‌کننده" } },
       {
         "slug": "checked-by",
         "type": "lookup",
@@ -269,7 +266,7 @@
         "labelWith": "model"
       },
       { "slug": "checked-date", "type": "datetime", "title": { "en": "Checked on", "fa": "تاریخ بررسی" } },
-      { "slug": "approved-by-name", "type": "text", "title": { "en": "Approved by", "fa": "تأییدکننده" } },
+      { "slug": "approved-by-name", "title": { "en": "Approved by", "fa": "تأییدکننده" } },
       {
         "slug": "approved-by",
         "type": "lookup",
@@ -280,7 +277,6 @@
       },
       {
         "slug": "client-status",
-        "type": "text",
         "title": { "en": "Client response", "fa": "پاسخ کارفرما" },
         "choices": [
           { "slug": "a", "value": "A", "title": { "fa": "A - تأیید", "en": "A - Approved" } },
@@ -289,11 +285,11 @@
           { "slug": "d", "value": "D", "title": { "fa": "D - رد", "en": "D - Rejected" } }
         ]
       },
-      { "slug": "client-comment", "type": "text", "title": { "en": "Client comment", "fa": "نظر کارفرما" } },
+      { "slug": "client-comment", "title": { "en": "Client comment", "fa": "نظر کارفرما" } },
       { "slug": "client-response-date", "type": "datetime", "title": { "en": "Client response on", "fa": "تاریخ پاسخ کارفرما" } },
       { "slug": "deleted-date", "type": "datetime", "title": { "en": "Deleted on", "fa": "تاریخ حذف" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت گردش‌کار", "en": "Workflow status" } },
-      { "slug": "review-disciplines", "type": "text", "title": { "fa": "دیسیپلین‌های بازبین (IDC)", "en": "Reviewing disciplines (IDC)" }, "maxLength": 4000 }
+      { "slug": "review-disciplines", "title": { "fa": "دیسیپلین‌های بازبین (IDC)", "en": "Reviewing disciplines (IDC)" }, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -334,10 +330,10 @@
               "id": "nav",
               "settings": { "variant": "toolbar-strip" },
               "blocks": [
-                { "type": "link", "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-                { "type": "link", "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-                { "type": "link", "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-                { "type": "link", "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
+                { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+                { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
+                { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
+                { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
               ]
             },
             {
@@ -348,9 +344,9 @@
                 "resetUrl": "/p/document-register",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "project", "kind": "select", "value": "{{params.project}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
+                  { "name": "project", "value": "{{params.project}}" },
+                  { "name": "discipline", "value": "{{params.discipline}}" },
+                  { "name": "status", "value": "{{params.status}}" }
                 ]
               },
               "bindings": {
@@ -368,7 +364,6 @@
               "inputs": {
                 "id": "document-register",
                 "url": "/d/document-register-list?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}",
-                "idField": "id",
                 "viewsKey": "document-register",
                 "selectable": true,
                 "columns": [
@@ -381,17 +376,10 @@
                   { "key": "revision", "width": 80, "header": { "en": "Rev", "fa": "ویرایش" } },
                   { "field": "statusText", "width": 150, "formerKey": "status" },
                   { "field": "frozen", "hidden": true, "width": 80 },
-                  { "field": "commentStatus", "width": 140 },
+                  "commentStatus",
                   { "key": "delayDays", "width": 90, "type": "number", "header": { "en": "Delay Days", "fa": "روز تأخیر" } },
                   { "key": "created", "width": 120, "type": "date", "header": { "en": "Created", "fa": "ایجاد" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
                 ],
                 "bulkActions": [{ "key": "export-selected", "label": { "en": "Export selected", "fa": "خروجی انتخاب‌شده‌ها" }, "formUrl": "/a/document-register-export-selected" }],
                 "variant": "minimal",
@@ -590,10 +578,10 @@
               "id": "nav",
               "settings": { "variant": "toolbar-strip" },
               "blocks": [
-                { "type": "link", "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-                { "type": "link", "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-                { "type": "link", "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-                { "type": "link", "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
+                { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+                { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
+                { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
+                { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
               ]
             },
             {
@@ -605,10 +593,9 @@
                 "resetUrl": "/p/eng-docs",
                 "fields": [
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
+                  { "name": "disciplineId", "value": "{{params.disciplineId}}" },
                   {
                     "name": "status",
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "", "label": { "en": "All", "fa": "همه" } },
@@ -637,7 +624,6 @@
               "inputs": {
                 "id": "eng-docs-counts",
                 "url": "/d/eng-docs-counts",
-                "idField": "id",
                 "columns": [
                   { "key": "total", "width": 110, "type": "number", "href": "/p/eng-docs", "header": { "en": "Total (Global)", "fa": "جمع (سراسری)" } },
                   { "key": "approved", "width": 110, "type": "number", "href": "/p/eng-docs?status=Approved", "header": { "en": "Approved", "fa": "تأییدشده" } },
@@ -654,7 +640,6 @@
               "inputs": {
                 "id": "eng-docs",
                 "url": "/d/eng-docs-list?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
-                "idField": "id",
                 "viewsKey": "eng-docs",
                 "exportUrl": "/a/eng-docs-export?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
                 "density": "compact",
@@ -691,16 +676,12 @@
                   { "key": "delayDays", "width": 80, "type": "number", "header": { "en": "Delay Days", "fa": "روز تأخیر" } },
                   { "key": "created", "width": 110, "type": "date", "header": { "en": "Created", "fa": "ایجاد" } },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 135,
                     "inlineActions": 4,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "method": "get" },
-                      { "key": "view", "url": "/p/eng-doc-details?id={id}", "method": "get", "label": { "en": "View", "fa": "مشاهده" } },
-                      { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "method": "get", "tone": "danger" }
+                      { "key": "edit", "url": "/f/eng-doc-edit?id={id}" },
+                      { "key": "view", "url": "/p/eng-doc-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } },
+                      { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "tone": "danger" }
                     ]
                   }
                 ],
@@ -1891,7 +1872,6 @@
               "inputs": {
                 "id": "files",
                 "url": "/d/eng-doc-files?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "fileName", "width": 280, "header": { "en": "File Name", "fa": "نام فایل" } },
                   { "key": "revisionNo", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
@@ -1900,32 +1880,26 @@
                   { "key": "size", "width": 90, "header": { "en": "Size", "fa": "اندازه" } },
                   { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
                   { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
-                  { "key": "verified", "width": 140, "header": { "en": "Verified", "fa": "تأییدشده" } },
+                  { "key": "verified", "header": { "en": "Verified", "fa": "تأییدشده" } },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 220,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "preview", "url": "/Files/Preview/{id}", "method": "get", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
-                      { "key": "download", "url": "/Files/Download/{id}", "method": "get", "label": { "en": "Download", "fa": "دانلود" } },
+                      { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
+                      { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" } },
                       {
                         "key": "ai-data",
                         "url": "/p/ai-extraction-review?id={id}",
-                        "method": "get",
                         "showWhen": "row.aiDone == true",
                         "label": { "en": "Ai data", "fa": "داده‌ی هوش مصنوعی" }
                       },
                       {
                         "key": "intelligence",
                         "url": "/p/eng-intel-review?id={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.aiDone == true",
                         "label": { "en": "Intelligence", "fa": "هوشمندی" }
                       },
                       { "key": "reanalyze", "url": "/a/ocr-retry", "method": "post", "label": { "en": "Reanalyze", "fa": "تحلیل مجدد" } },
-                      { "key": "delete", "url": "/f/eng-doc-delete-attachment?attachmentId={id}&documentId={{params.id}}", "method": "get", "tone": "danger" }
+                      { "key": "delete", "url": "/f/eng-doc-delete-attachment?attachmentId={id}&documentId={{params.id}}", "tone": "danger" }
                     ]
                   }
                 ],
@@ -1936,7 +1910,7 @@
             {
               "id": "h-revisions",
               "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "ویرایش‌ها" }, "icon": "bi-clock-history", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Revision history", "fa": "تاریخچه ویرایش‌ها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Revision history", "fa": "تاریخچه ویرایش‌ها" } }]
             },
             {
               "id": "revisions",
@@ -1944,14 +1918,13 @@
               "inputs": {
                 "id": "revisions",
                 "url": "/d/eng-doc-revisions?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
                   { "key": "statusText", "width": 120, "header": { "en": "Revision status", "fa": "وضعیت ویرایش" } },
                   { "field": "reasonText", "width": 160 },
-                  { "key": "createdBy", "width": 140, "header": { "en": "Created By", "fa": "ایجادکننده" } },
-                  { "key": "reviewerName", "width": 140, "header": { "en": "Reviewer", "fa": "بازبین" } },
-                  { "key": "approvedBy", "width": 140, "header": { "en": "Approved By", "fa": "تأییدکننده" } },
+                  { "key": "createdBy", "header": { "en": "Created By", "fa": "ایجادکننده" } },
+                  { "key": "reviewerName", "header": { "en": "Reviewer", "fa": "بازبین" } },
+                  { "key": "approvedBy", "header": { "en": "Approved By", "fa": "تأییدکننده" } },
                   { "key": "created", "width": 110, "type": "date", "header": { "en": "Created", "fa": "ایجاد" } },
                   { "key": "issued", "width": 110, "type": "date", "header": { "en": "Issued", "fa": "صادرشده" } },
                   { "key": "effective", "width": 110, "type": "date", "header": { "en": "Effective", "fa": "مؤثر از" } },
@@ -1967,7 +1940,7 @@
             {
               "id": "h-transmittals",
               "tab": { "key": "transmittals", "label": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" }, "icon": "bi-truck", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }]
             },
             {
               "id": "transmittals",
@@ -1975,7 +1948,6 @@
               "inputs": {
                 "id": "transmittals",
                 "url": "/d/document-transmittals?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "no", "width": 150, "href": "/p/transmittal-details?id={transmittalId}", "header": { "en": "No", "fa": "شماره" } },
                   { "key": "status", "width": 120 },
@@ -1991,7 +1963,7 @@
             {
               "id": "h-comments",
               "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }]
             },
             {
               "id": "comments",
@@ -1999,50 +1971,32 @@
               "inputs": {
                 "id": "comments",
                 "url": "/d/eng-doc-comments?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
                   { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
                   { "key": "severity", "width": 100, "header": { "en": "Severity", "fa": "شدت" } },
-                  { "key": "location", "width": 140, "header": { "en": "Location", "fa": "مکان" } },
+                  { "key": "location", "header": { "en": "Location", "fa": "مکان" } },
                   { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
                   { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
-                  { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+                  { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                   { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                   { "key": "status", "width": 150 },
                   { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت ویرایش" } },
                   { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 320,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      {
-                        "key": "status",
-                        "url": "/f/eng-doc-comment-action?documentId={{params.id}}&commentId={id}",
-                        "method": "get",
-                        "label": { "en": "Status", "fa": "وضعیت" }
-                      },
+                      { "key": "status", "url": "/f/eng-doc-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" } },
                       {
                         "key": "reply",
                         "url": "/f/eng-doc-comment-reply?documentId={{params.id}}&commentId={id}",
-                        "method": "get",
                         "showWhen": "row.canReply == true",
                         "label": { "en": "Reply", "fa": "پاسخ" }
                       },
-                      {
-                        "key": "attachment",
-                        "url": "{raw.attachmentUrl}",
-                        "method": "get",
-                        "showWhen": "row.attachmentUrl != null",
-                        "label": { "en": "Attachment", "fa": "پیوست" }
-                      },
+                      { "key": "attachment", "url": "{raw.attachmentUrl}", "showWhen": "row.attachmentUrl != null", "label": { "en": "Attachment", "fa": "پیوست" } },
                       {
                         "key": "reply-attachment",
                         "url": "{raw.replyAttachmentUrl}",
-                        "method": "get",
                         "showWhen": "row.replyAttachmentUrl != null",
                         "label": { "en": "Reply attachment", "fa": "پیوست پاسخ" }
                       }
@@ -2056,7 +2010,7 @@
             {
               "id": "h-history",
               "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش" } }]
             },
             {
               "id": "workflow-timeline",
@@ -2071,12 +2025,11 @@
               "inputs": {
                 "id": "history",
                 "url": "/d/eng-doc-history?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "when", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
-                  { "key": "title", "width": 140, "header": { "en": "Action", "fa": "اقدام" } },
-                  { "key": "from", "width": 140, "header": { "en": "From", "fa": "از" } },
-                  { "key": "to", "width": 140, "header": { "en": "To", "fa": "به" } },
+                  { "key": "title", "header": { "en": "Action", "fa": "اقدام" } },
+                  { "key": "from", "header": { "en": "From", "fa": "از" } },
+                  { "key": "to", "header": { "en": "To", "fa": "به" } },
                   { "key": "decision", "width": 120, "header": { "en": "Decision", "fa": "تصمیم" } },
                   { "key": "by", "width": 160, "header": { "en": "By", "fa": "توسط" } },
                   { "key": "comment", "width": 300, "header": { "en": "Comment", "fa": "نظر" } }
@@ -2088,7 +2041,7 @@
             {
               "id": "h-holds",
               "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3" },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" } }]
             },
             {
               "id": "holds",
@@ -2096,14 +2049,13 @@
               "inputs": {
                 "id": "holds",
                 "url": "/d/eng-doc-holds?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "reason", "width": 240 },
                   { "key": "held", "width": 130, "type": "datetime", "header": { "en": "Held", "fa": "نگه‌داشته" } },
-                  { "key": "by", "width": 140, "header": { "en": "By", "fa": "توسط" } },
-                  { "key": "discipline", "width": 140 },
+                  { "key": "by", "header": { "en": "By", "fa": "توسط" } },
+                  { "key": "discipline" },
                   { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
-                  { "key": "releasedBy", "width": 140, "header": { "en": "Released By", "fa": "آزادکننده" } },
+                  { "key": "releasedBy", "header": { "en": "Released By", "fa": "آزادکننده" } },
                   { "key": "releaseReason", "width": 240, "header": { "en": "Release Reason", "fa": "دلیل آزادسازی" } }
                 ],
                 "density": "compact"
@@ -2113,7 +2065,7 @@
             {
               "id": "h-idc",
               "tab": { "key": "idc", "label": { "en": "IDC Review", "fa": "بازبینی IDC" }, "icon": "bi-people", "hideWhenEmpty": true, "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Inter-discipline check (IDC)", "fa": "بازبینی بین‌دیسیپلینی (IDC)" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Inter-discipline check (IDC)", "fa": "بازبینی بین‌دیسیپلینی (IDC)" } }]
             },
             {
               "id": "idc",
@@ -2121,13 +2073,12 @@
               "inputs": {
                 "id": "idc",
                 "url": "/d/eng-doc-idc?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "field": "disciplineName", "width": 200 },
                   { "key": "status", "width": 120 },
                   { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
                   { "key": "respondedBy", "width": 160, "header": { "en": "Responded By", "fa": "پاسخ‌دهنده" } },
-                  { "key": "responded", "width": 140, "type": "date", "header": { "en": "Responded", "fa": "پاسخ‌داده‌شده" } }
+                  { "key": "responded", "type": "date", "header": { "en": "Responded", "fa": "پاسخ‌داده‌شده" } }
                 ],
                 "density": "compact"
               },
@@ -2136,7 +2087,7 @@
             {
               "id": "h-letters",
               "tab": { "key": "correspondence", "label": { "en": "Correspondence & Transmittals", "fa": "مکاتبات و ترنسمیتال‌ها" }, "icon": "bi-envelope", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Correspondence", "fa": "مکاتبات" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Correspondence", "fa": "مکاتبات" } }]
             },
             {
               "id": "letters",
@@ -2144,21 +2095,13 @@
               "inputs": {
                 "id": "letters",
                 "url": "/d/eng-doc-letters?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "field": "typeText", "width": 100 },
                   { "key": "number", "width": 150 },
                   { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
                   { "key": "date", "width": 110, "type": "date" },
                   { "field": "statusText", "width": 110 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/letter-details?id={id}" }] }
                 ],
                 "density": "compact"
               },
@@ -2173,20 +2116,14 @@
               "inputs": {
                 "id": "eng-doc-actions",
                 "url": "/d/eng-doc-head?f.id={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "waiting", "width": 260, "sortable": false, "filterable": false, "header": { "en": "Waiting", "fa": "در انتظار" } },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 220,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "submit",
                         "url": "/f/eng-doc-submit?id={id}",
-                        "method": "get",
                         "showWhen": "row.status == 'Draft' || row.status == 'Rejected' || row.status == 'Revise & Resubmit'",
                         "label": { "en": "Submit", "fa": "ارسال" }
                       },
@@ -2196,54 +2133,42 @@
                       {
                         "key": "revise",
                         "url": "/f/eng-doc-revise-resubmit?id={id}",
-                        "method": "get",
                         "showWhen": "row.status == 'Submitted' || row.status == 'Checked'",
                         "label": { "en": "Revise", "fa": "اصلاح" }
                       },
                       {
                         "key": "idc-approve",
                         "url": "/f/eng-doc-idc-approve?id={id}&decision=Approve",
-                        "method": "get",
                         "showWhen": "row.canIdc == true",
                         "label": { "en": "IDC approve", "fa": "تأیید IDC" }
                       },
                       {
                         "key": "idc-comment",
                         "url": "/f/eng-doc-idc-comment?id={id}&decision=Comment",
-                        "method": "get",
                         "showWhen": "row.canIdc == true",
                         "label": { "en": "IDC comment", "fa": "نظر IDC" }
                       },
                       {
                         "key": "idc-reject",
                         "url": "/f/eng-doc-idc-reject?id={id}&decision=Reject",
-                        "method": "get",
                         "showWhen": "row.canIdc == true",
                         "tone": "danger",
                         "label": { "en": "IDC reject", "fa": "رد IDC" }
                       },
-                      {
-                        "key": "issue",
-                        "url": "/f/eng-doc-issue?id={id}",
-                        "method": "get",
-                        "showWhen": "row.status == 'Approved'",
-                        "label": { "en": "Issue", "fa": "صدور" }
-                      },
+                      { "key": "issue", "url": "/f/eng-doc-issue?id={id}", "showWhen": "row.status == 'Approved'", "label": { "en": "Issue", "fa": "صدور" } },
                       {
                         "key": "client-response",
                         "url": "/f/eng-doc-client-response?id={id}",
-                        "method": "get",
                         "showWhen": "row.status == 'Issued' && row.clientResponse == null",
                         "label": { "en": "Client response", "fa": "پاسخ کارفرما" }
                       },
                       {
                         "key": "new-revision",
                         "url": "/f/eng-doc-create-revision?id={id}",
-                        "method": "get",
                         "showWhen": "row.status == 'Approved' || row.status == 'Issued'",
                         "label": { "en": "New revision", "fa": "ویرایش جدید" }
                       },
-                      { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "method": "get", "showWhen": "row.frozen != true && row.status != 'Issued'" },
+                      { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.frozen != true && row.status != 'Issued'" },
                       {
                         "key": "analyze",
                         "url": "/a/eng-doc-analyze",
@@ -2254,44 +2179,33 @@
                       {
                         "key": "freeze",
                         "url": "/f/eng-doc-freeze?id={id}",
-                        "method": "get",
                         "showWhen": "row.frozen != true && row.mayFreeze == true",
                         "label": { "en": "Freeze", "fa": "انجماد" }
                       },
                       {
                         "key": "unfreeze",
                         "url": "/f/eng-doc-unfreeze?id={id}",
-                        "method": "get",
                         "showWhen": "row.canUnfreeze == true",
                         "label": { "en": "Unfreeze", "fa": "رفع انجماد" }
                       },
                       {
                         "key": "hold",
                         "url": "/f/eng-doc-hold?id={id}",
-                        "method": "get",
                         "showWhen": "row.onHold != true && row.frozen != true && row.status != 'Issued' && row.mayHold == true",
                         "label": { "en": "Hold", "fa": "نگه‌داشتن" }
                       },
-                      {
-                        "key": "release",
-                        "url": "/f/eng-doc-release-hold?id={id}",
-                        "method": "get",
-                        "showWhen": "row.canRelease == true",
-                        "label": { "en": "Release", "fa": "آزادسازی" }
-                      },
-                      { "key": "upload", "url": "/f/eng-doc-upload-attachment?documentId={id}", "method": "get", "label": { "en": "Upload", "fa": "بارگذاری" } },
-                      { "key": "add-comment", "url": "/f/eng-doc-comment-add?documentId={id}", "method": "get", "label": { "en": "Add a comment", "fa": "افزودن نظر" } },
+                      { "key": "release", "url": "/f/eng-doc-release-hold?id={id}", "showWhen": "row.canRelease == true", "label": { "en": "Release", "fa": "آزادسازی" } },
+                      { "key": "upload", "url": "/f/eng-doc-upload-attachment?documentId={id}", "label": { "en": "Upload", "fa": "بارگذاری" } },
+                      { "key": "add-comment", "url": "/f/eng-doc-comment-add?documentId={id}", "label": { "en": "Add a comment", "fa": "افزودن نظر" } },
                       {
                         "key": "equipment",
                         "url": "/p/equipment-passport?id={raw.equipmentId}",
-                        "method": "get",
                         "showWhen": "row.equipmentId != null",
                         "label": { "en": "Equipment", "fa": "تجهیز" }
                       },
                       {
                         "key": "contract",
                         "url": "/p/contract-details?id={raw.contractId}",
-                        "method": "get",
                         "showWhen": "row.contractId != null",
                         "label": { "en": "Contract", "fa": "قرارداد" }
                       }
@@ -3011,7 +2925,6 @@
                   {
                     "name": "status",
                     "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -3024,7 +2937,7 @@
                 ]
               }
             },
-            { "id": "queue-heading", "blocks": [{ "type": "heading", "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
+            { "id": "queue-heading", "blocks": [{ "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
             {
               "id": "pending",
               "component": "data-grid",
@@ -3037,17 +2950,13 @@
                   { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 150 },
                   { "key": "title", "width": 260 },
                   { "field": "projectName", "width": 160 },
-                  { "field": "disciplineName", "width": 140 },
+                  "disciplineName",
                   { "key": "revisionNo", "header": { "en": "Revision", "fa": "Revision" }, "width": 90 },
                   { "field": "statusText", "width": 110 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 330,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "url": "/p/eng-doc-details?id={id}", "method": "get" },
+                      { "key": "open", "url": "/p/eng-doc-details?id={id}" },
                       {
                         "key": "check",
                         "label": { "en": "Check", "fa": "بررسی" },
@@ -3070,7 +2979,7 @@
                 ]
               }
             },
-            { "id": "history-heading", "blocks": [{ "type": "heading", "text": { "en": "Recent workflow history", "fa": "تاریخچه‌ی اخیر گردش‌کار" }, "level": 5 }] },
+            { "id": "history-heading", "blocks": [{ "text": { "en": "Recent workflow history", "fa": "تاریخچه‌ی اخیر گردش‌کار" }, "level": 5 }] },
             {
               "id": "history",
               "component": "data-grid",
@@ -3311,13 +3220,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -3327,8 +3236,8 @@
                 "id": "report-engineering-filters",
                 "resetUrl": "/p/report-engineering",
                 "fields": [
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
+                  { "name": "projectId", "value": "{{params.projectId}}" },
+                  { "name": "disciplineId", "value": "{{params.disciplineId}}" },
                   { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
                 ]
@@ -3404,7 +3313,6 @@
                 "url": "/d/report-engineering-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Created", "fa": "ایجاد شده" } }, { "field": "number2", "name": { "en": "Issued", "fa": "صادر شده" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                 "monthly": true

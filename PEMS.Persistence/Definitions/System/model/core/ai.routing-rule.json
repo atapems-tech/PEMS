@@ -28,10 +28,9 @@
       }
     },
     "fields": [
-      { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "required": true, "maxLength": 200 },
+      { "slug": "category", "title": { "en": "Category", "fa": "دسته" }, "required": true, "maxLength": 200 },
       {
         "slug": "target-module",
-        "type": "text",
         "title": { "en": "Target module", "fa": "ماژول مقصد" },
         "choices": [
           { "slug": "mdr", "value": "MDR" },
@@ -46,7 +45,7 @@
         "maxLength": 50
       },
       { "slug": "auto-route", "type": "bool", "title": { "en": "Automatic routing", "fa": "مسیریابی خودکار" }, "default": false },
-      { "slug": "description", "type": "text", "maxLength": 500 }
+      { "slug": "description", "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read"],
@@ -61,7 +60,7 @@
           { "key": "documentCategory", "width": 220 },
           { "key": "targetModuleText", "width": 160, "header": { "fa": "ماژول مقصد", "en": "Target module" } },
           { "key": "allowAutoRouting", "header": { "en": "Auto route", "fa": "مسیریابی خودکار" }, "width": 130 },
-          { "key": "description", "width": 320, "header": null }
+          { "key": "description", "width": 320 }
         ],
         "buttons": [{ "key": "edit", "url": "/f/routing-rules-edit/{id}" }],
         "buttonsWidth": 280,
@@ -94,7 +93,6 @@
               "id": "routing-rules-intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Category to target module, and automatic routing when the AI confidence is high.",

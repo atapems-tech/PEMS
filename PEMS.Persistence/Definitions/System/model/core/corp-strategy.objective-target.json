@@ -10,14 +10,13 @@
       "module": "corp-strategy",
       "slug": "objective-target",
       "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-objective-target", "columns": { "objectiveId": "objective", "planYear": "plan-year" } },
-      "origin": { "kind": "model", "key": "corp-strategy.objective-target", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-objective-target", "columns": { "objectiveId": "objective", "planYear": "plan-year" } }
     },
     "menu": { "in": "corp-strategy", "order": 34, "key": "corp-strategy-objective-target-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "plan-year", "type": "number", "title": { "fa": "سال برنامه", "en": "Plan year" }, "required": true },
-      { "slug": "target", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target" }, "precision": 18, "scale": 4, "required": true }
+      { "scale": 4, "slug": "target", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target" }, "required": true }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

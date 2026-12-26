@@ -39,7 +39,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "discipline-role", "type": "text", "title": { "fa": "نقش دیسیپلین", "en": "Discipline role" } },
+      { "slug": "discipline-role", "title": { "fa": "نقش دیسیپلین", "en": "Discipline role" } },
       {
         "slug": "decision",
         "type": "choice",
@@ -50,7 +50,7 @@
         ],
         "required": true
       },
-      { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "multiline": true },
+      { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "multiline": true },
       { "slug": "evaluation-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluated" }, "default": "$now" }
     ],
     "access": {

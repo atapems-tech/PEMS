@@ -23,12 +23,11 @@
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
-      { "slug": "confidence", "type": "text", "title": { "en": "Confidence", "fa": "اطمینان" }, "maxLength": 20, "required": true },
-      { "slug": "source", "type": "text", "title": { "en": "Source", "fa": "منبع" }, "maxLength": 20, "required": true },
-      { "slug": "reason", "type": "text", "maxLength": 1000, "required": true },
+      { "slug": "confidence", "title": { "en": "Confidence", "fa": "اطمینان" }, "maxLength": 20, "required": true },
+      { "slug": "source", "title": { "en": "Source", "fa": "منبع" }, "maxLength": 20, "required": true },
+      { "slug": "reason", "maxLength": 1000, "required": true },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
           { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
@@ -37,9 +36,9 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed", "fa": "بازبینی" } },
-      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
+      { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
@@ -51,8 +50,8 @@
           { "key": "suggestedEquipmentClassName", "width": 200 },
           "confidence",
           "source",
-          { "key": "reason", "width": 280, "header": null },
-          { "key": "status", "header": null }
+          { "key": "reason", "width": 280 },
+          { "key": "status" }
         ],
         "width": 100,
         "buttons": [
@@ -107,8 +106,8 @@
           { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
           { "key": "confidence", "width": 100 },
           { "key": "source", "width": 110 },
-          { "key": "reason", "width": 260, "header": null },
-          { "key": "status", "width": 100, "header": null },
+          { "key": "reason", "width": 260 },
+          { "key": "status", "width": 100 },
           { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
           { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
@@ -125,18 +124,14 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": {
-                "id": "classification-filters",
-                "resetUrl": "/p/classification-review-queue",
-                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }]
-              },
+              "inputs": { "id": "classification-filters", "resetUrl": "/p/classification-review-queue", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
             },
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
+                { "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
               ]
             },
             { "id": "queue", "component": "def:classification-review-queue-queue", "inputs": { "asked": "?f.status={{params.status|url}}" } }

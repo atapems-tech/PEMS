@@ -22,9 +22,9 @@
     },
     "fields": [
       { "slug": "user", "type": "number", "title": { "en": "User", "fa": "کاربر" } },
-      { "slug": "title", "type": "text" },
-      { "slug": "message", "type": "text", "title": { "en": "Message", "fa": "پیام" } },
-      { "slug": "link", "type": "text", "title": { "en": "Address", "fa": "نشانی" } }
+      { "slug": "title" },
+      { "slug": "message", "title": { "en": "Message", "fa": "پیام" } },
+      { "slug": "link", "title": { "en": "Address", "fa": "نشانی" } }
     ],
     "access": {
       "everyone": ["read"],

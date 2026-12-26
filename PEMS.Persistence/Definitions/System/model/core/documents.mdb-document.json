@@ -44,10 +44,10 @@
         "targetLabel": "DocumentNo",
         "labelWith": "model"
       },
-      { "slug": "title", "type": "text", "maxLength": 500 },
+      { "slug": "title", "maxLength": 500 },
       { "slug": "dvd-volume-no", "type": "number", "title": { "fa": "شماره جلد DVD", "en": "DVD volume no." }, "min": 0 },
       { "slug": "is-not-applicable", "type": "bool", "title": { "fa": "قابل اجرا نیست", "en": "Not applicable" }, "default": false },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
     "rules": {
       "validation": [

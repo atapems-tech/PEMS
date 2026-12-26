@@ -15,12 +15,11 @@
         "columns": { "inputDate": "input-date", "projectId": "project" },
         "choices": [{ "column": "source", "field": "source-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-inputs", "columns": { "sourceName": "source-choice", "source": "source-choice", "projectIdName": "project" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.input", "props": ["titleField", "fields", "rules", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 8, "key": "productivity-inputs", "title": { "en": "Improvement inputs", "fa": "ورودی‌های بهبود" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "IN-{seq:3}" },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "IN-{seq:3}" },
       { "slug": "input-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       {
         "slug": "source-choice",
@@ -37,8 +36,8 @@
           { "slug": "mgmt-review", "title": { "en": "Management review", "fa": "بازنگری مدیریت" } }
         ]
       },
-      { "slug": "unit", "type": "text", "maxLength": 100 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
+      { "slug": "unit", "maxLength": 100 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       {
         "slug": "decision",
         "type": "choice",
@@ -50,7 +49,7 @@
           { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
         ]
       },
-      { "slug": "reason", "type": "text", "multiline": true },
+      { "slug": "reason", "multiline": true },
       { "slug": "project", "type": "lookup", "target": "productivity.project" }
     ],
     "rules": {

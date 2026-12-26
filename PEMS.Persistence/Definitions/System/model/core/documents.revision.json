@@ -52,13 +52,13 @@
     },
     "fields": [
       { "slug": "document", "type": "lookup", "title": { "en": "Document", "fa": "مدرک" }, "target": "documents.item", "required": true },
-      { "slug": "revision-no", "type": "text", "title": { "en": "Revision", "fa": "بازنگری" } },
-      { "slug": "status", "type": "text" },
-      { "slug": "issue-purpose", "type": "text", "title": { "en": "Issue purpose", "fa": "هدف صدور" } },
+      { "slug": "revision-no", "title": { "en": "Revision", "fa": "بازنگری" } },
+      { "slug": "status" },
+      { "slug": "issue-purpose", "title": { "en": "Issue purpose", "fa": "هدف صدور" } },
       { "slug": "revision-date", "type": "datetime", "title": { "en": "Revision date", "fa": "تاریخ بازنگری" } },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
-      { "slug": "comment", "type": "text", "title": { "en": "Comment", "fa": "توضیح" } },
-      { "slug": "previous-revision-no", "type": "text", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
+      { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" } },
+      { "slug": "previous-revision-no", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
       {
         "slug": "prepared-by",
         "type": "lookup",
@@ -85,7 +85,6 @@
       },
       {
         "slug": "reason",
-        "type": "text",
         "choices": [
           { "slug": "design-change", "value": "Design Change", "title": { "fa": "تغییر طراحی", "en": "Design change" } },
           { "slug": "client-comment", "value": "Client Comment", "title": { "fa": "نظر کارفرما", "en": "Client comment" } },
@@ -95,8 +94,8 @@
           { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
         ]
       },
-      { "slug": "change-description", "type": "text", "title": { "en": "What changed", "fa": "شرح تغییر" } },
-      { "slug": "vendor-comment", "type": "text", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
+      { "slug": "change-description", "title": { "en": "What changed", "fa": "شرح تغییر" } },
+      { "slug": "vendor-comment", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
       {
         "slug": "reviewer",
         "type": "lookup",
@@ -115,8 +114,8 @@
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اجرا" } },
       { "slug": "superseded-revision", "type": "lookup", "title": { "en": "Supersedes", "fa": "جایگزین" }, "target": "documents.revision" },
-      { "slug": "client-review-status", "type": "text", "title": { "en": "Client review", "fa": "بازبینی کارفرما" } },
-      { "slug": "client-review-comment", "type": "text", "title": { "en": "Client review comment", "fa": "نظر کارفرما" } },
+      { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" } },
+      { "slug": "client-review-comment", "title": { "en": "Client review comment", "fa": "نظر کارفرما" } },
       { "slug": "client-review-date", "type": "datetime", "title": { "en": "Client review on", "fa": "تاریخ بازبینی کارفرما" } },
       {
         "slug": "client-review-letter",
@@ -145,7 +144,7 @@
               "inputs": {
                 "id": "document-revisions-filters",
                 "resetUrl": "/p/document-revisions",
-                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "select", "value": "{{params.documentId}}", "options": [] }]
+                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "value": "{{params.documentId}}", "options": [] }]
               },
               "bindings": {
                 "filterOptions": [{ "field": "documentId", "source": "/d/document-revisions-documents-filter", "valueField": "value", "labelField": "label", "searched": true }]
@@ -169,14 +168,7 @@
                   { "field": "preparedBy", "width": 150 },
                   { "field": "checkedBy", "width": 150 },
                   { "field": "approvedBy", "width": 150 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 150,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": "get" }]
-                  }
+                  { "width": 150, "actions": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}" }] }
                 ]
               }
             }

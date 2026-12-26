@@ -6,7 +6,7 @@
   "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "description": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "payload": {
-    "screen": { "module": "core", "slug": "relationship-explorer", "origin": { "kind": "page", "key": "relationship-explorer" } },
+    "screen": { "module": "core", "slug": "relationship-explorer" },
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
@@ -24,7 +24,6 @@
                   {
                     "name": "kind",
                     "label": { "en": "Search type", "fa": "نوع جستجو" },
-                    "kind": "select",
                     "value": "{{params.kind}}",
                     "options": [
                       { "value": "search", "label": { "en": "Free text", "fa": "متن آزاد" } },
@@ -45,8 +44,8 @@
               "inputs": {
                 "id": "relationship-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/relationship-bulk-confirm", "text": { "en": "Approve suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" } },
-                  { "type": "link", "href": "/p/relationship-gap-report", "text": { "en": "Incomplete equipment report", "fa": "گزارش تجهیزات ناقص" } }
+                  { "href": "/f/relationship-bulk-confirm", "text": { "en": "Approve suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" } },
+                  { "href": "/p/relationship-gap-report", "text": { "en": "Incomplete equipment report", "fa": "گزارش تجهیزات ناقص" } }
                 ]
               }
             },
@@ -75,14 +74,7 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -100,11 +92,7 @@
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
                   { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 160,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "confirm",
@@ -136,14 +124,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -165,14 +146,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/VDR/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -194,14 +168,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/equipment-passport?id={id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }] }
                 ],
                 "density": "compact"
               }
@@ -223,14 +190,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Vendor/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/Vendor/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -252,14 +212,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Contract/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/Contract/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -281,14 +234,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/ProcurementPackage/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/ProcurementPackage/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -331,14 +277,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Tender/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/Tender/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -402,14 +341,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Meeting/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/Meeting/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -431,14 +363,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "method": "get", "permission": "Inspection.View" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "permission": "Inspection.View" }] }
                 ],
                 "density": "compact"
               }
@@ -460,14 +385,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/MaterialRequisition/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/MaterialRequisition/Details/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -531,14 +449,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "method": "get", "permission": "Inspection.View" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "permission": "Inspection.View" }] }
                 ],
                 "density": "compact"
               }
@@ -560,14 +471,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/moc/change/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/moc/change/{id}" }] }
                 ],
                 "density": "compact"
               }
@@ -589,14 +493,7 @@
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                   { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/TechnicalQuery/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/TechnicalQuery/Details/{id}" }] }
                 ],
                 "density": "compact"
               }

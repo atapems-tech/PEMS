@@ -13,26 +13,17 @@
       "legacy": {
         "recordType": "corp-strategy-stakeholder-item",
         "columns": { "stakeholderId": "stakeholder", "itemType": "item-type", "textFa": "text-fa", "itemOwner": "item-owner", "reviewPeriod": "review-period" }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.stakeholder-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 22, "key": "corp-strategy-stakeholder-item-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },
       { "slug": "item-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.stakeholder-item-type", "required": true },
-      {
-        "slug": "text",
-        "type": "text",
-        "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "required": true,
-        "twin": "text-fa"
-      },
-      { "slug": "text-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "maxLength": 2000, "required": true },
-      { "slug": "item-owner", "type": "text", "title": { "fa": "متولی", "en": "Owner" }, "maxLength": 200 },
+      { "slug": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "multiline": true, "maxLength": 2000, "required": true, "twin": "text-fa" },
+      { "slug": "text-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "maxLength": 2000, "required": true },
+      { "slug": "item-owner", "title": { "fa": "متولی", "en": "Owner" }, "maxLength": 200 },
       { "slug": "review-period", "type": "lookup", "title": { "fa": "دوره‌ی بازنگری", "en": "Review period" }, "target": "corp-strategy.period" },
-      { "slug": "mechanism", "type": "text", "title": { "fa": "سازوکار ارتباط", "en": "Mechanism" }, "maxLength": 400 },
+      { "slug": "mechanism", "title": { "fa": "سازوکار ارتباط", "en": "Mechanism" }, "maxLength": 400 },
       { "slug": "priority", "type": "number", "min": 1, "max": 5 }
     ],
     "access": {
@@ -43,7 +34,7 @@
       "corp-strategy-stakeholder-item": {
         "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
         "description": { "fa": "فهرست مورد ذی‌نفع (تعریف صفحه)", "en": "Stakeholder item list (page definition)" },
-        "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority", "header": null }, { "key": "isActive", "width": 90 }],
+        "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority" }, { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "مورد ذی‌نفع جدید", "en": "New stakeholder item" },

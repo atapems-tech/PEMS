@@ -6,7 +6,7 @@
   "title": { "en": "Notifications", "fa": "اعلان‌ها" },
   "description": { "en": "Your notification inbox (page definition)", "fa": "صندوق اعلان‌های شما (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "notifications", "origin": { "kind": "page", "key": "notifications" } },
+    "screen": { "module": "core", "slug": "notifications" },
     "pages": {
       "notifications": {
         "title": { "en": "Notifications", "fa": "اعلان‌ها" },
@@ -57,13 +57,8 @@
                   { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
                   { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "url": "/x/notification-open?id={id}", "method": "get" },
+                      { "key": "open", "url": "/x/notification-open?id={id}" },
                       {
                         "key": "read",
                         "label": { "en": "Mark read", "fa": "خوانده شد" },

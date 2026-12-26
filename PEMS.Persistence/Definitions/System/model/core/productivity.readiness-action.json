@@ -29,12 +29,11 @@
             }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "productivity.readiness-action", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "readiness", "type": "lookup", "title": { "en": "Readiness assessment", "fa": "ارزیابی آمادگی" }, "required": true, "target": "productivity.readiness" },
-      { "slug": "action", "type": "text", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 300, "required": true },
+      { "slug": "action", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 300, "required": true },
       {
         "slug": "component-choice",
         "type": "choice",

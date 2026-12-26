@@ -34,7 +34,7 @@
       }
     },
     "fields": [
-      { "slug": "step-key", "type": "text", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
+      { "slug": "step-key", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
       {
         "slug": "employee",
         "type": "lookup",

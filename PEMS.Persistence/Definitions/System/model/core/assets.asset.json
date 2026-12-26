@@ -26,19 +26,18 @@
     },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
-      { "slug": "asset-number", "type": "text", "title": { "en": "Asset number", "fa": "شماره دارایی" }, "required": true, "multiline": true },
-      { "slug": "location-text", "type": "text", "title": { "en": "Location (text)", "fa": "محل (متن)" }, "multiline": true },
+      { "slug": "asset-number", "title": { "en": "Asset number", "fa": "شماره دارایی" }, "required": true, "multiline": true },
+      { "slug": "location-text", "title": { "en": "Location (text)", "fa": "محل (متن)" }, "multiline": true },
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
-      { "slug": "maintenance-class", "type": "text", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true },
+      { "slug": "maintenance-class", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true },
       { "slug": "commissioning-date", "type": "datetime", "title": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" } },
       {
         "slug": "status",
-        "type": "text",
         "choices": [{ "slug": "active", "value": "Active" }, { "slug": "standby", "value": "Standby" }, { "slug": "retired", "value": "Retired" }],
         "multiline": true,
         "default": "Active"
       },
-      { "slug": "description", "type": "text", "multiline": true }
+      { "slug": "description", "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
@@ -49,7 +48,7 @@
           { "key": "equipmentTag", "width": 150 },
           { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
           { "key": "maintenanceClass", "width": 140 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
           { "key": "openWorkOrderCount", "header": { "en": "Open work orders", "fa": "دستور کار باز" }, "width": 120, "type": "number" },
@@ -109,9 +108,9 @@
         "columns": [
           { "key": "assetNumber", "header": { "en": "Asset", "fa": "دارایی" }, "width": 130 },
           { "key": "functionalLocationBreadcrumb", "width": 260 },
-          { "key": "maintenanceClass", "width": 140 },
+          { "key": "maintenanceClass" },
           { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
-          { "key": "status", "width": 100, "header": null },
+          { "key": "status", "width": 100 },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 110 }
         ],
         "args": { "id": "asset", "idField": "assetNumber" },

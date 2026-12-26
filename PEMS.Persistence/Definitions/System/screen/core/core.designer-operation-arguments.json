@@ -6,7 +6,7 @@
   "title": { "en": "Arguments of an operation", "fa": "آرگومان‌های یک عملیات" },
   "description": { "en": "Choose an operation and see one row per argument with the source to use in the action", "fa": "یک عملیات را انتخاب کنید" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-operation-arguments", "origin": { "kind": "page", "key": "designer-operation-arguments" } },
+    "screen": { "module": "core", "slug": "designer-operation-arguments" },
     "pages": {
       "designer-operation-arguments": {
         "title": { "en": "Arguments of an operation", "fa": "آرگومان‌های یک عملیات" },
@@ -24,13 +24,7 @@
             },
             {
               "id": "args-title",
-              "blocks": [
-                {
-                  "type": "heading",
-                  "level": 6,
-                  "text": { "en": "Arguments: copy the JSON into the args of the action", "fa": "آرگومان‌ها: JSON را در args کنش بگذارید" }
-                }
-              ]
+              "blocks": [{ "level": 6, "text": { "en": "Arguments: copy the JSON into the args of the action", "fa": "آرگومان‌ها: JSON را در args کنش بگذارید" } }]
             },
             {
               "id": "args",

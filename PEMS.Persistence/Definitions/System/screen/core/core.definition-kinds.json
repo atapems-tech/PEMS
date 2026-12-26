@@ -6,7 +6,7 @@
   "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
   "description": { "en": "Every registered kind with its owner, counts and published size", "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-kinds", "origin": { "kind": "page", "key": "definition-kinds" } },
+    "screen": { "module": "core", "slug": "definition-kinds" },
     "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": { "en": "Definition kinds", "fa": "انواع تعریف" }, "icon": "bi-collection" },
     "pages": {
       "definition-kinds": {

@@ -9,7 +9,7 @@
     "en": "The disposition of an NCR; a critical one first needs the independent approval of the QA manager (a rejection clears the disposition), then closing."
   },
   "payload": {
-    "flow": { "slug": "ncr", "model": "ncr", "origin": { "kind": "workflow", "key": "quality.ncr", "props": ["slug", "model", "statuses", "transitions", "legacy"] } },
+    "flow": { "slug": "ncr", "model": "ncr" },
     "statuses": [
       { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },

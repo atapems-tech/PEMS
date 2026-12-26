@@ -14,25 +14,23 @@
         "recordType": "survey-campaign",
         "columns": { "questionnaireId": "questionnaire", "titleFa": "title-fa", "openDate": "open-date", "closeDate": "close-date" },
         "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }]
-      },
-      "origin": { "kind": "model", "key": "survey.campaign", "props": ["titleField", "fields", "rules", "legacy"] }
+      }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "period", "type": "text", "title": { "fa": "دوره", "en": "Period" }, "maxLength": 30, "required": true },
+      { "slug": "title", "maxLength": 200, "required": true },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
+      { "slug": "period", "title": { "fa": "دوره", "en": "Period" }, "maxLength": 30, "required": true },
       {
         "slug": "audience",
-        "type": "text",
         "title": { "fa": "مخاطبان (واحد، نقش یا فهرست)", "en": "Audience (units, roles or list)" },
         "shortTitle": { "fa": "مخاطبان", "en": "Audience" },
         "maxLength": 400
       },
       { "slug": "open-date", "type": "date", "title": { "fa": "شروع", "en": "Opens" }, "required": true },
       { "slug": "close-date", "type": "date", "title": { "fa": "پایان", "en": "Closes" }, "required": true },
-      { "slug": "note", "type": "text", "maxLength": 1000, "multiline": true }
+      { "slug": "note", "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -131,7 +129,7 @@
             {
               "id": "actions",
               "component": "content-blocks",
-              "inputs": { "id": "actions", "blocks": [{ "type": "link", "href": "/survey/campaign", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+              "inputs": { "id": "actions", "blocks": [{ "href": "/survey/campaign", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
             },
             {
               "id": "overall",
@@ -191,7 +189,6 @@
                 "id": "responses",
                 "title": { "fa": "پاسخ‌ها", "en": "Responses" },
                 "url": "/d/survey.response?f.campaign={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "respondent", "header": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "width": 180 },
                   { "key": "response-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120, "type": "date" },
@@ -199,10 +196,9 @@
                   {
                     "key": "_actions",
                     "type": "actions",
-                    "width": 140,
                     "sortable": false,
                     "filterable": false,
-                    "actions": [{ "key": "answers", "label": { "fa": "پاسخ‌ها", "en": "Answers" }, "url": "/survey/response/{id}", "method": "get" }]
+                    "actions": [{ "key": "answers", "label": { "fa": "پاسخ‌ها", "en": "Answers" }, "url": "/survey/response/{id}" }]
                   }
                 ],
                 "density": "compact"

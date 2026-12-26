@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "irn-number", "type": "text", "title": { "fa": "شماره‌ی IRN", "en": "IRN number" }, "maxLength": 50, "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}" },
+      { "slug": "irn-number", "title": { "fa": "شماره‌ی IRN", "en": "IRN number" }, "maxLength": 50, "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "receiving-date", "type": "datetime", "title": { "fa": "تاریخ دریافت", "en": "Receiving date" }, "required": true, "default": "$now" },
@@ -58,7 +58,7 @@
         "required": true,
         "default": "$employee"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -120,7 +120,6 @@
                 "fields": [
                   {
                     "name": "status",
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
@@ -137,8 +136,8 @@
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
-                { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                { "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
+                { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
             { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }

@@ -6,7 +6,7 @@
   "title": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
   "description": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-page", "origin": { "kind": "page", "key": "designer-page" } },
+    "screen": { "module": "core", "slug": "designer-page" },
     "pages": {
       "designer-page": {
         "title": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
@@ -83,7 +83,7 @@
             {
               "id": "pv-fa",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": {
                 "label": { "en": "Preview the draft (fa, RTL)", "fa": "پیش‌نمایش پیش‌نویس (فارسی)" },
                 "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
@@ -92,7 +92,7 @@
             {
               "id": "pv-en",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": {
                 "label": { "en": "Preview the draft (en, LTR)", "fa": "پیش‌نمایش پیش‌نویس (انگلیسی)" },
                 "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"

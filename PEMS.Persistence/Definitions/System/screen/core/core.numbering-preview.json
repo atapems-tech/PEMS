@@ -6,7 +6,7 @@
   "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
   "description": { "en": "Numbering preview (page definition)", "fa": "پیش‌نمایش شماره‌گذاری (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "numbering-preview", "origin": { "kind": "page", "key": "numbering-preview" } },
+    "screen": { "module": "core", "slug": "numbering-preview" },
     "pages": {
       "numbering-preview": {
         "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },

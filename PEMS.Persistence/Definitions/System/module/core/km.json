@@ -9,7 +9,7 @@
     "en": "Whether the Knowledge management module is switched on in this installation. With enabled false every definition whose key starts with \"km-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "km", "enabled": true, "origin": { "kind": "module", "key": "km", "props": ["enabled"] } },
+    "module": { "slug": "km", "enabled": true },
     "contents": {
       "models": [
         "km.bank-item",

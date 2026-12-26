@@ -15,14 +15,13 @@
         "columns": { "projectId": "project" },
         "choices": [{ "column": "tool", "field": "tool-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-project-members", "columns": { "projectIdName": "project", "toolName": "tool-choice", "tool": "tool-choice" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.project-member", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "member", "type": "user", "title": { "en": "Member", "fa": "عضو" }, "required": true },
-      { "slug": "role", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 100 },
-      { "slug": "unit", "type": "text", "maxLength": 100 },
+      { "slug": "role", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 100 },
+      { "slug": "unit", "maxLength": 100 },
       {
         "slug": "tool-choice",
         "type": "choice",

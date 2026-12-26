@@ -46,7 +46,6 @@
     "fields": [
       {
         "slug": "requisition-number",
-        "type": "text",
         "title": { "fa": "شماره‌ی درخواست", "en": "Requisition number" },
         "maxLength": 50,
         "numbering": "SR-{yyyy}-{counter:StoreRequisition:{yyyy}:4}"
@@ -80,7 +79,7 @@
         "labelWith": "model"
       },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
-      { "slug": "purpose", "type": "text", "title": { "fa": "هدف", "en": "Purpose" }, "maxLength": 500 },
+      { "slug": "purpose", "title": { "fa": "هدف", "en": "Purpose" }, "maxLength": 500 },
       {
         "slug": "approved-by",
         "type": "lookup",
@@ -183,7 +182,6 @@
           { "key": "requisitionNumber", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
           {
             "key": "status",
-            "width": 140,
             "type": "badge",
             "tones": {
               "Closed": "success",
@@ -213,15 +211,15 @@
               "inputs": {
                 "id": "sr-filters",
                 "resetUrl": "/p/store-requisitions",
-                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } }]
+                "fields": [{ "name": "status", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/warehouse.store-requisition.state.options", "valueField": "value" }] }
             },
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست انبار جدید" } },
-                { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                { "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست انبار جدید" } },
+                { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
             { "id": "requisitions", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
@@ -877,7 +875,6 @@
               "id": "hint",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
                     "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستورکار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
@@ -888,9 +885,8 @@
             {
               "id": "go",
               "blocks": [
-                { "type": "link", "href": "/WorkOrder/Details/{{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
+                { "href": "/WorkOrder/Details/{{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
                 {
-                  "type": "link",
                   "href": "/f/warehouse-intake-source-all?workOrderId={{params.id}}",
                   "text": { "en": "Source every open line from one warehouse", "fa": "تأمین همه‌ی اقلام باز از یک انبار" }
                 }

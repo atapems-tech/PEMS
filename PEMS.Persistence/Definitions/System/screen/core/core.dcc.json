@@ -6,7 +6,7 @@
   "title": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
   "description": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
   "payload": {
-    "screen": { "module": "core", "slug": "dcc", "origin": { "kind": "page", "key": "dcc" } },
+    "screen": { "module": "core", "slug": "dcc" },
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
@@ -16,8 +16,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/dcc-register-incoming", "text": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" } },
-                { "type": "link", "href": "/p/relationship-explorer", "text": { "en": "Relationship Explorer", "fa": "Relationship Explorer" } }
+                { "href": "/f/dcc-register-incoming", "text": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" } },
+                { "href": "/p/relationship-explorer", "text": { "en": "Relationship Explorer", "fa": "Relationship Explorer" } }
               ]
             },
             {
@@ -34,7 +34,7 @@
                 ]
               }
             },
-            { "id": "h-pending", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
+            { "id": "h-pending", "blocks": [{ "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
             {
               "id": "pending",
               "component": "def:related-table",
@@ -50,14 +50,13 @@
                 "density": "compact"
               }
             },
-            { "id": "h-unlinked", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
+            { "id": "h-unlinked", "blocks": [{ "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
             {
               "id": "unlinked",
               "component": "def:related-table",
               "inputs": {
                 "id": "unlinked",
                 "url": "/d/dcc-unlinked",
-                "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
                   { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
@@ -67,14 +66,13 @@
                 "density": "compact"
               }
             },
-            { "id": "h-recent", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
+            { "id": "h-recent", "blocks": [{ "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
             {
               "id": "recent",
               "component": "def:related-table",
               "inputs": {
                 "id": "recent",
                 "url": "/d/dcc-recent",
-                "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
                   { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },

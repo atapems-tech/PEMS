@@ -9,7 +9,7 @@
     "en": "Whether the Productivity and transformation module is switched on in this installation. With enabled false every definition whose key starts with \"productivity-\" or \"productivity.\" is hidden; nothing is deleted. Its data lives in the 25 models productivity.x (schema [productivity]), and six flows run the models assessment, benchmark, change-need, program, project and saving."
   },
   "payload": {
-    "module": { "slug": "productivity", "enabled": true, "origin": { "kind": "module", "key": "productivity", "props": ["enabled"] } },
+    "module": { "slug": "productivity", "enabled": true },
     "contents": {
       "models": [
         "productivity.adherence",

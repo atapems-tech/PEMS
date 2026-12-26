@@ -61,7 +61,7 @@
                 "url": "/d/services.vehicle-request.vehicle-requests-by-type",
                 "idField": "vehicle-type",
                 "columns": [
-                  { "key": "vehicle-type", "header": { "fa": "نوع خودرو", "en": "Vehicle type" }, "width": 140 },
+                  { "key": "vehicle-type", "header": { "fa": "نوع خودرو", "en": "Vehicle type" } },
                   { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 100, "type": "number" }
                 ],
                 "density": "compact"
@@ -76,7 +76,7 @@
                 "url": "/d/services.vehicle-request.vehicle-requests-by-answer",
                 "idField": "feasibility",
                 "columns": [
-                  { "key": "feasibility", "header": { "fa": "پاسخ", "en": "Answer" }, "width": 140 },
+                  { "key": "feasibility", "header": { "fa": "پاسخ", "en": "Answer" } },
                   { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 100, "type": "number" }
                 ],
                 "density": "compact"
@@ -93,7 +93,7 @@
                 "url": "/d/services.flight-request.flights-by-result",
                 "idField": "result",
                 "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 140 },
+                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" } },
                   { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 100, "type": "number" }
                 ],
                 "density": "compact"
@@ -108,9 +108,9 @@
                 "url": "/d/services.travel-cost-line.travel-cost-by-kind",
                 "idField": "nature",
                 "columns": [
-                  { "key": "nature", "header": { "fa": "ماهیت", "en": "Nature" }, "width": 140 },
+                  { "key": "nature", "header": { "fa": "ماهیت", "en": "Nature" } },
                   { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 90, "type": "number" },
-                  { "key": "total", "header": { "fa": "مبلغ", "en": "Amount" }, "width": 140, "type": "number" }
+                  { "key": "total", "header": { "fa": "مبلغ", "en": "Amount" }, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -136,8 +136,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "services.travel-dashboard", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "services", "order": 9, "key": "services-travel-dashboard", "icon": "bi-speedometer2" }
   }

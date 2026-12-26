@@ -14,15 +14,14 @@
         "recordType": "survey-response",
         "columns": { "campaignId": "campaign", "responseDate": "response-date" },
         "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }]
-      },
-      "origin": { "kind": "model", "key": "survey.response", "props": ["titleField", "fields", "rules", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
       { "slug": "response-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "note", "type": "text", "maxLength": 1000, "multiline": true }
+      { "slug": "note", "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -101,7 +100,7 @@
             {
               "id": "actions",
               "component": "content-blocks",
-              "inputs": { "id": "actions", "blocks": [{ "type": "link", "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+              "inputs": { "id": "actions", "blocks": [{ "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
             },
             {
               "id": "score",
@@ -126,7 +125,6 @@
                 "id": "answers",
                 "title": { "fa": "پاسخ‌ها", "en": "Answers" },
                 "url": "/d/survey.answer?f.response={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "item-order", "header": { "fa": "ردیف", "en": "No." }, "width": 60, "type": "number" },
                   { "key": "question_label", "header": { "fa": "پرسش", "en": "Question" }, "width": 320 },
@@ -140,7 +138,7 @@
                     "width": 120,
                     "sortable": false,
                     "filterable": false,
-                    "actions": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit", "method": "get" }]
+                    "actions": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit" }]
                   }
                 ],
                 "density": "compact"

@@ -43,7 +43,6 @@
     "fields": [
       {
         "slug": "mr-number",
-        "type": "text",
         "title": { "en": "MR number", "fa": "شماره MR" },
         "required": true,
         "maxLength": 50,
@@ -68,8 +67,8 @@
         "mustExist": { "where": { "IsActive": true }, "message": { "en": "The selected discipline is invalid or inactive.", "fa": "دیسیپلین انتخاب‌شده نامعتبر یا غیرفعال است." } },
         "required": true
       },
-      { "slug": "equipment-tag", "type": "text", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "maxLength": 100 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "required": true, "multiline": true, "maxLength": 1000 },
+      { "slug": "equipment-tag", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "maxLength": 100 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "required": true, "multiline": true, "maxLength": 1000 },
       { "slug": "required-date", "type": "datetime", "title": { "en": "Required date", "fa": "تاریخ نیاز" } },
       {
         "slug": "engineer-id",
@@ -113,8 +112,8 @@
         "permission": "MaterialRequisition.View",
         "columns": [
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 150 },
-          { "key": "project", "width": 180, "header": null },
-          { "key": "discipline", "width": 150, "header": null },
+          { "key": "project", "width": 180 },
+          { "key": "discipline", "width": 150 },
           { "key": "description", "width": 300 },
           { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "type": "date" },
           {
@@ -153,8 +152,8 @@
             {
               "id": "go",
               "blocks": [
-                { "type": "link", "href": "/p/mr-quotations", "text": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" } },
-                { "type": "link", "href": "/p/procurement-packages", "text": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" } }
+                { "href": "/p/mr-quotations", "text": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" } },
+                { "href": "/p/procurement-packages", "text": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" } }
               ]
             },
             { "id": "mrs", "list": "def:entity-list" }
@@ -204,7 +203,6 @@
           { "key": "mrNumber", "header": { "en": "MR No", "fa": "شماره MR" }, "width": 200 },
           {
             "key": "status",
-            "width": 140,
             "type": "badge",
             "toneField": "state",
             "tones": {

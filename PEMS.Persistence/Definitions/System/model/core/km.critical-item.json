@@ -24,22 +24,20 @@
           "mapStatus": "map-status",
           "mapStatusFa": "map-status-fa"
         }
-      },
-      "origin": { "kind": "model", "key": "km.critical-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      }
     },
     "menu": { "in": "km", "order": 20, "icon": "bi-diagram-3" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KN-{seq:4}" },
-      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
-      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KN-{seq:4}" },
+      { "slug": "unit", "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان دانش", "en": "Knowledge title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان دانش (فارسی)", "en": "Knowledge title (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true, "twin": "description-fa" },
-      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان دانش", "en": "Knowledge title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان دانش (فارسی)", "en": "Knowledge title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true, "twin": "description-fa" },
+      { "slug": "description-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "multiline": true, "required": true },
       {
         "slug": "knowledge-type",
-        "type": "text",
         "title": { "fa": "نوع دانش", "en": "Knowledge type" },
         "required": true,
         "maxLength": 40,
@@ -49,13 +47,7 @@
           { "slug": "explicit", "value": "Explicit", "title": { "fa": "صریح", "en": "Explicit" } }
         ]
       },
-      {
-        "slug": "knowledge-type-fa",
-        "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "نوع دانش (فارسی)", "en": "Knowledge type (Persian)" },
-        "formula": "choices['knowledge-type'].fa"
-      },
+      { "slug": "knowledge-type-fa", "maxLength": 60, "title": { "fa": "نوع دانش (فارسی)", "en": "Knowledge type (Persian)" }, "formula": "choices['knowledge-type'].fa" },
       {
         "slug": "importance",
         "type": "number",
@@ -101,7 +93,6 @@
       },
       {
         "slug": "map-status",
-        "type": "text",
         "title": { "fa": "وضعیت در نقشه", "en": "Map status" },
         "required": true,
         "maxLength": 40,
@@ -113,13 +104,7 @@
           { "slug": "retired", "value": "Retired", "title": { "fa": "بازنشسته", "en": "Retired" } }
         ]
       },
-      {
-        "slug": "map-status-fa",
-        "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "وضعیت در نقشه (فارسی)", "en": "Map status (Persian)" },
-        "formula": "choices['map-status'].fa"
-      }
+      { "slug": "map-status-fa", "maxLength": 60, "title": { "fa": "وضعیت در نقشه (فارسی)", "en": "Map status (Persian)" }, "formula": "choices['map-status'].fa" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -132,8 +117,8 @@
         "title": { "fa": "نقشه‌ی دانش حیاتی", "en": "Critical knowledge map" },
         "description": { "fa": "نقشه‌ی دانش حیاتی (مدیریت دانش).", "en": "Critical knowledge map (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "unit", "header": null },
+          { "key": "code" },
+          { "key": "unit" },
           { "key": "categoryLabel", "width": 200 },
           { "key": "title", "width": 220 },
           "knowledgeType",

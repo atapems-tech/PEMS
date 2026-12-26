@@ -10,14 +10,13 @@
       "module": "km",
       "slug": "exit-check",
       "titleField": "title",
-      "legacy": { "recordType": "km-exit-check", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } },
-      "origin": { "kind": "model", "key": "km.exit-check", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      "legacy": { "recordType": "km-exit-check", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
     },
     "menu": { "in": "km", "order": 170, "title": { "en": "Exit checklist", "fa": "چک‌لیست خروج" }, "icon": "bi-check2-square" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
@@ -30,12 +29,7 @@
       "km-exit-check-list": {
         "title": { "fa": "بندهای چک‌لیست خروج", "en": "Exit checklist items" },
         "description": { "fa": "بندهای چک‌لیست خروج (مدیریت دانش).", "en": "Exit checklist items (knowledge management)." },
-        "columns": [
-          { "key": "code", "width": 150, "header": null },
-          { "key": "title", "width": 220, "header": null },
-          { "key": "displayOrder", "width": 120 },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code", "width": 150 }, { "key": "title", "width": 220 }, { "key": "displayOrder", "width": 120 }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-exit-check/{id}" }, { "key": "toggle", "url": "/a/km-exit-check-toggle" }],
         "args": { "newUrl": "/f/km-exit-check", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {

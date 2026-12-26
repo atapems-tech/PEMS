@@ -37,8 +37,7 @@
             }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "indicators.indicator", "props": ["titleField", "fields", "unique", "legacy"] }
+      }
     },
     "menu": {
       "links": [
@@ -48,12 +47,12 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
-      { "slug": "formula", "type": "text", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
-      { "slug": "uom", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "process", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
+      { "slug": "name", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
+      { "slug": "name-fa", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
+      { "slug": "formula", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
+      { "slug": "uom", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
       {
         "slug": "direction-choice",
         "type": "choice",
@@ -77,7 +76,7 @@
           { "slug": "year", "title": { "en": "Yearly", "fa": "سالانه" } }
         ]
       },
-      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "هدف" }, "precision": 18, "scale": 4 },
+      { "scale": 4, "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "هدف" } },
       {
         "slug": "source-choice",
         "type": "choice",
@@ -163,8 +162,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
@@ -188,12 +187,11 @@
                 "id": "indicators-value",
                 "title": { "en": "Values", "fa": "مقادیر" },
                 "url": "/d/indicators.value?f.indicator={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
                   { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
                   { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
-                  { "key": "note", "header": { "en": "Note", "fa": "توضیح" }, "width": 160 }
+                  { "key": "note", "width": 160 }
                 ],
                 "density": "compact"
               }

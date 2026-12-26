@@ -59,7 +59,6 @@
     "fields": [
       {
         "slug": "contract-no",
-        "type": "text",
         "title": { "en": "Contract no", "fa": "شماره‌ی قرارداد" },
         "required": true,
         "maxLength": 100,
@@ -67,10 +66,10 @@
       },
       { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "scope-of-work", "type": "text", "title": { "en": "Scope of work", "fa": "شرح کار" }, "multiline": true },
-      { "slug": "contract-value", "type": "decimal", "title": { "en": "Contract value", "fa": "ارزش قرارداد" }, "precision": 18, "scale": 2 },
-      { "slug": "current-value", "type": "decimal", "title": { "en": "Current value", "fa": "ارزش جاری" }, "precision": 18, "scale": 2 },
-      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
+      { "slug": "scope-of-work", "title": { "en": "Scope of work", "fa": "شرح کار" }, "multiline": true },
+      { "slug": "contract-value", "type": "decimal", "title": { "en": "Contract value", "fa": "ارزش قرارداد" } },
+      { "slug": "current-value", "type": "decimal", "title": { "en": "Current value", "fa": "ارزش جاری" } },
+      { "slug": "currency", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
       { "slug": "start-date", "type": "datetime", "title": { "en": "Start", "fa": "شروع" } },
       { "slug": "end-date", "type": "datetime", "title": { "en": "End", "fa": "پایان" } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
@@ -93,11 +92,11 @@
         "labelWith": "model"
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اثربخشی" } },
-      { "slug": "criticality-class", "type": "text", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
+      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
       { "slug": "requires-inspection", "type": "bool", "title": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "default": false },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تاریخ تکمیل" } },
       { "slug": "terminated-date", "type": "datetime", "title": { "en": "Terminated", "fa": "تاریخ فسخ" } },
-      { "slug": "termination-reason", "type": "text", "title": { "en": "Termination reason", "fa": "دلیل فسخ" }, "multiline": true }
+      { "slug": "termination-reason", "title": { "en": "Termination reason", "fa": "دلیل فسخ" }, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -142,8 +141,8 @@
         "permission": "Contracts.View",
         "columns": [
           { "key": "contractNo", "header": { "en": "Contract no", "fa": "شماره قرارداد" }, "width": 140 },
-          { "key": "project", "width": 180, "header": null },
-          { "key": "vendor", "width": 200, "header": null },
+          { "key": "project", "width": 180 },
+          { "key": "vendor", "width": 200 },
           { "key": "contractValue", "header": { "en": "Value", "fa": "مبلغ" } },
           { "key": "currency", "width": 70 },
           { "key": "startDate", "type": "date" },

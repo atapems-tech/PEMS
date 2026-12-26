@@ -33,7 +33,6 @@
       },
       {
         "slug": "role",
-        "type": "text",
         "title": { "fa": "نقش", "en": "Role" },
         "maxLength": 20,
         "choices": [

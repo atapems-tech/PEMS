@@ -27,9 +27,9 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "type": "text", "multiline": true, "required": true },
-      { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" }, "precision": 18, "scale": 2 },
-      { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" }, "precision": 18, "scale": 2 },
+      { "slug": "status", "multiline": true, "required": true },
+      { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" } },
+      { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" } },
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
@@ -46,7 +46,7 @@
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
           "evaluationProfile",
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "lowValue", "width": 100 },
           { "key": "lowInclusive", "header": { "en": "Low included", "fa": "شامل پایین" }, "width": 90 },
           { "key": "highValue", "width": 100 },

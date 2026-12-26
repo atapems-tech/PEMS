@@ -9,11 +9,7 @@
     "en": "Draft, submitted, approved (not by the requester), reserved (a reservation per line against the stock row), issued in part or in full (not by the requester), closed; rejected, cancelled or closed with a shortage release what is still reserved. Every step writes a status history row."
   },
   "payload": {
-    "flow": {
-      "slug": "store-requisition",
-      "model": "store-requisition",
-      "origin": { "kind": "workflow", "key": "warehouse.store-requisition", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "store-requisition", "model": "store-requisition" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },

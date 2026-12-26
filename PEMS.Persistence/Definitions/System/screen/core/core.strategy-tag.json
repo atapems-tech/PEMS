@@ -6,7 +6,7 @@
   "title": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
   "description": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
   "payload": {
-    "screen": { "module": "core", "slug": "strategy-tag", "origin": { "kind": "page", "key": "strategy-tag" } },
+    "screen": { "module": "core", "slug": "strategy-tag" },
     "pages": {
       "strategy-tag": {
         "title": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
@@ -18,8 +18,8 @@
               "inputs": {
                 "id": "strategy-tag-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
-                  { "type": "link", "href": "/p/equipment-passport?id={{params.equipmentId|url}}", "text": { "en": "Equipment passport", "fa": "شناسنامه تجهیز" } }
+                  { "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
+                  { "href": "/p/equipment-passport?id={{params.equipmentId|url}}", "text": { "en": "Equipment passport", "fa": "شناسنامه تجهیز" } }
                 ]
               }
             },

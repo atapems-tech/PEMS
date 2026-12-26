@@ -35,10 +35,10 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "issuer", "type": "text", "title": { "fa": "صادرکننده", "en": "Issuer" } },
+      { "slug": "issuer", "title": { "fa": "صادرکننده", "en": "Issuer" } },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" }, "required": true },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
-      { "slug": "evidence-document-path", "type": "text", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
+      { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

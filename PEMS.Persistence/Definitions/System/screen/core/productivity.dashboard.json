@@ -63,7 +63,6 @@
                 "url": "/d/productivity.assessment.total",
                 "labelField": "period",
                 "series": [{ "field": "total", "name": { "en": "Points", "fa": "امتیاز" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Self-assessment points by period", "fa": "امتیاز خودارزیابی در هر دوره" },
                 "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
                 "sort": "period"
@@ -76,7 +75,6 @@
                 "url": "/d/productivity.assessment.by-criterion",
                 "labelField": "criterionName",
                 "series": [{ "field": "finalPct", "name": { "en": "Score %", "fa": "درصد امتیاز" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Average self-assessment score by EFQM criterion", "fa": "میانگین امتیاز خودارزیابی به تفکیک معیار EFQM" },
                 "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
                 "sort": "criterion"
@@ -219,8 +217,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "productivity.dashboard", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "productivity", "order": 0, "key": "productivity-dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" } }
   }

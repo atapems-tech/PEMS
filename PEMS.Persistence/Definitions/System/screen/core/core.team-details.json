@@ -9,7 +9,7 @@
     "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "team-details", "origin": { "kind": "page", "key": "team-details" } },
+    "screen": { "module": "core", "slug": "team-details" },
     "pages": {
       "team-details": {
         "title": { "en": "Team", "fa": "تیم" },
@@ -32,24 +32,15 @@
                 { "id": "t-vacant", "value": "vacantPositions", "label": { "en": "Vacant positions", "fa": "سمت‌های خالی" }, "icon": "bi-person-dash" }
               ]
             },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/teams", "text": { "en": "Back to the teams", "fa": "بازگشت به تیم‌ها" } }] },
-            { "id": "chart", "blocks": [{ "type": "link", "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
-            { "id": "h-members", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } }] },
-            {
-              "id": "add-member",
-              "blocks": [{ "type": "link", "href": "/f/team-member-add?teamId={{params.teamId|url}}", "text": { "en": "Add a member", "fa": "افزودن عضو" } }]
-            },
+            { "id": "back", "blocks": [{ "href": "/p/teams", "text": { "en": "Back to the teams", "fa": "بازگشت به تیم‌ها" } }] },
+            { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+            { "id": "h-members", "blocks": [{ "level": 6, "text": { "en": "Members", "fa": "اعضا" } }] },
+            { "id": "add-member", "blocks": [{ "href": "/f/team-member-add?teamId={{params.teamId|url}}", "text": { "en": "Add a member", "fa": "افزودن عضو" } }] },
             { "id": "members", "component": "def:team-members", "inputs": { "asked": "?f.teamId={{params.teamId|url}}" } },
-            { "id": "h-nodes", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" } }] },
+            { "id": "h-nodes", "blocks": [{ "level": 6, "text": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" } }] },
             {
               "id": "add-node",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/team-sub-create?parentTeamId={{params.teamId|url}}",
-                  "text": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" }
-                }
-              ]
+              "blocks": [{ "href": "/f/team-sub-create?parentTeamId={{params.teamId|url}}", "text": { "en": "Create a sub-team or shift", "fa": "ساخت زیرتیم یا شیفت" } }]
             },
             {
               "id": "nodes",
@@ -68,14 +59,10 @@
                   { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
                   { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 340,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "url": "/p/team-details?teamId={id}", "method": "get" },
-                      { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-node-move?teamId={id}", "method": "get" },
+                      { "key": "open", "url": "/p/team-details?teamId={id}" },
+                      { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-node-move?teamId={id}" },
                       {
                         "key": "deactivate",
                         "label": { "en": "Deactivate", "fa": "غیرفعال" },
@@ -88,10 +75,10 @@
                 ]
               }
             },
-            { "id": "h-positions", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Positions", "fa": "سمت‌ها" } }] },
+            { "id": "h-positions", "blocks": [{ "level": 6, "text": { "en": "Positions", "fa": "سمت‌ها" } }] },
             {
               "id": "add-position",
-              "blocks": [{ "type": "link", "href": "/f/team-position-create?teamId={{params.teamId|url}}", "text": { "en": "Create a position", "fa": "ساخت سمت" } }]
+              "blocks": [{ "href": "/f/team-position-create?teamId={{params.teamId|url}}", "text": { "en": "Create a position", "fa": "ساخت سمت" } }]
             },
             {
               "id": "positions",
@@ -109,18 +96,9 @@
                   { "key": "status", "width": 100 },
                   { "key": "since", "header": { "en": "Since", "fa": "از" }, "width": 110 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 520,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      {
-                        "key": "assign",
-                        "label": { "en": "Assign", "fa": "تخصیص" },
-                        "url": "/f/team-position-assign?positionId={id}&returnTeamId={{params.teamId|url}}",
-                        "method": "get"
-                      },
+                      { "key": "assign", "label": { "en": "Assign", "fa": "تخصیص" }, "url": "/f/team-position-assign?positionId={id}&returnTeamId={{params.teamId|url}}" },
                       {
                         "key": "vacate",
                         "label": { "en": "Vacate", "fa": "خالی" },
@@ -131,20 +109,10 @@
                       {
                         "key": "move-employee",
                         "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
-                        "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}",
-                        "method": "get"
+                        "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}"
                       },
-                      {
-                        "key": "edit",
-                        "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}",
-                        "method": "get"
-                      },
-                      {
-                        "key": "move",
-                        "label": { "en": "Move", "fa": "جابه‌جایی" },
-                        "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}",
-                        "method": "get"
-                      },
+                      { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}" },
+                      { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}" },
                       {
                         "key": "deactivate",
                         "label": { "en": "Deactivate", "fa": "غیرفعال" },
@@ -157,7 +125,7 @@
                 ]
               }
             },
-            { "id": "h-history", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Assignment history", "fa": "تاریخچه تخصیص" } }] },
+            { "id": "h-history", "blocks": [{ "level": 6, "text": { "en": "Assignment history", "fa": "تاریخچه تخصیص" } }] },
             {
               "id": "history",
               "component": "data-grid",

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
   "payload": {
-    "screen": { "module": "supply", "slug": "opening", "origin": { "kind": "page", "key": "supply-opening" } },
+    "screen": { "module": "supply", "slug": "opening" },
     "pages": {
       "supply-opening": {
         "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
@@ -21,15 +21,15 @@
                 { "id": "status", "value": "status", "label": { "fa": "وضعیت", "en": "Status" }, "icon": "bi-flag" }
               ]
             },
-            { "id": "h-offers", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "پیشنهادهای بازگشایی‌شده", "en": "Opened offers" } }] },
+            { "id": "h-offers", "blocks": [{ "level": 6, "text": { "fa": "پیشنهادهای بازگشایی‌شده", "en": "Opened offers" } }] },
             {
               "id": "new-offer",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope" }
             },
             { "id": "offers", "component": "def:supply-opening-envelope-grid", "inputs": { "asked": "?f.minutesId={{params.id|url}}" } },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+            { "id": "back", "blocks": [{ "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
           ]
         },
         "layout": "detail-page",

@@ -70,14 +70,13 @@
     "fields": [
       {
         "slug": "request-number",
-        "type": "text",
         "title": { "fa": "شماره درخواست", "en": "Request number" },
         "maxLength": 50,
         "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}",
         "numberingScheme": { "type": "WorkRequest" }
       },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 300 },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "title", "required": true, "maxLength": 300 },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "requested-by",
         "type": "lookup",
@@ -116,10 +115,9 @@
         "labelWith": "model",
         "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
-      { "slug": "reported-condition", "type": "text", "title": { "fa": "وضعیت گزارش‌شده", "en": "Reported condition" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "reported-condition", "title": { "fa": "وضعیت گزارش‌شده", "en": "Reported condition" }, "multiline": true, "maxLength": 2000 },
       {
         "slug": "requested-priority",
-        "type": "text",
         "title": { "fa": "اولویت اعلامی", "en": "Requested priority" },
         "choices": [
           { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
@@ -138,8 +136,8 @@
         "labelWith": "model"
       },
       { "slug": "status", "type": "status" },
-      { "slug": "source-type", "type": "text", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
-      { "slug": "source-identifier", "type": "text", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
+      { "slug": "source-type", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
+      { "slug": "source-identifier", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
       { "slug": "is-emergency", "type": "bool", "title": { "fa": "اضطراری", "en": "Emergency" }, "default": false },
       { "slug": "risk-likelihood", "type": "number", "title": { "fa": "احتمال ریسک", "en": "Risk likelihood" }, "min": 1, "max": 5 },
@@ -152,7 +150,6 @@
       },
       {
         "slug": "risk-level",
-        "type": "text",
         "title": { "fa": "سطح ریسک", "en": "Risk level" },
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low')))) : values['risk-level']",
@@ -160,13 +157,11 @@
       },
       {
         "slug": "priority",
-        "type": "text",
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))) : values.priority"
       },
       {
         "slug": "priority-rationale",
-        "type": "text",
         "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
         "formula": "isEmpty(values.id) ? ('requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority) : values['priority-rationale']"
@@ -197,15 +192,8 @@
           "message": { "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.", "en": "The selected failure mode is not an active catalog entry." }
         }
       },
-      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
-      {
-        "slug": "reported-downtime-hours",
-        "type": "decimal",
-        "title": { "fa": "ساعت توقف گزارش‌شده", "en": "Reported downtime hours" },
-        "precision": 9,
-        "scale": 2,
-        "min": 0
-      },
+      { "slug": "failure-effect", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
+      { "precision": 9, "slug": "reported-downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف گزارش‌شده", "en": "Reported downtime hours" }, "min": 0 },
       {
         "slug": "reviewed-by",
         "type": "lookup",
@@ -224,7 +212,7 @@
         "labelWith": "model"
       },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
-      { "slug": "rejection-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "multiline": true },
+      { "slug": "rejection-reason", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "multiline": true },
       { "slug": "linked-work-order", "type": "lookup", "title": { "fa": "دستور کار", "en": "Work order" }, "target": "work.work-order" }
     ],
     "rules": {
@@ -269,9 +257,9 @@
         "permission": "WorkRequest.View",
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
-          { "key": "title", "width": 320, "header": null },
-          { "key": "status", "header": null },
-          { "key": "priority", "width": 100, "header": null },
+          { "key": "title", "width": 320 },
+          { "key": "status" },
+          { "key": "priority", "width": 100 },
           { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌دهنده" }, "width": 180 },
           { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
           { "key": "equipmentTag", "width": 130 }
@@ -285,10 +273,10 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "work-request-filters", "resetUrl": "/p/work-requests", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
+              "inputs": { "id": "work-request-filters", "resetUrl": "/p/work-requests", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.work-request.status.options", "valueField": "value" }] }
             },
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
             { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -339,9 +327,9 @@
         "table": "def:related-table",
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" } },
-          { "key": "title", "width": 260, "header": null },
-          { "key": "status", "width": 110, "header": null },
-          { "key": "priority", "width": 100, "header": null },
+          { "key": "title", "width": 260 },
+          { "key": "status", "width": 110 },
+          { "key": "priority", "width": 100 },
           { "key": "requestedDate", "header": { "en": "Requested", "fa": "درخواست" }, "width": 120, "type": "date" },
           { "key": "linkedWorkOrderNo", "header": { "en": "Work order", "fa": "دستور کار" } }
         ],

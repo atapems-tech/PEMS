@@ -18,8 +18,8 @@
     "fields": [
       { "slug": "job-plan", "type": "lookup", "title": { "en": "Job plan", "fa": "طرح کار" }, "target": "work.job-plan", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },
-      { "slug": "title", "type": "text", "multiline": true, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "title", "multiline": true, "required": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "estimated-duration-minutes", "type": "number", "title": { "en": "Minutes", "fa": "دقیقه" } }
     ],
     "access": {
@@ -34,7 +34,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "taskNumber", "header": { "en": "No", "fa": "شماره" }, "width": 70 },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "title", "width": 260 },
           { "key": "description", "width": 300 },
           { "key": "estimatedDurationMinutes", "width": 90 }
         ],

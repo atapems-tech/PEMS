@@ -6,7 +6,7 @@
   "title": { "en": "Action designer: operations", "fa": "طراح کنش: عملیات‌ها" },
   "description": { "en": "Every operation an action can run, with its permission and arguments", "fa": "همه عملیات‌ها" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-actions", "origin": { "kind": "page", "key": "designer-actions" } },
+    "screen": { "module": "core", "slug": "designer-actions" },
     "pages": {
       "designer-actions": {
         "title": { "en": "Action designer: operations", "fa": "طراح کنش: عملیات‌ها" },

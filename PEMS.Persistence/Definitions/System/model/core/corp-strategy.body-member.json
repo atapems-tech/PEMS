@@ -10,25 +10,17 @@
       "module": "corp-strategy",
       "slug": "body-member",
       "titleField": "post",
-      "legacy": { "recordType": "corp-strategy-body-member", "columns": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa" } },
-      "origin": { "kind": "model", "key": "corp-strategy.body-member", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-body-member", "columns": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa" } }
     },
     "menu": { "in": "corp-strategy", "order": 14, "key": "corp-strategy-body-member-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },
-      { "slug": "post", "type": "text", "title": { "fa": "سمت (انگلیسی)", "en": "Post (English)" }, "maxLength": 200, "required": true, "twin": "post-fa" },
-      { "slug": "post-fa", "type": "text", "title": { "fa": "سمت (فارسی)", "en": "Post (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "body-role", "type": "text", "title": { "fa": "نقش (انگلیسی)", "en": "Role (English)" }, "maxLength": 100, "twin": "body-role-fa" },
-      { "slug": "body-role-fa", "type": "text", "title": { "fa": "نقش (فارسی)", "en": "Role (Persian)" }, "maxLength": 100 },
-      {
-        "slug": "basis",
-        "type": "text",
-        "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "twin": "basis-fa"
-      },
-      { "slug": "basis-fa", "type": "text", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "post", "title": { "fa": "سمت (انگلیسی)", "en": "Post (English)" }, "maxLength": 200, "required": true, "twin": "post-fa" },
+      { "slug": "post-fa", "title": { "fa": "سمت (فارسی)", "en": "Post (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "body-role", "title": { "fa": "نقش (انگلیسی)", "en": "Role (English)" }, "maxLength": 100, "twin": "body-role-fa" },
+      { "slug": "body-role-fa", "title": { "fa": "نقش (فارسی)", "en": "Role (Persian)" }, "maxLength": 100 },
+      { "slug": "basis", "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" }, "multiline": true, "maxLength": 2000, "twin": "basis-fa" },
+      { "slug": "basis-fa", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

@@ -6,7 +6,7 @@
   "title": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
   "description": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
   "payload": {
-    "screen": { "module": "core", "slug": "privacy", "origin": { "kind": "page", "key": "privacy" } },
+    "screen": { "module": "core", "slug": "privacy" },
     "pages": {
       "privacy": {
         "title": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
@@ -14,12 +14,7 @@
           "content": [
             {
               "id": "text",
-              "blocks": [
-                {
-                  "type": "text",
-                  "text": { "en": "Use this page to detail your site's privacy policy.", "fa": "از این صفحه برای شرح سیاست حریم خصوصی سایت استفاده کنید." }
-                }
-              ]
+              "blocks": [{ "text": { "en": "Use this page to detail your site's privacy policy.", "fa": "از این صفحه برای شرح سیاست حریم خصوصی سایت استفاده کنید." } }]
             }
           ]
         },

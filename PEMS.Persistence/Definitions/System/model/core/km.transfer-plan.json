@@ -13,18 +13,16 @@
       "legacy": {
         "recordType": "km-transfer-plan",
         "columns": { "keyEmployeeId": "key-employee", "startDate": "start-date", "planStatus": "plan-status", "planStatusFa": "plan-status-fa" }
-      },
-      "origin": { "kind": "model", "key": "km.transfer-plan", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      }
     },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
       { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },
       {
         "slug": "plan-status",
-        "type": "text",
         "title": { "fa": "وضعیت برنامه", "en": "Plan status" },
         "required": true,
         "maxLength": 40,
@@ -35,13 +33,7 @@
           { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
         ]
       },
-      {
-        "slug": "plan-status-fa",
-        "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "وضعیت برنامه (فارسی)", "en": "Plan status (Persian)" },
-        "formula": "choices['plan-status'].fa"
-      }
+      { "slug": "plan-status-fa", "maxLength": 60, "title": { "fa": "وضعیت برنامه (فارسی)", "en": "Plan status (Persian)" }, "formula": "choices['plan-status'].fa" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -54,7 +46,7 @@
         "title": { "fa": "برنامه‌های انتقال دانش", "en": "Knowledge transfer plans" },
         "description": { "fa": "برنامه‌های انتقال دانش (مدیریت دانش).", "en": "Knowledge transfer plans (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           { "key": "keyEmployeeLabel", "width": 200 },
           "successor",
           { "key": "startDate", "width": 130 },
@@ -123,9 +115,9 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/km-transfer-plan/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/f/km-transfer-step", "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" } },
-                { "type": "link", "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/km-transfer-plan/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-transfer-step", "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" } },
+                { "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -135,7 +127,6 @@
                 "id": "km-transfer-step",
                 "title": { "fa": "گام‌های انتقال", "en": "Transfer steps" },
                 "url": "/d/km-transfer-step-grid?f.planId=eq:{{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "topic", "header": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "width": 220 },
                   { "key": "method", "header": { "fa": "روش", "en": "Method" }, "width": 150 },
@@ -143,14 +134,7 @@
                   { "key": "learningCheck", "header": { "fa": "سنجش یادگیری", "en": "Learning check" }, "width": 150 },
                   { "key": "progress", "header": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "width": 120, "type": "number" },
                   { "key": "evidenceNote", "header": { "fa": "شواهد", "en": "Evidence" }, "width": 150 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/km-transfer-step/{id}", "method": "get" }]
-                  }
+                  { "actions": [{ "key": "edit", "url": "/f/km-transfer-step/{id}" }] }
                 ],
                 "density": "compact"
               }

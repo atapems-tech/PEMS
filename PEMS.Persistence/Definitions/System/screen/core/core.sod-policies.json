@@ -6,7 +6,7 @@
   "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
   "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "sod-policies", "origin": { "kind": "page", "key": "sod-policies" } },
+    "screen": { "module": "core", "slug": "sod-policies" },
     "pages": {
       "sod-policies": {
         "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
@@ -51,7 +51,6 @@
               "id": "sod-policies-intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "A user who does the first action on a record cannot also do the second on the same record.",

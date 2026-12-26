@@ -22,8 +22,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "required": true, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "name", "type": "text", "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "code", "required": true, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "name", "required": true, "maxLength": 150, "normalize": ["trim"] },
       {
         "slug": "maintenance-group",
         "type": "lookup",
@@ -34,7 +34,6 @@
       { "slug": "parent-team", "type": "lookup", "title": { "en": "Parent team", "fa": "تیم بالادست" }, "target": "organization.team", "tree": true, "maxDepth": 50 },
       {
         "slug": "node-kind",
-        "type": "text",
         "title": { "en": "Kind", "fa": "نوع" },
         "choices": [
           { "slug": "team", "value": "Team", "title": { "fa": "تیم", "en": "Team" } },
@@ -46,7 +45,7 @@
         "maxLength": 50,
         "normalize": ["trim"]
       },
-      { "slug": "shift", "type": "text", "title": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
+      { "slug": "shift", "title": { "en": "Shift", "fa": "شیفت" }, "maxLength": 100 },
       {
         "slug": "supervisor",
         "type": "lookup",
@@ -75,7 +74,7 @@
         "layout": "detail-page",
         "permission": "Team.View",
         "columns": [
-          { "key": "code", "width": 110, "header": null },
+          { "key": "code", "width": 110 },
           { "key": "name", "header": { "en": "Team", "fa": "تیم" }, "width": 220 },
           { "key": "group", "header": { "en": "Group", "fa": "گروه" } },
           { "key": "discipline", "width": 160 },
@@ -89,8 +88,8 @@
         "args": { "idField": "teamId" },
         "parts": {
           "content": [
-            { "id": "add", "blocks": [{ "type": "link", "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
-            { "id": "chart", "blocks": [{ "type": "link", "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+            { "id": "add", "blocks": [{ "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
+            { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
             { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
         },

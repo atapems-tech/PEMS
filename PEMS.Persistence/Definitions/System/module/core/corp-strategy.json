@@ -9,7 +9,7 @@
     "en": "Whether the Strategic management module is switched on in this installation. With enabled false every definition whose key starts with \"corp-strategy-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "corp-strategy", "enabled": true, "origin": { "kind": "module", "key": "corp-strategy", "props": ["enabled"] } },
+    "module": { "slug": "corp-strategy", "enabled": true },
     "contents": {
       "models": [
         "corp-strategy.action",

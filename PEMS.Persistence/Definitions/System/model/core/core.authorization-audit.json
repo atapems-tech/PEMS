@@ -20,15 +20,15 @@
     },
     "fields": [
       { "slug": "user", "type": "lookup", "title": { "en": "User", "fa": "کاربر" }, "target": "core.user" },
-      { "slug": "resource-name", "type": "text", "title": { "en": "Resource", "fa": "منبع" }, "maxLength": 100, "required": true },
-      { "slug": "action-name", "type": "text", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
-      { "slug": "resource-id", "type": "text", "title": { "en": "Record", "fa": "رکورد" }, "maxLength": 100 },
-      { "slug": "scope-type", "type": "text", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
-      { "slug": "scope-value", "type": "text", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
-      { "slug": "decision", "type": "text", "title": { "en": "Decision", "fa": "تصمیم" }, "maxLength": 30, "required": true },
-      { "slug": "reason", "type": "text", "maxLength": 500 },
+      { "slug": "resource-name", "title": { "en": "Resource", "fa": "منبع" }, "maxLength": 100, "required": true },
+      { "slug": "action-name", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
+      { "slug": "resource-id", "title": { "en": "Record", "fa": "رکورد" }, "maxLength": 100 },
+      { "slug": "scope-type", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
+      { "slug": "scope-value", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
+      { "slug": "decision", "title": { "en": "Decision", "fa": "تصمیم" }, "maxLength": 30, "required": true },
+      { "slug": "reason", "maxLength": 500 },
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
-      { "slug": "ip-address", "type": "text", "title": { "en": "IP address", "fa": "نشانی IP" }, "maxLength": 64 }
+      { "slug": "ip-address", "title": { "en": "IP address", "fa": "نشانی IP" }, "maxLength": 64 }
     ],
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
   }

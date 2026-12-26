@@ -29,7 +29,6 @@
       },
       {
         "slug": "decision",
-        "type": "text",
         "title": { "fa": "تصمیم", "en": "Decision" },
         "maxLength": 30,
         "choices": [
@@ -39,9 +38,9 @@
           { "slug": "resubmitted", "value": "Resubmitted", "title": { "fa": "ارسال مجدد", "en": "Resubmitted" } }
         ]
       },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" } },
-      { "slug": "previous-subject", "type": "text", "title": { "fa": "موضوع پیشین", "en": "Previous subject" } },
-      { "slug": "previous-body", "type": "text", "title": { "fa": "متن پیشین", "en": "Previous body" } }
+      { "slug": "comment", "title": { "fa": "نظر", "en": "Comment" } },
+      { "slug": "previous-subject", "title": { "fa": "موضوع پیشین", "en": "Previous subject" } },
+      { "slug": "previous-body", "title": { "fa": "متن پیشین", "en": "Previous body" } }
     ],
     "access": {
       "everyone": ["read"],

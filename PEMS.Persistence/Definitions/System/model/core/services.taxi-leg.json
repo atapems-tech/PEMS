@@ -15,8 +15,7 @@
         "columns": { "taxiRequestId": "taxi-request", "timeFrom": "time-from", "timeTo": "time-to" },
         "choices": [{ "column": "legId", "field": "leg", "recordType": "services-route-leg", "value": "code" }],
         "views": [{ "key": "services-taxi-leg", "columns": { "legName": "leg" } }]
-      },
-      "origin": { "kind": "model", "key": "services.taxi-leg", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "taxi-request", "type": "lookup", "title": { "fa": "درخواست آژانس", "en": "Taxi request" }, "required": true, "target": "services.taxi-request" },
@@ -32,11 +31,11 @@
           { "slug": "ret2", "title": { "fa": "برگشت ۲", "en": "Return 2" } }
         ]
       },
-      { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
-      { "slug": "time-from", "type": "text", "title": { "fa": "از ساعت", "en": "Time from" }, "maxLength": 5 },
-      { "slug": "time-to", "type": "text", "title": { "fa": "تا ساعت", "en": "Time to" }, "maxLength": 5 },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "origin", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
+      { "slug": "time-from", "title": { "fa": "از ساعت", "en": "Time from" }, "maxLength": 5 },
+      { "slug": "time-to", "title": { "fa": "تا ساعت", "en": "Time to" }, "maxLength": 5 },
+      { "slug": "note", "maxLength": 400 }
     ],
     "form": {
       "services.taxi-leg.form": {

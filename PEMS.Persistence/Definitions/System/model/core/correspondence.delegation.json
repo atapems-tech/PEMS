@@ -45,7 +45,7 @@
       },
       { "slug": "from-date", "type": "date", "title": { "fa": "از تاریخ", "en": "From" }, "required": true },
       { "slug": "to-date", "type": "date", "title": { "fa": "تا تاریخ", "en": "To" }, "required": true },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 },
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 },
       { "slug": "active", "type": "bool", "title": { "fa": "فعال", "en": "Active" }, "default": true },
       { "slug": "revoked-at", "type": "datetime", "title": { "fa": "زمان لغو", "en": "Revoked at" } }
     ],
@@ -193,12 +193,12 @@
             }
           ],
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-delegation-create", "text": { "en": "New delegation", "fa": "تفویض جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/cartable-delegation-create", "text": { "en": "New delegation", "fa": "تفویض جدید" } }] },
             { "id": "given-title", "blocks": [{ "type": "heading", "text": { "en": "Delegations I gave", "fa": "تفویض‌های من" } }] },
             {
               "id": "given",
               "component": "data-grid",
-              "settings": { "variant": "minimal", "pageSize": 100, "height": 300 },
+              "settings": { "variant": "minimal", "height": 300 },
               "inputs": {
                 "id": "given",
                 "url": "/d/cartable-delegations-given",
@@ -227,11 +227,7 @@
                     "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Revoked", "fa": "لغوشده" } }
                   },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 120,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "revoke",
@@ -252,7 +248,7 @@
             {
               "id": "received",
               "component": "data-grid",
-              "settings": { "variant": "minimal", "pageSize": 100, "height": 300 },
+              "settings": { "variant": "minimal", "height": 300 },
               "inputs": {
                 "id": "received",
                 "url": "/d/cartable-delegations-received",

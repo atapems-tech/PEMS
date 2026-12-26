@@ -6,7 +6,7 @@
   "title": { "en": "Employees", "fa": "کارکنان" },
   "description": { "en": "Employees: filters, details, edit, activate and export (page definition)", "fa": "کارکنان: فیلتر، جزئیات، ویرایش، فعال‌سازی و خروجی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "employees", "origin": { "kind": "page", "key": "employees" } },
+    "screen": { "module": "core", "slug": "employees" },
     "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": { "en": "Employees", "fa": "کارمندان" }, "icon": "bi-people" },
     "pages": {
       "employees": {
@@ -22,8 +22,8 @@
                 "resetUrl": "/p/employees",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "departmentId", "label": { "en": "Department", "fa": "دپارتمان" }, "kind": "select", "value": "{{params.departmentId}}", "options": [] },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] }
+                  { "name": "departmentId", "label": { "en": "Department", "fa": "دپارتمان" }, "value": "{{params.departmentId}}", "options": [] },
+                  { "name": "disciplineId", "value": "{{params.disciplineId}}", "options": [] }
                 ]
               },
               "bindings": {
@@ -33,8 +33,8 @@
                 ]
               }
             },
-            { "id": "add", "blocks": [{ "type": "link", "href": "/f/employee", "text": { "en": "Add an employee", "fa": "افزودن کارمند" } }] },
-            { "id": "import", "blocks": [{ "type": "link", "href": "/f/employee-import", "text": { "en": "Import from Excel", "fa": "ورود از اکسل" } }] },
+            { "id": "add", "blocks": [{ "href": "/f/employee", "text": { "en": "Add an employee", "fa": "افزودن کارمند" } }] },
+            { "id": "import", "blocks": [{ "href": "/f/employee-import", "text": { "en": "Import from Excel", "fa": "ورود از اکسل" } }] },
             {
               "id": "export",
               "component": "action-button",
@@ -56,18 +56,14 @@
                   { "key": "department", "header": { "en": "Department", "fa": "دپارتمان" }, "width": 160 },
                   { "key": "discipline", "width": 160 },
                   { "key": "personnelType", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
-                  { "key": "vendor", "width": 140 },
+                  { "key": "vendor" },
                   { "key": "email", "header": { "en": "Email", "fa": "ایمیل" }, "width": 200 },
                   { "key": "status", "width": 100 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 330,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "details", "url": "/p/employee-details?id={id}", "method": "get" },
-                      { "key": "edit", "url": "/f/employee/{id}", "method": "get" },
+                      { "key": "details", "url": "/p/employee-details?id={id}" },
+                      { "key": "edit", "url": "/f/employee/{id}" },
                       {
                         "key": "toggle",
                         "url": "/a/employee-toggle-active",

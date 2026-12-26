@@ -9,7 +9,7 @@
     "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "tender-details", "origin": { "kind": "page", "key": "tender-details" } },
+    "screen": { "module": "core", "slug": "tender-details" },
     "pages": {
       "tender-details": {
         "title": { "en": "Tender", "fa": "مناقصه" },

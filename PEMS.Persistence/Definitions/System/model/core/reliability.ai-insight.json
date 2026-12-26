@@ -31,18 +31,16 @@
       { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
       {
         "slug": "type",
-        "type": "text",
         "maxLength": 100,
         "required": true,
         "choices": [{ "slug": "investigation-suggestion", "value": "InvestigationSuggestion", "title": { "fa": "پیشنهاد بررسی", "en": "Suggested investigation" } }]
       },
-      { "slug": "suggestion", "type": "text", "title": { "en": "Suggestion", "fa": "پیشنهاد" }, "multiline": true, "maxLength": 4000, "required": true },
-      { "slug": "facts", "type": "text", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "model-name", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
-      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "precision": 9, "scale": 4 },
+      { "slug": "suggestion", "title": { "en": "Suggestion", "fa": "پیشنهاد" }, "multiline": true, "maxLength": 4000, "required": true },
+      { "slug": "facts", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "model-name", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
+      { "precision": 9, "scale": 4, "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
       {
         "slug": "status",
-        "type": "text",
         "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
         "maxLength": 30,
         "default": "Draft",
@@ -61,7 +59,7 @@
         "labelWith": "model"
       },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
-      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
     ],
     "access": {
@@ -80,27 +78,27 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "ai-filters", "resetUrl": "/p/reliability-ai-insights", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
+              "inputs": { "id": "ai-filters", "resetUrl": "/p/reliability-ai-insights", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.ai-insight.status.options", "valueField": "value" }] }
             },
             {
               "id": "generate",
               "component": "action-button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
             },
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
               ]
             },
             {
@@ -113,7 +111,7 @@
                 "idField": "aiReliabilityInsightId",
                 "columns": [
                   { "field": "equipmentTagNumber", "width": 130 },
-                  { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 140 },
+                  { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" } },
                   { "key": "insightTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
                   { "field": "suggestionText", "width": 300 },
                   { "key": "sourceDataSummary", "header": { "en": "Source data", "fa": "داده منبع" }, "width": 240 },
@@ -126,11 +124,7 @@
                   { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
                   { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 220,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "approve",

@@ -35,15 +35,9 @@
       }
     },
     "fields": [
-      {
-        "slug": "tender-number",
-        "type": "text",
-        "title": { "fa": "شماره مناقصه", "en": "Tender number" },
-        "maxLength": 50,
-        "numbering": "TND-{yyyy}-{counter:Tender:{yyyy}:4}"
-      },
+      { "slug": "tender-number", "title": { "fa": "شماره مناقصه", "en": "Tender number" }, "maxLength": 50, "numbering": "TND-{yyyy}-{counter:Tender:{yyyy}:4}" },
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 300 },
+      { "slug": "title", "required": true, "maxLength": 300 },
       { "slug": "issue-date", "type": "datetime", "title": { "fa": "تاریخ انتشار", "en": "Issued" } },
       { "slug": "response-deadline", "type": "datetime", "title": { "fa": "مهلت پاسخ", "en": "Response deadline" } },
       {
@@ -52,11 +46,11 @@
         "title": { "fa": "نیازمند احراز صلاحیت فروشنده", "en": "Requires vendor qualification" },
         "default": true
       },
-      { "slug": "technical-requirements", "type": "text", "title": { "fa": "الزامات فنی", "en": "Technical requirements" }, "multiline": true },
-      { "slug": "commercial-requirements", "type": "text", "title": { "fa": "الزامات تجاری", "en": "Commercial requirements" }, "multiline": true },
-      { "slug": "inspection-requirements", "type": "text", "title": { "fa": "الزامات بازرسی", "en": "Inspection requirements" }, "multiline": true },
-      { "slug": "contractual-requirements", "type": "text", "title": { "fa": "الزامات قراردادی", "en": "Contractual requirements" }, "multiline": true },
-      { "slug": "tender-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Draft" },
+      { "slug": "technical-requirements", "title": { "fa": "الزامات فنی", "en": "Technical requirements" }, "multiline": true },
+      { "slug": "commercial-requirements", "title": { "fa": "الزامات تجاری", "en": "Commercial requirements" }, "multiline": true },
+      { "slug": "inspection-requirements", "title": { "fa": "الزامات بازرسی", "en": "Inspection requirements" }, "multiline": true },
+      { "slug": "contractual-requirements", "title": { "fa": "الزامات قراردادی", "en": "Contractual requirements" }, "multiline": true },
+      { "slug": "tender-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Draft" },
       {
         "slug": "awarded-bid",
         "type": "lookup",
@@ -110,14 +104,13 @@
         "permission": "Tender.View",
         "columns": [
           { "key": "tenderNumber", "header": { "en": "Tender no", "fa": "شماره مناقصه" } },
-          { "key": "title", "width": 300, "header": null },
+          { "key": "title", "width": 300 },
           { "key": "packageNumber", "header": { "en": "Package", "fa": "پکیج" } },
           {
             "key": "status",
             "width": 110,
             "type": "badge",
-            "tones": { "Awarded": "success", "Open": "info", "Closed": "warning", "Cancelled": "danger", "Draft": "neutral" },
-            "header": null
+            "tones": { "Awarded": "success", "Open": "info", "Closed": "warning", "Cancelled": "danger", "Draft": "neutral" }
           },
           { "key": "issueDate", "header": { "en": "Issued", "fa": "انتشار" }, "width": 120, "type": "date" },
           { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
@@ -165,8 +158,8 @@
         "title": { "en": "Tenders, awards and contracts", "fa": "مناقصه‌ها، برنده‌ها و قراردادها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "tenderNumber", "header": { "en": "Tender", "fa": "مناقصه" }, "width": 140 },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "tenderNumber", "header": { "en": "Tender", "fa": "مناقصه" } },
+          { "key": "title", "width": 260 },
           { "key": "status", "width": 120 },
           { "key": "awardedBid", "header": { "fa": "پیشنهاد برنده", "en": "Awarded bid" }, "width": 180 },
           { "key": "awardedDate", "header": { "en": "Awarded", "fa": "تاریخ" }, "width": 130, "type": "date" },

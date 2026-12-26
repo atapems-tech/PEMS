@@ -6,7 +6,7 @@
   "title": { "en": "Document numbering", "fa": "شماره‌گذاری اسناد" },
   "description": { "en": "Document numbering (page definition)", "fa": "شماره‌گذاری اسناد (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "numbering", "origin": { "kind": "page", "key": "numbering" } },
+    "screen": { "module": "core", "slug": "numbering" },
     "menu": { "in": "sec.admin", "order": 15, "key": "admin.numbering", "icon": "bi-123" },
     "pages": {
       "numbering": {
@@ -17,10 +17,7 @@
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": {
-                "id": "numbering-links",
-                "blocks": [{ "type": "link", "href": "/p/numbering-vdr", "text": { "en": "VDR document numbers", "fa": "شماره‌های مدارک VDR" } }]
-              }
+              "inputs": { "id": "numbering-links", "blocks": [{ "href": "/p/numbering-vdr", "text": { "en": "VDR document numbers", "fa": "شماره‌های مدارک VDR" } }] }
             },
             {
               "id": "list",
@@ -39,14 +36,7 @@
                   { "key": "allowManualEntry", "header": { "en": "Manual entry", "fa": "ثبت دستی" }, "width": 110, "type": "bool" },
                   { "key": "preview", "header": { "en": "Preview", "fa": "پیش‌نمایش" }, "width": 200 },
                   { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/numbering-edit/{id}", "method": "get" }]
-                  }
+                  { "width": 120, "actions": [{ "key": "edit", "url": "/f/numbering-edit/{id}" }] }
                 ],
                 "variant": "minimal",
                 "fit": "viewport",

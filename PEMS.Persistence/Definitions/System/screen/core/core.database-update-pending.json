@@ -6,7 +6,7 @@
   "title": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" },
   "description": { "en": "Pending migrations (page definition)", "fa": "مهاجرت‌های در انتظار (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "database-update-pending", "origin": { "kind": "page", "key": "database-update-pending" } },
+    "screen": { "module": "core", "slug": "database-update-pending" },
     "pages": {
       "database-update-pending": {
         "title": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" },

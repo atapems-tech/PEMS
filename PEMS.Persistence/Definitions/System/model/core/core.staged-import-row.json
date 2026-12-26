@@ -67,7 +67,7 @@
           { "key": "rowNumber", "header": { "fa": "ردیف", "en": "Row" }, "width": 75 },
           { "key": "previewTitle", "header": { "fa": "شرکت و گروه تجهیز", "en": "Company & group" }, "width": 280 },
           { "key": "previewSubtitle", "header": { "fa": "دیسیپلین / کد / کشور", "en": "Discipline / Code / Origin" }, "width": 230 },
-          { "key": "classification", "header": { "fa": "وضعیت بررسی", "en": "Classification" }, "width": 140 },
+          { "key": "classification", "header": { "fa": "وضعیت بررسی", "en": "Classification" } },
           { "key": "decision", "header": { "fa": "تصمیم", "en": "Decision" }, "width": 100 },
           { "key": "validationErrors", "width": 220 },
           { "key": "committedRecordId", "header": { "fa": "شناسه ثبت‌شده", "en": "Committed ID" }, "width": 110 }
@@ -97,9 +97,9 @@
               "inputs": {
                 "id": "avl-batch-actions",
                 "blocks": [
-                  { "type": "link", "href": "/f/avl-import-commit?id={{params.batchId}}", "text": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" } },
-                  { "type": "link", "href": "/f/avl-import-discard?id={{params.batchId}}", "text": { "fa": "لغو دسته", "en": "Discard batch" } },
-                  { "type": "link", "href": "/p/avl-imports", "text": { "fa": "بازگشت به تاریخچه‌ی ایمپورت‌ها", "en": "Back to import history" } }
+                  { "href": "/f/avl-import-commit?id={{params.batchId}}", "text": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" } },
+                  { "href": "/f/avl-import-discard?id={{params.batchId}}", "text": { "fa": "لغو دسته", "en": "Discard batch" } },
+                  { "href": "/p/avl-imports", "text": { "fa": "بازگشت به تاریخچه‌ی ایمپورت‌ها", "en": "Back to import history" } }
                 ]
               }
             },

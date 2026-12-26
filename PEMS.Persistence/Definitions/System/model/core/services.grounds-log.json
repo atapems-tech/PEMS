@@ -18,13 +18,12 @@
           { "column": "supervisorCheckId", "field": "supervisor-check", "recordType": "services-conformity", "value": "code" }
         ],
         "views": [{ "key": "services-grounds-log", "columns": { "activityName": "activity", "checkName": "supervisor-check" } }]
-      },
-      "origin": { "kind": "model", "key": "services.grounds-log", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 55, "key": "services-grounds-log" },
     "fields": [
       { "slug": "log-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
-      { "slug": "area", "type": "text", "title": { "fa": "محدوده", "en": "Area" }, "maxLength": 150, "required": true },
+      { "slug": "area", "title": { "fa": "محدوده", "en": "Area" }, "maxLength": 150, "required": true },
       {
         "slug": "activity",
         "type": "choice",
@@ -40,7 +39,7 @@
           { "slug": "pest", "title": { "fa": "سم‌پاشی", "en": "Pest control" } }
         ]
       },
-      { "slug": "quantity-done", "type": "text", "title": { "fa": "مقدار انجام‌شده", "en": "Quantity done" }, "maxLength": 100 },
+      { "slug": "quantity-done", "title": { "fa": "مقدار انجام‌شده", "en": "Quantity done" }, "maxLength": 100 },
       { "slug": "workers", "type": "number", "title": { "fa": "تعداد کارگر", "en": "Workers" }, "min": 0 },
       {
         "slug": "supervisor-check",
@@ -53,7 +52,7 @@
         ]
       },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول فضای سبز", "en": "Grounds officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "services.grounds-log.list": {

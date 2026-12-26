@@ -9,7 +9,7 @@
     "fa": "یک بستهٔ تغییر: تعریف‌ها، بررسی (اعتبارسنجی، اثر، پیش‌نمایش، SQL برنامه‌ریزی‌شده) و کنش‌های آن"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "change-set", "origin": { "kind": "page", "key": "change-set" } },
+    "screen": { "module": "core", "slug": "change-set" },
     "pages": {
       "change-set": {
         "title": { "en": "Change set", "fa": "بستهٔ تغییر" },
@@ -30,7 +30,6 @@
                   {
                     "name": "section",
                     "label": { "en": "Check section", "fa": "بخش بررسی" },
-                    "kind": "select",
                     "value": "{{params.section}}",
                     "options": [
                       { "value": "validation", "label": { "en": "Validation", "fa": "اعتبارسنجی" } },
@@ -60,7 +59,7 @@
             {
               "id": "publish",
               "component": "action-button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": {
                 "action": "change-set-publish",
                 "label": { "en": "Publish", "fa": "انتشار" },
@@ -114,11 +113,11 @@
                 "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canExport == true", "map": { "values.id": "{id}" } }
               }
             },
-            { "id": "items-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Definitions in the set", "fa": "تعریف‌های بسته" } }] },
+            { "id": "items-title", "blocks": [{ "level": 6, "text": { "en": "Definitions in the set", "fa": "تعریف‌های بسته" } }] },
             {
               "id": "items",
               "component": "data-grid",
-              "settings": { "pageSize": 100, "height": 320, "variant": "embedded", "density": "compact" },
+              "settings": { "height": 320, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "change-set-items",
                 "url": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}",
@@ -132,15 +131,11 @@
                   { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 130 },
                   { "key": "createdAt", "header": { "en": "Saved", "fa": "ذخیره" }, "width": 160, "type": "datetime" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 200,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "{raw.previewUrl}", "method": "get" },
-                      { "key": "edit", "label": { "en": "Edit", "fa": "ویرایش" }, "url": "{raw.editUrl}", "method": "get" },
-                      { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "{raw.historyUrl}", "method": "get" }
+                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "{raw.previewUrl}" },
+                      { "key": "edit", "url": "{raw.editUrl}" },
+                      { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "{raw.historyUrl}" }
                     ]
                   }
                 ]
@@ -148,18 +143,12 @@
             },
             {
               "id": "check-title",
-              "blocks": [
-                {
-                  "type": "heading",
-                  "level": 6,
-                  "text": { "en": "Check: validation, impact, preview and planned SQL", "fa": "بررسی: اعتبارسنجی، اثر، پیش‌نمایش و SQL برنامه‌ریزی‌شده" }
-                }
-              ]
+              "blocks": [{ "level": 6, "text": { "en": "Check: validation, impact, preview and planned SQL", "fa": "بررسی: اعتبارسنجی، اثر، پیش‌نمایش و SQL برنامه‌ریزی‌شده" } }]
             },
             {
               "id": "check",
               "component": "data-grid",
-              "settings": { "pageSize": 200, "height": 480, "variant": "embedded", "density": "compact" },
+              "settings": { "pageSize": 200, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "change-set-check",
                 "url": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}",
@@ -178,12 +167,8 @@
                   { "key": "message", "header": { "en": "Finding", "fa": "یافته" }, "width": 420 },
                   { "key": "sql", "header": { "en": "SQL", "fa": "SQL" }, "width": 420 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open-link", "label": { "en": "Open", "fa": "باز کردن" }, "url": "{raw.link}", "method": "get", "showWhen": "row.hasLink == true" }]
+                    "actions": [{ "key": "open-link", "label": { "en": "Open", "fa": "باز کردن" }, "url": "{raw.link}", "showWhen": "row.hasLink == true" }]
                   }
                 ]
               }

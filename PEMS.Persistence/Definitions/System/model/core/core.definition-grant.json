@@ -18,12 +18,12 @@
       }
     },
     "fields": [
-      { "slug": "kind", "type": "text", "title": { "en": "Kind", "fa": "نوع" }, "maxLength": 40, "required": true },
-      { "slug": "definition-key", "type": "text", "title": { "en": "Definition key", "fa": "کلید تعریف" }, "maxLength": 120, "required": true },
-      { "slug": "role-name", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 256, "required": true },
-      { "slug": "effect", "type": "text", "title": { "en": "Effect", "fa": "اثر" }, "maxLength": 10, "default": "allow" },
-      { "slug": "reason", "type": "text", "maxLength": 500 },
-      { "slug": "granted-by", "type": "text", "title": { "en": "Created by", "fa": "ایجادکننده" }, "maxLength": 200 }
+      { "slug": "kind", "title": { "en": "Kind", "fa": "نوع" }, "maxLength": 40, "required": true },
+      { "slug": "definition-key", "title": { "en": "Definition key", "fa": "کلید تعریف" }, "maxLength": 120, "required": true },
+      { "slug": "role-name", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 256, "required": true },
+      { "slug": "effect", "title": { "en": "Effect", "fa": "اثر" }, "maxLength": 10, "default": "allow" },
+      { "slug": "reason", "maxLength": 500 },
+      { "slug": "granted-by", "title": { "en": "Created by", "fa": "ایجادکننده" }, "maxLength": 200 }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],

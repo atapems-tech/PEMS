@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
   "payload": {
-    "screen": { "module": "supply", "slug": "plan", "origin": { "kind": "page", "key": "supply-plan" } },
+    "screen": { "module": "supply", "slug": "plan" },
     "pages": {
       "supply-plan": {
         "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
@@ -20,23 +20,23 @@
                 { "id": "status", "value": "status", "label": { "fa": "وضعیت", "en": "Status" }, "icon": "bi-flag" }
               ]
             },
-            { "id": "h-packages", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "بسته‌های برنامه", "en": "Plan packages" } }] },
+            { "id": "h-packages", "blocks": [{ "level": 6, "text": { "fa": "بسته‌های برنامه", "en": "Plan packages" } }] },
             {
               "id": "new-package",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "fa": "بسته‌ی جدید", "en": "New package" }, "href": "/f/supply-plan-package" }
             },
             { "id": "packages", "component": "def:supply-plan-package-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
-            { "id": "h-demand", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "نیاز سالانه‌ی واحدها", "en": "Unit annual demand" } }] },
+            { "id": "h-demand", "blocks": [{ "level": 6, "text": { "fa": "نیاز سالانه‌ی واحدها", "en": "Unit annual demand" } }] },
             {
               "id": "new-demand",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "fa": "ردیف نیاز جدید", "en": "New demand line" }, "href": "/f/supply-demand-line" }
             },
             { "id": "demand", "component": "def:supply-demand-line-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/supply-annual-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+            { "id": "back", "blocks": [{ "href": "/p/supply-annual-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
           ]
         },
         "layout": "detail-page",

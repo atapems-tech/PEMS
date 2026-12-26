@@ -16,14 +16,13 @@
         "columns": { "claimDate": "claim-date" },
         "choices": [{ "column": "travelKindId", "field": "travel-kind", "recordType": "services-travel-kind", "value": "code" }],
         "views": [{ "key": "services-travel-cost-claim", "columns": { "travelKindName": "travel-kind" } }]
-      },
-      "origin": { "kind": "model", "key": "services.travel-cost-claim", "props": ["titleField", "fields", "workflow", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 16, "key": "services-travel-cost-claim" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },
+      { "slug": "number", "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },
       { "slug": "claim-date", "type": "date", "title": { "fa": "تاریخ", "en": "Claim date" }, "default": "$now" },
-      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "unit", "maxLength": 100, "required": true },
       {
         "slug": "travel-kind",
         "type": "choice",
@@ -31,9 +30,9 @@
         "required": true,
         "choices": [{ "slug": "air", "title": { "fa": "هوایی", "en": "Air" } }, { "slug": "land", "title": { "fa": "زمینی", "en": "Land" } }]
       },
-      { "slug": "payee", "type": "text", "title": { "fa": "دریافت‌کننده", "en": "Payee" }, "maxLength": 100 },
+      { "slug": "payee", "title": { "fa": "دریافت‌کننده", "en": "Payee" }, "maxLength": 100 },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
@@ -93,8 +92,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/travel-cost-line/new?claim={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
+                  { "href": "/services/travel-cost-line/new?claim={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
                 ]
               }
             },
@@ -120,14 +119,13 @@
                 "id": "rows",
                 "title": { "fa": "ردیف‌ها", "en": "Rows" },
                 "url": "/d/services.travel-cost-line?f.claim={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "trip-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120, "type": "date" },
                   { "key": "person", "header": { "fa": "شخص", "en": "Person" }, "width": 150 },
                   { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 160 },
                   { "key": "destination", "header": { "fa": "مقصد", "en": "Destination" }, "width": 160 },
                   { "key": "nature_label", "header": { "fa": "ماهیت", "en": "Nature" }, "width": 120 },
-                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "width": 140, "type": "number" },
+                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -135,7 +133,7 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/services/travel-cost-line/{id}/edit", "method": "get" },
+                      { "key": "edit", "url": "/services/travel-cost-line/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/services.travel-cost-line.delete",

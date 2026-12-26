@@ -62,7 +62,7 @@
         "columns": [
           { "key": "fileName", "header": { "fa": "نام فایل", "en": "File" }, "width": 220 },
           { "key": "mappingVersion", "header": { "fa": "نسخه‌ی نگاشت", "en": "Mapping" }, "width": 130 },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "fa": "کل", "en": "Total" } },
           { "key": "validRows", "header": { "fa": "معتبر", "en": "Valid" } },
           { "key": "invalidRows", "header": { "fa": "نامعتبر", "en": "Invalid" }, "width": 85 },
@@ -82,8 +82,8 @@
               "inputs": {
                 "id": "avl-import-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت جدید (Excel / CSV)", "en": "New staged import (Excel / CSV)" } },
-                  { "type": "link", "href": "/p/avl", "text": { "fa": "فهرست AVL", "en": "AVL register" } }
+                  { "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت جدید (Excel / CSV)", "en": "New staged import (Excel / CSV)" } },
+                  { "href": "/p/avl", "text": { "fa": "فهرست AVL", "en": "AVL register" } }
                 ]
               }
             },
@@ -121,7 +121,7 @@
         "permission": "EquipmentImport.View",
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Rows", "fa": "ردیف" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -150,8 +150,8 @@
               "inputs": {
                 "id": "equipment-import-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/equipment-import-upload", "text": { "en": "Upload an equipment workbook", "fa": "بارگذاری فایل تجهیزات" } },
-                  { "type": "link", "href": "/f/equipment-scan-pdf", "text": { "en": "Scan a PDF for tag numbers", "fa": "اسکن PDF برای شماره تگ‌ها" } }
+                  { "href": "/f/equipment-import-upload", "text": { "en": "Upload an equipment workbook", "fa": "بارگذاری فایل تجهیزات" } },
+                  { "href": "/f/equipment-scan-pdf", "text": { "en": "Scan a PDF for tag numbers", "fa": "اسکن PDF برای شماره تگ‌ها" } }
                 ]
               }
             },
@@ -193,7 +193,7 @@
         "permission": "MaintenanceHistoryImport.View",
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -214,18 +214,17 @@
                 "id": "history-import-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "fa": "فایل اکسل سوابق نگهداری را بارگذاری کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تأیید شما هیچ سابقه‌ای ثبت نمی‌شود.",
                       "en": "Upload the maintenance history Excel file - it is validated and staged first; no history row is written until you confirm."
                     }
                   },
-                  { "type": "link", "href": "/f/history-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
-                  { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+                  { "href": "/f/history-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
+                  { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
                 ]
               }
             },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
             { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]
         },
@@ -261,7 +260,7 @@
         "permission": "MDRImport.View",
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -282,18 +281,17 @@
                 "id": "mdr-import-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Upload your existing MDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
                       "fa": "فایل اکسل رجیستر MDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تایید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
                     }
                   },
-                  { "type": "link", "href": "/f/mdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
-                  { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+                  { "href": "/f/mdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
+                  { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
                 ]
               }
             },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
             { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]
         },
@@ -333,7 +331,7 @@
         "permission": "ConditionReadingImport.View",
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -354,18 +352,17 @@
                 "id": "reading-import-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "fa": "فایل اکسل قرائت‌های وضعیت را بارگذاری کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تأیید شما هیچ قرائتی ثبت نمی‌شود.",
                       "en": "Upload the condition reading Excel file - it is validated and staged first; no reading is written until you confirm."
                     }
                   },
-                  { "type": "link", "href": "/f/reading-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
-                  { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+                  { "href": "/f/reading-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
+                  { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
                 ]
               }
             },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
             { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]
         },
@@ -401,7 +398,7 @@
         "permission": "VDR.View",
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -422,18 +419,17 @@
                 "id": "vdr-import-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Upload your existing VDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
                       "fa": "فایل اکسل رجیستر VDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تایید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
                     }
                   },
-                  { "type": "link", "href": "/f/vdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
-                  { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+                  { "href": "/f/vdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
+                  { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
                 ]
               }
             },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
             { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]
         },
@@ -470,7 +466,7 @@
         "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -489,7 +485,7 @@
         "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -509,7 +505,7 @@
         "columns": [
           { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
           { "key": "createdAtUtc", "width": 140, "type": "date", "header": { "en": "Imported", "fa": "تاریخ" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "createdBy", "width": 160, "header": { "en": "By", "fa": "توسط" } },
           { "key": "totalRows", "header": { "en": "Rows", "fa": "ردیف" } },
           { "key": "validRows", "header": { "en": "Exact", "fa": "دقیق" } },
@@ -552,7 +548,7 @@
         "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -592,7 +588,7 @@
         "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "totalRows", "header": { "en": "Rows", "fa": "ردیف" } },
           { "key": "validRows", "header": { "en": "Valid", "fa": "معتبر" } },
           { "key": "invalidRows", "header": { "en": "Error", "fa": "خطا" } },
@@ -984,18 +980,17 @@
         "permission": "FunctionalLocationImport.View",
         "parts": {
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
             {
               "id": "batches",
               "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 480, "variant": "embedded", "density": "compact" },
+              "settings": { "pageSize": 25, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "batches",
                 "url": "/d/fl-import-batches",
-                "idField": "id",
                 "columns": [
                   { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
-                  { "key": "createdAtUtc", "width": 140, "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
+                  { "key": "createdAtUtc", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
                   { "key": "status", "width": 110 },
                   { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
                   { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
@@ -1003,14 +998,7 @@
                   { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
                   { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
                   { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import", "method": "get" }]
-                  }
+                  { "width": 120, "actions": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import" }] }
                 ]
               }
             }
@@ -1052,17 +1040,12 @@
               "inputs": {
                 "id": "strategy-import-links",
                 "blocks": [
+                  { "href": "/f/strategy-import-strategies", "text": { "en": "Import strategies (validate, then write)", "fa": "ورود استراتژی‌ها (بررسی، سپس ثبت)" } },
                   {
-                    "type": "link",
-                    "href": "/f/strategy-import-strategies",
-                    "text": { "en": "Import strategies (validate, then write)", "fa": "ورود استراتژی‌ها (بررسی، سپس ثبت)" }
-                  },
-                  {
-                    "type": "link",
                     "href": "/f/strategy-import-assignments",
                     "text": { "en": "Import tag assignments (validate, then write)", "fa": "ورود تخصیص تگ‌ها (بررسی، سپس ثبت)" }
                   },
-                  { "type": "link", "href": "/p/strategy-list", "text": { "en": "Back to maintenance strategies", "fa": "بازگشت به استراتژی‌های نگهداری" } }
+                  { "href": "/p/strategy-list", "text": { "en": "Back to maintenance strategies", "fa": "بازگشت به استراتژی‌های نگهداری" } }
                 ]
               }
             },
@@ -1082,15 +1065,9 @@
                 "icon": "bi-download"
               }
             },
-            {
-              "id": "h-strategy-batches",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent imports of strategies", "fa": "ورودهای اخیر استراتژی‌ها" } }]
-            },
+            { "id": "h-strategy-batches", "blocks": [{ "level": 6, "text": { "en": "Recent imports of strategies", "fa": "ورودهای اخیر استراتژی‌ها" } }] },
             { "id": "strategy-batches", "component": "def:strategy-import-batches-grid" },
-            {
-              "id": "h-assignment-batches",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Recent imports of tag assignments", "fa": "ورودهای اخیر تخصیص تگ‌ها" } }]
-            },
+            { "id": "h-assignment-batches", "blocks": [{ "level": 6, "text": { "en": "Recent imports of tag assignments", "fa": "ورودهای اخیر تخصیص تگ‌ها" } }] },
             { "id": "assignment-batches", "component": "def:strategy-assignment-import-batches-grid" }
           ]
         },

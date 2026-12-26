@@ -16,15 +16,14 @@
         "columns": { "programTitle": "program-title", "fromDate": "from-date", "toDate": "to-date", "needGoal": "need-goal" },
         "choices": [{ "column": "programType", "field": "program-type", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-programs", "columns": { "programTypeName": "program-type", "programType": "program-type" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.program", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 12, "key": "productivity-programs", "title": { "en": "Transformation programs", "fa": "برنامه‌های تحول" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "TP-{seq:2}" },
-      { "slug": "program-title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "TP-{seq:2}" },
+      { "slug": "program-title", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user", "title": { "en": "Program owner", "fa": "مالک برنامه" }, "required": true },
-      { "slug": "members", "type": "text", "title": { "en": "Members", "fa": "همکاران" }, "maxLength": 500 },
+      { "slug": "members", "title": { "en": "Members", "fa": "همکاران" }, "maxLength": 500 },
       {
         "slug": "program-type",
         "type": "choice",
@@ -40,9 +39,9 @@
       },
       { "slug": "from-date", "type": "date", "title": { "en": "From", "fa": "از" } },
       { "slug": "to-date", "type": "date", "title": { "en": "To", "fa": "تا" } },
-      { "slug": "need-goal", "type": "text", "title": { "en": "Need and goal (steps 1-3)", "fa": "ضرورت و هدف (گام ۱ تا ۳)" }, "multiline": true, "required": true },
-      { "slug": "risks", "type": "text", "title": { "en": "Risks and links to projects and changes", "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها" }, "multiline": true },
-      { "slug": "progress", "type": "decimal", "title": { "en": "Progress (%)", "fa": "پیشرفت (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
+      { "slug": "need-goal", "title": { "en": "Need and goal (steps 1-3)", "fa": "ضرورت و هدف (گام ۱ تا ۳)" }, "multiline": true, "required": true },
+      { "slug": "risks", "title": { "en": "Risks and links to projects and changes", "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها" }, "multiline": true },
+      { "precision": 5, "scale": 1, "slug": "progress", "type": "decimal", "title": { "en": "Progress (%)", "fa": "پیشرفت (٪)" }, "min": 0, "max": 100 },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -84,20 +83,15 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/program/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/program/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": {
-                "id": "productivity-program-workflow",
-                "url": "/d/productivity.program.workflow?f.id={{params.id|url}}",
-                "action": "/a/productivity.program.transition",
-                "history": true
-              }
+              "inputs": { "id": "productivity-program-workflow", "url": "/d/productivity.program.workflow?f.id={{params.id|url}}", "action": "/a/productivity.program.transition" }
             },
             {
               "id": "productivity-program-step",
@@ -106,7 +100,6 @@
                 "id": "productivity-program-step",
                 "title": { "en": "Kotter steps", "fa": "گام‌های کاتر" },
                 "url": "/d/productivity.program-step?f.program={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "kotter-step_label", "header": { "en": "Kotter step", "fa": "گام کاتر" }, "width": 160 },
                   { "key": "activity", "header": { "en": "Activity", "fa": "فعالیت" }, "width": 160 },
@@ -124,7 +117,6 @@
                 "id": "productivity-program-indicator",
                 "title": { "en": "Indicators", "fa": "شاخص‌ها" },
                 "url": "/d/productivity.program-indicator?f.program={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "indicator-name", "header": { "en": "Indicator", "fa": "شاخص" }, "width": 160 },
                   { "key": "baseline", "header": { "en": "Baseline", "fa": "مبنا" }, "width": 160 },
@@ -147,7 +139,6 @@
                   { "field": "ability", "name": { "en": "Ability", "fa": "توانایی" } },
                   { "field": "reinforcement", "name": { "en": "Reinforcement", "fa": "تقویت" } }
                 ],
-                "kind": "bar",
                 "ariaLabel": { "en": "ADKAR scores of this program's readiness assessments", "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه" },
                 "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
                 "sort": "code"
@@ -160,7 +151,6 @@
                 "id": "productivity-readiness",
                 "title": { "en": "Readiness", "fa": "آمادگی" },
                 "url": "/d/productivity.readiness?f.program={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
                   { "key": "assess-date", "header": { "en": "Date", "fa": "تاریخ" }, "width": 160 },

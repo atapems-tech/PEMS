@@ -9,11 +9,7 @@
     "fa": "ارزیابی بلوغ: چرخه‌ی وضعیت maturity.assessment. برگردانده از گردش‌کار maturity-assessment (SCRUM-1309)؛ legacy مرحله و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
   },
   "payload": {
-    "flow": {
-      "slug": "assessment",
-      "model": "assessment",
-      "origin": { "kind": "workflow", "key": "maturity.assessment", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "assessment", "model": "assessment" },
     "statuses": [
       { "slug": "approval", "title": { "en": "Process owner approval", "fa": "تأیید متولی فرآیند" }, "initial": true },
       { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },

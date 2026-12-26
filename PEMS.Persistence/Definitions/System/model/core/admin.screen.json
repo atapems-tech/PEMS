@@ -9,12 +9,12 @@
     "en": "One row per screen that differs from the model's default; a module screen has no model."
   },
   "payload": {
-    "model": { "module": "admin", "slug": "screen", "titleField": "slug", "origin": { "kind": "model", "key": "admin.screen", "props": ["titleField", "fields", "indexes"] } },
+    "model": { "module": "admin", "slug": "screen", "titleField": "slug" },
     "storage": { "indexes": [{ "fields": ["module", "model", "slug"], "unique": true }] },
     "fields": [
-      { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "title", "type": "text", "maxLength": 1000, "required": true },
+      { "slug": "slug", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
+      { "slug": "module", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
+      { "slug": "title", "maxLength": 1000, "required": true },
       {
         "slug": "origin",
         "type": "choice",
@@ -23,9 +23,9 @@
         "choices": [{ "slug": "system", "title": { "fa": "سیستم", "en": "System" } }, { "slug": "customer", "title": { "fa": "مشتری", "en": "Customer" } }]
       },
       { "slug": "is-customized", "type": "bool", "title": { "fa": "سفارشی‌شده", "en": "Customized" } },
-      { "slug": "payload", "type": "text", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
+      { "slug": "payload", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
       { "slug": "version", "type": "number", "title": { "fa": "نسخه", "en": "Version" }, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
+      { "slug": "model", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
       {
         "slug": "purpose",
         "type": "choice",

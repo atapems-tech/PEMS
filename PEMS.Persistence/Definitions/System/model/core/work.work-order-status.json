@@ -21,8 +21,8 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order" },
-      { "slug": "from-status", "type": "text", "title": { "en": "From status", "fa": "از وضعیت" } },
-      { "slug": "to-status", "type": "text", "title": { "en": "To status", "fa": "به وضعیت" } },
+      { "slug": "from-status", "title": { "en": "From status", "fa": "از وضعیت" } },
+      { "slug": "to-status", "title": { "en": "To status", "fa": "به وضعیت" } },
       {
         "slug": "changed-by",
         "type": "lookup",
@@ -33,7 +33,7 @@
         "default": "$employee"
       },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
-      { "slug": "reason", "type": "text" }
+      { "slug": "reason" }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -49,7 +49,7 @@
           { "key": "when", "header": { "en": "When", "fa": "زمان" } },
           { "key": "fromStatus", "width": 130, "header": { "en": "From Status", "fa": "از وضعیت" } },
           { "key": "toStatus", "width": 130, "header": { "en": "To Status", "fa": "به وضعیت" } },
-          { "key": "reason", "width": 280, "header": null },
+          { "key": "reason", "width": 280 },
           { "key": "by", "header": { "en": "By", "fa": "توسط" } }
         ],
         "width": 160,

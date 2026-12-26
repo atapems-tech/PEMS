@@ -15,15 +15,14 @@
         "columns": { "claimId": "claim", "tripDate": "trip-date" },
         "choices": [{ "column": "natureId", "field": "nature", "recordType": "services-trip-nature", "value": "code" }],
         "views": [{ "key": "services-travel-cost-line", "columns": { "natureName": "nature" } }]
-      },
-      "origin": { "kind": "model", "key": "services.travel-cost-line", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "claim", "type": "lookup", "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Claim" }, "required": true, "target": "services.travel-cost-claim" },
       { "slug": "trip-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      { "slug": "person", "type": "text", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
-      { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
+      { "slug": "person", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
+      { "slug": "origin", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
       {
         "slug": "nature",
         "type": "choice",
@@ -31,8 +30,8 @@
         "required": true,
         "choices": [{ "slug": "mission", "title": { "fa": "مأموریت", "en": "Business mission" } }, { "slug": "guest", "title": { "fa": "مهمان", "en": "Guest" } }]
       },
-      { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" }, "precision": 18, "scale": 0, "required": true, "min": 0 },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "maxLength": 400 }
+      { "scale": 0, "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" }, "required": true, "min": 0 },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "maxLength": 400 }
     ],
     "form": {
       "services.travel-cost-line.form": {

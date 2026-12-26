@@ -20,19 +20,18 @@
           "leadTimeDays": "lead-time-days",
           "sortOrder": "sort-order"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.deal-level", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "upper-limit", "type": "decimal", "title": { "fa": "سقف مبلغ (خالی = بدون سقف)", "en": "Upper limit (empty = open)" }, "precision": 18, "scale": 2 },
+      { "slug": "code", "maxLength": 20, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "upper-limit", "type": "decimal", "title": { "fa": "سقف مبلغ (خالی = بدون سقف)", "en": "Upper limit (empty = open)" } },
       { "slug": "min-quotations", "type": "number", "title": { "fa": "حداقل تعداد استعلام", "en": "Minimum quotations" }, "min": 0 },
       { "slug": "sealed-opening", "type": "bool", "title": { "fa": "بازگشایی پاکات", "en": "Sealed opening" } },
-      { "slug": "route", "type": "text", "title": { "fa": "مسیر خرید", "en": "Buying route" }, "maxLength": 200, "twin": "route-fa" },
-      { "slug": "route-fa", "type": "text", "title": { "fa": "مسیر خرید (فارسی)", "en": "Buying route (fa)" }, "maxLength": 200 },
+      { "slug": "route", "title": { "fa": "مسیر خرید", "en": "Buying route" }, "maxLength": 200, "twin": "route-fa" },
+      { "slug": "route-fa", "title": { "fa": "مسیر خرید (فارسی)", "en": "Buying route (fa)" }, "maxLength": 200 },
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک از درخواست تا سفارش (روز)", "en": "Lead time, request to order (days)" }, "min": 0 },
       { "slug": "sort-order", "type": "number" }
     ],
@@ -47,8 +46,8 @@
         "description": null,
         "permission": "Supply.View",
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "title", "header": null },
+          { "key": "code" },
+          { "key": "title" },
           "titleFa",
           { "key": "upperLimit", "width": 160 },
           { "key": "minQuotations", "width": 160 },
@@ -56,7 +55,7 @@
           "route",
           "routeFa",
           { "key": "leadTimeDays", "width": 160 },
-          { "key": "sortOrder", "width": 160, "header": null },
+          { "key": "sortOrder", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,

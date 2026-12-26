@@ -9,7 +9,7 @@
     "en": "Whether the Enterprise risk module is switched on in this installation. With enabled false every definition whose key starts with \"erm-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "erm", "enabled": true, "origin": { "kind": "module", "key": "erm", "props": ["enabled"] } },
+    "module": { "slug": "erm", "enabled": true },
     "contents": {
       "models": [
         "erm.action",

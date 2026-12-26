@@ -9,7 +9,7 @@
     "en": "The task manager: spaces with their members, statuses, transitions and types, and the tasks."
   },
   "payload": {
-    "module": { "slug": "tasks", "enabled": true, "origin": { "kind": "module", "key": "tasks", "props": ["enabled"] } },
+    "module": { "slug": "tasks", "enabled": true },
     "contents": {
       "models": [
         "tasks.attendee",

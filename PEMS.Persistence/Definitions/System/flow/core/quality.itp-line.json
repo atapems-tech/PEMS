@@ -9,7 +9,7 @@
     "en": "Pending, notified, then passed or failed by the recorded inspection (from any status, as before)."
   },
   "payload": {
-    "flow": { "slug": "itp-line", "model": "itp-line", "origin": { "kind": "workflow", "key": "quality.itp-line", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "itp-line", "model": "itp-line" },
     "statuses": [
       { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" }, "initial": true },
       { "slug": "notified", "title": { "fa": "اعلان‌شده", "en": "Notified" } },

@@ -10,8 +10,7 @@
       "module": "corp-strategy",
       "slug": "survey-response",
       "titleField": "factor",
-      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "factorId": "factor", "respondentGroup": "respondent-group" } },
-      "origin": { "kind": "model", "key": "corp-strategy.survey-response", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "factorId": "factor", "respondentGroup": "respondent-group" } }
     },
     "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [
@@ -23,7 +22,7 @@
         "target": "corp-strategy.respondent-group",
         "required": true
       },
-      { "slug": "respondent", "type": "text", "title": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "maxLength": 100 },
+      { "slug": "respondent", "title": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "maxLength": 100 },
       { "slug": "agree", "type": "bool", "title": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "default": false },
       { "slug": "rating", "type": "number", "title": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "min": 1, "max": 4 }
     ],

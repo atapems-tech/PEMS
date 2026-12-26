@@ -9,12 +9,7 @@
     "en": "A document is submitted, checked, reviewed by the referred disciplines (IDC, advisory), approved and issued; it can be rejected or returned for revision, and the client's answer closes it or sends it back."
   },
   "payload": {
-    "flow": {
-      "slug": "item",
-      "model": "item",
-      "start": "given",
-      "origin": { "kind": "workflow", "key": "documents.item", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "item", "model": "item", "start": "given" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },

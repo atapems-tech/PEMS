@@ -23,10 +23,10 @@
     "fields": [
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order" },
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
-      { "slug": "event-type", "type": "text", "title": { "fa": "نوع رویداد", "en": "Event type" }, "maxLength": 50, "required": true },
+      { "slug": "event-type", "title": { "fa": "نوع رویداد", "en": "Event type" }, "maxLength": 50, "required": true },
       { "slug": "event-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "employee", "type": "lookup", "title": { "fa": "کاربر", "en": "Employee" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
-      { "slug": "details", "type": "text", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
+      { "slug": "details", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

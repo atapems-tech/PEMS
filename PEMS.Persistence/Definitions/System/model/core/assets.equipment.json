@@ -51,17 +51,16 @@
       }
     },
     "fields": [
-      { "slug": "tag-number", "type": "text", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "equipment-type", "type": "text", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
+      { "slug": "tag-number", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
       { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "manufacturer", "type": "text", "title": { "en": "Manufacturer", "fa": "سازنده" }, "maxLength": 200 },
-      { "slug": "model", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
-      { "slug": "serial-number", "type": "text", "title": { "en": "Serial number", "fa": "شماره سریال" }, "maxLength": 200 },
+      { "slug": "manufacturer", "title": { "en": "Manufacturer", "fa": "سازنده" }, "maxLength": 200 },
+      { "slug": "model", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
+      { "slug": "serial-number", "title": { "en": "Serial number", "fa": "شماره سریال" }, "maxLength": 200 },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
           { "slug": "inactive", "value": "Inactive", "title": { "fa": "غیرفعال", "en": "Inactive" } },
@@ -70,9 +69,9 @@
         ],
         "maxLength": 50
       },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true },
-      { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" }, "maxLength": 100 },
-      { "slug": "pid-number", "type": "text", "title": { "en": "P&ID number", "fa": "شماره P&ID" }, "maxLength": 100 },
+      { "slug": "description", "maxLength": 2000, "multiline": true },
+      { "slug": "area", "title": { "en": "Area", "fa": "ناحیه" }, "maxLength": 100 },
+      { "slug": "pid-number", "title": { "en": "P&ID number", "fa": "شماره P&ID" }, "maxLength": 100 },
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
       {
         "slug": "parent-equipment",
@@ -83,11 +82,11 @@
         "maxDepth": 20
       },
       { "slug": "installation-date", "type": "datetime", "title": { "en": "Installation date", "fa": "تاریخ نصب" } },
-      { "slug": "mr-number-raw", "type": "text", "title": { "en": "MR number (as imported)", "fa": "شماره MR (متن ورودی)" }, "maxLength": 200 },
-      { "slug": "po-number-raw", "type": "text", "title": { "en": "PO number (as imported)", "fa": "شماره PO (متن ورودی)" }, "maxLength": 200 },
+      { "slug": "mr-number-raw", "title": { "en": "MR number (as imported)", "fa": "شماره MR (متن ورودی)" }, "maxLength": 200 },
+      { "slug": "po-number-raw", "title": { "en": "PO number (as imported)", "fa": "شماره PO (متن ورودی)" }, "maxLength": 200 },
       { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
-      { "slug": "classification-confidence", "type": "text", "title": { "en": "Classification confidence", "fa": "اطمینان طبقه‌بندی" }, "maxLength": 20 },
-      { "slug": "classification-source", "type": "text", "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" }, "maxLength": 20 },
+      { "slug": "classification-confidence", "title": { "en": "Classification confidence", "fa": "اطمینان طبقه‌بندی" }, "maxLength": 20 },
+      { "slug": "classification-source", "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" }, "maxLength": 20 },
       {
         "slug": "related-mr",
         "type": "lookup",
@@ -181,11 +180,11 @@
         "title": { "en": "Equipment", "fa": "تجهیزات" },
         "columns": [
           { "key": "tagNumber", "width": 150, "href": "/p/equipment-passport?id={id}", "header": null },
-          { "key": "name", "width": 200, "header": null },
+          { "key": "name", "width": 200 },
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
           { "key": "projectName", "width": 150 },
           { "key": "disciplineName", "width": 130 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "manufacturer", "width": 150 },
           { "key": "model", "width": 130 },
           { "key": "area", "width": 110 },
@@ -321,7 +320,7 @@
         "title": { "en": "Discipline workspace equipment", "fa": "تجهیزات فضای کاری دیسیپلین" },
         "table": "data-grid",
         "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
-        "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320, "header": null }],
+        "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320 }],
         "buttons": [{ "key": "open", "url": "/Equipment/Details/{id}" }],
         "buttonsWidth": 110,
         "args": { "id": "equipment", "idField": "equipmentId" },
@@ -336,7 +335,7 @@
       "equipment-children": {
         "title": { "en": "Child equipment", "fa": "تجهیزات فرزند" },
         "table": "def:related-table",
-        "columns": [{ "key": "tagNumber", "width": 140, "header": null }, { "key": "name", "width": 220, "header": null }],
+        "columns": [{ "key": "tagNumber", "header": null }, { "key": "name", "width": 220 }],
         "args": { "id": "children", "idField": "equipmentId" },
         "rows": {
           "title": { "en": "equipment children", "fa": "equipment children" },
@@ -357,7 +356,7 @@
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
           { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "key": "pIDNumber", "header": { "en": "P&ID", "fa": "P&ID" } },
-          { "key": "status", "width": 100, "header": null }
+          { "key": "status", "width": 100 }
         ],
         "args": { "id": "location-equipments-grid", "idField": "equipmentId" }
       }
@@ -697,8 +696,8 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } },
-                { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
+                { "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } },
+                { "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
               ]
             },
             {
@@ -710,9 +709,9 @@
                 "url": "/d/classification-summary",
                 "idField": "totalActiveEquipment",
                 "columns": [
-                  { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 140, "type": "number" },
+                  { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "type": "number" },
                   { "key": "classifiedCount", "header": { "en": "Classified", "fa": "طبقه‌بندی‌شده" }, "width": 130, "type": "number" },
-                  { "key": "unclassifiedCount", "header": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" }, "width": 140, "type": "number" },
+                  { "key": "unclassifiedCount", "header": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" }, "type": "number" },
                   { "key": "coveragePercent", "header": { "en": "Coverage (%)", "fa": "پوشش (٪)" }, "width": 120, "type": "number" },
                   { "key": "pendingReviewCount", "header": { "en": "Pending review", "fa": "در انتظار بازبینی" }, "width": 150, "type": "number" }
                 ]

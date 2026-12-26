@@ -9,7 +9,7 @@
     "fa": "داشبورد مدیریتی: بسته داشبوردها که با کامپوننت script-island سوار می‌شود (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "executive-dashboard", "origin": { "kind": "page", "key": "executive-dashboard" } },
+    "screen": { "module": "core", "slug": "executive-dashboard" },
     "menu": { "order": 15, "key": "exec.dashboard", "icon": "bi-graph-up-arrow" },
     "sources": {
       "executive-documents": {

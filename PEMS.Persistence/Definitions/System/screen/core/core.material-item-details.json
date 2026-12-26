@@ -9,7 +9,7 @@
     "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "material-item-details", "origin": { "kind": "page", "key": "material-item-details" } },
+    "screen": { "module": "core", "slug": "material-item-details" },
     "pages": {
       "material-item-details": {
         "title": { "en": "Material", "fa": "ماده" },
@@ -49,11 +49,11 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/material-item/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
-                { "type": "link", "href": "/f/material-stock-receive?materialItemId={{params.id}}", "text": { "en": "Receive stock", "fa": "دریافت کالا" } },
-                { "type": "link", "href": "/f/material-stock-adjust?materialItemId={{params.id}}", "text": { "en": "Adjust stock", "fa": "اصلاح موجودی" } },
-                { "type": "link", "href": "/f/material-stock-transfer?materialItemId={{params.id}}", "text": { "en": "Transfer stock", "fa": "انتقال بین انبارها" } },
-                { "type": "link", "href": "/p/material-items", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/material-item/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/material-stock-receive?materialItemId={{params.id}}", "text": { "en": "Receive stock", "fa": "دریافت کالا" } },
+                { "href": "/f/material-stock-adjust?materialItemId={{params.id}}", "text": { "en": "Adjust stock", "fa": "اصلاح موجودی" } },
+                { "href": "/f/material-stock-transfer?materialItemId={{params.id}}", "text": { "en": "Transfer stock", "fa": "انتقال بین انبارها" } },
+                { "href": "/p/material-items", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             {
@@ -111,7 +111,6 @@
               "tab": { "key": "barcode", "label": { "en": "Barcode", "fa": "بارکد" }, "icon": "bi-upc-scan" },
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/barcode-generate?targetType=MaterialItem&targetId={{params.id}}",
                   "text": { "en": "Generate / Print Barcode", "fa": "صدور و چاپ بارکد کالا" }
                 }

@@ -23,8 +23,7 @@
           "sourceSha256": "source-sha256",
           "entryCount": "entry-count"
         }
-      },
-      "origin": { "kind": "model", "key": "core.avl-version", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": {
       "in": "proc.sub.avl",
@@ -34,10 +33,10 @@
       "icon": "bi-file-earmark-pdf"
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد نسخه", "en": "Version code" }, "maxLength": 40, "unique": true, "numbering": "AVL-{jyyyy}-{seq:3}" },
-      { "slug": "authority", "type": "text", "title": { "fa": "مرجع صادرکننده", "en": "Issuing authority" }, "maxLength": 120, "required": true },
-      { "slug": "list-type", "type": "text", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true },
-      { "slug": "edition", "type": "text", "title": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" }, "maxLength": 80, "required": true },
+      { "slug": "code", "title": { "fa": "کد نسخه", "en": "Version code" }, "maxLength": 40, "unique": true, "numbering": "AVL-{jyyyy}-{seq:3}" },
+      { "slug": "authority", "title": { "fa": "مرجع صادرکننده", "en": "Issuing authority" }, "maxLength": 120, "required": true },
+      { "slug": "list-type", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true },
+      { "slug": "edition", "title": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" }, "maxLength": 80, "required": true },
       { "slug": "effective-date", "type": "date", "title": { "fa": "تاریخ انتشار / اعتبار", "en": "Effective / Published date" }, "required": true },
       {
         "slug": "status",
@@ -51,15 +50,15 @@
         "default": "Active"
       },
       { "slug": "source-pdf", "type": "file", "title": { "fa": "فایل PDF مرجع", "en": "Source PDF evidence" }, "profile": "pdf" },
-      { "slug": "source-url", "type": "text", "title": { "fa": "نشانی منبع رسمی", "en": "Official source URL" }, "maxLength": 400 },
-      { "slug": "source-sha256", "type": "text", "title": { "fa": "هش SHA-256 فایل مرجع", "en": "Source SHA-256 checksum" }, "maxLength": 64 },
+      { "slug": "source-url", "title": { "fa": "نشانی منبع رسمی", "en": "Official source URL" }, "maxLength": 400 },
+      { "slug": "source-sha256", "title": { "fa": "هش SHA-256 فایل مرجع", "en": "Source SHA-256 checksum" }, "maxLength": 64 },
       {
         "slug": "entry-count",
         "type": "number",
         "title": { "fa": "تعداد ردیف‌های مجاز", "en": "Approved entries" },
         "rollup": { "recordType": "core.avl-entry", "parent": "list-version", "measure": "count" }
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" },
@@ -80,7 +79,7 @@
           { "key": "listType", "width": 200 },
           { "key": "edition", "header": { "fa": "ویرایش / نسخه", "en": "Edition" } },
           { "key": "effectiveDate", "header": { "fa": "تاریخ انتشار", "en": "Effective date" }, "width": 120 },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "entryCount", "header": { "fa": "تعداد ردیف", "en": "Entries" }, "width": 100 },
           { "key": "sourceSha256", "header": { "fa": "هش SHA-256", "en": "SHA-256" }, "width": 160 }
         ],
@@ -96,9 +95,9 @@
               "inputs": {
                 "id": "avl-version-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/avl-version", "text": { "fa": "ثبت نسخه‌ی جدید AVL", "en": "Register new AVL version" } },
-                  { "type": "link", "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت مرحله‌ای (Excel / CSV)", "en": "Staged import (Excel / CSV)" } },
-                  { "type": "link", "href": "/p/avl", "text": { "fa": "بازگشت به فهرست AVL", "en": "Back to AVL entries" } }
+                  { "href": "/f/avl-version", "text": { "fa": "ثبت نسخه‌ی جدید AVL", "en": "Register new AVL version" } },
+                  { "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت مرحله‌ای (Excel / CSV)", "en": "Staged import (Excel / CSV)" } },
+                  { "href": "/p/avl", "text": { "fa": "بازگشت به فهرست AVL", "en": "Back to AVL entries" } }
                 ]
               }
             },

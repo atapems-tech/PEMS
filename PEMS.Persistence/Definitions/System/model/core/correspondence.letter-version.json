@@ -23,9 +23,9 @@
     "fields": [
       { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
       { "slug": "version-no", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version" }, "default": { "next": { "scope": ["letter"] } } },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "maxLength": 500 },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
-      { "slug": "reason", "type": "text", "title": { "fa": "علت", "en": "Reason" }, "maxLength": 20 },
+      { "slug": "subject", "title": { "fa": "موضوع", "en": "Subject" }, "maxLength": 500 },
+      { "slug": "body", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
+      { "slug": "reason", "title": { "fa": "علت", "en": "Reason" }, "maxLength": 20 },
       {
         "slug": "saved-by",
         "type": "lookup",

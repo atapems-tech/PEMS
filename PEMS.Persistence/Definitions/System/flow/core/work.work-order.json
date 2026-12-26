@@ -9,11 +9,7 @@
     "fa": "برنامه‌ریزی، صدور توسط عملیات، اجرا، تأیید دیسیپلین مبدأ و تصویب نهایی، با قواعد سازمان، دیسیپلین و تفکیک وظایف؛ دستور کارهای پیش از گردش‌کار مسیر کوتاه خود را نگه می‌دارند."
   },
   "payload": {
-    "flow": {
-      "slug": "work-order",
-      "model": "work-order",
-      "origin": { "kind": "workflow", "key": "work.work-order", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "work-order", "model": "work-order" },
     "statuses": [
       { "slug": "created", "title": { "en": "Created", "fa": "ایجاد‌شده" }, "initial": true },
       { "slug": "planning", "title": { "en": "Maintenance Planning", "fa": "برنامه‌ریزی نگهداری" } },

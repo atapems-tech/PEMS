@@ -35,11 +35,11 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 50, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "classes", "type": "text", "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "maxLength": 2000 },
-      { "slug": "standards", "type": "text", "title": { "en": "Standards", "fa": "استانداردها" }, "maxLength": 2000 },
-      { "slug": "strategy-types", "type": "text", "title": { "en": "Strategy types", "fa": "نوع‌های استراتژی" }, "maxLength": 2000 },
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "classes", "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "maxLength": 2000 },
+      { "slug": "standards", "title": { "en": "Standards", "fa": "استانداردها" }, "maxLength": 2000 },
+      { "slug": "strategy-types", "title": { "en": "Strategy types", "fa": "نوع‌های استراتژی" }, "maxLength": 2000 },
       {
         "slug": "group",
         "type": "lookup",
@@ -53,11 +53,11 @@
           "message": { "en": "The selected maintenance group is not valid or not active.", "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست." }
         }
       },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 }
+      { "slug": "name-fa", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -71,8 +71,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "code", "width": 130 },
+          { "key": "name", "width": 260 },
           { "key": "maintenanceGroup", "header": { "en": "Maintenance group", "fa": "گروه تعمیراتی" } },
           "maintenanceType",
           { "key": "isActive", "width": 80 }

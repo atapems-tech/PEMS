@@ -35,11 +35,11 @@
     "fields": [
       { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
       { "slug": "revision-no", "type": "number", "title": { "en": "No", "fa": "شماره" }, "default": { "next": { "scope": ["contract"] } } },
-      { "slug": "change-type", "type": "text", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
-      { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" }, "precision": 18, "scale": 2 },
-      { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" }, "precision": 18, "scale": 2 },
-      { "slug": "reason", "type": "text", "multiline": true },
-      { "slug": "change-description", "type": "text", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
+      { "slug": "change-type", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
+      { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" } },
+      { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" } },
+      { "slug": "reason", "multiline": true },
+      { "slug": "change-description", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
       {
         "slug": "requested-by",
         "title": { "en": "Requested by", "fa": "درخواست‌کننده" },
@@ -58,7 +58,7 @@
         "labelWith": "model"
       },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "status", "type": "text", "maxLength": 30, "default": "Pending" }
+      { "slug": "status", "maxLength": 30, "default": "Pending" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -78,10 +78,10 @@
           { "key": "changeType", "header": { "en": "Type", "fa": "نوع" } },
           { "key": "previousValue", "header": { "en": "Previous", "fa": "قبلی" } },
           { "key": "newValue", "header": { "en": "New", "fa": "جدید" } },
-          { "key": "reason", "width": 240, "header": null },
+          { "key": "reason", "width": 240 },
           { "key": "requestedByName", "header": { "en": "Requested by", "fa": "درخواست" }, "width": 160 },
           { "key": "approvedByName", "header": { "en": "Approved by", "fa": "تأیید" }, "width": 160 },
-          { "key": "status", "width": 100, "header": null }
+          { "key": "status", "width": 100 }
         ],
         "width": 110,
         "buttons": [{ "key": "approve", "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}" }],

@@ -20,13 +20,13 @@
       }
     },
     "fields": [
-      { "slug": "step-key", "type": "text", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true, "unique": true },
+      { "slug": "step-key", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true, "unique": true },
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "required": true },
-      { "slug": "name-en", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
-      { "slug": "kind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "maxLength": 20 },
-      { "slug": "approver-source", "type": "text", "title": { "fa": "منبع تأییدکننده", "en": "Approver source" }, "maxLength": 20 },
-      { "slug": "condition-key", "type": "text", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
+      { "slug": "name-en", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
+      { "slug": "name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
+      { "slug": "kind", "title": { "fa": "نوع", "en": "Kind" }, "maxLength": 20 },
+      { "slug": "approver-source", "title": { "fa": "منبع تأییدکننده", "en": "Approver source" }, "maxLength": 20 },
+      { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },

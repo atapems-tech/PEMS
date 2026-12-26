@@ -6,7 +6,7 @@
   "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفتگوی مهندسی" },
   "description": { "en": "Ask about the real data of the system (page definition)", "fa": "پرسش درباره داده‌های واقعی سیستم (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "chat-assistant", "origin": { "kind": "page", "key": "chat-assistant" } },
+    "screen": { "module": "core", "slug": "chat-assistant" },
     "menu": {
       "in": "sec.ai",
       "order": 40,
@@ -25,7 +25,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Answers from the real data of the system (documents, statuses, projects, MRs ...). Example: how many documents are waiting for approval?",

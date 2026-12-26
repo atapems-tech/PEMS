@@ -9,7 +9,7 @@
     "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "production-dashboard", "origin": { "kind": "page", "key": "production-dashboard" } },
+    "screen": { "module": "core", "slug": "production-dashboard" },
     "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
     "pages": {
       "production-dashboard": {
@@ -62,20 +62,20 @@
             {
               "id": "nav",
               "blocks": [
-                { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
-                { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
-                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
-                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
-                { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
+                { "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                { "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
+                { "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
               ]
             },
-            { "id": "h-orders", "blocks": [{ "type": "heading", "text": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "level": 3 }] },
+            { "id": "h-orders", "blocks": [{ "text": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "level": 3 }] },
             { "id": "orders", "component": "def:production-active-orders" },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "text": { "en": "Recent batches", "fa": "بچ‌های اخیر" }, "level": 3 }] },
+            { "id": "h-batches", "blocks": [{ "text": { "en": "Recent batches", "fa": "بچ‌های اخیر" }, "level": 3 }] },
             { "id": "batches", "component": "def:production-recent-batches" },
-            { "id": "h-losses", "blocks": [{ "type": "heading", "text": { "en": "Recent losses", "fa": "افت‌های اخیر" }, "level": 3 }] },
+            { "id": "h-losses", "blocks": [{ "text": { "en": "Recent losses", "fa": "افت‌های اخیر" }, "level": 3 }] },
             { "id": "losses", "component": "def:production-recent-losses" }
           ]
         },

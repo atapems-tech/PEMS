@@ -24,8 +24,7 @@
           "surveyAgree": "survey-agree",
           "surveyMean": "survey-mean"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.factor", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "rules", "unique"] }
+      }
     },
     "menu": {
       "links": [
@@ -35,7 +34,7 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       { "slug": "swot-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.swot-type", "required": true },
       {
         "slug": "side",
@@ -46,36 +45,20 @@
       },
       { "slug": "cycle", "type": "lookup", "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" }, "target": "corp-strategy.cycle" },
       { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
-      { "slug": "factor-group", "type": "text", "title": { "fa": "گروه عامل (انگلیسی)", "en": "Factor group (English)" }, "maxLength": 100, "twin": "factor-group-fa" },
-      { "slug": "factor-group-fa", "type": "text", "title": { "fa": "گروه عامل (فارسی)", "en": "Factor group (Persian)" }, "maxLength": 100 },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
-      { "slug": "source", "type": "text", "title": { "fa": "منبع شناسایی", "en": "Source" }, "maxLength": 400 },
-      {
-        "slug": "evidence",
-        "type": "text",
-        "title": { "fa": "شواهد (انگلیسی)", "en": "Evidence (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "twin": "evidence-fa"
-      },
-      { "slug": "evidence-fa", "type": "text", "title": { "fa": "شواهد (فارسی)", "en": "Evidence (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "factor-group", "title": { "fa": "گروه عامل (انگلیسی)", "en": "Factor group (English)" }, "maxLength": 100, "twin": "factor-group-fa" },
+      { "slug": "factor-group-fa", "title": { "fa": "گروه عامل (فارسی)", "en": "Factor group (Persian)" }, "maxLength": 100 },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
+      { "slug": "source", "title": { "fa": "منبع شناسایی", "en": "Source" }, "maxLength": 400 },
+      { "slug": "evidence", "title": { "fa": "شواهد (انگلیسی)", "en": "Evidence (English)" }, "multiline": true, "maxLength": 2000, "twin": "evidence-fa" },
+      { "slug": "evidence-fa", "title": { "fa": "شواهد (فارسی)", "en": "Evidence (Persian)" }, "multiline": true, "maxLength": 2000 },
       { "slug": "confirmations", "type": "number", "title": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "min": 0 },
+      { "precision": 4, "slug": "rating", "type": "decimal", "title": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "min": 1, "max": 4 },
       {
-        "slug": "rating",
-        "type": "decimal",
-        "title": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" },
-        "precision": 4,
-        "scale": 2,
-        "min": 1,
-        "max": 4
-      },
-      {
+        "scale": 4,
         "slug": "weighted-base",
         "type": "decimal",
         "title": { "fa": "تأیید × رتبه", "en": "Confirmations × rating" },
-        "precision": 18,
-        "scale": 4,
         "formula": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
       },
       {
@@ -91,11 +74,10 @@
         "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true, "agree": true } }
       },
       {
+        "precision": 6,
         "slug": "survey-mean",
         "type": "decimal",
         "title": { "fa": "میانگین رتبه‌ی نظرسنجی", "en": "Survey mean rating" },
-        "precision": 6,
-        "scale": 2,
         "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "avg", "field": "rating", "where": { "is-active": true } }
       }
     ],
@@ -121,17 +103,7 @@
       "corp-strategy-factor": {
         "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
         "description": { "fa": "فهرست عامل SWOT (تعریف صفحه)", "en": "SWOT factor list (page definition)" },
-        "columns": [
-          { "key": "code", "header": null },
-          "swotTypeName",
-          "sideName",
-          "perspectiveName",
-          "title",
-          { "key": "titleFa", "header": null },
-          "confirmations",
-          "rating",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code" }, "swotTypeName", "sideName", "perspectiveName", "title", { "key": "titleFa" }, "confirmations", "rating", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "عامل SWOT جدید", "en": "New swot factor" },
@@ -219,8 +191,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/corp-strategy-factor/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/corp-strategy-factor/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -230,7 +202,6 @@
                 "id": "corp-strategy-factor-survey-response",
                 "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
                 "url": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" }, "width": 160 },
                   { "key": "respondent", "header": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "width": 160 },
@@ -242,13 +213,7 @@
             },
             {
               "id": "survey-response-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}",
-                  "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" }
-                }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}", "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" } }]
             },
             {
               "id": "macro-strategy-internalFactorId",
@@ -257,7 +222,6 @@
                 "id": "corp-strategy-factor-macro-strategy-internalFactorId",
                 "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
                 "url": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
@@ -274,7 +238,6 @@
               "id": "macro-strategy-internalFactorId-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-macro-strategy?internalFactorId={{params.id|url}}",
                   "text": { "fa": "جدید: استراتژی کلان (عامل داخلی)", "en": "New: Macro strategy (Internal factor)" }
                 }
@@ -287,7 +250,6 @@
                 "id": "corp-strategy-factor-macro-strategy-externalFactorId",
                 "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
                 "url": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
@@ -304,7 +266,6 @@
               "id": "macro-strategy-externalFactorId-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-macro-strategy?externalFactorId={{params.id|url}}",
                   "text": { "fa": "جدید: استراتژی کلان (عامل خارجی)", "en": "New: Macro strategy (External factor)" }
                 }
@@ -317,7 +278,6 @@
                 "id": "corp-strategy-factor-unit-strategy-internalFactorId",
                 "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
                 "url": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
@@ -334,7 +294,6 @@
               "id": "unit-strategy-internalFactorId-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-unit-strategy?internalFactorId={{params.id|url}}",
                   "text": { "fa": "جدید: استراتژی واحد (عامل داخلی)", "en": "New: Unit strategy (Internal factor)" }
                 }
@@ -347,7 +306,6 @@
                 "id": "corp-strategy-factor-unit-strategy-externalFactorId",
                 "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
                 "url": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
@@ -364,7 +322,6 @@
               "id": "unit-strategy-externalFactorId-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-unit-strategy?externalFactorId={{params.id|url}}",
                   "text": { "fa": "جدید: استراتژی واحد (عامل خارجی)", "en": "New: Unit strategy (External factor)" }
                 }
@@ -436,13 +393,12 @@
               "id": "ie-guide",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها ۲ و ۳. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
                     "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are 2 and 3. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
                   }
                 },
-                { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "خانه‌ی IE هر دوره", "en": "IE cell of each cycle" } }
+                { "href": "/p/corp-strategy-cycle", "text": { "fa": "خانه‌ی IE هر دوره", "en": "IE cell of each cycle" } }
               ]
             }
           ]
@@ -510,7 +466,6 @@
                 "id": "corp-strategy-swot-s",
                 "title": { "fa": "نقاط قوت (S)", "en": "Strengths (S)" },
                 "url": "/d/corp-strategy-swot-s",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "field": "sideName", "width": 160 },
@@ -530,7 +485,6 @@
                 "id": "corp-strategy-swot-w",
                 "title": { "fa": "نقاط ضعف (W)", "en": "Weaknesses (W)" },
                 "url": "/d/corp-strategy-swot-w",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "field": "sideName", "width": 160 },
@@ -550,7 +504,6 @@
                 "id": "corp-strategy-swot-o",
                 "title": { "fa": "فرصت‌ها (O)", "en": "Opportunities (O)" },
                 "url": "/d/corp-strategy-swot-o",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "field": "sideName", "width": 160 },
@@ -570,7 +523,6 @@
                 "id": "corp-strategy-swot-t",
                 "title": { "fa": "تهدیدها (T)", "en": "Threats (T)" },
                 "url": "/d/corp-strategy-swot-t",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "field": "sideName", "width": 160 },

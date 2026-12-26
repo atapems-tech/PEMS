@@ -9,7 +9,7 @@
     "en": "Criteria, appetite and quarterly reports go to the committee for approval; the author cannot approve their own item."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "criteria", "origin": { "kind": "workflow", "key": "erm.criteria", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "criteria" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },

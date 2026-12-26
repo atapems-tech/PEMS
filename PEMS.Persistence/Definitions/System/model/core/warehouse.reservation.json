@@ -42,9 +42,9 @@
         "labelWith": "model"
       },
       { "slug": "warehouse", "type": "lookup", "title": { "fa": "انبار", "en": "Warehouse" }, "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار رزرو", "en": "Reserved quantity" }, "precision": 18, "scale": 3, "required": true },
-      { "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "precision": 18, "scale": 3, "default": 0 },
-      { "slug": "status", "type": "text", "maxLength": 30, "default": "Active" },
+      { "scale": 3, "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار رزرو", "en": "Reserved quantity" }, "required": true },
+      { "scale": 3, "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "default": 0 },
+      { "slug": "status", "maxLength": 30, "default": "Active" },
       {
         "slug": "work-order",
         "type": "lookup",

@@ -6,11 +6,7 @@
   "title": { "fa": "چرخه‌ی تعارض SIMOPS", "en": "SIMOPS conflict lifecycle" },
   "description": { "fa": "احتمالی، تأییدشده، رفع‌شده یا پذیرفته با ریسک.", "en": "Potential, confirmed, resolved, or accepted with its risk." },
   "payload": {
-    "flow": {
-      "slug": "simops-conflict",
-      "model": "simops-conflict",
-      "origin": { "kind": "workflow", "key": "permits.simops-conflict", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "simops-conflict", "model": "simops-conflict" },
     "statuses": [
       { "slug": "potential", "title": { "fa": "احتمالی", "en": "Potential" }, "initial": true },
       { "slug": "confirmed", "title": { "fa": "تأییدشده", "en": "Confirmed" } },

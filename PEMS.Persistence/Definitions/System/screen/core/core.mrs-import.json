@@ -9,7 +9,7 @@
     "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "mrs-import", "origin": { "kind": "page", "key": "mrs-import" }, "replaces": ["mrs-import-review"] },
+    "screen": { "module": "core", "slug": "mrs-import", "replaces": ["mrs-import-review"] },
     "pages": {
       "mrs-import": {
         "title": { "en": "MRS Import", "fa": "ورود MRS" },
@@ -22,21 +22,15 @@
             {
               "id": "go",
               "blocks": [
-                { "type": "link", "href": "/f/mrs-import-upload", "text": { "en": "Upload an MRS file (.xlsx)", "fa": "بارگذاری فایل MRS (.xlsx)" } },
-                { "type": "link", "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+                { "href": "/f/mrs-import-upload", "text": { "en": "Upload an MRS file (.xlsx)", "fa": "بارگذاری فایل MRS (.xlsx)" } },
+                { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
               ]
             },
-            { "id": "h-batches", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "دسته‌های ورود", "en": "Import batches" } }] },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "fa": "دسته‌های ورود", "en": "Import batches" } }] },
             { "id": "batches", "component": "def:mrs-import-batches-grid" },
             {
               "id": "h-earlier",
-              "blocks": [
-                {
-                  "type": "heading",
-                  "level": 6,
-                  "text": { "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)", "en": "Batches from before the staged import (read only)" }
-                }
-              ]
+              "blocks": [{ "level": 6, "text": { "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)", "en": "Batches from before the staged import (read only)" } }]
             },
             { "id": "earlier", "component": "def:mrs-import-batch" }
           ]

@@ -24,15 +24,14 @@
           "endOn": "end-on",
           "initiativeState": "initiative-state"
         }
-      },
-      "origin": { "kind": "model", "key": "erm.initiative", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "erm", "order": 23, "key": "erm-initiative-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "INI-{jyyyy}-{seq:3}" },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "INI-{jyyyy}-{seq:3}" },
       { "slug": "dimension", "type": "choice", "list": "erm-dimension", "title": { "fa": "بُعد", "en": "Dimension" }, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مسئول", "en": "Responsible unit" } },
       { "slug": "owner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
       { "slug": "from-level", "type": "number", "title": { "fa": "سطح فعلی", "en": "Current level" }, "min": 1, "max": 5 },
@@ -54,7 +53,7 @@
           "fa": "اقدام‌های هر بُعد بلوغ از ارزیابی سالانه با سطح هدف، تاریخ‌ها و پیشرفت (مسیر استقرار).",
           "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."
         },
-        "columns": [{ "key": "code", "header": null }, "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
+        "columns": [{ "key": "code" }, "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
         "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },

@@ -6,7 +6,7 @@
   "title": { "en": "Storage providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
   "description": { "en": "Storage providers list (page definition)", "fa": "فهرست ارائه‌دهندگان ذخیره‌سازی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "storage-providers", "origin": { "kind": "page", "key": "storage-providers" } },
+    "screen": { "module": "core", "slug": "storage-providers" },
     "pages": {
       "storage-providers": {
         "title": { "en": "Storage providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
@@ -97,7 +97,6 @@
                   }
                 },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Local, network share, FTP and SFTP storage destinations that the administrator configures.",

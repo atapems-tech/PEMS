@@ -9,7 +9,7 @@
     "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" or \"services.\" is hidden; nothing is deleted. Its data lives in the 36 models services.x (schema [services]), and its seven workflows are the flows of those models."
   },
   "payload": {
-    "module": { "slug": "services", "enabled": true, "origin": { "kind": "module", "key": "services", "props": ["enabled"] } },
+    "module": { "slug": "services", "enabled": true },
     "contents": {
       "models": [
         "services.accommodation-inspection",

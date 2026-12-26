@@ -23,10 +23,10 @@
     "fields": [
       { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },
-      { "slug": "title", "type": "text", "multiline": true, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "title", "multiline": true, "required": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-completed", "type": "bool", "title": { "en": "Done", "fa": "انجام‌شده" }, "default": false },
-      { "slug": "completed-by", "type": "text", "title": { "en": "Completed by", "fa": "تکمیل‌کننده" }, "maxLength": 256 },
+      { "slug": "completed-by", "title": { "en": "Completed by", "fa": "تکمیل‌کننده" }, "maxLength": 256 },
       { "slug": "completed-at", "type": "datetime", "title": { "en": "Completed date", "fa": "تاریخ تکمیل" } }
     ],
     "access": {
@@ -39,12 +39,12 @@
         "title": { "en": "Work order tasks", "fa": "وظایف دستورکار" },
         "table": "def:related-table",
         "columns": [
-          { "key": "number", "width": 70, "header": null },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "number", "width": 70 },
+          { "key": "title", "width": 260 },
           { "key": "description", "width": 280 },
           { "key": "isCompleted", "width": 90 },
           { "key": "completedBy", "width": 150, "header": { "en": "Completed By", "fa": "تکمیل‌کننده" } },
-          { "key": "completedDate", "width": 140, "type": "date", "header": { "en": "Completed Date", "fa": "تاریخ تکمیل" } }
+          { "key": "completedDate", "type": "date", "header": { "en": "Completed Date", "fa": "تاریخ تکمیل" } }
         ],
         "buttons": [
           {

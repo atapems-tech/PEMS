@@ -9,11 +9,7 @@
     "en": "A draft is sent (the response due date is set when a response is required), acknowledged by every recipient, or cancelled; a cancelled transmittal is reissued as a new draft that supersedes it."
   },
   "payload": {
-    "flow": {
-      "slug": "transmittal",
-      "model": "transmittal",
-      "origin": { "kind": "workflow", "key": "documents.transmittal", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "transmittal", "model": "transmittal" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },

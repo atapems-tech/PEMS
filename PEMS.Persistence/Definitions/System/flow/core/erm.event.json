@@ -9,7 +9,7 @@
     "en": "The risk expert reviews a reported event and reassesses its risk when needed."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "event", "origin": { "kind": "workflow", "key": "erm.event", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "event" },
     "statuses": [
       { "slug": "reported", "title": { "fa": "گزارش‌شده", "en": "Reported" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },

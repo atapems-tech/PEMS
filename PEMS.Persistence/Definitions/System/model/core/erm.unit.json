@@ -10,16 +10,15 @@
       "module": "erm",
       "slug": "unit",
       "titleField": "title",
-      "legacy": { "recordType": "erm-unit", "columns": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department" } },
-      "origin": { "kind": "model", "key": "erm.unit", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      "legacy": { "recordType": "erm-unit", "columns": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department" } }
     },
     "menu": { "in": "erm", "order": 1, "key": "erm-unit-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "category", "type": "text", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "twin": "category-fa" },
-      { "slug": "category-fa", "type": "text", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
+      { "slug": "code", "maxLength": 20, "unique": true, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
+      { "slug": "category", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "twin": "category-fa" },
+      { "slug": "category-fa", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
       { "slug": "specialist-owner", "type": "user", "title": { "fa": "مالک تخصصی", "en": "Specialist owner" } },
       { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
     ],
@@ -32,7 +31,7 @@
       "erm-unit": {
         "title": { "fa": "واحدهای ثبت‌کننده", "en": "Registering units" },
         "description": { "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.", "en": "Units that own and register risks, with their specialist category." },
-        "columns": [{ "key": "code", "header": null }, { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
+        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
         "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" },

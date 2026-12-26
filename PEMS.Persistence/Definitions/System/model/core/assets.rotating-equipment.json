@@ -27,15 +27,15 @@
         "target": "assets.mechanical-equipment",
         "required": true
       },
-      { "slug": "equipment-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
-      { "slug": "flow-rate", "type": "decimal", "title": { "fa": "دبی", "en": "Flow rate" }, "precision": 18, "scale": 4 },
-      { "slug": "head", "type": "decimal", "title": { "fa": "هد", "en": "Head" }, "precision": 18, "scale": 4 },
+      { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "scale": 4, "slug": "flow-rate", "type": "decimal", "title": { "fa": "دبی", "en": "Flow rate" } },
+      { "scale": 4, "slug": "head", "type": "decimal", "title": { "fa": "هد", "en": "Head" } },
       { "slug": "speed-rpm", "type": "number", "title": { "fa": "دور (RPM)", "en": "Speed (RPM)" } },
-      { "slug": "power-kw", "type": "decimal", "title": { "fa": "توان (kW)", "en": "Power (kW)" }, "precision": 18, "scale": 4 },
-      { "slug": "driver-type", "type": "text", "title": { "fa": "نوع محرک", "en": "Driver type" }, "maxLength": 100 },
-      { "slug": "bearing-type", "type": "text", "title": { "fa": "نوع یاتاقان", "en": "Bearing type" }, "maxLength": 100 },
-      { "slug": "lubrication-type", "type": "text", "title": { "fa": "نوع روانکاری", "en": "Lubrication type" }, "maxLength": 100 },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
+      { "scale": 4, "slug": "power-kw", "type": "decimal", "title": { "fa": "توان (kW)", "en": "Power (kW)" } },
+      { "slug": "driver-type", "title": { "fa": "نوع محرک", "en": "Driver type" }, "maxLength": 100 },
+      { "slug": "bearing-type", "title": { "fa": "نوع یاتاقان", "en": "Bearing type" }, "maxLength": 100 },
+      { "slug": "lubrication-type", "title": { "fa": "نوع روانکاری", "en": "Lubrication type" }, "maxLength": 100 },
+      { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -64,7 +64,7 @@
           { "key": "driverType", "header": { "en": "Driver", "fa": "محرک" } },
           { "key": "bearingType", "header": { "en": "Bearing", "fa": "یاتاقان" } },
           { "key": "lubricationType", "header": { "en": "Lubrication", "fa": "روانکاری" } },
-          { "key": "description", "width": 220, "header": null }
+          { "key": "description", "width": 220 }
         ],
         "width": 120,
         "args": { "id": "rotating", "idField": "id" },

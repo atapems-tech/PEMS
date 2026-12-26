@@ -21,12 +21,12 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
-      { "slug": "letter-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300, "normalize": ["trim"] },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
-      { "slug": "priority", "type": "text", "required": true, "maxLength": 20 },
-      { "slug": "confidentiality", "type": "text", "title": { "fa": "محرمانگی", "en": "Confidentiality" }, "required": true, "maxLength": 30 }
+      { "slug": "name", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "letter-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
+      { "slug": "subject", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "body", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
+      { "slug": "priority", "required": true, "maxLength": 20 },
+      { "slug": "confidentiality", "title": { "fa": "محرمانگی", "en": "Confidentiality" }, "required": true, "maxLength": 30 }
     ],
     "rules": {
       "validation": [
@@ -82,8 +82,8 @@
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
-                { "type": "link", "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
+                { "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
+                { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
             {
@@ -116,21 +116,16 @@
                     "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
                   },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 320,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "use",
                         "label": { "en": "Use in a letter", "fa": "استفاده در نامه" },
                         "url": "/f/letter-compose?templateId={id}",
-                        "method": "get",
                         "showWhen": "row.isActive == true"
                       },
-                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}", "method": "get" },
-                      { "key": "edit", "url": "/f/letter-template/{id}", "method": "get" },
+                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}" },
+                      { "key": "edit", "url": "/f/letter-template/{id}" },
                       {
                         "key": "activate",
                         "label": { "en": "Activate", "fa": "فعال‌سازی" },
@@ -264,7 +259,6 @@
               "id": "note",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Preview with sample values (not the data of a real letter): it shows what the tokens become when the template is used.",
@@ -289,7 +283,7 @@
               },
               "bindings": { "record": { "source": "/d/letter-template-preview", "idField": "id", "id": "{{params.id}}" } }
             },
-            { "id": "edit", "blocks": [{ "type": "link", "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
+            { "id": "edit", "blocks": [{ "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
           ]
         },
         "reads": {

@@ -9,7 +9,7 @@
     "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "job-plan-details", "origin": { "kind": "page", "key": "job-plan-details" } },
+    "screen": { "module": "core", "slug": "job-plan-details" },
     "pages": {
       "job-plan-details": {
         "title": { "en": "Job plan", "fa": "طرح کار" },
@@ -41,11 +41,11 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
-                { "type": "link", "href": "/f/job-plan-add-task?jobPlanId={{params.id}}", "text": { "en": "Add a task", "fa": "افزودن مرحله" } },
-                { "type": "link", "href": "/f/job-plan-add-skill?jobPlanId={{params.id}}", "text": { "en": "Add a required skill", "fa": "افزودن مهارت" } },
-                { "type": "link", "href": "/f/job-plan-add-material?jobPlanId={{params.id}}", "text": { "en": "Add a required material", "fa": "افزودن ماده" } },
-                { "type": "link", "href": "/p/job-plans", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/job-plan-add-task?jobPlanId={{params.id}}", "text": { "en": "Add a task", "fa": "افزودن مرحله" } },
+                { "href": "/f/job-plan-add-skill?jobPlanId={{params.id}}", "text": { "en": "Add a required skill", "fa": "افزودن مهارت" } },
+                { "href": "/f/job-plan-add-material?jobPlanId={{params.id}}", "text": { "en": "Add a required material", "fa": "افزودن ماده" } },
+                { "href": "/p/job-plans", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "tasks", "component": "def:job-plan-tasks", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } },

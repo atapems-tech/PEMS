@@ -6,7 +6,7 @@
   "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
   "description": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
   "payload": {
-    "screen": { "module": "core", "slug": "strategy-coverage", "origin": { "kind": "page", "key": "strategy-coverage" } },
+    "screen": { "module": "core", "slug": "strategy-coverage" },
     "pages": {
       "strategy-coverage": {
         "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
@@ -16,7 +16,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Coverage is based on assignments: equipment counts as covered when it has an active assignment to an approved or active strategy.",
                     "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تاییدشده یا فعال داشته باشد."
@@ -30,9 +29,8 @@
               "inputs": {
                 "id": "strategy-coverage-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
+                  { "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
                   {
-                    "type": "link",
                     "href": "/a/strategy-uncovered-csv",
                     "text": { "en": "Download the critical equipment without a strategy (CSV)", "fa": "دریافت تجهیزات بحرانی بدون استراتژی (CSV)" }
                   }
@@ -98,20 +96,13 @@
                 "url": "/d/strategy-uncovered-critical",
                 "idField": "equipmentId",
                 "columns": [
-                  { "key": "tag", "width": 140, "header": { "en": "Tag", "fa": "تگ" } },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" } },
                   { "key": "name", "width": 220 },
                   { "key": "equipmentClassName", "width": 160, "header": { "en": "Equipment Class Name", "fa": "نام کلاس تجهیز" } },
                   { "key": "area", "width": 120, "header": { "en": "Area", "fa": "ناحیه" } },
                   { "key": "unit", "width": 120 },
                   { "key": "criticalityClass", "width": 110, "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}", "method": "get" }]
-                  }
+                  { "width": 120, "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}" }] }
                 ],
                 "density": "compact"
               }

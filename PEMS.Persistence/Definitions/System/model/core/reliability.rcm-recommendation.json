@@ -31,7 +31,6 @@
       { "slug": "decision", "type": "lookup", "title": { "en": "RCM decision", "fa": "تصمیم RCM" }, "target": "reliability.rcm-decision" },
       {
         "slug": "reason",
-        "type": "text",
         "maxLength": 100,
         "required": true,
         "choices": [
@@ -40,14 +39,13 @@
           { "slug": "high-downtime", "value": "HighDowntime", "title": { "fa": "توقف زیاد", "en": "High downtime" } }
         ]
       },
-      { "slug": "evidence", "type": "text", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true, "maxLength": 4000, "required": true },
+      { "slug": "evidence", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true, "maxLength": 4000, "required": true },
       { "slug": "repeat-failure-count", "type": "number", "title": { "en": "Repeat failures", "fa": "خرابی تکراری" } },
       { "slug": "failure-count", "type": "number", "title": { "en": "Failures in the window", "fa": "خرابی در بازه" } },
-      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime (hours)", "fa": "توقف (ساعت)" }, "precision": 18, "scale": 2 },
+      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime (hours)", "fa": "توقف (ساعت)" } },
       { "slug": "window-days", "type": "number", "title": { "en": "Window (days)", "fa": "بازه (روز)" }, "required": true },
       {
         "slug": "status",
-        "type": "text",
         "maxLength": 30,
         "default": "PENDING",
         "choices": [
@@ -57,9 +55,9 @@
         ]
       },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
-      { "slug": "review-notes", "type": "text", "title": { "en": "Review notes", "fa": "یادداشت بازبینی" }, "multiline": true, "maxLength": 4000 }
+      { "slug": "review-notes", "title": { "en": "Review notes", "fa": "یادداشت بازبینی" }, "multiline": true, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -77,27 +75,27 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "rcm-filters", "resetUrl": "/p/reliability-rcm-feedback", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
+              "inputs": { "id": "rcm-filters", "resetUrl": "/p/reliability-rcm-feedback", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.rcm-recommendation.status.options", "valueField": "value" }] }
             },
             {
               "id": "generate",
               "component": "action-button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
             },
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
               ]
             },
             {
@@ -109,7 +107,7 @@
                 "url": "/d/rel-recommendations?f.status={{params.status|url}}",
                 "idField": "rcmReviewRecommendationId",
                 "columns": [
-                  { "field": "equipmentTagNumber", "width": 140 },
+                  "equipmentTagNumber",
                   { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
                   { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
                   { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
@@ -124,11 +122,7 @@
                   { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
                   { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 220,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "accept",

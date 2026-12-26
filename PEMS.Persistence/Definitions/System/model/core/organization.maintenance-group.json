@@ -22,11 +22,11 @@
       "persons": { "scope": "MaintenanceGroup", "discipline": "discipline" }
     },
     "fields": [
-      { "slug": "code", "type": "text", "required": true, "maxLength": 30 },
-      { "slug": "name", "type": "text", "required": true, "maxLength": 150 },
+      { "slug": "code", "required": true, "maxLength": 30 },
+      { "slug": "name", "required": true, "maxLength": 150 },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group", "tree": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "access": {
@@ -47,9 +47,9 @@
         "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
         "description": { "en": "Maintenance groups list (page definition)", "fa": "فهرست گروه‌های تعمیراتی (تعریف صفحه)" },
         "columns": [
-          { "key": "code", "width": 140, "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "discipline", "width": 180, "header": null },
+          { "key": "code" },
+          { "key": "name", "width": 240 },
+          { "key": "discipline", "width": 180 },
           { "key": "description", "width": 300, "header": null },
           { "key": "isActive", "width": 100 }
         ],
@@ -83,8 +83,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "code", "width": 130 },
+          { "key": "name", "width": 260 },
           { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
           { "key": "isActive", "width": 80 }
         ],

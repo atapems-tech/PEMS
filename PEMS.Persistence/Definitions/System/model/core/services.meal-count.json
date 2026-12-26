@@ -10,14 +10,13 @@
       "module": "services",
       "slug": "meal-count",
       "titleField": "count-date",
-      "legacy": { "recordType": "services-meal-count", "columns": { "countDate": "count-date" }, "views": [{ "key": "services-meal-count" }] },
-      "origin": { "kind": "model", "key": "services.meal-count", "props": ["titleField", "fields", "legacy"] }
+      "legacy": { "recordType": "services-meal-count", "columns": { "countDate": "count-date" }, "views": [{ "key": "services-meal-count" }] }
     },
     "menu": { "in": "services", "order": 32, "key": "services-meal-count" },
     "fields": [
       { "slug": "count-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "unique": true },
       { "slug": "supervisor", "type": "user", "title": { "fa": "ناظر", "en": "Supervisor" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "services.meal-count.list": {
@@ -51,8 +50,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/meal-count-line/new?count={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/meal-count", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/meal-count-line/new?count={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/meal-count", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -85,7 +84,6 @@
                 "id": "rows",
                 "title": { "fa": "ردیف‌ها", "en": "Rows" },
                 "url": "/d/services.meal-count-line?f.count={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "unit", "width": 150 },
                   { "key": "headcount", "header": { "fa": "نفرات", "en": "Headcount" }, "width": 100, "type": "number" },
@@ -104,7 +102,7 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/services/meal-count-line/{id}/edit", "method": "get" },
+                      { "key": "edit", "url": "/services/meal-count-line/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/services.meal-count-line.delete",

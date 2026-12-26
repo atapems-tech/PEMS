@@ -10,8 +10,7 @@
       "module": "corp-strategy",
       "slug": "objective-goal",
       "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-objective-goal", "columns": { "objectiveId": "objective", "macroGoalId": "macro-goal" } },
-      "origin": { "kind": "model", "key": "corp-strategy.objective-goal", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-objective-goal", "columns": { "objectiveId": "objective", "macroGoalId": "macro-goal" } }
     },
     "menu": { "in": "corp-strategy", "order": 32, "key": "corp-strategy-objective-goal-link" },
     "fields": [

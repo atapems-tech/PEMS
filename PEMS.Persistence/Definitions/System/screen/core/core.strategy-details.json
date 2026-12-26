@@ -6,7 +6,7 @@
   "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
   "description": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },
   "payload": {
-    "screen": { "module": "core", "slug": "strategy-details", "origin": { "kind": "page", "key": "strategy-details" } },
+    "screen": { "module": "core", "slug": "strategy-details" },
     "pages": {
       "strategy-details": {
         "title": { "en": "Maintenance strategy", "fa": "استراتژی نگهداری" },

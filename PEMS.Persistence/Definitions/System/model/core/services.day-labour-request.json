@@ -15,20 +15,19 @@
         "recordType": "services-day-labour-request",
         "columns": { "requestDate": "request-date", "workerCount": "worker-count", "fromDate": "from-date", "toDate": "to-date", "workTimeId": "work-time" },
         "views": [{ "key": "services-day-labour-request" }]
-      },
-      "origin": { "kind": "model", "key": "services.day-labour-request", "props": ["titleField", "fields", "workflow", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
+      { "slug": "number", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
       { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "required": true, "default": "$now" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد متقاضی", "en": "Requesting unit" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "title": { "fa": "واحد متقاضی", "en": "Requesting unit" }, "maxLength": 100, "required": true },
       { "slug": "worker-count", "type": "number", "title": { "fa": "تعداد نیرو", "en": "Workers needed" }, "required": true, "min": 1 },
       { "slug": "from-date", "type": "date", "title": { "fa": "از تاریخ", "en": "From" }, "required": true },
       { "slug": "to-date", "type": "date", "title": { "fa": "تا تاریخ", "en": "To" }, "required": true },
       { "slug": "days", "type": "number", "title": { "fa": "تعداد روز", "en": "Days" }, "formula": "coalesce(diffDays(values['to-date'], values['from-date']), -1) + 1" },
       { "slug": "work-time", "type": "lookup", "title": { "fa": "کار روز یا شب", "en": "Day or night work" }, "required": true, "target": "services.work-time" },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح کار", "en": "Work description" }, "multiline": true, "required": true },
+      { "slug": "description", "title": { "fa": "شرح کار", "en": "Work description" }, "multiline": true, "required": true },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
       { "slug": "status", "type": "status" }
     ],
@@ -101,8 +100,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/day-labour-worker/new?request={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/day-labour-worker/new?request={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -117,7 +116,7 @@
                 "columns": [
                   { "key": "workers", "header": { "fa": "کارگران", "en": "Workers" }, "width": 90, "type": "number" },
                   { "key": "days-worked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
-                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "width": 140, "type": "number" }
+                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -129,7 +128,6 @@
                 "id": "rows",
                 "title": { "fa": "ردیف‌ها", "en": "Rows" },
                 "url": "/d/services.day-labour-worker?f.request={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "worker-name", "header": { "fa": "کارگر", "en": "Worker" }, "width": 180 },
                   { "key": "days-worked", "header": { "fa": "کارکرد", "en": "Days worked" }, "width": 90, "type": "number" },
@@ -144,7 +142,7 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/services/day-labour-worker/{id}/edit", "method": "get" },
+                      { "key": "edit", "url": "/services/day-labour-worker/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/services.day-labour-worker.delete",

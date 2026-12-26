@@ -6,7 +6,7 @@
   "title": { "en": "AI search", "fa": "جستجوی هوشمند" },
   "description": { "en": "Search the engineering documents with the help of the AI model (page definition)", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "ai-search", "origin": { "kind": "page", "key": "ai-search" } },
+    "screen": { "module": "core", "slug": "ai-search" },
     "menu": {
       "in": "sec.ai",
       "order": 30,
@@ -29,9 +29,9 @@
                 "resetUrl": "/p/ai-search",
                 "fields": [
                   { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "value": "{{params.documentType}}" },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
+                  { "name": "discipline", "value": "{{params.discipline}}" },
+                  { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "value": "{{params.documentType}}" },
+                  { "name": "status", "value": "{{params.status}}" }
                 ]
               },
               "bindings": {
@@ -46,7 +46,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Type a search term, or use the filters, to search across document numbers, titles, descriptions and AI-extracted summaries and tags.",
@@ -58,7 +57,7 @@
             {
               "id": "results",
               "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 480, "variant": "embedded", "density": "compact" },
+              "settings": { "pageSize": 20, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "ai-search",
                 "idField": "documentId",
@@ -67,14 +66,7 @@
                   { "key": "title", "width": 360 },
                   { "key": "reason", "header": { "en": "Why it matched", "fa": "دلیل تطابق" }, "width": 420 },
                   { "key": "relevance", "header": { "en": "Relevance %", "fa": "ارتباط ٪" }, "width": 120, "type": "number" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
-                  }
+                  { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
                 ],
                 "url": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
               }

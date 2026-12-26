@@ -21,8 +21,7 @@
           "reportTo": "report-to",
           "weightedProgress": "weighted-progress"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.action-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": {
       "links": [
@@ -33,20 +32,19 @@
     "fields": [
       { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
       { "slug": "row-no", "type": "number", "title": { "fa": "ردیف", "en": "Row" }, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
       { "slug": "start-date", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-date", "type": "date", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
       { "slug": "doer", "type": "user", "title": { "fa": "مجری", "en": "Doer" } },
       { "slug": "report-to", "type": "user", "title": { "fa": "گزارش‌گیرنده", "en": "Report to" } },
-      { "slug": "progress", "type": "decimal", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "precision": 5, "scale": 2, "min": 0, "max": 100 },
+      { "precision": 5, "slug": "progress", "type": "decimal", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "min": 0, "max": 100 },
       {
+        "scale": 4,
         "slug": "weighted-progress",
         "type": "decimal",
         "title": { "fa": "وزن × پیشرفت", "en": "Weight × progress" },
-        "precision": 18,
-        "scale": 4,
         "formula": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
       }
     ],
@@ -58,7 +56,7 @@
       "corp-strategy-action-step": {
         "title": { "fa": "گام اقدام", "en": "Action step" },
         "description": { "fa": "فهرست گام اقدام (تعریف صفحه)", "en": "Action step list (page definition)" },
-        "columns": ["actionName", "rowNo", "title", { "key": "titleFa", "header": null }, "startDate", "endDate", "weight", { "key": "isActive", "width": 90 }],
+        "columns": ["actionName", "rowNo", "title", { "key": "titleFa" }, "startDate", "endDate", "weight", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "گام اقدام جدید", "en": "New action step" },
@@ -123,7 +121,7 @@
                 "url": "/d/corp-strategy-action-progress",
                 "idField": "actionId",
                 "columns": [
-                  { "field": "actionCode", "width": 140 },
+                  "actionCode",
                   { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },
                   { "field": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130 }
                 ],

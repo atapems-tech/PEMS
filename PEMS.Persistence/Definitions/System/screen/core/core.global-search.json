@@ -6,7 +6,7 @@
   "title": { "en": "Global search", "fa": "جستجوی سراسری" },
   "description": { "en": "Every record the user may open that matches the search (page definition)", "fa": "همه‌ی رکوردهای قابل‌دسترس مطابق جستجو (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "global-search", "origin": { "kind": "page", "key": "global-search" } },
+    "screen": { "module": "core", "slug": "global-search" },
     "pages": {
       "global-search": {
         "title": { "en": "Global search", "fa": "جستجوی سراسری" },
@@ -25,7 +25,6 @@
               "id": "tip",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": { "en": "Tip: press Ctrl+K on any page to open the command palette.", "fa": "نکته: در هر صفحه Ctrl+K را بزنید تا فرمان‌یاب باز شود." }
                 }

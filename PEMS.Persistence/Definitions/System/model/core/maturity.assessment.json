@@ -14,8 +14,7 @@
       "slug": "assessment",
       "titleField": "code",
       "workflow": "assessment",
-      "legacy": { "recordType": "maturity-assessment", "columns": { "assessDate": "assess-date", "overallLevel": "overall-level" }, "views": [{ "key": "maturity-assessments" }] },
-      "origin": { "kind": "model", "key": "maturity.assessment", "props": ["titleField", "fields", "workflow", "legacy"] }
+      "legacy": { "recordType": "maturity-assessment", "columns": { "assessDate": "assess-date", "overallLevel": "overall-level" }, "views": [{ "key": "maturity-assessments" }] }
     },
     "menu": {
       "links": [
@@ -25,9 +24,9 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "numbering": "MA-{jyyyy}-{seq:2}" },
-      { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
-      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "numbering": "MA-{jyyyy}-{seq:2}" },
+      { "slug": "process", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
+      { "slug": "period", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
       { "slug": "assess-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" } },
       { "slug": "assessor", "type": "user", "title": { "en": "Assessor", "fa": "ارزیاب" }, "default": "$user" },
       { "slug": "approver", "type": "user", "title": { "en": "Approver", "fa": "تأییدکننده" } },
@@ -135,20 +134,15 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/maturity/assessment/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/maturity/assessment/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": {
-                "id": "maturity-assessment-workflow",
-                "url": "/d/maturity.assessment.workflow?f.id={{params.id|url}}",
-                "action": "/a/maturity.assessment.transition",
-                "history": true
-              }
+              "inputs": { "id": "maturity-assessment-workflow", "url": "/d/maturity.assessment.workflow?f.id={{params.id|url}}", "action": "/a/maturity.assessment.transition" }
             },
             {
               "id": "levels",
@@ -160,7 +154,6 @@
                   { "field": "current-level", "name": { "en": "Current level", "fa": "سطح فعلی" } },
                   { "field": "target-level", "name": { "en": "Target level", "fa": "سطح هدف" } }
                 ],
-                "kind": "bar",
                 "ariaLabel": { "en": "Current and target maturity level by sub-process", "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند" },
                 "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" }
               }
@@ -185,7 +178,6 @@
                 "id": "maturity-row",
                 "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
                 "url": "/d/maturity.row?f.assessment={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
                   { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },

@@ -64,7 +64,6 @@
     "fields": [
       {
         "slug": "strategy-type",
-        "type": "text",
         "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
         "choices": [
           { "slug": "preventive", "value": "Preventive" },
@@ -79,11 +78,10 @@
         "maxLength": 50
       },
       { "slug": "version-number", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version number" }, "default": 1 },
-      { "slug": "status", "type": "text", "required": true, "maxLength": 20, "default": "Draft" },
+      { "slug": "status", "required": true, "maxLength": 20, "default": "Draft" },
       { "slug": "failure-mode", "type": "lookup", "title": { "fa": "حالت خرابی", "en": "Failure mode" }, "target": "entity:FailureMode", "targetLabel": "Name" },
       {
         "slug": "recommended-trigger-type",
-        "type": "text",
         "title": { "fa": "نوع محرک پیشنهادی", "en": "Recommended trigger type" },
         "choices": [{ "slug": "calendar", "value": "Calendar" }, { "slug": "meter", "value": "Meter" }, { "slug": "both", "value": "Both" }],
         "default": "Calendar",
@@ -91,15 +89,14 @@
       },
       { "slug": "default-interval-days", "type": "number", "title": { "fa": "بازه‌ی پیش‌فرض (روز)", "en": "Default interval (days)" } },
       { "slug": "inspection-interval-days", "type": "number", "title": { "fa": "بازه‌ی بازرسی (روز)", "en": "Inspection interval (days)" } },
-      { "slug": "title", "type": "text", "maxLength": 200 },
+      { "slug": "title", "maxLength": 200 },
       { "slug": "equipment-class", "type": "lookup", "title": { "fa": "کلاس تجهیز", "en": "Equipment class" }, "target": "entity:EquipmentClass", "targetLabel": "Name" },
       { "slug": "equipment", "type": "lookup", "title": { "fa": "تگ قدیمی", "en": "Legacy tag" }, "target": "entity:Equipment", "targetLabel": "TagNumber" },
-      { "slug": "failure-mode-code", "type": "text", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
-      { "slug": "functional-failure", "type": "text", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
-      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
+      { "slug": "failure-mode-code", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
+      { "slug": "functional-failure", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
+      { "slug": "failure-effect", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
       {
         "slug": "consequence-category",
-        "type": "text",
         "title": { "fa": "پیامد", "en": "Consequence" },
         "choices": [
           { "slug": "hidden", "value": "Hidden" },
@@ -111,10 +108,9 @@
         "maxLength": 50
       },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "fa": "خرابی پنهان", "en": "Hidden failure" }, "default": false },
-      { "slug": "justification", "type": "text", "title": { "fa": "توجیه", "en": "Justification" }, "multiline": true },
+      { "slug": "justification", "title": { "fa": "توجیه", "en": "Justification" }, "multiline": true },
       {
         "slug": "frequency",
-        "type": "text",
         "title": { "fa": "تناوب", "en": "Frequency" },
         "choices": [
           { "slug": "daily", "value": "Daily" },
@@ -128,7 +124,6 @@
       },
       {
         "slug": "task-type",
-        "type": "text",
         "title": { "fa": "نوع وظیفه", "en": "Task type" },
         "choices": [
           { "slug": "inspection", "value": "Inspection" },
@@ -144,7 +139,6 @@
       { "slug": "owner-discipline", "type": "lookup", "title": { "fa": "رشته‌ی مسئول", "en": "Owner discipline" }, "target": "entity:Discipline", "targetLabel": "Name" },
       {
         "slug": "source",
-        "type": "text",
         "title": { "fa": "منبع", "en": "Source" },
         "choices": [
           { "slug": "oem", "value": "OEM" },
@@ -155,23 +149,23 @@
         ],
         "maxLength": 30
       },
-      { "slug": "cbm-parameter", "type": "text", "title": { "fa": "پارامتر وضعیت", "en": "Condition parameter" } },
-      { "slug": "threshold-unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" } },
-      { "slug": "alarm-threshold", "type": "decimal", "title": { "fa": "آستانه هشدار", "en": "Alarm threshold" }, "precision": 18, "scale": 4 },
-      { "slug": "trip-threshold", "type": "decimal", "title": { "fa": "آستانه توقف", "en": "Trip threshold" }, "precision": 18, "scale": 4 },
+      { "slug": "cbm-parameter", "title": { "fa": "پارامتر وضعیت", "en": "Condition parameter" } },
+      { "slug": "threshold-unit", "title": { "fa": "واحد", "en": "Unit" } },
+      { "scale": 4, "slug": "alarm-threshold", "type": "decimal", "title": { "fa": "آستانه هشدار", "en": "Alarm threshold" } },
+      { "scale": 4, "slug": "trip-threshold", "type": "decimal", "title": { "fa": "آستانه توقف", "en": "Trip threshold" } },
       { "slug": "pf-interval-days", "type": "number", "title": { "fa": "فاصله‌ی P-F (روز)", "en": "P-F interval (days)" } },
       { "slug": "review-date", "type": "datetime", "title": { "fa": "تاریخ بازبینی", "en": "Review date" } },
-      { "slug": "approved-by", "type": "text", "title": { "fa": "تاییدکننده", "en": "Approved by" }, "maxLength": 200 },
+      { "slug": "approved-by", "title": { "fa": "تاییدکننده", "en": "Approved by" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "fa": "زمان تأیید", "en": "Approved at" } },
-      { "slug": "family-id", "type": "text", "title": { "fa": "خانواده‌ی نسخه‌ها", "en": "Version family" }, "default": "$guid", "maxLength": 36 },
+      { "slug": "family-id", "title": { "fa": "خانواده‌ی نسخه‌ها", "en": "Version family" }, "default": "$guid", "maxLength": 36 },
       { "slug": "retired-at", "type": "datetime", "title": { "fa": "تاریخ بایگانی", "en": "Retired at" } },
       { "slug": "type-ref", "type": "lookup", "title": { "en": "Strategy type (catalogue)", "fa": "نوع استراتژی (کاتالوگ)" }, "target": "maintenance.strategy-type" },
       { "slug": "condition-point", "type": "lookup", "title": { "en": "Monitoring point", "fa": "نقطه‌ی پایش" }, "target": "reliability.condition-point" },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
       { "slug": "start-date", "type": "datetime", "title": { "fa": "تاریخ شروع", "en": "Start date" } },
       { "slug": "failure-cause", "type": "lookup", "title": { "fa": "علت خرابی", "en": "Failure cause" }, "target": "entity:FailureCause", "targetLabel": "Name" },
-      { "slug": "required-skills", "type": "text", "title": { "fa": "مهارت‌های لازم", "en": "Required skills" }, "maxLength": 500 },
-      { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت برآوردی", "en": "Estimated hours" }, "precision": 9, "scale": 2 },
+      { "slug": "required-skills", "title": { "fa": "مهارت‌های لازم", "en": "Required skills" }, "maxLength": 500 },
+      { "precision": 9, "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت برآوردی", "en": "Estimated hours" } },
       { "slug": "author-employee", "type": "lookup", "title": { "fa": "نویسنده", "en": "Author" }, "target": "entity:Employee", "targetLabel": "PersonnelCode" },
       {
         "slug": "submitted-by-employee",
@@ -483,8 +477,7 @@
               "Superseded": { "fa": "جایگزین‌شده", "en": "Superseded" },
               "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
             },
-            "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" },
-            "header": null
+            "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },
           {
@@ -515,7 +508,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Each strategy is a template defined per equipment class and failure mode (SAE JA1011). It is assigned to tags only after review and approval.",
                     "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تایید به تگ‌ها تخصیص داده می‌شود."
@@ -529,9 +521,9 @@
               "inputs": {
                 "id": "strategy-list-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/strategy-coverage", "text": { "en": "Coverage", "fa": "پوشش" } },
-                  { "type": "link", "href": "/p/failure-mode-catalog", "text": { "en": "Failure-mode catalogue", "fa": "کاتالوگ حالت‌های خرابی" } },
-                  { "type": "link", "href": "/p/strategy-bulk-assign", "text": { "en": "Bulk assignment", "fa": "تخصیص دسته‌جمعی" } }
+                  { "href": "/p/strategy-coverage", "text": { "en": "Coverage", "fa": "پوشش" } },
+                  { "href": "/p/failure-mode-catalog", "text": { "en": "Failure-mode catalogue", "fa": "کاتالوگ حالت‌های خرابی" } },
+                  { "href": "/p/strategy-bulk-assign", "text": { "en": "Bulk assignment", "fa": "تخصیص دسته‌جمعی" } }
                 ]
               }
             },
@@ -631,7 +623,7 @@
         "title": { "en": "Strategy", "fa": "استراتژی" },
         "table": "data-grid",
         "settings": { "pageSize": 1, "height": 90 },
-        "columns": [{ "key": "status", "width": 140, "sortable": false, "filterable": false, "header": null }],
+        "columns": [{ "key": "status", "sortable": false, "filterable": false }],
         "buttons": [
           { "key": "edit", "url": "/f/strategy/{id}", "showWhen": "row.canEdit == true" },
           { "key": "submit", "url": "/a/strategy-submit", "method": "post", "showWhen": "row.canSubmit == true", "label": { "en": "Submit", "fa": "ارسال" } },
@@ -866,7 +858,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "approvedAt", "type": "date", "header": { "en": "Approved At", "fa": "زمان تأیید" } }
         ],
         "width": 140,

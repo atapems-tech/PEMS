@@ -6,7 +6,7 @@
   "title": { "en": "Missing translations", "fa": "ترجمه‌های ناقص" },
   "description": { "en": "Every text of a published form, page or menu that has no text in one language, with what a user sees instead", "fa": "هر متنی که یک زبان ندارد" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-translations", "origin": { "kind": "page", "key": "definition-translations" } },
+    "screen": { "module": "core", "slug": "definition-translations" },
     "pages": {
       "definition-translations": {
         "title": { "en": "Missing translations", "fa": "ترجمه‌های ناقص" },

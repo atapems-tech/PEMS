@@ -55,12 +55,11 @@
             }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "productivity.saving", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 10, "key": "productivity-savings", "title": { "en": "Saving estimates", "fa": "برآوردهای صرفه" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "SV-{jyyyy}-{seq:3}" },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "SV-{jyyyy}-{seq:3}" },
       {
         "slug": "source-kind",
         "type": "choice",
@@ -72,16 +71,16 @@
         ]
       },
       { "slug": "project", "type": "lookup", "target": "productivity.project" },
-      { "slug": "source-ref", "type": "text", "title": { "en": "Suggestion reference", "fa": "ارجاع پیشنهاد" }, "maxLength": 60 },
-      { "slug": "baseline-source", "type": "text", "title": { "en": "Baseline source", "fa": "منبع مبنا" }, "maxLength": 300 },
-      { "slug": "baseline-period", "type": "text", "title": { "en": "Baseline period", "fa": "دوره‌ی مبنا" }, "maxLength": 60 },
+      { "slug": "source-ref", "title": { "en": "Suggestion reference", "fa": "ارجاع پیشنهاد" }, "maxLength": 60 },
+      { "slug": "baseline-source", "title": { "en": "Baseline source", "fa": "منبع مبنا" }, "maxLength": 300 },
+      { "slug": "baseline-period", "title": { "en": "Baseline period", "fa": "دوره‌ی مبنا" }, "maxLength": 60 },
       { "slug": "evidence", "type": "file", "title": { "en": "Evidence", "fa": "شاهد" } },
-      { "slug": "unit-cost-before", "type": "decimal", "title": { "en": "A: unit cost before", "fa": "A: هزینه‌ی واحد پیش از اجرا" }, "precision": 18, "scale": 2 },
-      { "slug": "unit-cost-after", "type": "decimal", "title": { "en": "B: unit cost after", "fa": "B: هزینه‌ی واحد پس از اجرا" }, "precision": 18, "scale": 2 },
-      { "slug": "yearly-volume", "type": "decimal", "title": { "en": "Q: yearly volume", "fa": "Q: حجم سالانه" }, "precision": 18, "scale": 2 },
-      { "slug": "added-benefit", "type": "decimal", "title": { "en": "R: added yearly benefit", "fa": "R: منفعت افزوده‌ی سالانه" }, "precision": 18, "scale": 2 },
-      { "slug": "added-cost", "type": "decimal", "title": { "en": "C: added yearly running cost", "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه" }, "precision": 18, "scale": 2 },
-      { "slug": "one-off-cost", "type": "decimal", "title": { "en": "I: one-off cost", "fa": "I: هزینه‌ی یک‌باره" }, "precision": 18, "scale": 2 },
+      { "slug": "unit-cost-before", "type": "decimal", "title": { "en": "A: unit cost before", "fa": "A: هزینه‌ی واحد پیش از اجرا" } },
+      { "slug": "unit-cost-after", "type": "decimal", "title": { "en": "B: unit cost after", "fa": "B: هزینه‌ی واحد پس از اجرا" } },
+      { "slug": "yearly-volume", "type": "decimal", "title": { "en": "Q: yearly volume", "fa": "Q: حجم سالانه" } },
+      { "slug": "added-benefit", "type": "decimal", "title": { "en": "R: added yearly benefit", "fa": "R: منفعت افزوده‌ی سالانه" } },
+      { "slug": "added-cost", "type": "decimal", "title": { "en": "C: added yearly running cost", "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه" } },
+      { "slug": "one-off-cost", "type": "decimal", "title": { "en": "I: one-off cost", "fa": "I: هزینه‌ی یک‌باره" } },
       {
         "slug": "confidence",
         "type": "choice",
@@ -94,11 +93,10 @@
         ]
       },
       {
+        "precision": 4,
         "slug": "confidence-factor",
         "type": "decimal",
         "title": { "en": "Confidence factor", "fa": "ضریب اطمینان" },
-        "precision": 4,
-        "scale": 2,
         "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], if(values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed']))",
         "settings": "productivity.settings"
       },
@@ -106,32 +104,26 @@
         "slug": "gross",
         "type": "decimal",
         "title": { "en": "Gross yearly saving", "fa": "صرفه‌ی ناخالص سالانه" },
-        "precision": 18,
-        "scale": 2,
         "formula": "round((coalesce(values['unit-cost-before'], 0) - coalesce(values['unit-cost-after'], 0)) * coalesce(values['yearly-volume'], 0) + coalesce(values['added-benefit'], 0), 0)"
       },
       {
         "slug": "net",
         "type": "decimal",
         "title": { "en": "Net yearly saving", "fa": "صرفه‌ی خالص سالانه" },
-        "precision": 18,
-        "scale": 2,
         "formula": "values.gross - coalesce(values['added-cost'], 0)"
       },
       {
         "slug": "adjusted",
         "type": "decimal",
         "title": { "en": "Adjusted net saving", "fa": "صرفه‌ی خالص تعدیل‌شده" },
-        "precision": 18,
-        "scale": 2,
         "formula": "round(values.net * values['confidence-factor'], 0)"
       },
       {
+        "precision": 8,
+        "scale": 1,
         "slug": "payback-months",
         "type": "decimal",
         "title": { "en": "Payback (months)", "fa": "بازگشت سرمایه (ماه)" },
-        "precision": 8,
-        "scale": 1,
         "formula": "if(values.adjusted > 0, round(coalesce(values['one-off-cost'], 0) / (values.adjusted / 12), 1), 0)"
       },
       { "slug": "horizon-years", "type": "number", "title": { "en": "Horizon years (max 3)", "fa": "سال‌های افق (حداکثر ۳)" }, "default": 3, "min": 1, "max": 3 },
@@ -139,8 +131,6 @@
         "slug": "horizon-saving",
         "type": "decimal",
         "title": { "en": "Horizon saving", "fa": "صرفه‌ی افق" },
-        "precision": 18,
-        "scale": 2,
         "formula": "values.adjusted * coalesce(values['horizon-years'], settings['horizon-years']) - coalesce(values['one-off-cost'], 0)",
         "settings": "productivity.settings"
       },
@@ -155,7 +145,7 @@
           { "slug": "non-financial", "title": { "en": "Non-financial", "fa": "غیرمالی" } }
         ]
       },
-      { "slug": "non-financial", "type": "text", "title": { "en": "Non-financial effect", "fa": "اثر غیرمالی" }, "multiline": true },
+      { "slug": "non-financial", "title": { "en": "Non-financial effect", "fa": "اثر غیرمالی" }, "multiline": true },
       {
         "slug": "finance-result",
         "type": "choice",
@@ -172,13 +162,10 @@
         "slug": "confirmed-amount",
         "type": "decimal",
         "title": { "en": "Confirmed amount", "fa": "مبلغ تأییدشده" },
-        "precision": 18,
-        "scale": 2,
         "write": ["Productivity.FinanceReviewer", "SystemAdmin"]
       },
       {
         "slug": "finance-reason",
-        "type": "text",
         "title": { "en": "Reason or correction", "fa": "دلیل یا اصلاح" },
         "multiline": true,
         "write": ["Productivity.FinanceReviewer", "SystemAdmin"]
@@ -284,21 +271,16 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/saving/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/f/productivity.saving.finance/{{params.id}}", "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" } },
-                  { "type": "link", "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/saving/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/f/productivity.saving.finance/{{params.id}}", "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" } },
+                  { "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": {
-                "id": "productivity-saving-workflow",
-                "url": "/d/productivity.saving.workflow?f.id={{params.id|url}}",
-                "action": "/a/productivity.saving.transition",
-                "history": true
-              }
+              "inputs": { "id": "productivity-saving-workflow", "url": "/d/productivity.saving.workflow?f.id={{params.id|url}}", "action": "/a/productivity.saving.transition" }
             }
           ]
         }

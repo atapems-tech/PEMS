@@ -6,7 +6,7 @@
   "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
   "description": { "en": "Recurring NCR patterns and the root cause of document delays (page definition)", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "ai-insights", "origin": { "kind": "page", "key": "ai-insights" } },
+    "screen": { "module": "core", "slug": "ai-insights" },
     "menu": {
       "in": "sec.ai",
       "order": 50,
@@ -25,16 +25,14 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Every number on this page is calculated from the real data of the system, not assumed. Only the narrative summary below is written with the help of the local AI model (Ollama), without inventing any number.",
                     "fa": "این صفحه از روی داده‌ی واقعی سیستم ساخته می‌شود؛ هر عدد مستقیم از پایگاه داده محاسبه شده است. فقط خلاصه‌ی روایی پایین با کمک هوش مصنوعی محلی (Ollama) نوشته می‌شود، بدون اینکه هیچ عددی از خودش بسازد."
                   }
                 },
-                { "type": "heading", "level": 5, "text": { "en": "Recurring NCR patterns: suggest an MOC review", "fa": "الگوهای تکراری NCR: پیشنهاد بررسی MOC" } },
+                { "level": 5, "text": { "en": "Recurring NCR patterns: suggest an MOC review", "fa": "الگوهای تکراری NCR: پیشنهاد بررسی MOC" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": { "en": "Equipment that received at least 3 NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل ۳ بار NCR گرفته‌اند." }
                 }
@@ -59,7 +57,7 @@
                 ]
               }
             },
-            { "id": "delay-title", "blocks": [{ "type": "heading", "level": 5, "text": { "en": "Root cause of document delays", "fa": "تحلیل ریشه‌ای تاخیر مدارک" } }] },
+            { "id": "delay-title", "blocks": [{ "level": 5, "text": { "en": "Root cause of document delays", "fa": "تحلیل ریشه‌ای تاخیر مدارک" } }] },
             {
               "source": "/d/ai-insights-delay-totals",
               "tiles": [
@@ -79,7 +77,7 @@
               "inputs": { "id": "delay-narrative", "fields": [{ "key": "narrativeSummary", "label": { "en": "AI summary", "fa": "خلاصه‌ی هوش مصنوعی" }, "wide": true }] },
               "bindings": { "record": { "source": "/d/ai-insights-delay", "first": true } }
             },
-            { "id": "by-discipline-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By discipline", "fa": "به تفکیک دیسیپلین" } }] },
+            { "id": "by-discipline-title", "blocks": [{ "level": 6, "text": { "en": "By discipline", "fa": "به تفکیک دیسیپلین" } }] },
             {
               "id": "by-discipline",
               "component": "data-grid",
@@ -95,7 +93,7 @@
                 ]
               }
             },
-            { "id": "by-stage-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By status", "fa": "به تفکیک وضعیت" } }] },
+            { "id": "by-stage-title", "blocks": [{ "level": 6, "text": { "en": "By status", "fa": "به تفکیک وضعیت" } }] },
             {
               "id": "by-stage",
               "component": "data-grid",
@@ -111,7 +109,7 @@
                 ]
               }
             },
-            { "id": "by-vendor-title", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By vendor (VDR)", "fa": "به تفکیک وندور (VDR)" } }] },
+            { "id": "by-vendor-title", "blocks": [{ "level": 6, "text": { "en": "By vendor (VDR)", "fa": "به تفکیک وندور (VDR)" } }] },
             {
               "id": "by-vendor",
               "component": "data-grid",

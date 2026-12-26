@@ -9,7 +9,7 @@
     "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" or \"indicators.\" is hidden; nothing is deleted. Its data lives in the models indicators.indicator and indicators.value (schema [indicators])."
   },
   "payload": {
-    "module": { "slug": "indicators", "enabled": true, "origin": { "kind": "module", "key": "indicators", "props": ["enabled"] } },
+    "module": { "slug": "indicators", "enabled": true },
     "contents": { "models": ["indicators.indicator", "indicators.value"], "screens": ["indicators.dashboard"] },
     "menu": { "title": { "en": "Indicator bank", "fa": "بانک شاخص" }, "icon": "bi-speedometer2", "order": 660, "hidden": true },
     "permissions": {

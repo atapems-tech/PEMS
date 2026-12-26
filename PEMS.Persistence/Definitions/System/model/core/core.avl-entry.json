@@ -29,8 +29,7 @@
           "vendorId": "vendor-id",
           "matchStatus": "match-status"
         }
-      },
-      "origin": { "kind": "model", "key": "core.avl-entry", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": {
       "in": "proc.sub.avl",
@@ -43,7 +42,6 @@
       { "slug": "list-version", "type": "lookup", "title": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "target": "core.avl-version", "required": true },
       {
         "slug": "discipline",
-        "type": "text",
         "choices": [
           { "slug": "mechanical", "value": "Mechanical", "title": { "fa": "مکانیک (Mechanical)", "en": "Mechanical" } },
           { "slug": "electrical", "value": "Electrical", "title": { "fa": "برق (Electrical)", "en": "Electrical" } },
@@ -63,20 +61,13 @@
         "maxLength": 100,
         "required": true
       },
-      { "slug": "equipment-group-code", "type": "text", "title": { "fa": "کد گروه تجهیز / کالا", "en": "Equipment / Material group code" }, "maxLength": 80 },
-      {
-        "slug": "equipment-group-name",
-        "type": "text",
-        "title": { "fa": "نام گروه تجهیز / کالا", "en": "Equipment / Material group" },
-        "maxLength": 300,
-        "required": true
-      },
-      { "slug": "company-name", "type": "text", "title": { "fa": "نام شرکت / سازنده", "en": "Company / Manufacturer" }, "maxLength": 300, "required": true },
-      { "slug": "origin", "type": "text", "title": { "fa": "کشور مبدأ", "en": "Origin / Country" }, "maxLength": 120 },
-      { "slug": "brand-model", "type": "text", "title": { "fa": "برند / مدل", "en": "Brand / Model" }, "maxLength": 200 },
+      { "slug": "equipment-group-code", "title": { "fa": "کد گروه تجهیز / کالا", "en": "Equipment / Material group code" }, "maxLength": 80 },
+      { "slug": "equipment-group-name", "title": { "fa": "نام گروه تجهیز / کالا", "en": "Equipment / Material group" }, "maxLength": 300, "required": true },
+      { "slug": "company-name", "title": { "fa": "نام شرکت / سازنده", "en": "Company / Manufacturer" }, "maxLength": 300, "required": true },
+      { "slug": "origin", "title": { "fa": "کشور مبدأ", "en": "Origin / Country" }, "maxLength": 120 },
+      { "slug": "brand-model", "title": { "fa": "برند / مدل", "en": "Brand / Model" }, "maxLength": 200 },
       {
         "slug": "approval-status",
-        "type": "text",
         "title": { "fa": "وضعیت تأیید", "en": "Approval status" },
         "choices": [
           { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
@@ -91,7 +82,7 @@
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "source-page", "type": "number", "title": { "fa": "صفحه‌ی منبع", "en": "Source page" } },
       { "slug": "source-row", "type": "number", "title": { "fa": "ردیف منبع", "en": "Source row" } },
-      { "slug": "identity-key", "type": "text", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
+      { "slug": "identity-key", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "شناسه فروشنده در سیستم", "en": "Linked Vendor ID" } },
       {
         "slug": "match-status",
@@ -103,7 +94,7 @@
         ],
         "default": "Unmatched"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" },
@@ -120,7 +111,7 @@
         "permission": "Avl.View",
         "columns": [
           { "key": "listVersionIdName", "header": { "fa": "نسخه", "en": "Edition" }, "width": 130 },
-          { "key": "discipline", "width": 160, "header": null },
+          { "key": "discipline", "width": 160 },
           { "key": "equipmentGroupCode", "header": { "fa": "کد گروه", "en": "Group code" } },
           { "key": "equipmentGroupName", "header": { "fa": "گروه تجهیز / کالا", "en": "Equipment / Material group" }, "width": 230 },
           { "key": "companyName", "header": { "fa": "شرکت / سازنده", "en": "Company / Manufacturer" }, "width": 230 },
@@ -148,10 +139,10 @@
               "inputs": {
                 "id": "avl-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/avl-entry", "text": { "fa": "ثبت ردیف جدید", "en": "New AVL entry" } },
-                  { "type": "link", "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت مرحله‌ای (Excel / CSV)", "en": "Staged import (Excel / CSV)" } },
-                  { "type": "link", "href": "/p/avl-versions", "text": { "fa": "نسخه‌ها و فایل‌های PDF مرجع", "en": "AVL versions & source PDFs" } },
-                  { "type": "link", "href": "/p/avl-imports", "text": { "fa": "تاریخچه‌ی ایمپورت‌ها", "en": "Import history" } }
+                  { "href": "/f/avl-entry", "text": { "fa": "ثبت ردیف جدید", "en": "New AVL entry" } },
+                  { "href": "/f/avl-import-stage", "text": { "fa": "ایمپورت مرحله‌ای (Excel / CSV)", "en": "Staged import (Excel / CSV)" } },
+                  { "href": "/p/avl-versions", "text": { "fa": "نسخه‌ها و فایل‌های PDF مرجع", "en": "AVL versions & source PDFs" } },
+                  { "href": "/p/avl-imports", "text": { "fa": "تاریخچه‌ی ایمپورت‌ها", "en": "Import history" } }
                 ]
               }
             },
@@ -162,10 +153,10 @@
                 "id": "avl-filters",
                 "resetUrl": "/p/avl",
                 "fields": [
-                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "kind": "select", "value": "{{params.listVersionId}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "kind": "select", "value": "{{params.approvalStatus}}" },
-                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "value": "{{params.matchStatus}}" }
+                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "value": "{{params.listVersionId}}" },
+                  { "name": "discipline", "value": "{{params.discipline}}" },
+                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "value": "{{params.approvalStatus}}" },
+                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "value": "{{params.matchStatus}}" }
                 ]
               },
               "bindings": {

@@ -19,13 +19,13 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "multiline": true, "required": true },
-      { "slug": "name", "type": "text", "multiline": true, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "multiline": true },
+      { "slug": "code", "multiline": true, "required": true },
+      { "slug": "name", "multiline": true, "required": true },
+      { "slug": "name-fa", "title": { "en": "Persian name", "fa": "نام فارسی" }, "multiline": true },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
       { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
-      { "slug": "variable-type", "type": "text", "title": { "en": "Variable type", "fa": "نوع متغیر" }, "multiline": true, "required": true },
-      { "slug": "operating-condition", "type": "text", "title": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "multiline": true },
+      { "slug": "variable-type", "title": { "en": "Variable type", "fa": "نوع متغیر" }, "multiline": true, "required": true },
+      { "slug": "operating-condition", "title": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "multiline": true },
       { "slug": "version", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1 },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "تاریخ اثر" }, "default": "$now" },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
@@ -42,8 +42,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "code", "width": 130 },
+          { "key": "name", "width": 260 },
           "variableType",
           "standardReference",
           { "key": "equipmentClass", "width": 140 },

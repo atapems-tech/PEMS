@@ -6,7 +6,7 @@
   "title": { "en": "Component catalog", "fa": "فهرست مؤلفه‌ها" },
   "description": { "en": "Every component of the library with its options and a sample (page definition)", "fa": "همه مؤلفه‌های کتابخانه" },
   "payload": {
-    "screen": { "module": "core", "slug": "component-catalog", "origin": { "kind": "page", "key": "component-catalog" } },
+    "screen": { "module": "core", "slug": "component-catalog" },
     "menu": { "in": "definition-studio", "order": 50, "key": "definition-studio.components", "icon": "bi-grid-3x3-gap", "permission": "Definitions.View" },
     "pages": {
       "component-catalog": {
@@ -16,7 +16,7 @@
         "buttonsWidth": 160,
         "columns": [
           { "key": "key", "width": 200 },
-          { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 140 },
+          { "key": "category", "header": { "en": "Category", "fa": "دسته" } },
           { "key": "icon", "header": { "en": "Icon", "fa": "نماد" }, "width": 160 },
           { "key": "parameters", "header": { "en": "Parameters (* required)", "fa": "پارامترها (* الزامی)" }, "width": 320 }
         ],
@@ -46,7 +46,7 @@
               {
                 "id": "preview-fa",
                 "component": "button",
-                "settings": { "tone": "primary" },
+                "settings": {},
                 "inputs": {
                   "label": { "en": "Live preview (fa, RTL)", "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)" },
                   "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
@@ -55,7 +55,7 @@
               {
                 "id": "preview-en",
                 "component": "button",
-                "settings": { "tone": "primary" },
+                "settings": {},
                 "inputs": {
                   "label": { "en": "Live preview (en, LTR)", "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)" },
                   "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"

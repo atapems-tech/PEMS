@@ -28,7 +28,7 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "user-name", "type": "text", "title": { "fa": "نام کاربر", "en": "User name" }, "maxLength": 200 },
+      { "slug": "user-name", "title": { "fa": "نام کاربر", "en": "User name" }, "maxLength": 200 },
       { "slug": "first-viewed", "type": "datetime", "title": { "fa": "اولین مشاهده", "en": "First viewed" } },
       { "slug": "last-viewed", "type": "datetime", "title": { "fa": "آخرین مشاهده", "en": "Last viewed" } },
       { "slug": "view-count", "type": "number", "title": { "fa": "تعداد مشاهده", "en": "Views" }, "default": 0 }

@@ -29,7 +29,7 @@
     "fields": [
       { "slug": "itp", "type": "lookup", "title": { "fa": "ITP", "en": "ITP" }, "target": "quality.itp", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "fa": "ردیف", "en": "Sequence" }, "default": { "next": { "scope": ["itp"] } } },
-      { "slug": "activity", "type": "text", "title": { "fa": "فعالیت", "en": "Activity" }, "maxLength": 500, "required": true },
+      { "slug": "activity", "title": { "fa": "فعالیت", "en": "Activity" }, "maxLength": 500, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       {
         "slug": "inspection-category",
@@ -44,9 +44,9 @@
           { "slug": "s", "title": { "fa": "S - نظارت", "en": "S - Surveillance" } }
         ]
       },
-      { "slug": "acceptance-criteria", "type": "text", "title": { "fa": "معیار پذیرش", "en": "Acceptance criteria" }, "maxLength": 500 },
-      { "slug": "reference-standard", "type": "text", "title": { "fa": "کد / استاندارد مرجع", "en": "Reference code / standard" }, "maxLength": 200 },
-      { "slug": "responsible-party", "type": "text", "title": { "fa": "مسئول", "en": "Responsible party" }, "maxLength": 200 },
+      { "slug": "acceptance-criteria", "title": { "fa": "معیار پذیرش", "en": "Acceptance criteria" }, "maxLength": 500 },
+      { "slug": "reference-standard", "title": { "fa": "کد / استاندارد مرجع", "en": "Reference code / standard" }, "maxLength": 200 },
+      { "slug": "responsible-party", "title": { "fa": "مسئول", "en": "Responsible party" }, "maxLength": 200 },
       { "slug": "status", "type": "status" },
       { "slug": "notified-date", "type": "datetime", "title": { "fa": "تاریخ اعلان", "en": "Notified" } },
       {
@@ -75,11 +75,11 @@
         "columns": [
           { "key": "sequenceNo", "header": { "en": "#", "fa": "#" }, "width": 60 },
           { "key": "activity", "width": 240 },
-          { "key": "discipline", "header": null },
+          { "key": "discipline" },
           { "key": "inspectionCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 110 },
           { "key": "acceptanceCriteria", "width": 220 },
           { "key": "responsibleParty", "header": { "en": "Responsible", "fa": "مسئول" } },
-          { "key": "status", "width": 100, "header": null },
+          { "key": "status", "width": 100 },
           { "key": "notifiedDate", "header": { "en": "Notified", "fa": "اعلان" }, "width": 110, "type": "date" }
         ],
         "width": 140,

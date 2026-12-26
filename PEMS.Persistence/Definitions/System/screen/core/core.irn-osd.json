@@ -6,7 +6,7 @@
   "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
   "description": { "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)", "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "irn-osd", "origin": { "kind": "page", "key": "irn-osd" } },
+    "screen": { "module": "core", "slug": "irn-osd" },
     "pages": {
       "irn-osd": {
         "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
@@ -34,7 +34,7 @@
               },
               "bindings": { "record": { "source": "/d/irn-detail", "idField": "id", "id": "{{params.id}}" } }
             },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
+            { "id": "back", "blocks": [{ "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
             { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },

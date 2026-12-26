@@ -19,7 +19,7 @@
     "fields": [
       { "slug": "permission-a", "type": "lookup", "title": { "en": "Permission A", "fa": "مجوز اول" }, "target": "core.permission", "required": true },
       { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
-      { "slug": "description", "type": "text", "maxLength": 500 }
+      { "slug": "description", "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

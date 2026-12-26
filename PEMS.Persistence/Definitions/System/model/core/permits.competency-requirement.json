@@ -18,8 +18,8 @@
       }
     },
     "fields": [
-      { "slug": "permit-type", "type": "text", "title": { "fa": "نوع مجوز", "en": "Permit type" }, "required": true },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "required": true },
+      { "slug": "permit-type", "title": { "fa": "نوع مجوز", "en": "Permit type" }, "required": true },
+      { "slug": "action", "title": { "fa": "اقدام", "en": "Action" }, "required": true },
       {
         "slug": "certification",
         "type": "lookup",

@@ -16,21 +16,20 @@
       "legacy": {
         "recordType": "erm-report-line",
         "columns": { "reportId": "report", "unitId": "unit", "entryType": "entry-type", "descriptionFa": "description-fa", "entryStatus": "entry-status" }
-      },
-      "origin": { "kind": "model", "key": "erm.report-line", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "erm", "order": 17, "key": "erm-report-line-link" },
     "fields": [
       { "slug": "report", "type": "lookup", "target": "erm.report", "title": { "fa": "گزارش", "en": "Report" }, "required": true },
-      { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد ثبت", "en": "Register code" } },
+      { "slug": "code", "maxLength": 30, "title": { "fa": "کد ثبت", "en": "Register code" } },
       { "slug": "unit", "type": "lookup", "target": "erm.unit" },
       { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" } },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
-      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
+      { "slug": "description", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
+      { "slug": "description-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
       { "slug": "rpn", "type": "number", "title": { "fa": "عدد اولویت", "en": "RPN" } },
       { "slug": "level", "type": "choice", "list": "erm-level", "title": { "fa": "سطح", "en": "Level" } },
       { "slug": "strategy", "type": "choice", "list": "erm-strategy", "title": { "fa": "راهبرد", "en": "Strategy" } },
-      { "slug": "entry-status", "type": "text", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
+      { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },

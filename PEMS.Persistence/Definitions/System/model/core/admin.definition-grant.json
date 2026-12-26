@@ -6,7 +6,7 @@
   "title": { "fa": "دسترسی‌های تعریف", "en": "Definition grants" },
   "description": { "fa": "چه نقشی می‌تواند تعریفی را باز کند یا تغییر دهد.", "en": "Who may open or change a definition." },
   "payload": {
-    "model": { "module": "admin", "slug": "definition-grant", "origin": { "kind": "model", "key": "admin.definition-grant", "props": ["fields", "indexes"] } },
+    "model": { "module": "admin", "slug": "definition-grant" },
     "storage": { "indexes": [{ "fields": ["kind", "module", "model", "slug", "role"], "unique": true }] },
     "fields": [
       {
@@ -21,10 +21,10 @@
           { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
         ]
       },
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
-      { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "role", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 256, "required": true },
+      { "slug": "module", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
+      { "slug": "model", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
+      { "slug": "slug", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
+      { "slug": "role", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 256, "required": true },
       {
         "slug": "effect",
         "type": "choice",
@@ -32,7 +32,7 @@
         "required": true,
         "choices": [{ "slug": "allow", "title": { "fa": "اجازه", "en": "Allow" } }, { "slug": "deny", "title": { "fa": "منع", "en": "Deny" } }]
       },
-      { "slug": "reason", "type": "text", "maxLength": 500 }
+      { "slug": "reason", "maxLength": 500 }
     ]
   }
 }

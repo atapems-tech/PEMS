@@ -6,7 +6,7 @@
   "title": { "en": "Migrator center history", "fa": "تاریخچه مرکز مهاجرت" },
   "description": { "en": "Packages run on this installation, with the backup point and the result", "fa": "بسته‌های اجراشده با نقطه پشتیبان و نتیجه" },
   "payload": {
-    "screen": { "module": "core", "slug": "migrator-history", "origin": { "kind": "page", "key": "migrator-history" } },
+    "screen": { "module": "core", "slug": "migrator-history" },
     "menu": { "in": "definition-studio", "order": 70, "key": "definition-studio.migrator", "title": { "en": "Migrator center", "fa": "مرکز مهاجرت" }, "icon": "bi-box-seam" },
     "pages": {
       "migrator-history": {

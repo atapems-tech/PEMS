@@ -9,7 +9,7 @@
     "fa": "هر پیش‌نویس ماژول، مدل، صفحه یا گردش کار در بستهٔ باز نویسنده‌اش می‌رود؛ بسته یک‌جا بررسی، منتشر و برگردانده می‌شود"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "change-sets", "origin": { "kind": "page", "key": "change-sets" } },
+    "screen": { "module": "core", "slug": "change-sets" },
     "menu": { "in": "definition-studio", "order": 72, "key": "definition-studio.change-sets", "icon": "bi-stack" },
     "pages": {
       "change-sets": {
@@ -23,9 +23,8 @@
             {
               "id": "change-sets-intro",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "Change sets", "fa": "بسته‌های تغییر" } },
+                { "level": 2, "text": { "en": "Change sets", "fa": "بسته‌های تغییر" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "A draft of a module, model, screen or workflow joins your open change set when you save it (you get one automatically). Open a set to see its check: validation of all drafts together, impact, preview links and the SQL the publish will run. Send it to publish when it is ready; an administrator publishes it in one transaction, or undoes it later.",
                     "fa": "پیش‌نویس ماژول، مدل، صفحه یا گردش کار با ذخیره در بستهٔ باز شما می‌رود (بسته خودکار ساخته می‌شود). بسته را باز کنید تا بررسی آن را ببینید: اعتبارسنجی همهٔ پیش‌نویس‌ها با هم، اثر، پیوندهای پیش‌نمایش و SQL که انتشار اجرا می‌کند. وقتی آماده شد آن را برای انتشار بفرستید؛ مدیر آن را در یک تراکنش منتشر می‌کند یا بعدها برمی‌گرداند."
@@ -42,7 +41,6 @@
                 "fields": [
                   {
                     "name": "status",
-                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "open", "label": { "en": "Open", "fa": "باز" } },
@@ -54,7 +52,6 @@
                   {
                     "name": "owner",
                     "label": { "en": "Owner", "fa": "صاحب" },
-                    "kind": "select",
                     "value": "{{params.owner}}",
                     "options": [{ "value": "me", "label": { "en": "Mine", "fa": "مال من" } }]
                   }
@@ -64,28 +61,23 @@
             {
               "id": "sets",
               "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 480, "variant": "embedded", "density": "compact" },
+              "settings": { "pageSize": 50, "variant": "embedded", "density": "compact" },
               "inputs": {
                 "id": "change-sets",
                 "url": "/d/change-sets-grid?f.status=eq:{{params.status|url}}&f.owner=eq:{{params.owner|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "id", "header": { "en": "No.", "fa": "شماره" }, "width": 80, "type": "number" },
                   { "field": "name", "width": 240 },
-                  { "key": "owner", "header": { "en": "Owner", "fa": "صاحب" }, "width": 140 },
-                  { "field": "statusText", "width": 140, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
+                  { "key": "owner", "header": { "en": "Owner", "fa": "صاحب" } },
+                  { "field": "statusText", "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
                   { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" },
-                  { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" }, "width": 140 },
+                  { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" } },
                   { "key": "publishedAt", "header": { "en": "Published", "fa": "انتشار" }, "width": 160, "type": "datetime" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 420,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "label": { "en": "Open", "fa": "باز کردن" }, "url": "/p/change-set?id={id}", "method": "get" },
+                      { "key": "open", "url": "/p/change-set?id={id}" },
                       {
                         "key": "ready",
                         "label": { "en": "Send to publish", "fa": "فرستادن برای انتشار" },
@@ -134,7 +126,6 @@
                         "key": "rename",
                         "label": { "en": "Rename", "fa": "تغییر نام" },
                         "url": "/f/change-set-rename?id={id}",
-                        "method": "get",
                         "showWhen": "row.canReady == true || row.canSendBack == true"
                       }
                     ]

@@ -6,7 +6,7 @@
   "title": { "fa": "ممیزی ریسک", "en": "Risk audit" },
   "description": { "fa": "برنامه‌ریزی، اجرا و گزارش ممیزی داخلی ریسک.", "en": "Plan, run and report an internal risk audit." },
   "payload": {
-    "flow": { "slug": "approval", "model": "audit", "origin": { "kind": "workflow", "key": "erm.audit", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "audit" },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } },

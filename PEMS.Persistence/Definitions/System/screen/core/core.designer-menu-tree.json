@@ -6,7 +6,7 @@
   "title": { "en": "Menu tree", "fa": "درخت منو" },
   "description": { "en": "The items of a menu as a tree with move, re-parent and remove", "fa": "درخت آیتم‌های منو" },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-menu-tree", "origin": { "kind": "page", "key": "designer-menu-tree" } },
+    "screen": { "module": "core", "slug": "designer-menu-tree" },
     "pages": {
       "designer-menu-tree": {
         "title": { "en": "Menu tree", "fa": "درخت منو" },
@@ -16,7 +16,7 @@
             {
               "id": "move",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Move under another item", "fa": "جابه‌جایی زیر آیتم دیگر" }, "href": "/f/designer-move-menu-item?ref={{params.ref|url}}" }
             }
           ],
@@ -40,7 +40,6 @@
               "inputs": {
                 "id": "menu-tree",
                 "url": "/d/menu-tree-grid?f.ref=eq:{{params.ref|url}}&f.draft=eq:{{params.draft|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "title", "header": { "en": "Item", "fa": "آیتم" }, "width": 320 },
                   { "key": "key", "width": 200 },
@@ -48,11 +47,7 @@
                   { "key": "order", "width": 90, "type": "number" },
                   { "key": "target", "header": { "en": "Opens", "fa": "مقصد" }, "width": 240 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 240,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       { "key": "up", "url": "/a/designer-move-up", "method": "post" },
                       { "key": "down", "url": "/a/designer-move-down", "method": "post" },

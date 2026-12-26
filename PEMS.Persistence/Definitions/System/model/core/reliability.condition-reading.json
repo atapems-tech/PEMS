@@ -43,10 +43,9 @@
         "required": true
       },
       { "slug": "reading-date", "type": "datetime", "title": { "fa": "تاریخ قرائت", "en": "Reading date" }, "required": true },
-      { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       {
         "slug": "source",
-        "type": "text",
         "title": { "fa": "منبع", "en": "Source" },
         "default": "Manual",
         "choices": [
@@ -56,7 +55,7 @@
           { "slug": "import", "value": "Import", "title": { "fa": "ورود از فایل", "en": "Import" } }
         ]
       },
-      { "slug": "provenance", "type": "text", "title": { "fa": "منشأ داده", "en": "Provenance" }, "default": "OBSERVED" },
+      { "slug": "provenance", "title": { "fa": "منشأ داده", "en": "Provenance" }, "default": "OBSERVED" },
       { "slug": "is-alarm", "type": "bool", "title": { "fa": "هشدار", "en": "Alarm" } },
       {
         "slug": "evaluation-profile",
@@ -69,7 +68,6 @@
       { "slug": "evaluation-profile-version", "type": "number", "title": { "fa": "نسخه‌ی پروفایل ارزیابی", "en": "Evaluation profile version" } },
       {
         "slug": "evaluation-status",
-        "type": "text",
         "title": { "fa": "وضعیت ارزیابی", "en": "Evaluation status" },
         "maxLength": 30,
         "default": "NotEvaluated",
@@ -86,7 +84,7 @@
           { "slug": "not-evaluated", "value": "NotEvaluated", "title": { "fa": "ارزیابی‌نشده", "en": "Not evaluated" } }
         ]
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
+      { "slug": "notes", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
       {
         "slug": "instrument",
         "type": "lookup",
@@ -95,7 +93,7 @@
         "targetLabel": "LoopNumber",
         "labelWith": "model"
       },
-      { "slug": "recorded-by", "type": "text", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
+      { "slug": "recorded-by", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
     ],
     "access": {
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],

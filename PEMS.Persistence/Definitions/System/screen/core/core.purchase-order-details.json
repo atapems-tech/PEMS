@@ -9,7 +9,7 @@
     "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "purchase-order-details", "origin": { "kind": "page", "key": "purchase-order-details" } },
+    "screen": { "module": "core", "slug": "purchase-order-details" },
     "pages": {
       "purchase-order-details": {
         "title": { "en": "Purchase order", "fa": "سفارش خرید" },

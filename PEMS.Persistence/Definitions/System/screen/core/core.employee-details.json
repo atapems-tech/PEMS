@@ -9,7 +9,7 @@
     "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "employee-details", "origin": { "kind": "page", "key": "employee-details" } },
+    "screen": { "module": "core", "slug": "employee-details" },
     "pages": {
       "employee-details": {
         "title": { "en": "Employee details", "fa": "جزئیات کارمند" },
@@ -46,49 +46,34 @@
                 { "id": "t-account-roles", "value": "accountRoles", "label": { "en": "Account roles", "fa": "نقش‌های حساب" }, "icon": "bi-key" }
               ]
             },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/employees", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }] },
-            { "id": "edit", "blocks": [{ "type": "link", "href": "/f/employee/{{params.id|url}}", "text": { "en": "Edit the profile", "fa": "ویرایش پروفایل" } }] },
+            { "id": "back", "blocks": [{ "href": "/p/employees", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }] },
+            { "id": "edit", "blocks": [{ "href": "/f/employee/{{params.id|url}}", "text": { "en": "Edit the profile", "fa": "ویرایش پروفایل" } }] },
             {
               "id": "position",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/employee-position?employeeId={{params.id|url}}",
-                  "text": { "en": "Set the organizational position", "fa": "تعیین سمت سازمانی" }
-                }
-              ]
+              "blocks": [{ "href": "/f/employee-position?employeeId={{params.id|url}}", "text": { "en": "Set the organizational position", "fa": "تعیین سمت سازمانی" } }]
             },
-            { "id": "h-skills", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Skills", "fa": "مهارت‌ها" } }] },
-            {
-              "id": "add-skill",
-              "blocks": [{ "type": "link", "href": "/f/employee-skill-add?employeeId={{params.id|url}}", "text": { "en": "Add a skill", "fa": "افزودن مهارت" } }]
-            },
+            { "id": "h-skills", "blocks": [{ "level": 6, "text": { "en": "Skills", "fa": "مهارت‌ها" } }] },
+            { "id": "add-skill", "blocks": [{ "href": "/f/employee-skill-add?employeeId={{params.id|url}}", "text": { "en": "Add a skill", "fa": "افزودن مهارت" } }] },
             { "id": "skills", "component": "def:employee-skills", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "h-quals", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" } }] },
+            { "id": "h-quals", "blocks": [{ "level": 6, "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" } }] },
             {
               "id": "add-qual",
-              "blocks": [{ "type": "link", "href": "/f/employee-qualification-add?employeeId={{params.id|url}}", "text": { "en": "Add a qualification", "fa": "افزودن صلاحیت" } }]
+              "blocks": [{ "href": "/f/employee-qualification-add?employeeId={{params.id|url}}", "text": { "en": "Add a qualification", "fa": "افزودن صلاحیت" } }]
             },
             { "id": "qualifications", "component": "def:employee-qualifications", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "h-certs", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Certifications", "fa": "گواهینامه‌ها" } }] },
+            { "id": "h-certs", "blocks": [{ "level": 6, "text": { "en": "Certifications", "fa": "گواهینامه‌ها" } }] },
             {
               "id": "add-cert",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/employee-certification-add?employeeId={{params.id|url}}",
-                  "text": { "en": "Add a certification", "fa": "افزودن گواهینامه" }
-                }
-              ]
+              "blocks": [{ "href": "/f/employee-certification-add?employeeId={{params.id|url}}", "text": { "en": "Add a certification", "fa": "افزودن گواهینامه" } }]
             },
             { "id": "certifications", "component": "def:employee-certifications", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "h-rates", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Labor rates", "fa": "نرخ دستمزد" } }] },
+            { "id": "h-rates", "blocks": [{ "level": 6, "text": { "en": "Labor rates", "fa": "نرخ دستمزد" } }] },
             {
               "id": "add-rate",
-              "blocks": [{ "type": "link", "href": "/f/employee-labor-rate?employeeId={{params.id|url}}", "text": { "en": "Set a new labor rate", "fa": "ثبت نرخ دستمزد جدید" } }]
+              "blocks": [{ "href": "/f/employee-labor-rate?employeeId={{params.id|url}}", "text": { "en": "Set a new labor rate", "fa": "ثبت نرخ دستمزد جدید" } }]
             },
             { "id": "rates", "component": "def:employee-labor-rates", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "h-team", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Team history", "fa": "تاریخچه تیم" } }] },
+            { "id": "h-team", "blocks": [{ "level": 6, "text": { "en": "Team history", "fa": "تاریخچه تیم" } }] },
             {
               "id": "team-history",
               "component": "data-grid",

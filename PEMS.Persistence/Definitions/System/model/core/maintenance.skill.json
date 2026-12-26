@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -36,8 +36,8 @@
         "title": { "en": "Skills", "fa": "مهارت‌ها" },
         "description": { "en": "Skills list (page definition)", "fa": "فهرست مهارت‌ها (تعریف صفحه)" },
         "columns": [
-          { "key": "name", "width": 260, "header": null },
-          { "key": "discipline", "width": 180, "header": null },
+          { "key": "name", "width": 260 },
+          { "key": "discipline", "width": 180 },
           { "key": "description", "width": 320, "header": null },
           { "key": "isActive", "width": 100 }
         ],
@@ -67,11 +67,7 @@
         "title": { "en": "Skills", "fa": "مهارت‌ها" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": [
-          { "key": "name", "width": 260, "header": null },
-          { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
-          { "key": "isActive", "width": 80 }
-        ],
+        "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
         "buttons": [
           {
             "key": "toggle",

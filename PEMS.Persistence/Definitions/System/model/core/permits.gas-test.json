@@ -25,7 +25,7 @@
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
-      { "slug": "location", "type": "text", "title": { "fa": "محل تست", "en": "Location" }, "required": true },
+      { "slug": "location", "title": { "fa": "محل تست", "en": "Location" }, "required": true },
       { "slug": "tested-at", "type": "datetime", "title": { "fa": "زمان تست", "en": "Tested at" }, "required": true },
       {
         "slug": "tester",
@@ -37,11 +37,11 @@
         "required": true,
         "default": "$employee"
       },
-      { "slug": "instrument-tag", "type": "text", "title": { "fa": "شماره دستگاه", "en": "Instrument tag" } },
+      { "slug": "instrument-tag", "title": { "fa": "شماره دستگاه", "en": "Instrument tag" } },
       { "slug": "instrument-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون دستگاه", "en": "Instrument calibration due" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "valid-until", "type": "datetime", "title": { "fa": "معتبر تا", "en": "Valid until" } },
-      { "slug": "invalidation-reason", "type": "text", "title": { "fa": "دلیل ابطال", "en": "Invalidation reason" }, "multiline": true }
+      { "slug": "invalidation-reason", "title": { "fa": "دلیل ابطال", "en": "Invalidation reason" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

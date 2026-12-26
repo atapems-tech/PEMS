@@ -9,7 +9,7 @@
     "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "maintenance-master-data", "origin": { "kind": "page", "key": "maintenance-master-data" } },
+    "screen": { "module": "core", "slug": "maintenance-master-data" },
     "menu": { "in": "sec.cmms", "order": 120, "key": "cmms.masterdata", "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه نگهداری" }, "icon": "bi-collection" },
     "pages": {
       "maintenance-master-data": {
@@ -23,15 +23,15 @@
             {
               "id": "h-groups",
               "tab": { "key": "groups", "label": { "en": "Maintenance Groups", "fa": "گروه‌های تعمیراتی" }, "icon": "bi-diagram-3", "default": true, "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" }, "level": 3 }]
             },
             {
               "id": "new-groups",
               "tab": { "key": "groups", "label": { "en": "Maintenance Groups", "fa": "گروه‌های تعمیراتی" }, "icon": "bi-diagram-3", "default": true },
               "blocks": [
-                { "type": "link", "href": "/f/mmd-create-group", "text": { "en": "Create group", "fa": "ایجاد گروه تعمیراتی" } },
-                { "type": "link", "href": "/f/mmd-create-sub-group", "text": { "en": "Create sub group", "fa": "ایجاد زیرگروه تعمیراتی" } },
-                { "type": "link", "href": "/f/mmd-move-group", "text": { "en": "Move group", "fa": "جابه‌جایی گروه تعمیراتی" } }
+                { "href": "/f/mmd-create-group", "text": { "en": "Create group", "fa": "ایجاد گروه تعمیراتی" } },
+                { "href": "/f/mmd-create-sub-group", "text": { "en": "Create sub group", "fa": "ایجاد زیرگروه تعمیراتی" } },
+                { "href": "/f/mmd-move-group", "text": { "en": "Move group", "fa": "جابه‌جایی گروه تعمیراتی" } }
               ]
             },
             {
@@ -42,23 +42,23 @@
             {
               "id": "h-skills",
               "tab": { "key": "skills", "label": { "en": "Skills", "fa": "مهارت‌ها" }, "icon": "bi-mortarboard", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Skills", "fa": "مهارت‌ها" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Skills", "fa": "مهارت‌ها" }, "level": 3 }]
             },
             {
               "id": "new-skills",
               "tab": { "key": "skills", "label": { "en": "Skills", "fa": "مهارت‌ها" }, "icon": "bi-mortarboard" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-skill", "text": { "en": "Create skill", "fa": "ایجاد مهارت" } }]
+              "blocks": [{ "href": "/f/mmd-create-skill", "text": { "en": "Create skill", "fa": "ایجاد مهارت" } }]
             },
             { "id": "g-skills", "component": "def:mmd-skills", "tab": { "key": "skills", "label": { "en": "Skills", "fa": "مهارت‌ها" }, "icon": "bi-mortarboard" } },
             {
               "id": "h-qualifications",
               "tab": { "key": "qualifications", "label": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "icon": "bi-patch-check", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "level": 3 }]
             },
             {
               "id": "new-qualifications",
               "tab": { "key": "qualifications", "label": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "icon": "bi-patch-check" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-qualification", "text": { "en": "Create qualification", "fa": "ایجاد صلاحیت" } }]
+              "blocks": [{ "href": "/f/mmd-create-qualification", "text": { "en": "Create qualification", "fa": "ایجاد صلاحیت" } }]
             },
             {
               "id": "g-qualifications",
@@ -68,12 +68,12 @@
             {
               "id": "h-certifications",
               "tab": { "key": "certifications", "label": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "icon": "bi-award", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "level": 3 }]
             },
             {
               "id": "new-certifications",
               "tab": { "key": "certifications", "label": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "icon": "bi-award" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-certification", "text": { "en": "Create certification", "fa": "ایجاد گواهینامه" } }]
+              "blocks": [{ "href": "/f/mmd-create-certification", "text": { "en": "Create certification", "fa": "ایجاد گواهینامه" } }]
             },
             {
               "id": "g-certifications",
@@ -83,12 +83,12 @@
             {
               "id": "h-maintenance-types",
               "tab": { "key": "maintenance-types", "label": { "en": "Maintenance Types", "fa": "انواع نگهداری" }, "icon": "bi-tags", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Maintenance types", "fa": "انواع نگهداری" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Maintenance types", "fa": "انواع نگهداری" }, "level": 3 }]
             },
             {
               "id": "new-maintenance-types",
               "tab": { "key": "maintenance-types", "label": { "en": "Maintenance Types", "fa": "انواع نگهداری" }, "icon": "bi-tags" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" } }]
+              "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" } }]
             },
             {
               "id": "g-maintenance-types",
@@ -98,18 +98,12 @@
             {
               "id": "h-strategy-types",
               "tab": { "key": "strategy-types", "label": { "en": "Strategy Types", "fa": "انواع استراتژی" }, "icon": "bi-diagram-2", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Strategy types", "fa": "انواع استراتژی" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Strategy types", "fa": "انواع استراتژی" }, "level": 3 }]
             },
             {
               "id": "new-strategy-types",
               "tab": { "key": "strategy-types", "label": { "en": "Strategy Types", "fa": "انواع استراتژی" }, "icon": "bi-diagram-2" },
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/mmd-create-maintenance-strategy-type",
-                  "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" }
-                }
-              ]
+              "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" } }]
             },
             {
               "id": "g-strategy-types",
@@ -119,12 +113,12 @@
             {
               "id": "h-equipment-classes",
               "tab": { "key": "equipment-classes", "label": { "en": "Equipment Classes", "fa": "کلاس‌های تجهیز" }, "icon": "bi-gear", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "level": 3 }]
             },
             {
               "id": "new-equipment-classes",
               "tab": { "key": "equipment-classes", "label": { "en": "Equipment Classes", "fa": "کلاس‌های تجهیز" }, "icon": "bi-gear" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-equipment-class", "text": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" } }]
+              "blocks": [{ "href": "/f/mmd-create-equipment-class", "text": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" } }]
             },
             {
               "id": "g-equipment-classes",
@@ -134,12 +128,12 @@
             {
               "id": "h-standards",
               "tab": { "key": "standards", "label": { "en": "Standard References", "fa": "مراجع استاندارد" }, "icon": "bi-journal-check", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Standard references", "fa": "استانداردهای مرجع" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Standard references", "fa": "استانداردهای مرجع" }, "level": 3 }]
             },
             {
               "id": "new-standards",
               "tab": { "key": "standards", "label": { "en": "Standard References", "fa": "مراجع استاندارد" }, "icon": "bi-journal-check" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-standard-reference", "text": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" } }]
+              "blocks": [{ "href": "/f/mmd-create-standard-reference", "text": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" } }]
             },
             {
               "id": "g-standards",
@@ -149,12 +143,12 @@
             {
               "id": "h-activities",
               "tab": { "key": "activities", "label": { "en": "Activities", "fa": "فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" }, "level": 3 }]
             },
             {
               "id": "new-activities",
               "tab": { "key": "activities", "label": { "en": "Activities", "fa": "فعالیت‌ها" }, "icon": "bi-list-task" },
-              "blocks": [{ "type": "link", "href": "/f/mmd-create-maintenance-activity", "text": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" } }]
+              "blocks": [{ "href": "/f/mmd-create-maintenance-activity", "text": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" } }]
             },
             {
               "id": "g-activities",
@@ -164,7 +158,7 @@
             {
               "id": "h-failure-modes",
               "tab": { "key": "failure-modes", "label": { "en": "Failure Modes", "fa": "حالت‌های خرابی" }, "icon": "bi-exclamation-triangle", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Failure modes", "fa": "حالت‌های خرابی" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Failure modes", "fa": "حالت‌های خرابی" }, "level": 3 }]
             },
             {
               "id": "g-failure-modes",
@@ -174,7 +168,7 @@
             {
               "id": "h-pm-templates",
               "tab": { "key": "pm-templates", "label": { "en": "PM Templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "icon": "bi-calendar-check", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "level": 3 }]
             },
             {
               "id": "g-pm-templates",
@@ -184,14 +178,14 @@
             {
               "id": "h-evaluation-profiles",
               "tab": { "key": "evaluation-profiles", "label": { "en": "Evaluation Profiles", "fa": "پروفایل‌های ارزیابی" }, "icon": "bi-sliders", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" }, "level": 3 }]
             },
             {
               "id": "new-evaluation-profiles",
               "tab": { "key": "evaluation-profiles", "label": { "en": "Evaluation Profiles", "fa": "پروفایل‌های ارزیابی" }, "icon": "bi-sliders" },
               "blocks": [
-                { "type": "link", "href": "/f/mmd-create-evaluation-profile", "text": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" } },
-                { "type": "link", "href": "/f/mmd-add-evaluation-limit", "text": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" } }
+                { "href": "/f/mmd-create-evaluation-profile", "text": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" } },
+                { "href": "/f/mmd-add-evaluation-limit", "text": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" } }
               ]
             },
             {
@@ -202,7 +196,7 @@
             {
               "id": "h-evaluation-limits",
               "tab": { "key": "evaluation-profiles", "label": { "en": "Evaluation Profiles", "fa": "پروفایل‌های ارزیابی" }, "icon": "bi-sliders" },
-              "blocks": [{ "type": "heading", "text": { "en": "Evaluation limits", "fa": "حدود ارزیابی" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Evaluation limits", "fa": "حدود ارزیابی" }, "level": 3 }]
             },
             {
               "id": "g-evaluation-limits",
@@ -212,22 +206,14 @@
             {
               "id": "h-condition-priorities",
               "tab": { "key": "priority-mappings", "label": { "en": "Priority Mapping", "fa": "نگاشت اولویت" }, "icon": "bi-flag", "showCount": true },
-              "blocks": [{ "type": "heading", "text": { "en": "Condition to priority", "fa": "وضعیت به اولویت" }, "level": 3 }]
+              "blocks": [{ "text": { "en": "Condition to priority", "fa": "وضعیت به اولویت" }, "level": 3 }]
             },
             {
               "id": "new-condition-priorities",
               "tab": { "key": "priority-mappings", "label": { "en": "Priority Mapping", "fa": "نگاشت اولویت" }, "icon": "bi-flag" },
               "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/mmd-create-condition-priority-mapping",
-                  "text": { "en": "Create condition priority mapping", "fa": "ایجاد نگاشت وضعیت به اولویت" }
-                },
-                {
-                  "type": "link",
-                  "href": "/f/mmd-update-condition-priority-mapping",
-                  "text": { "en": "Update condition priority mapping", "fa": "ویرایش نگاشت وضعیت به اولویت" }
-                }
+                { "href": "/f/mmd-create-condition-priority-mapping", "text": { "en": "Create condition priority mapping", "fa": "ایجاد نگاشت وضعیت به اولویت" } },
+                { "href": "/f/mmd-update-condition-priority-mapping", "text": { "en": "Update condition priority mapping", "fa": "ویرایش نگاشت وضعیت به اولویت" } }
               ]
             },
             {

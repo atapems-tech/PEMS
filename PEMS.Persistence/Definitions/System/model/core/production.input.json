@@ -45,7 +45,7 @@
         "labelWith": "model"
       },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true }
+      { "slug": "notes", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [

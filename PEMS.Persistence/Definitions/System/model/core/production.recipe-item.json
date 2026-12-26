@@ -29,11 +29,10 @@
     "fields": [
       { "slug": "production-recipe", "type": "lookup", "title": { "en": "Recipe ID", "fa": "فرمول" }, "target": "production.recipe", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "en": "Sequence", "fa": "ترتیب" }, "default": 10, "min": 1, "defaultInsteadOfRefuse": true },
-      { "slug": "material-code", "type": "text", "title": { "en": "Component code", "fa": "کد قلم" }, "maxLength": 64, "required": true },
-      { "slug": "material-name", "type": "text", "title": { "en": "Component name", "fa": "نام قلم" }, "maxLength": 200, "required": true },
+      { "slug": "material-code", "title": { "en": "Component code", "fa": "کد قلم" }, "maxLength": 64, "required": true },
+      { "slug": "material-name", "title": { "en": "Component name", "fa": "نام قلم" }, "maxLength": 200, "required": true },
       {
         "slug": "item-type",
-        "type": "text",
         "title": { "en": "Item type", "fa": "نوع قلم" },
         "choices": [
           { "slug": "raw-material", "value": "RawMaterial", "title": { "fa": "ماده اولیه", "en": "Raw material" } },
@@ -45,17 +44,16 @@
         "default": "Input"
       },
       {
+        "scale": 4,
         "slug": "standard-quantity-per-base",
         "type": "decimal",
         "title": { "en": "Quantity per base output", "fa": "مقدار به ازای خروجی پایه" },
-        "precision": 18,
-        "scale": 4,
         "default": 0
       },
-      { "slug": "unit", "type": "text", "maxLength": 32, "default": "KG" },
-      { "slug": "scrap-allowance-percent", "type": "decimal", "title": { "en": "Scrap allowance (%)", "fa": "درصد پرت مجاز" }, "precision": 6, "scale": 2, "default": 0 },
+      { "slug": "unit", "maxLength": 32, "default": "KG" },
+      { "precision": 6, "slug": "scrap-allowance-percent", "type": "decimal", "title": { "en": "Scrap allowance (%)", "fa": "درصد پرت مجاز" }, "default": 0 },
       { "slug": "is-critical", "type": "bool", "title": { "en": "Critical component", "fa": "قلم بحرانی" }, "default": false },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
+      { "slug": "notes", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -74,7 +72,7 @@
           { "key": "materialName", "header": { "en": "Component", "fa": "نام قلم" }, "width": 220 },
           { "key": "itemType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
           { "key": "standardQuantityPerBase", "header": { "en": "Qty / base", "fa": "مقدار پایه" }, "width": 110 },
-          { "key": "unit", "header": null },
+          { "key": "unit" },
           { "key": "scrapAllowancePercent", "header": { "en": "Scrap %", "fa": "پرت ٪" }, "width": 90 },
           { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
           { "key": "notes", "width": 200 }

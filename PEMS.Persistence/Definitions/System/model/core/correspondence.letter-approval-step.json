@@ -30,7 +30,6 @@
       },
       {
         "slug": "status",
-        "type": "text",
         "maxLength": 20,
         "choices": [
           { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
@@ -39,7 +38,7 @@
         ]
       },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم‌گیری", "en": "Decided" } },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" } }
+      { "slug": "comment", "title": { "fa": "نظر", "en": "Comment" } }
     ],
     "rules": {
       "validation": [

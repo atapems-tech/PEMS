@@ -14,8 +14,7 @@
         "recordType": "services-cleaning-checklist-line",
         "columns": { "checklistId": "checklist", "itemId": "item", "doneDays": "done-days", "donePct": "done-pct", "itemOrder": "item-order" },
         "views": [{ "key": "services-cleaning-checklist-line", "columns": { "itemName": "item" } }]
-      },
-      "origin": { "kind": "model", "key": "services.cleaning-checklist-line", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" }, "required": true, "target": "services.cleaning-checklist" },
@@ -34,14 +33,14 @@
         "formula": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
       },
       {
+        "precision": 5,
+        "scale": 1,
         "slug": "done-pct",
         "type": "decimal",
         "title": { "fa": "درصد انجام", "en": "Done %" },
-        "precision": 5,
-        "scale": 1,
         "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
       },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
+      { "slug": "remarks", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "form": {

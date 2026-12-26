@@ -14,16 +14,15 @@
         "recordType": "maturity-row",
         "columns": { "assessmentId": "assessment", "subProcess": "sub-process", "currentLevel": "current-level", "targetLevel": "target-level" },
         "views": [{ "key": "maturity-rows", "columns": { "assessmentIdName": "assessment" } }]
-      },
-      "origin": { "kind": "model", "key": "maturity.row", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "assessment", "type": "lookup", "title": { "en": "Assessment", "fa": "ارزیابی" }, "required": true, "target": "maturity.assessment" },
-      { "slug": "sub-process", "type": "text", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200, "required": true },
+      { "slug": "sub-process", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200, "required": true },
       { "slug": "current-level", "type": "number", "title": { "en": "Current level", "fa": "سطح فعلی" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "evidence", "type": "text", "title": { "en": "Evidence (document, record, indicator)", "fa": "شواهد (سند، سابقه، شاخص)" }, "multiline": true },
+      { "slug": "evidence", "title": { "en": "Evidence (document, record, indicator)", "fa": "شواهد (سند، سابقه، شاخص)" }, "multiline": true },
       { "slug": "target-level", "type": "number", "title": { "en": "Target level", "fa": "سطح هدف" }, "min": 1, "max": 5 },
-      { "slug": "action", "type": "text", "title": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "multiline": true }
+      { "slug": "action", "title": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "multiline": true }
     ],
     "list": {
       "maturity.row.list": {

@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "تصویب برنامه‌ی سالانه", "en": "Annual plan approval" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "annual-plan",
-      "origin": { "kind": "workflow", "key": "supply.annual-plan", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "annual-plan" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "بررسی پیش‌نویس", "en": "Draft review" }, "initial": true },
       { "slug": "approval", "title": { "fa": "تصویب", "en": "Approval" } },

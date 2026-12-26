@@ -10,15 +10,14 @@
       "module": "survey",
       "slug": "questionnaire",
       "titleField": "title",
-      "legacy": { "recordType": "survey-questionnaire", "columns": { "titleFa": "title-fa", "descriptionFa": "description-fa" }, "views": [{ "key": "survey-questionnaire" }] },
-      "origin": { "kind": "model", "key": "survey.questionnaire", "props": ["titleField", "fields", "legacy"] }
+      "legacy": { "recordType": "survey-questionnaire", "columns": { "titleFa": "title-fa", "descriptionFa": "description-fa" }, "views": [{ "key": "survey-questionnaire" }] }
     },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
-      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }
+      { "slug": "title", "maxLength": 200, "required": true },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
+      { "slug": "description-fa", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }
     ],
     "list": {
       "survey.questionnaire.list": {
@@ -54,8 +53,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/survey/question/new?questionnaire={{params.id}}", "text": { "fa": "افزودن پرسش", "en": "Add a question" } },
-                  { "type": "link", "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/survey/question/new?questionnaire={{params.id}}", "text": { "fa": "افزودن پرسش", "en": "Add a question" } },
+                  { "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -66,7 +65,6 @@
                 "id": "questions",
                 "title": { "fa": "پرسش‌ها", "en": "Questions" },
                 "url": "/d/survey.question?f.questionnaire={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "item-order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 70, "type": "number" },
                   { "key": "text", "header": { "fa": "پرسش", "en": "Question" }, "width": 280 },
@@ -82,7 +80,7 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "edit", "url": "/survey/question/{id}/edit", "method": "get" },
+                      { "key": "edit", "url": "/survey/question/{id}/edit" },
                       {
                         "key": "delete",
                         "url": "/a/survey.question.delete",

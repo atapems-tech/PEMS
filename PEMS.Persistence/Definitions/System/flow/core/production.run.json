@@ -9,7 +9,7 @@
     "en": "Planned, in progress, paused or on hold and resumed, completed (with at least one output) or cancelled; the start of the first run moves a released order to in progress."
   },
   "payload": {
-    "flow": { "slug": "run", "model": "run", "origin": { "kind": "workflow", "key": "production.run", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "run", "model": "run" },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "InProgress" } },

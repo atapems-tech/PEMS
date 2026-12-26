@@ -17,15 +17,14 @@
         "recordType": "productivity-readiness",
         "columns": { "programId": "program", "assessDate": "assess-date", "affectedUnits": "affected-units", "mainGap": "main-gap" },
         "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.readiness", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": { "en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "RD-{seq:2}" },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "RD-{seq:2}" },
       { "slug": "program", "type": "lookup", "title": { "en": "Program", "fa": "برنامه" }, "required": true, "target": "productivity.program" },
       { "slug": "assess-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" } },
-      { "slug": "affected-units", "type": "text", "title": { "en": "Affected units", "fa": "واحدهای متأثر" }, "maxLength": 500 },
+      { "slug": "affected-units", "title": { "en": "Affected units", "fa": "واحدهای متأثر" }, "maxLength": 500 },
       { "slug": "people", "type": "number", "title": { "en": "People affected", "fa": "تعداد افراد متأثر" }, "min": 0 },
       { "slug": "assessor", "type": "user", "title": { "en": "Assessor", "fa": "ارزیاب" } },
       { "slug": "awareness", "type": "number", "title": { "en": "Awareness (1-5)", "fa": "آگاهی (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
@@ -33,7 +32,7 @@
       { "slug": "knowledge", "type": "number", "title": { "en": "Knowledge (1-5)", "fa": "دانش (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
       { "slug": "ability", "type": "number", "title": { "en": "Ability (1-5)", "fa": "توانایی (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
       { "slug": "reinforcement", "type": "number", "title": { "en": "Reinforcement (1-5)", "fa": "تقویت (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "evidence", "type": "text", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true },
+      { "slug": "evidence", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true },
       {
         "slug": "main-gap",
         "type": "choice",
@@ -103,8 +102,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/readiness/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/readiness/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
@@ -115,7 +114,6 @@
                 "id": "productivity-readiness-action",
                 "title": { "en": "Actions", "fa": "اقدام‌ها" },
                 "url": "/d/productivity.readiness-action?f.readiness={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
                   { "key": "component-choice_label", "header": { "en": "ADKAR component", "fa": "مؤلفه‌ی ADKAR" }, "width": 160 },

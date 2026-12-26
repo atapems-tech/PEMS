@@ -6,7 +6,7 @@
   "title": { "en": "Discipline workspaces", "fa": "فضای کاری دیسیپلین‌ها" },
   "description": { "en": "Discipline workspaces list (page definition)", "fa": "فهرست فضای کاری دیسیپلین‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "discipline-workspaces", "origin": { "kind": "page", "key": "discipline-workspaces" } },
+    "screen": { "module": "core", "slug": "discipline-workspaces" },
     "menu": { "in": "sec.eng", "order": 130, "key": "eng.disciplines", "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" }, "icon": "bi-diagram-3" },
     "pages": {
       "discipline-workspaces": {

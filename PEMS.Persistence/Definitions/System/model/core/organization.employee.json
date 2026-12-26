@@ -36,9 +36,9 @@
       }
     },
     "fields": [
-      { "slug": "personnel-code", "type": "text", "title": { "en": "Personnel code", "fa": "کد پرسنلی" }, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "first-name", "type": "text", "title": { "en": "First name", "fa": "نام" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
-      { "slug": "last-name", "type": "text", "title": { "en": "Last name", "fa": "نام خانوادگی" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
+      { "slug": "personnel-code", "title": { "en": "Personnel code", "fa": "کد پرسنلی" }, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "first-name", "title": { "en": "First name", "fa": "نام" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
+      { "slug": "last-name", "title": { "en": "Last name", "fa": "نام خانوادگی" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
       {
         "slug": "department",
         "type": "lookup",
@@ -66,7 +66,6 @@
       },
       {
         "slug": "job-title",
-        "type": "text",
         "title": { "en": "Title on file", "fa": "عنوان ثبت‌شده" },
         "maxLength": 200,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -74,7 +73,6 @@
       },
       {
         "slug": "email",
-        "type": "text",
         "title": { "en": "Email", "fa": "ایمیل" },
         "maxLength": 200,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -82,7 +80,6 @@
       },
       {
         "slug": "phone",
-        "type": "text",
         "title": { "en": "Phone", "fa": "تلفن" },
         "maxLength": 50,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -122,7 +119,6 @@
       },
       {
         "slug": "location",
-        "type": "text",
         "title": { "en": "Location", "fa": "مکان" },
         "maxLength": 200,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -130,7 +126,6 @@
       },
       {
         "slug": "shift",
-        "type": "text",
         "title": { "en": "Shift", "fa": "شیفت" },
         "maxLength": 100,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -138,14 +133,13 @@
       },
       {
         "slug": "home-address",
-        "type": "text",
         "title": { "en": "Home address", "fa": "نشانی منزل" },
         "maxLength": 500,
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "signature", "type": "text", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
-      { "slug": "photo-path", "type": "text", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
+      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
+      { "slug": "photo-path", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

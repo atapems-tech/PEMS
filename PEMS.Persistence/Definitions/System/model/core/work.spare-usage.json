@@ -29,10 +29,10 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "مقدار" }, "precision": 18, "scale": 3, "required": true },
-      { "slug": "unit-cost", "type": "decimal", "title": { "en": "Unit cost", "fa": "هزینه واحد" }, "precision": 18, "scale": 2 },
-      { "slug": "total-cost", "type": "decimal", "title": { "en": "Total cost", "fa": "هزینه کل" }, "precision": 18, "scale": 2 },
-      { "slug": "returned-quantity", "type": "decimal", "title": { "en": "Returned quantity", "fa": "مقدار برگشتی" }, "precision": 18, "scale": 2 },
+      { "scale": 3, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "مقدار" }, "required": true },
+      { "slug": "unit-cost", "type": "decimal", "title": { "en": "Unit cost", "fa": "هزینه واحد" } },
+      { "slug": "total-cost", "type": "decimal", "title": { "en": "Total cost", "fa": "هزینه کل" } },
+      { "slug": "returned-quantity", "type": "decimal", "title": { "en": "Returned quantity", "fa": "مقدار برگشتی" } },
       { "slug": "usage-date", "type": "datetime", "title": { "en": "Usage date", "fa": "تاریخ مصرف" }, "required": true }
     ],
     "access": {

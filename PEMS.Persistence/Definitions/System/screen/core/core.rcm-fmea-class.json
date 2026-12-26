@@ -6,7 +6,7 @@
   "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "description": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea-class", "origin": { "kind": "page", "key": "rcm-fmea-class" } },
+    "screen": { "module": "core", "slug": "rcm-fmea-class" },
     "pages": {
       "rcm-fmea-class": {
         "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
@@ -35,7 +35,7 @@
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": { "id": "rcm-links", "blocks": [{ "type": "link", "href": "/p/rcm-fmea", "text": { "en": "Back to the coverage matrix", "fa": "بازگشت به ماتریس پوشش" } }] }
+              "inputs": { "id": "rcm-links", "blocks": [{ "href": "/p/rcm-fmea", "text": { "en": "Back to the coverage matrix", "fa": "بازگشت به ماتریس پوشش" } }] }
             },
             {
               "id": "functional-actions",
@@ -44,18 +44,16 @@
                 "id": "rcm-functional-actions",
                 "blocks": [
                   {
-                    "type": "link",
                     "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" }
                   },
                   {
-                    "type": "link",
                     "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" }
                   }
                 ]
               },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
             },
             {
               "id": "fr",
@@ -68,7 +66,7 @@
                 "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }],
                 "density": "compact"
               },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
             },
             {
               "id": "ff",
@@ -86,7 +84,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
             },
             {
               "id": "fmea-actions",
@@ -94,15 +92,11 @@
               "inputs": {
                 "id": "rcm-fmea-actions",
                 "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}",
-                    "text": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" }
-                  },
-                  { "type": "link", "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}", "text": { "en": "Add an FMEA item", "fa": "افزودن مورد FMEA" } }
+                  { "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}", "text": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" } },
+                  { "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}", "text": { "en": "Add an FMEA item", "fa": "افزودن مورد FMEA" } }
                 ]
               },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check" }
             },
             {
               "id": "fmea",
@@ -120,30 +114,19 @@
                   { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                   { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 240,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "submit",
                         "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
                         "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.status == 'DRAFT'"
                       },
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      },
+                      { "key": "approve", "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
                       {
                         "key": "reject",
                         "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
                         "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.status == 'UNDER_REVIEW'"
                       }
                     ]
@@ -151,7 +134,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check" }
             },
             {
               "id": "items",
@@ -175,7 +158,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check" }
             },
             {
               "id": "rcm-actions",
@@ -184,14 +167,13 @@
                 "id": "rcm-rcm-actions",
                 "blocks": [
                   {
-                    "type": "link",
                     "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New RCM draft (from an approved FMEA)", "fa": "پیش‌نویس RCM جدید (از FMEA تاییدشده)" }
                   },
-                  { "type": "link", "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}", "text": { "en": "Add an RCM decision", "fa": "افزودن تصمیم RCM" } }
+                  { "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}", "text": { "en": "Add an RCM decision", "fa": "افزودن تصمیم RCM" } }
                 ]
               },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3" }
             },
             {
               "id": "rcm",
@@ -209,30 +191,19 @@
                   { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                   { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 240,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
                       {
                         "key": "submit",
                         "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
                         "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.status == 'DRAFT'"
                       },
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'UNDER_REVIEW'"
-                      },
+                      { "key": "approve", "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
                       {
                         "key": "reject",
                         "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
                         "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.status == 'UNDER_REVIEW'"
                       }
                     ]
@@ -240,7 +211,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3" }
             },
             {
               "id": "decisions",
@@ -259,23 +230,13 @@
                   { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
                   { "field": "statusText", "width": 110 },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 220,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      {
-                        "key": "approve",
-                        "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
-                        "showWhen": "row.status == 'DRAFT'"
-                      },
+                      { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
                       {
                         "key": "apply",
                         "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
                         "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                        "method": "get",
                         "showWhen": "row.status == 'APPROVED'"
                       }
                     ]
@@ -283,7 +244,7 @@
                 ],
                 "density": "compact"
               },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3" }
             }
           ]
         },

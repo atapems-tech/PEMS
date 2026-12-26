@@ -6,7 +6,7 @@
   "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
   "description": { "en": "Open or close a definition for a role without a deploy", "fa": "باز یا بستن تعریف برای نقش" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-grants", "origin": { "kind": "page", "key": "definition-grants" } },
+    "screen": { "module": "core", "slug": "definition-grants" },
     "pages": {
       "definition-grants": {
         "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
@@ -19,7 +19,7 @@
           { "key": "RoleName", "header": { "en": "Role", "fa": "نقش" }, "width": 200 },
           { "key": "Effect", "header": { "en": "Effect", "fa": "اثر" }, "width": 90 },
           { "key": "Reason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 300 },
-          { "key": "CreatedBy", "header": { "en": "By", "fa": "توسط" }, "width": 140 },
+          { "key": "CreatedBy", "header": { "en": "By", "fa": "توسط" } },
           { "key": "CreatedDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" }
         ],
         "args": { "idField": "DefinitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },

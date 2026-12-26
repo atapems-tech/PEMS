@@ -15,13 +15,12 @@
         "columns": { "titleFa": "title-fa", "displayOrder": "display-order" },
         "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
         "views": [{ "key": "services-pantry-item" }]
-      },
-      "origin": { "kind": "model", "key": "services.pantry-item", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 100, "required": true },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
       {
         "slug": "frequency",

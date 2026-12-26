@@ -18,10 +18,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "code", "maxLength": 30, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name-fa", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "parent", "type": "lookup", "title": { "en": "Parent class", "fa": "کلاس والد" }, "target": "assets.equipment-class", "tree": true, "maxDepth": 20 },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
@@ -42,12 +42,7 @@
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
-          { "key": "nameFa", "width": 300 },
-          { "key": "isActive", "width": 80 }
-        ],
+        "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
         "buttons": [
           {
             "key": "toggle",
@@ -113,8 +108,8 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } }
+                { "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } }
               ]
             },
             {
@@ -128,10 +123,10 @@
                 "columns": [
                   { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 170, "type": "number" },
                   { "key": "classesWithActivities", "header": { "en": "With activities", "fa": "دارای فعالیت" }, "width": 130, "type": "number" },
-                  { "key": "classesWithPmTemplates", "header": { "en": "With PM templates", "fa": "دارای PM" }, "width": 140, "type": "number" },
+                  { "key": "classesWithPmTemplates", "header": { "en": "With PM templates", "fa": "دارای PM" }, "type": "number" },
                   { "key": "classesWithFailureModes", "header": { "en": "With failure modes", "fa": "دارای حالت خرابی" }, "width": 150, "type": "number" },
-                  { "key": "classesWithStandards", "header": { "en": "With standards", "fa": "دارای استاندارد" }, "width": 140, "type": "number" },
-                  { "key": "classesWithJobPlans", "header": { "en": "With job plans", "fa": "دارای Job Plan" }, "width": 140, "type": "number" },
+                  { "key": "classesWithStandards", "header": { "en": "With standards", "fa": "دارای استاندارد" }, "type": "number" },
+                  { "key": "classesWithJobPlans", "header": { "en": "With job plans", "fa": "دارای Job Plan" }, "type": "number" },
                   { "key": "activityCoveragePercent", "header": { "en": "Activities (%)", "fa": "فعالیت (٪)" }, "width": 110, "type": "number" },
                   { "key": "pmTemplateCoveragePercent", "header": { "en": "PM templates (%)", "fa": "PM (٪)" }, "width": 120, "type": "number" },
                   { "key": "failureModeCoveragePercent", "header": { "en": "Failure modes (%)", "fa": "حالت خرابی (٪)" }, "width": 130, "type": "number" },
@@ -146,7 +141,6 @@
               "inputs": {
                 "id": "classes",
                 "url": "/d/classification-coverage-classes",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 110 },
                   { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },

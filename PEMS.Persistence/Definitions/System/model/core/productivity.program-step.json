@@ -23,8 +23,7 @@
             "columns": { "programIdName": "program", "kotterStepName": "kotter-step", "kotterStep": "kotter-step", "stepStatusName": "step-status", "stepStatus": "step-status" }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "productivity.program-step", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "program", "type": "lookup", "title": { "en": "Program", "fa": "برنامه" }, "required": true, "target": "productivity.program" },
@@ -44,10 +43,10 @@
           { "slug": "k8", "title": { "en": "Institute change in culture", "fa": "نهادینه‌سازی در فرهنگ" } }
         ]
       },
-      { "slug": "activity", "type": "text", "title": { "en": "Activity", "fa": "فعالیت" }, "maxLength": 300, "required": true },
+      { "slug": "activity", "title": { "en": "Activity", "fa": "فعالیت" }, "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مسئول" } },
       { "slug": "due-date", "type": "date", "title": { "en": "Time", "fa": "زمان" } },
-      { "slug": "output", "type": "text", "title": { "en": "Output", "fa": "خروجی" }, "maxLength": 300 },
+      { "slug": "output", "title": { "en": "Output", "fa": "خروجی" }, "maxLength": 300 },
       {
         "slug": "step-status",
         "type": "choice",

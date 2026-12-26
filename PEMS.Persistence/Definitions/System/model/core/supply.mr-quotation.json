@@ -28,18 +28,18 @@
       }
     },
     "fields": [
-      { "slug": "mrq-number", "type": "text", "title": { "en": "MRQ number", "fa": "شماره MRQ" }, "required": true, "maxLength": 50 },
+      { "slug": "mrq-number", "title": { "en": "MRQ number", "fa": "شماره MRQ" }, "required": true, "maxLength": 50 },
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition", "required": true },
       { "slug": "package", "type": "number", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" } },
-      { "slug": "vendor-name", "type": "text", "title": { "en": "Vendor", "fa": "تأمین‌کننده" }, "required": true, "maxLength": 200 },
+      { "slug": "vendor-name", "title": { "en": "Vendor", "fa": "تأمین‌کننده" }, "required": true, "maxLength": 200 },
       { "slug": "inquiry-date", "type": "datetime", "title": { "en": "Inquiry date", "fa": "تاریخ استعلام" } },
-      { "slug": "quoted-amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" }, "precision": 18, "scale": 2 },
-      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
-      { "slug": "quotation-status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50, "default": "Not Sent" },
-      { "slug": "technical", "type": "text", "title": { "en": "Technical", "fa": "فنی" }, "maxLength": 50, "default": "Pending" },
-      { "slug": "commercial", "type": "text", "title": { "en": "Commercial", "fa": "بازرگانی" }, "maxLength": 50, "default": "Pending" },
-      { "slug": "approval", "type": "text", "title": { "en": "Approval", "fa": "تأیید" }, "maxLength": 50, "default": "Pending" },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
+      { "slug": "quoted-amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
+      { "slug": "currency", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
+      { "slug": "quotation-status", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50, "default": "Not Sent" },
+      { "slug": "technical", "title": { "en": "Technical", "fa": "فنی" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "commercial", "title": { "en": "Commercial", "fa": "بازرگانی" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "notes", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
@@ -70,7 +70,7 @@
           { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
           "quotedAmount",
           { "key": "currency", "width": 80 },
-          { "key": "status", "type": "badge", "tones": { "Not Sent": "neutral", "Sent": "info" }, "header": null },
+          { "key": "status", "type": "badge", "tones": { "Not Sent": "neutral", "Sent": "info" } },
           "technical",
           "commercial",
           "approval"

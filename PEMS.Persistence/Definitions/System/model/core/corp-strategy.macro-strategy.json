@@ -21,20 +21,19 @@
           "changeStatus": "change-status",
           "titleFa": "title-fa"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.macro-strategy", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 13, "key": "corp-strategy-macro-strategy-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       { "slug": "strategy-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.strategy-type", "required": true },
       { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
       { "slug": "internal-factor", "type": "lookup", "title": { "fa": "عامل داخلی", "en": "Internal factor" }, "target": "corp-strategy.factor", "required": true },
       { "slug": "external-factor", "type": "lookup", "title": { "fa": "عامل خارجی", "en": "External factor" }, "target": "corp-strategy.factor", "required": true },
       { "slug": "macro-goal", "type": "lookup", "title": { "fa": "هدف کلان", "en": "Macro goal" }, "target": "corp-strategy.macro-goal" },
       { "slug": "change-status", "type": "lookup", "title": { "fa": "وضعیت تغییر", "en": "Change status" }, "target": "corp-strategy.change-status" },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
@@ -46,16 +45,7 @@
       "corp-strategy-macro-strategy": {
         "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
         "description": { "fa": "فهرست استراتژی کلان (تعریف صفحه)", "en": "Macro strategy list (page definition)" },
-        "columns": [
-          { "key": "code", "header": null },
-          "strategyTypeName",
-          "perspectiveName",
-          "title",
-          { "key": "titleFa", "header": null },
-          "changeStatusName",
-          "status",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code" }, "strategyTypeName", "perspectiveName", "title", { "key": "titleFa" }, "changeStatusName", "status", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "استراتژی کلان جدید", "en": "New macro strategy" },
@@ -147,15 +137,14 @@
               "inputs": {
                 "id": "corp-strategy-macro-strategy-workflow",
                 "url": "/d/corp-strategy-macro-strategy-workflow?f.id={{params.id|url}}",
-                "action": "/a/corp-strategy-macro-strategy-workflow-execute",
-                "history": true
+                "action": "/a/corp-strategy-macro-strategy-workflow-execute"
               }
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/corp-strategy-macro-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/corp-strategy-macro-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/corp-strategy-macro-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/corp-strategy-macro-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -165,7 +154,6 @@
                 "id": "corp-strategy-macro-strategy-macro-strategy-goal",
                 "title": { "fa": "پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link" },
                 "url": "/d/corp-strategy-macro-strategy-goal-grid?f.macroStrategyId={{params.id|url}}",
-                "idField": "id",
                 "columns": [{ "key": "macroGoalName", "header": { "fa": "هدف کلان", "en": "Macro goal" }, "width": 160 }],
                 "density": "compact"
               }
@@ -174,7 +162,6 @@
               "id": "macro-strategy-goal-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-macro-strategy-goal?macroStrategyId={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند استراتژی و هدف کلان", "en": "New: Macro strategy and goal link" }
                 }
@@ -187,7 +174,6 @@
                 "id": "corp-strategy-macro-strategy-objective",
                 "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
                 "url": "/d/corp-strategy-objective-grid?f.macroStrategyId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
@@ -203,13 +189,7 @@
             },
             {
               "id": "objective-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/corp-strategy-objective?macroStrategyId={{params.id|url}}",
-                  "text": { "fa": "جدید: هدف راهبردی", "en": "New: Strategic objective" }
-                }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-objective?macroStrategyId={{params.id|url}}", "text": { "fa": "جدید: هدف راهبردی", "en": "New: Strategic objective" } }]
             },
             {
               "id": "objective-strategy",
@@ -218,7 +198,6 @@
                 "id": "corp-strategy-macro-strategy-objective-strategy",
                 "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
                 "url": "/d/corp-strategy-objective-strategy-grid?f.macroStrategyId={{params.id|url}}",
-                "idField": "id",
                 "columns": [{ "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 }],
                 "density": "compact"
               }
@@ -227,7 +206,6 @@
               "id": "objective-strategy-new",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/corp-strategy-objective-strategy?macroStrategyId={{params.id|url}}",
                   "text": { "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان", "en": "New: Objective and macro strategy link" }
                 }
@@ -240,7 +218,6 @@
                 "id": "corp-strategy-macro-strategy-unit-strategy",
                 "title": { "fa": "استراتژی واحد", "en": "Unit strategy" },
                 "url": "/d/corp-strategy-unit-strategy-grid?f.macroStrategyId={{params.id|url}}",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
                   { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
@@ -255,13 +232,7 @@
             },
             {
               "id": "unit-strategy-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/corp-strategy-unit-strategy?macroStrategyId={{params.id|url}}",
-                  "text": { "fa": "جدید: استراتژی واحد", "en": "New: Unit strategy" }
-                }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-unit-strategy?macroStrategyId={{params.id|url}}", "text": { "fa": "جدید: استراتژی واحد", "en": "New: Unit strategy" } }]
             }
           ]
         },

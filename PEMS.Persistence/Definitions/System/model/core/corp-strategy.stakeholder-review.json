@@ -13,8 +13,7 @@
       "legacy": {
         "recordType": "corp-strategy-stakeholder-review",
         "columns": { "stakeholderId": "stakeholder", "reviewYear": "review-year", "findingFa": "finding-fa", "followUp": "follow-up", "followUpFa": "follow-up-fa" }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.stakeholder-review", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
@@ -23,17 +22,10 @@
       { "slug": "half", "type": "number", "title": { "fa": "نیمسال", "en": "Half" }, "min": 1, "max": 2, "required": true },
       { "slug": "satisfaction", "type": "number", "title": { "fa": "رضایت", "en": "Satisfaction" }, "min": 1, "max": 5 },
       { "slug": "trend", "type": "lookup", "title": { "fa": "روند", "en": "Trend" }, "target": "corp-strategy.trend" },
-      { "slug": "finding", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "multiline": true, "maxLength": 2000, "twin": "finding-fa" },
-      { "slug": "finding-fa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "multiline": true, "maxLength": 2000 },
-      {
-        "slug": "follow-up",
-        "type": "text",
-        "title": { "fa": "پیگیری (انگلیسی)", "en": "Follow-up (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "twin": "follow-up-fa"
-      },
-      { "slug": "follow-up-fa", "type": "text", "title": { "fa": "پیگیری (فارسی)", "en": "Follow-up (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "finding", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "multiline": true, "maxLength": 2000, "twin": "finding-fa" },
+      { "slug": "finding-fa", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "follow-up", "title": { "fa": "پیگیری (انگلیسی)", "en": "Follow-up (English)" }, "multiline": true, "maxLength": 2000, "twin": "follow-up-fa" },
+      { "slug": "follow-up-fa", "title": { "fa": "پیگیری (فارسی)", "en": "Follow-up (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

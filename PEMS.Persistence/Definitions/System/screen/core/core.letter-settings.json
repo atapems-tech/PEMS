@@ -6,7 +6,7 @@
   "title": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
   "description": { "en": "Personal display preferences and keyboard shortcuts for correspondence", "fa": "تنظیمات شخصی نمایش و میانبرهای صفحه‌کلید در بخش مکاتبات" },
   "payload": {
-    "screen": { "module": "core", "slug": "letter-settings", "origin": { "kind": "page", "key": "letter-settings" } },
+    "screen": { "module": "core", "slug": "letter-settings" },
     "pages": {
       "letter-settings": {
         "title": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
@@ -42,19 +42,14 @@
             {
               "id": "open-settings",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Edit display & behavior preferences", "fa": "ویرایش تنظیمات نمایش و رفتار کارتابل" }, "href": "/f/cartable-settings" }
             },
             {
               "id": "shortcuts-info",
               "blocks": [
+                { "level": 5, "text": { "en": "Keyboard shortcuts (English & Persian layouts)", "fa": "میانبرهای صفحه‌کلید (فعال در چیدمان فارسی و انگلیسی)" } },
                 {
-                  "type": "heading",
-                  "level": 5,
-                  "text": { "en": "Keyboard shortcuts (English & Persian layouts)", "fa": "میانبرهای صفحه‌کلید (فعال در چیدمان فارسی و انگلیسی)" }
-                },
-                {
-                  "type": "text",
                   "text": {
                     "en": "J / K — Next / previous letter  |  Enter — Open letter  |  X — Select row  |  S — Star  |  E — Archive for me  |  C — Compose  |  / — Search  |  Esc — Close panel",
                     "fa": "J / K — نامه‌ی بعدی / قبلی  |  Enter — باز کردن نامه  |  X — انتخاب ردیف  |  S — ستاره  |  E — بایگانی برای من  |  C — ایجاد نامه  |  / — جستجو  |  Esc — بستن پنل"

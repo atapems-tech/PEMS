@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 300, "required": true },
-      { "slug": "normalized-name", "type": "text", "title": { "fa": "نام نرمال‌شده", "en": "Compared name" }, "maxLength": 300, "normalize": ["alphanumeric", "upper"] }
+      { "slug": "name", "maxLength": 300, "required": true },
+      { "slug": "normalized-name", "title": { "fa": "نام نرمال‌شده", "en": "Compared name" }, "maxLength": 300, "normalize": ["alphanumeric", "upper"] }
     ],
     "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }
   }

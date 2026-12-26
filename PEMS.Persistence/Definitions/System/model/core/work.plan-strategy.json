@@ -18,8 +18,8 @@
       }
     },
     "fields": [
-      { "slug": "strategy-type", "type": "text", "title": { "en": "Type", "fa": "نوع" } },
-      { "slug": "consequence-category", "type": "text", "title": { "en": "Consequence", "fa": "پیامد" } },
+      { "slug": "strategy-type", "title": { "en": "Type", "fa": "نوع" } },
+      { "slug": "consequence-category", "title": { "en": "Consequence", "fa": "پیامد" } },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "en": "Hidden failure", "fa": "خرابی پنهان" } },
       {
         "slug": "owner-discipline",
@@ -29,7 +29,7 @@
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      { "slug": "required-skills", "type": "text", "title": { "en": "Required skills", "fa": "مهارت‌های لازم" } }
+      { "slug": "required-skills", "title": { "en": "Required skills", "fa": "مهارت‌های لازم" } }
     ],
     "access": {
       "everyone": ["read"],

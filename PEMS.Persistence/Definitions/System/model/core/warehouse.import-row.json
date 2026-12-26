@@ -29,9 +29,9 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "raw-mrs-no", "type": "text", "title": { "fa": "شماره‌ی MRS", "en": "MRS no" }, "multiline": true },
-      { "slug": "raw-supplier", "type": "text", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "multiline": true },
-      { "slug": "raw-po-no", "type": "text", "title": { "fa": "شماره‌ی سفارش", "en": "PO no" }, "multiline": true },
+      { "slug": "raw-mrs-no", "title": { "fa": "شماره‌ی MRS", "en": "MRS no" }, "multiline": true },
+      { "slug": "raw-supplier", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "multiline": true },
+      { "slug": "raw-po-no", "title": { "fa": "شماره‌ی سفارش", "en": "PO no" }, "multiline": true },
       {
         "slug": "result-material-item",
         "type": "lookup",
@@ -40,8 +40,8 @@
         "targetLabel": "MaterialCode",
         "labelWith": "model"
       },
-      { "slug": "match-status", "type": "text", "title": { "en": "Match", "fa": "تطبیق" }, "maxLength": 30 },
-      { "slug": "review-status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بررسی" }, "maxLength": 30 }
+      { "slug": "match-status", "title": { "en": "Match", "fa": "تطبیق" }, "maxLength": 30 },
+      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بررسی" }, "maxLength": 30 }
     ],
     "access": {
       "everyone": ["read"],

@@ -9,7 +9,7 @@
     "en": "The draft is ready within 10 working days and is approved by the key employee's manager."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "interview", "origin": { "kind": "workflow", "key": "km.interview", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "interview" },
     "statuses": [
       { "slug": "held", "title": { "fa": "مصاحبه انجام شد", "en": "Interview held" }, "initial": true },
       { "slug": "draft-approval", "title": { "fa": "تأیید پیش‌نویس", "en": "Draft approval" }, "slaHours": 240, "escalationRole": "Knowledge.ProcessOwner" },

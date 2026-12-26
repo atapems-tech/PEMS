@@ -19,8 +19,8 @@
       }
     },
     "fields": [
-      { "slug": "document-no", "type": "text", "title": { "en": "Document no.", "fa": "شماره مدرک" }, "multiline": true, "required": true },
-      { "slug": "title", "type": "text", "multiline": true, "required": true }
+      { "slug": "document-no", "title": { "en": "Document no.", "fa": "شماره مدرک" }, "multiline": true, "required": true },
+      { "slug": "title", "multiline": true, "required": true }
     ],
     "access": {
       "everyone": ["read"],
