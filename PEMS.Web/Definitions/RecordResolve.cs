@@ -37,7 +37,7 @@ public static class RecordResolve
         foreach (var (name, value) in entries)
         {
             var at = $"/{Parameter}/{name}";
-            if (value is not JsonObject o || o.Any(p => !Properties.Contains(p.Key)) || EntityJson.Str(o["from"]) is not { Length: > 0 } || !RecordSql.IsName(EntityJson.Str(o["field"]))
+            if (Properties.Fit(value) is not { } o || EntityJson.Str(o["from"]) is not { Length: > 0 } || !RecordSql.IsName(EntityJson.Str(o["field"]))
                 || EntityJson.Str(o["by"]) is not { Length: > 0 } by || !RecordLookups.ColumnName.IsMatch(by)
                 || o["prefer"] is { } prefer && (prefer is not JsonObject pr || pr.Count != 1 || !RecordLookups.ColumnName.IsMatch(pr.First().Key) || !RecordSql.IsName(EntityJson.Str(pr.First().Value))))
             {
@@ -51,7 +51,7 @@ public static class RecordResolve
 
     private static void CheckCreate(JsonNode create, string at, List<DefinitionFieldError> errors)
     {
-        if (create is not JsonObject c || c.Any(p => !CatalogInputs.Of("resolve.create").Contains(p.Key)) || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
+        if (CatalogInputs.Of("resolve.create").Fit(create) is not { } c || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
             || values.Any(v => !RecordLookups.ColumnName.IsMatch(v.Key) || v.Value is null or JsonObject or JsonArray))
             errors.WrongType(at, $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a property of the row to a text with {{text}} or {{now}}, a number or true or false.");
         else if (c["permission"] is { } permission && (EntityJson.Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)))
@@ -126,7 +126,7 @@ public static class RecordAuditNote
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Parameter] is not { } node) return;
-        if (node is not JsonObject o || o.Any(p => !CatalogInputs.Of("note").Contains(p.Key)) || EntityJson.Str(o["action"]) is not { Length: > 0 and <= 50 } || EntityJson.Str(o["text"]) is not { Length: > 0 and <= 500 }
+        if (CatalogInputs.Of("note").Fit(node) is not { } o || EntityJson.Str(o["action"]) is not { Length: > 0 and <= 50 } || EntityJson.Str(o["text"]) is not { Length: > 0 and <= 500 }
             || o["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxText))
             errors.WrongType("/" + Parameter, $"note is {{ action, text, max }}: the action name and the text of one more audit row; {{name}} in the text is a posted value, cut to max (1 to {MaxText}).");
     }

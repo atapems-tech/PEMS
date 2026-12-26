@@ -25,7 +25,7 @@ public static class RecordChildPick
         foreach (var (alias, node) in picks)
         {
             if (!RecordSql.IsName(alias)) yield return $"The alias '{alias}' is not a name.";
-            if (node is not JsonObject pick || pick.Any(p => !Properties.Contains(p.Key))) { yield return $"The pick '{alias}' has the properties model, match, pick, order and field."; continue; }
+            if (Properties.Fit(node) is not { } pick) { yield return $"The pick '{alias}' has the properties model, match, pick, order and field."; continue; }
             if (!RecordSql.IsModelKey(EntityJson.Str(pick["model"]), out _, out _) || pick["match"] is not JsonObject { Count: 1 } match || match.Any(m => !Slug.IsValid(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))
                 || EntityJson.Str(pick["pick"]) is not ("min" or "max") || !Slug.IsValid(EntityJson.Str(pick["order"])) || !Slug.IsValid(EntityJson.Str(pick["field"])))
                 yield return $"The pick '{alias}' names a model, one match (child field to own field), pick min or max, an order field and a value field.";

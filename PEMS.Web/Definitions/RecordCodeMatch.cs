@@ -128,7 +128,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             errors.WrongType("/except", "except names the request parameter that carries the id of a row to leave out.");
         if (parameters["holder"] is { } holderNode)
         {
-            if (holderNode is not JsonObject holder || holder.Any(h => !HolderProperties.Contains(h.Key)) || (holder["text"] is null && holder["id"] is null)
+            if (HolderProperties.Fit(holderNode) is not { } holder || (holder["text"] is null && holder["id"] is null)
                 || (holder["text"] is { } text && !IsParameter(text)) || (holder["id"] is { } id && !IsParameter(id))
                 || (holder["id"] is not null) != (holder["recordType"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
                 || (holder["recordType"] is { } holderType && !IsType(holderType)) || (holder["field"] is { } holderField && !RecordSql.IsName(EntityJson.Str(holderField))))

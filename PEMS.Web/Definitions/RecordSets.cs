@@ -174,29 +174,39 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         if (set["from"] is not null || set["rows"] is not null)
         {
             var from = From(set);
-            if (set["rows"] is { } rows) { if (!IsRows(rows)) errors.WrongType(s + "/rows", $"rows is a list of 1 to {MaxRows} fixed rows: a column to a value."); }
+            if (set["rows"] is { } rows)
+            {
+                if (!IsRows(rows)) errors.WrongType(s + "/rows", $"rows is a list of 1 to {MaxRows} fixed rows: a column to a value.");
+            }
             else if (from.Count == 0 || from.Any(f => !known.Contains(f)))
                 errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more other row sets."));
             foreach (var key in new[] { "fields", "where", "by" }) if (set.ContainsKey(key)) errors.Unknown($"{s}/{key}", $"{key} belongs to a set that reads a model or an entity.");
             return;
         }
         var model = set["model"] is not null;
+        bool IsField(JsonNode? name) => model ? RecordSql.IsName(EntityJson.Str(name)) : RecordSql.IsProperty(EntityJson.Str(name));
+        bool IsBy(JsonNode? node)
+        {
+            if (CatalogInputs.Of("sets.by").Fit(node) is not { } by || !IsField(by["field"])) return false;
+            var inWhere = (set["where"] as JsonObject)?.ContainsKey(EntityJson.Str(by["field"])!) == true;
+            if (by["text"] is { } text && (!IsYesNo(text) || inWhere)) return false;
+            return known.Contains(EntityJson.Str(by["set"]) ?? "") && IsColumn(EntityJson.Str(by["column"]));
+        }
         if (model && !RecordSql.IsTypeKey(EntityJson.Str(set["model"]))) errors.InvalidName(s + "/model", "model is a model (module.slug).");
         if (!model && !RecordSql.IsProperty(EntityJson.Str(set["entity"])))
             errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
-        if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !(model ? RecordSql.IsName(EntityJson.Str(f.Value)) : RecordSql.IsProperty(EntityJson.Str(f.Value)))))
+        if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !IsField(f.Value)))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
             errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or { in | notIn | ne }.");
         foreach (var expression in WorkedTexts(set["where"])) CheckExpression(expression, s + "/where", WhereRoots, errors);
-        if (set["by"] is { } by && (by is not JsonObject b || b["text"] is { } text && (text is not JsonValue tv || !tv.TryGetValue<bool>(out _) || (set["where"] as JsonObject)?.ContainsKey(EntityJson.Str(b["field"]) ?? "") == true) || CatalogInputs.Of("sets.by").Unknown(b).Any() || !(model ? RecordSql.IsName(EntityJson.Str(b["field"])) : RecordSql.IsProperty(EntityJson.Str(b["field"])))
-                                    || !known.Contains(EntityJson.Str(b["set"]) ?? "") || !IsColumn(EntityJson.Str(b["column"]))))
+        if (set["by"] is { } by && !IsBy(by))
             errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: true the values are texts, and the where has no entry of that field.");
     }
 
     private static void CheckSteps(JsonObject set, string s, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
     {
-        if (set["split"] is { } split && (split is not JsonObject sp || CatalogInputs.Of("sets.split").Unknown(sp).Any() || !IsColumn(EntityJson.Str(sp["field"])) || !IsColumn(EntityJson.Str(sp["as"]))))
+        if (set["split"] is { } split && (CatalogInputs.Of("sets.split").Fit(split) is not { } sp || !IsColumn(EntityJson.Str(sp["field"])) || !IsColumn(EntityJson.Str(sp["as"]))))
             errors.WrongType(s + "/split", "split is { field, by, as }: one row per part of the text (by) or of the list.");
         var roots = BaseRoots.ToList();
         if (set["join"] is { } joinNode)
@@ -212,7 +222,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                     var j = $"{s}/join/{alias}";
                     if (!RecordSql.IsProperty(alias) || roots.Contains(alias))
                         errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
-                    if (node is not JsonObject join || CatalogInputs.Of("sets.join").Unknown(join).Any() || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
+                    if (CatalogInputs.Of("sets.join").Fit(node) is not { } join || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
                         errors.WrongType(j, "A join is { set, on }: another row set, and its columns to expressions over this row.");
                     else foreach (var (column, expression) in on)
                         {
@@ -231,13 +241,21 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             else
                 foreach (var (column, list) in codes)
                 {
-                    if (!IsColumn(column) || list is not JsonArray { Count: > 0 } entries) { errors.WrongType($"{s}/codes/{column}", "A codes column is a list of { code, when }."); continue; }
+                    if (!IsColumn(column) || list is not JsonArray { Count: > 0 } entries)
+                    {
+                        errors.WrongType($"{s}/codes/{column}", "A codes column is a list of { code, when }.");
+                        continue;
+                    }
                     for (var i = 0; i < entries.Count; i++)
                     {
-                        if (entries[i] is not JsonObject entry || CatalogInputs.Of("sets.code").Unknown(entry).Any() || EntityJson.Str(entry["code"]) is not { Length: > 0 } == (entry["list"] is null))
-                        { errors.WrongType($"{s}/codes/{column}/{i}", "A code is { code, when } or { list, when }: one code, or the codes of a list."); continue; }
-                        if (entry["list"] is { } listed) CheckExpression(listed, $"{s}/codes/{column}/{i}/list", roots, errors);
-                        if (entry["when"] is not null || entry["list"] is null) CheckExpression(entry["when"], $"{s}/codes/{column}/{i}/when", roots, errors);
+                        var at = $"{s}/codes/{column}/{i}";
+                        if (CatalogInputs.Of("sets.code").Fit(entries[i]) is not { } entry || EntityJson.Str(entry["code"]) is not { Length: > 0 } == (entry["list"] is null))
+                        {
+                            errors.WrongType(at, "A code is { code, when } or { list, when }: one code, or the codes of a list.");
+                            continue;
+                        }
+                        if (entry["list"] is { } listed) CheckExpression(listed, at + "/list", roots, errors);
+                        if (entry["when"] is not null || entry["list"] is null) CheckExpression(entry["when"], at + "/when", roots, errors);
                     }
                 }
         }
@@ -246,21 +264,25 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         if (set["when"] is { } when) CheckExpression(when, s + "/when", roots, errors);
         if (set["group"] is { } groupNode)
         {
-            if (groupNode is not JsonObject group || CatalogInputs.Of("sets.group").Unknown(group).Any() || group["by"] is not JsonArray by || !EntityJson.Names(by).All(IsColumn) || group["measures"] is not JsonObject measures)
+            var group = CatalogInputs.Of("sets.group").Fit(groupNode);
+            if (group?["by"] is not JsonArray by || !EntityJson.Names(by).All(IsColumn) || group["measures"] is not JsonObject measures)
                 errors.WrongType(s + "/group", "group is { by, measures }: a list of columns, and the measures of each group.");
             else
                 foreach (var (column, node) in measures)
                 {
                     var m = $"{s}/group/measures/{column}";
-                    if (!IsColumn(column) || node is not JsonObject measure || CatalogInputs.Of("sets.measure").Unknown(measure).Any() || !Functions.Contains(EntityJson.Str(measure["fn"])))
-                    { errors.WrongType(m, "A measure is { fn, expr, when, separator }; fn is one of " + string.Join(", ", Functions) + "."); continue; }
+                    if (!IsColumn(column) || CatalogInputs.Of("sets.measure").Fit(node) is not { } measure || !Functions.Contains(EntityJson.Str(measure["fn"])))
+                    {
+                        errors.WrongType(m, "A measure is { fn, expr, when, separator }; fn is one of " + string.Join(", ", Functions) + ".");
+                        continue;
+                    }
                     if (EntityJson.Str(measure["fn"]) != "count") CheckExpression(measure["expr"], m + "/expr", roots, errors);
                     if (measure["when"] is { } only) CheckExpression(only, m + "/when", roots, errors);
                 }
         }
         if (set["sort"] is { } sort && (sort is not JsonArray || !EntityJson.Names(sort).All(n => IsColumn(n.TrimStart('-')))))
             errors.WrongType(s + "/sort", "sort is a list of columns (-column for the largest first).");
-        if (set["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var most) && most > 0))
+        if (set["limit"] is { } limit && WholeNumber(limit) is not > 0)
             errors.WrongType(s + "/limit", "limit is a whole number above 0.");
         if (set["number"] is { } number && !IsColumn(EntityJson.Str(number)))
             errors.InvalidName(s + "/number", "number is the column that takes the running number of the row.");
@@ -283,13 +305,17 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         errors.ExpectExpression(node, at, roots, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.", MaxExpression);
     }
 
-    private static bool IsEntityWhere(JsonNode node) => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue
-        || w.Value is JsonObject { Count: 1 } o && EntityOperators.Contains(o.First().Key) && (o.First().Key == "ne" ? o.First().Value is null or JsonValue : o.First().Value is JsonArray { Count: > 0 } a && a.All(v => v is JsonValue))));
+    private static bool IsEntityWhere(JsonNode node)
+        => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue || w.Value is JsonObject { Count: 1 } o && IsTest(o.First().Key, o.First().Value)));
+
+    private static bool IsTest(string test, JsonNode? value)
+        => EntityOperators.Contains(test) && (test == "ne" ? value is null or JsonValue : value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue));
 
     /// <summary>The columns a join matches on; an expression alone is the column <c>id</c>.</summary>
     private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : EntityJson.Str(on) is { } id ? new JsonObject { ["id"] = id } : null;
 
-    private static bool IsRows(JsonNode node) => node is JsonArray { Count: > 0 and <= MaxRows } rows && rows.All(r => r is JsonObject row && row.All(c => IsColumn(c.Key) && c.Value is null or JsonValue));
+    private static bool IsRows(JsonNode node)
+        => node is JsonArray { Count: > 0 and <= MaxRows } rows && rows.All(r => r is JsonObject row && row.All(c => IsColumn(c.Key) && c.Value is null or JsonValue));
 
     private static IReadOnlyList<string> From(JsonObject set) => EntityJson.Str(set["from"]) is { } one ? [one] : EntityJson.Names(set["from"]);
 
@@ -327,7 +353,8 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
     private async Task<List<Dictionary<string, object?>>> LoadAsync(JsonObject set, CancellationToken ct)
     {
         if (set["from"] is not null) return From(set).SelectMany(f => this[f]).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
-        if (set["rows"] is JsonArray given) return given.Select(r => ((JsonObject)r!).ToDictionary(c => c.Key, c => Value(ExpressionValues.FromJson(c.Value)), StringComparer.Ordinal)).ToList();
+        if (set["rows"] is JsonArray given)
+            return given.Select(r => ((JsonObject)r!).ToDictionary(c => c.Key, c => Value(ExpressionValues.FromJson(c.Value)), StringComparer.Ordinal)).ToList();
         var fields = ((JsonObject)set["fields"]!).ToDictionary(f => f.Key, f => EntityJson.Str(f.Value)!, StringComparer.Ordinal);
         if (!Bind(set["where"] as JsonObject, posted, out var where, Work)) return [];
         IReadOnlyList<int>? ids = null;
@@ -339,10 +366,16 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             if (ids.Count == 0) return [];
         }
         var field = EntityJson.Str((set["by"] as JsonObject)?["field"]);
-        var raw = EntityJson.Str(set["model"]) is { } model
-            ? await ModelRowsAsync(model, fields.Values.Distinct(StringComparer.Ordinal).ToList(), where, field, ids, ct)
-            : await EntityRowsAsync(EntityJson.Str(set["entity"])!, fields.Values.Distinct(StringComparer.Ordinal).ToList(), where, field, ids, ct);
-        return Named(fields, raw);
+        return Named(fields, await ReadAsync(set, fields, where, field, ids, ct));
+    }
+
+    /// <summary>The rows of the model or the entity of a set.</summary>
+    private Task<List<Dictionary<string, object?>>> ReadAsync(JsonObject set, Dictionary<string, string> fields, JsonObject where, string? by, IReadOnlyList<int>? ids, CancellationToken ct)
+    {
+        var names = fields.Values.Distinct(StringComparer.Ordinal).ToList();
+        return EntityJson.Str(set["model"]) is { } model
+            ? ModelRowsAsync(model, names, where, by, ids, ct)
+            : EntityRowsAsync(EntityJson.Str(set["entity"])!, names, where, by, ids, ct);
     }
 
     /// <summary>The rows under the column names of the set.</summary>
@@ -351,18 +384,21 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
 
     /// <summary>The value of a where entry <c>expr:...</c>, over the sets worked out so far.</summary>
     private object? Work(string expression)
-        => Value(ExpressionCompiler.Compile(expression, WhereRoots).Evaluate(Context(new Dictionary<string, object?>(StringComparer.Ordinal) { ["posted"] = posted, ["user"] = user, ["sets"] = Root() })));
+    {
+        var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { ["posted"] = posted, ["user"] = user, ["sets"] = Root() };
+        return Value(ExpressionCompiler.Compile(expression, WhereRoots).Evaluate(Context(roots)));
+    }
 
     /// <summary>The rows whose field holds one of the texts of a column of another set, read in parts.</summary>
     private async Task<List<Dictionary<string, object?>>> TextRowsAsync(JsonObject set, JsonObject by, Dictionary<string, string> fields, JsonObject where, string column, CancellationToken ct)
     {
-        var names = fields.Values.Distinct(StringComparer.Ordinal).ToList();
+        var texts = this[EntityJson.Str(by["set"])!].Select(r => TextOf(r.GetValueOrDefault(column))).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
         var rows = new List<Dictionary<string, object?>>();
-        foreach (var part in this[EntityJson.Str(by["set"])!].Select(r => TextOf(r.GetValueOrDefault(column))).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Chunk(TextPart))
+        foreach (var part in texts.Chunk(TextPart))
         {
             var asked = (JsonObject)where.DeepClone();
             asked[EntityJson.Str(by["field"])!] = new JsonObject { ["in"] = new JsonArray(part.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()) };
-            rows.AddRange(EntityJson.Str(set["model"]) is { } model ? await ModelRowsAsync(model, names, asked, null, null, ct) : await EntityRowsAsync(EntityJson.Str(set["entity"])!, names, asked, null, null, ct));
+            rows.AddRange(await ReadAsync(set, fields, asked, null, null, ct));
         }
         return rows;
     }
@@ -472,6 +508,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
 
         var earlier = Root();
         var roots = BaseRoots.ToList();
+        CompiledExpression? Given(JsonNode? expression) => expression is null ? null : Compile(expression, roots);
         var joins = new List<(string Alias, Dictionary<string, Dictionary<string, object?>> Rows, List<CompiledExpression> On)>();
         var joined = set["join"] as JsonObject ?? [];
         foreach (var alias in JoinOrder(joined, out _))
@@ -486,9 +523,10 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             roots.Add(alias);
         }
         var add = ColumnOrder(set, "add").Select(a => (Key: a, Expression: Compile(set["add"]![a], roots))).ToList();
-        var codes = ColumnOrder(set, "codes").Select(c => (Key: c, Entries: ((JsonArray)set["codes"]![c]!).Select(e => (Code: EntityJson.Str(e!["code"]), Of: e["list"] is { } list ? Compile(list, roots) : null, When: e["when"] is { } holds ? Compile(holds, roots) : null)).ToList())).ToList();
+        var codes = ColumnOrder(set, "codes").Select(c => (Key: c, Entries: ((JsonArray)set["codes"]![c]!)
+            .Select(e => (Code: EntityJson.Str(e!["code"]), Of: Given(e["list"]), When: Given(e["when"]))).ToList())).ToList();
         var digest = ColumnOrder(set, "digest").Select(d => (Key: d, Columns: EntityJson.Names(set["digest"]![d]))).ToList();
-        var when = set["when"] is { } w ? Compile(w, roots) : null;
+        var when = Given(set["when"]);
 
         var kept = new List<(Dictionary<string, object?> Row, Dictionary<string, object?> Roots)>();
         foreach (var row in rows)
@@ -500,13 +538,11 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                 at[alias] = Key(on.Select(o => Value(o.Evaluate(context)))) is { } key ? index.GetValueOrDefault(key) : null;
             }
             foreach (var (column, expression) in add) row[column] = Value(expression.Evaluate(Context(at)));
-            if (codes.Count > 0)
+            foreach (var (column, entries) in codes)
             {
-                foreach (var (column, entries) in codes)
-                {
-                    var context = Context(at);   // of its own: a column of codes may read the codes written before it
-                    row[column] = Listed(row.GetValueOrDefault(column)).Concat(entries.Where(e => e.When?.EvaluateCondition(context) != false).SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-                }
+                var context = Context(at);   // of its own: a column of codes may read the codes written before it
+                var given = entries.Where(e => e.When?.EvaluateCondition(context) != false).SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!]);
+                row[column] = Listed(row.GetValueOrDefault(column)).Concat(given).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
             }
             foreach (var (column, columns) in digest) row[column] = Digest(columns.Select(c => row.GetValueOrDefault(c)));
             if (when is null || when.EvaluateCondition(Context(at))) kept.Add((row, at));
@@ -522,8 +558,12 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
     private static CompiledExpression Compile(JsonNode? expression, IReadOnlyCollection<string> roots) => ExpressionCompiler.Compile(EntityJson.Str(expression)!, roots.ToList());
 
     public static List<Dictionary<string, object?>> Split(IEnumerable<Dictionary<string, object?>> rows, string field, string by, string into)
-        => rows.SelectMany(r => (r.GetValueOrDefault(field) is System.Collections.IEnumerable list and not string ? list.Cast<object?>() : (r.GetValueOrDefault(field) as string ?? "").Split(by, StringSplitOptions.RemoveEmptyEntries).Select(p => (object?)p.Trim()))
-            .Where(p => p is not (null or "")).Select(p => new Dictionary<string, object?>(r, StringComparer.Ordinal) { [into] = p })).ToList();
+    {
+        IEnumerable<object?> Parts(object? value) => value is System.Collections.IEnumerable list and not string
+            ? list.Cast<object?>()
+            : (value as string ?? "").Split(by, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim());
+        return rows.SelectMany(r => Parts(r.GetValueOrDefault(field)).Where(p => p is not (null or "")).Select(p => new Dictionary<string, object?>(r, StringComparer.Ordinal) { [into] = p })).ToList();
+    }
 
     /// <summary>The key of a join or a group; null when a part is empty (an empty value joins nothing).</summary>
     internal static string? Key(IEnumerable<object?> values, bool empty = false)
@@ -549,9 +589,16 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         _ => value.ToString() ?? "",
     };
 
-    public static string Digest(IEnumerable<object?> values) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('|', values.Select(TextOf))))).ToLowerInvariant();
+    public static string Digest(IEnumerable<object?> values)
+        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('|', values.Select(TextOf))))).ToLowerInvariant();
 
-    private static IEnumerable<string> Listed(object? value) => value switch { null => [], string s => s.Length == 0 ? [] : [s], System.Collections.IEnumerable list => list.Cast<object?>().Select(TextOf).Where(t => t.Length > 0), _ => [TextOf(value)] };
+    private static IEnumerable<string> Listed(object? value) => value switch
+    {
+        null or "" => [],
+        string s => [s],
+        System.Collections.IEnumerable list => list.Cast<object?>().Select(TextOf).Where(t => t.Length > 0),
+        _ => [TextOf(value)],
+    };
 
     private List<Dictionary<string, object?>> Grouped(JsonObject group, List<(Dictionary<string, object?> Row, Dictionary<string, object?> Roots)> rows, IReadOnlyCollection<string> roots)
     {
@@ -623,7 +670,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
     {
         var asked = new HashSet<string>(StringComparer.Ordinal);
         foreach (var text in Texts(node).Where(t => t.Contains("hasPermission", StringComparison.Ordinal)))
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"hasPermission\('([^']+)'\)")) asked.Add(m.Groups[1].Value);
+            asked.UnionWith(System.Text.RegularExpressions.Regex.Matches(text, @"hasPermission\('([^']+)'\)").Select(m => m.Groups[1].Value));
         var held = new List<string>();
         foreach (var permission in asked) if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct)) held.Add(permission);
         return held;

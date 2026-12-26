@@ -22,7 +22,7 @@ public static class RecordNumberScheme
     /// <summary>The scheme of a valid <c>numberingScheme</c>; null when the field has none or it does not validate.</summary>
     public static NumberScheme? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || o.Any(p => !Known.Contains(p.Key))) return null;
+        if (Known.Fit(node) is not { } o) return null;
         if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= 100 } type || !type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
             return null;
         string? Field(string key, out bool ok) { var name = EntityJson.Str(o[key]); ok = o[key] is null || name is not null && Slug.IsValid(name); return name; }

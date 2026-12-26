@@ -143,7 +143,7 @@ public static class RecordSeeds
             {
                 var at = $"/seed/{i}";
                 if (list[i] is not JsonObject row || !RecordSql.IsTypeKey(EntityJson.Str(row["recordType"])) || !RecordSql.IsName(EntityJson.Str(row["parent"])) || row["values"] is not JsonObject values
-                    || row.Any(p => !CatalogInputs.Of("seed.row").Contains(p.Key)))
+                    || CatalogInputs.Of("seed.row").Unknown(row).Any())
                 { errors.WrongType(at, "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values."); continue; }
                 foreach (var (field, value) in values)
                 {
@@ -161,7 +161,7 @@ public static class RecordSeeds
         if (parameters["seedPairs"] is { } pairsNode)
         {
             if (pairsNode is not JsonObject pairs || !RecordSql.IsTypeKey(EntityJson.Str(pairs["recordType"])) || !RecordSql.IsName(EntityJson.Str(pairs["parent"])) || !RecordSql.IsName(EntityJson.Str(pairs["from"]))
-                || !RecordSql.IsName(EntityJson.Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf || pairs.Any(p => !CatalogInputs.Of("seed.pairs").Contains(p.Key)))
+                || !RecordSql.IsName(EntityJson.Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf || CatalogInputs.Of("seed.pairs").Unknown(pairs).Any())
                 errors.WrongType("/seedPairs", $"seedPairs is {{ recordType, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows named in of.");
             else foreach (var name in EntityJson.Names(of).Where(n => !names.Contains(n)))
                 errors.Add(new("/seedPairs/of", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not a seed row (as)."));

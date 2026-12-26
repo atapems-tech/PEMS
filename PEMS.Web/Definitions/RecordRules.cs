@@ -99,17 +99,37 @@ public static class RecordRules
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("rule.count");
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
-        => node is JsonArray rules
-            ? rules.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(r => new RecordRule(EntityJson.Str(r["when"])!, r["message"]?.DeepClone(), EntityJson.Str(r["field"]), EntityJson.Str(r["settings"]),
-                (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
-                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]), Subordinate = EntityJson.Str(c.Value!["subordinate"]),
-                      Measure = EntityJson.Str(c.Value!["measure"]), Of = EntityJson.Str(c.Value!["of"]), HolderField = EntityJson.Str((c.Value!["holder"] as JsonObject)?["user"]), HolderRight = EntityJson.Str((c.Value!["holder"] as JsonObject)?["permission"]) }).ToList())
-                { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
-                  On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
-                  Show = MessageValues.Parse(r[MessageValues.Property]),
-                  Missing = On(r["missing"]),
-                  Holds = RecordRuleHolds.Parse(r[RecordRuleHolds.Root]), Set = EntityJson.Str(r[SetProperty]) }).ToList()
-            : null;
+        => (node as JsonArray)?.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(ParseRule).ToList();
+
+    private static RecordRule ParseRule(JsonObject rule)
+    {
+        var counts = (rule["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => ParseCount(c.Key, (JsonObject)c.Value!)).ToList();
+        return new RecordRule(EntityJson.Str(rule["when"])!, rule["message"]?.DeepClone(), EntityJson.Str(rule["field"]), EntityJson.Str(rule["settings"]), counts)
+        {
+            Lookups = (rule["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
+            On = EntityJson.Str(rule["on"]) is "create" or "update" or "delete" ? EntityJson.Str(rule["on"]) : null,
+            Show = MessageValues.Parse(rule[MessageValues.Property]),
+            Missing = On(rule["missing"]),
+            Holds = RecordRuleHolds.Parse(rule[RecordRuleHolds.Root]),
+            Set = EntityJson.Str(rule[SetProperty]),
+        };
+    }
+
+    private static RecordRuleCount ParseCount(string name, JsonObject count)
+    {
+        var holder = count["holder"] as JsonObject;
+        var match = (count["match"] as JsonObject)?.DeepClone() as JsonObject;
+        var where = (count["where"] as JsonObject)?.DeepClone() as JsonObject;
+        return new RecordRuleCount(name, EntityJson.Str(count["recordType"]) ?? "", EntityJson.Str(count["parent"]), match, where)
+        {
+            Entity = EntityJson.Str(count["entity"]),
+            Subordinate = EntityJson.Str(count["subordinate"]),
+            Measure = EntityJson.Str(count["measure"]),
+            Of = EntityJson.Str(count["of"]),
+            HolderField = EntityJson.Str(holder?["user"]),
+            HolderRight = EntityJson.Str(holder?["permission"]),
+        };
+    }
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
@@ -156,8 +176,16 @@ public static class RecordRules
             }
             else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal))
                 errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
-            if (r["counts"] is null) { if (when is not null && when.Contains("counts.", StringComparison.Ordinal)) errors.Required($"{at}/counts", "The rule reads counts, so it declares them."); continue; }
-            if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts) { errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}."); continue; }
+            if (r["counts"] is null)
+            {
+                if (when is not null && when.Contains("counts.", StringComparison.Ordinal)) errors.Required($"{at}/counts", "The rule reads counts, so it declares them.");
+                continue;
+            }
+            if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts)
+            {
+                errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}.");
+                continue;
+            }
             foreach (var (name, value) in counts)
             {
                 var cat = $"{at}/counts/{name}";
@@ -173,7 +201,9 @@ public static class RecordRules
                 }
                 if (c["holder"] is { } holder)   // SCRUM-1080
                 {
-                    if (c.Count != 1 || holder is not JsonObject { Count: 2 } held || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || EntityJson.Str(held["permission"])?.Split('.') is not [{ Length: > 0 }, { Length: > 0 }])
+                    var held = holder as JsonObject;
+                    var isRight = EntityJson.Str(held?["permission"])?.Split('.') is [{ Length: > 0 }, { Length: > 0 }];
+                    if (c.Count != 1 || held?.Count != 2 || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || !isRight)
                         errors.WrongType($"{cat}/holder", "holder is { user: a field of this record that holds a user id, permission }, alone in its count.");
                     continue;
                 }
@@ -244,7 +274,8 @@ public static class RecordRules
         var values = new Dictionary<string, object?>((Dictionary<string, object?>)roots["values"]!, StringComparer.Ordinal);
         foreach (var (name, value) in MessageValues.Of(rule.Show, roots, now, hidden)) values[name] = value;
         if (hidden is not null) hidden = new(hidden, StringComparer.Ordinal) { ["values"] = hidden["values"].Except(rule.Show.Keys).ToHashSet(StringComparer.Ordinal) };
-        var text = RefusalTexts.Fill(MessageOf(rule), new Dictionary<string, object?>(roots, StringComparer.Ordinal) { ["values"] = values }, "values", hidden, type);
+        var filled = new Dictionary<string, object?>(roots, StringComparer.Ordinal) { ["values"] = values };
+        var text = RefusalTexts.Fill(MessageOf(rule), filled, "values", hidden, type);
         return rule with { Message = JsonSerializer.SerializeToNode(text, PemsJson.Options) };
     }
 
@@ -275,8 +306,8 @@ public static class RecordRules
             if (rule.Lookups.Count > 0 && (looked is null || rule.Lookups.Keys.Any(n => !looked.ContainsKey(n))))
             {
                 // SCRUM-1250 (wave 2): "missing": a named lookup field holds a value but its row is not there: the rule holds
-                if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(l.Value), CultureInfo.InvariantCulture))))
-                    yield return (rule, roots);
+                bool Holds(string field) => !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(field), CultureInfo.InvariantCulture));
+                if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && Holds(l.Value))) yield return (rule, roots);
                 continue;
             }
             var held = false;
@@ -323,37 +354,7 @@ public static class RecordRules
         foreach (var rule in rules.Where(r => r.Counts.Count > 0))
         {
             var named = new Dictionary<string, object?>(StringComparer.Ordinal);
-            foreach (var c in rule.Counts)
-            {
-                if (c.Subordinate is not null) { named[c.Name] = await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d; continue; }
-                if (c.HolderField is not null) { named[c.Name] = await AllHoldAsync(db, type, c.HolderField, row.GetValueOrDefault(c.HolderField), c.HolderRight, ct) ? 1d : 0d; continue; }   // SCRUM-1080
-                if (c.Entity is not null) { named[c.Name] = await EntityCountAsync(db, c, row, lookups.GetValueOrDefault(rule), ct); continue; }
-                if (await registry.GetAsync(c.RecordType, ct) is not { } counted) { named[c.Name] = 0d; continue; }
-                if (c.Parent is not null && id is null) { named[c.Name] = c.Measure == "list" ? new List<object?>() : 0d; continue; }   // a new record has no child rows yet
-                var parameters = new List<object?>();
-                var filter = new RecordFilter(counted, parameters);
-                // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
-                // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
-                await filter.WhereAsync(services, c.Where, name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, userName, ct);
-                foreach (var (countField, own) in c.Match ?? [])
-                {
-                    var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
-                    // SCRUM-1069: the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
-                    if (value is string text && FieldNormalize.Apply(counted.Field(countField)?.Normalize, text) is { } kept) value = kept;
-                    filter.Equal(countField, value);
-                }
-                if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
-                // the record itself is not counted
-                if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));
-                if (c.Measure == "list") { named[c.Name] = await ListedAsync(services, db, counted, c.Of, filter, parameters, userName, ct); continue; }
-                if (c.Measure is not null)   // SCRUM-1080
-                {
-                    var measured = counted.Field(c.Of) is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {(c.Measure == "max" ? "MAX" : "MIN")}({RecordSql.Column(counted, c.Of!)}) FROM {RecordSql.Quoted(counted.Key)}{filter.Sql};", parameters, ct);
-                    named[c.Name] = measured is null or DBNull ? null : RecordValues.Shown(measured);
-                    continue;
-                }
-                named[c.Name] = Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(counted.Key)}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
-            }
+            foreach (var c in rule.Counts) named[c.Name] = await CountedAsync(services, db, type, c, row, id, lookups.GetValueOrDefault(rule), userName, ct);
             counts[rule] = named;
         }
         // SCRUM-1250 (ERP round 1): the role tests of each rule (holds)
@@ -361,8 +362,45 @@ public static class RecordRules
         foreach (var rule in rules.Where(r => r.Holds.Count > 0)) holds[rule] = await RecordRuleHolds.ReadAsync(services, db, rule.Holds, row, ct);
         var now = DateTime.Now;
         foreach (var (rule, roots) in Held(rules, row, settings, counts, now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>(), holds))
-            broken.Add(RefusalTexts.HasSlots(MessageOf(rule)) ? Told(rule, roots, now, await HiddenAsync(services, db, type, rule, row, userName, ct), await RefusalTexts.TitledAsync(services, type, ct)) : rule);
+        {
+            if (!RefusalTexts.HasSlots(MessageOf(rule))) { broken.Add(rule); continue; }
+            var hidden = await HiddenAsync(services, db, type, rule, row, userName, ct);
+            broken.Add(Told(rule, roots, now, hidden, await RefusalTexts.TitledAsync(services, type, ct)));
+        }
         return broken;
+    }
+
+    /// <summary>One named count of a rule: the number of rows that match the record, 1 or 0 for a question about a person, or the least, the greatest or the list of a field of those rows.</summary>
+    private static async Task<object?> CountedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordRuleCount c, IReadOnlyDictionary<string, object?> row, int? id,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, string? userName, CancellationToken ct)
+    {
+        // SCRUM-1080: the two questions about a person
+        if (c.Subordinate is not null) return await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d;
+        if (c.HolderField is not null) return await AllHoldAsync(db, type, c.HolderField, row.GetValueOrDefault(c.HolderField), c.HolderRight, ct) ? 1d : 0d;
+        if (c.Entity is not null) return await EntityCountAsync(db, c, row, looked, ct);
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(c.RecordType, ct) is not { } counted) return 0d;
+        if (c.Parent is not null && id is null) return c.Measure == "list" ? new List<object?>() : 0d;   // a new record has no child rows yet
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(counted, parameters);
+        // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
+        // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
+        string? Saved(string field) => RecordValues.Shown(row.GetValueOrDefault(field)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null;
+        await filter.WhereAsync(services, c.Where, Saved, userName, ct);
+        foreach (var (countField, own) in c.Match ?? [])
+        {
+            var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
+            // SCRUM-1069: the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
+            if (value is string text && FieldNormalize.Apply(counted.Field(countField)?.Normalize, text) is { } kept) value = kept;
+            filter.Equal(countField, value);
+        }
+        if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
+        // the record itself is not counted
+        if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));
+        if (c.Measure == "list") return await ListedAsync(services, db, counted, c.Of, filter, parameters, userName, ct);
+        var from = RecordSql.Quoted(counted.Key) + filter.Sql;
+        if (c.Measure is null) return (double)await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {from};", parameters, ct);
+        if (counted.Field(c.Of) is null) return null;   // SCRUM-1080
+        return RecordValues.Shown(await RecordDb.ScalarAsync(db, $"SELECT {(c.Measure == "max" ? "MAX" : "MIN")}({RecordSql.Column(counted, c.Of!)}) FROM {from};", parameters, ct));
     }
 
     /// <summary>
@@ -384,7 +422,8 @@ public static class RecordRules
         hidden["lookups"] = looked;
         var measured = new HashSet<string>(StringComparer.Ordinal);
         foreach (var c in rule.Counts.Where(c => c.Measure is "min" or "max"))
-            if (await registry.GetAsync(c.RecordType, ct) is not { RowAccess: null, RowGrant: null } || (await Of(c.RecordType, null)).Contains(c.Of!)) measured.Add(c.Name);
+            if (await registry.GetAsync(c.RecordType, ct) is not { RowAccess: null, RowGrant: null } || (await Of(c.RecordType, null)).Contains(c.Of!))
+                measured.Add(c.Name);
         hidden["counts"] = measured;
         return hidden;
     }
@@ -405,7 +444,9 @@ public static class RecordRules
         var column = RecordSql.Column(counted, of.Name);
         filter.Add($"{column} IS NOT NULL");
         var rows = await RecordDb.RowsAsync(db, $"SELECT DISTINCT TOP ({MaxListed + 1}) {column} AS [listed] FROM {RecordSql.Quoted(counted.Key)}{filter.Sql} ORDER BY {column};", parameters, ["listed"], ct);
-        return [.. rows.Take(MaxListed).Select(r => RecordValues.Shown(r["listed"])), .. (rows.Count > MaxListed ? new object?[] { "..." } : Array.Empty<object?>())];
+        var listed = rows.Take(MaxListed).Select(r => RecordValues.Shown(r["listed"])).ToList();
+        if (rows.Count > MaxListed) listed.Add("...");
+        return listed;
     }
 
     /// <summary>SCRUM-1080: whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>
@@ -418,8 +459,10 @@ public static class RecordRules
     }
 
     private static async Task<bool> HoldsAsync(PEMSDbContext db, int? user, string? permission, CancellationToken ct)
-        => user is { } id && await db.Users.AnyAsync(u => u.Id == id && u.IsActive && db.UserRoles.Any(ur => ur.UserId == u.Id && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
-            && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);
+        => user is { } id && await db.Users.AnyAsync(u => u.Id == id && u.IsActive
+            && db.UserRoles.Any(ur => ur.UserId == u.Id
+                && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
+                    && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);
 
     /// <summary>SCRUM-1080: whether <paramref name="employee"/> is below the employee of <paramref name="userName"/> in the organization chart; a user without an employee has nobody below.</summary>
     private static async Task<bool> SubordinateAsync(IServiceProvider services, PEMSDbContext db, int? employee, string? userName, CancellationToken ct)
@@ -460,12 +503,12 @@ public static class RecordRules
             conditions.Add(value is null ? $"{column} IS NULL" : $"{column} = {Param(value)}");
         }
         if (conditions.Count == 0) return 0d;
-        return Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {string.Join(" AND ", conditions)};", parameters, ct), CultureInfo.InvariantCulture);
+        return await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {string.Join(" AND ", conditions)};", parameters, ct);
     }
 
     /// <summary>The settings row of a <paramref name="type"/> nobody has saved yet: the defaults of its fields; null when no field has one. Pure.</summary>
     public static IReadOnlyDictionary<string, object?>? Unsaved(RecordType type) => type.Fields.All(f => f.Default is null) ? null
-        : type.Fields.ToDictionary(f => f.Name, f => RecordValues.Default(f, f.Default, null) is var value and not EntityJson.NotConvertible ? value : null, StringComparer.Ordinal);
+        : type.Fields.ToDictionary(f => f.Name, f => RecordWrites.Fitting(RecordValues.Default(f, f.Default, null)), StringComparer.Ordinal);
 
     /// <summary>
     /// The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules, the computed fields (SCRUM-1027) and the expressions of sources
@@ -479,8 +522,10 @@ public static class RecordRules
         {
             if (await registry.GetAsync(key, ct) is not { } st) continue;
             var names = RecordFields.All(st);
+            var columns = string.Join(", ", names.Select(n => RecordSql.Column(st, n)));
+            var newest = $"SELECT TOP (1) {columns} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;";
             // without SQL Server there is no table of a model, so nobody has saved these settings
-            var found = !db.Database.IsSqlServer() ? [] : await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;", [], names, ct);
+            var found = db.Database.IsSqlServer() ? await RecordDb.RowsAsync(db, newest, [], names, ct) : [];
             if (found.Count == 1) settings[key] = found[0];
             else if (st.Singleton && Unsaved(st) is { } shipped) settings[key] = shipped;
         }

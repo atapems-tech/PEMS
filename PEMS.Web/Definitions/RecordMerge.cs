@@ -102,7 +102,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
             for (var j = 0; j < children.Count; j++)
             {
                 var h = $"{c}/children/{j}";
-                if (children[j] is not JsonObject child || CatalogInputs.Of("merge.child").Unknown(child).Any() || !RecordSql.IsTypeKey(EntityJson.Str(child["model"])) || !RecordSql.IsName(EntityJson.Str(child["link"]))
+                if (CatalogInputs.Of("merge.child").Fit(children[j]) is not { } child || !RecordSql.IsTypeKey(EntityJson.Str(child["model"])) || !RecordSql.IsName(EntityJson.Str(child["link"]))
                     || child["from"] is { } from && !known.Contains(EntityJson.Str(from) ?? ""))
                 { errors.WrongType(h, "A child is { model, link, from, match, values }."); continue; }
                 RecordSets.CheckColumns(child["match"], h + "/match", CaseRoots, errors);
@@ -113,7 +113,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
 
     private static void CheckLog(JsonNode node, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject log || CatalogInputs.Of("merge.log").Unknown(log).Any() || !RecordSql.IsTypeKey(EntityJson.Str(log["model"]))) { errors.WrongType("/log", "log is { model, key, start, done, failed, replayed, refused }."); return; }
+        if (CatalogInputs.Of("merge.log").Fit(node) is not { } log || !RecordSql.IsTypeKey(EntityJson.Str(log["model"]))) { errors.WrongType("/log", "log is { model, key, start, done, failed, replayed, refused }."); return; }
         if (log["key"] is not JsonObject { Count: 1 }) errors.Required("/log/key", "key is the one field that holds the key of the request, to an expression.");
         RecordSets.CheckColumns(log["key"], "/log/key", ["posted", "user"], errors);
         RecordSets.CheckColumns(log["start"], "/log/start", ["posted", "user"], errors);

@@ -17,6 +17,9 @@ internal static class RecordInputChecks
         foreach (var name in inputs.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
     }
 
+    /// <summary>The value as an object that has only the names the catalog declares; null for any other value.</summary>
+    public static JsonObject? Fit(this CatalogInputs inputs, JsonNode? node) => node is JsonObject o && !inputs.Unknown(o).Any() ? o : null;
+
     /// <summary>The value is an expression over <paramref name="roots"/> of at most <paramref name="most"/> characters; <paramref name="message"/> refuses any other value. True when it is one.</summary>
     public static bool ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, string at, IReadOnlyCollection<string> roots, string message, int most = 2000)
     {

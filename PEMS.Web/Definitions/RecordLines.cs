@@ -33,7 +33,7 @@ public static class RecordLines
     {
         if (parameters?[Parameter] is not { } node) return;
         const string at = "/" + Parameter;
-        if (node is not JsonObject lines || lines.Any(p => !Properties.Contains(p.Key)) || !RecordSql.IsName(EntityJson.Str(lines["from"])) || !RecordSql.IsTypeKey(EntityJson.Str(lines["recordType"]))
+        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(EntityJson.Str(lines["from"])) || !RecordSql.IsTypeKey(EntityJson.Str(lines["recordType"]))
             || !RecordSql.IsName(EntityJson.Str(lines["parent"])) || EntityJson.Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator || separator.Trim().Length == 0
             || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(EntityJson.Str(c))) || cells.Select(EntityJson.Str).Distinct().Count() != cells.Count
             || lines["values"] is not JsonObject values || values.Count is < 1 or > MaxValues)
@@ -42,7 +42,7 @@ public static class RecordLines
             return;
         }
         var names = cells.Select(EntityJson.Str).ToList();
-        if (lines["find"] is { } find && (find is not JsonObject f || f.Any(p => !FindProperties.Contains(p.Key)) || !Slug.IsValid(EntityJson.Str(f["source"])) || !RecordSql.IsName(EntityJson.Str(f["param"]))
+        if (lines["find"] is { } find && (FindProperties.Fit(find) is not { } f || !Slug.IsValid(EntityJson.Str(f["source"])) || !RecordSql.IsName(EntityJson.Str(f["param"]))
             || !names.Contains(EntityJson.Str(f["cell"]))))
             errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
         foreach (var (field, expression) in values)

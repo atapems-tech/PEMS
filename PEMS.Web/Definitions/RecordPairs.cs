@@ -43,7 +43,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
             errors.WrongType("/sort", "sort is a list of 1 to 5 field names (a leading - for descending).");
         if (!RecordSql.IsName(EntityJson.Str(parameters["label"]))) errors.Required("/label", "label names the field that labels a row and a column.");
         if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(EntityJson.Str(pair["recordType"])) || !RecordSql.IsName(EntityJson.Str(pair["from"])) || !RecordSql.IsName(EntityJson.Str(pair["to"]))
-            || pair.Any(p => !CatalogInputs.Of("source:record-pairs.pair").Contains(p.Key)) || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
+            || CatalogInputs.Of("source:record-pairs.pair").Unknown(pair).Any() || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
             errors.Required("/pair", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups.");
         if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id)))
             errors.WrongType("/id", "id names the request parameter each cell carries as its id.");

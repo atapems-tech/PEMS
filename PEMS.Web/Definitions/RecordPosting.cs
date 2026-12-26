@@ -57,7 +57,7 @@ public static class RecordPosting
         if (spec["each"] is { } eachNode)
         {
             if (eachNode is not JsonObject each || !RecordSql.IsTypeKey(EntityJson.Str(each["model"])) || each["match"] is not JsonObject { Count: > 0 } match
-                || match.Any(m => !RecordSql.IsName(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))) || each.Any(p => !CatalogInputs.Of("posting.each").Contains(p.Key)))
+                || match.Any(m => !RecordSql.IsName(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))) || CatalogInputs.Of("posting.each").Unknown(each).Any())
                 errors.WrongType(at + "/each", "each is { model, match, where }: the rows of a model whose fields (match) hold the fields of the record (id for its id).");
             else if (each["where"] is { } where && !RecordFilter.IsWhere(where)) errors.WrongType(at + "/each/where", RecordFilter.WhereShape);
         }
@@ -95,7 +95,7 @@ public static class RecordPosting
             if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
             if (leg["ledger"] is { } ledgerNode)
             {
-                if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(EntityJson.Str(ledger["model"])) || ledger["values"] is not JsonObject { Count: > 0 } values || ledger.Any(p => !CatalogInputs.Of("posting.ledger").Contains(p.Key)))
+                if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(EntityJson.Str(ledger["model"])) || ledger["values"] is not JsonObject { Count: > 0 } values || CatalogInputs.Of("posting.ledger").Unknown(ledger).Any())
                     errors.WrongType(l + "/ledger", "ledger is { model, values }: the row written for the change, a field of that model to an expression.");
                 else Expressions(values, l + "/ledger/values", legRoots, errors);
             }
@@ -121,7 +121,7 @@ public static class RecordPosting
         if (node is not JsonArray list || list.Count is 0 or > MaxRefuse) { errors.WrongType(at, $"refuse is a list of 1 to {MaxRefuse} {{ when, message }}."); return; }
         for (var i = 0; i < list.Count; i++)
         {
-            if (list[i] is not JsonObject rule || rule.Any(p => !CatalogInputs.Of("posting.refusal").Contains(p.Key)) || rule["message"] is null) { errors.WrongType($"{at}/{i}", "A refusal is { when, message }: an expression and its text in fa and en."); continue; }
+            if (CatalogInputs.Of("posting.refusal").Fit(list[i]) is not { } rule || rule["message"] is null) { errors.WrongType($"{at}/{i}", "A refusal is { when, message }: an expression and its text in fa and en."); continue; }
             Expression(rule["when"], $"{at}/{i}/when", roots, errors);
             RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots, errors);
         }

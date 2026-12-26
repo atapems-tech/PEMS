@@ -32,7 +32,7 @@ public static class RecordFieldGrants
         for (var i = 0; i < grants.Count; i++)
         {
             var at = $"/{Property}/{i}";
-            if (grants[i] is not JsonObject grant || Allowed.Unknown(grant).Any() || grant["fields"] is not (null or JsonArray { Count: > 0 }) || (grant["permission"] is null) == (EntityJson.Names(grant["roles"]).Count == 0))
+            if (Allowed.Fit(grants[i]) is not { } grant || grant["fields"] is not (null or JsonArray { Count: > 0 }) || (grant["permission"] is null) == (EntityJson.Names(grant["roles"]).Count == 0))
             { errors.WrongType(at, "A grant is { permission, fields } or { roles, fields }: who reads which fields (every field when fields is left out)."); continue; }
             RecordAccess.CheckPermission(grant["permission"], at + "/permission", errors);
             RecordFields.CheckNames(EntityJson.Names(grant["fields"]), at + "/fields", errors);

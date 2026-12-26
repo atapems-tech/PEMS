@@ -28,7 +28,7 @@ public static class RecordTakes
         foreach (var (name, value) in entries)
         {
             var at = $"/{Parameter}/{name}";
-            if (!RecordSql.IsName(name) || value is not JsonObject o || o.Any(p => !Properties.Contains(p.Key)) || o.Count == 0)
+            if (!RecordSql.IsName(name) || Properties.Fit(value) is not { } o || o.Count == 0)
             {
                 errors.WrongType(at, "A takes entry is { when, permission } for a posted name; it names at least one of them.");
                 continue;

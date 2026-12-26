@@ -39,7 +39,7 @@ public static class RecordReadPick
         if (parameters[Agree] is not { } node) return;
         if (parameters["match"] is null) errors.Required("/" + Agree, "agree compares the rows of a match.");
         var names = CatalogInputs.Of("action:record.read.agree");
-        if (node is not JsonObject agree || agree.Any(p => !names.Contains(p.Key)) || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(EntityJson.Str(f))) || agree["message"] is null)
+        if (names.Fit(node) is not { } agree || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(EntityJson.Str(f))) || agree["message"] is null)
             errors.WrongType("/" + Agree, $"agree is {{ fields, message }}: 1 to {MaxFields} fields of the record and the text of the refusal.");
         else RefusalTexts.Check(agree["message"], $"/{Agree}/message", AgreeRoots, errors);
     }

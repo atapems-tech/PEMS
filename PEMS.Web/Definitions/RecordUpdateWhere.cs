@@ -57,7 +57,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             if (!RecordSql.IsName(name)) errors.InvalidName("/set/" + name, "set names fields of the record.");
             errors.ExpectExpression(node, "/set/" + name, Roots, "A set value is an expression over values and row.");
         }
-        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !IsYesNo(d))))
+        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || CatalogInputs.Of("action:record.update-where.first").Unknown(f).Any() || (f["desc"] is { } d && !IsYesNo(d))))
             errors.WrongType("/first", "first is { order: field, desc: true or false }: only the first matched row in that order changes.");
         RecordRowFind.Check(parameters, errors);
         RowsInBatches.Check(parameters, errors);

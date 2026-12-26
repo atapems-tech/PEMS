@@ -323,7 +323,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters?["fileNameFrom"] is { } nameFrom)
         {
             if (nameFrom is not JsonObject fo || string.IsNullOrWhiteSpace(EntityJson.Str(fo["dataSource"])) || EntityJson.Str(fo["field"]) is not { } ff || !FieldName.IsMatch(ff)
-                || (fo["suffix"] is { } sx && (EntityJson.Str(sx) is not { } ss || !Suffix.IsMatch(ss))) || fo.Any(x => !CatalogInputs.Of("action:file.export.fileNameFrom").Contains(x.Key)))
+                || (fo["suffix"] is { } sx && (EntityJson.Str(sx) is not { } ss || !Suffix.IsMatch(ss))) || CatalogInputs.Of("action:file.export.fileNameFrom").Unknown(fo).Any())
                 errors.WrongType("/fileNameFrom", "fileNameFrom is { dataSource, field, suffix }: a grid data source key, a field name and an optional suffix of letters, digits, space . _ -.");
         }
         errors.ExpectRange(parameters?["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}.");

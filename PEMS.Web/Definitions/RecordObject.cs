@@ -68,7 +68,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             else foreach (var (name, node) in named)
             {
                 var at = "/lists/" + name;
-                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || list.Any(p => !CatalogInputs.Of("source:record-object.list").Contains(p.Key))
+                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
                     || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxListRows))
                 { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
@@ -79,7 +79,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/flags", $"flags is an object of 1 to {MaxLists} flags.");
             else foreach (var (name, node) in named)
                 if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(EntityJson.Str(flag["recordType"])) || !RecordSql.IsName(EntityJson.Str(flag["parent"]))
-                    || flag.Any(p => !CatalogInputs.Of("source:record-object.flag").Contains(p.Key)) || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
+                    || CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
                     errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         }
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();
