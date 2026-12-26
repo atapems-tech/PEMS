@@ -229,6 +229,7 @@ public static class DefinitionSections
             }
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
             if (value is not null) flat[prop] = value.DeepClone();
+            if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
@@ -361,6 +362,7 @@ public static class DefinitionSections
                     continue;
                 }
                 var value = flat[name]?.DeepClone();
+                if (section == "fields" && containerKind == Model) StandardTexts.TakeOut(value, payload[section]);
                 if (property is null) payload[section] = value;
                 else
                 {

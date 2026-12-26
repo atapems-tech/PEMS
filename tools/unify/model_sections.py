@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import cached_property
 from pathlib import Path
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
@@ -29,12 +30,17 @@ ON_ROWS = {"record.create", "record.read", "record.update", "record.delete"}   #
 LIST = "list"   # the property of a part that shows the list of its entry: the component it is shown with
 LIST_PAGE = "def:entity-list"
 TITLED = "def:related-table"
+FILTERS = "page-filters"
 TABLE = "table"   # the property of a list that is no page: the component it is shown with, where a page names it (`def:<key>`)
 TABLES = "components"   # the member section of what such a list gives
 SAME = "same"
 ASKED = "asked"   # the one parameter of such a list: what the page asks of its rows, as the query of their address
 LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the settings of a table that says nothing else
-INPUTS = json.loads((Path(__file__).resolve().parents[2] / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
+FIELD = "field"   # a column of a part, or a line of a form, that takes what the field of this name says
+ROOT = Path(__file__).resolve().parents[2]
+INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
+STANDARD = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]   # the texts a grid heads a known column with
+ENDINGS = re.compile("(?<=.)(Text|Name|Id|Label)$")   # what a name says beside the field it shows: statusText, projectId
 
 
 def inputs(key: str) -> set[str]:
@@ -46,6 +52,28 @@ SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"),
 PART = inputs("page.instance")   # what a part of a page says itself; the rest of a tile is what it is given
 PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
+
+
+def standard(name: str | None) -> dict | None:
+    """The standard text of a name (StandardTexts.cs): `order-no`, `orderNo` and `orderNoText` are one name; None when there is none."""
+    key = re.sub("[-_](.)", lambda c: c[1].upper(), name or "")
+    return STANDARD.get(key) or STANDARD.get(ENDINGS.sub("", key))
+
+
+def as_value(choice, label: str):
+    """A choice without a text shows the value it holds."""
+    held = isinstance(choice, dict) and label not in choice and choice.get("value")
+    return {**choice, label: {"en": held, "fa": held}} if isinstance(held, str) else choice
+
+
+def with_options(line: dict) -> dict:
+    return {**line, "options": [as_value(o, "label") for o in line["options"]]} if isinstance(line.get("options"), list) else line
+
+
+def whole_field(field: dict) -> dict:
+    """A field with its title: without one it has the standard text of its name."""
+    out = {**field, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else field
+    return {**out, "choices": [as_value(c, "title") for c in out["choices"]]} if isinstance(out.get("choices"), list) else out
 
 
 def norm(obj) -> str:
@@ -74,7 +102,8 @@ class Model:
         origin = head.get("origin") or {}
         self.record = None if "model" not in doc["payload"] else origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}" if head.get("module") and head.get("slug") else key
         self.slugs = origin.get("kind") != "record-type"
-        self.fields = {f.get("slug") or f.get("name"): f for f in doc["payload"].get("fields") or []}
+        self.fields = {f.get("slug") or f.get("name"): whole_field(f) for f in doc["payload"].get("fields") or []}
+        self.payload = doc["payload"]
         self.lists = doc["payload"].get("list") or {}
 
     def asked(self, provider: str | None) -> dict:
@@ -90,6 +119,21 @@ class Model:
         rows = rows or (listed.get("rows") if isinstance(listed, dict) else None)
         return names_of(source(self, rows).get("parameters") or {}) if rows else {}
 
+    @cached_property
+    def sources(self) -> dict[str, dict]:
+        """What every source of the container asks, by key: a member, or `rows` and `reads` of an entry."""
+        out = {k: e.get("payload") or source(self, e) for k, e in (self.payload.get("sources") or {}).items()}
+        for section in (*SECTIONS, "pages", "forms"):
+            for key, e in (self.payload.get(section) or {}).items():
+                if isinstance(e, dict) and "payload" not in e:
+                    out |= {k: source(self, r) for k, r in [*([(rows_key(key, e), e["rows"])] if "rows" in e else []), *(e.get("reads") or {}).items()]}
+        return {k: p.get("parameters") or {} for k, p in out.items()}
+
+    def names_at(self, url) -> dict | None:
+        """The names besides the fields that the rows of an address give, when they are rows of the model; else None."""
+        asked = self.sources.get(re.split("[?$/]", url[3:])[0]) if isinstance(url, str) and url.startswith("/d/") else None
+        return names_of(asked) if asked and self.record and asked.get("recordType") == self.record else None
+
     # ---- lines
     def shown(self, name: str, names: dict) -> dict:
         """How a page shows a name: the title of its field, the type of its value, and whether it is long. The text of a lookup is headed by the lookup field."""
@@ -102,9 +146,23 @@ class Model:
         c = self.shown(name, names)
         return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})   # the grid heads a system column itself
 
+    def part_column(self, written, names: dict | None):
+        """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are the model's (`names`), else the standard text."""
+        if isinstance(written, dict) and ("key" in written or FIELD not in written):
+            return written
+        name = written[FIELD] if isinstance(written, dict) else written
+        column = {"key": name} if names is None else self.list_column(name, names, None)
+        if "header" not in column and name not in SYSTEM:
+            column["header"] = standard(name)
+        return over(column, {k: v for k, v in written.items() if k != FIELD} if isinstance(written, dict) else {})
+
+    def label(self, name: str, names: dict) -> dict:
+        """A line that is only labelled: a field of the arguments of a page."""
+        return over({"key": name, "label": self.shown(name, names).get("title") or standard(name)}, {})
+
     def detail_field(self, name: str, names: dict) -> dict:
         c = self.shown(name, names)
-        return over({"key": name, "label": c.get("title"), "type": c.get("type"), "wide": c.get("long")}, {})
+        return self.label(name, names) | over({"type": c.get("type"), "wide": c.get("long")}, {})
 
     def export_column(self, name: str, names: dict) -> dict:
         return over({"field": name, "header": self.shown(name, names).get("title")}, {})
@@ -112,7 +170,7 @@ class Model:
     def form_field(self, name: str) -> dict:
         f = self.fields.get(name)
         if f is None:
-            return {"name": name, "kind": "text"}
+            return over({"name": name, "label": standard(name), "kind": "text"}, {})
         listed = bool(f.get("choices"))   # a field with its own choices offers them (m.x.f.options)
         long = f["type"] == "text" and f.get("multiline") and not listed
         source = f"{self.record}.{name}" if listed else f.get("target") if f["type"] == "lookup" else f.get("list") if f["type"] == "choice" else None
@@ -128,11 +186,12 @@ class Model:
 
     def form_line(self, written, required=None) -> dict:
         """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own."""
-        if isinstance(written, dict) and "field" in written:
-            slug = written["field"]
-            out = over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != "field"})
+        if isinstance(written, dict) and FIELD in written:
+            slug = written[FIELD]
+            out = over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD})
         else:
             out = line(written, self.form_field, "name")
+        out = with_options(out)
         if required and out.get("required") is True and "messages" not in out and out.get("label"):
             out["messages"] = {"required": {lang: text.replace("{label}", out["label"].get(lang, "")) for lang, text in required.items()}}
         return out
@@ -259,6 +318,8 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
             e = {**e, "parts": with_list(e["parts"], args)}
     elif "args" in e:
         out["args"] = e["args"]
+    if isinstance(shown := (out.get("args") or {}).get("fields"), list):
+        out["args"] = {**out["args"], "fields": [line(f, lambda n: m.label(n, names), "key") for f in shown]}
     if "record" in e:
         fields = [line(f, lambda n: m.detail_field(n, names), "key") for f in e["record"]]
         out["regions"] = {"content": [
@@ -267,7 +328,7 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
             {"id": "actions", "component": "content-blocks", "inputs": {"id": "actions", "blocks": [
                 {"type": "link", "href": f"/f/{own}/{{{{params.id}}}}", "text": TEXTS["edit"]}, {"type": "link", "href": "/p/" + own, "text": TEXTS["back"]}]}}]}
     elif "parts" in e:
-        out["regions"] = shown_parts(e["parts"], lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
+        out["regions"] = shown_parts(with_lines(m, e["parts"]), lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
     return out
 
 
@@ -307,6 +368,26 @@ def with_list(regions: dict, args: dict) -> dict:
     def part(p):
         return {**{k: v for k, v in p.items() if k != LIST}, "component": p[LIST], "inputs": args} if isinstance(p, dict) and LIST in p else p
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()}
+
+
+def filter_line(written) -> dict:
+    """A filter of a page: without a label it has the standard text of its name."""
+    return with_options(line(written, lambda n: over({"name": n, "label": standard(n)}, {}), "name"))
+
+
+def with_lines(m: Model, regions):
+    """The regions with the columns and the filters of their parts written out."""
+    def part(p):
+        given = p.get("inputs") if isinstance(p, dict) else None
+        if not isinstance(given, dict):
+            return p
+        if isinstance(given.get("columns"), list):
+            names = m.names_at(given.get("url"))
+            given = {**given, "columns": [m.part_column(c, names) for c in given["columns"]]}
+        if p.get("component") == FILTERS and isinstance(given.get("fields"), list):
+            given = {**given, "fields": [filter_line(f) for f in given["fields"]]}
+        return {**p, "inputs": given}
+    return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
 
 def shown_parts(regions, change):
@@ -381,6 +462,11 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
 def column_of(field: dict | None, slug: str) -> str:
     """The column of an adopted table that has the name of its field: OrderDate of order-date, and SupplierId of the lookup supplier."""
     return "".join(w[:1].upper() + w[1:] for w in slug.split("-")) + ("Id" if (field or {}).get("type") == "lookup" else "")
+
+
+def whole(payload: dict) -> dict:
+    """The sections of a model with what its fields and its storage leave out."""
+    return whole_storage({**payload, "fields": [whole_field(f) for f in payload["fields"]]} if isinstance(payload.get("fields"), list) else payload)
 
 
 def whole_storage(payload: dict) -> dict:

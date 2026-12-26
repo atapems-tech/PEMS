@@ -56,6 +56,7 @@ public sealed class ModelSectionsTests
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
+    [InlineData(2)]   // SCRUM-1443: the labels a default gives
     public void A_short_member_of_any_container_gives_the_document_it_stands_for(int at)   // SCRUM-1429
     {
         var (kind, key, payload, gives) = Short(at);
@@ -78,6 +79,39 @@ public sealed class ModelSectionsTests
         var adopt = JsonNode.Parse(DefinitionSections.Head(kind, key, payload)!.PayloadJson)!["adopt"]!;
         Same(Example["short"]![0]!["columns"], adopt["columns"]);
         Assert.Null(adopt["same"]);
+    }
+
+    [Fact]
+    public void A_field_has_the_title_its_name_gives_and_an_edit_writes_only_what_differs()   // SCRUM-1443
+    {
+        var (kind, key, payload, _) = Short(2);
+        var head = DefinitionSections.Head(kind, key, payload)!;
+        Same(Example["short"]![2]!["fields"], JsonNode.Parse(head.PayloadJson)!["fields"]);
+        string? Change(Action<JsonArray> change) => DefinitionSections.Edit(kind, key, payload, head.Kind, head.Key, document => { change((JsonArray)document["fields"]!); return null; });
+
+        Assert.Null(Change(fields => fields[3]!["title"] = ModelFieldLines.Text("وضعیت", "Status")));   // a title that stood there stays, whatever it says
+        var expected = (JsonArray)Example["short"]![2]!["payload"]!["fields"]!.DeepClone();
+        expected[3]!["title"] = ModelFieldLines.Text("وضعیت", "Status");
+        Same(expected, payload["fields"]);
+
+        Assert.Null(Change(fields => { fields[0]!["title"] = ModelFieldLines.Text("حالت", "State"); fields[0]!["choices"]![0]!["title"] = ModelFieldLines.Text("نو", "New"); }));
+        expected[0]!["title"] = ModelFieldLines.Text("حالت", "State");
+        expected[0]!["choices"]![0]!["title"] = ModelFieldLines.Text("نو", "New");
+        Same(expected, payload["fields"]);   // the others are still left to their names
+    }
+
+    [Fact]
+    public void The_standard_text_of_a_name_does_not_depend_on_its_spelling()   // SCRUM-1443
+    {
+        Same(ModelFieldLines.Text("وضعیت", "Status"), StandardTexts.Of("status"));
+        foreach (var (name, same) in new[] { ("statusText", "status"), ("project-id", "project"), ("title-fa", "titleFa"), ("sort_order", "sortOrder") })
+            Same(StandardTexts.Of(same), StandardTexts.Of(name));
+        foreach (var name in new[] { "size", "Id", "", null }) Assert.Null(StandardTexts.Of(name));
+        foreach (var name in new[] { "status", "titleFa", "equipment", "sortOrder" })   // the grid heads a column with the same text
+        {
+            var header = PEMS.UI.Abstractions.DefaultTexts.ColumnHeader(name, null)!.Texts;
+            Same(ModelFieldLines.Text(header["fa"], header["en"]), StandardTexts.Of(name));
+        }
     }
 
     [Fact]

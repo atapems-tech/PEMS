@@ -46,7 +46,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         return new JsonObject
         {
             ["key"] = row,
-            ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"]) ?? (actions ? view.Say("Row buttons", "دکمه‌های ردیف") : view.TextOf(field?["title"]) ?? System(view, name) ?? name),
+            ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"]) ?? (actions ? view.Say("Row buttons", "دکمه‌های ردیف") : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"]) ?? System(view, name) ?? name),
             ["muted"] = DefinitionChecks.On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
             ["url"] = actions ? null : view.Address(url, ("pointer", pointer), ("row", row)), ["buttons"] = actions ? new JsonArray() : DefinitionCardsProvider.Buttons(view, buttons, ("field", name)),
         };
@@ -70,6 +70,11 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         var slug = Capital().Replace(name, "-$1").ToLowerInvariant();
         return new[] { "", "-name", "-id", "-id-name" }.Where(end => slug.EndsWith(end, StringComparison.Ordinal)).Select(end => fields.GetValueOrDefault(slug[..^end.Length])).FirstOrDefault(f => f is not null);
     }
+
+    /// <summary>SCRUM-1443: the text a line of a form has by its name when it names no field of the model.</summary>
+    private static string? Standard(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer)
+        => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionStudio.NameOf(line) is { } name && !fields.ContainsKey(name)
+            ? view.TextOf(StandardTexts.Of(name)) : null;
 
     private static string? System(StudioView view, string name) => ModelFieldLines.SystemColumns.TryGetValue(name, out var column) ? view.Say(column.En, column.Fa) : null;
 

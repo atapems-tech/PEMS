@@ -30,10 +30,10 @@ def doc(kind, key, payload, **env):
 def world():
     docs = [
         doc("module", "shop", {"enabled": True, "order": 5}),
-        doc("record-type", "shop-order", {"titleField": "code", "fields": [{"name": "code", "type": "text", "workflow": "shop-approval"}],
+        doc("record-type", "shop-order", {"titleField": "code", "fields": [{"name": "code", "type": "text", "title": T("Code", "کد"), "workflow": "shop-approval"}],
                                           "permissions": {"view": "Shop.View"}, "listPage": "/p/shop-orders", "unique": [["code"]],
                                           "rules": [{"when": "x", "message": T("m", "پ")}], "defaults": {"code": "A"}}),
-        doc("model", "shop.line", {"titleField": "name", "fields": [{"slug": "name", "type": "text"}], "legacy": {"recordType": "shop-line-old"},
+        doc("model", "shop.line", {"titleField": "name", "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}], "legacy": {"recordType": "shop-line-old"},
                                    "workflow": "line", "indexes": [["name"]], "rights": ["read"]}),
         doc("form", "shop-order", {"id": "shop-order", "columns": 2, "fields": [],
                                    "modes": {"create": {"actionKey": "shop-order-create"}, "edit": {"actionKey": "shop-order-edit"}}}),
@@ -374,10 +374,14 @@ class ConvertTests(unittest.TestCase):
             self.assertEqual({f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(container["key"], container)}, container["gives"])
             if "columns" in container:
                 self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
-            long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns")})
+            if "fields" in container:   # SCRUM-1443: the titles the names and the values give
+                self.assertEqual(ms.whole(container["payload"])["fields"], container["fields"])
+            long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
             short = shorten.shorten(long, readable.users({"x": long}))
             self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")
             self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
+            if "fields" in container:
+                self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")}, "each label a default gives is out again")
         old = copy.deepcopy(model)
         old["payload"] = {k: v for k, v in old["payload"].items() if k not in ms.SECTIONS}
         for name, member in example["gives"].items():
@@ -389,8 +393,18 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual({s: sorted(new["payload"][s]) for s in ms.SECTIONS}, {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
+    def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):   # SCRUM-1443
+        self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "size", None)],
+                         [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
+        for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "size", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
+            self.assertEqual(shorten.bare_field(field), field)
+        self.assertEqual(shorten.bare_field({"slug": "status", "title": ms.STANDARD["status"], "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
+                         {"slug": "status", "choices": [{"slug": "a", "value": "A"}, {"slug": "b", "title": T("b", "b")}]})
+        kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
+        self.assertEqual(shorten.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
+
     def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):   # SCRUM-1428
-        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text"}]})
+        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
         table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5, "variant": "embedded", "density": "compact"},
                  "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
@@ -408,7 +422,7 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(readable.given(docs)[("page", "shop-order-details")], before[("page", "shop-order-details")], "the users see the same table")
 
     def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):   # SCRUM-1328
-        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text"}], "menu": {"in": "shop", "order": 1}})
+        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}], "menu": {"in": "shop", "order": 1}})
         page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "route": "shop-lines", "args": {"url": "/d/shop-lines-grid"}}}
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
         screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
@@ -423,13 +437,13 @@ class ConvertTests(unittest.TestCase):
         def grid(record):
             return {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": record}}}
         def lines(url):
-            return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name"}]}}
+            return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name", "header": T("Name", "نام")}]}}
         def screen(*parts):
             page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "route": "shop-lines", "regions": {"content": [*parts]}}}
             return doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
                                                 "sources": {"lines-grid": grid("shop.line"), "units": grid("shop.unit")}})
         filters = {"id": "filters", "component": "page-filters", "bindings": {"filterOptions": [{"field": "unit", "source": "/d/units"}]}}
-        models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": [{"slug": "name", "type": "text"}]}) for s in ("line", "unit")}
+        models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]}) for s in ("line", "unit")}
 
         def home(page):
             docs = {**models, "screen/core/shop.lines.json": page}
