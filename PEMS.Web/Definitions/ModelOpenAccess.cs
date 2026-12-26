@@ -31,11 +31,7 @@ public static class ModelOpenAccess
 
     /// <summary>The definition check: <c>everyone</c> lists read, create, edit and/or steps, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.WrongType("/" + Property, $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
-    }
+        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
 
     /// <summary>
     /// The permission a step <paramref name="transition"/> of the model needs: <c>m.x.{transition}</c>, or none when everyone takes steps (the flow's roles and candidates still decide). A step
@@ -89,11 +85,7 @@ public static class ModelDerivedOff
 
     /// <summary>The definition check: <c>derivedOff</c> lists create, edit, delete, export and/or toggle, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonArray list || list.Count == 0 || list.Any(v => EntityJson.Str(v) is not { } verb || !Verbs.Contains(verb)) || list.Select(EntityJson.Str).Distinct().Count() != list.Count)
-            errors.WrongType("/" + Property, $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer.");
-    }
+        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer.");
 
     /// <summary>The list button of each verb (<see cref="ScreenArrangement.ButtonNames"/>).</summary>
     private static string Button(string verb) => verb == Create ? "new" : verb;

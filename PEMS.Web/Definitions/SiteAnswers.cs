@@ -35,7 +35,8 @@ public sealed class RowsJsonProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
-        var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows-json.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(p, Properties, "", "a parameter of rows-json");
         if (!Slug.IsValid(EntityJson.Str(p["source"]))) errors.Required("/source", "source is the key of a grid data source.");
         if (p["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal) && !text.StartsWith("literal:", StringComparison.Ordinal))))
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
@@ -95,7 +96,8 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : IDataSour
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
-        var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of link-to.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(p, Properties, "", "a parameter of link-to");
         if (EntityJson.Str(p["target"]) is not { } target) errors.Required("/target", "target names what to lead to.");
         else if (targets.All(t => t.Key != target)) errors.Add(new("/target", "unknown-target", "Def_Err_Required", $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
         if (EntityJson.Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Required("/id", "id is param:name, the request value that holds the id.");

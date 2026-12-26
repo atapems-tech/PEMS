@@ -69,7 +69,7 @@ public static class ModelFlowRows
             Bad("/mirror", "mirror is { field, by, values }: the record's text field, the status row's field and the text for each of its values.");
         if (rows["notify"] is { } told && (told is not JsonArray { Count: > 0 and <= 5 } toldList || toldList.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "notify")))
             Bad("/notify", "notify lists notify effects (to, exceptActor, when, title, text, link) told after each step.");
-        if (rows["resolve"] is { } resolve && !RecordNotify.CheckTypes(resolve)) Bad("/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
+        errors.Expect(rows["resolve"], RecordNotify.CheckTypes, "/rows/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
         foreach (var name in new[] { "onFinal", "onReopen" })
             if (rows[name] is { } list && (list is not JsonArray effects || effects.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "set-field" || !RecordSql.IsName(EntityJson.Str(o["field"]))
                 || o.Any(p => !CatalogInputs.Of("flow.rows.effect").Contains(p.Key)) || (o["value"] is not null && o["value"] is not JsonValue))))

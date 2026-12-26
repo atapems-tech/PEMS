@@ -44,18 +44,12 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.WrongType(at, message);
-        void Known(JsonObject node, CatalogInputs inputs, string at) { errors.ExpectOnly(node, inputs, at, "an input here"); }
-        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots)
-        {
-            if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression is expected.");
-            else errors.CheckExpression(source, roots, at);
-        }
+        void Known(JsonObject node, CatalogInputs inputs, string at) => errors.ExpectOnly(node, inputs, at, "an input here");
+        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.");
         void Source(JsonNode? key, JsonNode? args, string at, string input)
         {
             if (!Slug.IsValid(EntityJson.Str(key))) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
-            if (args is not null && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+            errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         }
         void Object(JsonNode? node, string at, int depth)
         {
@@ -64,43 +58,43 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         }
         void Part(JsonNode? node, string at, string name, int depth)
         {
-            if (!Name.IsMatch(name)) Wrong(at, "A part has a name of letters, digits, - and _.");
+            if (!Name.IsMatch(name)) errors.WrongType(at, "A part has a name of letters, digits, - and _.");
             if (node is not JsonObject part) { Expression(node, at, FiguresProvider.Roots); return; }
             Known(part, PartInputs, at);
-            if (new[] { "object", "rows", "list" }.Count(k => part[k] is not null) != 1) { Wrong(at, "A part is an expression, or has one of object, rows and list."); return; }
+            if (new[] { "object", "rows", "list" }.Count(k => part[k] is not null) != 1) { errors.WrongType(at, "A part is an expression, or has one of object, rows and list."); return; }
             if (part["when"] is { } when) Expression(when, at + "/when", FiguresProvider.Roots);
-            if (part["name"] is { } called && EntityJson.Str(called) is not { Length: > 0 and <= 60 }) Wrong(at + "/name", "name is a short text.");
+            if (part["name"] is { } called && EntityJson.Str(called) is not { Length: > 0 and <= 60 }) errors.WrongType(at + "/name", "name is a short text.");
             if (part["permission"] is { } asked && (Permissions(asked) is not { Count: > 0 and <= 5 } several || several.Any(p => !Permission.IsMatch(p)))) errors.InvalidName(at + "/permission", "permission is Module.Action, or a list of up to five.");
             if (part["from"] is { } from)
             {
-                if (part["object"] is null || from is not JsonArray { Count: > 0 and <= 10 } sources) Wrong(at + "/from", "from lists the sources an object starts with, 1 to 10.");
+                if (part["object"] is null || from is not JsonArray { Count: > 0 and <= 10 } sources) errors.WrongType(at + "/from", "from lists the sources an object starts with, 1 to 10.");
                 else
                     for (var i = 0; i < sources.Count; i++)
                         if (sources[i] is JsonObject one) { Known(one, FromInputs, $"{at}/from/{i}"); Source(one["source"], one["args"], $"{at}/from/{i}", "source"); }
-                        else Wrong($"{at}/from/{i}", "An entry of from is { source, args }.");
+                        else errors.WrongType($"{at}/from/{i}", "An entry of from is { source, args }.");
             }
             if (part["object"] is { } inner) Object(inner, at + "/object", depth + 1);
             if (part["list"] is { } list)
             {
                 foreach (var error in FiguresProvider.CheckRows(list, at + "/list", null)) errors.Add(error);
-                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order || order.Any(o => EntityJson.Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) Wrong(at + "/sort", "sort lists columns, with - for descending.");
+                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order || order.Any(o => EntityJson.Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) errors.WrongType(at + "/sort", "sort lists columns, with - for descending.");
             }
-            else if (part["sort"] is not null) Wrong(at + "/sort", "sort belongs to list; the rows of a source come in its own order.");
+            else if (part["sort"] is not null) errors.WrongType(at + "/sort", "sort belongs to list; the rows of a source come in its own order.");
             if (part["rows"] is not { } key)
             {
-                foreach (var extra in new[] { "args", "columns", "maxRows" }.Where(k => part[k] is not null)) Wrong($"{at}/{extra}", $"{extra} belongs to rows.");
+                foreach (var extra in new[] { "args", "columns", "maxRows" }.Where(k => part[k] is not null)) errors.WrongType($"{at}/{extra}", $"{extra} belongs to rows.");
                 return;
             }
             Source(key, part["args"], at, "rows");
-            if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) Wrong(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+            if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) errors.WrongType(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
             if (part["columns"] is not { } columns) return;
-            if (columns is not JsonObject { Count: > 0 } named || named.Any(c => !Name.IsMatch(c.Key))) { Wrong(at + "/columns", "columns maps a name to an expression over row."); return; }
+            if (columns is not JsonObject { Count: > 0 } named || named.Any(c => !Name.IsMatch(c.Key))) { errors.WrongType(at + "/columns", "columns maps a name to an expression over row."); return; }
             foreach (var (column, expression) in named) Expression(expression, $"{at}/columns/{column}", Roots);
         }
 
         var p = parameters ?? [];
         Known(p, Properties, "");
-        if (p["failed"] is { } failed && (EntityJson.Str(failed) is not { } property || !Name.IsMatch(property))) Wrong("/failed", "failed is the name of a property.");
+        if (p["failed"] is { } failed && (EntityJson.Str(failed) is not { } property || !Name.IsMatch(property))) errors.WrongType("/failed", "failed is the name of a property.");
         Object(p["object"], "/object", 1);
         return errors;
     }

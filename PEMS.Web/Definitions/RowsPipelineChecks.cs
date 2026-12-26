@@ -144,9 +144,8 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     {
         if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
-        bool Handed(JsonNode? value) => EntityJson.Str(value) is { } text
-            && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6
-                || text.StartsWith("literal:", StringComparison.Ordinal)
+        bool Handed(JsonNode? value) => Str(value) is { } text
+            && (IsSourceArg(text)
                 || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])
                 || ofAllRows && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all));
         errors.Expect(node["args"], args => args is JsonObject map && map.All(a => Handed(a.Value)), at + "/args",

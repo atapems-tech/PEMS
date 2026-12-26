@@ -23,7 +23,8 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : IGridDa
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var errors = Properties.Unknown(parameters ?? []).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of notifications.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of notifications");
         errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
         return errors;
     }
@@ -72,7 +73,8 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var errors = Properties.Unknown(parameters ?? []).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of notification.mark.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.mark");
         if (EntityJson.Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
         errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
         return errors;

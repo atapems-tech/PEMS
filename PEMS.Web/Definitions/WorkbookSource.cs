@@ -48,9 +48,7 @@ public static class FileDatasets
     {
         errors.ExpectOnly(spec, Properties, at, "a setting of a source dataset");
         if (!Slug.IsValid(EntityJson.Str(spec["source"]))) errors.Required($"{at}/source", "source is the key of a grid data source.");
-        if (spec["args"] is { } args && (args is not JsonObject given || given.Any(a => !RecordSql.IsName(a.Key) || EntityJson.Str(a.Value) is not { } text
-                || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-            errors.WrongType($"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+        errors.Expect(spec["args"], args => IsSourceArgs(args) && args.AsObject().All(a => RecordSql.IsName(a.Key)), $"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         errors.Expect(spec["required"], IsYesNo, $"{at}/required", "required is true or false.");
     }
 
@@ -93,7 +91,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Known(JsonObject o, CatalogInputs inputs, string at) { errors.ExpectOnly(o, inputs, at, "a setting of a workbook"); }
+        void Known(JsonObject o, CatalogInputs inputs, string at) => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
         if (parameters is null) { errors.Required("/datasets", "datasets is required."); return errors; }
         Known(parameters, Properties, "");
         var datasets = parameters["datasets"] as JsonObject ?? [];

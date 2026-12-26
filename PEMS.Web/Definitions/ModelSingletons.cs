@@ -24,10 +24,8 @@ public static class ModelSingletons
     /// <summary>The definition check: <c>singleton</c> is true or false, and a singleton has no workflow.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonValue v || !v.TryGetValue<bool>(out var on))
-            errors.WrongType("/" + Property, "singleton is true or false. | singleton مقدار true یا false است.");
-        else if (on && root["workflow"] is not null)
+        var on = errors.ExpectFlag(root[Property], "/" + Property, "singleton is true or false. | singleton مقدار true یا false است.");
+        if (on && root["workflow"] is not null)
             errors.Overlap("/" + Property, "A singleton settings model has no workflow. | مدل تنظیماتِ تک‌ردیفی گردش کار ندارد.");
     }
 

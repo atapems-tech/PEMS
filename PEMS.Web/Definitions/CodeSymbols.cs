@@ -71,7 +71,8 @@ public sealed class CodeImageProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
-        var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of code-image.")).ToList();
+        var errors = new List<DefinitionFieldError>();
+        errors.ExpectOnly(p, Properties, "", "a parameter of code-image");
         errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
         if (!RecordSql.IsName(EntityJson.Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
         if (p["symbology"] is { } symbology && !RecordSql.IsName(EntityJson.Str(symbology))) errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");

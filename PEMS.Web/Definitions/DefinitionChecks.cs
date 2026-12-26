@@ -33,6 +33,16 @@ internal static class DefinitionChecks
 
     public static bool IsTextMap(JsonNode? node) => node is JsonObject o && o.All(x => Str(x.Value) is not null);
 
+    public static bool IsOneOf(JsonNode? node, IReadOnlyCollection<string> words) => Str(node) is { } word && words.Contains(word);
+
+    public static bool IsListOf(JsonNode? node, IReadOnlyCollection<string> words) => node is JsonArray list && list.All(w => IsOneOf(w, words));
+
+    /// <summary>The filters of a source, each with what it gets: <c>param:name</c>, <c>param:name?</c> or <c>literal:text</c>.</summary>
+    public static bool IsSourceArgs(JsonNode? node) => node is JsonObject args && args.All(a => IsSourceArg(Str(a.Value)));
+
+    public static bool IsSourceArg(string? text)
+        => text is not null && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal));
+
     /// <summary>The plain name of a property, table or column: a letter first, then letters and digits.</summary>
     public static bool IsPropertyName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
@@ -62,6 +72,14 @@ internal static class DefinitionChecks
         foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
     }
 
+    /// <summary>The check of a part that takes no parameters: every given one is refused.</summary>
+    public static IReadOnlyList<DefinitionFieldError> NoParameters(JsonObject? parameters, string of)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var (name, _) in parameters ?? []) errors.Unknown("/" + name, $"'{name}' is not a parameter of {of}.");
+        return errors;
+    }
+
     /// <summary>Refuses an expression that does not compile over <paramref name="roots"/>, with the compiler's own words.</summary>
     public static void CheckExpression(this List<DefinitionFieldError> errors, string source, IReadOnlyCollection<string>? roots, string at)
     {
@@ -84,7 +102,7 @@ internal static class DefinitionChecks
 
     /// <summary>The value, when it is given, is a list of one or more of <paramref name="words"/>, each once.</summary>
     public static void ExpectWords(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string> words, string at, string message)
-        => errors.Expect(node, n => n is JsonArray { Count: > 0 } list && list.All(w => Str(w) is { } word && words.Contains(word)) && list.Select(Str).Distinct().Count() == list.Count, at, message);
+        => errors.Expect(node, n => IsListOf(n, words) && n is JsonArray { Count: > 0 } list && list.Select(Str).Distinct().Count() == list.Count, at, message);
 
     /// <summary>Refuses a value that is given and is not <paramref name="right"/>; a missing one is fine.</summary>
     public static void Expect(this List<DefinitionFieldError> errors, JsonNode? node, Func<JsonNode, bool> right, string at, string message)

@@ -18,10 +18,8 @@ public static class ModelSystemTables
     /// <summary>The definition check: <c>system</c> is true or false, and a system model has no split rights (it has no user writes).</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonValue v || !v.TryGetValue<bool>(out var on))
-            errors.WrongType("/" + Property, "system is true or false. | system مقدار true یا false است.");
-        else if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
+        var on = errors.ExpectFlag(root[Property], "/" + Property, "system is true or false. | system مقدار true یا false است.");
+        if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
             errors.Overlap("/" + Property, "A system model has no user writes: no rights and no singleton. | مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton.");
     }
 

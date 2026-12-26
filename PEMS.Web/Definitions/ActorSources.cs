@@ -20,7 +20,7 @@ public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : IGridDa
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of actor-findings (it has none).")).ToList();
+        => NoParameters(parameters, "actor-findings (it has none)");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
