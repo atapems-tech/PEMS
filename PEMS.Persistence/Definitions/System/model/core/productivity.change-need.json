@@ -99,7 +99,7 @@
             {
               "id": "record",
               "record": "/d/productivity.change-need",
-              "inputs": { "id": "productivity-change-need-record" },
+              "inputId": "productivity-change-need-record",
               "fields": [
                 "code",
                 "source-type_label",

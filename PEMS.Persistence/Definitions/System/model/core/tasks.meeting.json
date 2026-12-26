@@ -223,7 +223,7 @@
             {
               "id": "record",
               "record": "/d/meeting-head",
-              "inputs": { "id": "meeting-record" },
+              "inputId": "meeting-record",
               "fields": [
                 "title",
                 "status",

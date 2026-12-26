@@ -77,7 +77,7 @@
             {
               "id": "record",
               "record": "/d/erm-body-grid",
-              "inputs": { "id": "erm-body-record" },
+              "inputId": "erm-body-record",
               "fields": ["code", "title", "titleFa", "chairRole", "chairRoleFa", { "key": "meetingsPerYear", "type": null }, "documentRef"]
             },
             {
@@ -90,7 +90,7 @@
             {
               "id": "body-meeting",
               "table": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
-              "inputs": { "id": "erm-body-body-meeting" },
+              "inputId": "erm-body-body-meeting",
               "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
               "columns": [
                 { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" }, "width": 140 },

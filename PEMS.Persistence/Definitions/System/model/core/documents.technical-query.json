@@ -135,9 +135,9 @@
               "filters": [
                 { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
                 { "name": "status", "kind": "select", "source": "/d/documents.technical-query.status.options" },
-                { "name": "projectId", "kind": "select", "options": [], "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }
+                { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/tq-projects-filter", "labelField": "projectName" }
               ],
-              "inputs": { "id": "tq-filters" },
+              "inputId": "tq-filters",
               "resetUrl": "/p/technical-queries"
             },
             { "id": "new", "blocks": [{ "type": "link", "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
@@ -385,7 +385,7 @@
             {
               "id": "record",
               "record": "/d/tq-head",
-              "inputs": { "id": "tq-record" },
+              "inputId": "tq-record",
               "fields": [
                 { "key": "queryNumber", "label": { "en": "Number", "fa": "شماره" } },
                 { "key": "queryType", "label": { "en": "Type", "fa": "نوع" } },

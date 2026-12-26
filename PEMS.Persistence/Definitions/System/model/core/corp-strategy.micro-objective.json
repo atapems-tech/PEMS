@@ -101,7 +101,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-micro-objective-grid",
-              "inputs": { "id": "corp-strategy-micro-objective-record" },
+              "inputId": "corp-strategy-micro-objective-record",
               "fields": [
                 "code",
                 "unitStrategyName",
@@ -128,7 +128,7 @@
             {
               "id": "action",
               "table": "/d/corp-strategy-action-grid?f.microObjectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-micro-objective-action" },
+              "inputId": "corp-strategy-micro-objective-action",
               "title": { "fa": "اقدام", "en": "Action" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -147,7 +147,7 @@
             {
               "id": "measurement",
               "table": "/d/corp-strategy-measurement-grid?f.microObjectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-micro-objective-measurement" },
+              "inputId": "corp-strategy-micro-objective-measurement",
               "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
               "columns": [
                 { "key": "indicatorCode", "header": { "fa": "کد شاخص", "en": "Indicator code" }, "width": 160 },
@@ -172,7 +172,7 @@
             {
               "id": "corrective-action",
               "table": "/d/corp-strategy-corrective-action-grid?f.microObjectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-micro-objective-corrective-action" },
+              "inputId": "corp-strategy-micro-objective-corrective-action",
               "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
               "columns": [
                 { "key": "code", "width": 160 },

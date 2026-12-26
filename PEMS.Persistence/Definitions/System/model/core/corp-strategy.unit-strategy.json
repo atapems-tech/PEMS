@@ -146,7 +146,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-unit-strategy-grid",
-              "inputs": { "id": "corp-strategy-unit-strategy-record" },
+              "inputId": "corp-strategy-unit-strategy-record",
               "fields": [
                 "code",
                 "unitCode",
@@ -184,7 +184,7 @@
             {
               "id": "micro-objective",
               "table": "/d/corp-strategy-micro-objective-grid?f.unitStrategyId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-unit-strategy-micro-objective" },
+              "inputId": "corp-strategy-unit-strategy-micro-objective",
               "title": { "fa": "هدف خرد", "en": "Micro objective" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -208,7 +208,7 @@
             {
               "id": "risk-notice",
               "table": "/d/corp-strategy-risk-notice-grid?f.unitStrategyId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-unit-strategy-risk-notice" },
+              "inputId": "corp-strategy-unit-strategy-risk-notice",
               "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
               "columns": [
                 { "key": "total", "header": { "fa": "جمع امتیاز", "en": "Total score" }, "width": 160, "type": "number" },

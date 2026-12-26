@@ -152,7 +152,7 @@
                   "searched": true
                 }
               ],
-              "inputs": { "id": "document-revisions-filters" },
+              "inputId": "document-revisions-filters",
               "resetUrl": "/p/document-revisions"
             },
             {

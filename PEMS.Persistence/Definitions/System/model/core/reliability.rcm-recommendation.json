@@ -77,7 +77,7 @@
             {
               "id": "filters",
               "filters": [{ "name": "status", "kind": "select", "source": "/d/reliability.rcm-recommendation.status.options" }],
-              "inputs": { "id": "rcm-filters" },
+              "inputId": "rcm-filters",
               "resetUrl": "/p/reliability-rcm-feedback"
             },
             {

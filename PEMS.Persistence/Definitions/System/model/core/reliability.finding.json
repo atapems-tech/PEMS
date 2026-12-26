@@ -77,7 +77,7 @@
                 { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" },
                 { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" }
               ],
-              "inputs": { "id": "finding-filters" },
+              "inputId": "finding-filters",
               "resetUrl": "/p/findings"
             },
             {

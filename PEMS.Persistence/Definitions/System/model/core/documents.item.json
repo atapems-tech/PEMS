@@ -1744,8 +1744,8 @@
               "id": "head",
               "record": "/d/eng-doc-head",
               "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-card-text", "variant": "minimal", "showCount": true },
+              "inputId": "eng-doc-head",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "eng-doc-head" },
               "fields": [
                 { "key": "typeText", "section": { "en": "Identification", "fa": "شناسایی" }, "sectionIcon": "bi-card-list" },
                 { "key": "projectName", "section": { "en": "Identification", "fa": "شناسایی" } },
@@ -2053,8 +2053,8 @@
             {
               "id": "actions",
               "grid": "/d/eng-doc-head?f.id={{params.id|url}}",
+              "inputId": "eng-doc-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
-              "inputs": { "id": "eng-doc-actions" },
               "idField": "id",
               "columns": [{ "key": "waiting", "width": 260, "sortable": false, "filterable": false, "header": { "en": "Waiting", "fa": "در انتظار" } }],
               "buttons": [
@@ -2143,8 +2143,8 @@
             {
               "id": "op-summary",
               "record": "/d/eng-doc-head",
+              "inputId": "eng-doc-op-summary",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "eng-doc-op-summary" },
               "fields": [
                 { "key": "waiting", "label": { "en": "Responsible / Waiting", "fa": "مسئول / در انتظار" } },
                 { "key": "idcAwaited", "label": { "fa": "دیسیپلین‌های در انتظار پاسخ (IDC)", "en": "Disciplines still to answer (IDC)" } },
@@ -2850,7 +2850,7 @@
                   ]
                 }
               ],
-              "inputs": { "id": "document-workflow-filters" },
+              "inputId": "document-workflow-filters",
               "resetUrl": "/p/document-workflow"
             },
             { "id": "queue-heading", "blocks": [{ "type": "heading", "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
@@ -3134,7 +3134,7 @@
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],
-              "inputs": { "id": "report-engineering-filters" },
+              "inputId": "report-engineering-filters",
               "resetUrl": "/p/report-engineering"
             },
             {

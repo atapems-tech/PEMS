@@ -105,7 +105,7 @@
             {
               "id": "record",
               "record": "/d/km-round-grid",
-              "inputs": { "id": "km-round-record" },
+              "inputId": "km-round-record",
               "fields": ["code", "unit", { "key": "round-year", "type": null }, "reviewer", { "key": "review-date", "type": null }, { "key": "notes", "wide": null }, "status"]
             },
             {

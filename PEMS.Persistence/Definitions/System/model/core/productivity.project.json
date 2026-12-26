@@ -136,7 +136,7 @@
             {
               "id": "record",
               "record": "/d/productivity.project",
-              "inputs": { "id": "productivity-project-record" },
+              "inputId": "productivity-project-record",
               "fields": [
                 "code",
                 "project-title",

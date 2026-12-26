@@ -167,7 +167,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-action-grid",
-              "inputs": { "id": "corp-strategy-action-record" },
+              "inputId": "corp-strategy-action-record",
               "fields": [
                 "code",
                 "microObjectiveName",
@@ -198,7 +198,7 @@
             {
               "id": "action-step",
               "table": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-action-action-step" },
+              "inputId": "corp-strategy-action-action-step",
               "title": { "fa": "گام اقدام", "en": "Action step" },
               "columns": [
                 { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
@@ -216,7 +216,7 @@
             {
               "id": "action-cost",
               "table": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-action-action-cost" },
+              "inputId": "corp-strategy-action-action-cost",
               "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
               "columns": [
                 { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
@@ -236,7 +236,7 @@
             {
               "id": "action-component",
               "table": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-action-action-component" },
+              "inputId": "corp-strategy-action-action-component",
               "title": { "fa": "جزء اقدام", "en": "Action component" },
               "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }]
             },

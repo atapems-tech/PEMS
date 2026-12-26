@@ -183,9 +183,9 @@
               "filters": [
                 { "name": "riskLevel", "label": { "en": "Risk", "fa": "ریسک" }, "kind": "select", "options": [], "source": "/d/moc.change.risk-level.options" },
                 { "name": "status", "kind": "select", "options": [], "source": "/d/moc.change.status.options" },
-                { "name": "projectId", "kind": "select", "options": [], "source": "/d/tq-projects-filter", "valueField": "projectId", "labelField": "projectName" }
+                { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/tq-projects-filter", "labelField": "projectName" }
               ],
-              "inputs": { "id": "moc-filters" },
+              "inputId": "moc-filters",
               "resetUrl": "/moc/change"
             },
             { "id": "new", "blocks": [{ "type": "link", "href": "/moc/change/new", "text": { "en": "New MOC", "fa": "MOC جدید" } }] },
@@ -478,7 +478,7 @@
             {
               "id": "record",
               "record": "/d/moc-head",
-              "inputs": { "id": "moc-record" },
+              "inputId": "moc-record",
               "fields": [
                 "moc-number",
                 "title",

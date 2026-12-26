@@ -28,8 +28,8 @@
             {
               "id": "figures",
               "grid": "/d/rcm-fmea-summary",
+              "inputId": "rcm-figures",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "rcm-figures" },
               "idField": "classesWithEquipment",
               "columns": [
                 { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 150, "type": "number" },

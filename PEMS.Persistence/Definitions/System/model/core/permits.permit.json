@@ -155,7 +155,7 @@
                 { "name": "status", "kind": "select", "source": "/d/permits.permit.state.options" },
                 { "name": "pendingMyApproval", "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" }, "kind": "text" }
               ],
-              "inputs": { "id": "permit-filters" },
+              "inputId": "permit-filters",
               "resetUrl": "/p/permits"
             },
             {

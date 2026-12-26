@@ -80,7 +80,7 @@
             {
               "id": "filters",
               "filters": [{ "name": "status", "kind": "select", "source": "/d/reliability.ai-insight.status.options" }],
-              "inputs": { "id": "ai-filters" },
+              "inputId": "ai-filters",
               "resetUrl": "/p/reliability-ai-insights"
             },
             {

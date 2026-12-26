@@ -29,7 +29,7 @@
                 { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "source": "/d/ai-search-document-types" },
                 { "name": "status", "kind": "select", "source": "/d/ai-search-statuses" }
               ],
-              "inputs": { "id": "ai-search-filters" },
+              "inputId": "ai-search-filters",
               "resetUrl": "/p/ai-search"
             },
             {
@@ -48,8 +48,8 @@
             {
               "id": "results",
               "grid": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}",
+              "inputId": "ai-search",
               "settings": { "pageSize": 20, "height": 480 },
-              "inputs": { "id": "ai-search" },
               "idField": "documentId",
               "columns": [
                 { "key": "documentNumber", "header": { "en": "Document no.", "fa": "شماره مدرک" }, "width": 180 },

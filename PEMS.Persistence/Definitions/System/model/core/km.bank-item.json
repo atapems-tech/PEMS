@@ -249,7 +249,7 @@
             {
               "id": "record",
               "record": "/d/km-bank-item-grid",
-              "inputs": { "id": "km-bank-item-record" },
+              "inputId": "km-bank-item-record",
               "fields": [
                 "code",
                 "title",

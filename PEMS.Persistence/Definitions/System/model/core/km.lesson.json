@@ -299,7 +299,7 @@
             {
               "id": "record",
               "record": "/d/km-lesson-grid",
-              "inputs": { "id": "km-lesson-record" },
+              "inputId": "km-lesson-record",
               "fields": [
                 "code",
                 "subject",

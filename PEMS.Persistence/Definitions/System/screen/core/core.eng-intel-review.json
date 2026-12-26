@@ -21,7 +21,7 @@
             {
               "id": "head",
               "record": "/d/eng-intel-review-head",
-              "inputs": { "id": "eng-intel-review-head" },
+              "inputId": "eng-intel-review-head",
               "fields": [
                 { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
                 "title",

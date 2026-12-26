@@ -71,7 +71,7 @@
             {
               "id": "filters",
               "filters": [{ "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text" }],
-              "inputs": { "id": "cm-filters" },
+              "inputId": "cm-filters",
               "resetUrl": "/p/reliability-condition-monitoring"
             },
             {
@@ -831,7 +831,7 @@
                 { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date" },
                 { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date" }
               ],
-              "inputs": { "id": "trend-filters" },
+              "inputId": "trend-filters",
               "resetUrl": "/p/reliability-trend?pointId={{params.pointId}}"
             },
             {

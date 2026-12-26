@@ -172,7 +172,7 @@
             {
               "id": "record",
               "record": "/d/productivity.assessment",
-              "inputs": { "id": "productivity-assessment-record" },
+              "inputId": "productivity-assessment-record",
               "fields": [
                 "code",
                 "period",

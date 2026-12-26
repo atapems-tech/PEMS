@@ -503,7 +503,7 @@
             {
               "id": "hero",
               "record": "/d/transmittal-head",
-              "inputs": { "id": "transmittal-hero" },
+              "inputId": "transmittal-hero",
               "fields": [],
               "hero": {
                 "titleKey": "no",
@@ -529,8 +529,8 @@
             {
               "id": "actions",
               "grid": "/d/transmittal-head?f.id={{params.id|url}}",
+              "inputId": "transmittal-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
-              "inputs": { "id": "transmittal-actions" },
               "idField": "id",
               "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false, "hidden": true }],
               "buttons": [
@@ -560,7 +560,7 @@
             {
               "id": "head",
               "record": "/d/transmittal-head",
-              "inputs": { "id": "transmittal-head" },
+              "inputId": "transmittal-head",
               "fields": [
                 "project",
                 { "key": "from", "label": { "en": "From", "fa": "از" } },

@@ -117,9 +117,9 @@
             {
               "id": "action-progress",
               "table": "/d/corp-strategy-action-progress",
-              "inputs": { "id": "corp-strategy-action-progress" },
-              "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
+              "inputId": "corp-strategy-action-progress",
               "idField": "actionId",
+              "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
               "columns": [
                 { "field": "actionCode", "width": 140 },
                 { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },

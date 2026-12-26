@@ -163,7 +163,7 @@
             {
               "id": "record",
               "record": "/d/erm-entry-grid",
-              "inputs": { "id": "erm-entry-record" },
+              "inputId": "erm-entry-record",
               "fields": [
                 "code",
                 "unitName",
@@ -196,7 +196,7 @@
             {
               "id": "assessment",
               "table": "/d/erm-assessment-grid?f.entryId={{params.id|url}}",
-              "inputs": { "id": "erm-entry-assessment" },
+              "inputId": "erm-entry-assessment",
               "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
               "columns": [
                 { "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "width": 140, "type": "date" },
@@ -214,7 +214,7 @@
             {
               "id": "control",
               "table": "/d/erm-control-grid?f.entryId={{params.id|url}}",
-              "inputs": { "id": "erm-entry-control" },
+              "inputId": "erm-entry-control",
               "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
               "columns": [
                 { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
@@ -230,7 +230,7 @@
             {
               "id": "action",
               "table": "/d/erm-action-grid?f.entryId={{params.id|url}}",
-              "inputs": { "id": "erm-entry-action" },
+              "inputId": "erm-entry-action",
               "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
               "columns": [
                 { "key": "code", "width": 140 },
@@ -248,7 +248,7 @@
             {
               "id": "kri",
               "table": "/d/erm-kri-grid?f.entryId={{params.id|url}}",
-              "inputs": { "id": "erm-entry-kri" },
+              "inputId": "erm-entry-kri",
               "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
               "columns": [
                 { "key": "code", "width": 140 },
@@ -276,7 +276,7 @@
             {
               "id": "event",
               "table": "/d/erm-event-grid?f.entryId={{params.id|url}}",
-              "inputs": { "id": "erm-entry-event" },
+              "inputId": "erm-entry-event",
               "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
               "columns": [
                 { "key": "code", "width": 140 },

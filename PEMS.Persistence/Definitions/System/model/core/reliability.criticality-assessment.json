@@ -94,13 +94,13 @@
                   "name": "equipmentClass",
                   "label": { "en": "Equipment class", "fa": "کلاس تجهیز" },
                   "kind": "select",
-                  "source": "/d/equipment-class-filter",
                   "valueField": "label",
+                  "source": "/d/equipment-class-filter",
                   "labelField": "label"
                 }
               ],
+              "inputId": "criticality-assessment-filters",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "criticality-assessment-filters" },
               "resetUrl": "/p/criticality-assessments"
             },
             {
@@ -671,7 +671,7 @@
             {
               "id": "record",
               "record": "/d/criticality-assessment-head",
-              "inputs": { "id": "criticality-assessment-record" },
+              "inputId": "criticality-assessment-record",
               "fields": [
                 { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                 { "key": "equipmentClass", "label": { "en": "Class", "fa": "کلاس" } },
@@ -700,7 +700,7 @@
               "id": "scores",
               "record": "/d/criticality-assessment-head",
               "tab": { "key": "scores", "label": { "en": "Dimension Scores", "fa": "امتیاز ابعاد" }, "icon": "bi-sliders", "default": true },
-              "inputs": { "id": "criticality-assessment-scores" },
+              "inputId": "criticality-assessment-scores",
               "fields": [
                 { "key": "safetyScore", "label": { "en": "Safety", "fa": "ایمنی" } },
                 { "key": "productionScore", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },

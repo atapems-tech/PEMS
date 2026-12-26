@@ -32,7 +32,7 @@
                 },
                 { "name": "id", "label": { "en": "Id (for the id types)", "fa": "شناسه (برای نوع‌های شناسه‌ای)" }, "kind": "text" }
               ],
-              "inputs": { "id": "relationship-filters" },
+              "inputId": "relationship-filters",
               "resetUrl": "/p/relationship-explorer"
             },
             {
@@ -48,17 +48,15 @@
             },
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "relationship-record",
-                "fields": [
-                  { "key": "rootType", "label": { "en": "Type", "fa": "نوع" } },
-                  { "key": "rootLabel", "label": { "en": "Item", "fa": "مورد" } },
-                  { "key": "rootArea", "label": { "en": "Area", "fa": "ناحیه" } },
-                  { "key": "rootIsActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/relationship-head?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}", "first": true } }
+              "record": "/d/relationship-head?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "inputId": "relationship-record",
+              "bindings": { "record": { "source": "/d/relationship-head?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}", "first": true } },
+              "fields": [
+                { "key": "rootType", "label": { "en": "Type", "fa": "نوع" } },
+                { "key": "rootLabel", "label": { "en": "Item", "fa": "مورد" } },
+                { "key": "rootArea", "label": { "en": "Area", "fa": "ناحیه" } },
+                { "key": "rootIsActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+              ]
             },
             {
               "id": "pid",

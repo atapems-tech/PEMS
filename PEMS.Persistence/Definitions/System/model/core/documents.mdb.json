@@ -315,7 +315,7 @@
             {
               "id": "head",
               "record": "/d/mdb-head",
-              "inputs": { "id": "mdb-head" },
+              "inputId": "mdb-head",
               "fields": [
                 "equipment",
                 "vendor",
@@ -333,8 +333,8 @@
             {
               "id": "actions",
               "grid": "/d/mdb-head?f.id={{params.id|url}}",
+              "inputId": "mdb-actions",
               "settings": { "pageSize": 1, "height": 110 },
-              "inputs": { "id": "mdb-actions" },
               "idField": "id",
               "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
               "buttons": [

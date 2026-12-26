@@ -88,7 +88,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-stakeholder-grid",
-              "inputs": { "id": "corp-strategy-stakeholder-record" },
+              "inputId": "corp-strategy-stakeholder-record",
               "fields": ["stakeholderGroupName", "title", "titleFa", "isKey", "priority", "isActive"]
             },
             {
@@ -101,7 +101,7 @@
             {
               "id": "stakeholder-item",
               "table": "/d/corp-strategy-stakeholder-item-grid?f.stakeholderId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-stakeholder-stakeholder-item" },
+              "inputId": "corp-strategy-stakeholder-stakeholder-item",
               "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
               "columns": [
                 { "key": "itemTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
@@ -123,7 +123,7 @@
             {
               "id": "stakeholder-review",
               "table": "/d/corp-strategy-stakeholder-review-grid?f.stakeholderId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-stakeholder-stakeholder-review" },
+              "inputId": "corp-strategy-stakeholder-stakeholder-review",
               "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
               "columns": [
                 { "key": "reviewYear", "header": { "fa": "سال", "en": "Year" }, "width": 160, "type": "number" },

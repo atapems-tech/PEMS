@@ -145,7 +145,7 @@
             {
               "id": "record",
               "record": "/d/erm-report-grid",
-              "inputs": { "id": "erm-report-record" },
+              "inputId": "erm-report-record",
               "fields": [
                 "code",
                 "title",
@@ -169,7 +169,7 @@
             {
               "id": "report-line",
               "table": "/d/erm-report-line-grid?f.reportId={{params.id|url}}",
-              "inputs": { "id": "erm-report-report-line" },
+              "inputId": "erm-report-report-line",
               "title": { "fa": "عکس فوری ثبت ریسک در گزارش", "en": "Report register snapshot" },
               "columns": [
                 { "key": "code", "header": { "fa": "کد ثبت", "en": "Register code" }, "width": 140 },

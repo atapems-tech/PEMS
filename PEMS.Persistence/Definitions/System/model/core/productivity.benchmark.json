@@ -86,7 +86,7 @@
             {
               "id": "record",
               "record": "/d/productivity.benchmark",
-              "inputs": { "id": "productivity-benchmark-record" },
+              "inputId": "productivity-benchmark-record",
               "fields": ["code", "visit-date", "partner", "benchmark-type_label", "subject", "criterion_label", "team", "plan", "findings", "lesson-ref", "status_label"]
             },
             {

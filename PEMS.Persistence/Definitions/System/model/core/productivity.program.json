@@ -72,7 +72,7 @@
             {
               "id": "record",
               "record": "/d/productivity.program",
-              "inputs": { "id": "productivity-program-record" },
+              "inputId": "productivity-program-record",
               "fields": ["code", "program-title", "owner", "members", "program-type_label", "from-date", "to-date", "need-goal", "risks", "progress", "status_label"]
             },
             {

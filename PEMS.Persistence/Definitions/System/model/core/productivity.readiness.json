@@ -77,7 +77,7 @@
             {
               "id": "record",
               "record": "/d/productivity.readiness",
-              "inputs": { "id": "productivity-readiness-record" },
+              "inputId": "productivity-readiness-record",
               "fields": [
                 "code",
                 "program_label",

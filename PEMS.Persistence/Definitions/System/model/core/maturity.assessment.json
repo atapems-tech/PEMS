@@ -126,7 +126,7 @@
             {
               "id": "record",
               "record": "/d/maturity.assessment",
-              "inputs": { "id": "maturity-assessment-record" },
+              "inputId": "maturity-assessment-record",
               "fields": ["code", "process", "period", "assess-date", "assessor", "approver", "overall-level", "status_label"]
             },
             {

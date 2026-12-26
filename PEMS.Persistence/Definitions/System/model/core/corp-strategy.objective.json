@@ -147,7 +147,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-objective-grid",
-              "inputs": { "id": "corp-strategy-objective-record" },
+              "inputId": "corp-strategy-objective-record",
               "fields": [
                 "code",
                 "perspectiveName",
@@ -186,7 +186,7 @@
             {
               "id": "objective-goal",
               "table": "/d/corp-strategy-objective-goal-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-objective-goal" },
+              "inputId": "corp-strategy-objective-objective-goal",
               "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
               "columns": [{ "key": "macroGoalName", "header": { "fa": "هدف کلان", "en": "Macro goal" }, "width": 160 }]
             },
@@ -203,7 +203,7 @@
             {
               "id": "objective-strategy",
               "table": "/d/corp-strategy-objective-strategy-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-objective-strategy" },
+              "inputId": "corp-strategy-objective-objective-strategy",
               "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
               "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }]
             },
@@ -220,7 +220,7 @@
             {
               "id": "objective-target",
               "table": "/d/corp-strategy-objective-target-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-objective-target" },
+              "inputId": "corp-strategy-objective-objective-target",
               "title": { "fa": "هدف سالانه", "en": "Yearly target" },
               "columns": [
                 { "key": "planYear", "header": { "fa": "سال برنامه", "en": "Plan year" }, "width": 160, "type": "number" },
@@ -240,7 +240,7 @@
             {
               "id": "unit-importance",
               "table": "/d/corp-strategy-unit-importance-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-unit-importance" },
+              "inputId": "corp-strategy-objective-unit-importance",
               "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
               "columns": [
                 { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
@@ -261,7 +261,7 @@
             {
               "id": "map-link-fromObjectiveId",
               "table": "/d/corp-strategy-map-link-grid?f.fromObjectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-map-link-fromObjectiveId" },
+              "inputId": "corp-strategy-objective-map-link-fromObjectiveId",
               "title": { "fa": "پیوند نقشه‌ی استراتژی (از هدف)", "en": "Strategy map link (From objective)" },
               "columns": [{ "key": "toObjectiveName", "header": { "fa": "به هدف", "en": "To objective" }, "width": 160 }]
             },
@@ -278,7 +278,7 @@
             {
               "id": "map-link-toObjectiveId",
               "table": "/d/corp-strategy-map-link-grid?f.toObjectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-map-link-toObjectiveId" },
+              "inputId": "corp-strategy-objective-map-link-toObjectiveId",
               "title": { "fa": "پیوند نقشه‌ی استراتژی (به هدف)", "en": "Strategy map link (To objective)" },
               "columns": [{ "key": "fromObjectiveName", "header": { "fa": "از هدف", "en": "From objective" }, "width": 160 }]
             },
@@ -295,7 +295,7 @@
             {
               "id": "measurement",
               "table": "/d/corp-strategy-measurement-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-measurement" },
+              "inputId": "corp-strategy-objective-measurement",
               "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
               "columns": [
                 { "key": "indicatorCode", "header": { "fa": "کد شاخص", "en": "Indicator code" }, "width": 160 },
@@ -319,7 +319,7 @@
             {
               "id": "corrective-action",
               "table": "/d/corp-strategy-corrective-action-grid?f.objectiveId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-objective-corrective-action" },
+              "inputId": "corp-strategy-objective-corrective-action",
               "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -373,9 +373,9 @@
             {
               "id": "objective-weights",
               "table": "/d/corp-strategy-objective-weights",
-              "inputs": { "id": "corp-strategy-objective-weights" },
-              "title": { "fa": "وزن هر هدف", "en": "Weight of each objective" },
+              "inputId": "corp-strategy-objective-weights",
               "idField": "code",
+              "title": { "fa": "وزن هر هدف", "en": "Weight of each objective" },
               "columns": [
                 { "key": "code", "width": 100 },
                 { "key": "swotShare", "header": { "fa": "سهم اهمیت SWOT (از ۱)", "en": "SWOT importance share (of 1)" }, "width": 130, "type": "number" },

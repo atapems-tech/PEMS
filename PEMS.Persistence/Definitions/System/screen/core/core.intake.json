@@ -30,7 +30,7 @@
             {
               "id": "filters",
               "filters": [{ "name": "stage", "label": { "en": "Stage", "fa": "مرحله" }, "kind": "select", "source": "/d/ai.file.intake-stage.options" }],
-              "inputs": { "id": "intake-filters" },
+              "inputId": "intake-filters",
               "resetUrl": "/p/intake"
             },
             {

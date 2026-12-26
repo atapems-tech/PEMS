@@ -2620,8 +2620,8 @@
             {
               "id": "actions",
               "grid": "/d/letter-head-actions?f.id={{params.id|url}}",
+              "inputId": "letter-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
-              "inputs": { "id": "letter-actions" },
               "idField": "id",
               "columns": [],
               "buttons": [
@@ -2717,8 +2717,8 @@
             {
               "id": "hero",
               "record": "/d/letter-head",
+              "inputId": "letter-hero",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "letter-hero" },
               "hero": {
                 "collapsible": true,
                 "titleKey": "number",
@@ -2780,8 +2780,8 @@
             {
               "id": "letter-body",
               "record": "/d/letter-head",
+              "inputId": "letter-body-view",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "letter-body-view" },
               "fields": [
                 {
                   "key": "body",
@@ -2806,8 +2806,8 @@
               "id": "head-details",
               "record": "/d/letter-head",
               "tab": { "key": "overview", "label": { "en": "Details", "fa": "جزئیات" }, "icon": "bi-card-text", "variant": "minimal", "default": true },
+              "inputId": "letter-head-details",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "letter-head-details" },
               "fields": [
                 {
                   "key": "number",
@@ -3071,7 +3071,7 @@
                 }
               ],
               "tab": { "key": "timeline", "label": { "en": "Activity", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true, "countInTab": false },
-              "inputs": { "id": "letter-timeline-filters" },
+              "inputId": "letter-timeline-filters",
               "resetUrl": "/p/letter-details?id={{params.id|url}}"
             },
             {
@@ -3658,7 +3658,7 @@
             {
               "id": "head",
               "record": "/d/letter-history-head",
-              "inputs": { "id": "letter-history-head" },
+              "inputId": "letter-history-head",
               "fields": [
                 { "key": "number", "label": { "en": "Letter no.", "fa": "شماره نامه" } },
                 { "key": "subject", "wide": true },
@@ -4571,7 +4571,7 @@
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],
-              "inputs": { "id": "report-correspondence-filters" },
+              "inputId": "report-correspondence-filters",
               "resetUrl": "/p/report-correspondence"
             },
             {

@@ -258,7 +258,7 @@
             {
               "id": "head",
               "record": "/d/letter-template-preview",
-              "inputs": { "id": "letter-template-preview" },
+              "inputId": "letter-template-preview",
               "fields": [
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },
                 "type",

@@ -180,7 +180,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-cycle-grid",
-              "inputs": { "id": "corp-strategy-cycle-record" },
+              "inputId": "corp-strategy-cycle-record",
               "fields": [
                 "code",
                 "title",
@@ -211,7 +211,7 @@
             {
               "id": "factor",
               "table": "/d/corp-strategy-factor-grid?f.cycleId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-cycle-factor" },
+              "inputId": "corp-strategy-cycle-factor",
               "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
               "columns": [
                 { "key": "code", "width": 160 },

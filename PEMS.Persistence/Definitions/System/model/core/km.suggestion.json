@@ -395,7 +395,7 @@
             {
               "id": "record",
               "record": "/d/km-suggestion-grid",
-              "inputs": { "id": "km-suggestion-record" },
+              "inputId": "km-suggestion-record",
               "fields": [
                 "code",
                 "kind",

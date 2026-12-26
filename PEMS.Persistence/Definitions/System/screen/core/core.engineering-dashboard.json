@@ -20,11 +20,11 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "projectId", "kind": "select", "options": [], "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" },
+                { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/dw-projects", "labelField": "projectName" },
                 { "name": "disciplineId", "kind": "select", "options": [], "source": "/d/report-disciplines", "labelField": "label" },
                 { "name": "minRevisionCount", "label": { "en": "Min revision count", "fa": "حداقل تعداد بازنگری" }, "kind": "text" }
               ],
-              "inputs": { "id": "eng-dash-filters" },
+              "inputId": "eng-dash-filters",
               "resetUrl": "/p/engineering-dashboard"
             },
             { "id": "h-summary", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Executive Summary", "fa": "خلاصه مدیریتی" } }] },

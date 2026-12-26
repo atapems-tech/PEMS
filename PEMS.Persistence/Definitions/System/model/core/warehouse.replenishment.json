@@ -413,7 +413,7 @@
                   "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                 }
               ],
-              "inputs": { "id": "replenishment-filters" },
+              "inputId": "replenishment-filters",
               "resetUrl": "/p/replenishment"
             },
             {
@@ -1402,7 +1402,7 @@
             {
               "id": "record",
               "record": "/d/replenishment-detail",
-              "inputs": { "id": "replenishment-record" },
+              "inputId": "replenishment-record",
               "fields": [
                 { "key": "material", "label": { "en": "Material", "fa": "ماده" }, "wide": true },
                 "warehouse",

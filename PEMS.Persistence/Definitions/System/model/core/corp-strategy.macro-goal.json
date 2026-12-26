@@ -71,7 +71,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-macro-goal-grid",
-              "inputs": { "id": "corp-strategy-macro-goal-record" },
+              "inputId": "corp-strategy-macro-goal-record",
               "fields": ["code", "perspectiveName", "title", "titleFa", "startYear", "endYear", "isActive"]
             },
             {
@@ -84,7 +84,7 @@
             {
               "id": "macro-strategy",
               "table": "/d/corp-strategy-macro-strategy-grid?f.macroGoalId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-macro-goal-macro-strategy" },
+              "inputId": "corp-strategy-macro-goal-macro-strategy",
               "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -109,7 +109,7 @@
             {
               "id": "macro-strategy-goal",
               "table": "/d/corp-strategy-macro-strategy-goal-grid?f.macroGoalId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-macro-goal-macro-strategy-goal" },
+              "inputId": "corp-strategy-macro-goal-macro-strategy-goal",
               "title": { "fa": "پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link" },
               "columns": [{ "key": "macroStrategyName", "header": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "width": 160 }]
             },
@@ -126,7 +126,7 @@
             {
               "id": "objective-goal",
               "table": "/d/corp-strategy-objective-goal-grid?f.macroGoalId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-macro-goal-objective-goal" },
+              "inputId": "corp-strategy-macro-goal-objective-goal",
               "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
               "columns": [{ "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 }]
             },

@@ -1074,8 +1074,8 @@
             {
               "id": "hero",
               "record": "/d/vdr-head",
+              "inputId": "vdr-hero",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "vdr-hero" },
               "fields": [],
               "hero": {
                 "titleKey": "documentNumber",
@@ -1106,8 +1106,8 @@
               "id": "head",
               "record": "/d/vdr-head",
               "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "showCount": false, "variant": "minimal" },
+              "inputId": "vdr-head",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "vdr-head" },
               "fields": [
                 "type",
                 { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
@@ -1123,8 +1123,8 @@
             {
               "id": "actions",
               "grid": "/d/vdr-head?f.id={{params.id|url}}",
+              "inputId": "vdr-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
-              "inputs": { "id": "vdr-actions" },
               "idField": "id",
               "columns": [{ "key": "stage", "width": 160, "sortable": false, "filterable": false, "header": { "en": "Stage", "fa": "مرحله" } }],
               "buttons": [
@@ -1583,7 +1583,7 @@
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],
-              "inputs": { "id": "report-vdr-filters" },
+              "inputId": "report-vdr-filters",
               "resetUrl": "/p/report-vdr"
             },
             {

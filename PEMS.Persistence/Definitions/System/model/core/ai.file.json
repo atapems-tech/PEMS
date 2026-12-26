@@ -210,8 +210,8 @@
             {
               "id": "files",
               "grid": "/d/ai-extraction-files",
+              "inputId": "ai-files",
               "settings": { "pageSize": 25, "height": 560 },
-              "inputs": { "id": "ai-files" },
               "idField": "attachmentId",
               "columns": [
                 { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 240 },
@@ -286,7 +286,7 @@
             {
               "id": "filters",
               "filters": [{ "name": "status", "kind": "select", "source": "/d/ai.file.ai-status.options" }],
-              "inputs": { "id": "ocr-filters" },
+              "inputId": "ocr-filters",
               "resetUrl": "/p/ocr-processing"
             },
             {
@@ -426,8 +426,8 @@
             {
               "id": "tags",
               "grid": "/d/ai-extraction-tags?f.id={{params.id|url}}",
+              "inputId": "ai-tags",
               "settings": { "pageSize": 25, "height": 360 },
-              "inputs": { "id": "ai-tags" },
               "idField": "extractedTagId",
               "columns": [
                 { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 180 },
@@ -447,8 +447,8 @@
             {
               "id": "specs",
               "grid": "/d/ai-extraction-specs?f.id={{params.id|url}}",
+              "inputId": "ai-specs",
               "settings": { "pageSize": 25, "height": 360 },
-              "inputs": { "id": "ai-specs" },
               "idField": "extractedSpecificationId",
               "columns": [
                 { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
@@ -622,45 +622,43 @@
                 { "name": "mode", "label": { "en": "Mode (ai or nai)", "fa": "حالت (ai یا nai)" }, "kind": "text" },
                 { "name": "hint", "label": { "en": "Document hint (optional)", "fa": "راهنمای مدرک (اختیاری)" }, "kind": "text" }
               ],
-              "inputs": { "id": "table-extraction-hint" },
+              "inputId": "table-extraction-hint",
               "resetUrl": "/p/table-extraction"
             },
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "table-extraction-head",
-                "fields": [
-                  { "key": "file", "label": { "en": "File", "fa": "فایل" } },
-                  { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
-                  { "key": "rows", "label": { "en": "Rows extracted", "fa": "ردیف‌های استخراج‌شده" }, "type": "number" },
-                  { "key": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" } },
-                  { "key": "usedOcr", "label": { "en": "Used OCR", "fa": "OCR" } },
-                  { "key": "warnings", "label": { "en": "Warnings", "fa": "هشدارها" }, "type": "number" },
-                  { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "wide": true },
-                  { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
-                  "title",
-                  "type",
-                  "discipline",
-                  "revision",
-                  "vendor",
-                  { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
-                  { "key": "system", "label": { "en": "System", "fa": "سیستم" } }
-                ]
-              },
+              "record": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "inputId": "table-extraction-head",
               "bindings": {
                 "record": {
                   "source": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
                   "idField": "id",
                   "id": "{{params.attachmentId}}"
                 }
-              }
+              },
+              "fields": [
+                { "key": "file", "label": { "en": "File", "fa": "فایل" } },
+                { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
+                { "key": "rows", "label": { "en": "Rows extracted", "fa": "ردیف‌های استخراج‌شده" }, "type": "number" },
+                { "key": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" } },
+                { "key": "usedOcr", "label": { "en": "Used OCR", "fa": "OCR" } },
+                { "key": "warnings", "label": { "en": "Warnings", "fa": "هشدارها" }, "type": "number" },
+                { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "wide": true },
+                { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
+                "title",
+                "type",
+                "discipline",
+                "revision",
+                "vendor",
+                { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
+                { "key": "system", "label": { "en": "System", "fa": "سیستم" } }
+              ]
             },
             {
               "id": "stage",
               "grid": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "inputId": "table-extraction-stage",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "table-extraction-stage" },
               "idField": "id",
               "columns": [{ "key": "success", "width": 100, "type": "bool", "sortable": false, "filterable": false, "header": { "en": "Success", "fa": "موفق" } }],
               "buttons": [{ "key": "stage", "url": "/a/table-extraction-stage", "showWhen": "row.canStage == true", "label": { "en": "Stage", "fa": "مرحله" } }],

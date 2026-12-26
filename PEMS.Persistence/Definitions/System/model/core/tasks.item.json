@@ -408,15 +408,15 @@
                 { "name": "typeId", "kind": "select", "source": "/d/tm-all-type-options" },
                 { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select" }
               ],
+              "inputId": "task-all-work-filters",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "task-all-work-filters" },
               "resetUrl": "/p/task-all-work"
             },
             {
               "id": "items",
               "grid": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}",
-              "settings": { "selectable": true, "variant": "minimal", "fit": "viewport" },
-              "inputs": { "id": "task-all-work" },
+              "inputId": "task-all-work",
+              "settings": { "variant": "minimal", "selectable": true, "fit": "viewport" },
               "idField": "id",
               "viewsKey": "task-all-work",
               "columns": [
@@ -1208,8 +1208,8 @@
             {
               "id": "head",
               "record": "/d/task-head",
+              "inputId": "task-head",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "task-head" },
               "fields": [
                 "key",
                 { "key": "title", "wide": true },
@@ -1237,8 +1237,8 @@
             {
               "id": "tools",
               "grid": "/d/task-head?f.id={{params.id|url}}",
+              "inputId": "task-tools",
               "settings": { "pageSize": 1, "height": 110 },
-              "inputs": { "id": "task-tools" },
               "idField": "id",
               "columns": [{ "key": "key", "width": 120, "sortable": false, "filterable": false }],
               "buttons": [

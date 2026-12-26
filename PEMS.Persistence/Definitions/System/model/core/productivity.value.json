@@ -54,7 +54,7 @@
             {
               "id": "record",
               "record": "/d/productivity.value",
-              "inputs": { "id": "productivity-value-record" },
+              "inputId": "productivity-value-record",
               "fields": ["code", "name", "name-fa", "description", "description-fa", "display-order"]
             },
             {

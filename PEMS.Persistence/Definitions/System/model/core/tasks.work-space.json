@@ -105,8 +105,8 @@
             {
               "id": "head",
               "grid": "/d/task-manager-head",
+              "inputId": "task-manager-head",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "task-manager-head" },
               "idField": "id",
               "columns": [{ "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } }],
               "buttons": [{ "key": "admin", "url": "/p/task-admin", "showWhen": "row.isAdmin == true", "label": { "en": "Administration", "fa": "مدیریت" } }]
@@ -585,7 +585,7 @@
             {
               "id": "head",
               "record": "/d/task-admin-space-head",
-              "inputs": { "id": "task-admin-space-head" },
+              "inputId": "task-admin-space-head",
               "fields": [
                 "key",
                 "name",
@@ -597,8 +597,8 @@
             {
               "id": "tools",
               "grid": "/d/task-admin-space-head?f.id={{params.id|url}}",
+              "inputId": "task-admin-tools",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "task-admin-tools" },
               "idField": "id",
               "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
               "buttons": [
@@ -626,7 +626,7 @@
             {
               "id": "members",
               "table": "/d/task-admin-members?f.id={{params.id|url}}",
-              "inputs": { "id": "task-admin-members" },
+              "inputId": "task-admin-members",
               "columns": [
                 { "key": "name", "width": 240 },
                 { "key": "role", "width": 140, "header": { "en": "Role", "fa": "نقش" } },
@@ -645,7 +645,7 @@
             {
               "id": "types",
               "table": "/d/task-admin-types?f.id={{params.id|url}}",
-              "inputs": { "id": "task-admin-types" },
+              "inputId": "task-admin-types",
               "columns": [
                 { "key": "name", "width": 240 },
                 { "key": "icon", "width": 160, "header": { "en": "Icon", "fa": "نماد" } },
@@ -677,7 +677,7 @@
             {
               "id": "statuses",
               "table": "/d/task-admin-statuses?f.id={{params.id|url}}",
-              "inputs": { "id": "task-admin-statuses" },
+              "inputId": "task-admin-statuses",
               "columns": [
                 { "key": "name", "width": 200 },
                 { "key": "nameFa", "width": 200, "header": { "en": "Name Persian", "fa": "نام فارسی" } },
@@ -746,24 +746,22 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "task-backlog-head",
-                "fields": [
-                  { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
-                  "key",
-                  { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                  { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/task-backlog-head", "idField": "key", "id": "{{params.key}}" } }
+              "record": "/d/task-backlog-head",
+              "inputId": "task-backlog-head",
+              "bindings": { "record": { "source": "/d/task-backlog-head", "idField": "key", "id": "{{params.key}}" } },
+              "fields": [
+                { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
+                "key",
+                { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
+              ]
             },
             {
               "id": "tools",
               "grid": "/d/task-backlog-head?f.key={{params.key|url}}",
+              "inputId": "task-backlog-tools",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "task-backlog-tools" },
               "idField": "key",
               "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
               "buttons": [
@@ -783,7 +781,7 @@
             {
               "id": "sprints",
               "table": "/d/task-backlog-sprints?f.key={{params.key|url}}",
-              "inputs": { "id": "task-backlog-sprints" },
+              "inputId": "task-backlog-sprints",
               "columns": [
                 { "key": "name", "width": 200 },
                 { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
@@ -811,8 +809,8 @@
             {
               "id": "items",
               "grid": "/d/task-backlog-items?f.key={{params.key|url}}",
+              "inputId": "task-backlog-items",
               "settings": { "selectable": true },
-              "inputs": { "id": "task-backlog-items" },
               "idField": "id",
               "viewsKey": "task-backlog-items",
               "columns": [
@@ -955,25 +953,23 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "task-board-head",
-                "fields": [
-                  { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
-                  "key",
-                  { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                  { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
-                  { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/task-board-head", "idField": "key", "id": "{{params.key}}" } }
+              "record": "/d/task-board-head",
+              "inputId": "task-board-head",
+              "bindings": { "record": { "source": "/d/task-board-head", "idField": "key", "id": "{{params.key}}" } },
+              "fields": [
+                { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
+                "key",
+                { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
+                { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
+              ]
             },
             {
               "id": "tools",
               "grid": "/d/task-board-head?f.key={{params.key|url}}",
+              "inputId": "task-board-tools",
               "settings": { "pageSize": 1, "height": 90 },
-              "inputs": { "id": "task-board-tools" },
               "idField": "key",
               "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
               "buttons": [

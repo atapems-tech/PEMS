@@ -138,7 +138,7 @@
             {
               "id": "record",
               "record": "/d/indicators.indicator",
-              "inputs": { "id": "indicators-indicator-record" },
+              "inputId": "indicators-indicator-record",
               "fields": [
                 "code",
                 "process",

@@ -14,23 +14,21 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "rcm-class-record",
-                "fields": [
-                  { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
-                  "code",
-                  { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
-                  { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" } },
-                  { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
-                  { "key": "strategyTypeCount", "label": { "en": "Strategy types", "fa": "انواع استراتژی" } },
-                  { "key": "approvedFMEACount", "label": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" } },
-                  { "key": "draftFMEACount", "label": { "en": "Draft FMEAs", "fa": "FMEA پیش‌نویس" } },
-                  { "key": "approvedRCMCount", "label": { "en": "Approved RCMs", "fa": "RCM تاییدشده" } },
-                  { "key": "draftRCMCount", "label": { "en": "Draft RCMs", "fa": "RCM پیش‌نویس" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId", "id": "{{params.id}}" } }
+              "record": "/d/rcm-fmea-class-rows",
+              "inputId": "rcm-class-record",
+              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId", "id": "{{params.id}}" } },
+              "fields": [
+                { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
+                "code",
+                { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" } },
+                { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
+                { "key": "strategyTypeCount", "label": { "en": "Strategy types", "fa": "انواع استراتژی" } },
+                { "key": "approvedFMEACount", "label": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" } },
+                { "key": "draftFMEACount", "label": { "en": "Draft FMEAs", "fa": "FMEA پیش‌نویس" } },
+                { "key": "approvedRCMCount", "label": { "en": "Approved RCMs", "fa": "RCM تاییدشده" } },
+                { "key": "draftRCMCount", "label": { "en": "Draft RCMs", "fa": "RCM پیش‌نویس" } }
+              ]
             },
             {
               "id": "links",

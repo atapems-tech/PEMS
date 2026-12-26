@@ -122,7 +122,7 @@
             {
               "id": "record",
               "record": "/d/km-interview-grid",
-              "inputs": { "id": "km-interview-record" },
+              "inputId": "km-interview-record",
               "fields": [
                 "code",
                 { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },

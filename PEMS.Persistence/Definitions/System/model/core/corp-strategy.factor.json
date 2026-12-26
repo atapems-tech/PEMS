@@ -190,7 +190,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-factor-grid",
-              "inputs": { "id": "corp-strategy-factor-record" },
+              "inputId": "corp-strategy-factor-record",
               "fields": [
                 "code",
                 "swotTypeName",
@@ -223,7 +223,7 @@
             {
               "id": "survey-response",
               "table": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-factor-survey-response" },
+              "inputId": "corp-strategy-factor-survey-response",
               "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
               "columns": [
                 { "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" }, "width": 160 },
@@ -245,7 +245,7 @@
             {
               "id": "macro-strategy-internalFactorId",
               "table": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-factor-macro-strategy-internalFactorId" },
+              "inputId": "corp-strategy-factor-macro-strategy-internalFactorId",
               "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -272,7 +272,7 @@
               "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
               "like": "macro-strategy-internalFactorId",
               "table": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-factor-macro-strategy-externalFactorId" }
+              "inputId": "corp-strategy-factor-macro-strategy-externalFactorId"
             },
             {
               "id": "macro-strategy-externalFactorId-new",
@@ -287,7 +287,7 @@
             {
               "id": "unit-strategy-internalFactorId",
               "table": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-factor-unit-strategy-internalFactorId" },
+              "inputId": "corp-strategy-factor-unit-strategy-internalFactorId",
               "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -314,7 +314,7 @@
               "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
               "like": "unit-strategy-internalFactorId",
               "table": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
-              "inputs": { "id": "corp-strategy-factor-unit-strategy-externalFactorId" }
+              "inputId": "corp-strategy-factor-unit-strategy-externalFactorId"
             },
             {
               "id": "unit-strategy-externalFactorId-new",
@@ -349,7 +349,7 @@
             {
               "id": "ife-factors",
               "table": "/d/corp-strategy-ife-factors",
-              "inputs": { "id": "corp-strategy-ife-factors" },
+              "inputId": "corp-strategy-ife-factors",
               "idField": "code",
               "title": { "fa": "عوامل داخلی (IFE)", "en": "Internal factors (IFE)" },
               "columns": [
@@ -365,7 +365,7 @@
               "title": { "fa": "عوامل خارجی (EFE)", "en": "External factors (EFE)" },
               "like": "ife-factors",
               "table": "/d/corp-strategy-efe-factors",
-              "inputs": { "id": "corp-strategy-efe-factors" }
+              "inputId": "corp-strategy-efe-factors"
             }
           ],
           "side": [
@@ -429,7 +429,7 @@
             {
               "id": "swot-s",
               "table": "/d/corp-strategy-swot-s",
-              "inputs": { "id": "corp-strategy-swot-s" },
+              "inputId": "corp-strategy-swot-s",
               "title": { "fa": "نقاط قوت (S)", "en": "Strengths (S)" },
               "columns": [
                 { "key": "code", "width": 160 },
@@ -446,21 +446,21 @@
               "title": { "fa": "نقاط ضعف (W)", "en": "Weaknesses (W)" },
               "like": "swot-s",
               "table": "/d/corp-strategy-swot-w",
-              "inputs": { "id": "corp-strategy-swot-w" }
+              "inputId": "corp-strategy-swot-w"
             },
             {
               "id": "swot-o",
               "title": { "fa": "فرصت‌ها (O)", "en": "Opportunities (O)" },
               "like": "swot-s",
               "table": "/d/corp-strategy-swot-o",
-              "inputs": { "id": "corp-strategy-swot-o" }
+              "inputId": "corp-strategy-swot-o"
             },
             {
               "id": "swot-t",
               "title": { "fa": "تهدیدها (T)", "en": "Threats (T)" },
               "like": "swot-s",
               "table": "/d/corp-strategy-swot-t",
-              "inputs": { "id": "corp-strategy-swot-t" }
+              "inputId": "corp-strategy-swot-t"
             }
           ]
         },

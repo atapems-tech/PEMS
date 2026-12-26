@@ -176,7 +176,7 @@
             {
               "id": "record",
               "record": "/d/corp-strategy-corrective-action-grid",
-              "inputs": { "id": "corp-strategy-corrective-action-record" },
+              "inputId": "corp-strategy-corrective-action-record",
               "fields": [
                 "code",
                 "levelName",

@@ -160,7 +160,7 @@
             {
               "id": "record",
               "record": "/d/km-key-employee-grid",
-              "inputs": { "id": "km-key-employee-record" },
+              "inputId": "km-key-employee-record",
               "fields": [
                 "code",
                 "job-title",

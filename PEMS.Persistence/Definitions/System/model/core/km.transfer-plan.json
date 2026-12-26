@@ -108,7 +108,7 @@
             {
               "id": "record",
               "record": "/d/km-transfer-plan-grid",
-              "inputs": { "id": "km-transfer-plan-record" },
+              "inputId": "km-transfer-plan-record",
               "fields": [
                 "code",
                 { "key": "keyEmployeeLabel", "label": { "fa": "کارمند کلیدی", "en": "Key employee" } },
