@@ -109,15 +109,15 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     {
         var errors = new List<DefinitionFieldError>();
         var map = p["map"] as JsonObject ?? [];
-        if (map.Count == 0) errors.Add(Required("/map", "map is required: form field to property."));
+        if (map.Count == 0) errors.Required("/map", "map is required: form field to property.");
         foreach (var (field, node) in map)
-            if (Str(node) is var name && (!entity.Writable.Contains(name ?? "") || !Settable(entity, name!))) errors.Add(NotWritable("/map/" + field, $"'{name}' is not a writable property of {entity.Name}."));
+            if (Str(node) is var name && (!entity.Writable.Contains(name ?? "") || !Settable(entity, name!))) errors.NotWritable("/map/" + field, $"'{name}' is not a writable property of {entity.Name}.");
         var mapped = map.Select(m => Str(m.Value) ?? "").ToHashSet(StringComparer.Ordinal);
-        foreach (var name in EntityJson.Names(p["required"]).Where(r => !mapped.Contains(r))) errors.Add(NotWritable("/required", $"'{name}' is not a property of the map."));
-        foreach (var (rule, at) in Objects(p["unique"], "/unique", "A unique rule is an object.", errors))
+        foreach (var name in EntityJson.Names(p["required"]).Where(r => !mapped.Contains(r))) errors.NotWritable("/required", $"'{name}' is not a property of the map.");
+        foreach (var (rule, at) in errors.EachObject(p["unique"], "/unique", "A unique rule is an object."))
         {
             var fields = EntityJson.Names(rule["fields"]);
-            if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false)) errors.Add(UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map."));
+            if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false)) errors.UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map.");
             DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/message", errors);
         }
         if (p["redirect"] is { } redirect && (Str(redirect) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));

@@ -79,13 +79,13 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
     {
         if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();
-        if (!entity.Readable.Contains(Str(parameters!["value"]) ?? "")) errors.Add(NotReadable("/value", $"parameters.value must be a readable property of {entity.Name}."));
+        if (!entity.Readable.Contains(Str(parameters!["value"]) ?? "")) errors.NotReadable("/value", $"parameters.value must be a readable property of {entity.Name}.");
         if (!EntityLabel.Reads(Str(parameters["label"]), entity.Readable.Contains))
-            errors.Add(NotReadable("/label", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}})."));
+            errors.NotReadable("/label", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}}).");
         if (parameters["active"] is { } active && entity.ClrType.GetProperty(Str(active) ?? "")?.PropertyType != typeof(bool)) errors.Add(new("/active", "not-bool", "Def_Err_Type", "parameters.active must be a bool property."));
         if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
             || parameters[ModelParameter] is { } model && (!RecordSql.IsModelKey(Str(model) ?? "", out _, out _) || !IsSlug(parameters[FieldParameter])))
-            errors.Add(Wrong("/" + ModelParameter, "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
+            errors.WrongType("/" + ModelParameter, "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together.");
         return errors;
     }
 }

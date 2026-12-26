@@ -345,9 +345,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             return ActionOutcome.Refused(ModelAttachments.NotSetUp);
 
         // SCRUM-1080: "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
-        static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
-        if (files.Count == 0) return On(p["optional"]) ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = "" }) : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
+        if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
         if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)   // SCRUM-1130
             return ActionOutcome.Refused(fileField, Msg($"At most {most} files are allowed.", $"حداکثر {most} فایل مجاز است."));
         var names = new List<string>();
@@ -372,7 +371,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
             string key;
             string? hash = null;
-            if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
+            if (On(p["hash"]))   // SCRUM-1130
+                await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
             await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
             var row = ModelAttachments.NewFile();
@@ -384,8 +384,10 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             await db.SaveChangesAsync(ct);
             stored = row.AttachmentId;
         }
-        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = stored.ToString(CultureInfo.InvariantCulture) });
+        return Stored(stored.ToString(CultureInfo.InvariantCulture));
     }
+
+    private static ActionOutcome Stored(string id) => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = id });
 }
 
 /// <summary>
