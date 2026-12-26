@@ -693,7 +693,17 @@
             "where": { "is-active": true }
           },
           "maintenance-calendar-items": {
-            "like": "calendar-my-work",
+            "sort": ["planned-start"],
+            "overlaps": [
+              {
+                "name": "inConflict",
+                "by": "assigned-employee",
+                "start": "planned-start",
+                "end": "planned-finish",
+                "except": { "status": ["Cancelled", "Rejected"] },
+                "over": "all"
+              }
+            ],
             "fields": ["work-order-number", "equipment", "work-order-type", "priority", "status", "planned-start", "planned-finish", "assigned-team", "assigned-employee"],
             "as": {
               "workOrderNumber": "work-order-number",
@@ -1307,7 +1317,29 @@
         "buttons": [{ "key": "open", "url": "/WorkOrder/Details/{id}" }],
         "buttonsWidth": 120,
         "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستورکار جدید" } },
-        "rows": { "like": "work-order-list", "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?", "assigned-employee": "$userEmployee" } }
+        "rows": {
+          "permission": "WorkOrder.View",
+          "fields": [
+            "work-order-number",
+            "work-order-type",
+            "priority",
+            "status",
+            "assigned-to",
+            "created-at",
+            { "name": "equipment", "hidden": true },
+            { "name": "assigned-team", "hidden": true },
+            { "name": "assigned-employee", "hidden": true }
+          ],
+          "sort": ["-created-at"],
+          "search": ["work-order-number", "assigned-to", "equipment.TagNumber"],
+          "lookups": [
+            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
+            { "name": "employee", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+          ],
+          "as": { "workOrderNumber": "work-order-number", "workOrderType": "work-order-type", "assignedTo": "assigned-to", "createdDate": "created-at" },
+          "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?", "assigned-employee": "$userEmployee" }
+        }
       }
     },
     "form": {

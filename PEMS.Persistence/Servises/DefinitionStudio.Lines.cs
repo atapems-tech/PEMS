@@ -88,7 +88,6 @@ public sealed partial class DefinitionStudio
     private static bool Reads(JsonObject root, JsonObject owner, string field)
     {
         if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
-        SourceLikes.WriteOut(root, rows);
         if (ModelSections.ProviderOf(rows) != "record") return false;
         if (rows["fields"] is not JsonArray read) return true;
         if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);

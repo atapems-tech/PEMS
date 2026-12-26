@@ -27,12 +27,12 @@ public static class PartShapes
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
     private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth, InputId];
 
-    /// <summary>The regions of a page with every part written out, also what it takes from another (<see cref="PartLikes"/>); <paramref name="regions"/> itself is not changed.</summary>
+    /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
-        => PartLikes.Whole(regions) is not JsonObject named ? regions.DeepClone()
+        => regions is not JsonObject named ? regions.DeepClone()
             : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray()) : r.Value?.DeepClone())));
 
-    /// <summary>The component the part at this place has when it is written out, also when it is like another part; null for a place that holds no part.</summary>
+    /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
     public static string? ComponentAt(JsonNode regions, string region, int index)
         => WholeRegions(regions)[region] is JsonArray parts && index >= 0 && index < parts.Count ? Lines.Str((parts[index] as JsonObject)?[Component]) : null;
 

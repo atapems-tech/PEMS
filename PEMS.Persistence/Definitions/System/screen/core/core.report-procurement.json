@@ -386,18 +386,22 @@
         }
       },
       "report-procurement-chart-volume-by-month": {
+        "permission": "ProcurementPackage.View",
+        "recordType": "core.procurement-package",
+        "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "title": { "en": "Packages by month", "fa": "بسته‌ها در هر ماه" },
         "description": { "en": "The active packages created in each of the last 12 months", "fa": "بسته‌های فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
-        "like": "report-procurement-totals",
         "groupBy": "created-at",
         "bucket": "month",
         "months": 12,
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "report-procurement-chart-by-status": {
+        "permission": "ProcurementPackage.View",
+        "recordType": "core.procurement-package",
+        "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "title": { "en": "Packages by status", "fa": "بسته‌ها به تفکیک وضعیت" },
         "description": { "en": "The active packages by status", "fa": "بسته‌های فعال به تفکیک وضعیت" },
-        "like": "report-procurement-totals",
         "groupBy": "package-status",
         "measures": [{ "name": "number", "fn": "count" }],
         "sort": ["-number"]

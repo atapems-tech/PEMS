@@ -76,7 +76,7 @@ public static class ShippedDefinitions
 
     /// <summary>The payload (the sections) of a sectioned container file, with its short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => Lengthened(kind, key, WithWholeParts(SourceLikes.WrittenOut(GrantShapes.Whole(StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!)))));
+        => Lengthened(kind, key, WithWholeParts(GrantShapes.Whole(StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!))));
 
     // SCRUM-1446: every short part of the pages written out
     private static JsonObject WithWholeParts(JsonObject node)

@@ -653,8 +653,15 @@
         },
         "reads": {
           "pre-procurement-detail": {
+            "permission": "PreProcurement.View",
+            "lookups": [
+              { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
+              { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
+              { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
+              { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
+              { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
+            ],
             "title": { "en": "Procurement demand", "fa": "مورد کارتابل تدارکات" },
-            "like": "pre-procurement-queue",
             "fields": [
               "id",
               "source-type",
@@ -701,9 +708,7 @@
               "decidedAt": "decided-at",
               "decidedBy": "decided-by-user",
               "requisition": "requisitionNumber"
-            },
-            "orderBy": null,
-            "sort": null
+            }
           }
         }
       }

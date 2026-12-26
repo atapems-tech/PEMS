@@ -128,9 +128,10 @@
         "as": { "actionState": "action-state" }
       },
       "erm-actions-by-unit": {
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+        "where": { "is-active": true },
         "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "like": "erm-actions-by-state",
         "groupBy": "unit",
         "lookups": { "unitName": "unit.title" },
         "as": { "unitId": "unit" }

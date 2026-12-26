@@ -708,8 +708,26 @@
         "disposition": "attachment"
       },
       "barcode-label-sheet": {
+        "permission": "Barcode.View",
+        "kind": "provider",
+        "provider": "pdf",
+        "layout": {
+          "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
+          "direction": "ltr",
+          "pagePerRecord": "labels",
+          "body": [
+            { "type": "text", "text": "PEMS", "size": 8, "bold": true, "paddingBottom": 4 },
+            { "type": "text", "text": "{{titleLine}}", "size": 13, "bold": true, "paddingBottom": 4, "showWhen": "titleLine" },
+            { "type": "text", "text": "{{subtitleLine}}", "size": 9, "paddingBottom": 4, "showWhen": "subtitleLine" },
+            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 100, "showWhen": "isQr" },
+            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55, "showWhen": "isLinear" },
+            { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
+            { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
+          ]
+        },
+        "fileName": "barcode-label",
+        "disposition": "attachment",
         "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
-        "like": "barcode-label-pdf",
         "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
       }
     }

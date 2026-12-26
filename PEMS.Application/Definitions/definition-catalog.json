@@ -733,7 +733,6 @@
       "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." } },
       "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
       "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } },
-      "like": { "type": "string", "description": { "en": "The id of another part of this page. This part takes everything it does not write itself from it, but for the id, title and tab; null leaves one out.", "fa": "شناسه بخش دیگری از همین صفحه. این بخش هر چه را خودش ننوشته از آن می‌گیرد، جز id، title و tab؛ null یکی را کنار می‌گذارد." } },
       "inputId": { "type": "string", "description": { "en": "The id the component is given, when it is not the id of the part.", "fa": "شناسه‌ای که به اجزا داده می‌شود، وقتی با شناسه بخش یکی نیست." } },
       "table": { "type": "string", "description": { "en": "The part is a table of the rows of this address, such as /d/order-lines; any other property is an input of it.", "fa": "این بخش جدولی از ردیف‌های این نشانی است، مانند /d/order-lines؛ هر ویژگی دیگر ورودی آن است." } },
       "grid": { "type": "string", "description": { "en": "The part is a compact grid of the rows of this address; any other property is an input of it.", "fa": "این بخش شبکه‌ای فشرده از ردیف‌های این نشانی است؛ هر ویژگی دیگر ورودی آن است." } },
@@ -814,8 +813,7 @@
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
       "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },
-      "key": { "type": "string", "description": { "en": "The key of the source of the rows.", "fa": "کلید منبع ردیف‌ها." } },
-      "like": { "type": "string", "description": { "en": "The key of another source of this file that this one is like: it takes every property it does not write itself; null leaves one out.", "fa": "کلید منبع دیگری از همین تعریف که این منبع مانند آن است: هر ویژگی را که خودش ننوشته از آن می‌گیرد؛ null یعنی بدون آن." } }
+      "key": { "type": "string", "description": { "en": "The key of the source of the rows.", "fa": "کلید منبع ردیف‌ها." } }
     } },
     "model.action": { "type": "object", "include": [ "action" ], "description": { "en": "An action written in an entry; any other property is a parameter of its handler.", "fa": "کنشی که در یک بخش نوشته شده؛ هر ویژگی دیگر پارامتر هندلر آن است." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },

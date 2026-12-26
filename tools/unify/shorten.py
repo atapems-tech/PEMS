@@ -20,7 +20,6 @@ import grant_shapes
 import model_sections as ms
 import part_shapes
 import readable as rd
-import source_likes
 import step_shapes
 
 TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
@@ -303,9 +302,21 @@ def modules(docs: dict) -> dict[str, str]:
     return out
 
 
+def without_provider(doc: dict) -> dict:
+    """The container with no provider at the sources whose stages or measures say it already."""
+    sources = [s for s in ms.written_sources(doc["payload"]).values() if s.get("provider")]
+    spare = {id(s) for s in sources if ms.provider_of({k: v for k, v in s.items() if k != "provider"}) == s["provider"]}
+
+    def go(node):
+        if isinstance(node, list):
+            return [go(x) for x in node]
+        return {k: go(v) for k, v in node.items() if k != "provider" or id(node) not in spare} if isinstance(node, dict) else node
+    return {**doc, "payload": go(doc["payload"])} if spare else doc
+
+
 def shapes(doc: dict) -> dict:
     """The container with its steps, parts, sources and grants in their short shapes."""
-    return grant_shapes.short(source_likes.short(part_shapes.short(step_shapes.short(doc))))
+    return grant_shapes.short(without_provider(part_shapes.short(step_shapes.short(doc))))
 
 
 def shape_files(short, what: str, about: str) -> int:

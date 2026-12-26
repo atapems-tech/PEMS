@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1446: what a shipped definition leaves out (a part like another one, a value the engine gives by default) is offered by the designer, changed there, published and served; the long form reads the same.</summary>
+/// <summary>SCRUM-1446: what a shipped definition leaves out (the component of a short part, a value the engine gives by default) is offered by the designer, changed there, published and served; the long form reads the same.</summary>
 public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFixture<ShippedPackageWorld>
 {
     private static readonly ComponentManifestCatalog Manifests = new(new PemsComponentRegistry());
@@ -59,29 +59,31 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
     private static List<JsonObject> Parts(JsonNode page) => Objects(page).Select(o => o.Object).Where(o => o["component"] is not null && o["id"] is not null).ToList();
 
     [Fact]
-    public async Task Every_part_that_is_like_another_is_opened_changed_and_published_alone()
+    public async Task A_short_part_is_changed_and_taken_out_alone()   // no part of a page depends on another one
     {
         var changed = 0;
         foreach (var container in world.Package)
-            foreach (var (pointer, part) in Objects(JsonNode.Parse(container.PayloadJson)).Where(o => o.Object["like"] is not null && JsonPointer.Segments(o.Pointer) is [.., "parts", _, _]).ToList())
-            {
-                var e = world.NewEditor();
-                var segments = JsonPointer.Segments(pointer);
-                var regions = JsonPointer.Resolve(JsonNode.Parse(container.PayloadJson), JsonPointer.Of(segments.SkipLast(2)))!;
-                var whole = (JsonObject)PartShapes.WholeRegions(regions)[segments[^2]]![int.Parse(segments[^1])]!;
-                if (whole["inputs"]?["columns"] is not JsonArray { Count: > 1 } columns || part["columns"] is not null) continue;
-                Assert.Contains("columns", await OfferedAsync(e, container, pointer));   // it is offered though the file does not say it
+        {
+            var found = Objects(JsonNode.Parse(container.PayloadJson)).FirstOrDefault(o => JsonPointer.Segments(o.Pointer) is [.., "parts", _, "0"] && (o.Object["table"] ?? o.Object["grid"]) is JsonValue
+                && o.Object["columns"] is JsonArray { Count: > 1 } && o.Object.Parent is JsonArray { Count: > 1 });
+            if (found.Object is not { } part) continue;
+            var e = world.NewEditor();
+            Assert.Contains("columns", await OfferedAsync(e, container, found.Pointer));
 
-                var fewer = new JsonArray(columns.SkipLast(1).Select(c => c?.DeepClone()).ToArray());
-                var page = Assert.Single(await PublishAsync(e, container, JsonPointer.Append(pointer, "columns"), fewer));
-                Assert.Equal("page", page.Kind);
-                var (before, after) = (Parts(page.Before), Parts(page.After));
-                Assert.Equal(before.Count, after.Count);
-                var (was, now) = Assert.Single(before.Zip(after), pair => !JsonNode.DeepEquals(pair.First, pair.Second));   // the one it is like stays as it was
-                Assert.Equal((string?)part["id"], (string?)now["id"]);
-                Assert.Equal(((JsonArray)was["inputs"]!["columns"]!).Count - 1, ((JsonArray)now["inputs"]!["columns"]!).Count);
-                changed++;
-            }
+            var fewer = new JsonArray(((JsonArray)part["columns"]!).SkipLast(1).Select(c => c?.DeepClone()).ToArray());
+            var page = Assert.Single(await PublishAsync(e, container, found.Pointer + "/columns", fewer));
+            Assert.Equal("page", page.Kind);
+            var (before, after) = (Parts(page.Before), Parts(page.After));
+            Assert.Equal(before.Count, after.Count);
+            var (_, now) = Assert.Single(before.Zip(after), pair => !JsonNode.DeepEquals(pair.First, pair.Second));
+            Assert.Equal((string?)part["id"], (string?)now["id"]);
+
+            var others = new JsonArray(((JsonArray)part.Parent!).Skip(1).Select(p => p?.DeepClone()).ToArray());
+            page = Assert.Single(await PublishAsync(e, container, JsonPointer.Parent(found.Pointer), others));
+            Assert.All(Parts(page.After), p => Assert.Contains(Parts(page.Before), was => JsonNode.DeepEquals(was, p)));
+            Assert.Equal(before.Count - 1, Parts(page.After).Count);
+            changed++;
+        }
         Assert.True(changed >= 15, $"{changed} parts");   // it tried what it says
     }
 

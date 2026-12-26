@@ -862,10 +862,18 @@
             "where": { "is-active": true, "equipment-class": { "null": false } },
             "measures": [{ "name": "count", "fn": "count" }]
           },
-          "classification-count-source": { "title": { "en": "By source (counts)", "fa": "به تفکیک منبع (شمارش)" }, "like": "classification-count-confidence", "groupBy": ["classification-source"] },
+          "classification-count-source": {
+            "permission": "MaintenanceMasterData.View",
+            "where": { "is-active": true, "equipment-class": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }],
+            "title": { "en": "By source (counts)", "fa": "به تفکیک منبع (شمارش)" },
+            "groupBy": ["classification-source"]
+          },
           "classification-count-class": {
+            "permission": "MaintenanceMasterData.View",
+            "where": { "is-active": true, "equipment-class": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }],
             "title": { "en": "By equipment class (counts)", "fa": "به تفکیک کلاس تجهیز (شمارش)" },
-            "like": "classification-count-confidence",
             "groupBy": ["equipment-class"],
             "lookups": { "className": "equipment-class.name" }
           },

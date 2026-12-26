@@ -132,7 +132,7 @@ public sealed class DefinitionSchemasTests
     public void A_short_part_of_a_page_offers_the_inputs_of_its_component()   // SCRUM-1446
     {
         var catalog = new ComponentManifestCatalog(new PemsComponentRegistry());
-        var page = P("""{"parts":{"content":[{"id":"a","grid":"/d/items","columns":[{"key":"code"}]},{"id":"b","like":"a","grid":"/d/others"},{"id":"t","table":"/d/lines","columns":[]}]}}""");
+        var page = P("""{"parts":{"content":[{"id":"a","grid":"/d/items","columns":[{"key":"code"}]},{"id":"b","grid":"/d/others","columns":["code"]},{"id":"t","table":"/d/lines","columns":[]}]}}""");
 
         foreach (var at in new[] { "/parts/content/0/columns/0", "/parts/content/1/columns/0" })
         {

@@ -215,7 +215,7 @@ public static class ModelSections
 
         // the regions with their short parts written out
         private static JsonNode? Whole(JsonNode? regions)
-            => PartLikes.Whole(regions) is not JsonObject named ? regions?.DeepClone()
+            => regions is not JsonObject named ? regions?.DeepClone()
                 : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray()) : r.Value?.DeepClone())));
 
         private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
@@ -352,7 +352,6 @@ public static class ModelSections
 
         private JsonObject Source(JsonObject written)
         {
-            written = SourceLikes.Whole(written, payload);
             var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = ProviderOf(written) }, Written(written, "source"));
             var parameters = Parameters(written, RowsOwn);
             if (parameters["lookups"] is JsonObject texts)

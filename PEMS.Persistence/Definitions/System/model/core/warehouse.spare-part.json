@@ -124,9 +124,19 @@
           ]
         },
         "rows": {
+          "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
+          "as": {
+            "partNumber": "part-number",
+            "partName": "part-name",
+            "quantityOnHand": "quantity-on-hand",
+            "minStockLevel": "min-stock-level",
+            "reorderPoint": "reorder-point",
+            "storageLocation": "storage-location",
+            "sparePartId": "id"
+          },
+          "search": ["part-number", "part-name", "manufacturer", "storage-location"],
           "title": { "en": "Spare parts rows", "fa": "ردیف‌های قطعات یدکی" },
           "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
-          "like": "spare-parts-low-stock-grid",
           "where": { "is-active": true }
         }
       }

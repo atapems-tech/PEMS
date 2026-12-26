@@ -33,7 +33,7 @@ public static class DefinitionMembers
     {
         var units = new Dictionary<Unit, JsonNode>();
         var head = new JsonObject();
-        foreach (var (name, value) in SourceLikes.WrittenOut(payload))   // SCRUM-1446: a unit says all of itself, so a change in one source is no change in another that is like it
+        foreach (var (name, value) in payload)
         {
             if (value is null) continue;
             if (IsWholeSection(kind, name)) units[new Unit(name, "")] = value.DeepClone();
@@ -94,7 +94,6 @@ public static class DefinitionMembers
         var mine = Units(kind, published);
         var kept = new List<string>();
         var customized = Customized(kind, shippedBefore, published, shippedNow);
-        if (customized.Count > 0) result = SourceLikes.WrittenOut(result);
         foreach (var unit in customized)
         {
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
@@ -262,7 +261,6 @@ public static class DefinitionMembers
             current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
         }
-        (current, source) = (SourceLikes.WrittenOut(current), SourceLikes.WrittenOut(source));   // SCRUM-1446: only this definition changes, not a source that is like it
         var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
         if (!held.Made) ModelSections.Unfold(current, kind, key);
         else if (current[parts[0]]?[parts[1]] is not JsonObject there || there.ContainsKey("payload") || ModelArrangements.Is(source, held.Pointer))   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it

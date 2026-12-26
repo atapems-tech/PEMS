@@ -318,20 +318,38 @@
               "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
             {
+              "idField": "nodeId",
+              "columns": [
+                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
+                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+                { "field": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "priority", "width": 100 }
+              ],
               "id": "mocs",
               "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
               "tab": { "key": "quality" },
-              "like": "suggested",
-              "table": "/d/equipment-mocs?f.id={{params.id|url}}",
-              "permission": null
+              "table": "/d/equipment-mocs?f.id={{params.id|url}}"
             },
             {
+              "idField": "nodeId",
+              "columns": [
+                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
+                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+                { "field": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "priority", "width": 100 }
+              ],
               "id": "tqs",
               "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
               "tab": { "key": "quality" },
-              "like": "suggested",
-              "table": "/d/equipment-tqs?f.id={{params.id|url}}",
-              "permission": null
+              "table": "/d/equipment-tqs?f.id={{params.id|url}}"
             },
             {
               "id": "intelligence",

@@ -36,8 +36,13 @@
         ]
       },
       "executive-completeness": {
+        "recordType": "documents.item",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?",
+          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
+        },
         "title": { "en": "Completeness of the documents", "fa": "کامل‌بودن مدارک" },
-        "like": "executive-documents",
         "measures": [
           { "name": "total", "fn": "count" },
           { "name": "withDiscipline", "fn": "count", "where": { "discipline": { "null": false } } },
@@ -55,9 +60,14 @@
         ]
       },
       "executive-disciplines": {
+        "recordType": "documents.item",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?",
+          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
+        },
         "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
         "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
-        "like": "executive-documents",
         "groupBy": "discipline",
         "lookups": { "name": "discipline.Name" },
         "sort": ["-total"],
@@ -72,8 +82,13 @@
         ]
       },
       "executive-projects": {
+        "recordType": "documents.item",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?",
+          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
+        },
         "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
-        "like": "executive-documents",
         "groupBy": "project",
         "lookups": { "name": "project.ProjectName", "code": "project.ProjectCode" },
         "sort": ["-total"],
@@ -152,8 +167,16 @@
         "stages": [{ "window": { "order": ["issued-date"], "columns": { "cumulative": { "calc": "runningSum", "of": "number" } } } }]
       },
       "executive-pressure": {
+        "recordType": "documents.revision",
+        "where": {
+          "is-active": true,
+          "document.is-active": true,
+          "document.project": "param:projectId?",
+          "$when": [
+            { "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] } }
+          ]
+        },
         "title": { "en": "Documents with the most revisions", "fa": "مدارک با بیشترین بازنگری" },
-        "like": "executive-revisions",
         "groupBy": "document",
         "lookups": { "number-text": "document.document-no", "title": "document.title", "state": "document.status" },
         "sort": ["-number", "document"],

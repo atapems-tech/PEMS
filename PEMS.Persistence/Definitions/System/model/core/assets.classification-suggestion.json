@@ -139,7 +139,8 @@
         },
         "reads": {
           "classification-review-queue": {
-            "like": "equipment-classification-suggestion",
+            "fields": ["id", "equipment", "suggested-class", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "created-at"],
+            "sort": ["-created-at"],
             "permission": "MaintenanceMasterData.View",
             "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
             "lookups": {
@@ -148,8 +149,7 @@
               "equipmentType": "equipment.equipment-type",
               "suggestedClass": "suggested-class.name"
             },
-            "as": { "reviewedBy": "reviewed-by", "reviewedAt": "reviewed-at", "createdDate": "created-at" },
-            "limit": null
+            "as": { "reviewedBy": "reviewed-by", "reviewedAt": "reviewed-at", "createdDate": "created-at" }
           }
         },
         "actions": {

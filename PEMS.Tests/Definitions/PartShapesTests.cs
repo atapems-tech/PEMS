@@ -63,33 +63,6 @@ public class PartShapesTests
     [InlineData("""{ "id": "a", "table": "/d/a", "inputs": "x" }""")]
     public void Any_other_part_stays_as_it_is(string written) => Same(written, PartShapes.Whole(O(written)));
 
-    private const string Likes = """
-        { "content": [ { "id": "open", "table": "/d/open", "title": "Open", "idField": "lineId", "columns": [ "code", "name" ], "tab": { "key": "a" } },
-                       { "id": "closed", "like": "open", "table": "/d/closed", "idField": null } ] }
-        """;
-
-    [Fact]
-    public void A_part_that_is_like_another_takes_what_it_does_not_write_itself()
-    {
-        var regions = O(Likes);
-        var whole = (JsonObject)PartLikes.Whole(regions)!;
-        Same("""{ "id": "closed", "table": "/d/closed", "columns": [ "code", "name" ] }""", whole["content"]![1]);
-        Same(Likes, regions);   // the stored page is not changed
-        Assert.Same(whole, PartLikes.Whole(whole));
-        Same("""{ "id": "closed", "component": "def:related-table", "inputs": { "id": "closed", "url": "/d/closed", "idField": "id", "density": "compact", "columns": [ "code", "name" ] } }""",
-            PartShapes.WholeRegions(regions)["content"]![1]);
-    }
-
-    [Theory]
-    [InlineData("gone")]
-    [InlineData("closed")]   // itself, which is like another one
-    public void A_part_like_none_is_refused(string like)
-    {
-        var regions = O(Likes);
-        regions["content"]![1]!["like"] = like;
-        Assert.Throws<FormatException>(() => PartLikes.Whole(regions));
-    }
-
     [Fact]
     public void A_page_gives_the_whole_part_with_the_columns_of_the_model()
     {

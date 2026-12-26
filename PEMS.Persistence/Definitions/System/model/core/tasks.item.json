@@ -508,14 +508,20 @@
             }
           },
           "tm-all-assignee-options": {
+            "permission": "Task.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "order": ["first-name", "last-name"],
             "title": { "en": "Assignees", "fa": "مسئول‌ها" },
-            "like": "tm-assignee-key-options-opts",
             "first": [
               { "value": "", "label": { "fa": "همه", "en": "Any" } },
               { "value": "me", "label": { "fa": "من", "en": "Me" } },
               { "value": "unassigned", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }
-            ],
-            "where": null
+            ]
           },
           "tm-all-type-options": {
             "title": { "en": "Item types of all spaces", "fa": "انواع کار در همه‌ی فضاها" },
@@ -581,9 +587,50 @@
           ]
         },
         "rows": {
+          "permission": "Task.View",
+          "fields": [
+            "item-key",
+            "title",
+            "description",
+            "work-space",
+            "work-item-status",
+            "status",
+            "priority",
+            { "name": "assigned-to", "hidden": true },
+            "due-date",
+            "related-type",
+            "related-id",
+            "completion-note",
+            "is-active"
+          ],
+          "sort": ["due-date"],
+          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+          "computed": [
+            { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
+            { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
+            { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
+            {
+              "name": "overdue",
+              "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            },
+            { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
+            { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
+            { "name": "canTransition", "gate": "transition" },
+            { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
+          ],
+          "as": {
+            "key": "item-key",
+            "assignedTo": "assigneeName",
+            "due": "due-date",
+            "priorityCode": "priority",
+            "priority": "priorityText",
+            "status": "statusText",
+            "related": "relatedText",
+            "completionNote": "completion-note",
+            "statusCode": "status"
+          },
           "key": "task-action-items",
           "title": { "en": "Tasks assigned to me", "fa": "وظایف اقدام" },
-          "like": "task-followup-items",
           "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } }
         }
       }
@@ -689,8 +736,15 @@
         },
         "reads": {
           "tm-assignee-options-opts": {
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "order": ["first-name", "last-name"],
+            "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }],
             "title": { "en": "Assignees of a space", "fa": "مسئول‌های فضا" },
-            "like": "tm-assignee-key-options-opts",
             "permission": "Task.Create",
             "where": {
               "$when": [
@@ -1043,8 +1097,16 @@
         },
         "reads": {
           "tm-item-assignee-options-opts": {
+            "permission": "Task.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "order": ["first-name", "last-name"],
+            "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }],
             "title": { "en": "Assignees of a task", "fa": "مسئول‌های وظیفه" },
-            "like": "tm-assignee-key-options-opts",
             "where": {
               "$when": [
                 {
@@ -1552,8 +1614,36 @@
             "as": { "type": "typeText", "otherKey": "keyShown", "otherTitle": "titleShown", "otherStatus": "statusShown", "otherId": "otherIdShown" }
           },
           "task-subtasks": {
+            "permission": "Task.View",
+            "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{FirstName} {LastName}" },
+            "computed": [
+              { "name": "keyText", "expression": "coalesce(row['item-key'], '#' + text(row.id))" },
+              { "name": "spaceText", "expression": "coalesce(row.spaceKey, '@personal')", "texts": { "@personal": { "fa": "شخصی", "en": "Personal" } } },
+              { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
+              { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
+              { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
+              {
+                "name": "assigneeText",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              { "name": "archived", "expression": "row['is-active'] != true" }
+            ],
+            "as": {
+              "key": "keyText",
+              "space": "spaceText",
+              "type": "typeName",
+              "status": "statusText",
+              "priority": "priorityText",
+              "assignee": "assigneeText",
+              "dueDate": "due-date",
+              "points": "story-points"
+            },
             "title": { "en": "Subtasks", "fa": "زیروظیفه‌ها" },
-            "like": "task-all-work",
             "fields": [
               "item-key",
               "title",
@@ -1570,10 +1660,7 @@
               { "name": "rank", "hidden": true }
             ],
             "where": { "parent": "param:id", "is-active": true },
-            "sort": ["rank"],
-            "inactiveParam": null,
-            "search": null,
-            "searchParam": null
+            "sort": ["rank"]
           }
         }
       }

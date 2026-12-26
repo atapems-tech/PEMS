@@ -133,9 +133,23 @@
           ]
         },
         "rows": {
+          "permission": "IRN.View",
+          "computed": [
+            {
+              "name": "status",
+              "expression": "row.state",
+              "texts": {
+                "draft": { "fa": "Draft", "en": "Draft" },
+                "submitted": { "fa": "Submitted", "en": "Submitted" },
+                "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
+                "closed": { "fa": "Closed", "en": "Closed" },
+                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+              }
+            }
+          ],
+          "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" },
           "key": "irn-grid",
           "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
-          "like": "irn-detail",
           "fields": [
             "id",
             "irn-number",

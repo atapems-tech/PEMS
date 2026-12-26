@@ -292,14 +292,25 @@
         ]
       },
       "team-sub-nodes-base": {
+        "permission": "Team.View",
+        "gate": "scope",
+        "counts": [
+          { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
+          { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
+          {
+            "name": "vacantPositions",
+            "recordType": "organization.position",
+            "parent": "team",
+            "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
+            "everyRow": true
+          }
+        ],
         "title": { "en": "Sub-teams, all rows", "fa": "زیرتیم‌ها، همه‌ی ردیف‌ها" },
-        "like": "team-profile",
         "fields": ["code", "name", "node-kind", "supervisor"],
         "where": { "parent-team": "param:teamId" },
         "sort": ["id"],
         "as": { "teamId": "id", "kind": "node-kind", "supervisor": "supervisorName" },
-        "lookups": { "supervisorName": "supervisor.{FirstName} {LastName}" },
-        "limit": null
+        "lookups": { "supervisorName": "supervisor.{FirstName} {LastName}" }
       },
       "team-sub-nodes": {
         "title": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" },
