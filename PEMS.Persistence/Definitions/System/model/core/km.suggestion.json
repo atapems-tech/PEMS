@@ -487,7 +487,6 @@
       "km-suggestions-by-status": {
         "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
         "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "status",
         "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
         "where": { "is-active": true }
@@ -495,7 +494,6 @@
       "km-total-suggestions": {
         "title": { "fa": "پیشنهادها", "en": "Suggestions" },
         "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
         "where": { "is-active": true },

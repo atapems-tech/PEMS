@@ -60,7 +60,6 @@
         "title": { "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)", "en": "Accommodation conformity (all inspections)" },
         "description": null,
         "permission": "services.accommodation-inspection-line.read",
-        "provider": "record-aggregate",
         "groupBy": "result",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }]
       },

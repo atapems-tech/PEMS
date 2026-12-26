@@ -138,7 +138,6 @@
         "title": { "fa": "پاسخ‌های نظرسنجی به تفکیک دوره", "en": "Survey responses by campaign" },
         "description": null,
         "permission": "survey.response.read",
-        "provider": "record-aggregate",
         "groupBy": "campaign",
         "measures": [{ "name": "responses", "fn": "count" }],
         "lookups": { "campaignName": "campaign.title" }

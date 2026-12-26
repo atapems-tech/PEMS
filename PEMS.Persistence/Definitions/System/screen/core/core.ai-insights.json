@@ -134,7 +134,6 @@
       "ai-insights-delay-discipline": {
         "title": { "en": "Delay by discipline", "fa": "تاخیر به تفکیک دیسیپلین" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [
@@ -148,7 +147,6 @@
       "ai-insights-delay-stage": {
         "title": { "en": "Delay by status", "fa": "تاخیر به تفکیک وضعیت" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [
@@ -162,7 +160,6 @@
       "ai-insights-delay-vendor": {
         "title": { "en": "Delay by vendor", "fa": "تاخیر به تفکیک وندور" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [
@@ -178,7 +175,6 @@
       "ai-insights-ncr": {
         "title": { "en": "Recurring NCR patterns", "fa": "الگوهای تکراری NCR" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-ncr-rows",
         "stages": [
           {
@@ -235,7 +231,6 @@
       "ai-insights-ncr-disciplines": {
         "title": { "en": "The discipline with the most NCRs of each equipment", "fa": "دیسیپلین دارای بیشترین NCR هر تجهیز" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-ncr-rows",
         "stages": [
           { "where": "not isEmpty(row.qc)" },
@@ -273,7 +268,6 @@
       "ai-insights-delayed": {
         "title": { "en": "Delayed documents", "fa": "مدارک دارای تاخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-planned-documents",
         "maxRows": 50000,
         "stages": [
@@ -305,7 +299,6 @@
       "ai-insights-delay-totals": {
         "title": { "en": "Delayed documents in total", "fa": "جمع مدارک دارای تاخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "provider": "rows-pipeline",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [

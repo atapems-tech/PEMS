@@ -230,7 +230,6 @@
           "ai-extraction-files": {
             "title": { "en": "AI analysed files", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی" },
             "permission": "AIExtraction.View",
-            "provider": "rows-pipeline",
             "source": "ai-extraction-files-read",
             "stages": [{ "sort": ["-ai-processed-at"] }]
           },
@@ -322,7 +321,6 @@
           "ocr-counts": {
             "title": { "en": "OCR and AI queue counts", "fa": "شمارنده‌های صف OCR و AI" },
             "permission": "OCRProcessing.View",
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "OCRProcessing.View",
               "measures": [
@@ -699,7 +697,6 @@
           "table-extraction-analysis": {
             "title": { "en": "Extraction result", "fa": "نتیجه استخراج" },
             "permission": "TableExtraction.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "table-extraction-read-head",
               "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
@@ -743,7 +740,6 @@
           "table-extraction-rows": {
             "title": { "en": "Extracted rows", "fa": "ردیف‌های استخراج‌شده" },
             "permission": "TableExtraction.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "table-extraction-read-rows",
               "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
@@ -789,7 +785,6 @@
           "table-extraction-warnings": {
             "title": { "en": "Extraction warnings", "fa": "هشدارهای استخراج" },
             "permission": "TableExtraction.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "table-extraction-read-warnings",
               "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
@@ -806,7 +801,6 @@
           "table-extraction-staged-rows": {
             "title": { "en": "Rows to review", "fa": "ردیف‌های آماده بازبینی" },
             "permission": "TableExtraction.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "table-extraction-read-rows",
               "args": { "id": "param:id", "mode": "param:mode?", "hint": "param:hint?" },
@@ -828,7 +822,6 @@
           "table-extraction-equipment-keys": {
             "title": { "en": "Equipment by the letters and digits of the tag", "fa": "تجهیزات بر پایه حروف و ارقام تگ" },
             "permission": "TableExtraction.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "table-extraction-equipment",
               "permission": "TableExtraction.View",

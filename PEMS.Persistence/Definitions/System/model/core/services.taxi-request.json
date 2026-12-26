@@ -144,7 +144,6 @@
         "title": { "fa": "درخواست‌های آژانس (کل)", "en": "Taxi requests (total)" },
         "description": null,
         "permission": "services.taxi-request.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

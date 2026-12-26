@@ -144,7 +144,6 @@
         "title": { "en": "Change needs by status", "fa": "نیازهای تغییر به تفکیک وضعیت" },
         "description": { "en": "Change needs by status (dashboard).", "fa": "نیازهای تغییر به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.change-need.read",
-        "provider": "record-aggregate",
         "groupBy": "status",
         "measures": [{ "name": "changes", "fn": "count" }],
         "where": { "is-active": true },
@@ -154,7 +153,6 @@
         "title": { "en": "Change need count", "fa": "تعداد نیازهای تغییر" },
         "description": { "en": "Change need count (dashboard).", "fa": "تعداد نیازهای تغییر (داشبورد)." },
         "permission": "productivity.change-need.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

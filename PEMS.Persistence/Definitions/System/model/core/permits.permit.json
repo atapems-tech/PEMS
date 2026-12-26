@@ -213,7 +213,6 @@
             "title": { "fa": "فهرست مجوزهای کار", "en": "List of permits" },
             "description": { "fa": "همه‌ی مجوزها، یا فقط آن‌هایی که منتظر تأیید کاربرند", "en": "All permits, or only the ones that wait for the approval of the user" },
             "permission": "Permit.View",
-            "provider": "rows-pipeline",
             "source": "permit-rows",
             "args": { "status": "param:status?" },
             "maxRows": 50000,
@@ -338,7 +337,6 @@
             "title": { "fa": "مجوزهای منتظر تأیید من", "en": "Permits waiting for my approval" },
             "description": { "fa": "قدیمی‌ترین مرحله‌ی منتظر نخست", "en": "The oldest waiting step first" },
             "permission": "Permit.View",
-            "provider": "rows-pipeline",
             "source": "permit-tasks",
             "maxRows": 50000,
             "stages": [
@@ -1327,7 +1325,6 @@
             "title": { "fa": "سربرگ مجوز کار", "en": "Head of a permit" },
             "description": { "fa": "مجوز با آنچه کاربر اکنون می‌تواند انجام دهد", "en": "The permit with what the user can do now" },
             "permission": "Permit.View",
-            "provider": "rows-pipeline",
             "source": "permit-head-row",
             "args": { "id": "param:id" },
             "stages": [
@@ -1426,7 +1423,6 @@
           "permit-simops-candidates": {
             "title": { "fa": "مجوزهایی که شاید تداخل دارند", "en": "Permits that may conflict" },
             "permission": "Permit.View",
-            "provider": "rows-pipeline",
             "source": "permit-neighbours",
             "args": { "id": "param:id" },
             "stages": [

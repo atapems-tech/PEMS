@@ -88,7 +88,6 @@
           "rel-class-intelligence": {
             "title": { "en": "Profile of one equipment class", "fa": "نمای یک کلاس تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "class-all-rows",
               "maxRows": 50000,
@@ -149,7 +148,6 @@
           },
           "class-repeat-totals": {
             "title": { "en": "Repeat failures per class", "fa": "خرابی‌های تکراری هر کلاس" },
-            "provider": "rows-pipeline",
             "source": "failure-repeats",
             "maxRows": 50000,
             "stages": [
@@ -160,7 +158,6 @@
           },
           "class-bad-totals": {
             "title": { "en": "Equipment with failures per class", "fa": "تجهیزهای دارای خرابی هر کلاس" },
-            "provider": "rows-pipeline",
             "source": "equipment-failure-totals",
             "maxRows": 50000,
             "stages": [
@@ -206,7 +203,6 @@
           "rel-class-one": {
             "title": { "en": "Reliability of one equipment class", "fa": "قابلیت اطمینان یک کلاس تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "class-all-rows",
               "maxRows": 50000,
@@ -302,7 +298,6 @@
           "rel-equipment-intelligence": {
             "title": { "en": "Profile of one equipment", "fa": "نمای یک تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "rel-equipment",
               "args": { "id": "param:id" },
@@ -382,24 +377,20 @@
           },
           "discipline-names": {
             "title": { "en": "Names of the disciplines", "fa": "نام دیسیپلین‌ها" },
-            "provider": "record",
             "parameters": { "recordType": "organization.discipline", "permission": "Reliability.View", "fields": ["name"], "as": { "disciplineId": "id" } }
           },
           "equipment-tags": {
             "title": { "en": "Tags of the equipment", "fa": "تگ تجهیزها" },
-            "provider": "record",
             "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "fields": ["tag-number"], "as": { "tagNumber": "tag-number", "equipmentId": "id" } }
           },
           "condition-equipment-readings": {
             "title": { "en": "Readings per equipment", "fa": "قرائت‌های هر تجهیز" },
-            "provider": "rows-pipeline",
             "source": "condition-point-rows",
             "maxRows": 50000,
             "stages": [{ "group": { "by": ["equipmentId"], "measures": { "readings": { "calc": "sum", "of": "readingCount" } } } }]
           },
           "equipment-work-totals": {
             "title": { "en": "Work orders per equipment by type", "fa": "دستورکارهای هر تجهیز به تفکیک نوع" },
-            "provider": "record-aggregate",
             "parameters": {
               "recordType": "work.work-order",
               "permission": "Reliability.View",
@@ -416,7 +407,6 @@
           },
           "equipment-plan-figures": {
             "title": { "en": "Active plans per equipment", "fa": "برنامه‌های فعال هر تجهیز" },
-            "provider": "rows-pipeline",
             "source": "equipment-plan-rows",
             "args": { "equipmentId": "param:equipmentId?" },
             "maxRows": 50000,
@@ -443,7 +433,6 @@
           },
           "weibull-fit": {
             "title": { "en": "Median rank regression of the times between the failures", "fa": "رگرسیون رتبه‌ی میانه روی فاصله‌ی خرابی‌ها" },
-            "provider": "rows-pipeline",
             "source": "failure-steps",
             "args": { "equipmentId": "param:equipmentId?" },
             "maxRows": 50000,
@@ -543,7 +532,6 @@
           "rel-failure-history": {
             "title": { "en": "Failures of one equipment", "fa": "خرابی‌های یک تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "args": { "equipmentId": "param:id" },
             "maxRows": 50000,
@@ -814,7 +802,6 @@
           "rel-effectiveness": {
             "title": { "fa": "نگهداری بازه‌ی گذشته در برابر بازه‌ی پیش از آن", "en": "Maintenance of the last window against the window before" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-steps",
             "maxRows": 50000,
             "stages": [
@@ -870,7 +857,6 @@
           },
           "recent-repeat-total": {
             "title": { "fa": "خرابی‌های تکراری بازه‌ی گذشته", "en": "Repeat failures of the last window" },
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
@@ -887,7 +873,6 @@
           },
           "recent-pm-total": {
             "title": { "fa": "انطباق بازه‌ی گذشته", "en": "Compliance of the last window" },
-            "provider": "rows-pipeline",
             "source": "pm-work-states",
             "maxRows": 50000,
             "stages": [
@@ -912,7 +897,6 @@
           },
           "recent-kind-total": {
             "title": { "fa": "نوع کارهای بازه‌ی گذشته", "en": "Kinds of work of the last window" },
-            "provider": "rows-pipeline",
             "source": "work-order-kinds",
             "maxRows": 50000,
             "stages": [
@@ -1066,7 +1050,6 @@
           "rel-failure-cause-pareto": {
             "title": { "en": "Pareto of failure causes", "fa": "پارتوی علت‌های خرابی" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
@@ -1085,7 +1068,6 @@
           "rel-monthly-trend": {
             "title": { "en": "Failures per month", "fa": "خرابی‌ها به تفکیک ماه" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
@@ -1165,7 +1147,6 @@
           "rel-ram": {
             "title": { "en": "Reliability, maintainability and availability of one equipment", "fa": "قابلیت اطمینان، تعمیرپذیری و دسترس‌پذیری یک تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "equipment-one",
             "args": { "id": "param:id" },
             "maxRows": 50000,
@@ -1210,7 +1191,6 @@
           "rel-weibull": {
             "title": { "en": "Weibull fit of one equipment", "fa": "برازش وایبل یک تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "equipment-one",
             "args": { "id": "param:id" },
             "maxRows": 50000,
@@ -1317,7 +1297,6 @@
           "rel-simulation": {
             "title": { "en": "Simulated availability of one equipment", "fa": "دسترس‌پذیری شبیه‌سازی‌شده‌ی یک تجهیز" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "rel-weibull",
             "args": { "id": "param:id" },
             "maxRows": 50000,
@@ -1478,7 +1457,6 @@
       },
       "failure-steps": {
         "title": { "en": "Failures with the time since the one before and the repair time", "fa": "خرابی‌ها با فاصله از خرابی پیشین و زمان تعمیر" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "args": { "equipmentId": "param:equipmentId?" },
         "maxRows": 50000,
@@ -1491,7 +1469,6 @@
       },
       "equipment-failure-totals": {
         "title": { "en": "Failures, MTBF, MTTR and availability per equipment", "fa": "خرابی، MTBF، MTTR و دسترس‌پذیری هر تجهیز" },
-        "provider": "rows-pipeline",
         "source": "failure-steps",
         "args": { "equipmentId": "param:equipmentId?" },
         "maxRows": 50000,
@@ -1520,7 +1497,6 @@
       "rel-fleet": {
         "title": { "en": "Reliability of the equipment that failed", "fa": "قابلیت اطمینان تجهیزهای دارای خرابی" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "equipment-failure-totals",
         "maxRows": 50000,
         "stages": [{ "compute": { "noAvailability": "if(isEmpty(row.availabilityPercent), 1, 0)" } }, { "sort": ["noAvailability", "availabilityPercent", "-failureCount"] }]
@@ -1528,7 +1504,6 @@
       "rel-fleet-summary": {
         "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "equipment-failure-totals",
         "maxRows": 50000,
         "stages": [
@@ -1552,7 +1527,6 @@
       "rel-equipment": {
         "title": { "en": "Reliability of one equipment", "fa": "قابلیت اطمینان یک تجهیز" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "equipment-one",
         "args": { "id": "param:id" },
         "maxRows": 50000,
@@ -1579,7 +1553,6 @@
       },
       "class-failure-totals": {
         "title": { "en": "Failures and averages per equipment class", "fa": "خرابی‌ها و میانگین‌های هر کلاس تجهیز" },
-        "provider": "rows-pipeline",
         "source": "equipment-failure-totals",
         "maxRows": 50000,
         "stages": [
@@ -1604,7 +1577,6 @@
       "rel-class-reliability": {
         "title": { "en": "Reliability per equipment class", "fa": "قابلیت اطمینان هر کلاس تجهیز" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "class-failure-totals",
           "maxRows": 50000,
@@ -1622,7 +1594,6 @@
       "rel-failure-mode-pareto": {
         "title": { "en": "Pareto of failure modes", "fa": "پارتوی مدهای خرابی" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1640,7 +1611,6 @@
       },
       "failures-in-dates": {
         "title": { "en": "Failures per equipment in the chosen dates", "fa": "خرابی‌های هر تجهیز در بازه‌ی انتخابی" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1652,7 +1622,6 @@
       },
       "equipment-main-mode": {
         "title": { "en": "The most frequent failure mode of an equipment", "fa": "پرتکرارترین مد خرابی هر تجهیز" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1664,7 +1633,6 @@
       },
       "equipment-main-cause": {
         "title": { "en": "The most frequent failure cause of an equipment", "fa": "پرتکرارترین علت خرابی هر تجهیز" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1676,7 +1644,6 @@
       },
       "equipment-repeat-modes": {
         "title": { "fa": "مدهای خرابی بازگشته در فاصله‌ی تعیین‌شده، به تفکیک تجهیز", "en": "Failure modes that came back within the set gap, per equipment" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1694,7 +1661,6 @@
       },
       "equipment-maintenance-totals": {
         "title": { "en": "Maintenance records per equipment", "fa": "سوابق نگهداری هر تجهیز" },
-        "provider": "record-aggregate",
         "recordType": "work.maintenance-history",
         "where": { "is-active": true },
         "groupBy": ["equipment"],
@@ -1711,7 +1677,6 @@
       "rel-bad-actors": {
         "title": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-failure-totals",
           "maxRows": 50000,
@@ -1743,7 +1708,6 @@
       },
       "failure-repeats": {
         "title": { "fa": "خرابی‌های بازگشته در فاصله‌ی تعیین‌شده", "en": "Failures that came back within the set gap" },
-        "provider": "rows-pipeline",
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
@@ -1772,7 +1736,6 @@
       "rel-repeat-failures": {
         "title": { "en": "Repeat failures", "fa": "خرابی‌های تکراری" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "failure-repeats",
         "args": { "from": "param:from?", "to": "param:to?" },
         "maxRows": 50000,
@@ -1781,7 +1744,6 @@
       "rel-repeat-summary": {
         "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "failure-repeats",
         "args": { "from": "param:from?", "to": "param:to?" },
         "maxRows": 50000,
@@ -1789,7 +1751,6 @@
       },
       "equipment-total": {
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment",
           "permission": "Reliability.View",
@@ -1799,7 +1760,6 @@
       },
       "work-order-quality": {
         "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.work-order",
           "permission": "Reliability.View",
@@ -1813,7 +1773,6 @@
       },
       "equipment-criticality-total": {
         "title": { "en": "Equipment with a criticality", "fa": "تجهیزهای دارای بحرانیت" },
-        "provider": "rows-pipeline",
         "source": "equipment-published-criticality",
         "maxRows": 50000,
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithCriticality": { "calc": "countDistinct", "of": "equipmentId" } } } }]
@@ -1828,7 +1787,6 @@
       },
       "equipment-strategy-total": {
         "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
-        "provider": "rows-pipeline",
         "source": "equipment-strategy-links",
         "maxRows": 50000,
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
@@ -1840,7 +1798,6 @@
       },
       "equipment-plan-total": {
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "provider": "rows-pipeline",
         "source": "equipment-plan-links",
         "maxRows": 50000,
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenancePlan": { "calc": "countDistinct", "of": "equipmentId" } } } }]
@@ -1848,7 +1805,6 @@
       "rel-data-quality": {
         "title": { "en": "Completeness of the reliability data", "fa": "کامل بودن داده‌های قابلیت اطمینان" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "failure-rows",
           "maxRows": 50000,
@@ -1914,7 +1870,6 @@
       },
       "pm-work-states": {
         "title": { "en": "Each planned work order against its due date", "fa": "هر دستورکار برنامه‌ای در برابر سررسیدش" },
-        "provider": "rows-pipeline",
         "source": "pm-work-orders",
         "maxRows": 50000,
         "stages": [
@@ -1928,7 +1883,6 @@
       "rel-pm-compliance": {
         "title": { "en": "Compliance of the planned maintenance", "fa": "انطباق نگهداری برنامه‌ریزی‌شده" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "pm-work-states",
         "maxRows": 50000,
         "stages": [
@@ -2001,7 +1955,6 @@
       },
       "work-labour-totals": {
         "title": { "en": "Labour per work order", "fa": "نفرساعت هر دستورکار" },
-        "provider": "rows-pipeline",
         "source": "work-labour-rows",
         "maxRows": 50000,
         "stages": [
@@ -2011,7 +1964,6 @@
       },
       "work-order-kinds": {
         "title": { "en": "Work orders by kind of maintenance", "fa": "دستورکارها به تفکیک نوع نگهداری" },
-        "provider": "rows-pipeline",
         "source": "work-order-type-rows",
         "maxRows": 50000,
         "stages": [
@@ -2028,7 +1980,6 @@
       "rel-maintenance-types": {
         "title": { "en": "Work by kind of maintenance", "fa": "کار به تفکیک نوع نگهداری" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "work-order-kinds",
         "args": { "from": "param:from?", "to": "param:to?" },
         "maxRows": 50000,
@@ -2062,7 +2013,6 @@
       "rel-emergency-work": {
         "title": { "en": "Share of emergency work", "fa": "سهم کار اضطراری" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "work-order-kinds",
         "args": { "from": "param:from?", "to": "param:to?" },
         "maxRows": 50000,
@@ -2083,7 +2033,6 @@
       },
       "equipment-pm-totals": {
         "title": { "en": "Compliance per equipment", "fa": "انطباق هر تجهیز" },
-        "provider": "rows-pipeline",
         "source": "pm-work-states",
         "maxRows": 50000,
         "stages": [
@@ -2101,21 +2050,18 @@
       },
       "equipment-repeat-flags": {
         "title": { "en": "Equipment with a repeat failure", "fa": "تجهیزهای دارای خرابی تکراری" },
-        "provider": "rows-pipeline",
         "source": "failure-repeats",
         "maxRows": 50000,
         "stages": [{ "group": { "by": ["equipmentId"], "measures": { "repeats": { "calc": "count" } } } }]
       },
       "equipment-strategy-counts": {
         "title": { "en": "Active strategies per equipment", "fa": "استراتژی‌های فعال هر تجهیز" },
-        "provider": "rows-pipeline",
         "source": "rcm-strategy-equipment",
         "maxRows": 50000,
         "stages": [{ "group": { "by": ["equipmentId"], "measures": { "strategies": { "calc": "count" } } } }]
       },
       "equipment-figures": {
         "title": { "en": "Each active equipment with its criticality, failures, compliance and strategies", "fa": "هر تجهیز فعال با بحرانیت، خرابی، انطباق و استراتژی" },
-        "provider": "rows-pipeline",
         "source": "equipment-figures-base",
         "maxRows": 50000,
         "stages": [
@@ -2152,7 +2098,6 @@
       "rel-criticality-matrix": {
         "title": { "en": "Failures per criticality class", "fa": "خرابی‌ها به تفکیک کلاس بحرانیت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-figures",
           "maxRows": 50000,
@@ -2186,7 +2131,6 @@
       "rel-criticality-maintenance-matrix": {
         "title": { "en": "Strategies and RCM per criticality class", "fa": "استراتژی و RCM به تفکیک کلاس بحرانیت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-figures",
           "maxRows": 50000,
@@ -2223,7 +2167,6 @@
       "rel-critical-coverage": {
         "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-figures-base",
           "permission": "Reliability.View",
@@ -2240,7 +2183,6 @@
       },
       "work-orders-by-type": {
         "title": { "en": "Work orders of each type", "fa": "دستور کارهای هر نوع" },
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.work-order",
           "permission": "Reliability.View",
@@ -2252,7 +2194,6 @@
       },
       "work-orders-typed": {
         "title": { "en": "Work orders with a type", "fa": "دستور کارهای دارای نوع" },
-        "provider": "rows-pipeline",
         "source": "work-orders-by-type",
         "stages": [{ "where": "not isEmpty(row.workOrderType)" }, { "group": { "by": [], "measures": { "typed": { "calc": "sum", "of": "count" } } } }]
       }

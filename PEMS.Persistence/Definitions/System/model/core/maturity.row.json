@@ -58,7 +58,6 @@
         "title": { "en": "Sub-processes of one assessment by current level", "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی" },
         "description": null,
         "permission": "maturity.row.read",
-        "provider": "record-aggregate",
         "groupBy": "current-level",
         "measures": [{ "name": "rows", "fn": "count" }],
         "where": { "is-active": true },

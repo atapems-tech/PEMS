@@ -85,7 +85,6 @@
         "title": { "fa": "ثبت‌نام‌های فعالیت", "en": "Registrations of an activity" },
         "description": null,
         "permission": "services.sport-registration.read",
-        "provider": "record-aggregate",
         "groupBy": "accepted",
         "measures": [{ "name": "registrations", "fn": "count" }, { "name": "companions", "fn": "sum", "field": "companions" }],
         "filterable": ["activity"]
@@ -94,7 +93,6 @@
         "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
         "description": null,
         "permission": "services.sport-registration.read",
-        "provider": "record-aggregate",
         "groupBy": "discipline",
         "measures": [{ "name": "registrations", "fn": "count" }]
       },
@@ -102,7 +100,6 @@
         "title": { "fa": "ثبت‌نام‌های ورزشی (کل)", "en": "Sport registrations (total)" },
         "description": null,
         "permission": "services.sport-registration.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "companions", "fn": "sum", "field": "companions" }],
         "where": { "is-active": true }

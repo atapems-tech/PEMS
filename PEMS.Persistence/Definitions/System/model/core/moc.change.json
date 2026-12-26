@@ -225,7 +225,6 @@
           "moc-counts": {
             "title": { "fa": "شمارش MOC", "en": "MOC counts" },
             "description": { "fa": "کل، باز و باز با ریسک زیاد، با فیلترهای فهرست", "en": "Total, open and open high-risk MOCs under the list filters" },
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "filterable": ["risk-level", "status", "project"],
             "measures": [

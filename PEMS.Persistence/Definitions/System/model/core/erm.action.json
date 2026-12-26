@@ -129,7 +129,6 @@
       "erm-actions-by-state": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "action-state",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "is-active": true },
@@ -146,7 +145,6 @@
       "erm-total-actions-open": {
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "action-state",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "action-state": "IN_PROGRESS", "is-active": true },

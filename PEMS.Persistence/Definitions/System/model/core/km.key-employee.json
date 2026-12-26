@@ -212,7 +212,6 @@
       "km-transfer-by-status": {
         "title": { "fa": "انتقال دانش به تفکیک وضعیت", "en": "Knowledge transfer by status" },
         "description": { "fa": "انتقال دانش به تفکیک وضعیت (داشبورد).", "en": "Knowledge transfer by status (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "transfer-status",
         "measures": [{ "name": "employees", "fn": "count" }],
         "where": { "is-active": true },

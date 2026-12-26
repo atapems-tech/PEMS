@@ -144,7 +144,6 @@
         "title": { "fa": "درخواست‌های روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
         "description": null,
         "permission": "services.day-labour-request.read",
-        "provider": "record-aggregate",
         "groupBy": "status",
         "measures": [{ "name": "requests", "fn": "count" }],
         "filterable": ["request-date"]
@@ -153,7 +152,6 @@
         "title": { "fa": "درخواست‌های روزمزد (کل)", "en": "Day-labour requests (total)" },
         "description": null,
         "permission": "services.day-labour-request.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

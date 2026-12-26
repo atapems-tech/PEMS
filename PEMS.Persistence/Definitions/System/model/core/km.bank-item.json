@@ -288,7 +288,6 @@
       "km-total-bank": {
         "title": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" },
         "description": { "fa": "اقلام بانک دانش (داشبورد).", "en": "Knowledge bank items (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

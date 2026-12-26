@@ -1619,7 +1619,6 @@
       },
       "task-open-count": {
         "title": { "fa": "وظایف باز اقدام", "en": "Open tasks assigned to me" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }],
         "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "allRows": true

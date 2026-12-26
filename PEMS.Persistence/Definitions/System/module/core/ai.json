@@ -159,7 +159,6 @@
       },
       "ai-file-known-tags": {
         "title": { "en": "Read tags that are in the register", "fa": "تگ‌های خوانده‌شده که در فهرست هستند" },
-        "provider": "rows-pipeline",
         "source": "ai-file-read-tags",
         "args": { "id": "param:id" },
         "stages": [

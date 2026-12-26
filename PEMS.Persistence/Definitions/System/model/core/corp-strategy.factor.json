@@ -392,7 +392,6 @@
           "corp-strategy-efe-factors": {
             "title": { "fa": "وزن عوامل EFE", "en": "EFE factor weights" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
             "measures": [
               { "name": "confirmations", "fn": "sum", "field": "confirmations" },
               { "name": "weight", "fn": "share", "of": "confirmations" },
@@ -405,7 +404,6 @@
           "corp-strategy-efe-total": {
             "title": { "fa": "امتیاز EFE", "en": "EFE score" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
             "measures": [
               { "name": "score", "fn": "sum", "field": "weighted-base" },
               { "name": "confirmations", "fn": "sum", "field": "confirmations" },

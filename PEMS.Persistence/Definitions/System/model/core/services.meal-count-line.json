@@ -79,7 +79,6 @@
         "title": { "fa": "جمع آمار روزانه‌ی غذا", "en": "Daily meal count totals" },
         "description": null,
         "permission": "services.meal-count-line.read",
-        "provider": "record-aggregate",
         "groupBy": "count",
         "measures": [
           { "name": "units", "fn": "count" },
@@ -98,7 +97,6 @@
         "title": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
         "description": null,
         "permission": "services.meal-count-line.read",
-        "provider": "record-aggregate",
         "groupBy": "unit",
         "measures": [{ "name": "days", "fn": "count" }, { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }]
       }

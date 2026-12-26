@@ -66,7 +66,6 @@
         "title": { "fa": "میانگین امتیاز به تفکیک معیار", "en": "Average score by criterion" },
         "description": null,
         "permission": "services.staff-evaluation-line.read",
-        "provider": "record-aggregate",
         "groupBy": "criterion",
         "measures": [{ "name": "rows", "fn": "count" }, { "name": "avgScore", "fn": "avg", "field": "score" }],
         "lookups": { "criterionName": "criterion.title" }
@@ -75,7 +74,6 @@
         "title": { "fa": "جمع ارزیابی (از ۱۰۰)", "en": "Staff evaluation total (out of 100)" },
         "description": null,
         "permission": "services.staff-evaluation-line.read",
-        "provider": "record-aggregate",
         "groupBy": "evaluation",
         "measures": [{ "name": "criteria", "fn": "count" }, { "name": "total", "fn": "sum", "field": "score" }],
         "filterable": ["evaluation"]

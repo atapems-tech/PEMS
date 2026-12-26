@@ -1099,7 +1099,6 @@
             "title": { "fa": "پوشه‌های مکاتبات", "en": "Correspondence folders" },
             "description": { "fa": "شمار نامه‌های هر پوشه‌ی خواننده و هر مرحله‌ی بررسی.", "en": "The number of letters in each folder of the reader and in each review state." },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               {
@@ -1990,7 +1989,6 @@
             "title": { "fa": "ردیف فرم نامه‌ی وارده", "en": "Row of the incoming letter form" },
             "description": { "fa": "تاریخ امروز و متن‌های قالب انتخاب‌شده.", "en": "The date of today and the texts of the chosen template." },
             "permission": "Correspondence.Create",
-            "provider": "rows-pipeline",
             "source": "letter-compose-user",
             "stages": [
               {
@@ -3331,7 +3329,6 @@
               "en": "Who did what with the letter and when; order gives the direction and role who acted (me, manager, subordinates)."
             },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-events",
             "args": { "id": "param:id" },
             "stages": [
@@ -3860,7 +3857,6 @@
           "letter-report": {
             "description": { "fa": "یک ردیف با شاخص‌های خواننده در بازه.", "en": "One row with the reader's figures in the period." },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-report-letters",
             "args": { "from": "param:from?", "to": "param:to?" },
             "stages": [
@@ -3918,7 +3914,6 @@
           "letter-report-sla": {
             "title": { "fa": "پاسخ‌دهی نسبت به مهلت", "en": "Answers against the due day" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-report-answers",
             "args": { "from": "param:from?", "to": "param:to?" },
             "stages": [
@@ -3942,7 +3937,6 @@
           "letter-report-months": {
             "title": { "fa": "نامه‌های دریافتی به تفکیک ماه", "en": "Received letters by month" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-report-months-counts",
             "args": { "from": "param:from?", "to": "param:to?" },
             "stages": [{ "sort": ["letter-date"] }, { "select": { "label": "letter-date", "count": "count" } }]
@@ -3950,7 +3944,6 @@
           "letter-report-disciplines": {
             "title": { "fa": "نامه‌های دریافتی به تفکیک دیسیپلین", "en": "Received letters by discipline" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-report-disciplines-counts",
             "args": { "from": "param:from?", "to": "param:to?" },
             "stages": [
@@ -3967,7 +3960,6 @@
               "en": "The letters and referrals of each subordinate in the period, of the letters the reader may see."
             },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-subordinates",
             "stages": [
               {
@@ -4015,7 +4007,6 @@
             "title": { "fa": "نامه‌های بازه", "en": "Letters of the period" },
             "description": { "fa": "نامه‌های دریافتی، نخوانده و ارسالی خواننده در بازه.", "en": "The letters the reader received, has not read and sent in the period." },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true, "letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } } },
             "measures": [
               {
@@ -4083,7 +4074,6 @@
             "title": { "fa": "پاسخ‌دهی در بازه", "en": "Answers of the period" },
             "description": { "fa": "یک ردیف: به‌موقع، با تأخیر، باز و میانگین روزهای پاسخ.", "en": "One row: on time, late, open and the average days to an answer." },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-report-asked",
             "args": { "from": "param:from?", "to": "param:to?" },
             "stages": [
@@ -4113,7 +4103,6 @@
           "letter-report-months-counts": {
             "title": { "fa": "نامه‌های دریافتی به تفکیک ماه", "en": "Received letters by month" },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": {
               "is-active": true,
               "letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } },
@@ -4353,7 +4342,6 @@
           "key": "letter-dashboard",
           "description": { "fa": "یک ردیف با همه‌ی شمارنده‌های داشبورد.", "en": "One row with every counter of the dashboard." },
           "permission": "Correspondence.View",
-          "provider": "rows-pipeline",
           "source": "letter-dashboard-letters",
           "stages": [
             {
@@ -4370,7 +4358,6 @@
           "letter-dashboard-status": {
             "title": { "fa": "نامه‌ها به تفکیک وضعیت", "en": "Letters by status" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-dashboard-status-counts",
             "stages": [
               { "texts": { "key": { "of": "status", "texts": "correspondence.letter.state" } } },
@@ -4381,7 +4368,6 @@
           "letter-dashboard-status-counts": {
             "title": { "fa": "نامه‌ها به تفکیک وضعیت", "en": "Letters by status" },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "groupBy": "status",
             "measures": [{ "name": "count", "fn": "count" }]
@@ -4389,7 +4375,6 @@
           "letter-dashboard-type": {
             "title": { "fa": "نامه‌ها به تفکیک نوع", "en": "Letters by type" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-dashboard-type-counts",
             "stages": [
               { "texts": { "key": { "of": "letter-type", "texts": "correspondence.letter.letter-type" } } },
@@ -4400,7 +4385,6 @@
           "letter-dashboard-type-counts": {
             "title": { "fa": "نامه‌ها به تفکیک نوع", "en": "Letters by type" },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "groupBy": "letter-type",
             "measures": [{ "name": "count", "fn": "count" }]
@@ -4408,7 +4392,6 @@
           "letter-dashboard-priority": {
             "title": { "fa": "نامه‌ها به تفکیک اولویت", "en": "Letters by priority" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-dashboard-priority-counts",
             "stages": [
               { "texts": { "key": { "of": "priority", "texts": "correspondence.letter.priority" } } },
@@ -4419,7 +4402,6 @@
           "letter-dashboard-priority-counts": {
             "title": { "fa": "نامه‌ها به تفکیک اولویت", "en": "Letters by priority" },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "groupBy": "priority",
             "measures": [{ "name": "count", "fn": "count" }]
@@ -4427,7 +4409,6 @@
           "letter-dashboard-aging": {
             "title": { "fa": "عمر نامه‌های باز", "en": "Age of the open letters" },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-dashboard-aging-counts",
             "stages": [
               { "unpivot": { "columns": ["to7", "to30", "to90", "older"], "name": "bucket", "value": "count" } },
@@ -4451,7 +4432,6 @@
             "title": { "fa": "نامه‌های نیازمند پیگیری", "en": "Letters that need attention" },
             "description": { "fa": "ده نامه‌ی معوق‌تر، با دلیل و شمار روزهای تأخیر.", "en": "The ten latest letters with the reason and the days they are late." },
             "permission": "Correspondence.View",
-            "provider": "rows-pipeline",
             "source": "letter-attention-referrals",
             "stages": [
               { "compute": { "reasonKey": "'OverdueReferral'" } },
@@ -4476,7 +4456,6 @@
             "title": { "fa": "شمار نامه‌ها", "en": "Letter counts" },
             "description": { "fa": "شمار نامه‌های خواننده برای داشبورد.", "en": "The counts of the reader's letters for the dashboard." },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               { "name": "totalActive", "fn": "count" },
@@ -4505,7 +4484,6 @@
           "letter-dashboard-aging-counts": {
             "title": { "fa": "عمر نامه‌های باز", "en": "Age of the open letters" },
             "permission": "Correspondence.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected", "Issued"] } },
             "measures": [
               { "name": "to7", "fn": "count", "where": { "$expr": "row['letter-date'] >= addDays(today(), -7)" } },
@@ -4763,7 +4741,6 @@
         "reads": {
           "report-correspondence-grid": {
             "title": { "en": "Correspondence report rows", "fa": "ردیف‌های گزارش مکاتبات" },
-            "provider": "rows-pipeline",
             "source": "report-correspondence-letters",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [
@@ -4792,7 +4769,6 @@
           },
           "report-correspondence-chart-volume-by-month": {
             "title": { "en": "Correspondence chart: Volume by month", "fa": "نمودار correspondence: حجم به تفکیک ماه" },
-            "provider": "rows-pipeline",
             "source": "report-correspondence-months",
             "stages": [
               {
@@ -4809,28 +4785,24 @@
           },
           "report-correspondence-chart-by-status": {
             "title": { "en": "Correspondence chart: By status", "fa": "نمودار correspondence: بر اساس وضعیت" },
-            "provider": "rows-pipeline",
             "source": "report-correspondence-chart-by-status-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "status", "number": "count" } }]
           },
           "report-correspondence-chart-by-discipline": {
             "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار correspondence: بر اساس دیسیپلین" },
-            "provider": "rows-pipeline",
             "source": "report-correspondence-chart-by-discipline-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "disciplineName", "number": "count" } }]
           },
           "report-correspondence-top-senders": {
             "title": { "en": "Top Senders", "fa": "فرستندگان برتر" },
-            "provider": "rows-pipeline",
             "source": "report-correspondence-top-senders-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "sender", "number": "count" } }]
           },
           "report-correspondence-letters": {
             "title": { "fa": "شمارش‌های گزارش مکاتبات", "en": "Counts of the correspondence report" },
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -4850,7 +4822,6 @@
           "report-correspondence-months": { "title": { "fa": "دوازده ماه اخیر", "en": "The last twelve months" }, "provider": "calendar", "unit": "month", "preset": "All", "openMonths": 12 },
           "report-correspondence-volume": {
             "title": { "fa": "حجم مکاتبات هر ماه", "en": "Letters of each month" },
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -4869,7 +4840,6 @@
           },
           "report-correspondence-chart-by-status-counts": {
             "title": { "en": "Correspondence chart: By status", "fa": "نمودار correspondence: بر اساس وضعیت" },
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -4884,7 +4854,6 @@
           },
           "report-correspondence-chart-by-discipline-counts": {
             "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار correspondence: بر اساس دیسیپلین" },
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -4901,7 +4870,6 @@
           },
           "report-correspondence-top-senders-counts": {
             "title": { "en": "Top Senders", "fa": "فرستندگان برتر" },
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -5017,7 +4985,6 @@
           "en": "The versions, decisions, recipients, referrals, views and audit rows of a letter in time order."
         },
         "permission": "Correspondence.View",
-        "provider": "rows-pipeline",
         "source": "letter-events",
         "args": { "id": "param:id" },
         "stages": [
@@ -5615,7 +5582,6 @@
         "title": { "fa": "شناسه‌ی گیرندگان دیگر", "en": "Ids of the other recipients" },
         "description": { "fa": "شناسه‌ی گیرندگان دیگر در یک متن.", "en": "The ids of the other recipients in one text." },
         "permission": "Correspondence.Create",
-        "provider": "rows-pipeline",
         "source": "letter-compose-other-people",
         "args": { "of": "param:of" },
         "stages": [
@@ -5635,7 +5601,6 @@
         "title": { "fa": "گردش پیام‌های قبلی", "en": "Previous messages" },
         "description": { "fa": "متن حداکثر ده نامه‌ی قبلی رشته، پشت سر هم.", "en": "The texts of at most ten earlier letters of the thread, one after the other." },
         "permission": "Correspondence.Create",
-        "provider": "rows-pipeline",
         "source": "letter-compose-above",
         "args": { "of": "param:of" },
         "stages": [
@@ -5654,7 +5619,6 @@
         "title": { "fa": "نامه‌ی مبنای فرم", "en": "Letter the form starts from" },
         "description": { "fa": "پیش‌نویسِ در حال ویرایش، یا نامه‌ی پاسخ یا ارجاع.", "en": "The draft that is edited, or the letter of the reply or referral." },
         "permission": "Correspondence.Create",
-        "provider": "rows-pipeline",
         "source": "letter-compose-own",
         "args": { "id": "param:id?" },
         "stages": [
@@ -5678,7 +5642,6 @@
           "en": "The number of overdue referrals of each recipient of the letter, of all letters (the note while a letter is written)."
         },
         "permission": "Correspondence.Create",
-        "provider": "record-aggregate",
         "recordType": "correspondence.letter-referral",
         "allRows": true,
         "where": {
@@ -5696,7 +5659,6 @@
           "en": "The number of overdue tasks of each recipient of the letter, of all tasks (the note while a letter is written)."
         },
         "permission": "Correspondence.Create",
-        "provider": "record-aggregate",
         "recordType": "tasks.item",
         "allRows": true,
         "where": {
@@ -5715,7 +5677,6 @@
           "en": "Many recipients, the author among them, and recipients with overdue work; one line each."
         },
         "permission": "Correspondence.Create",
-        "provider": "rows-pipeline",
         "source": "letter-compose-people",
         "args": { "id": "param:id" },
         "stages": [
@@ -5768,7 +5729,6 @@
           "en": "What the compose form opens with: a new letter, a draft, a reply or a referral, with the chosen template."
         },
         "permission": "Correspondence.Create",
-        "provider": "rows-pipeline",
         "source": "letter-compose-user",
         "stages": [
           {
@@ -5867,7 +5827,6 @@
         "title": { "fa": "تعداد وارده‌های بدون پیوند", "en": "Number of unlinked incoming letters" },
         "description": { "fa": "نامه‌های وارده‌ای که به هیچ مدرک یا درخواستی وصل نیستند.", "en": "The incoming letters without a linked document or requisition." },
         "permission": "DCC.View",
-        "provider": "record-aggregate",
         "where": {
           "is-active": true,
           "letter-type": "Incoming",
@@ -5885,7 +5844,6 @@
         "sort": ["-letter-date"],
         "limit": 15,
         "as": { "number": "letter-number", "date": "letter-date" },
-        "provider": null,
         "measures": null
       },
       "dcc-recent": {

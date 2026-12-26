@@ -161,7 +161,6 @@
           "rel-condition-points": {
             "title": { "en": "Condition monitoring points", "fa": "نقاط پایش وضعیت" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-point-rows",
             "args": { "equipmentId": "param:equipmentId" },
             "maxRows": 5000,
@@ -677,7 +676,6 @@
           "rel-cbm-dashboard": {
             "title": { "en": "Condition monitoring summary", "fa": "خلاصه‌ی پایش وضعیت" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-point-rows",
             "maxRows": 50000,
             "stages": [
@@ -707,7 +705,6 @@
           "rel-cbm-attention": {
             "title": { "en": "Points that need attention", "fa": "نقاط نیازمند توجه" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-point-rows",
             "maxRows": 50000,
             "stages": [
@@ -731,7 +728,6 @@
           "rel-cbm-overdue": {
             "title": { "en": "Points with an overdue reading", "fa": "نقاط با قرائت عقب‌افتاده" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "cbm-plan-rows",
             "maxRows": 50000,
             "stages": [
@@ -747,7 +743,6 @@
           "cbm-finding-totals": {
             "title": { "en": "Open and linked findings", "fa": "یافته‌های باز و مرتبط" },
             "permission": "Reliability.View",
-            "provider": "record-aggregate",
             "parameters": {
               "recordType": "reliability.finding",
               "permission": "Reliability.View",
@@ -761,7 +756,6 @@
           "cbm-plan-totals": {
             "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "cbm-plan-rows",
             "maxRows": 50000,
             "stages": [
@@ -779,7 +773,6 @@
           "cbm-plan-rows": {
             "title": { "en": "Due plans of the strategies that follow a monitoring point", "fa": "برنامه‌های سررسیددار استراتژی‌هایی که نقطه‌ی پایش دارند" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "cbm-due-plans",
             "maxRows": 50000,
             "stages": [
@@ -897,7 +890,6 @@
           "rel-trend": {
             "title": { "en": "Trend of a monitoring point", "fa": "روند یک نقطه‌ی پایش" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-trend-range",
             "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
             "stages": [
@@ -916,7 +908,6 @@
           "condition-trend-total": {
             "title": { "en": "Number of readings in the dates of a trend", "fa": "شمار قرائت‌های بازه‌ی یک روند" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-reading-rows",
             "args": { "pointId": "param:pointId" },
             "stages": [
@@ -934,7 +925,6 @@
           "rel-trend-points": {
             "title": { "en": "Readings of the trend", "fa": "قرائت‌های روند" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-reading-rows",
             "args": { "pointId": "param:pointId" },
             "stages": [
@@ -961,7 +951,6 @@
           "condition-trend-range": {
             "title": { "en": "The dates a trend covers", "fa": "بازه‌ی یک روند" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "condition-point-row",
             "args": { "id": "param:pointId" },
             "stages": [
@@ -1067,7 +1056,6 @@
       "rel-condition-foundation": {
         "title": { "en": "Monitoring points with their latest reading", "fa": "نقاط پایش با آخرین قرائت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "condition-point-total",
         "stages": [
           { "join": { "source": "condition-reading-total", "columns": { "readingCount": "readingCount" }, "default": 0 } },
@@ -1077,14 +1065,12 @@
       "condition-point-total": {
         "title": { "en": "Number of active monitoring points", "fa": "شمار نقطه‌های پایش فعال" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [{ "name": "monitoringPointCount", "fn": "count" }]
       },
       "condition-reading-total": {
         "title": { "en": "Number of readings", "fa": "شمار قرائت‌ها" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "recordType": "reliability.condition-reading",
         "measures": [{ "name": "readingCount", "fn": "count" }]
       },

@@ -529,7 +529,6 @@
       "rcm-fmea-decisions": {
         "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
         "permission": "RCMFMEA.View",
-        "provider": "rows-pipeline",
         "source": "rcm-decision-rows",
         "args": { "id": "param:id" },
         "stages": [

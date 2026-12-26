@@ -337,7 +337,6 @@
           "corp-strategy-scorecard-by-objective": {
             "title": { "fa": "کارت امتیازی به تفکیک هدف و سال", "en": "Scorecard by objective and year" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
             "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
             "where": { "is-active": true },
             "filterable": ["period-year", "quarter"],
@@ -348,7 +347,6 @@
           "corp-strategy-scorecard-by-period": {
             "title": { "fa": "امتیاز کارت امتیازی شرکت به تفکیک دوره", "en": "Company scorecard by period" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
             "measures": [{ "name": "score", "fn": "sum", "field": "weighted-score" }],
             "where": { "is-active": true },
             "filterable": ["period-year", "quarter"],
@@ -404,7 +402,6 @@
       "corp-strategy-achievement-by-indicator": {
         "title": { "fa": "میانگین تحقق به تفکیک شاخص", "en": "Average achievement by indicator" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
         "where": { "is-active": true },
         "groupBy": ["indicator-code"],

@@ -89,7 +89,6 @@
         "title": { "fa": "جمع درخواست نیروی روزمزد", "en": "Day-labour request totals" },
         "description": null,
         "permission": "services.day-labour-worker.read",
-        "provider": "record-aggregate",
         "groupBy": "request",
         "measures": [{ "name": "workers", "fn": "count" }, { "name": "daysWorked", "fn": "sum", "field": "days-worked" }, { "name": "amount", "fn": "sum", "field": "amount" }],
         "filterable": ["request"]
@@ -98,7 +97,6 @@
         "title": { "fa": "مبلغ روزمزد (کل)", "en": "Day-labour amount (total)" },
         "description": null,
         "permission": "services.day-labour-worker.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
         "where": { "is-active": true }

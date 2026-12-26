@@ -138,7 +138,6 @@
     "sources": {
       "intake-detail": {
         "title": { "en": "Intake file", "fa": "فایل دریافت" },
-        "provider": "rows-pipeline",
         "source": "intake-file",
         "args": { "id": "param:id" },
         "stages": [
@@ -294,7 +293,6 @@
       },
       "intake-named-documents": {
         "title": { "en": "Documents the summary names", "fa": "مدارکی که خلاصه نام می‌برد" },
-        "provider": "rows-pipeline",
         "source": "intake-summary",
         "args": { "id": "param:id" },
         "maxRows": 50000,
@@ -309,7 +307,6 @@
       },
       "intake-named-vendor-documents": {
         "title": { "en": "Vendor documents the summary names", "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد" },
-        "provider": "rows-pipeline",
         "source": "intake-summary",
         "args": { "id": "param:id" },
         "maxRows": 50000,
@@ -329,7 +326,6 @@
       },
       "intake-named-equipment": {
         "title": { "en": "Equipment the summary names", "fa": "تجهیزاتی که خلاصه نام می‌برد" },
-        "provider": "rows-pipeline",
         "source": "intake-summary",
         "args": { "id": "param:id" },
         "maxRows": 50000,

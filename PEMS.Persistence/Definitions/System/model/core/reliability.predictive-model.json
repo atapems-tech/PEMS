@@ -103,13 +103,11 @@
     "sources": {
       "predictive-model-total": {
         "title": { "en": "Number of predictive models", "fa": "شمار مدل‌های پیش‌بینانه" },
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [{ "name": "modelCount", "fn": "count" }, { "name": "validatedModelCount", "fn": "count", "where": { "validation-status": "VALIDATED" } }]
       },
       "predictive-result-total": {
         "title": { "en": "Number of predictive results", "fa": "شمار نتیجه‌های پیش‌بینانه" },
-        "provider": "record-aggregate",
         "recordType": "reliability.predictive-result",
         "where": { "is-active": true },
         "measures": [{ "name": "resultCount", "fn": "count" }]
@@ -117,7 +115,6 @@
       "rel-predictive-readiness": {
         "title": { "en": "Readiness of predictive maintenance", "fa": "آمادگی نگهداری پیش‌بینانه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "predictive-model-total",
         "stages": [
           { "join": { "source": "predictive-result-total", "columns": { "resultCount": "resultCount" }, "default": 0 } },

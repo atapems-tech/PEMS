@@ -198,7 +198,6 @@
         "title": { "en": "Indicators by process", "fa": "شاخص‌ها به تفکیک فرآیند" },
         "description": null,
         "permission": "indicators.indicator.read",
-        "provider": "record-aggregate",
         "groupBy": "process",
         "measures": [{ "name": "indicators", "fn": "count" }],
         "where": { "is-active": true }
@@ -207,7 +206,6 @@
         "title": { "en": "Indicator count", "fa": "تعداد شاخص‌ها" },
         "description": null,
         "permission": "indicators.indicator.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

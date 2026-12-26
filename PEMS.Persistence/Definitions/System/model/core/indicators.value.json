@@ -58,7 +58,6 @@
         "title": { "en": "Indicator values by period", "fa": "مقادیر شاخص به تفکیک دوره" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "period",
         "measures": [{ "name": "values", "fn": "count" }],
         "where": { "is-active": true }
@@ -67,7 +66,6 @@
         "title": { "en": "Indicator value count", "fa": "تعداد مقادیر شاخص" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }
@@ -76,7 +74,6 @@
         "title": { "en": "Values of one indicator by period", "fa": "مقادیر یک شاخص به تفکیک دوره" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "period",
         "measures": [{ "name": "value", "fn": "avg", "field": "value" }, { "name": "entries", "fn": "count" }],
         "where": { "is-active": true },

@@ -549,7 +549,6 @@
       "eng-intel-review-stages": {
         "title": { "en": "Workflow stages", "fa": "مراحل گردش" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-review-head",
         "args": { "id": "param:id" },
         "stages": [

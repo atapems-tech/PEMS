@@ -139,7 +139,6 @@
         "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
         "description": null,
         "permission": "services.flight-request.read",
-        "provider": "record-aggregate",
         "groupBy": "result",
         "measures": [{ "name": "flights", "fn": "count" }],
         "filterable": ["flight-date"]
@@ -148,7 +147,6 @@
         "title": { "fa": "پروازها (کل)", "en": "Flights (total)" },
         "description": null,
         "permission": "services.flight-request.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

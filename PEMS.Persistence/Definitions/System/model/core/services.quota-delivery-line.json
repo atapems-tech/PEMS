@@ -68,7 +68,6 @@
         "title": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
         "description": null,
         "permission": "services.quota-delivery-line.read",
-        "provider": "record-aggregate",
         "groupBy": "item",
         "measures": [{ "name": "deliveries", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }]
       },
@@ -76,7 +75,6 @@
         "title": { "fa": "جمع تحویل سهمیه", "en": "Quota delivery totals" },
         "description": null,
         "permission": "services.quota-delivery-line.read",
-        "provider": "record-aggregate",
         "groupBy": "confirmed",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }, { "name": "share", "fn": "share", "of": "items" }],
         "filterable": ["delivery"]

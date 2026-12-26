@@ -64,7 +64,6 @@
         "title": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
         "description": null,
         "permission": "services.pantry-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "item",
         "measures": [{ "name": "rows", "fn": "count" }, { "name": "avgRating", "fn": "avg", "field": "rating" }],
         "lookups": { "itemName": "item.title" }
@@ -73,7 +72,6 @@
         "title": { "fa": "جمع چک‌لیست آبدارخانه", "en": "Pantry checklist totals" },
         "description": null,
         "permission": "services.pantry-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "checklist",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "avgRating", "fn": "avg", "field": "rating" }, { "name": "minRating", "fn": "min", "field": "rating" }],
         "filterable": ["checklist"]
@@ -82,7 +80,6 @@
         "title": { "fa": "امتیاز آبدارخانه (میانگین)", "en": "Pantry rating (average)" },
         "description": null,
         "permission": "services.pantry-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "avg", "field": "rating" }],
         "where": { "is-active": true }

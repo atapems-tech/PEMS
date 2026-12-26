@@ -222,7 +222,6 @@
         "reads": {
           "chat-documents-by-status": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "provider": "record-aggregate",
             "recordType": "documents.item",
             "groupBy": "status",
             "measures": [{ "name": "count", "fn": "count" }],

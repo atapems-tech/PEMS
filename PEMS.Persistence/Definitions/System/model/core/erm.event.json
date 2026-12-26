@@ -106,7 +106,6 @@
       "erm-events-by-risk": {
         "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "entry",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },
@@ -116,7 +115,6 @@
       "erm-total-events": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Events and losses" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },

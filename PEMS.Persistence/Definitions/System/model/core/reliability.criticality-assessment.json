@@ -134,7 +134,6 @@
           "criticality-assessment-queue": {
             "title": { "en": "Criticality assessment queue", "fa": "صف ارزیابی بحرانی‌بودن" },
             "permission": "CriticalityAssessment.View",
-            "provider": "rows-pipeline",
             "source": "criticality-assessment-rows",
             "maxRows": 50000,
             "stages": [
@@ -747,7 +746,6 @@
           "criticality-assessment-head": {
             "title": { "fa": "یک ارزیابی بحرانی‌بودن", "en": "One criticality assessment" },
             "permission": "CriticalityAssessment.View",
-            "provider": "rows-pipeline",
             "source": "criticality-assessment-row",
             "args": { "id": "param:id" },
             "stages": [{ "stages": "criticality-assessment-queue" }]
@@ -755,7 +753,6 @@
           "criticality-assessment-history": {
             "title": { "fa": "ارزیابی‌های دیگر همین تجهیز", "en": "Other assessments of the same equipment" },
             "permission": "CriticalityAssessment.View",
-            "provider": "rows-pipeline",
             "source": "criticality-assessment-all-rows",
             "maxRows": 50000,
             "stages": [
@@ -837,7 +834,6 @@
       "criticality-assessment-totals": {
         "title": { "en": "Criticality assessments per status", "fa": "شمار ارزیابی‌ها در هر وضعیت" },
         "permission": "CriticalityAssessment.View",
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [
           { "name": "assessed", "fn": "countDistinct", "field": "equipment" },
@@ -850,7 +846,6 @@
       "criticality-assessment-equipment-total": {
         "title": { "en": "Active equipment", "fa": "تجهیزهای فعال" },
         "permission": "CriticalityAssessment.View",
-        "provider": "record-aggregate",
         "recordType": "assets.equipment",
         "byGrant": true,
         "where": { "is-active": true },
@@ -859,7 +854,6 @@
       "criticality-assessment-published": {
         "title": { "en": "Published criticality per class", "fa": "بحرانیت منتشرشده در هر کلاس" },
         "permission": "CriticalityAssessment.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment-criticality",
           "where": { "is-active": true },
@@ -875,7 +869,6 @@
       "criticality-assessment-dashboard": {
         "title": { "en": "Criticality assessment dashboard", "fa": "ارزیابی بحرانی‌بودن Dashboard" },
         "permission": "CriticalityAssessment.View",
-        "provider": "rows-pipeline",
         "source": "criticality-assessment-totals",
         "stages": [
           { "join": { "source": "criticality-assessment-equipment-total", "columns": { "totalActiveEquipment": "total" }, "default": 0 } },

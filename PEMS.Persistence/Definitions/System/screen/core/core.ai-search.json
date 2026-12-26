@@ -78,14 +78,12 @@
       "ai-search-document-types": {
         "title": { "en": "Document types", "fa": "انواع مدرک" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "ai-search-document-types-used",
         "stages": [{ "where": "not isEmpty(row['document-type'])" }, { "select": { "value": "document-type" } }, { "sort": ["value"] }]
       },
       "ai-search-grid": {
         "title": { "en": "AI search rows", "fa": "ردیف‌های جستجوی هوشمند" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "ai-search-documents",
         "args": { "documentType": "param:documentType?", "status": "param:status?" },
         "maxRows": 50000,
@@ -157,14 +155,12 @@
       "ai-search-statuses": {
         "title": { "en": "Statuses", "fa": "وضعیت‌ها" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "ai-search-statuses-used",
         "stages": [{ "where": "not isEmpty(row['status'])" }, { "select": { "value": "status" } }, { "sort": ["value"] }]
       },
       "ai-search-document-types-used": {
         "title": { "en": "Document types (used)", "fa": "انواع مدرک (به‌کاررفته)" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "groupBy": "document-type",
         "where": { "document-type": { "null": false } },
@@ -174,7 +170,6 @@
       "ai-search-statuses-used": {
         "title": { "en": "Statuses (used)", "fa": "وضعیت‌ها (به‌کاررفته)" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "groupBy": "status",
         "where": { "status": { "null": false } },
@@ -207,7 +202,6 @@
       "ai-search-file-hits": {
         "title": { "en": "What the files of a document add to its score", "fa": "سهم فایل‌های مدرک در امتیاز آن" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "ai-search-files",
         "args": { "q": "param:q" },
         "maxRows": 50000,

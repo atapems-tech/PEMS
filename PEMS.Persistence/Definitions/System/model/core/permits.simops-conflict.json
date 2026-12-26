@@ -495,7 +495,6 @@
       "permit-simops-conflicts": {
         "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },
         "permission": "Permit.View",
-        "provider": "rows-pipeline",
         "source": "permit-conflict-rows",
         "args": { "id": "param:id" },
         "stages": [

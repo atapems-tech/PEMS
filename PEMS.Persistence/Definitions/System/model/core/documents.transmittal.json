@@ -329,7 +329,6 @@
           "transmittal-chosen-snapshot": {
             "title": { "en": "The chosen documents with their revision and its official file", "fa": "مدارک انتخاب‌شده با ویرایش و پرونده‌ی رسمی آن" },
             "permission": "Transmittal.Create",
-            "provider": "rows-pipeline",
             "source": "transmittal-chosen-documents",
             "pass": ["id"],
             "args": { "ids": "param:ids" },

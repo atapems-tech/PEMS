@@ -193,7 +193,6 @@
           },
           "tq-counts": {
             "title": { "en": "TQ counts", "fa": "شمارش TQ" },
-            "provider": "record-aggregate",
             "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -434,7 +433,6 @@
         "reads": {
           "tq-head": {
             "title": { "en": "TQ details", "fa": "جزئیات TQ" },
-            "provider": "rows-pipeline",
             "source": "tq-record",
             "args": { "id": "param:id" },
             "stages": [

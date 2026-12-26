@@ -255,7 +255,6 @@
           "gas-reading-result": {
             "title": { "fa": "نتیجه‌ی یک قرائت گاز", "en": "The result of a gas reading" },
             "permission": "GasTest.Create",
-            "provider": "rows-pipeline",
             "source": "gas-limit-of",
             "args": { "parameter": "param:parameter", "type": "param:type" },
             "stages": [

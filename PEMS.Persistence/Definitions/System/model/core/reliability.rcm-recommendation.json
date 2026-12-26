@@ -194,7 +194,6 @@
               "fa": "استراتژی‌هایی که تجهیزشان همچنان خراب شده و توصیه‌ی در انتظار ندارند"
             },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "rcm-strategy-equipment",
               "permission": "Reliability.View",
@@ -263,7 +262,6 @@
           "rcm-window-by-equipment": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز", "en": "Failures of the evidence window per equipment" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "rcm-window-failures",
             "maxRows": 50000,
             "stages": [{ "group": { "by": ["equipmentId"], "measures": { "failures": { "calc": "count" }, "downtime": { "calc": "sum", "of": "downtimeHours" } } } }]
@@ -271,7 +269,6 @@
           "rcm-window-by-mode": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز و مد خرابی", "en": "Failures of the evidence window per equipment and failure mode" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "rcm-window-failures",
             "maxRows": 50000,
             "stages": [
@@ -295,7 +292,6 @@
           "rcm-window-failures": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد", "en": "Failures of the evidence window" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [{ "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" }]
@@ -423,7 +419,6 @@
       },
       "rcm-strategy-equipment": {
         "title": { "en": "Each active strategy with each equipment it covers", "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند" },
-        "provider": "rows-pipeline",
         "source": "rcm-strategies-assigned",
         "maxRows": 50000,
         "stages": [

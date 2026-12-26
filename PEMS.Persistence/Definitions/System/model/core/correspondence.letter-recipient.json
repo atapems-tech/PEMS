@@ -105,7 +105,6 @@
         "title": { "fa": "نامه‌های هر کارمند در بازه", "en": "Letters of each employee in the period" },
         "description": { "fa": "شمار نامه‌هایی که به هر کارمند رسیده و نخوانده‌ها.", "en": "How many letters each employee got, and how many are unread." },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "where": {
           "employee": { "null": false },
           "letter.is-active": true,

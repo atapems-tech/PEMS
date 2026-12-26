@@ -403,7 +403,6 @@
         "reads": {
           "corp-strategy-objective-weights": {
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "provider": "record-aggregate",
             "measures": [
               { "name": "swot", "fn": "sum", "field": "swot-importance" },
               { "name": "swotShare", "fn": "share", "of": "swot" },
@@ -437,14 +436,12 @@
       "corp-strategy-total-objectives": {
         "title": { "fa": "تعداد اهداف راهبردی", "en": "Strategic objectives count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }
       },
       "corp-strategy-weight-by-objective": {
         "title": { "fa": "سهم وزن هر هدف", "en": "Weight share of each objective" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "weight", "fn": "sum", "field": "approved-weight" }, { "name": "share", "fn": "share", "of": "weight" }],
         "where": { "is-active": true },
         "groupBy": ["code"]

@@ -60,7 +60,6 @@
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب (کل)", "en": "Travel cost (total)" },
         "description": null,
         "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
         "where": { "is-active": true },
@@ -70,7 +69,6 @@
         "title": { "fa": "هزینه‌ی سفر به تفکیک ماهیت", "en": "Travel cost by nature" },
         "description": null,
         "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
         "groupBy": "nature",
         "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }]
       },

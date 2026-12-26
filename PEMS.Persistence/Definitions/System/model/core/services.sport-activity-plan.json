@@ -209,7 +209,6 @@
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک نوع", "en": "Sport activities by type" },
         "description": null,
         "permission": "services.sport-activity-plan.read",
-        "provider": "record-aggregate",
         "groupBy": "activity",
         "measures": [{ "name": "activities", "fn": "count" }, { "name": "participants", "fn": "sum", "field": "participants" }, { "name": "cost", "fn": "sum", "field": "cost" }],
         "filterable": ["activity-date"]
@@ -218,7 +217,6 @@
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک وضعیت", "en": "Sport activities by status" },
         "description": null,
         "permission": "services.sport-activity-plan.read",
-        "provider": "record-aggregate",
         "groupBy": "status",
         "measures": [{ "name": "activities", "fn": "count" }]
       },
@@ -226,7 +224,6 @@
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک مکان", "en": "Sport activities by venue" },
         "description": null,
         "permission": "services.sport-activity-plan.read",
-        "provider": "record-aggregate",
         "groupBy": "venue",
         "measures": [{ "name": "activities", "fn": "count" }, { "name": "cost", "fn": "sum", "field": "cost" }]
       },
@@ -234,7 +231,6 @@
         "title": { "fa": "فعالیت‌های ورزشی (کل)", "en": "Sport activities (total)" },
         "description": null,
         "permission": "services.sport-activity-plan.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "participants", "fn": "sum", "field": "participants" }, { "name": "cost", "fn": "sum", "field": "cost" }],
         "where": { "is-active": true },

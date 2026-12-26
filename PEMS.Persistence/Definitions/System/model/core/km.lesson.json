@@ -367,7 +367,6 @@
       "km-lessons-by-status": {
         "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
         "description": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).", "en": "Lessons by status (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "status",
         "measures": [{ "name": "lessons", "fn": "count" }, { "name": "averageRank", "fn": "avg", "field": "rank" }],
         "where": { "is-active": true }
@@ -375,7 +374,6 @@
       "km-total-lessons": {
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
         "description": { "fa": "درس‌آموخته‌ها (داشبورد).", "en": "Lessons learned (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

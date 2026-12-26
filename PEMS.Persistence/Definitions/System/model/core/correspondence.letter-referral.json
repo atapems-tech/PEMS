@@ -130,7 +130,6 @@
         "title": { "fa": "شمار ارجاع‌های باز", "en": "Open referral counts" },
         "description": { "fa": "ارجاع‌های باز نامه‌هایی که خواننده می‌بیند.", "en": "The open referrals of the letters the reader may see." },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "where": { "letter.is-active": true, "status": { "ne": "Completed" } },
         "measures": [
           { "name": "openReferrals", "fn": "count" },
@@ -141,7 +140,6 @@
       "letter-report-referrals": {
         "title": { "fa": "ارجاع‌های من در بازه", "en": "My referrals of the period" },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "employee": "$userEmployee" },
         "measures": [
           { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
@@ -163,7 +161,6 @@
       },
       "report-correspondence-referrals": {
         "title": { "fa": "شمارش‌های گزارش مکاتبات", "en": "Counts of the correspondence report" },
-        "provider": "record-aggregate",
         "parameters": {
           "permission": "Correspondence.View",
           "where": {

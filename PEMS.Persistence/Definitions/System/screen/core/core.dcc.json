@@ -603,7 +603,6 @@
       "dcc-counts": {
         "title": { "en": "DCC figures", "fa": "شاخص‌های DCC" },
         "permission": "DCC.View",
-        "provider": "rows-pipeline",
         "source": "dcc-unlinked-count",
         "stages": [{ "join": { "source": "dcc-pending-count", "columns": { "pendingIssue": "pendingIssue" } } }, { "compute": { "rowKey": "1" } }]
       },
@@ -656,7 +655,6 @@
         "title": { "fa": "تعداد مدارک منتظر صدور", "en": "Number of documents waiting for issue" },
         "description": { "fa": "مدارک تاییدشده‌ای که هنوز صادر نشده‌اند.", "en": "The approved documents that are not issued yet." },
         "permission": "DCC.View",
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": { "is-active": true, "status": "Approved" },
         "measures": [{ "name": "pendingIssue", "fn": "count" }]

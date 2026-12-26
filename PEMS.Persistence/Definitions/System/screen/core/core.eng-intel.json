@@ -63,7 +63,6 @@
       "eng-intel-documents": {
         "title": { "fa": "مدارک بر اساس مرحله‌ی بازبینی", "en": "Documents by stage of the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.item",
           "permission": "EngineeringDocuments.View",
@@ -85,7 +84,6 @@
       "eng-intel-count-classifications": {
         "title": { "fa": "طبقه‌بندی‌های در انتظار بازبینی", "en": "Classifications waiting for the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "ai.classification",
           "permission": "EngineeringDocuments.View",
@@ -96,7 +94,6 @@
       "eng-intel-count-tags": {
         "title": { "fa": "پیوندهای تگ در انتظار بازبینی", "en": "Tag links waiting for the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.tag-link",
           "permission": "EngineeringDocuments.View",
@@ -107,7 +104,6 @@
       "eng-intel-count-comments": {
         "title": { "fa": "نظرهای باز", "en": "Open comments" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "vdr.comment",
           "permission": "EngineeringDocuments.View",
@@ -118,7 +114,6 @@
       "eng-intel-counts": {
         "title": { "fa": "ارقام هوشمندی مدارک", "en": "Figures of the document intelligence" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-documents",
         "stages": [
           { "join": { "source": "eng-intel-count-classifications", "columns": { "pendingClassification": "pendingClassification" }, "default": 0 } },
@@ -130,7 +125,6 @@
       "eng-intel-stages": {
         "title": { "fa": "مدارک بر اساس مرحله گردش", "en": "Documents by workflow stage" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-documents",
         "stages": [
           {

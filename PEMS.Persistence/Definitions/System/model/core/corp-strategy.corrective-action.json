@@ -241,7 +241,6 @@
       "corp-strategy-total-corrective-actions": {
         "title": { "fa": "تعداد اقدامات اصلاحی", "en": "Corrective actions count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }
       }

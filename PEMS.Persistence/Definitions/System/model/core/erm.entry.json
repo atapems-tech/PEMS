@@ -298,7 +298,6 @@
       "erm-by-level": {
         "title": { "fa": "ریسک‌ها به تفکیک سطح", "en": "Risks by level" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "level",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
         "where": { "is-active": true }
@@ -327,7 +326,6 @@
       "erm-matrix": {
         "title": { "fa": "ریسک‌ها به تفکیک شدت و احتمال", "en": "Risks by severity and probability" },
         "description": { "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.", "en": "One row per severity and probability pair with the count, for the heat map." },
-        "provider": "record-aggregate",
         "groupBy": ["severity", "probability"],
         "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
         "where": { "is-active": true, "entry-type": "RISK" }
@@ -341,7 +339,6 @@
       "erm-total-entries": {
         "title": { "fa": "ریسک‌ها و فرصت‌های فعال", "en": "Active risks and opportunities" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
         "where": { "is-active": true },
@@ -350,7 +347,6 @@
       "erm-total-high": {
         "title": { "fa": "ریسک‌های سطح بالا", "en": "High risks" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "level",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "level": "HIGH", "is-active": true }

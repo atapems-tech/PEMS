@@ -146,7 +146,6 @@
           },
           "mdb-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "provider": "record",
             "recordType": "core.project",
             "permission": "MDB.View",
             "fields": ["project-name"],
@@ -155,7 +154,6 @@
           },
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
-            "provider": "record",
             "recordType": "core.vendor",
             "permission": "MDB.View",
             "fields": ["name"],

@@ -31,7 +31,6 @@
       "relationship-gap-items": {
         "title": { "en": "Equipment that is not fully linked", "fa": "تجهیزهایی که کامل وصل نیستند" },
         "permission": "Relationship.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "relationship-gap-rows",
           "args": { "projectId": "param:projectId?" },
@@ -58,7 +57,6 @@
       },
       "relationship-document-counts": {
         "title": { "en": "Engineering documents per equipment", "fa": "مدارک مهندسی هر تجهیز" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "groupBy": "equipment",
         "as": { "equipmentId": "equipment" },
@@ -67,7 +65,6 @@
       },
       "relationship-vendor-document-counts": {
         "title": { "en": "Vendor documents per equipment", "fa": "مدارک فروشنده‌ی هر تجهیز" },
-        "provider": "record-aggregate",
         "recordType": "vdr.item",
         "where": { "is-active": true, "equipment": { "null": false } },
         "groupBy": ["equipment"],
@@ -75,7 +72,6 @@
       },
       "relationship-requisition-counts": {
         "title": { "en": "Requisitions per equipment tag", "fa": "درخواست‌های خرید هر تگ" },
-        "provider": "record-aggregate",
         "recordType": "supply.material-requisition",
         "groupBy": "equipment-tag",
         "as": { "equipmentTagNumber": "equipment-tag" },
@@ -84,7 +80,6 @@
       },
       "relationship-work-order-counts": {
         "title": { "en": "Work orders per equipment", "fa": "دستورکارهای هر تجهیز" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "groupBy": "equipment",
         "as": { "equipmentId": "equipment" },
@@ -92,7 +87,6 @@
       },
       "relationship-gap-rows": {
         "title": { "en": "What each equipment is linked to", "fa": "هر تجهیز به چه چیزهایی وصل است" },
-        "provider": "rows-pipeline",
         "source": "relationship-equipment-rows",
         "args": { "projectId": "param:projectId?" },
         "maxRows": 50000,
@@ -118,7 +112,6 @@
       "relationship-gap-report": {
         "title": { "en": "Totals of the relationship gap report", "fa": "جمع‌های گزارش شکاف روابط" },
         "permission": "Relationship.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "relationship-gap-rows",
           "args": { "projectId": "param:projectId?" },

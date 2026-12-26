@@ -143,7 +143,6 @@
         "title": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
         "description": null,
         "permission": "services.staff-evaluation.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

@@ -61,7 +61,6 @@
     "sources": {
       "intake-queue": {
         "title": { "en": "AI intake queue", "fa": "صف دریافت هوشمند" },
-        "provider": "rows-pipeline",
         "source": "intake-queue-read",
         "args": { "stage": "param:stage?" },
         "stages": [{ "sort": ["-uploadDate"] }]

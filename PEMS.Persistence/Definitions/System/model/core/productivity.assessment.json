@@ -242,7 +242,6 @@
         "title": { "en": "Self-assessment score by criterion", "fa": "امتیاز خودارزیابی به تفکیک معیار" },
         "description": { "en": "Self-assessment score by criterion (dashboard).", "fa": "امتیاز خودارزیابی به تفکیک معیار (داشبورد)." },
         "permission": "productivity.assessment.read",
-        "provider": "record-aggregate",
         "groupBy": "criterion",
         "measures": [{ "name": "finalPct", "fn": "avg", "field": "final-pct" }, { "name": "points", "fn": "sum", "field": "points" }],
         "where": { "is-active": true },
@@ -252,7 +251,6 @@
         "title": { "en": "Self-assessment score by criterion and period", "fa": "امتیاز خودارزیابی به تفکیک معیار و دوره" },
         "description": { "en": "Average final score % per EFQM criterion and period (heat map).", "fa": "میانگین درصد امتیاز نهایی هر معیار EFQM در هر دوره (نقشه‌ی حرارتی)." },
         "permission": "productivity.assessment.read",
-        "provider": "record-aggregate",
         "groupBy": ["criterion", "period"],
         "measures": [{ "name": "score", "fn": "avg", "field": "final-pct" }],
         "where": { "is-active": true },
@@ -262,7 +260,6 @@
         "title": { "en": "Self-assessment total", "fa": "جمع امتیاز خودارزیابی" },
         "description": { "en": "Total score out of 1000 per assessment period: the sum of the criterion points.", "fa": "جمع امتیاز از ۱۰۰۰ در هر دوره: مجموع امتیاز معیارها." },
         "permission": "productivity.assessment.read",
-        "provider": "record-aggregate",
         "groupBy": "period",
         "measures": [{ "name": "total", "fn": "sum", "field": "points" }, { "name": "criteria", "fn": "count" }]
       }

@@ -396,7 +396,6 @@
           "document-register-projects": {
             "title": { "en": "Projects of the document register", "fa": "پروژه‌های فهرست ثبت مدارک" },
             "permission": "DocumentRegister.View",
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "DocumentRegister.View",
               "groupBy": ["project"],
@@ -422,7 +421,6 @@
           "document-register-disciplines": {
             "title": { "en": "Disciplines of the document register", "fa": "دیسیپلین‌های فهرست ثبت مدارک" },
             "permission": "DocumentRegister.View",
-            "provider": "rows-pipeline",
             "source": "document-register-discipline-rows",
             "stages": [
               { "compute": { "value": "isEmpty(row.discipline) ? 'none' : text(row.discipline)", "name": "coalesce(row.disciplineName, 'none')" } },
@@ -434,7 +432,6 @@
           "document-register-statuses": {
             "title": { "en": "Statuses of the document register", "fa": "وضعیت‌های فهرست ثبت مدارک" },
             "permission": "DocumentRegister.View",
-            "provider": "rows-pipeline",
             "source": "document-register-status-rows",
             "stages": [
               { "texts": { "label": { "of": "status", "texts": "documents.item.state" } } },
@@ -496,7 +493,6 @@
           "document-register-discipline-rows": {
             "title": { "en": "Disciplines with documents", "fa": "دیسیپلین‌های دارای مدرک" },
             "permission": "DocumentRegister.View",
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "DocumentRegister.View",
               "groupBy": ["discipline"],
@@ -522,7 +518,6 @@
           "document-register-status-rows": {
             "title": { "en": "Statuses with documents", "fa": "وضعیت‌های دارای مدرک" },
             "permission": "DocumentRegister.View",
-            "provider": "record-aggregate",
             "parameters": {
               "permission": "DocumentRegister.View",
               "groupBy": ["status"],
@@ -693,7 +688,6 @@
           "eng-docs-counts": {
             "title": { "en": "Counts of the engineering documents", "fa": "شمار مدارک مهندسی" },
             "permission": "EngineeringDocuments.View",
-            "provider": "record-aggregate",
             "where": {
               "is-active": true,
               "$when": [
@@ -2366,7 +2360,6 @@
           "eng-doc-stages": {
             "title": { "fa": "مراحل مدرک", "en": "The stages of the document" },
             "permission": "EngineeringDocuments.View",
-            "provider": "rows-pipeline",
             "source": "eng-doc-status",
             "args": { "id": "param:id" },
             "stages": [
@@ -2423,7 +2416,6 @@
           "eng-doc-history": {
             "title": { "fa": "تاریخچه‌ی گردش‌کار مدرک", "en": "The workflow history of the document" },
             "permission": "EngineeringDocuments.View",
-            "provider": "rows-pipeline",
             "source": "eng-doc-history-steps",
             "args": { "id": "param:id" },
             "stages": [
@@ -2943,7 +2935,6 @@
           "document-history": {
             "title": { "fa": "تاریخچه‌ی اخیر گردش‌کار", "en": "Recent workflow history" },
             "permission": "EngineeringDocuments.View",
-            "provider": "rows-pipeline",
             "source": "document-history-steps",
             "stages": [
               { "compute": { "key": "'step-' + text(row.id)" } },
@@ -3269,7 +3260,6 @@
               "fa": "مدارک فعالی که فیلترها را می‌گذرانند: کل، تأییدشده، در انتظار، ردشده، معوق و میانگین روز تا تأیید"
             },
             "permission": "EngineeringDocuments.View",
-            "provider": "record-aggregate",
             "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
@@ -3284,7 +3274,6 @@
             "title": { "en": "Document volume by month", "fa": "حجم مدارک در هر ماه" },
             "description": { "en": "Documents created and revisions issued in each of the last 12 months", "fa": "مدارک ایجادشده و بازنگری‌های صادرشده در هر یک از ۱۲ ماه اخیر" },
             "permission": "EngineeringDocuments.View",
-            "provider": "rows-pipeline",
             "source": "report-engineering-created-by-month",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [
@@ -3303,15 +3292,15 @@
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
             "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
-            "provider": "rows-pipeline",
             "source": "report-engineering-status-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
             "stages": [{ "texts": { "status": { "of": "status", "texts": "documents.item.state" } } }]
           },
           "report-engineering-status-counts": {
+            "permission": "EngineeringDocuments.View",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
             "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
-            "like": "report-engineering-totals",
             "groupBy": "status",
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
@@ -3320,7 +3309,6 @@
             "title": { "en": "Documents by discipline", "fa": "مدارک به تفکیک رشته" },
             "description": { "en": "The active documents that have a discipline, by discipline", "fa": "مدارک فعال دارای رشته، به تفکیک رشته" },
             "permission": "EngineeringDocuments.View",
-            "provider": "record-aggregate",
             "groupBy": "discipline",
             "where": {
               "is-active": true,
@@ -3335,21 +3323,19 @@
           "report-engineering-top-projects": {
             "title": { "en": "Top projects", "fa": "پروژه‌های برتر" },
             "description": { "en": "The ten projects with the most active documents", "fa": "ده پروژه با بیشترین مدارک فعال" },
-            "like": "report-engineering-totals",
+            "like": "report-engineering-status-counts",
             "groupBy": "project",
             "lookups": { "name": "project.ProjectName" },
-            "measures": [{ "name": "number", "fn": "count" }],
-            "sort": ["-number"],
             "limit": 10
           },
           "report-engineering-created-by-month": {
             "title": { "en": "Documents created by month", "fa": "مدارک ایجادشده در هر ماه" },
             "description": { "en": "The active documents created in each of the last 12 months", "fa": "مدارک فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
-            "like": "report-engineering-totals",
+            "like": "report-engineering-status-counts",
             "groupBy": "created-at",
             "bucket": "month",
             "months": 12,
-            "measures": [{ "name": "number", "fn": "count" }]
+            "sort": null
           },
           "report-engineering-issued-by-month": {
             "title": { "en": "Revisions issued by month", "fa": "بازنگری‌های صادرشده در هر ماه" },
@@ -3358,7 +3344,6 @@
               "fa": "بازنگری‌های صادرشده مدارکی که فیلترها را می‌گذرانند، در هر یک از ۱۲ ماه اخیر"
             },
             "permission": "EngineeringDocuments.View",
-            "provider": "record-aggregate",
             "recordType": "documents.revision",
             "groupBy": "issued-date",
             "bucket": "month",
@@ -3857,7 +3842,6 @@
       "eng-doc-outcomes": {
         "title": { "fa": "نتیجه‌ی تأیید هر مدرک", "en": "How the approval of each document went" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-doc-outcomes-steps",
         "maxRows": 50000,
         "stages": [

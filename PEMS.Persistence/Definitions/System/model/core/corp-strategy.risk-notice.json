@@ -112,7 +112,6 @@
       "corp-strategy-notice-matrix": {
         "title": { "fa": "ماتریس وابستگی بیرونی و پیامد شکست", "en": "External dependency by consequence of failure" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }],
         "where": { "is-active": true },
         "groupBy": ["factor6", "factor7"]
@@ -120,7 +119,6 @@
       "corp-strategy-total-mandatory-notices": {
         "title": { "fa": "تعداد اعلام‌های الزامی", "en": "Mandatory notices count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true, "mandatory": true }
       }

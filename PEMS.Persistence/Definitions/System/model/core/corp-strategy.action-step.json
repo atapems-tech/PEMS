@@ -134,7 +134,6 @@
       "corp-strategy-action-progress": {
         "title": { "fa": "پیشرفت وزنی اقدامات", "en": "Weighted progress of actions" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [
           { "name": "weight", "fn": "sum", "field": "weight" },
           { "name": "weighted", "fn": "sum", "field": "weighted-progress" },

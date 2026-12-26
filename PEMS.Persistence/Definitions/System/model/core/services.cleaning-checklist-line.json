@@ -76,7 +76,6 @@
         "title": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
         "description": null,
         "permission": "services.cleaning-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "item",
         "measures": [{ "name": "weeks", "fn": "count" }, { "name": "doneDays", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
         "lookups": { "itemName": "item.title" }
@@ -85,7 +84,6 @@
         "title": { "fa": "جمع چک‌لیست نظافت", "en": "Cleaning checklist totals" },
         "description": null,
         "permission": "services.cleaning-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "checklist",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "doneDays", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
         "filterable": ["checklist"]
@@ -94,7 +92,6 @@
         "title": { "fa": "چک‌لیست نظافت (کل)", "en": "Cleaning checklists (total)" },
         "description": null,
         "permission": "services.cleaning-checklist-line.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "value", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
         "where": { "is-active": true }

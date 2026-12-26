@@ -188,7 +188,6 @@
       "eng-dash-attention": {
         "title": { "en": "Management attention queue", "fa": "صف توجه مدیریت" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-quality",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
         "maxRows": 50000,
@@ -218,7 +217,6 @@
       "eng-dash-counts": {
         "title": { "en": "Status counts of the engineering documents", "fa": "شمار وضعیت مدارک مهندسی" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.item",
           "permission": "EngineeringDocuments.View",
@@ -256,7 +254,6 @@
       "eng-dash-discipline-risk": {
         "title": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-quality",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
         "maxRows": 50000,
@@ -336,7 +333,6 @@
       "eng-dash-most-rejected": {
         "title": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-quality",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
         "maxRows": 50000,
@@ -361,7 +357,6 @@
       "eng-dash-quality": {
         "title": { "en": "Revisions, rejections and first pass of the documents", "fa": "بازنگری، رد و تأیید اول مدارک" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-documents",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?" },
         "maxRows": 50000,
@@ -383,7 +378,6 @@
       "eng-dash-quality-totals": {
         "title": { "en": "Quality totals of the documents", "fa": "جمع کیفیت مدارک" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-quality",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
         "maxRows": 50000,
@@ -404,7 +398,6 @@
       "eng-dash-revision-pressure": {
         "title": { "en": "Documents under revision pressure", "fa": "مدارک تحت فشار بازنگری" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-quality",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
         "maxRows": 50000,
@@ -429,7 +422,6 @@
       "eng-dash-summary": {
         "title": { "en": "Engineering dashboard totals", "fa": "جمع‌های داشبورد مهندسی" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-dash-counts",
         "stages": [
           {

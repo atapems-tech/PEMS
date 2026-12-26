@@ -174,7 +174,6 @@
       "rcm-fmea-rcm-analyses": {
         "title": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
         "permission": "RCMFMEA.View",
-        "provider": "rows-pipeline",
         "source": "rcm-analysis-rows",
         "args": { "id": "param:id" },
         "stages": [
@@ -184,7 +183,6 @@
       },
       "rcm-class-rcm-counts": {
         "title": { "en": "RCM analyses per equipment class", "fa": "شمار تحلیل‌های RCM هر کلاس تجهیز" },
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "groupBy": ["equipment-class"],
         "measures": [
