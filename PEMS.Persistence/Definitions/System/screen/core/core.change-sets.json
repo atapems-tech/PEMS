@@ -41,6 +41,7 @@
                 "fields": [
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "open", "label": { "en": "Open", "fa": "باز" } },
@@ -52,6 +53,7 @@
                   {
                     "name": "owner",
                     "label": { "en": "Owner", "fa": "صاحب" },
+                    "kind": "select",
                     "value": "{{params.owner}}",
                     "options": [{ "value": "me", "label": { "en": "Mine", "fa": "مال من" } }]
                   }

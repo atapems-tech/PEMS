@@ -453,6 +453,7 @@
                   {
                     "name": "view",
                     "label": { "en": "View", "fa": "نما" },
+                    "kind": "select",
                     "value": "{{params.view}}",
                     "options": [
                       { "value": "all", "label": { "en": "all", "fa": "همه" } },
@@ -460,9 +461,9 @@
                       { "value": "awaiting", "label": { "en": "awaiting", "fa": "در انتظار من" } }
                     ]
                   },
-                  { "name": "status", "value": "{{params.status}}" },
-                  { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "value": "{{params.requestType}}" },
-                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "value": "{{params.sectionId}}", "options": [] },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
+                  { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
+                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "select", "value": "{{params.sectionId}}", "options": [] },
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
                   { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text", "value": "{{params.urgent}}" }
                 ]

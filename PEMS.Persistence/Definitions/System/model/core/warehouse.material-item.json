@@ -120,6 +120,7 @@
                   {
                     "name": "categoryId",
                     "label": { "en": "Category", "fa": "دسته‌بندی" },
+                    "kind": "select",
                     "value": "{{params.categoryId}}",
                     "options": [],
                     "allText": { "en": "All categories", "fa": "همه‌ی گروه‌ها" }
@@ -127,12 +128,14 @@
                   {
                     "name": "lowStockOnly",
                     "label": { "en": "Low stock only", "fa": "فقط کم‌موجودی" },
+                    "kind": "select",
                     "value": "{{params.lowStockOnly}}",
                     "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                   },
                   {
                     "name": "criticalOnly",
                     "label": { "en": "Critical only", "fa": "فقط بحرانی" },
+                    "kind": "select",
                     "value": "{{params.criticalOnly}}",
                     "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                   }

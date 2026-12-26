@@ -107,7 +107,7 @@
                 "resetUrl": "/p/failure-mode-catalog",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "value": "{{params.classId}}" }
+                  { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.classId}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "classId", "source": "/d/failure-mode-class-filter", "valueField": "equipmentClassId", "labelField": "label" }] },

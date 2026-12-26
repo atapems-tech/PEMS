@@ -28,7 +28,6 @@ GRID = {"idField": "id", "pageSize": 100, "height": 480, "selectable": False}   
 COLUMN = {"type": "text", "width": 140, "sortable": True, "filterable": True}                 # DataGridOptions.cs: GridColumn
 ROW_ACTION = {"method": "get", "tone": "secondary"}                                           # DataGridOptions.cs: GridRowAction
 DEFAULTS = {"data-grid": GRID, "button": {"tone": "primary"}, "action-button": {"tone": "primary"}}   # ButtonOptions.cs, ActionButtonOptions.cs
-LINES = {"page-filters": {"kind": "select"}, "record-view": {"type": "text"}}                 # the `fields` of PageFiltersOptions.cs and RecordViewOptions.cs
 
 
 def templates() -> dict[str, dict]:
@@ -76,8 +75,6 @@ def spare(doc: dict, short: bool = False):
         for given in (node.get(at) for at in ("inputs", "settings", "args")):
             if isinstance(given, dict):
                 yield from equal(name, given, TEMPLATES.get(name) or DEFAULTS.get(name) or {})
-                if name in LINES:
-                    yield from each(name + " field", given.get("fields"), lambda _: LINES[name])
                 if name in ("data-grid", "related-table", "entity-list") and not short:
                     yield from grid(given.get("columns"))
                 if name == "content-blocks" and not short:

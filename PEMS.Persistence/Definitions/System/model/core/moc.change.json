@@ -185,9 +185,9 @@
                 "id": "moc-filters",
                 "resetUrl": "/moc/change",
                 "fields": [
-                  { "name": "riskLevel", "label": { "en": "Risk", "fa": "ریسک" }, "value": "{{params.riskLevel}}", "options": [] },
-                  { "name": "status", "value": "{{params.status}}", "options": [] },
-                  { "name": "projectId", "value": "{{params.projectId}}", "options": [] }
+                  { "name": "riskLevel", "label": { "en": "Risk", "fa": "ریسک" }, "kind": "select", "value": "{{params.riskLevel}}", "options": [] },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}", "options": [] },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
                 ]
               },
               "bindings": {

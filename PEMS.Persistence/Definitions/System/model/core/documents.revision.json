@@ -144,7 +144,7 @@
               "inputs": {
                 "id": "document-revisions-filters",
                 "resetUrl": "/p/document-revisions",
-                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "value": "{{params.documentId}}", "options": [] }]
+                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "select", "value": "{{params.documentId}}", "options": [] }]
               },
               "bindings": {
                 "filterOptions": [{ "field": "documentId", "source": "/d/document-revisions-documents-filter", "valueField": "value", "labelField": "label", "searched": true }]

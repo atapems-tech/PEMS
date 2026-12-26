@@ -120,6 +120,7 @@
                 "fields": [
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },

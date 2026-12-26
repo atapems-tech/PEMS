@@ -846,6 +846,7 @@
                   {
                     "name": "range",
                     "label": { "en": "Range (days)", "fa": "بازه (روز)" },
+                    "kind": "select",
                     "value": "{{params.range}}",
                     "options": [
                       { "value": "7", "label": { "fa": "۷ روز", "en": "7 days" } },

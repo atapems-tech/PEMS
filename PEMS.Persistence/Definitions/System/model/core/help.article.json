@@ -968,7 +968,7 @@
                 "resetUrl": "/p/help",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "categoryId", "label": { "en": "Category", "fa": "دسته" }, "value": "{{params.categoryId}}", "options": [] }
+                  { "name": "categoryId", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "value": "{{params.categoryId}}", "options": [] }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/help-categories", "valueField": "value", "labelField": "label" }] }

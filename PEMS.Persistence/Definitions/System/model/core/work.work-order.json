@@ -556,12 +556,14 @@
                   {
                     "name": "teamId",
                     "label": { "en": "Maintenance team", "fa": "تیم نگهداری" },
+                    "kind": "select",
                     "value": "{{params.teamId}}",
                     "allText": { "en": "All Teams", "fa": "همه‌ی تیم‌ها" }
                   },
-                  { "name": "employeeId", "label": { "en": "Executor", "fa": "مجری" }, "value": "{{params.employeeId}}" },
+                  { "name": "employeeId", "label": { "en": "Executor", "fa": "مجری" }, "kind": "select", "value": "{{params.employeeId}}" },
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" },
                     "options": [
@@ -573,8 +575,8 @@
                       { "value": "Closed", "label": { "en": "Closed", "fa": "بسته‌شده" } }
                     ]
                   },
-                  { "name": "workOrderType", "label": { "en": "Work type", "fa": "نوع کار" }, "value": "{{params.workOrderType}}" },
-                  { "name": "priority", "value": "{{params.priority}}" }
+                  { "name": "workOrderType", "label": { "en": "Work type", "fa": "نوع کار" }, "kind": "select", "value": "{{params.workOrderType}}" },
+                  { "name": "priority", "kind": "select", "value": "{{params.priority}}" }
                 ]
               },
               "bindings": {
@@ -844,9 +846,10 @@
                 "id": "work-orders-filters",
                 "resetUrl": "/p/work-orders",
                 "fields": [
-                  { "name": "equipmentId", "value": "{{params.equipmentId}}" },
+                  { "name": "equipmentId", "kind": "select", "value": "{{params.equipmentId}}" },
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open", "label": { "en": "Open", "fa": "باز" } },

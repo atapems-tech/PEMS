@@ -153,10 +153,10 @@
                 "id": "avl-filters",
                 "resetUrl": "/p/avl",
                 "fields": [
-                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "value": "{{params.listVersionId}}" },
-                  { "name": "discipline", "value": "{{params.discipline}}" },
-                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "value": "{{params.approvalStatus}}" },
-                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "value": "{{params.matchStatus}}" }
+                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "kind": "select", "value": "{{params.listVersionId}}" },
+                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
+                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "kind": "select", "value": "{{params.approvalStatus}}" },
+                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "value": "{{params.matchStatus}}" }
                 ]
               },
               "bindings": {

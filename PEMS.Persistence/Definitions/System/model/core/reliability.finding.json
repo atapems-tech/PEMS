@@ -78,7 +78,7 @@
                 "resetUrl": "/p/findings",
                 "fields": [
                   { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" },
-                  { "name": "status", "value": "{{params.status}}" }
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.finding.status.options", "valueField": "value" }] }

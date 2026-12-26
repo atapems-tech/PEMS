@@ -106,10 +106,11 @@
                 "id": "ppr-filters",
                 "resetUrl": "/p/pre-procurement",
                 "fields": [
-                  { "name": "status", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } },
                   {
                     "name": "source",
                     "label": { "en": "Source", "fa": "منبع" },
+                    "kind": "select",
                     "value": "{{params.source}}",
                     "options": [
                       { "value": "Replenishment", "label": { "en": "Stock shortage", "fa": "کمبود انبار" } },

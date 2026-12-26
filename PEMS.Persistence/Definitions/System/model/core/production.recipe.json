@@ -90,7 +90,7 @@
                 "id": "production-recipe-filters",
                 "resetUrl": "/p/production-recipes",
                 "fields": [
-                  { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "value": "{{params.mode}}" },
+                  { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "kind": "select", "value": "{{params.mode}}" },
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
                 ]
               },

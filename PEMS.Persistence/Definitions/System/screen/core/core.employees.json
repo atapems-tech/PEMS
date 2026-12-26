@@ -22,8 +22,8 @@
                 "resetUrl": "/p/employees",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "departmentId", "label": { "en": "Department", "fa": "دپارتمان" }, "value": "{{params.departmentId}}", "options": [] },
-                  { "name": "disciplineId", "value": "{{params.disciplineId}}", "options": [] }
+                  { "name": "departmentId", "label": { "en": "Department", "fa": "دپارتمان" }, "kind": "select", "value": "{{params.departmentId}}", "options": [] },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] }
                 ]
               },
               "bindings": {

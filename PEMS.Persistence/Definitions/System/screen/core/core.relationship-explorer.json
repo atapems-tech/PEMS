@@ -24,6 +24,7 @@
                   {
                     "name": "kind",
                     "label": { "en": "Search type", "fa": "نوع جستجو" },
+                    "kind": "select",
                     "value": "{{params.kind}}",
                     "options": [
                       { "value": "search", "label": { "en": "Free text", "fa": "متن آزاد" } },

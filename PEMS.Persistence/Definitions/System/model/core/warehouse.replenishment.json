@@ -400,6 +400,7 @@
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
@@ -412,6 +413,7 @@
                   {
                     "name": "definitiveOnly",
                     "label": { "en": "Definitive only", "fa": "فقط قطعی" },
+                    "kind": "select",
                     "value": "{{params.definitiveOnly}}",
                     "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                   }

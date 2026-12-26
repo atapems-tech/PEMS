@@ -30,6 +30,7 @@
                   {
                     "name": "section",
                     "label": { "en": "Check section", "fa": "بخش بررسی" },
+                    "kind": "select",
                     "value": "{{params.section}}",
                     "options": [
                       { "value": "validation", "label": { "en": "Validation", "fa": "اعتبارسنجی" } },

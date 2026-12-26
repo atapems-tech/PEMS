@@ -173,7 +173,7 @@
                 "id": "production-order-filters",
                 "resetUrl": "/p/production-orders",
                 "fields": [
-                  { "name": "status", "value": "{{params.status}}" },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
                 ]
               },

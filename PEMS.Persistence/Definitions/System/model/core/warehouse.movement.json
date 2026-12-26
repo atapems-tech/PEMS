@@ -113,10 +113,11 @@
                 "id": "ledger-filters",
                 "resetUrl": "/p/inventory-ledger",
                 "fields": [
-                  { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "value": "{{params.warehouseId}}", "options": [] },
+                  { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "value": "{{params.warehouseId}}", "options": [] },
                   {
                     "name": "transactionType",
                     "label": { "en": "Type", "fa": "نوع" },
+                    "kind": "select",
                     "value": "{{params.transactionType}}",
                     "options": [
                       { "value": "Receipt", "label": { "en": "Receipt", "fa": "رسید" } },

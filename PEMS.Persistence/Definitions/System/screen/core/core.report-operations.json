@@ -36,13 +36,19 @@
                   {
                     "name": "periodType",
                     "label": { "en": "Period", "fa": "دوره" },
+                    "kind": "select",
                     "value": "{{params.periodType}}",
                     "options": [{ "value": "Day" }, { "value": "Month" }, { "value": "CustomRange" }]
                   },
                   { "name": "anchorOrFrom", "label": { "en": "Day or from", "fa": "روز یا از تاریخ" }, "kind": "date", "value": "{{params.anchorOrFrom}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" },
-                  { "name": "productionWorkCenterId", "label": { "en": "Work center", "fa": "مرکز کاری" }, "value": "{{params.productionWorkCenterId}}" },
-                  { "name": "materialItemId", "label": { "en": "Material item", "fa": "قلم مواد" }, "value": "{{params.materialItemId}}" }
+                  {
+                    "name": "productionWorkCenterId",
+                    "label": { "en": "Work center", "fa": "مرکز کاری" },
+                    "kind": "select",
+                    "value": "{{params.productionWorkCenterId}}"
+                  },
+                  { "name": "materialItemId", "label": { "en": "Material item", "fa": "قلم مواد" }, "kind": "select", "value": "{{params.materialItemId}}" }
                 ]
               },
               "bindings": {

@@ -246,7 +246,7 @@
                 "resetUrl": "/p/corp-strategy-scorecard",
                 "fields": [
                   { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text", "value": "{{params.periodYear}}" },
-                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "value": "{{params.quarter}}" }
+                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "kind": "select", "value": "{{params.quarter}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "quarter", "source": "/d/corp-strategy.measurement.quarter.options", "valueField": "value" }] }
@@ -370,7 +370,7 @@
                 "resetUrl": "/p/corp-strategy-unit-scorecard",
                 "fields": [
                   { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text", "value": "{{params.periodYear}}" },
-                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "value": "{{params.quarter}}" }
+                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "kind": "select", "value": "{{params.quarter}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "quarter", "source": "/d/corp-strategy.measurement.quarter.options", "valueField": "value" }] }

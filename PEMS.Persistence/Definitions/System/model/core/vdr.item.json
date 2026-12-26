@@ -235,9 +235,9 @@
                 "resetUrl": "/p/vdr",
                 "fields": [
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
-                  { "name": "projectId", "value": "{{params.projectId}}" },
-                  { "name": "vendorId", "value": "{{params.vendorId}}" },
-                  { "name": "status", "value": "{{params.status}}" }
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "vendorId", "kind": "select", "value": "{{params.vendorId}}" },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
                 ]
               },
               "bindings": {
@@ -1625,8 +1625,8 @@
                 "id": "report-vdr-filters",
                 "resetUrl": "/p/report-vdr",
                 "fields": [
-                  { "name": "projectId", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "value": "{{params.disciplineId}}" },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
                 ]

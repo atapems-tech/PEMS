@@ -68,7 +68,7 @@
                 "id": "production-product-filters",
                 "resetUrl": "/p/production-products",
                 "fields": [
-                  { "name": "category", "label": { "en": "Category", "fa": "دسته‌بندی" }, "value": "{{params.category}}" },
+                  { "name": "category", "label": { "en": "Category", "fa": "دسته‌بندی" }, "kind": "select", "value": "{{params.category}}" },
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
                 ]
               },

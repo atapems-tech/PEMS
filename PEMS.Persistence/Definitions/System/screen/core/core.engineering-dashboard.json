@@ -24,8 +24,8 @@
                 "id": "eng-dash-filters",
                 "resetUrl": "/p/engineering-dashboard",
                 "fields": [
-                  { "name": "projectId", "value": "{{params.projectId}}", "options": [] },
-                  { "name": "disciplineId", "value": "{{params.disciplineId}}", "options": [] },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
                   {
                     "name": "minRevisionCount",
                     "label": { "en": "Min revision count", "fa": "حداقل تعداد بازنگری" },

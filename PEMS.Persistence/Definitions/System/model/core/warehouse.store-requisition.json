@@ -211,7 +211,7 @@
               "inputs": {
                 "id": "sr-filters",
                 "resetUrl": "/p/store-requisitions",
-                "fields": [{ "name": "status", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } }]
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } }]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/warehouse.store-requisition.state.options", "valueField": "value" }] }
             },

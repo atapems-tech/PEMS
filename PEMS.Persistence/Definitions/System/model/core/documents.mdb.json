@@ -65,7 +65,7 @@
               "inputs": {
                 "id": "mdb-filters",
                 "resetUrl": "/p/mdb",
-                "fields": [{ "name": "projectId", "value": "{{params.projectId}}" }, { "name": "vendorId", "value": "{{params.vendorId}}" }]
+                "fields": [{ "name": "projectId", "kind": "select", "value": "{{params.projectId}}" }, { "name": "vendorId", "kind": "select", "value": "{{params.vendorId}}" }]
               },
               "bindings": {
                 "filterOptions": [

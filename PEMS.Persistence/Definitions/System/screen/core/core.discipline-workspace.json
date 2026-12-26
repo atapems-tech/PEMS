@@ -27,8 +27,8 @@
                 "id": "dw-filters",
                 "resetUrl": "/p/discipline-workspaces",
                 "fields": [
-                  { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "value": "{{params.id}}", "options": [] },
-                  { "name": "projectId", "value": "{{params.projectId}}", "options": [] }
+                  { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.id}}", "options": [] },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
                 ]
               },
               "bindings": {

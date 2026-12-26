@@ -124,7 +124,11 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "classification-filters", "resetUrl": "/p/classification-review-queue", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
+              "inputs": {
+                "id": "classification-filters",
+                "resetUrl": "/p/classification-review-queue",
+                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }]
+              },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
             },
             {

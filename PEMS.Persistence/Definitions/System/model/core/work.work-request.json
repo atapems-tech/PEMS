@@ -273,7 +273,7 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "work-request-filters", "resetUrl": "/p/work-requests", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
+              "inputs": { "id": "work-request-filters", "resetUrl": "/p/work-requests", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.work-request.status.options", "valueField": "value" }] }
             },
             { "id": "new", "blocks": [{ "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },

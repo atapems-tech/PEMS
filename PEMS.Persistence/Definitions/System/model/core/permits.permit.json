@@ -154,7 +154,7 @@
                 "id": "permit-filters",
                 "resetUrl": "/p/permits",
                 "fields": [
-                  { "name": "status", "value": "{{params.status}}" },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
                   {
                     "name": "pendingMyApproval",
                     "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" },

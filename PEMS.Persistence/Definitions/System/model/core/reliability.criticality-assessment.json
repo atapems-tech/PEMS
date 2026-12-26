@@ -86,6 +86,7 @@
                 "fields": [
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "DRAFT", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
@@ -94,7 +95,7 @@
                       { "value": "SUPERSEDED", "label": { "en": "Superseded", "fa": "جایگزین‌شده" } }
                     ]
                   },
-                  { "name": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "value": "{{params.equipmentClass}}" }
+                  { "name": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.equipmentClass}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "equipmentClass", "source": "/d/equipment-class-filter", "valueField": "label", "labelField": "label" }] },

@@ -37,6 +37,7 @@
                   {
                     "name": "period",
                     "label": { "en": "Period", "fa": "بازه" },
+                    "kind": "select",
                     "value": "{{params.period}}",
                     "options": [
                       { "value": "ThisMonth", "label": { "en": "ThisMonth", "fa": "این ماه" } },
@@ -49,10 +50,10 @@
                   },
                   { "name": "from", "label": { "en": "From (custom)", "fa": "از (دلخواه)" }, "kind": "date", "value": "{{params.from}}" },
                   { "name": "to", "label": { "en": "To (custom)", "fa": "تا (دلخواه)" }, "kind": "date", "value": "{{params.to}}" },
-                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "value": "{{params.sectionId}}", "options": [] },
-                  { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "value": "{{params.requestType}}" },
+                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "select", "value": "{{params.sectionId}}", "options": [] },
+                  { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
                   { "name": "status", "kind": "text", "value": "{{params.status}}" },
-                  { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "value": "{{params.employeeId}}", "options": [] },
+                  { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "value": "{{params.employeeId}}", "options": [] },
                   { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" }
                 ]
               },

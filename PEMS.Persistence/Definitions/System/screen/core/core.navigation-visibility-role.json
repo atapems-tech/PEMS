@@ -37,7 +37,7 @@
               "inputs": {
                 "id": "navvis-role-filters",
                 "resetUrl": "/p/navigation-visibility-role",
-                "fields": [{ "name": "roleName", "label": { "en": "Role", "fa": "نقش" }, "value": "{{params.roleName}}" }]
+                "fields": [{ "name": "roleName", "label": { "en": "Role", "fa": "نقش" }, "kind": "select", "value": "{{params.roleName}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "roleName", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }] },
               "settings": { "variant": "minimal" }

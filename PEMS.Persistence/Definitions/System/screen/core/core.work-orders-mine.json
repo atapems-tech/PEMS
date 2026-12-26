@@ -40,9 +40,10 @@
                 "id": "work-orders-mine-filters",
                 "resetUrl": "/p/work-orders-mine",
                 "fields": [
-                  { "name": "equipmentId", "value": "{{params.equipmentId}}" },
+                  { "name": "equipmentId", "kind": "select", "value": "{{params.equipmentId}}" },
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open", "label": { "en": "Open", "fa": "باز" } },

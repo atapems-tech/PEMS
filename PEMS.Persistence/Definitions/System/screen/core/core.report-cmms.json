@@ -35,6 +35,7 @@
                 "fields": [
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Open" },
@@ -49,6 +50,7 @@
                   },
                   {
                     "name": "priority",
+                    "kind": "select",
                     "value": "{{params.priority}}",
                     "options": [{ "value": "Low" }, { "value": "Normal" }, { "value": "High" }, { "value": "Critical" }]
                   },

@@ -133,9 +133,9 @@
                 "id": "tq-filters",
                 "resetUrl": "/p/technical-queries",
                 "fields": [
-                  { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "value": "{{params.queryType}}" },
-                  { "name": "status", "value": "{{params.status}}" },
-                  { "name": "projectId", "value": "{{params.projectId}}", "options": [] }
+                  { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.queryType}}" },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
                 ]
               },
               "bindings": {

@@ -27,11 +27,18 @@
                 "resetUrl": "/p/pc-admin-diagnose",
                 "submit": { "en": "Diagnose", "fa": "تشخیص" },
                 "fields": [
-                  { "name": "key", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "value": "{{params.key}}", "options": [] },
-                  { "name": "requesterEmployeeId", "label": { "en": "Requester", "fa": "درخواست‌دهنده" }, "value": "{{params.requesterEmployeeId}}", "options": [] },
+                  { "name": "key", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "kind": "select", "value": "{{params.key}}", "options": [] },
+                  {
+                    "name": "requesterEmployeeId",
+                    "label": { "en": "Requester", "fa": "درخواست‌دهنده" },
+                    "kind": "select",
+                    "value": "{{params.requesterEmployeeId}}",
+                    "options": []
+                  },
                   {
                     "name": "commodityGroupId",
                     "label": { "en": "Commodity group", "fa": "گروه کالایی" },
+                    "kind": "select",
                     "value": "{{params.commodityGroupId}}",
                     "options": [],
                     "allText": { "en": "All groups (no restriction)", "fa": "همه گروه‌ها (بدون محدودیت)" }

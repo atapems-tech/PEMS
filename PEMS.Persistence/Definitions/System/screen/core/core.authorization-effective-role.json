@@ -41,7 +41,7 @@
               "inputs": {
                 "id": "effective-role-filters",
                 "resetUrl": "/p/authorization-effective-role",
-                "fields": [{ "name": "roleName", "label": { "en": "Role", "fa": "نقش" }, "value": "{{params.roleName}}" }]
+                "fields": [{ "name": "roleName", "label": { "en": "Role", "fa": "نقش" }, "kind": "select", "value": "{{params.roleName}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "roleName", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }] },
               "settings": { "variant": "minimal" }

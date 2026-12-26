@@ -81,7 +81,7 @@
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": { "id": "shift-handover-filters", "resetUrl": "/p/shift-handovers", "fields": [{ "name": "status", "value": "{{params.status}}" }] },
+              "inputs": { "id": "shift-handover-filters", "resetUrl": "/p/shift-handovers", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.shift-handover.status.options", "valueField": "value" }] }
             },
             { "id": "new", "blocks": [{ "href": "/f/shift-handover-create", "text": { "en": "New shift handover", "fa": "تحویل شیفت جدید" } }] },

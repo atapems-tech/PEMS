@@ -110,7 +110,7 @@
               "inputs": {
                 "id": "criticality-filters",
                 "resetUrl": "/p/equipment-criticalities",
-                "fields": [{ "name": "criticalityClass", "label": { "en": "Class", "fa": "کلاس" }, "value": "{{params.criticalityClass}}" }]
+                "fields": [{ "name": "criticalityClass", "label": { "en": "Class", "fa": "کلاس" }, "kind": "select", "value": "{{params.criticalityClass}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "criticalityClass", "source": "/d/assets.equipment-criticality.criticality-class.options", "valueField": "value" }] }
             },

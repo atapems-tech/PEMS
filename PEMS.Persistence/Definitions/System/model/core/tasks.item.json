@@ -392,11 +392,12 @@
                 "resetUrl": "/p/task-all-work",
                 "fields": [
                   { "name": "text", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.text}}" },
-                  { "name": "spaceKey", "label": { "en": "Space", "fa": "فضا" }, "value": "{{params.spaceKey}}" },
-                  { "name": "assignee", "label": { "en": "Assignee", "fa": "مسئول" }, "value": "{{params.assignee}}" },
+                  { "name": "spaceKey", "label": { "en": "Space", "fa": "فضا" }, "kind": "select", "value": "{{params.spaceKey}}" },
+                  { "name": "assignee", "label": { "en": "Assignee", "fa": "مسئول" }, "kind": "select", "value": "{{params.assignee}}" },
                   {
                     "name": "statusCategory",
                     "label": { "en": "Status", "fa": "وضعیت" },
+                    "kind": "select",
                     "value": "{{params.statusCategory}}",
                     "options": [
                       { "value": "", "label": { "en": "Any", "fa": "همه" } },
@@ -406,9 +407,9 @@
                       { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
                     ]
                   },
-                  { "name": "priority", "value": "{{params.priority}}" },
-                  { "name": "typeId", "value": "{{params.typeId}}" },
-                  { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "value": "{{params.includeArchived}}" }
+                  { "name": "priority", "kind": "select", "value": "{{params.priority}}" },
+                  { "name": "typeId", "kind": "select", "value": "{{params.typeId}}" },
+                  { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select", "value": "{{params.includeArchived}}" }
                 ]
               },
               "bindings": {

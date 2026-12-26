@@ -344,9 +344,9 @@
                 "resetUrl": "/p/document-register",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "project", "value": "{{params.project}}" },
-                  { "name": "discipline", "value": "{{params.discipline}}" },
-                  { "name": "status", "value": "{{params.status}}" }
+                  { "name": "project", "kind": "select", "value": "{{params.project}}" },
+                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
                 ]
               },
               "bindings": {
@@ -593,9 +593,10 @@
                 "resetUrl": "/p/eng-docs",
                 "fields": [
                   { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
-                  { "name": "disciplineId", "value": "{{params.disciplineId}}" },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   {
                     "name": "status",
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "", "label": { "en": "All", "fa": "همه" } },
@@ -2925,6 +2926,7 @@
                   {
                     "name": "status",
                     "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
+                    "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
                       { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -3236,8 +3238,8 @@
                 "id": "report-engineering-filters",
                 "resetUrl": "/p/report-engineering",
                 "fields": [
-                  { "name": "projectId", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "value": "{{params.disciplineId}}" },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
                 ]

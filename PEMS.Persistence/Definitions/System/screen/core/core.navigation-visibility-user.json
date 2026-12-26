@@ -45,7 +45,7 @@
               "inputs": {
                 "id": "navvis-user-filters",
                 "resetUrl": "/p/navigation-visibility-user",
-                "fields": [{ "name": "userId", "label": { "en": "User", "fa": "کاربر" }, "value": "{{params.userId}}" }]
+                "fields": [{ "name": "userId", "label": { "en": "User", "fa": "کاربر" }, "kind": "select", "value": "{{params.userId}}" }]
               },
               "bindings": { "filterOptions": [{ "field": "userId", "source": "/d/users-grid", "valueField": "id", "labelField": "userName" }] },
               "settings": { "variant": "minimal" }
