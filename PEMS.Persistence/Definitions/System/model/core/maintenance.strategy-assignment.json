@@ -272,71 +272,82 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "isEmpty(values.ids) or isEmpty(replace(replace(values.ids, ',', ''), ' ', ''))",
-                  "message": { "en": "Select at least one tag.", "fa": "حداقل یک تگ را انتخاب کنید." }
-                }
-              ],
-              "compute": { "times": "len(values.ids) - len(replace(values.ids, ',', '')) + 1" }
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "isEmpty(values.ids) or isEmpty(replace(replace(values.ids, ',', ''), ' ', ''))",
+                    "message": { "en": "Select at least one tag.", "fa": "حداقل یک تگ را انتخاب کنید." }
+                  }
+                ],
+                "values": { "times": "len(values.ids) - len(replace(values.ids, ',', '')) + 1" }
+              }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
-              "permission": "MaintenanceStrategy.Approve",
-              "match": { "id": "strategyId" },
-              "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
+              "parameters": {
+                "recordType": "maintenance.strategy",
+                "permission": "MaintenanceStrategy.Approve",
+                "match": { "id": "strategyId" },
+                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
+              }
             },
             {
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'",
-                  "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است." }
-                },
-                {
-                  "when": "number(values.times) > 2000",
-                  "message": { "en": "At most 2000 tags can be assigned in one operation.", "fa": "در هر عملیات حداکثر 2000 تگ قابل تخصیص است." }
-                }
-              ],
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'",
+                    "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است." }
+                  },
+                  {
+                    "when": "number(values.times) > 2000",
+                    "message": { "en": "At most 2000 tags can be assigned in one operation.", "fa": "در هر عملیات حداکثر 2000 تگ قابل تخصیص است." }
+                  }
+                ]
+              },
               "values": { "status": "step:s.status", "active": "step:s.is-active", "times": "step:v.times" }
             },
             {
               "as": "r",
               "handler": "rows.read",
-              "source": "strategy-assign-plan",
-              "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
-              "maxRows": 2000,
-              "counts": {
-                "receive": "row.reason == 'None'",
-                "already": "row.reason == 'AlreadyAssigned'",
-                "conflict": "row.reason == 'ConflictingStrategy'",
-                "critical": "row.reason == 'CriticalityBlocks'",
-                "missing": "row.reason == 'NotFound'",
-                "mismatch": "row.reason == 'TagClassMismatch'"
-              },
-              "texts": {
-                "tags": { "row": "{shown}", "separator": ", ", "where": "row.reason == 'None'", "limit": 50, "more": " … (+{more})" },
-                "skipped": { "row": "{shown} ({reason})", "separator": ", ", "where": "not (row.reason in ['None', 'TagClassMismatch'])", "limit": 20, "more": " ..." },
-                "outsideEn": { "row": "Tag {shown} is outside the equipment class of this strategy.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" },
-                "outsideFa": { "row": "تگ {shown} خارج از کلاس تجهیز این استراتژی است.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" }
+              "parameters": {
+                "source": "strategy-assign-plan",
+                "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
+                "maxRows": 2000,
+                "counts": {
+                  "receive": "row.reason == 'None'",
+                  "already": "row.reason == 'AlreadyAssigned'",
+                  "conflict": "row.reason == 'ConflictingStrategy'",
+                  "critical": "row.reason == 'CriticalityBlocks'",
+                  "missing": "row.reason == 'NotFound'",
+                  "mismatch": "row.reason == 'TagClassMismatch'"
+                },
+                "texts": {
+                  "tags": { "row": "{shown}", "separator": ", ", "where": "row.reason == 'None'", "limit": 50, "more": " … (+{more})" },
+                  "skipped": { "row": "{shown} ({reason})", "separator": ", ", "where": "not (row.reason in ['None', 'TagClassMismatch'])", "limit": 20, "more": " ..." },
+                  "outsideEn": { "row": "Tag {shown} is outside the equipment class of this strategy.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" },
+                  "outsideFa": { "row": "تگ {shown} خارج از کلاس تجهیز این استراتژی است.", "separator": " | ", "where": "row.reason == 'TagClassMismatch'" }
+                }
               }
             },
             {
               "handler": "values.compute",
-              "refuse": [{ "when": "values.mismatch != '0'", "message": { "en": "{en}", "fa": "{fa}" } }],
+              "parameters": { "refuse": [{ "when": "values.mismatch != '0'", "message": { "en": "{en}", "fa": "{fa}" } }] },
               "values": { "mismatch": "step:r.mismatch", "en": "step:r.outsideEn", "fa": "step:r.outsideFa" }
             },
             {
               "handler": "record.create-rows",
               "when": "steps.r.receive != '0'",
-              "gate": "assign",
-              "source": "strategy-assign-plan",
-              "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
-              "maxRows": 2000,
-              "where": "row.reason == 'None'",
-              "compute": { "strategy": "values.strategyId", "equipment": "row.equipmentId", "status": "'Active'", "assigned-by": "values.actor" },
+              "parameters": {
+                "recordType": "maintenance.strategy-assignment",
+                "gate": "assign",
+                "source": "strategy-assign-plan",
+                "args": { "strategyId": "param:strategyId", "ids": "param:ids" },
+                "maxRows": 2000,
+                "where": "row.reason == 'None'",
+                "values": { "strategy": "values.strategyId", "equipment": "row.equipmentId", "status": "'Active'", "assigned-by": "values.actor" }
+              },
               "values": { "actor": "context:employeeId" }
             },
             {
@@ -350,11 +361,13 @@
             },
             {
               "handler": "values.compute",
-              "compute": {
-                "en": "values.receive + ' tag(s) assigned' + if(values.already == '0', '', ' · ' + values.already + ' already assigned') + if(values.conflict == '0', '', ' · ' + values.conflict + ' skipped for conflicting strategy') + if(values.critical == '0', '', ' · ' + values.critical + ' skipped by criticality rule') + if(values.missing == '0', '', ' · ' + values.missing + ' inactive or not found') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)",
-                "fa": "values.receive + ' تگ تخصیص یافت' + if(values.already == '0', '', ' · ' + values.already + ' مورد قبلاً تخصیص یافته بود') + if(values.conflict == '0', '', ' · ' + values.conflict + ' مورد به‌دلیل استراتژی متعارض رد شد') + if(values.critical == '0', '', ' · ' + values.critical + ' مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد') + if(values.missing == '0', '', ' · ' + values.missing + ' مورد غیرفعال یا یافت‌نشدنی بود') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+              "parameters": {
+                "values": {
+                  "en": "values.receive + ' tag(s) assigned' + if(values.already == '0', '', ' · ' + values.already + ' already assigned') + if(values.conflict == '0', '', ' · ' + values.conflict + ' skipped for conflicting strategy') + if(values.critical == '0', '', ' · ' + values.critical + ' skipped by criticality rule') + if(values.missing == '0', '', ' · ' + values.missing + ' inactive or not found') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)",
+                  "fa": "values.receive + ' تگ تخصیص یافت' + if(values.already == '0', '', ' · ' + values.already + ' مورد قبلاً تخصیص یافته بود') + if(values.conflict == '0', '', ' · ' + values.conflict + ' مورد به‌دلیل استراتژی متعارض رد شد') + if(values.critical == '0', '', ' · ' + values.critical + ' مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد') + if(values.missing == '0', '', ' · ' + values.missing + ' مورد غیرفعال یا یافت‌نشدنی بود') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+                },
+                "message": { "en": "{en}", "fa": "{fa}" }
               },
-              "message": { "en": "{en}", "fa": "{fa}" },
               "values": {
                 "receive": "step:r.receive",
                 "already": "step:r.already",

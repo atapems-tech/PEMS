@@ -182,15 +182,17 @@
             {
               "as": "inspection",
               "handler": "record.read",
-              "recordType": "assets.inspection",
-              "id": "field:inspectionRecordId",
-              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-              "permission": "CMFinding.Create"
+              "parameters": {
+                "recordType": "assets.inspection",
+                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                "permission": "CMFinding.Create"
+              },
+              "values": { "id": "field:inspectionRecordId" }
             },
             {
               "as": "found",
               "handler": "values.compute",
-              "compute": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" },
+              "parameters": { "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" } },
               "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
             },
             {
@@ -247,27 +249,29 @@
           "success": { "en": "The work request was created from the finding.", "fa": "Work Request از یافته ساخته شد." },
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
-            { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
+            { "as": "f", "handler": "record.read", "parameters": { "permission": "WorkRequest.Create" }, "values": { "id": "field:findingId" } },
             {
               "as": "fTexts",
               "handler": "values.compute",
-              "id": "step:f.id",
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.workRequest)",
-                  "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
-                },
-                { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
-              ],
-              "compute": {
-                "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
-                "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
-                "source": "'Finding#' + coalesce(values.id, '')"
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not isEmpty(values.workRequest)",
+                    "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
+                  },
+                  { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
+                ],
+                "values": {
+                  "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
+                  "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                  "source": "'Finding#' + coalesce(values.id, '')"
+                }
               },
               "values": {
                 "condition": "step:f.condition",
                 "description": "step:f.description",
                 "equipment": "step:f.equipment",
+                "id": "step:f.id",
                 "observedAt": "step:f.observed-at",
                 "workRequest": "step:f.work-request",
                 "employeeId": "context:employeeId"
@@ -276,17 +280,19 @@
             {
               "as": "m",
               "handler": "record.read",
-              "recordType": "maintenance.condition-priority",
-              "permission": "WorkRequest.Create",
-              "match": { "condition": "condition" },
-              "where": { "is-active": true },
-              "optional": true,
+              "parameters": {
+                "permission": "WorkRequest.Create",
+                "match": { "condition": "condition" },
+                "where": { "is-active": true },
+                "optional": true,
+                "recordType": "maintenance.condition-priority"
+              },
               "values": { "condition": "step:f.condition" }
             },
             {
               "as": "mOr",
               "handler": "values.compute",
-              "compute": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" },
+              "parameters": { "values": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" } },
               "values": { "priority": "step:m.priority" }
             },
             {

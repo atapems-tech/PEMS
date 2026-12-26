@@ -77,19 +77,24 @@
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
-              "id": "field:equipmentId",
-              "match": { "id": "id" },
-              "where": { "is-active": true },
-              "missing": { "en": "The chosen equipment is not valid or not active.", "fa": "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است." },
-              "permission": "EquipmentCriticality.Create"
+              "parameters": {
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The chosen equipment is not valid or not active.", "fa": "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است." },
+                "permission": "EquipmentCriticality.Create",
+                "recordType": "assets.equipment"
+              },
+              "values": { "id": "field:equipmentId" }
             },
             {
               "as": "old",
               "handler": "record.update-where",
-              "where": { "equipment": "param:equipment", "is-active": true },
-              "set": { "is-active": "false" },
-              "permission": "EquipmentCriticality.Create",
+              "parameters": {
+                "recordType": "assets.equipment-criticality",
+                "where": { "equipment": "param:equipment", "is-active": true },
+                "set": { "is-active": "false" },
+                "permission": "EquipmentCriticality.Create"
+              },
               "values": { "equipment": "field:equipmentId" }
             },
             {

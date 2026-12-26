@@ -47,11 +47,11 @@
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "tasks.item" },
+            { "as": "item", "handler": "record.read", "parameters": { "recordType": "tasks.item" } },
             {
               "handler": "record.save",
-              "id": "literal:",
               "parameters": {
+                "recordType": "tasks.watcher",
                 "gate": "watch",
                 "key": ["item", "employee"],
                 "onExisting": "keep",
@@ -59,7 +59,7 @@
                 "map": { "itemId": "item", "employeeId": "employee" },
                 "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
               },
-              "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" }
+              "values": { "itemId": "field:id", "watch": "field:watch", "id": "literal:", "employeeId": "context:employeeId" }
             }
           ]
         },

@@ -232,20 +232,32 @@
           "success": { "fa": "تصمیم QA ثبت شد.", "en": "The QA decision was recorded." },
           "redirect": "/p/irn-details?id={id}",
           "steps": [
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "field:decision", "comment": "field:comment" } },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "field:decision", "comment": "field:comment" }
+            },
             {
               "as": "holds",
               "handler": "record.measure",
-              "id": "field:id",
-              "measures": [
-                {
-                  "name": "open",
-                  "recordType": "warehouse.irn-line",
-                  "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-                }
-              ]
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "open",
+                    "recordType": "warehouse.irn-line",
+                    "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
+                  }
+                ]
+              },
+              "values": { "id": "field:id" }
             },
-            { "handler": "workflow.start", "when": "number(steps.holds.open) > 0", "flow": "warehouse.irn-hold-resolution", "values": { "recordId": "field:id" } }
+            {
+              "when": "number(steps.holds.open) > 0",
+              "handler": "workflow.start",
+              "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution" },
+              "values": { "recordId": "field:id" }
+            }
           ]
         },
         "fields": [
@@ -271,7 +283,14 @@
           "permission": "IRN.View",
           "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." },
           "redirect": "/p/irn-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" }
+            }
+          ]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
@@ -291,7 +310,8 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "values": { "transition": "literal:disposition", "mode": "field:mode", "notes": "field:notes", "comment": "field:notes" }
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition", "mode": "field:mode", "notes": "field:notes", "comment": "field:notes" }
             }
           ]
         },
@@ -322,24 +342,32 @@
           "redirect": "/p/irn-details?id={id}",
           "steps": [
             {
-              "handler": "values.compute",
               "when": "!isEmpty(values.lines)",
-              "refuse": [
-                {
-                  "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
-                  "message": {
-                    "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
-                    "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
+                    "message": {
+                      "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
+                      "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
+                    }
                   }
-                }
-              ],
+                ]
+              },
               "values": { "lines": "field:lines" }
             },
-            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given", "lines": "field:lines" } },
+            {
+              "when": "!isEmpty(values.lines)",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition-given", "lines": "field:lines" }
+            },
             {
               "as": "move",
               "handler": "workflow.transition",
-              "values": { "transition": "literal:disposition-recorded", "notes": "field:notes", "comment": "field:notes" }
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition-recorded", "notes": "field:notes", "comment": "field:notes" }
             }
           ]
         },
@@ -365,7 +393,14 @@
           "permission": "IRN.View",
           "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
           "redirect": "/p/irn-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit", "reason": "field:reason", "comment": "field:reason" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:submit", "reason": "field:reason", "comment": "field:reason" }
+            }
+          ]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
@@ -436,7 +471,15 @@
           {
             "as": "move",
             "handler": "workflow.transition",
-            "values": { "transition": "literal:disposition-line", "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" }
+            "parameters": { "recordType": "warehouse.irn" },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:disposition-line",
+              "line": "field:lineId",
+              "accepted": "field:accepted",
+              "rejected": "field:rejected",
+              "hold": "field:hold"
+            }
           }
         ]
       },
@@ -449,7 +492,9 @@
           {
             "as": "move",
             "handler": "workflow.transition",
+            "parameters": { "recordType": "warehouse.irn" },
             "values": {
+              "id": "field:id",
               "transition": "literal:resolve-hold",
               "line": "field:lineId",
               "accepted": "field:accepted",
@@ -461,21 +506,21 @@
           {
             "as": "holds",
             "handler": "record.measure",
-            "id": "field:id",
-            "measures": [
-              {
-                "name": "open",
-                "recordType": "warehouse.irn-line",
-                "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-              }
-            ]
+            "parameters": {
+              "measures": [
+                {
+                  "name": "open",
+                  "recordType": "warehouse.irn-line",
+                  "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
+                }
+              ]
+            },
+            "values": { "id": "field:id" }
           },
           {
-            "handler": "workflow.transition",
             "when": "number(steps.holds.open) == 0",
-            "flow": "warehouse.irn-hold-resolution",
-            "idle": "skip",
-            "unavailable": "skip",
+            "handler": "workflow.transition",
+            "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution", "idle": "skip", "unavailable": "skip" },
             "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Hold resolved" }
           }
         ]

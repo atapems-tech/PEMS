@@ -69,59 +69,60 @@
             {
               "as": "mode",
               "handler": "record.read",
-              "recordType": "maintenance.failure-mode",
-              "id": "field:failureModeId",
-              "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
-              "permission": "RCMFMEA.Edit"
+              "parameters": {
+                "recordType": "maintenance.failure-mode",
+                "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
+                "permission": "RCMFMEA.Edit"
+              },
+              "values": { "id": "field:failureModeId" }
             },
             {
               "as": "analysis",
               "handler": "record.read",
-              "recordType": "reliability.fmea-analysis",
-              "id": "field:fmeaAnalysisId",
-              "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." },
-              "permission": "RCMFMEA.Edit"
+              "parameters": { "recordType": "reliability.fmea-analysis", "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." }, "permission": "RCMFMEA.Edit" },
+              "values": { "id": "field:fmeaAnalysisId" }
             },
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:analysis.state" }
+              "values": { "state": "step:analysis.state" },
+              "parameters": { "values": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" } }
             },
             {
               "as": "draft",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
-                    "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
+              "values": { "state": "step:analysis.state", "status": "step:open.status" },
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.state != 'draft'",
+                    "message": {
+                      "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
+                      "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
+                    }
                   }
-                }
-              ],
-              "compute": { "ok": "'true'" },
-              "values": { "state": "step:analysis.state", "status": "step:open.status" }
+                ],
+                "values": { "ok": "'true'" }
+              }
             },
             {
               "as": "first",
               "handler": "values.compute",
-              "compute": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" },
-              "values": { "causes": "step:mode.causes" }
+              "values": { "causes": "step:mode.causes" },
+              "parameters": { "values": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" } }
             },
             {
               "as": "cause",
               "handler": "record.read",
               "when": "not isEmpty(steps.first.cause)",
-              "recordType": "maintenance.failure-cause",
-              "id": "step:first.cause",
-              "permission": "RCMFMEA.Edit"
+              "parameters": { "recordType": "maintenance.failure-cause", "permission": "RCMFMEA.Edit" },
+              "values": { "id": "step:first.cause" }
             },
             {
               "as": "way",
               "handler": "values.compute",
-              "compute": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" },
-              "values": { "mechanisms": "step:cause.mechanisms" }
+              "values": { "mechanisms": "step:cause.mechanisms" },
+              "parameters": { "values": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" } }
             },
             {
               "as": "new",

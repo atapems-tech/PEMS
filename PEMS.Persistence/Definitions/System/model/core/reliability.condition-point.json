@@ -230,35 +230,39 @@
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not (values.type in choices['reliability.condition-point.variable-type'])",
-                  "message": {
-                    "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
-                    "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
-                  }
-                },
-                { "when": "isEmpty(values.tag)", "message": { "en": "The tag of the monitoring point is required.", "fa": "Tag نقطه‌ی پایش الزامی است." } }
-              ],
-              "compute": { "ok": "'true'" },
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not (values.type in choices['reliability.condition-point.variable-type'])",
+                    "message": {
+                      "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
+                      "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
+                    }
+                  },
+                  { "when": "isEmpty(values.tag)", "message": { "en": "The tag of the monitoring point is required.", "fa": "Tag نقطه‌ی پایش الزامی است." } }
+                ],
+                "values": { "ok": "'true'" }
+              },
               "values": { "type": "field:variableType", "tag": "field:tag" }
             },
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
-              "id": "field:equipmentId",
-              "match": { "id": "id" },
-              "where": { "is-active": true },
-              "missing": { "en": "The equipment was not found.", "fa": "تجهیز یافت نشد." },
-              "permission": "Reliability.Edit"
+              "parameters": {
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The equipment was not found.", "fa": "تجهیز یافت نشد." },
+                "permission": "Reliability.Edit",
+                "recordType": "assets.equipment"
+              },
+              "values": { "id": "field:equipmentId" }
             },
             {
               "as": "new",
               "handler": "record.create",
-              "id": "literal:",
               "writes": ["equipment", "variable-type", "tag", "unit", "alarm-low", "alarm-high", "description"],
-              "parameters": { "gate": "create" }
+              "parameters": { "gate": "create" },
+              "values": { "id": "literal:" }
             }
           ]
         },
@@ -299,56 +303,62 @@
             {
               "as": "p",
               "handler": "record.read",
-              "id": "field:pointId",
-              "match": { "id": "id" },
-              "where": { "is-active": true },
-              "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
-              "permission": "Reliability.Edit"
+              "parameters": {
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:pointId" }
             },
             {
               "as": "i",
               "handler": "record.read",
               "when": "not isEmpty(values.instrumentId)",
-              "recordType": "assets.instrument",
-              "id": "field:instrumentId",
-              "match": { "id": "id", "equipment": "equipment" },
-              "missing": { "en": "The chosen instrument does not belong to this equipment.", "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست." },
-              "permission": "Reliability.Edit",
-              "values": { "equipment": "step:p.equipment" }
+              "parameters": {
+                "match": { "id": "id", "equipment": "equipment" },
+                "missing": { "en": "The chosen instrument does not belong to this equipment.", "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست." },
+                "permission": "Reliability.Edit",
+                "recordType": "assets.instrument"
+              },
+              "values": { "id": "field:instrumentId", "equipment": "step:p.equipment" }
             },
             {
               "as": "f",
               "handler": "record.read",
               "when": "not isEmpty(steps.p['evaluation-profile'])",
-              "recordType": "maintenance.evaluation-profile",
-              "id": "step:p.evaluation-profile",
-              "permission": "Reliability.Edit"
+              "parameters": { "permission": "Reliability.Edit", "recordType": "maintenance.evaluation-profile" },
+              "values": { "id": "step:p.evaluation-profile" }
             },
             {
               "as": "l",
               "handler": "record.read",
               "when": "not isEmpty(steps.p['evaluation-profile'])",
-              "recordType": "maintenance.evaluation-limit",
-              "match": { "evaluation-profile": "profile" },
-              "where": {
-                "is-active": true,
-                "$all": [
-                  { "$or": [{ "low-value": null }, { "low-value": { "lt": "param:value" } }, { "low-inclusive": true, "low-value": { "lte": "param:value" } }] },
-                  { "$or": [{ "high-value": null }, { "high-value": { "gt": "param:value" } }, { "high-inclusive": true, "high-value": { "gte": "param:value" } }] }
-                ]
+              "parameters": {
+                "match": { "evaluation-profile": "profile" },
+                "where": {
+                  "is-active": true,
+                  "$all": [
+                    { "$or": [{ "low-value": null }, { "low-value": { "lt": "param:value" } }, { "low-inclusive": true, "low-value": { "lte": "param:value" } }] },
+                    { "$or": [{ "high-value": null }, { "high-value": { "gt": "param:value" } }, { "high-inclusive": true, "high-value": { "gte": "param:value" } }] }
+                  ]
+                },
+                "optional": true,
+                "permission": "Reliability.Edit",
+                "recordType": "maintenance.evaluation-limit",
+                "orderExpr": "if(row.status == 'Critical', 0, if(row.status == 'Alarm', 1, if(row.status == 'Warning', 2, if(row.status == 'Normal', 3, 4))))"
               },
-              "optional": true,
-              "permission": "Reliability.Edit",
-              "orderExpr": "if(row.status == 'Critical', 0, if(row.status == 'Alarm', 1, if(row.status == 'Warning', 2, if(row.status == 'Normal', 3, 4))))",
               "values": { "profile": "step:p.evaluation-profile", "value": "field:value" }
             },
             {
               "as": "c",
               "handler": "values.compute",
-              "compute": {
-                "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
-                "source": "if(isEmpty(values.source), 'Manual', values.source)",
-                "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+              "parameters": {
+                "values": {
+                  "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
+                  "source": "if(isEmpty(values.source), 'Manual', values.source)",
+                  "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+                }
               },
               "values": { "low": "step:p.alarm-low", "high": "step:p.alarm-high", "value": "field:value", "source": "field:source", "status": "step:l.status" }
             },
@@ -415,23 +425,27 @@
             {
               "as": "r",
               "handler": "record.read",
-              "recordType": "reliability.condition-reading",
-              "id": "field:readingId",
-              "missing": { "en": "The reading was not found.", "fa": "قرائت یافت نشد." },
-              "permission": "Reliability.Edit"
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "missing": { "en": "The reading was not found.", "fa": "قرائت یافت نشد." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:readingId" }
             },
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status == 'RequiresEngineeringReview'",
-                  "message": { "en": "This reading is already marked for engineering review.", "fa": "این قرائت از قبل برای بازبینی مهندسی علامت‌گذاری شده است." }
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status == 'RequiresEngineeringReview'",
+                    "message": { "en": "This reading is already marked for engineering review.", "fa": "این قرائت از قبل برای بازبینی مهندسی علامت‌گذاری شده است." }
+                  }
+                ],
+                "values": {
+                  "status": "'RequiresEngineeringReview'",
+                  "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + '[بازبینی مهندسی درخواست شد در ' + left(now(), 10) + ' ' + right(left(now(), 16), 5) + ' توسط ' + coalesce(values.by, 'نامشخص') + '؛ ارزیابی پیشین: ' + coalesce(values.status, '') + ']'"
                 }
-              ],
-              "compute": {
-                "status": "'RequiresEngineeringReview'",
-                "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + '[بازبینی مهندسی درخواست شد در ' + left(now(), 10) + ' ' + right(left(now(), 16), 5) + ' توسط ' + coalesce(values.by, 'نامشخص') + '؛ ارزیابی پیشین: ' + coalesce(values.status, '') + ']'"
               },
               "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName" }
             },
@@ -471,22 +485,26 @@
             {
               "as": "p",
               "handler": "record.read",
-              "id": "field:pointId",
-              "match": { "id": "id" },
-              "where": { "is-active": true },
-              "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
-              "permission": "Reliability.Edit"
+              "parameters": {
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:pointId" }
             },
             {
               "as": "f",
               "handler": "record.read",
               "when": "not isEmpty(values.evaluationProfileId)",
-              "recordType": "maintenance.evaluation-profile",
-              "id": "field:evaluationProfileId",
-              "match": { "id": "id" },
-              "where": { "is-active": true },
-              "missing": { "en": "The evaluation profile is not valid.", "fa": "Evaluation Profile معتبر نیست." },
-              "permission": "Reliability.Edit"
+              "parameters": {
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The evaluation profile is not valid.", "fa": "Evaluation Profile معتبر نیست." },
+                "permission": "Reliability.Edit",
+                "recordType": "maintenance.evaluation-profile"
+              },
+              "values": { "id": "field:evaluationProfileId" }
             },
             {
               "as": "save",
@@ -518,23 +536,27 @@
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
-              "match": { "equipment": "equipment", "condition-point": "point" },
-              "where": { "is-active": true },
-              "optional": true,
-              "permission": "Reliability.Edit",
+              "parameters": {
+                "recordType": "maintenance.strategy",
+                "match": { "equipment": "equipment", "condition-point": "point" },
+                "where": { "is-active": true },
+                "optional": true,
+                "permission": "Reliability.Edit"
+              },
               "values": { "equipment": "field:equipmentId", "point": "field:conditionMonitoringPointId" }
             },
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.found == 'true'",
-                  "message": { "en": "An active CBM strategy already exists for this monitoring point.", "fa": "یک استراتژی CBM فعال از قبل برای این نقطه‌ی پایش وجود دارد." }
-                }
-              ],
-              "compute": { "ok": "'true'" },
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.found == 'true'",
+                    "message": { "en": "An active CBM strategy already exists for this monitoring point.", "fa": "یک استراتژی CBM فعال از قبل برای این نقطه‌ی پایش وجود دارد." }
+                  }
+                ],
+                "values": { "ok": "'true'" }
+              },
               "values": { "found": "step:s.found" }
             },
             {
@@ -582,17 +604,18 @@
             {
               "as": "reading",
               "handler": "record.read",
-              "recordType": "reliability.condition-reading",
-              "id": "field:conditionReadingId",
-              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-              "permission": "CMFinding.Create"
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                "permission": "CMFinding.Create"
+              },
+              "values": { "id": "field:conditionReadingId" }
             },
             {
               "as": "point",
               "handler": "record.read",
-              "id": "step:reading.point",
-              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-              "permission": "CMFinding.Create"
+              "parameters": { "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." }, "permission": "CMFinding.Create" },
+              "values": { "id": "step:reading.point" }
             },
             {
               "as": "finding",

@@ -31,6 +31,11 @@ class StepShapes(unittest.TestCase):
         self.assertEqual({"as": "x", "handler": "record.update", "parameters": {"map": {"a": "b"}}, "values": {"a": "literal:1"}}, ss.short_step(full, OWN, flat=False))
         self.assertEqual({"handler": "values.compute", "parameters": {"other": 1}}, ss.short_step({"handler": "values.compute", "parameters": {"other": 1}}, OWN))
 
+    def test_names_that_read_as_languages_are_not_written_as_compute(self):
+        full = {"handler": "values.compute", "parameters": {"values": {"id": "values.made"}}}
+        self.assertEqual(full, ss.short_step(full, OWN))
+        self.assertEqual({"handler": "values.compute", "compute": {"id": "1", "made": "2"}}, ss.short_step({"handler": "values.compute", "parameters": {"values": {"id": "1", "made": "2"}}}, OWN))
+
     def test_the_steps_of_a_form_keep_what_the_designer_reads(self):
         save = {"steps": [{"handler": "record.create", "parameters": {"recordType": OWN, "map": {"a": "a"}}}, {"handler": "workflow.cancel", "parameters": {"recordType": OWN, "flow": "shop.pay"}}]}
         doc = {"kind": "model", "key": OWN, "payload": {"model": {"module": "shop", "slug": "order"}, "fields": [], "form": {"order-new": {"save": save}}}}

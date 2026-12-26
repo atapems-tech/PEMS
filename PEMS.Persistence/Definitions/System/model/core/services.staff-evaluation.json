@@ -66,9 +66,10 @@
             "redirect": "/services/staff-evaluation",
             "steps": [
               {
-                "as": "row",
                 "handler": "record.create",
+                "as": "row",
                 "parameters": {
+                  "recordType": "services.staff-evaluation",
                   "map": { "period": "period", "staff-name": "staff-name", "position": "position", "note": "note" },
                   "required": ["period", "staff-name", "position"],
                   "defaults": { "evaluator": "$user" }

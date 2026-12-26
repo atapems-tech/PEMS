@@ -114,9 +114,8 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "permission": "DisciplineMaster.Edit",
-                "map": { "active": "is-active" },
-                "values": { "active": "literal:true" }
+                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:true" }
               }
             ]
           },
@@ -128,9 +127,8 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "permission": "DisciplineMaster.Edit",
-                "map": { "active": "is-active" },
-                "values": { "active": "literal:false" }
+                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:false" }
               }
             ]
           }

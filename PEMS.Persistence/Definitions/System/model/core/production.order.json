@@ -430,7 +430,6 @@
             {
               "as": "new",
               "handler": "record.create",
-              "id": "literal:",
               "parameters": {
                 "gate": "create",
                 "map": {
@@ -445,7 +444,8 @@
                   "responsibleEmployeeId": "responsible",
                   "notes": "notes"
                 }
-              }
+              },
+              "values": { "id": "literal:" }
             },
             {
               "as": "log",
@@ -494,7 +494,14 @@
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Edit",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:plan" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:plan" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -508,8 +515,18 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
+            {
+              "as": "sod",
+              "handler": "access.check",
+              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
+              "values": { "resourceId": "field:id" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:release" }
+            }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -533,9 +550,14 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
                 "map": { "reason": "hold-reason" }
               },
-              "values": { "reason": "field:reason" }
+              "values": { "id": "field:id", "reason": "field:reason" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:hold,hold-running" } }
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:hold,hold-running" }
+            }
           ]
         },
         "columns": 1,
@@ -552,7 +574,14 @@
           "success": { "en": "The order was resumed.", "fa": "سفارش ازسرگیری شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume,resume-running" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:resume,resume-running" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -575,9 +604,14 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
                 "map": { "reason": "cancellation-reason" }
               },
-              "values": { "reason": "field:reason" }
+              "values": { "id": "field:id", "reason": "field:reason" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:cancel" }
+            }
           ]
         },
         "columns": 1,
@@ -595,8 +629,18 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:complete" } }
+            {
+              "as": "sod",
+              "handler": "access.check",
+              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
+              "values": { "resourceId": "field:id" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:complete" }
+            }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -611,8 +655,18 @@
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
           "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }
+            {
+              "as": "sod",
+              "handler": "access.check",
+              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
+              "values": { "resourceId": "field:id" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.order" },
+              "values": { "id": "field:id", "transition": "literal:close" }
+            }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],

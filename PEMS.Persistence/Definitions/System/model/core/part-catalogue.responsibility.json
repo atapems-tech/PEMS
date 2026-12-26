@@ -184,26 +184,31 @@
               "handler": "record.update",
               "writes": ["kind", "required-action", "role-name", "scope-type", "scope-value", "manager-level", "selection-strategy", "is-active"],
               "parameters": { "map": { "positionIds": "positions" } },
-              "values": { "positionIds": "field:positionIds" }
+              "values": { "id": "field:id", "positionIds": "field:positionIds" }
             },
             {
               "handler": "record.update",
               "when": "isEmpty(trim(values.requiredAction))",
               "parameters": { "map": { "module": "required-module" } },
-              "values": { "module": "literal:" }
+              "values": { "id": "field:id", "module": "literal:" }
             },
             {
               "handler": "record.update",
               "when": "!isEmpty(trim(values.requiredAction))",
               "parameters": { "map": { "module": "required-module" } },
-              "values": { "module": "literal:PartCatalogue" }
+              "values": { "id": "field:id", "module": "literal:PartCatalogue" }
             },
-            { "handler": "record.update", "when": "values.scopeType == 'None'", "parameters": { "map": { "scope": "scope-value" } }, "values": { "scope": "literal:" } },
+            {
+              "handler": "record.update",
+              "when": "values.scopeType == 'None'",
+              "parameters": { "map": { "scope": "scope-value" } },
+              "values": { "id": "field:id", "scope": "literal:" }
+            },
             {
               "handler": "record.update",
               "when": "values.kind != 'RequesterManager'",
               "parameters": { "map": { "level": "manager-level" } },
-              "values": { "level": "literal:" }
+              "values": { "id": "field:id", "level": "literal:" }
             }
           ]
         },

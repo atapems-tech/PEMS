@@ -84,14 +84,16 @@
               {
                 "as": "row",
                 "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
+                "parameters": {
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                    }
+                  ],
+                  "map": { "isActive": "is-active" }
+                },
+                "values": { "id": "field:id", "isActive": "literal:false" }
               }
             ]
           }
@@ -112,21 +114,23 @@
             {
               "as": "m",
               "handler": "record.measure",
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.employee-skill",
-                  "where": { "employee": "param:employeeId", "skill": "param:skillId", "is-active": true }
-                }
-              ],
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "active",
+                    "recordType": "organization.employee-skill",
+                    "where": { "employee": "param:employeeId", "skill": "param:skillId", "is-active": true }
+                  }
+                ]
+              },
               "values": { "employeeId": "field:employeeId", "skillId": "field:skillId" }
             },
             {
               "as": "skill",
               "handler": "record.save",
-              "id": "literal:",
               "writes": ["employee", "skill", "proficiency-level", "certified-date"],
               "parameters": {
+                "recordType": "organization.employee-skill",
                 "key": ["employee", "skill"],
                 "onExisting": "update",
                 "deny": [
@@ -141,7 +145,7 @@
                 ],
                 "map": { "isActive": "is-active" }
               },
-              "values": { "isActive": "literal:true", "active": "step:m.active" }
+              "values": { "id": "literal:", "isActive": "literal:true", "active": "step:m.active" }
             }
           ]
         },

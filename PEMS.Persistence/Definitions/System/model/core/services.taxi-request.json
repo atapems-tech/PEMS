@@ -76,9 +76,10 @@
             "redirect": "/services/taxi-request",
             "steps": [
               {
-                "as": "row",
                 "handler": "record.create",
+                "as": "row",
                 "parameters": {
+                  "recordType": "services.taxi-request",
                   "map": {
                     "for-person": "for-person",
                     "unit": "unit",

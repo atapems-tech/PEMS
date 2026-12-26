@@ -50,9 +50,10 @@
             "redirect": "/services/pantry-checklist",
             "steps": [
               {
-                "as": "head",
                 "handler": "record.create",
+                "as": "head",
                 "parameters": {
+                  "recordType": "services.pantry-checklist",
                   "map": { "period": "period", "staff-name": "staff-name", "pantry": "pantry", "note": "note" },
                   "required": ["period", "staff-name", "pantry"],
                   "defaults": { "officer": "$user" }

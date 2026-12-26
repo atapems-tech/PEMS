@@ -155,7 +155,7 @@
           "redirect": "/ProductionRun/Details/{productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
+            { "as": "run", "handler": "record.read", "parameters": { "recordType": "production.run" }, "values": { "id": "field:productionRunId" } },
             {
               "as": "new",
               "handler": "record.create",
@@ -217,8 +217,8 @@
           "redirect": "/ProductionRun/Details/{productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "row", "handler": "record.read", "id": "field:productionInputId" },
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "step:row.run" },
+            { "as": "row", "handler": "record.read", "values": { "id": "field:productionInputId" } },
+            { "as": "run", "handler": "record.read", "parameters": { "recordType": "production.run" }, "values": { "id": "step:row.run" } },
             {
               "as": "before",
               "handler": "record.measure",
@@ -230,61 +230,62 @@
             {
               "as": "post",
               "handler": "record.post",
-              "recordType": "production.input",
-              "id": "field:productionInputId",
-              "refuse": [
-                {
-                  "when": "record['inventory-transaction'] != null or number(coalesce(posted.postedBefore, 0)) > 0",
-                  "message": { "fa": "این ورودی قبلاً به موجودی ارسال شده است.", "en": "This input was already posted to stock." }
-                },
-                { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
-              ],
-              "legs": [
-                {
-                  "balance": "warehouse.stock",
-                  "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
-                  "add": { "on-hand-quantity": "0 - record.quantity" },
-                  "stamp": "last-updated",
-                  "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "record.material",
-                      "warehouse": "number(posted.warehouseId)",
-                      "storage-location": "posted.storageLocationId",
-                      "transaction-type": "'Adjustment'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "record.uom",
-                      "reference-type": "'ProductionInput'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
-                      "production-batch": "record['source-batch']"
-                    }
+              "parameters": {
+                "recordType": "production.input",
+                "refuse": [
+                  {
+                    "when": "record['inventory-transaction'] != null or number(coalesce(posted.postedBefore, 0)) > 0",
+                    "message": { "fa": "این ورودی قبلاً به موجودی ارسال شده است.", "en": "This input was already posted to stock." }
                   },
-                  "refuse": [
-                    {
-                      "when": "after['on-hand-quantity'] < 0",
-                      "message": {
-                        "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: {balance.on-hand-quantity}.",
-                        "en": "There is not enough stock to post this consumption (on hand: {balance.on-hand-quantity})."
+                  { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
+                ],
+                "legs": [
+                  {
+                    "balance": "warehouse.stock",
+                    "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
+                    "add": { "on-hand-quantity": "0 - record.quantity" },
+                    "stamp": "last-updated",
+                    "ledger": {
+                      "model": "warehouse.movement",
+                      "values": {
+                        "material-item": "record.material",
+                        "warehouse": "number(posted.warehouseId)",
+                        "storage-location": "posted.storageLocationId",
+                        "transaction-type": "'Adjustment'",
+                        "quantity": "delta['on-hand-quantity']",
+                        "uom": "record.uom",
+                        "reference-type": "'ProductionInput'",
+                        "reference-id": "record.id",
+                        "employee": "user.employee",
+                        "transaction-date": "now()",
+                        "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                        "production-batch": "record['source-batch']"
                       }
                     },
-                    {
-                      "when": "after['on-hand-quantity'] < after['reserved-quantity']",
-                      "message": {
-                        "fa": "موجودی نمی‌تواند از مقدار رزروشده ({balance.reserved-quantity}) کمتر شود؛ ابتدا رزروها را آزاد کنید.",
-                        "en": "The stock cannot go below the reserved quantity ({balance.reserved-quantity}); release the reservations first."
+                    "refuse": [
+                      {
+                        "when": "after['on-hand-quantity'] < 0",
+                        "message": {
+                          "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: {balance.on-hand-quantity}.",
+                          "en": "There is not enough stock to post this consumption (on hand: {balance.on-hand-quantity})."
+                        }
+                      },
+                      {
+                        "when": "after['on-hand-quantity'] < after['reserved-quantity']",
+                        "message": {
+                          "fa": "موجودی نمی‌تواند از مقدار رزروشده ({balance.reserved-quantity}) کمتر شود؛ ابتدا رزروها را آزاد کنید.",
+                          "en": "The stock cannot go below the reserved quantity ({balance.reserved-quantity}); release the reservations first."
+                        }
                       }
+                    ],
+                    "missing": {
+                      "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: 0.",
+                      "en": "There is not enough stock to post this consumption (on hand: 0)."
                     }
-                  ],
-                  "missing": {
-                    "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: 0.",
-                    "en": "There is not enough stock to post this consumption (on hand: 0)."
                   }
-                }
-              ],
-              "values": { "runNumber": "step:run.run-number", "postedBefore": "step:before.count" }
+                ]
+              },
+              "values": { "id": "field:productionInputId", "runNumber": "step:run.run-number", "postedBefore": "step:before.count" }
             },
             {
               "as": "link",

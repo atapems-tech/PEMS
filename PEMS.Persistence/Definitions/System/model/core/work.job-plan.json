@@ -146,7 +146,6 @@
               {
                 "as": "plan",
                 "handler": "record.update",
-                "id": "field:jobPlanId",
                 "parameters": {
                   "gate": "edit",
                   "required": ["title"],
@@ -159,7 +158,8 @@
                     "permitRequired": "permit-required",
                     "lotoRequired": "loto-required"
                   }
-                }
+                },
+                "values": { "id": "field:jobPlanId" }
               }
             ]
           }

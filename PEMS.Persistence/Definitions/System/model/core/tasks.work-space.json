@@ -432,17 +432,19 @@
           "steps": [
             {
               "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+              "parameters": {
+                "ids": "ids",
+                "max": 200,
+                "choose": "bulkAction",
+                "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
+                "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+                "label": { "recordType": "tasks.item", "field": "item-key" },
+                "result": {
+                  "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                  "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                },
+                "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." }
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:archive", "value": "field:value" }
             }
           ]
@@ -463,17 +465,19 @@
           "steps": [
             {
               "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+              "parameters": {
+                "ids": "ids",
+                "max": 200,
+                "choose": "bulkAction",
+                "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
+                "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+                "label": { "recordType": "tasks.item", "field": "item-key" },
+                "result": {
+                  "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                  "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                },
+                "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." }
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:assign", "value": "field:value" }
             }
           ]
@@ -500,17 +504,19 @@
           "steps": [
             {
               "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+              "parameters": {
+                "ids": "ids",
+                "max": 200,
+                "choose": "bulkAction",
+                "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
+                "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+                "label": { "recordType": "tasks.item", "field": "item-key" },
+                "result": {
+                  "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                  "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                },
+                "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." }
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:sprint", "value": "field:value" }
             }
           ]
@@ -538,17 +544,19 @@
           "steps": [
             {
               "handler": "record.bulk",
-              "ids": "ids",
-              "max": 200,
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+              "parameters": {
+                "ids": "ids",
+                "max": 200,
+                "choose": "bulkAction",
+                "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
+                "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+                "label": { "recordType": "tasks.item", "field": "item-key" },
+                "result": {
+                  "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                  "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                },
+                "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." }
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:status", "value": "field:value" }
             }
           ]
@@ -574,7 +582,13 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
-          "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
+          "steps": [
+            {
+              "handler": "rank.set-scope",
+              "parameters": { "recordType": "tasks.item", "field": "rank", "scope": "sprint" },
+              "values": { "id": "field:id", "sprint": "field:sprintId" }
+            }
+          ]
         },
         "fields": [
           { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
@@ -1275,13 +1289,15 @@
             "steps": [
               {
                 "handler": "workflow.transition",
-                "recordType": "tasks.item",
-                "version": "rowVersion",
-                "stale": {
-                  "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                  "en": "Someone else changed this task. Reload and try again."
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
+                    "en": "Someone else changed this task. Reload and try again."
+                  }
                 },
-                "values": { "to": "field:to" }
+                "values": { "id": "field:id", "to": "field:to" }
               }
             ]
           }

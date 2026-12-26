@@ -72,15 +72,15 @@
             {
               "as": "member",
               "handler": "record.save",
-              "id": "literal:",
               "writes": ["work-space", "employee", "role"],
               "parameters": {
+                "recordType": "tasks.member",
                 "key": ["work-space", "employee"],
                 "onExisting": "update",
                 "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }],
                 "map": { "isActive": "is-active" }
               },
-              "values": { "isActive": "literal:true" }
+              "values": { "id": "literal:", "isActive": "literal:true" }
             }
           ]
         },
@@ -116,9 +116,9 @@
             {
               "as": "member",
               "handler": "record.update",
-              "id": "field:memberId",
               "writes": ["role", "is-active"],
-              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] }
+              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] },
+              "values": { "id": "field:memberId" }
             }
           ]
         },

@@ -60,9 +60,10 @@
             "redirect": "/services/quota-delivery",
             "steps": [
               {
-                "as": "row",
                 "handler": "record.create",
+                "as": "row",
                 "parameters": {
+                  "recordType": "services.quota-delivery",
                   "map": {
                     "period": "period",
                     "delivery-date": "delivery-date",

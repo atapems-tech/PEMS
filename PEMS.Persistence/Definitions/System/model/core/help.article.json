@@ -297,13 +297,27 @@
             "title": { "en": "Publish an article", "fa": "انتشار مقاله" },
             "success": { "en": "Article published.", "fa": "مقاله منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:true" }
+              }
+            ]
           },
           "help-article-unpublish": {
             "title": { "en": "Unpublish an article", "fa": "لغو انتشار مقاله" },
             "success": { "en": "Article unpublished (moved back to draft).", "fa": "انتشار مقاله لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:false" }
+              }
+            ]
           },
           "help-article-delete": {
             "title": { "en": "Delete an article", "fa": "حذف مقاله" },
@@ -422,13 +436,27 @@
             "title": { "en": "Publish a standard reference", "fa": "انتشار مرجع" },
             "success": { "en": "Standard reference published.", "fa": "مرجع منتشر شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:true" }
+              }
+            ]
           },
           "help-standard-unpublish": {
             "title": { "en": "Unpublish a standard reference", "fa": "لغو انتشار مرجع" },
             "success": { "en": "Standard reference unpublished.", "fa": "انتشار مرجع لغو شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:false" }
+              }
+            ]
           },
           "help-standard-delete": {
             "title": { "en": "Delete a standard reference", "fa": "حذف مرجع" },

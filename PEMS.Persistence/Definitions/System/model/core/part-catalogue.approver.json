@@ -92,15 +92,15 @@
             {
               "as": "approver",
               "handler": "record.save",
-              "id": "literal:",
               "writes": ["step-key"],
               "parameters": {
+                "recordType": "part-catalogue.approver",
                 "key": ["step-key", "employee"],
                 "onExisting": "update",
                 "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
                 "map": { "employeeId": "employee", "isActive": "is-active" }
               },
-              "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
+              "values": { "id": "literal:", "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]
         },

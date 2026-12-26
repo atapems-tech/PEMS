@@ -68,9 +68,10 @@
             "redirect": "/services/day-labour-request",
             "steps": [
               {
-                "as": "row",
                 "handler": "record.create",
+                "as": "row",
                 "parameters": {
+                  "recordType": "services.day-labour-request",
                   "map": {
                     "unit": "unit",
                     "worker-count": "worker-count",

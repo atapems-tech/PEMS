@@ -60,14 +60,16 @@
             {
               "as": "issued",
               "handler": "record.read",
-              "recordType": "documents.transmittal",
-              "id": "field:id",
-              "match": { "id": "id" },
-              "where": { "state": { "in": ["sent", "acknowledged"] } },
-              "missing": {
-                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند.",
-                "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt."
-              }
+              "parameters": {
+                "recordType": "documents.transmittal",
+                "match": { "id": "id" },
+                "where": { "state": { "in": ["sent", "acknowledged"] } },
+                "missing": {
+                  "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند.",
+                  "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt."
+                }
+              },
+              "values": { "id": "field:id" }
             },
             {
               "as": "ack",
@@ -87,17 +89,23 @@
             {
               "as": "open",
               "handler": "record.measure",
-              "id": "field:id",
-              "measures": [
-                { "name": "pending", "recordType": "documents.transmittal-recipient", "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null } }
-              ]
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "pending",
+                    "recordType": "documents.transmittal-recipient",
+                    "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null }
+                  }
+                ]
+              },
+              "values": { "id": "field:id" }
             },
             {
               "as": "move",
               "handler": "workflow.transition",
               "when": "number(steps.open.pending) == 0",
-              "recordType": "documents.transmittal",
-              "values": { "transition": "literal:acknowledge" }
+              "parameters": { "recordType": "documents.transmittal" },
+              "values": { "id": "field:id", "transition": "literal:acknowledge" }
             }
           ]
         },

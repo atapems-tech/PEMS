@@ -419,8 +419,10 @@
             "steps": [
               {
                 "handler": "record.update",
-                "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
-                "map": { "active": "active" },
+                "parameters": {
+                  "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
+                  "map": { "active": "active" }
+                },
                 "values": { "active": "literal:false" }
               }
             ]
@@ -431,8 +433,10 @@
             "steps": [
               {
                 "handler": "record.update",
-                "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
-                "map": { "active": "active" },
+                "parameters": {
+                  "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
+                  "map": { "active": "active" }
+                },
                 "values": { "active": "literal:true" }
               }
             ]

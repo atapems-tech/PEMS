@@ -144,23 +144,25 @@
             {
               "as": "b",
               "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
+              "parameters": { "permission": "Barcode.Delete", "match": { "id": "id" }, "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." } },
+              "values": { "id": "field:id" }
             },
             {
               "handler": "values.compute",
-              "refuse": [{ "when": "values.status != 'Active'", "message": { "en": "Only an active barcode can be disabled.", "fa": "فقط بارکد فعال قابل غیرفعال‌سازی است." } }],
+              "parameters": {
+                "refuse": [{ "when": "values.status != 'Active'", "message": { "en": "Only an active barcode can be disabled.", "fa": "فقط بارکد فعال قابل غیرفعال‌سازی است." } }]
+              },
               "values": { "status": "step:b.status" }
             },
             {
               "handler": "record.update-where",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "where": { "id": "param:id", "status": "Active" },
-              "set": { "status": "'Disabled'", "disabled-at": "now()", "disabled-by": "values.actor", "disable-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "parameters": {
+                "recordType": "barcode.identity",
+                "permission": "Barcode.Delete",
+                "where": { "id": "param:id", "status": "Active" },
+                "set": { "status": "'Disabled'", "disabled-at": "now()", "disabled-by": "values.actor", "disable-reason": "values.reason" }
+              },
+              "values": { "id": "field:id", "actor": "context:employeeId", "reason": "field:reason" }
             }
           ]
         },
@@ -181,28 +183,37 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])",
-                  "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
-                }
-              ],
-              "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])",
+                    "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
+                  }
+                ],
+                "values": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
+              }
             },
-            { "as": "t", "handler": "rows.read", "source": "barcode-target", "args": { "targetType": "param:targetType", "targetId": "param:targetId" }, "maxRows": 1 },
+            {
+              "as": "t",
+              "handler": "rows.read",
+              "parameters": { "source": "barcode-target", "args": { "targetType": "param:targetType", "targetId": "param:targetId" }, "maxRows": 1 }
+            },
             {
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.found == '0'",
-                  "message": { "en": "The record ({targetType} #{targetId}) was not found.", "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد." }
-                }
-              ],
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.found == '0'",
+                    "message": { "en": "The record ({targetType} #{targetId}) was not found.", "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد." }
+                  }
+                ]
+              },
               "values": { "found": "step:t.count" }
             },
             {
               "handler": "record.save",
               "parameters": {
+                "recordType": "barcode.identity",
                 "key": ["target-type", "target-id"],
                 "keyWhere": { "status": "Active" },
                 "onExisting": "keep",
@@ -226,22 +237,23 @@
             {
               "as": "b",
               "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Create",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
+              "parameters": { "permission": "Barcode.Create", "match": { "id": "id" }, "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." } },
+              "values": { "id": "field:id" }
             },
             {
               "handler": "values.compute",
-              "refuse": [{ "when": "values.status != 'Active'", "message": { "en": "Only an active barcode can be printed.", "fa": "فقط بارکد فعال قابل چاپ است." } }],
+              "parameters": { "refuse": [{ "when": "values.status != 'Active'", "message": { "en": "Only an active barcode can be printed.", "fa": "فقط بارکد فعال قابل چاپ است." } }] },
               "values": { "status": "step:b.status" }
             },
             {
               "handler": "record.update-where",
-              "id": "field:id",
-              "permission": "Barcode.Create",
-              "where": { "id": "param:id", "status": "Active" },
-              "set": { "print-count": "row['print-count'] + 1", "last-printed-at": "now()" }
+              "parameters": {
+                "recordType": "barcode.identity",
+                "permission": "Barcode.Create",
+                "where": { "id": "param:id", "status": "Active" },
+                "set": { "print-count": "row['print-count'] + 1", "last-printed-at": "now()" }
+              },
+              "values": { "id": "field:id" }
             }
           ]
         },
@@ -259,44 +271,47 @@
             {
               "as": "b",
               "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
+              "parameters": { "permission": "Barcode.Delete", "match": { "id": "id" }, "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." } },
+              "values": { "id": "field:id" }
             },
             {
               "as": "m",
               "handler": "record.measure",
-              "id": "field:id",
-              "measures": [
-                {
-                  "name": "others",
-                  "recordType": "barcode.identity",
-                  "where": { "target-type": "param:type", "target-id": "param:target", "status": "Active", "id": { "ne": "param:id" } }
-                }
-              ],
-              "values": { "type": "step:b.target-type", "target": "step:b.target-id" }
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "others",
+                    "recordType": "barcode.identity",
+                    "where": { "target-type": "param:type", "target-id": "param:target", "status": "Active", "id": { "ne": "param:id" } }
+                  }
+                ]
+              },
+              "values": { "id": "field:id", "type": "step:b.target-type", "target": "step:b.target-id" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                },
-                { "when": "values.others != '0'", "message": { "en": "The record already has another active barcode.", "fa": "این رکورد بارکد فعال دیگری دارد." } }
-              ],
-              "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" },
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status in ['Revoked', 'Replaced']",
+                    "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
+                  },
+                  { "when": "values.others != '0'", "message": { "en": "The record already has another active barcode.", "fa": "این رکورد بارکد فعال دیگری دارد." } }
+                ],
+                "values": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
+              },
               "values": { "status": "step:b.status", "others": "step:m.others" }
             },
             {
               "handler": "record.update-where",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "where": { "id": "param:id" },
-              "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "'Replaced by a new barcode'" },
-              "values": { "actor": "context:employeeId" }
+              "parameters": {
+                "recordType": "barcode.identity",
+                "permission": "Barcode.Delete",
+                "where": { "id": "param:id" },
+                "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "'Replaced by a new barcode'" }
+              },
+              "values": { "id": "field:id", "actor": "context:employeeId" }
             },
             {
               "as": "new",
@@ -306,11 +321,8 @@
             },
             {
               "handler": "record.update-where",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "where": { "id": "param:id" },
-              "set": { "replaced-by": "values.next" },
-              "values": { "next": "step:new.id" }
+              "parameters": { "recordType": "barcode.identity", "permission": "Barcode.Delete", "where": { "id": "param:id" }, "set": { "replaced-by": "values.next" } },
+              "values": { "id": "field:id", "next": "step:new.id" }
             }
           ]
         },
@@ -329,28 +341,30 @@
             {
               "as": "b",
               "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
+              "parameters": { "permission": "Barcode.Delete", "match": { "id": "id" }, "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." } },
+              "values": { "id": "field:id" }
             },
             {
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                }
-              ],
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status in ['Revoked', 'Replaced']",
+                    "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
+                  }
+                ]
+              },
               "values": { "status": "step:b.status" }
             },
             {
               "handler": "record.update-where",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "where": { "id": "param:id" },
-              "set": { "status": "'Revoked'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "parameters": {
+                "recordType": "barcode.identity",
+                "permission": "Barcode.Delete",
+                "where": { "id": "param:id" },
+                "set": { "status": "'Revoked'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.reason" }
+              },
+              "values": { "id": "field:id", "actor": "context:employeeId", "reason": "field:reason" }
             }
           ]
         },
@@ -371,39 +385,43 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "isEmpty(trim(replace(replace(coalesce(values.ids, ''), ',', ''), ';', '')))",
-                  "message": { "en": "Choose at least one equipment.", "fa": "حداقل یک تجهیز را انتخاب کنید." }
-                }
-              ],
-              "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "isEmpty(trim(replace(replace(coalesce(values.ids, ''), ',', ''), ';', '')))",
+                    "message": { "en": "Choose at least one equipment.", "fa": "حداقل یک تجهیز را انتخاب کنید." }
+                  }
+                ],
+                "values": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
+              }
             },
             {
               "as": "plan",
               "handler": "rows.read",
-              "source": "barcode-equipment-chosen",
-              "args": { "ids": "param:ids" },
-              "maxRows": 1000,
-              "texts": { "fresh": { "row": "{id}", "separator": ",", "where": "number(coalesce(row.marked, 0)) == 0" } }
+              "parameters": {
+                "source": "barcode-equipment-chosen",
+                "args": { "ids": "param:ids" },
+                "maxRows": 1000,
+                "texts": { "fresh": { "row": "{id}", "separator": ",", "where": "number(coalesce(row.marked, 0)) == 0" } }
+              }
             },
             {
               "handler": "record.create-rows",
-              "source": "barcode-equipment-chosen",
-              "args": { "ids": "param:ids" },
-              "maxRows": 1000,
-              "where": "number(coalesce(row.marked, 0)) == 0",
-              "compute": { "target-type": "'Equipment'", "target-id": "row.id", "symbology": "values.symbology", "print-count": "1", "last-printed-at": "now()" },
-              "empty": { "en": "Every chosen equipment already has an active barcode.", "fa": "همه‌ی تجهیزات انتخاب‌شده از قبل بارکد فعال دارند." },
+              "parameters": {
+                "recordType": "barcode.identity",
+                "source": "barcode-equipment-chosen",
+                "args": { "ids": "param:ids" },
+                "maxRows": 1000,
+                "where": "number(coalesce(row.marked, 0)) == 0",
+                "values": { "target-type": "'Equipment'", "target-id": "row.id", "symbology": "values.symbology", "print-count": "1", "last-printed-at": "now()" },
+                "empty": { "en": "Every chosen equipment already has an active barcode.", "fa": "همه‌ی تجهیزات انتخاب‌شده از قبل بارکد فعال دارند." }
+              },
               "values": { "symbology": "step:v.symbology" }
             },
             {
               "as": "made",
               "handler": "rows.read",
-              "source": "barcode-made",
-              "args": { "targetIds": "param:fresh" },
-              "maxRows": 1000,
-              "texts": { "ids": { "row": "{id}", "separator": "," } },
+              "parameters": { "source": "barcode-made", "args": { "targetIds": "param:fresh" }, "maxRows": 1000, "texts": { "ids": { "row": "{id}", "separator": "," } } },
               "values": { "fresh": "step:plan.fresh" }
             }
           ]

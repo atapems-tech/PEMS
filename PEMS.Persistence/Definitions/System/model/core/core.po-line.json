@@ -131,50 +131,48 @@
           {
             "as": "line",
             "handler": "record.read",
-            "match": { "id": "lineKey" },
-            "missing": { "en": "Not found.", "fa": "پیدا نشد." },
-            "permission": "IRN.Approve",
+            "parameters": { "match": { "id": "lineKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
             "values": { "lineKey": "field:lineId" }
           },
           {
             "as": "po",
             "handler": "record.read",
-            "recordType": "core.purchase-order",
-            "match": { "id": "orderId" },
-            "missing": { "en": "Not found.", "fa": "پیدا نشد." },
-            "permission": "IRN.Approve",
+            "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
             "values": { "orderId": "step:line.order" }
           },
           {
             "as": "c",
             "handler": "values.compute",
-            "refuse": [
-              {
-                "when": "values.status != 'Issued'",
-                "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
-              },
-              {
-                "when": "!isEmpty(values.released)",
-                "message": { "en": "This line is already released for shipment (at {released}).", "fa": "این ردیف قبلاً برای ارسال آزاد شده است (در {released})." }
-              }
-            ],
-            "compute": { "by": "user.name" },
+            "parameters": {
+              "refuse": [
+                {
+                  "when": "values.status != 'Issued'",
+                  "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                },
+                {
+                  "when": "!isEmpty(values.released)",
+                  "message": { "en": "This line is already released for shipment (at {released}).", "fa": "این ردیف قبلاً برای ارسال آزاد شده است (در {released})." }
+                }
+              ],
+              "values": { "by": "user.name" }
+            },
             "values": { "status": "step:po.state.stored", "released": "step:line.inspection-released-at" }
           },
           {
             "as": "plan",
-            "handler": "record.read",
             "when": "!isEmpty(values.inspectionTestPlanId)",
-            "recordType": "quality.itp",
-            "match": { "id": "planKey" },
-            "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." },
+            "handler": "record.read",
+            "parameters": { "recordType": "quality.itp", "match": { "id": "planKey" }, "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." } },
             "values": { "planKey": "field:inspectionTestPlanId" }
           },
           {
             "handler": "record.update-where",
-            "where": { "id": "param:lineKey" },
-            "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
-            "permission": "IRN.Approve",
+            "parameters": {
+              "recordType": "core.po-line",
+              "where": { "id": "param:lineKey" },
+              "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
+              "permission": "IRN.Approve"
+            },
             "values": { "lineKey": "step:line.id", "plan": "field:inspectionTestPlanId", "by": "step:c.by" }
           }
         ]

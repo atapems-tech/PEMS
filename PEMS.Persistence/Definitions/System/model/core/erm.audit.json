@@ -145,7 +145,7 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
-              { "as": "reportFile", "handler": "file.upload", "field": "report-file", "profile": "attachment", "folder": "erm" },
+              { "handler": "file.upload", "as": "reportFile", "parameters": { "field": "report-file", "profile": "attachment", "folder": "erm" } },
               {
                 "handler": "record.create",
                 "as": "row",

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import re
 import sys
 
 import model_sections as ms
@@ -89,7 +90,7 @@ def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
         values.pop(ID)
     if ID in values and ID not in declared:
         out[ID] = values.pop(ID)
-    if flat and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
+    if flat and not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
         out.update({COMPUTE if name == "values" else name: value for name, value in parameters.items()})
     elif parameters:
         out["parameters"] = parameters
@@ -98,6 +99,11 @@ def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
     last = {name: i for i, name in enumerate(["as", "handler", "when", "recordType", ID, "writes"])}
     out = {k: out[k] for k in sorted(out, key=lambda k: last.get(k, 50 if k != "values" else 99))}
     return out if ms.same(whole_step(out, record), full) and size(out) < size(step) else step
+
+
+def like_text(node) -> bool:
+    """True for names that read as languages (`id`, `ok`): the checks of the stored files take such a part for a text, unless it is called `values`."""
+    return isinstance(node, dict) and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) for name in node)
 
 
 def size(node) -> int:

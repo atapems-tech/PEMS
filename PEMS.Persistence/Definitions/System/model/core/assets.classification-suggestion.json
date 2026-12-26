@@ -169,18 +169,22 @@
               {
                 "as": "s",
                 "handler": "record.read",
-                "id": "field:id",
-                "match": { "id": "id" },
-                "where": { "status": "PENDING" },
-                "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+                "parameters": {
+                  "match": { "id": "id" },
+                  "where": { "status": "PENDING" },
+                  "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+                },
+                "values": { "id": "field:id" }
               },
               {
                 "as": "done",
                 "handler": "record.update-where",
-                "id": "field:id",
-                "where": { "id": "param:id", "status": "PENDING" },
-                "set": { "status": "'REJECTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
-                "values": { "comment": "field:comment", "reviewer": "context:userName" }
+                "parameters": {
+                  "recordType": "assets.classification-suggestion",
+                  "where": { "id": "param:id", "status": "PENDING" },
+                  "set": { "status": "'REJECTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
+                },
+                "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
               }
             ]
           }
@@ -215,26 +219,32 @@
           {
             "as": "s",
             "handler": "record.read",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "where": { "status": "PENDING" },
-            "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+            "parameters": {
+              "match": { "id": "id" },
+              "where": { "status": "PENDING" },
+              "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+            },
+            "values": { "id": "field:id" }
           },
           {
             "as": "equipment",
             "handler": "record.update-where",
-            "recordType": "assets.equipment",
-            "where": { "id": "param:equipment", "equipment-class": null },
-            "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" },
+            "parameters": {
+              "recordType": "assets.equipment",
+              "where": { "id": "param:equipment", "equipment-class": null },
+              "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" }
+            },
             "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
           },
           {
             "as": "done",
             "handler": "record.update-where",
-            "id": "field:id",
-            "where": { "id": "param:id", "status": "PENDING" },
-            "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
-            "values": { "comment": "field:comment", "reviewer": "context:userName" }
+            "parameters": {
+              "recordType": "assets.classification-suggestion",
+              "where": { "id": "param:id", "status": "PENDING" },
+              "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
+            },
+            "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
           }
         ]
       }

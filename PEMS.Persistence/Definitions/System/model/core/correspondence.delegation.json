@@ -306,9 +306,7 @@
             "steps": [
               {
                 "handler": "record.update",
-                "gate": "revoke",
-                "defaults": { "revoked-at": "$now" },
-                "map": { "active": "active" },
+                "parameters": { "gate": "revoke", "defaults": { "revoked-at": "$now" }, "map": { "active": "active" } },
                 "values": { "active": "literal:false" }
               }
             ]

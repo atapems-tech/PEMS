@@ -189,7 +189,7 @@
           "redirect": "/ProductionRun/Details/{productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
+            { "as": "run", "handler": "record.read", "parameters": { "recordType": "production.run" }, "values": { "id": "field:productionRunId" } },
             {
               "as": "made",
               "handler": "record.create",
@@ -204,9 +204,9 @@
             {
               "as": "given",
               "handler": "record.read",
-              "when": "not isEmpty(values.productionBatchId)",
-              "recordType": "production.batch",
-              "id": "field:productionBatchId"
+              "parameters": { "recordType": "production.batch" },
+              "values": { "id": "field:productionBatchId" },
+              "when": "not isEmpty(values.productionBatchId)"
             },
             {
               "as": "added",
@@ -291,8 +291,8 @@
           "redirect": "/ProductionRun/Details/{productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "row", "handler": "record.read", "id": "field:productionOutputId" },
-            { "as": "batch", "handler": "record.read", "recordType": "production.batch", "id": "step:row.batch" },
+            { "as": "row", "handler": "record.read", "values": { "id": "field:productionOutputId" } },
+            { "as": "batch", "handler": "record.read", "parameters": { "recordType": "production.batch" }, "values": { "id": "step:row.batch" } },
             {
               "as": "before",
               "handler": "record.measure",
@@ -304,49 +304,55 @@
             {
               "as": "post",
               "handler": "record.post",
-              "recordType": "production.output",
-              "id": "field:productionOutputId",
-              "refuse": [
-                {
-                  "when": "record['inventory-transaction'] != null or number(coalesce(posted.postedBefore, 0)) > 0",
-                  "message": { "fa": "این خروجی قبلاً به موجودی ارسال شده است.", "en": "This output was already posted to stock." }
-                },
-                {
-                  "when": "posted.batchStatus != 'released'",
-                  "message": {
-                    "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز Released نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های Released قابل ارسال به موجودی هستند.",
-                    "en": "This output cannot be posted to stock: its batch is not released yet (status: {posted.batchStatus}). Only a released batch is posted to stock."
-                  }
-                },
-                { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
-              ],
-              "legs": [
-                {
-                  "balance": "warehouse.stock",
-                  "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
-                  "add": { "on-hand-quantity": "record.quantity" },
-                  "stamp": "last-updated",
-                  "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "record.material",
-                      "warehouse": "number(posted.warehouseId)",
-                      "storage-location": "posted.storageLocationId",
-                      "transaction-type": "'Receipt'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "record.uom",
-                      "reference-type": "'ProductionOutput'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
-                      "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')",
-                      "production-batch": "record.batch"
+              "parameters": {
+                "recordType": "production.output",
+                "refuse": [
+                  {
+                    "when": "record['inventory-transaction'] != null or number(coalesce(posted.postedBefore, 0)) > 0",
+                    "message": { "fa": "این خروجی قبلاً به موجودی ارسال شده است.", "en": "This output was already posted to stock." }
+                  },
+                  {
+                    "when": "posted.batchStatus != 'released'",
+                    "message": {
+                      "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز Released نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های Released قابل ارسال به موجودی هستند.",
+                      "en": "This output cannot be posted to stock: its batch is not released yet (status: {posted.batchStatus}). Only a released batch is posted to stock."
                     }
                   },
-                  "create": true
-                }
-              ],
-              "values": { "batchNumber": "step:batch.batch-number", "batchStatus": "step:batch.quality-status", "postedBefore": "step:before.count" }
+                  { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
+                ],
+                "legs": [
+                  {
+                    "balance": "warehouse.stock",
+                    "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
+                    "add": { "on-hand-quantity": "record.quantity" },
+                    "stamp": "last-updated",
+                    "ledger": {
+                      "model": "warehouse.movement",
+                      "values": {
+                        "material-item": "record.material",
+                        "warehouse": "number(posted.warehouseId)",
+                        "storage-location": "posted.storageLocationId",
+                        "transaction-type": "'Receipt'",
+                        "quantity": "delta['on-hand-quantity']",
+                        "uom": "record.uom",
+                        "reference-type": "'ProductionOutput'",
+                        "reference-id": "record.id",
+                        "employee": "user.employee",
+                        "transaction-date": "now()",
+                        "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')",
+                        "production-batch": "record.batch"
+                      }
+                    },
+                    "create": true
+                  }
+                ]
+              },
+              "values": {
+                "id": "field:productionOutputId",
+                "batchNumber": "step:batch.batch-number",
+                "batchStatus": "step:batch.quality-status",
+                "postedBefore": "step:before.count"
+              }
             },
             {
               "as": "link",

@@ -143,13 +143,27 @@
             "title": { "en": "Publish a visual", "fa": "انتشار تصویر" },
             "success": { "en": "Visual published.", "fa": "تصویر منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:true" }
+              }
+            ]
           },
           "help-visual-unpublish": {
             "title": { "en": "Unpublish a visual", "fa": "لغو انتشار تصویر" },
             "success": { "en": "Visual unpublished.", "fa": "انتشار تصویر لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": { "map": { "isPublished": "is-published" } },
+                "values": { "id": "field:id", "isPublished": "literal:false" }
+              }
+            ]
           },
           "help-visual-delete": {
             "title": { "en": "Delete a visual", "fa": "حذف تصویر" },

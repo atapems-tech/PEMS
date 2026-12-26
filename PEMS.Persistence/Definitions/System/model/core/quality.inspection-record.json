@@ -75,8 +75,8 @@
           },
           "redirect": "/p/qc-itps",
           "steps": [
-            { "as": "line", "handler": "record.read", "recordType": "quality.itp-line", "id": "field:lineItemId" },
-            { "as": "plan", "handler": "record.read", "recordType": "quality.itp", "id": "step:line.itp" },
+            { "as": "line", "handler": "record.read", "values": { "id": "field:lineItemId" }, "parameters": { "recordType": "quality.itp-line" } },
+            { "as": "plan", "handler": "record.read", "parameters": { "recordType": "quality.itp" }, "values": { "id": "step:line.itp" } },
             {
               "as": "inspection",
               "handler": "record.create",
@@ -112,18 +112,16 @@
             {
               "as": "passed",
               "handler": "workflow.transition",
-              "when": "values.result == 'Acceptable'",
-              "recordType": "quality.itp-line",
-              "id": "field:lineItemId",
-              "values": { "transition": "literal:pass" }
+              "parameters": { "recordType": "quality.itp-line" },
+              "values": { "id": "field:lineItemId", "transition": "literal:pass" },
+              "when": "values.result == 'Acceptable'"
             },
             {
               "as": "failed",
               "handler": "workflow.transition",
-              "when": "values.result != 'Acceptable'",
-              "recordType": "quality.itp-line",
-              "id": "field:lineItemId",
-              "values": { "transition": "literal:fail" }
+              "parameters": { "recordType": "quality.itp-line" },
+              "values": { "id": "field:lineItemId", "transition": "literal:fail" },
+              "when": "values.result != 'Acceptable'"
             }
           ]
         },

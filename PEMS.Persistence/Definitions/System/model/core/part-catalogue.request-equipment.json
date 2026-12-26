@@ -104,7 +104,7 @@
             "title": { "en": "Remove the equipment line", "fa": "حذف خط تجهیز" },
             "permission": "PartCatalogue.Create",
             "success": { "en": "Removed.", "fa": "حذف شد." },
-            "steps": [{ "as": "gone", "handler": "record.delete", "gate": "edit" }]
+            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "gate": "edit" }, "values": { "id": "field:id" } }]
           }
         }
       }
@@ -119,28 +119,30 @@
           "success": { "en": "Equipment added.", "fa": "تجهیز افزوده شد." },
           "redirect": "/f/pc-request-edit?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
+            { "as": "req", "handler": "record.read", "parameters": { "recordType": "part-catalogue.request" }, "values": { "id": "field:id" } },
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.installedQuantity) and number(values.installedQuantity) < 0",
-                  "message": { "en": "Value cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." }
-                },
-                {
-                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))",
-                  "message": { "en": "Enter the equipment as text.", "fa": "تجهیز را به‌صورت متن وارد کنید." }
-                },
-                {
-                  "when": "not (lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentId)",
-                  "message": { "en": "Choose the equipment.", "fa": "تجهیز را انتخاب کنید." }
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not isEmpty(values.installedQuantity) and number(values.installedQuantity) < 0",
+                    "message": { "en": "Value cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." }
+                  },
+                  {
+                    "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))",
+                    "message": { "en": "Enter the equipment as text.", "fa": "تجهیز را به‌صورت متن وارد کنید." }
+                  },
+                  {
+                    "when": "not (lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentId)",
+                    "message": { "en": "Choose the equipment.", "fa": "تجهیز را انتخاب کنید." }
+                  }
+                ],
+                "values": {
+                  "equipment": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), '', values.equipmentId)",
+                  "text": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), trim(values.equipmentText), '')",
+                  "quantity": "if(isEmpty(values.installedQuantity), '0', values.installedQuantity)"
                 }
-              ],
-              "compute": {
-                "equipment": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), '', values.equipmentId)",
-                "text": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), trim(values.equipmentText), '')",
-                "quantity": "if(isEmpty(values.installedQuantity), '0', values.installedQuantity)"
               },
               "values": { "isNew": "step:req.is-new-equipment" }
             },

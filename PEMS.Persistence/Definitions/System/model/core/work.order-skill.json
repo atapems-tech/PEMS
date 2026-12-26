@@ -92,9 +92,7 @@
           "steps": [
             {
               "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Add",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Add" },
               "values": { "recordId": "field:workOrderId", "recordRef": "field:skillId" }
             },
             {
@@ -115,10 +113,12 @@
             },
             {
               "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Add",
-              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
+              "parameters": {
+                "recordType": "work.work-order",
+                "part": "RequiredSkills",
+                "action": "Add",
+                "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}"
+              },
               "values": {
                 "recordId": "field:workOrderId",
                 "recordRef": "field:skillId",
@@ -153,30 +153,26 @@
           "steps": [
             {
               "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Remove",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Remove" },
               "values": { "recordId": "field:workOrderId", "recordRef": "field:requiredSkillId" }
             },
-            { "as": "was", "handler": "record.read", "id": "field:requiredSkillId", "permission": "WorkOrder.Edit" },
+            { "as": "was", "handler": "record.read", "parameters": { "permission": "WorkOrder.Edit" }, "values": { "id": "field:requiredSkillId" } },
             {
               "handler": "record.delete",
-              "id": "field:requiredSkillId",
-              "permission": "WorkOrder.Edit",
-              "deny": [
-                {
-                  "when": "row['work-order'] != number(values.workOrderId)",
-                  "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                }
-              ],
-              "values": { "workOrderId": "field:workOrderId" }
+              "parameters": {
+                "permission": "WorkOrder.Edit",
+                "deny": [
+                  {
+                    "when": "row['work-order'] != number(values.workOrderId)",
+                    "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
+                  }
+                ]
+              },
+              "values": { "id": "field:requiredSkillId", "workOrderId": "field:workOrderId" }
             },
             {
               "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredSkills",
-              "action": "Remove",
-              "before": "SkillId={skill}; Level={level}; PlannedHours={hours}",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Remove", "before": "SkillId={skill}; Level={level}; PlannedHours={hours}" },
               "values": {
                 "recordId": "field:workOrderId",
                 "recordRef": "field:requiredSkillId",

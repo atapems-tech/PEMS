@@ -242,10 +242,8 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
-            "permission": "DisciplineWorkspace.Edit",
-            "map": { "status": "status", "completedDate": "completed-date" },
-            "values": { "status": "literal:Completed", "completedDate": "literal:$now" }
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status", "completedDate": "completed-date" } },
+            "values": { "id": "field:id", "status": "literal:Completed", "completedDate": "literal:$now" }
           }
         ]
       },
@@ -256,10 +254,8 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
-            "permission": "DisciplineWorkspace.Edit",
-            "map": { "status": "status" },
-            "values": { "status": "literal:InProgress" }
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+            "values": { "id": "field:id", "status": "literal:InProgress" }
           }
         ]
       },
@@ -270,10 +266,8 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
-            "permission": "DisciplineWorkspace.Edit",
-            "map": { "status": "status" },
-            "values": { "status": "literal:Open" }
+            "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+            "values": { "id": "field:id", "status": "literal:Open" }
           }
         ]
       }

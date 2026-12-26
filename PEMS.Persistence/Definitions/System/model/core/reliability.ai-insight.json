@@ -235,27 +235,31 @@
               {
                 "as": "p",
                 "handler": "rows.read",
-                "source": "rel-pm-compliance",
-                "args": { "equipmentClassId": "param:classId?" },
-                "first": { "total": "totalQualifyingWorkOrders", "percent": "compliancePercent", "status": "dataStatus" },
+                "parameters": {
+                  "source": "rel-pm-compliance",
+                  "args": { "equipmentClassId": "param:classId?" },
+                  "first": { "total": "totalQualifyingWorkOrders", "percent": "compliancePercent", "status": "dataStatus" }
+                },
                 "values": { "classId": "field:equipmentClassId" }
               },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.bn == '0' and values.mn == '0' and number(coalesce(values.total, 0)) == 0",
-                    "message": {
-                      "en": "There is not enough real data (bad actors, Pareto, PM compliance) for an insight; nothing was sent to the AI model.",
-                      "fa": "داده‌ی واقعی کافی (Bad Actor/Pareto/PM Compliance) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.bn == '0' and values.mn == '0' and number(coalesce(values.total, 0)) == 0",
+                      "message": {
+                        "en": "There is not enough real data (bad actors, Pareto, PM compliance) for an insight; nothing was sent to the AI model.",
+                        "fa": "داده‌ی واقعی کافی (Bad Actor/Pareto/PM Compliance) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
+                      }
                     }
+                  ],
+                  "values": {
+                    "bad": "if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)",
+                    "modes": "if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)",
+                    "pm": "if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')"
                   }
-                ],
-                "compute": {
-                  "bad": "if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)",
-                  "modes": "if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)",
-                  "pm": "if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')"
                 },
                 "values": {
                   "bn": "step:b.count",
@@ -270,40 +274,49 @@
               {
                 "as": "s",
                 "handler": "values.compute",
-                "compute": { "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')" },
+                "parameters": {
+                  "values": { "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')" }
+                },
                 "values": { "bad": "step:c.bad", "modes": "step:c.modes" }
               },
               {
                 "as": "t",
                 "handler": "values.compute",
-                "compute": { "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')" },
+                "parameters": {
+                  "values": { "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')" }
+                },
                 "values": { "both": "step:s.both", "pm": "step:c.pm" }
               },
               {
                 "as": "ai",
                 "handler": "text.generate",
-                "part": "grounded-answer",
-                "prompt": "You are a reliability engineering assistant. Based ONLY on the following real, calculated plant data, suggest up to 3 short candidate investigation areas or maintenance-action candidates for a human reliability engineer to review. Do NOT invent numbers not present below. One suggestion per line, no preamble.\n\n{facts}",
-                "temperature": 0.1,
-                "noAnswer": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
-                "failure": { "en": "The call to the local AI model (Ollama) failed: {detail}", "fa": "فراخوانی مدل هوش‌مصنوعی محلی (Ollama) ناموفق بود: {detail}" },
+                "parameters": {
+                  "part": "grounded-answer",
+                  "prompt": "You are a reliability engineering assistant. Based ONLY on the following real, calculated plant data, suggest up to 3 short candidate investigation areas or maintenance-action candidates for a human reliability engineer to review. Do NOT invent numbers not present below. One suggestion per line, no preamble.\n\n{facts}",
+                  "temperature": 0.1,
+                  "noAnswer": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
+                  "failure": { "en": "The call to the local AI model (Ollama) failed: {detail}", "fa": "فراخوانی مدل هوش‌مصنوعی محلی (Ollama) ناموفق بود: {detail}" }
+                },
                 "values": { "facts": "step:t.facts" }
               },
               {
                 "as": "made",
                 "handler": "record.create-rows",
-                "gate": "generate",
-                "lines": { "of": "text", "limit": 5 },
-                "compute": {
-                  "equipment-class": "values.classId",
-                  "type": "'InvestigationSuggestion'",
-                  "suggestion": "row.text",
-                  "facts": "values.facts",
-                  "model-name": "coalesce(values.model, 'ollama (unspecified model)')",
-                  "status": "'Draft'",
-                  "generated-date": "now()"
+                "parameters": {
+                  "recordType": "reliability.ai-insight",
+                  "gate": "generate",
+                  "lines": { "of": "text", "limit": 5 },
+                  "values": {
+                    "equipment-class": "values.classId",
+                    "type": "'InvestigationSuggestion'",
+                    "suggestion": "row.text",
+                    "facts": "values.facts",
+                    "model-name": "coalesce(values.model, 'ollama (unspecified model)')",
+                    "status": "'Draft'",
+                    "generated-date": "now()"
+                  },
+                  "empty": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." }
                 },
-                "empty": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
                 "values": { "text": "step:ai.text", "model": "step:ai.model", "facts": "step:t.facts", "classId": "field:equipmentClassId" }
               }
             ],
@@ -315,27 +328,35 @@
             "success": { "en": "The insight was approved.", "fa": "بینش تأیید شد." },
             "redirect": "/p/reliability-ai-insights",
             "steps": [
-              { "as": "r", "handler": "record.read", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": { "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "values": { "id": "field:id" }
+              },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'Draft'",
-                    "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'Approved'", "now": "now()" },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Draft'",
+                      "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
+                    }
+                  ],
+                  "values": { "status": "'Approved'", "now": "now()" }
+                },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "parameters": {
+                  "gate": "review",
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" }
+                },
+                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           },
@@ -345,27 +366,35 @@
             "success": { "en": "The insight was rejected.", "fa": "بینش رد شد." },
             "redirect": "/p/reliability-ai-insights",
             "steps": [
-              { "as": "r", "handler": "record.read", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": { "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "values": { "id": "field:id" }
+              },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'Draft'",
-                    "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'Rejected'", "now": "now()" },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Draft'",
+                      "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
+                    }
+                  ],
+                  "values": { "status": "'Rejected'", "now": "now()" }
+                },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "parameters": {
+                  "gate": "review",
+                  "permission": "Reliability.Approve",
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" }
+                },
+                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           }

@@ -156,7 +156,7 @@
           "title": { "fa": "وضعیت اقدام نظر", "en": "Set the action status of a comment" },
           "success": { "fa": "نظر به‌روز شد.", "en": "The comment was updated." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"] }]
+          "steps": [{ "handler": "record.update", "writes": ["action-status"], "values": { "id": "field:commentId" } }]
         },
         "fields": [
           { "field": "vdr-item", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "hidden": true, "optionsFrom": null },
@@ -172,7 +172,7 @@
           "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "up", "handler": "file.upload", "field": "attachment", "profile": "attachment", "folder": "vdr/comments", "maxFileMb": 25 },
+            { "as": "up", "handler": "file.upload", "parameters": { "field": "attachment", "profile": "attachment", "folder": "vdr/comments", "maxFileMb": 25 } },
             {
               "as": "att",
               "handler": "record.create",
@@ -245,7 +245,7 @@
           "success": { "fa": "پاسخ ثبت شد.", "en": "Response recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 },
+            { "as": "rup", "handler": "file.upload", "parameters": { "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 } },
             {
               "as": "ratt",
               "handler": "record.create",
@@ -264,8 +264,8 @@
                 "mimeType": "step:rup.contentType"
               }
             },
-            { "as": "c", "handler": "record.read", "id": "field:commentId" },
-            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"] },
+            { "as": "c", "handler": "record.read", "values": { "id": "field:commentId" } },
+            { "handler": "record.update", "writes": ["response-text"], "values": { "id": "field:commentId" } },
             {
               "handler": "record.update",
               "when": "!isEmpty(steps.ratt.id)",
@@ -357,20 +357,31 @@
           {
             "as": "sub",
             "handler": "record.read",
-            "recordType": "vdr.submission",
-            "match": { "main-file": "fileId" },
-            "missing": { "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.", "en": "The file is not the main file of a submission." },
+            "parameters": {
+              "recordType": "vdr.submission",
+              "match": { "main-file": "fileId" },
+              "missing": { "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.", "en": "The file is not the main file of a submission." }
+            },
             "values": { "fileId": "field:fileId" }
           },
           {
             "as": "pin",
             "handler": "record.create",
-            "id": "literal:",
-            "gate": "pin",
-            "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-            "required": ["comment-text"],
-            "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
-            "values": { "vdrItemId": "step:sub.vdr-item", "vdrSubmissionId": "step:sub.id", "note": "field:note", "page": "field:page", "x": "field:x", "y": "field:y" }
+            "parameters": {
+              "gate": "pin",
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
+              "required": ["comment-text"],
+              "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" }
+            },
+            "values": {
+              "id": "literal:",
+              "vdrItemId": "step:sub.vdr-item",
+              "vdrSubmissionId": "step:sub.id",
+              "note": "field:note",
+              "page": "field:page",
+              "x": "field:x",
+              "y": "field:y"
+            }
           }
         ]
       }

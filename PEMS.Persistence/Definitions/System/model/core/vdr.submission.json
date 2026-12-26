@@ -126,7 +126,11 @@
           "success": { "fa": "انجام شد.", "en": "Done." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "csup", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 25, "required": true },
+            {
+              "as": "csup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 25, "required": true }
+            },
             {
               "as": "csatt",
               "handler": "record.create",
@@ -167,7 +171,11 @@
           "success": { "fa": "انجام شد.", "en": "Done." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "rsup", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 25, "required": true },
+            {
+              "as": "rsup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 25, "required": true }
+            },
             {
               "as": "rsatt",
               "handler": "record.create",
@@ -211,12 +219,8 @@
             {
               "as": "Mainup",
               "handler": "file.upload",
-              "when": "values.kind == 'Main'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/documents",
-              "maxFileMb": 50,
-              "required": true
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/documents", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'Main'"
             },
             {
               "as": "Mainatt",
@@ -249,12 +253,8 @@
             {
               "as": "CommentSheetup",
               "handler": "file.upload",
-              "when": "values.kind == 'CommentSheet'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/comment-sheets",
-              "maxFileMb": 50,
-              "required": true
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'CommentSheet'"
             },
             {
               "as": "CommentSheetatt",
@@ -287,12 +287,8 @@
             {
               "as": "ReplySheetup",
               "handler": "file.upload",
-              "when": "values.kind == 'ReplySheet'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/reply-sheets",
-              "maxFileMb": 50,
-              "required": true
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'ReplySheet'"
             },
             {
               "as": "ReplySheetatt",
@@ -348,7 +344,7 @@
           "success": { "fa": "روی FTP بارگذاری شد.", "en": "Uploaded to FTP." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "vdr.item", "id": "field:vdrItemId" },
+            { "as": "item", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
             {
               "as": "check",
               "handler": "record.update",
@@ -362,19 +358,14 @@
             {
               "handler": "record.number",
               "when": "isEmpty(steps.item['ftp-folder'])",
-              "recordType": "vdr.item",
-              "id": "field:vdrItemId",
-              "gate": "edit",
-              "into": ["ftp-folder"],
-              "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}"
+              "parameters": { "recordType": "vdr.item", "gate": "edit", "into": ["ftp-folder"], "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}" },
+              "values": { "id": "field:vdrItemId" }
             },
-            { "as": "folder", "handler": "record.read", "recordType": "vdr.item", "id": "field:vdrItemId" },
+            { "as": "folder", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
             {
               "as": "ftp",
               "handler": "file.ftp",
-              "field": "file",
-              "required": true,
-              "failed": { "fa": "آپلود روی FTP ناموفق بود.", "en": "The upload to the FTP server failed." },
+              "parameters": { "field": "file", "required": true, "failed": { "fa": "آپلود روی FTP ناموفق بود.", "en": "The upload to the FTP server failed." } },
               "values": { "folder": "step:folder.ftp-folder" }
             },
             {

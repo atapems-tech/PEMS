@@ -96,7 +96,7 @@
                 ],
                 "map": { "confirm": "needs-confirmation" }
               },
-              "values": { "confirm": "literal:false" }
+              "values": { "id": "field:id", "confirm": "literal:false" }
             }
           ]
         },

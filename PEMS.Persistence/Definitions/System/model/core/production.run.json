@@ -321,11 +321,11 @@
             {
               "as": "new",
               "handler": "record.create",
-              "id": "literal:",
               "parameters": {
                 "gate": "create",
                 "map": { "productionOrderId": "order", "equipmentId": "equipment", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift", "notes": "notes" }
-              }
+              },
+              "values": { "id": "literal:" }
             }
           ]
         },
@@ -345,7 +345,14 @@
           "success": { "en": "The run started.", "fa": "اجرا شروع شد." },
           "redirect": "/ProductionRun/Details/{id}",
           "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:start" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:start" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
@@ -357,7 +364,14 @@
           "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." },
           "redirect": "/ProductionRun/Details/{id}",
           "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:pause" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:pause" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
@@ -369,7 +383,14 @@
           "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." },
           "redirect": "/ProductionRun/Details/{id}",
           "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:resume" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
@@ -391,9 +412,14 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
                 "map": { "reason": "hold-reason" }
               },
-              "values": { "reason": "field:reason" }
+              "values": { "id": "field:id", "reason": "field:reason" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:hold" } }
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:hold" }
+            }
           ]
         },
         "columns": 1,
@@ -409,7 +435,14 @@
           "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." },
           "redirect": "/ProductionRun/Details/{id}",
           "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:complete" } }]
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:complete" }
+            }
+          ]
         },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
@@ -431,9 +464,14 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
                 "map": { "reason": "cancellation-reason" }
               },
-              "values": { "reason": "field:reason" }
+              "values": { "id": "field:id", "reason": "field:reason" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "production.run" },
+              "values": { "id": "field:id", "transition": "literal:cancel" }
+            }
           ]
         },
         "columns": 1,
