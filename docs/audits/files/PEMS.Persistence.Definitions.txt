@@ -1,11 +1,11 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Persistence/Definitions/AdminDefinitionTables.cs | clean | 0735d1e0af |  | 
-PEMS.Persistence/Definitions/ChangeSetTables.cs | clean | 3fef1f6959 |  | 
+PEMS.Persistence/Definitions/ChangeSetTables.cs | clean | 6cb70e47a9 |  | 
 PEMS.Persistence/Definitions/EfDefinitionGrantStore.cs | clean | 8594788410 |  | 
-PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | ecef2f5d0a |  | 
+PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | eaa54f8eb1 |  | 
 PEMS.Persistence/Definitions/FixedModels.cs | ok | 132b88ab11 |  | SCRUM-1398
 PEMS.Persistence/Definitions/PermissionDefinitionAccess.cs | ok | f342d85a63 |  | SCRUM-1387
-PEMS.Persistence/Definitions/ReferenceDataApplier.cs | clean | e76881c38b |  | 
-PEMS.Persistence/Definitions/ReferenceDataCatalog.cs | clean | 5e6a02fe6e |  | 
+PEMS.Persistence/Definitions/ReferenceDataApplier.cs | clean | c7a28ea9bd |  | 
+PEMS.Persistence/Definitions/ReferenceDataCatalog.cs | clean | 1f836e7258 |  | 
 PEMS.Persistence/Definitions/RoleRights.cs | ok | 3d02840b46 |  | SCRUM-1387
 PEMS.Persistence/Definitions/ShippedDefinitionFiles.cs | clean | 06a5f6e6eb |  | 

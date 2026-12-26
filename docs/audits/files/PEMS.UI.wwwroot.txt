@@ -1,6 +1,5 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI/wwwroot/pems-annotate.js | clean | 096db47ec5 |  | 
-PEMS.UI/wwwroot/pems-card-list.js | clean | 58c8d8fdb7 |  | 
 PEMS.UI/wwwroot/pems-chat.js | clean | 1a9b00ddc6 |  | 
 PEMS.UI/wwwroot/pems-command-palette.css | clean | 6437cfa7a0 |  | 
 PEMS.UI/wwwroot/pems-command-palette.js | clean | a6d8b884b3 |  | 
@@ -16,9 +15,9 @@ PEMS.UI/wwwroot/pems-form-depends.js | clean | c1f718d2b2 |  |
 PEMS.UI/wwwroot/pems-form-panels.js | clean | 33316e3b6f |  | 
 PEMS.UI/wwwroot/pems-form-rules.js | clean | 4adcd71a76 |  | 
 PEMS.UI/wwwroot/pems-form.js | clean | 185bfb25cd |  | 
-PEMS.UI/wwwroot/pems-grid.css | clean | e56b657af2 |  | 
-PEMS.UI/wwwroot/pems-grid.js | clean | 9bbf4abbd5 |  | 
-PEMS.UI/wwwroot/pems-item-rows.js | clean | 9a99dc8621 |  | 
+PEMS.UI/wwwroot/pems-grid.css | clean | e7917e47be |  | 
+PEMS.UI/wwwroot/pems-grid.js | clean | a5bdf856a5 |  | 
+PEMS.UI/wwwroot/pems-item-rows.js | clean | fb1a0c49f7 |  | 
 PEMS.UI/wwwroot/pems-mask.js | clean | f9aae8196c |  | 
 PEMS.UI/wwwroot/pems-matrix.js | clean | 33328eebf4 |  | 
 PEMS.UI/wwwroot/pems-modal-fill.js | clean | 3d5b0e9cbf |  | 
@@ -32,16 +31,13 @@ PEMS.UI/wwwroot/pems-rte.js | clean | 1dfd18e6d6 |  |
 PEMS.UI/wwwroot/pems-security-key.js | clean | 37759b4611 |  | 
 PEMS.UI/wwwroot/pems-select.css | clean | 19a5f0f9cf |  | 
 PEMS.UI/wwwroot/pems-select.js | clean | 9decab4418 |  | 
-PEMS.UI/wwwroot/pems-side-panel.js | clean | 8eb71fd354 |  | 
 PEMS.UI/wwwroot/pems-sidebar.js | clean | 550a2e3c28 |  | 
 PEMS.UI/wwwroot/pems-signature.js | clean | aa1e00f0bc |  | 
 PEMS.UI/wwwroot/pems-skeleton.js | clean | 16efe48807 |  | 
 PEMS.UI/wwwroot/pems-slug.js | clean | c875ff269e |  | 
-PEMS.UI/wwwroot/pems-step-diagram.js | clean | 050858bbb8 |  | 
 PEMS.UI/wwwroot/pems-tree-select.js | clean | 163d72186f |  | 
-PEMS.UI/wwwroot/pems-ui.css | clean | 5710fc682f |  | 
+PEMS.UI/wwwroot/pems-ui.css | clean | af1502c420 |  | 
 PEMS.UI/wwwroot/pems-upload.js | clean | 3e56ab24d3 |  | 
 PEMS.UI/wwwroot/pems-views.css | clean | 42a93212e0 |  | 
 PEMS.UI/wwwroot/pems-views.js | clean | 74ed2d8b6c |  | 
-PEMS.UI/wwwroot/pems-workbench.css | clean | e5764eb685 |  | 
 PEMS.UI/wwwroot/tokens.css | clean | ff33fcf242 |  | 

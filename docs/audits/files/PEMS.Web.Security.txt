@@ -10,8 +10,7 @@ PEMS.Web/Security/ICurrentUserService.cs | clean | a3905f2e80 |  |
 PEMS.Web/Security/IdentitySeeder.cs | clean | c13d6b3219 |  | 
 PEMS.Web/Security/LocalizedIdentityErrorDescriber.cs | clean | 8faec222ac |  | 
 PEMS.Web/Security/PasswordChangeGateFilter.cs | clean | 6b6d8154a4 |  | 
-PEMS.Web/Security/PasswordHistory.cs | clean | b6f5042727 |  | 
-PEMS.Web/Security/PemsSignInManager.cs | clean | 46f3d28303 |  | 
+PEMS.Web/Security/PasswordHistory.cs | clean | 3f2b0c3a6b |  | 
 PEMS.Web/Security/RecoveryRateLimiting.cs | clean | ed17356d00 |  | 
 PEMS.Web/Security/RequirePermissionAttribute.cs | clean | d0bad1782f |  | 
 PEMS.Web/Security/Uploads/SafeFileHeaders.cs | clean | af7908ea41 |  | 
