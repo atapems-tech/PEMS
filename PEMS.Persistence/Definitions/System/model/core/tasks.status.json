@@ -26,7 +26,17 @@
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
       { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
       { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 20 },
+      {
+        "slug": "category",
+        "type": "text",
+        "title": { "fa": "دسته", "en": "Category" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "to-do", "value": "ToDo", "title": { "fa": "برای انجام", "en": "To do" } },
+          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در حال انجام", "en": "In progress" } },
+          { "slug": "done", "value": "Done", "title": { "fa": "انجام‌شده", "en": "Done" } }
+        ]
+      },
       {
         "slug": "sort-order",
         "type": "number",
@@ -83,7 +93,7 @@
         "submitLabel": { "en": "Add a status", "fa": "افزودن وضعیت" },
         "save": {
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
           "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "category": "category" },
           "deny": [
@@ -92,10 +102,7 @@
               "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
               "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
             },
-            {
-              "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'",
-              "message": { "fa": "دسته‌ی وضعیت نامعتبر است.", "en": "Invalid status category." }
-            }
+            { "when": "not (values.category in choices['tasks.status.category'])", "message": { "fa": "دسته‌ی وضعیت نامعتبر است.", "en": "Invalid status category." } }
           ],
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
@@ -108,12 +115,8 @@
             "label": { "en": "Category", "fa": "گروه" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "ToDo", "label": { "en": "To do", "fa": "برای انجام" } },
-              { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
-              { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
-            ],
-            "maxLength": null
+            "maxLength": null,
+            "optionsFrom": "tasks.status.category.options"
           }
         ]
       },
@@ -123,7 +126,7 @@
         "save": {
           "title": { "en": "Edit a status", "fa": "ویرایش وضعیت" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [
             {
               "as": "status",
@@ -138,7 +141,7 @@
                     "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
                   },
                   {
-                    "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'",
+                    "when": "not (values.category in choices['tasks.status.category'])",
                     "message": { "fa": "دسته‌ی وضعیت نامعتبر است.", "en": "Invalid status category." }
                   }
                 ],
@@ -165,12 +168,8 @@
             "label": { "en": "Category", "fa": "گروه" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "ToDo", "label": { "en": "To do", "fa": "برای انجام" } },
-              { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
-              { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
-            ],
-            "maxLength": null
+            "maxLength": null,
+            "optionsFrom": "tasks.status.category.options"
           },
           { "name": "sortOrder", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "min": 0, "max": 999 },
           { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
@@ -192,17 +191,7 @@
             "where": { "work-space": "param:id" },
             "sort": ["sort-order"],
             "asStored": true,
-            "computed": [
-              {
-                "name": "categoryLabel",
-                "expression": "row.categoryCode",
-                "texts": {
-                  "ToDo": { "fa": "برای انجام", "en": "To do" },
-                  "InProgress": { "fa": "در حال انجام", "en": "In progress" },
-                  "Done": { "fa": "انجام‌شده", "en": "Done" }
-                }
-              }
-            ],
+            "computed": [{ "name": "categoryLabel", "expression": "row.categoryCode", "texts": "tasks.status.category" }],
             "as": { "nameFa": "name-fa", "categoryCode": "category", "category": "categoryLabel", "sortOrder": "sort-order", "active": "is-active" }
           }
         }

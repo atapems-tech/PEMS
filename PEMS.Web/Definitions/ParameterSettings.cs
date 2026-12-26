@@ -19,7 +19,7 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>The <c>parameters</c> of a definition with its settings and named texts filled in; the same object when it asks none.</summary>
     public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
     {
-        parameters = await WithTextsAsync(parameters, ct);   // SCRUM-1426
+        parameters = await WithTextsAsync(await WithStagesAsync(parameters, ct), ct);   // SCRUM-1426, 1427
         var asked = Setting().Matches(parameters?.ToJsonString(PemsJson.Options) ?? "").Select(m => m.Groups["model"].Value).ToHashSet(StringComparer.Ordinal);
         if (asked.Count == 0) return parameters;
         var rows = await RecordRules.SettingsAsync(services, services.GetRequiredService<PEMSDbContext>(), asked, ct);

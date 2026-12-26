@@ -4,11 +4,15 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 
 | Section | Reason | Count |
 |---|---|---|
-| actions | named by another container | 259 |
-| sources | named by another container | 644 |
+| actions | named by another container | 168 |
+| actions | no definition names it | 23 |
+| sources | named by another container | 575 |
+| sources | no definition names it | 16 |
 
 | Model | Section | Key | Reason |
 |---|---|---|---|
+| ai.chat-message | sources | `chat-history-grid` | named by another container: page chat-assistant |
+| ai.chat-message | actions | `chat-clear` | named by another container: page chat-assistant |
 | ai.file | sources | `eng-doc-files` | named by another container: page eng-doc-details |
 | ai.file | sources | `eng-doc-preview` | named by another container: page eng-doc-details |
 | ai.file | actions | `eng-doc-delete-attachment` | named by another container: form eng-doc-delete-attachment |
@@ -243,32 +247,14 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter-template | sources | `letter-compose-templates-opts` | named by another container: form letter-compose, form letter-register-incoming |
 | correspondence.letter-version | sources | `letter-history-versions` | named by another container: page letter-history, source letter-history-audit |
 | correspondence.letter-view | sources | `letter-history-viewed` | named by another container: page letter-history, source letter-history-audit |
-| correspondence.letter | sources | `letter-head` | named by another container: page letter-details |
-| correspondence.letter | sources | `letter-head-actions` | named by another container: page letter-details |
-| correspondence.letter | sources | `letter-conversation` | named by another container: page letter-details |
 | correspondence.letter | sources | `letter-history-head` | named by another container: action letter-compliance-csv, page letter-history, source letter-history-audit |
 | correspondence.letter | sources | `letter-events` | named by another container: source letter-history-audit, source letter-timeline |
-| correspondence.letter | sources | `letter-events-response` | named by another container: source letter-timeline |
 | correspondence.letter | sources | `letter-events-audit` | named by another container: source letter-history-audit |
-| correspondence.letter | sources | `letter-timeline` | named by another container: page letter-details |
 | correspondence.letter | sources | `letter-history-audit` | named by another container: action letter-compliance-csv, page letter-history |
 | correspondence.letter | sources | `letter-list` | named by another container: action letter-export-csv, action letter-export-xlsx, page letters |
-| correspondence.letter | sources | `letter-counts` | named by another container: page letters |
-| correspondence.letter | sources | `letter-my-referrals` | named by another container: page letter-my-referrals |
+| correspondence.letter | sources | `letter-my-referrals` | named by another container: model/core/correspondence.letter.json, page letter-my-referrals |
 | correspondence.letter | sources | `letter-print` | named by another container: source letter-pdf |
-| correspondence.letter | sources | `report-correspondence-letters` | named by another container: source report-correspondence-grid |
-| correspondence.letter | sources | `report-correspondence-grid` | named by another container: page report-correspondence |
-| correspondence.letter | sources | `report-correspondence-months` | named by another container: source report-correspondence-chart-volume-by-month |
-| correspondence.letter | sources | `report-correspondence-volume` | named by another container: source report-correspondence-chart-volume-by-month |
-| correspondence.letter | sources | `report-correspondence-chart-volume-by-month` | named by another container: page report-correspondence |
-| correspondence.letter | sources | `report-correspondence-chart-by-status-counts` | named by another container: source report-correspondence-chart-by-status |
-| correspondence.letter | sources | `report-correspondence-chart-by-status` | named by another container: page report-correspondence |
-| correspondence.letter | sources | `report-correspondence-chart-by-discipline-counts` | named by another container: source report-correspondence-chart-by-discipline |
-| correspondence.letter | sources | `report-correspondence-chart-by-discipline` | named by another container: page report-correspondence |
-| correspondence.letter | sources | `report-correspondence-top-senders-counts` | named by another container: source report-correspondence-top-senders |
-| correspondence.letter | sources | `report-correspondence-top-senders` | named by another container: page report-correspondence |
 | correspondence.letter | sources | `letter-compose-user` | named by another container: source letter-compose-form, source letter-incoming-form |
-| correspondence.letter | sources | `letter-resubmit-form` | named by another container: form letter-resubmit |
 | correspondence.letter | sources | `letter-compose-own` | named by another container: source letter-compose-start |
 | correspondence.letter | sources | `letter-compose-parent` | named by another container: source letter-compose-start |
 | correspondence.letter | sources | `letter-compose-template` | named by another container: source letter-compose-form, source letter-incoming-form |
@@ -283,114 +269,44 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | sources | `letter-compose-overdue-tasks` | named by another container: source letter-compose-notes |
 | correspondence.letter | sources | `letter-compose-notes` | named by another container: source letter-compose-form |
 | correspondence.letter | sources | `letter-compose-form` | named by another container: form letter-compose |
-| correspondence.letter | sources | `letter-incoming-form` | named by another container: form letter-register-incoming |
 | correspondence.letter | sources | `dcc-unlinked-count` | named by another container: source dcc-counts |
 | correspondence.letter | sources | `dcc-unlinked` | named by another container: page dcc |
 | correspondence.letter | sources | `dcc-recent` | named by another container: page dcc |
 | correspondence.letter | sources | `dcc-party-thread-items` | named by another container: form dcc-register-incoming |
-| correspondence.letter | actions | `letter-register-incoming` | named by another container: form letter-register-incoming |
-| correspondence.letter | actions | `letter-seen` | named by another container: source letter-head |
+| correspondence.letter | sources | `letter-compose-documents-opts` | named by another container: form letter-compose, form letter-register-incoming |
+| correspondence.letter | sources | `letter-compose-requisitions-opts` | named by another container: form letter-compose, form letter-register-incoming |
+| correspondence.letter | sources | `letter-departments-opts` | named by another container: form letter-add-recipient, form letter-compose, form letter-refer |
 | correspondence.letter | actions | `letter-export-xlsx` | named by another container: module/core/core.json, page letters |
-| correspondence.letter | actions | `letter-export-csv` | named by another container: page letters |
-| correspondence.letter | actions | `letter-submit-review` | named by another container: action letter-bulk, page letter-details |
-| correspondence.letter | actions | `letter-approve` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-return-revision` | named by another container: form letter-return-revision |
-| correspondence.letter | actions | `letter-reject` | named by another container: form letter-reject |
-| correspondence.letter | actions | `letter-issue` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-close` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-send` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-archive` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-resubmit` | named by another container: form letter-resubmit |
-| correspondence.letter | actions | `letter-sign` | named by another container: form letter-sign |
-| correspondence.letter | actions | `letter-response-due` | named by another container: form letter-response-due |
-| correspondence.letter | actions | `letter-discard` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-row-star` | named by another container: page letters |
-| correspondence.letter | actions | `letter-add-recipient` | named by another container: form letter-add-recipient |
-| correspondence.letter | actions | `letter-mark-recipient-read` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-mark-referral-read` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-complete-referral` | named by another container: form letter-complete-referral |
 | correspondence.letter | actions | `letter-refer` | named by another container: form letter-refer |
-| correspondence.letter | actions | `letter-attach-tag` | named by another container: form letter-attach-tag |
-| correspondence.letter | actions | `letter-detach-tag` | named by another container: form letter-detach-tag |
-| correspondence.letter | actions | `letter-upload-attachment` | named by another container: form letter-upload-attachment |
-| correspondence.letter | actions | `letter-remove-attachment` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-reassign-approver` | named by another container: form letter-reassign-approver |
-| correspondence.letter | actions | `letter-one-star` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-unstar` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-discontinue` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-trash` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-restore` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-purge` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-archive-me` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-unarchive-me` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-read` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-unread` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-tag` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-one-untag` | named by another container: action letter-bulk |
-| correspondence.letter | actions | `letter-row-trash` | named by another container: page letters |
-| correspondence.letter | actions | `letter-row-archive-me` | named by another container: page letters |
-| correspondence.letter | actions | `letter-row-read` | named by another container: page letters |
-| correspondence.letter | actions | `letter-empty-trash` | named by another container: page letters |
-| correspondence.letter | actions | `letter-bulk` | named by another container: form letter-bulk-archive, page letters |
 | correspondence.letter | actions | `letter-compose-check` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
 | correspondence.letter | actions | `letter-compose-store` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
 | correspondence.letter | actions | `letter-compose-save` | named by another container: form letter-compose |
 | correspondence.letter | actions | `letter-compose-preview` | named by another container: form letter-compose |
 | correspondence.letter | actions | `letter-compose-submit` | named by another container: form letter-compose |
 | correspondence.letter | actions | `letter-editor-image` | named by another container: form letter-compose, form letter-register-incoming, form letter-resubmit and 1 more |
+| correspondence.letter | actions | `letter-compliance-csv` | named by another container: module/core/core.json, page letter-history |
 | correspondence.tag | sources | `cartable-tag-list` | named by another container: page letter-tags, page letters |
 | correspondence.tag | sources | `cartable-tag-options` | named by another container: form cartable-rule-edit, form cartable-tag-edit |
-| correspondence.tag | actions | `cartable-tag-delete` | named by another container: page letter-tags |
 | documents.idc-referral | sources | `eng-doc-idc` | named by another container: page eng-doc-details |
 | documents.import-step | sources | `document-history-old` | named by another container: source document-history |
 | documents.item | sources | `equipment-documents` | named by another container: page equipment-passport |
 | documents.item | sources | `eng-docs-list` | named by another container: action eng-docs-export, page eng-docs |
 | documents.item | sources | `document-register-list` | named by another container: action document-register-export, page document-register |
-| documents.item | sources | `document-register-selected` | named by another container: action document-register-export-selected |
-| documents.item | sources | `eng-docs-counts` | named by another container: page eng-docs |
-| documents.item | sources | `document-register-projects` | named by another container: page document-register |
-| documents.item | sources | `document-register-discipline-rows` | named by another container: source document-register-disciplines |
-| documents.item | sources | `document-register-disciplines` | named by another container: page document-register |
-| documents.item | sources | `document-register-status-rows` | named by another container: source document-register-statuses |
-| documents.item | sources | `document-register-statuses` | named by another container: page document-register |
 | documents.item | sources | `eng-doc-edit-row` | named by another container: form eng-doc-edit |
 | documents.item | sources | `document-revisions-documents-filter` | named by another container: page document-revisions |
-| documents.item | sources | `eng-doc-head` | named by another container: page eng-doc-details |
-| documents.item | sources | `eng-doc-status` | named by another container: source eng-doc-stages |
-| documents.item | sources | `eng-doc-stages` | named by another container: page eng-doc-details |
-| documents.item | sources | `eng-doc-history` | named by another container: page eng-doc-details |
-| documents.item | sources | `eng-doc-history-steps` | named by another container: source eng-doc-history |
-| documents.item | sources | `eng-doc-history-answers` | named by another container: source eng-doc-history |
-| documents.item | sources | `eng-doc-submit-disciplines-opts` | named by another container: form eng-doc-submit |
-| documents.item | sources | `document-pending` | named by another container: page document-workflow |
-| documents.item | sources | `document-history-steps` | named by another container: source document-history |
-| documents.item | sources | `document-history` | named by another container: page document-workflow |
 | documents.item | sources | `eng-doc-outcomes-steps` | named by another container: source eng-doc-outcomes |
 | documents.item | sources | `eng-doc-outcomes` | named by another container: source eng-dash-quality |
-| documents.item | actions | `eng-doc-create` | named by another container: form eng-doc-create |
+| documents.item | sources | `eng-doc-form-contracts-opts` | named by another container: form eng-doc-create, form eng-doc-edit |
+| documents.item | sources | `eng-doc-form-disciplines-opts` | named by another container: form eng-doc-create, form eng-doc-edit |
+| documents.item | sources | `eng-doc-form-projects-opts` | named by another container: form eng-doc-create, form eng-doc-edit |
+| documents.item | sources | `eng-doc-form-requisitions-opts` | named by another container: form eng-doc-edit |
 | documents.item | actions | `eng-doc-edit` | named by another container: form eng-doc-edit |
-| documents.item | actions | `eng-doc-delete` | named by another container: form eng-doc-delete |
-| documents.item | actions | `eng-doc-freeze` | named by another container: form eng-doc-freeze |
-| documents.item | actions | `eng-doc-unfreeze` | named by another container: form eng-doc-unfreeze |
 | documents.item | actions | `eng-docs-export` | named by another container: module/core/core.json, page eng-docs |
 | documents.item | actions | `document-register-export` | named by another container: module/core/core.json, page document-register |
-| documents.item | actions | `document-register-export-selected` | named by another container: page document-register |
-| documents.item | actions | `eng-doc-check` | named by another container: page eng-doc-details |
-| documents.item | actions | `eng-doc-approve` | named by another container: page eng-doc-details |
-| documents.item | actions | `eng-doc-reject` | named by another container: page eng-doc-details |
-| documents.item | actions | `document-check` | named by another container: page document-workflow |
-| documents.item | actions | `document-approve` | named by another container: page document-workflow |
-| documents.item | actions | `document-reject` | named by another container: page document-workflow |
-| documents.item | actions | `eng-doc-submit` | named by another container: form eng-doc-submit |
-| documents.item | actions | `eng-doc-revise-resubmit` | named by another container: form eng-doc-revise-resubmit |
-| documents.item | actions | `eng-doc-idc-respond` | named by another container: form eng-doc-idc-approve, form eng-doc-idc-comment, form eng-doc-idc-reject |
-| documents.item | actions | `eng-doc-issue` | named by another container: form eng-doc-issue |
-| documents.item | actions | `eng-doc-client-response` | named by another container: form eng-doc-client-response |
 | documents.mdb | sources | `mdb-equipment-options` | named by another container: form mdb-create, form vdr-create |
 | documents.mdb | sources | `mdb-vendor-options` | named by another container: form mdb-create, form vdr-create |
 | documents.revision | sources | `eng-doc-revisions` | named by another container: page eng-doc-details |
 | documents.revision | sources | `eng-doc-form-revisions-opts` | named by another container: form eng-doc-upload-attachment |
-| documents.revision | sources | `document-revisions` | named by another container: page document-revisions |
 | documents.revision | actions | `eng-doc-create-revision` | named by another container: form eng-doc-create-revision |
 | documents.technical-query | sources | `equipment-tqs` | named by another container: page equipment-passport, source relationship-tqs |
 | documents.transmittal-item | sources | `transmittal-items` | named by another container: page transmittal-details |
@@ -431,7 +347,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | indicators.indicator | sources | `indicators.indicator.total` | named by another container: screen/core/indicators.dashboard.json |
 | indicators.value | sources | `indicators.value.by-period` | named by another container: screen/core/indicators.dashboard.json |
 | indicators.value | sources | `indicators.value.total` | named by another container: screen/core/indicators.dashboard.json |
-| indicators.value | sources | `indicators.value.trend` | named by another container: model/core/indicators.indicator.json |
+| indicators.value | sources | `indicators.value.trend` | no definition names it |
 | km.bank-item | sources | `km-total-bank` | named by another container: page km-dashboard |
 | km.critical-item | sources | `km-critical-by-priority` | named by another container: page km-dashboard |
 | km.critical-item | sources | `km-critical-by-unit` | named by another container: page km-dashboard |
@@ -457,7 +373,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | maintenance.strategy-assignment | sources | `strategy-tag-fit` | named by another container: model/core/maintenance.strategy-assignment.json, source strategy-assign-plan, source strategy-candidates |
 | maintenance.strategy-assignment | sources | `strategy-assign-plan` | named by another container: action strategy-assign |
 | maintenance.strategy-assignment | actions | `strategy-assign` | named by another container: form strategy-assign |
-| maturity.row | sources | `maturity.row.level-mix` | named by another container: model/core/maturity.assessment.json |
+| maturity.row | sources | `maturity.row.level-mix` | no definition names it |
 | moc.change | sources | `equipment-mocs` | named by another container: page equipment-passport, source relationship-mocs |
 | organization.assignment | sources | `organization-issue-assignment-expired` | named by another container: source organization-issues-rows |
 | organization.assignment | sources | `organization-issue-assignment-early` | named by another container: source organization-issues-rows |
@@ -536,28 +452,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | permits.gas-test | sources | `permit-gas-tests` | named by another container: page permit-details |
 | permits.isolation-point | sources | `permit-isolation` | named by another container: page permit-details |
 | permits.permit-history | sources | `permit-status-history` | named by another container: page permit-details |
-| permits.permit | sources | `permit-rows` | named by another container: source permit-list |
-| permits.permit | sources | `permit-waiting-rows` | named by another container: source permit-waiting |
-| permits.permit | sources | `permit-tasks` | named by another container: source permit-waiting |
-| permits.permit | sources | `permit-waiting` | named by another container: source permit-list |
-| permits.permit | sources | `permit-list` | named by another container: page permits |
 | permits.permit | sources | `permit-approval` | named by another container: action permit-respond-approval, action permit-return-for-rework, module/core/help.json and 3 more |
-| permits.permit | sources | `permit-approval-history` | named by another container: page permit-details |
 | permits.permit | sources | `permit-gate-checks` | named by another container: page permit-details, source permit-gate-answer, source permit-gate-override and 1 more |
-| permits.permit | sources | `permit-gate-answer` | named by another container: source permit-head |
 | permits.permit | sources | `permit-authority` | named by another container: source permit-authority-check, source permit-notices |
 | permits.permit | sources | `permit-authority-check` | named by another container: action execution-gate-emergency-override, action execution-gate-start-work, action isolation-verify and 5 more |
-| permits.permit | sources | `permit-notices` | named by another container: source permit-head |
-| permits.permit | sources | `permit-head-row` | named by another container: source permit-head |
-| permits.permit | sources | `permit-head` | named by another container: page permit-details |
-| permits.permit | sources | `permit-gate-decisions` | named by another container: page permit-details |
-| permits.permit | sources | `permit-neighbours` | named by another container: source permit-simops-candidates |
-| permits.permit | sources | `permit-place` | named by another container: source permit-simops-candidates |
-| permits.permit | sources | `permit-simops-candidates` | named by another container: page permit-details |
-| permits.permit | sources | `permit-candidate-work-orders` | named by another container: page permit-details |
-| permits.permit | sources | `permit-handovers` | named by another container: page permit-details |
-| permits.permit | actions | `permit-advance` | named by another container: page permit-details |
-| permits.permit | actions | `permit-submit-for-approval` | named by another container: page permit-details |
 | permits.simops-conflict | sources | `permit-conflict-rows` | named by another container: source permit-simops-conflicts |
 | permits.simops-conflict | sources | `permit-simops-conflicts` | named by another container: page permit-details, source permit-simops-candidates |
 | production.order | sources | `production-orders` | named by another container: page production-orders |
@@ -596,18 +494,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | reliability.condition-point | sources | `condition-reading-total` | named by another container: source rel-condition-foundation |
 | reliability.condition-point | sources | `finding-failure-causes` | named by another container: form finding-create-from-inspection, form finding-create-from-reading |
 | reliability.condition-point | sources | `finding-failure-modes` | named by another container: form finding-create-from-inspection, form finding-create-from-reading |
-| reliability.criticality-assessment | sources | `criticality-assessment-classes` | named by another container: source criticality-assessment-head, source criticality-assessment-history, source criticality-assessment-queue |
-| reliability.criticality-assessment | sources | `criticality-assessment-rows` | named by another container: source criticality-assessment-queue |
-| reliability.criticality-assessment | sources | `criticality-assessment-row` | named by another container: source criticality-assessment-head, source criticality-assessment-history |
-| reliability.criticality-assessment | sources | `criticality-assessment-all-rows` | named by another container: source criticality-assessment-history |
-| reliability.criticality-assessment | sources | `criticality-assessment-queue` | named by another container: page criticality-assessments |
-| reliability.criticality-assessment | sources | `criticality-assessment-head` | named by another container: page criticality-assessment-details |
-| reliability.criticality-assessment | sources | `criticality-assessment-history` | named by another container: page criticality-assessment-details |
 | reliability.criticality-assessment | sources | `criticality-assessment-totals` | named by another container: source criticality-assessment-dashboard |
 | reliability.criticality-assessment | sources | `criticality-assessment-equipment-total` | named by another container: source criticality-assessment-dashboard |
 | reliability.criticality-assessment | sources | `criticality-assessment-published` | named by another container: source criticality-assessment-dashboard |
-| reliability.criticality-assessment | sources | `criticality-assessment-dashboard` | named by another container: page criticality-assessment-dashboard |
-| reliability.criticality-assessment | sources | `criticality-assessment-evidence` | named by another container: page criticality-assessment-details |
+| reliability.criticality-assessment | sources | `criticality-assessment-dashboard` | named by another container: model/core/reliability.criticality-assessment.json, page criticality-assessment-dashboard |
 | reliability.failure-record | sources | `failure-rows` | named by another container: source equipment-main-cause, source equipment-main-mode, source equipment-repeat-modes and 10 more |
 | reliability.failure-record | sources | `equipment-figures-base` | named by another container: source class-bad-totals, source class-repeat-totals, source equipment-figures and 1 more |
 | reliability.failure-record | sources | `equipment-one` | named by another container: source equipment-class-line, source equipment-maintenance-intelligence, source rel-equipment and 2 more |
@@ -655,6 +545,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | reliability.failure-record | sources | `rel-critical-coverage` | named by another container: source kpi-period-totals |
 | reliability.failure-record | sources | `work-orders-by-type` | named by another container: source work-orders-typed |
 | reliability.failure-record | sources | `work-orders-typed` | named by another container: source rel-data-quality |
+| reliability.finding | actions | `inspection-raise-work-request` | named by another container: page equipment-passport, page inspections |
 | reliability.fmea-analysis | sources | `rcm-draft-fmea-options` | named by another container: form rcm-fmea-add-item |
 | reliability.fmea-analysis | sources | `rcm-approved-fmea-options` | named by another container: form rcm-create-draft |
 | reliability.fmea-analysis | sources | `rcm-fmea-analysis-rows` | named by another container: source rcm-fmea-analyses |
@@ -677,84 +568,84 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | reliability.rcm-recommendation | sources | `rcm-strategies-assigned` | named by another container: source rcm-strategy-equipment |
 | reliability.rcm-recommendation | sources | `rcm-strategy-equipment` | named by another container: source equipment-readiness, source equipment-strategy-counts, source rcm-evidence-due |
 | services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-conformity` | named by another container: screen/core/services.report.json |
-| services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-inspection-results` | named by another container: model/core/services.accommodation-inspection.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.create` | named by another container: model/core/services.accommodation-inspection-line.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.delete` | named by another container: model/core/services.accommodation-inspection.json, module/core/services.json |
-| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.edit` | named by another container: model/core/services.accommodation-inspection-line.json |
+| services.accommodation-inspection-line | sources | `services.accommodation-inspection-line.accommodation-inspection-results` | no definition names it |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.create` | no definition names it |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.delete` | named by another container: module/core/services.json |
+| services.accommodation-inspection-line | actions | `services.accommodation-inspection-line.edit` | no definition names it |
 | services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-by-item` | named by another container: screen/core/services.general-dashboard.json |
-| services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-checklist-totals` | named by another container: model/core/services.cleaning-checklist.json |
+| services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.cleaning-checklist-totals` | no definition names it |
 | services.cleaning-checklist-line | sources | `services.cleaning-checklist-line.total-cleaning` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.create` | named by another container: model/core/services.cleaning-checklist-line.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.delete` | named by another container: model/core/services.cleaning-checklist.json, module/core/services.json |
-| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.edit` | named by another container: model/core/services.cleaning-checklist-line.json |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.create` | no definition names it |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.delete` | named by another container: module/core/services.json |
+| services.cleaning-checklist-line | actions | `services.cleaning-checklist-line.edit` | no definition names it |
 | services.day-labour-request | sources | `services.day-labour-request.day-labour-by-status` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
 | services.day-labour-request | sources | `services.day-labour-request.total-day-labour` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.day-labour-worker | sources | `services.day-labour-worker.day-labour-request-totals` | named by another container: model/core/services.day-labour-request.json |
+| services.day-labour-worker | sources | `services.day-labour-worker.day-labour-request-totals` | no definition names it |
 | services.day-labour-worker | sources | `services.day-labour-worker.total-day-labour-amount` | named by another container: screen/core/services.general-dashboard.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.create` | named by another container: model/core/services.day-labour-worker.json, module/core/services.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.delete` | named by another container: model/core/services.day-labour-request.json, module/core/services.json |
-| services.day-labour-worker | actions | `services.day-labour-worker.edit` | named by another container: model/core/services.day-labour-worker.json, module/core/services.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.create` | named by another container: module/core/services.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.delete` | named by another container: module/core/services.json |
+| services.day-labour-worker | actions | `services.day-labour-worker.edit` | named by another container: module/core/services.json |
 | services.flight-request | sources | `services.flight-request.flights-by-result` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.flight-request | sources | `services.flight-request.total-flights` | named by another container: screen/core/services.travel-dashboard.json |
 | services.grounds-log | sources | `services.grounds-log.grounds-by-activity` | named by another container: screen/core/services.general-dashboard.json |
 | services.grounds-log | sources | `services.grounds-log.total-grounds-logs` | named by another container: screen/core/services.general-dashboard.json |
 | services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.inspection-conformity` | named by another container: screen/core/services.report.json |
-| services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.kitchen-inspection-results` | named by another container: model/core/services.kitchen-inspection.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.create` | named by another container: model/core/services.kitchen-inspection-line.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.delete` | named by another container: model/core/services.kitchen-inspection.json, module/core/services.json |
-| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.edit` | named by another container: model/core/services.kitchen-inspection-line.json |
-| services.meal-count-line | sources | `services.meal-count-line.meal-count-totals` | named by another container: model/core/services.meal-count.json |
+| services.kitchen-inspection-line | sources | `services.kitchen-inspection-line.kitchen-inspection-results` | no definition names it |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.create` | no definition names it |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.delete` | named by another container: module/core/services.json |
+| services.kitchen-inspection-line | actions | `services.kitchen-inspection-line.edit` | no definition names it |
+| services.meal-count-line | sources | `services.meal-count-line.meal-count-totals` | no definition names it |
 | services.meal-count-line | sources | `services.meal-count-line.meals-by-unit` | named by another container: screen/core/services.report.json |
-| services.meal-count-line | actions | `services.meal-count-line.create` | named by another container: model/core/services.meal-count-line.json |
-| services.meal-count-line | actions | `services.meal-count-line.delete` | named by another container: model/core/services.meal-count.json, module/core/services.json |
-| services.meal-count-line | actions | `services.meal-count-line.edit` | named by another container: model/core/services.meal-count-line.json |
-| services.menu-plan | actions | `services.menu-plan.approve` | named by another container: model/core/services.menu-plan.json |
+| services.meal-count-line | actions | `services.meal-count-line.create` | no definition names it |
+| services.meal-count-line | actions | `services.meal-count-line.delete` | named by another container: module/core/services.json |
+| services.meal-count-line | actions | `services.meal-count-line.edit` | no definition names it |
+| services.menu-plan | actions | `services.menu-plan.approve` | no definition names it |
 | services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-by-item` | named by another container: screen/core/services.general-dashboard.json |
-| services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-checklist-totals` | named by another container: model/core/services.pantry-checklist.json |
+| services.pantry-checklist-line | sources | `services.pantry-checklist-line.pantry-checklist-totals` | no definition names it |
 | services.pantry-checklist-line | sources | `services.pantry-checklist-line.total-pantry` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.create` | named by another container: model/core/services.pantry-checklist-line.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.delete` | named by another container: model/core/services.pantry-checklist.json, module/core/services.json |
-| services.pantry-checklist-line | actions | `services.pantry-checklist-line.edit` | named by another container: model/core/services.pantry-checklist-line.json |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.create` | no definition names it |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.delete` | named by another container: module/core/services.json |
+| services.pantry-checklist-line | actions | `services.pantry-checklist-line.edit` | no definition names it |
 | services.quota-delivery-line | sources | `services.quota-delivery-line.quota-by-item` | named by another container: screen/core/services.report.json |
-| services.quota-delivery-line | sources | `services.quota-delivery-line.quota-delivery-totals` | named by another container: model/core/services.quota-delivery.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.create` | named by another container: model/core/services.quota-delivery-line.json, module/core/services.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.delete` | named by another container: model/core/services.quota-delivery.json, module/core/services.json |
-| services.quota-delivery-line | actions | `services.quota-delivery-line.edit` | named by another container: model/core/services.quota-delivery-line.json, module/core/services.json |
-| services.quota-delivery | actions | `services.quota-delivery.edit` | named by another container: model/core/services.quota-delivery.json |
+| services.quota-delivery-line | sources | `services.quota-delivery-line.quota-delivery-totals` | no definition names it |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.create` | named by another container: module/core/services.json |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.delete` | named by another container: module/core/services.json |
+| services.quota-delivery-line | actions | `services.quota-delivery-line.edit` | named by another container: module/core/services.json |
+| services.quota-delivery | actions | `services.quota-delivery.edit` | no definition names it |
 | services.shuttle-log | sources | `services.shuttle-log.shuttle-by-route` | named by another container: screen/core/services.travel-dashboard.json |
 | services.shuttle-log | sources | `services.shuttle-log.total-shuttle` | named by another container: screen/core/services.travel-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-activity` | named by another container: screen/core/services.report.json, screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-status` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.sport-by-venue` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-activity-plan | sources | `services.sport-activity-plan.total-sport` | named by another container: screen/core/services.report.json, screen/core/services.sport-dashboard.json |
-| services.sport-activity-plan | actions | `services.sport-activity-plan.log` | named by another container: model/core/services.sport-activity-plan.json |
-| services.sport-registration | sources | `services.sport-registration.sport-activity-plan-registrations` | named by another container: model/core/services.sport-activity-plan.json |
+| services.sport-activity-plan | actions | `services.sport-activity-plan.log` | no definition names it |
+| services.sport-registration | sources | `services.sport-registration.sport-activity-plan-registrations` | no definition names it |
 | services.sport-registration | sources | `services.sport-registration.sport-registrations-by-discipline` | named by another container: screen/core/services.sport-dashboard.json |
 | services.sport-registration | sources | `services.sport-registration.total-sport-registrations` | named by another container: screen/core/services.sport-dashboard.json |
-| services.sport-registration | actions | `services.sport-registration.accept` | named by another container: model/core/services.sport-registration.json |
-| services.sport-registration | actions | `services.sport-registration.create` | named by another container: model/core/services.sport-registration.json, module/core/services.json |
-| services.sport-registration | actions | `services.sport-registration.delete` | named by another container: model/core/services.sport-activity-plan.json, module/core/services.json |
-| services.sport-registration | actions | `services.sport-registration.edit` | named by another container: model/core/services.sport-registration.json, module/core/services.json |
+| services.sport-registration | actions | `services.sport-registration.accept` | no definition names it |
+| services.sport-registration | actions | `services.sport-registration.create` | named by another container: module/core/services.json |
+| services.sport-registration | actions | `services.sport-registration.delete` | named by another container: module/core/services.json |
+| services.sport-registration | actions | `services.sport-registration.edit` | named by another container: module/core/services.json |
 | services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-by-criterion` | named by another container: screen/core/services.general-dashboard.json, screen/core/services.report.json |
-| services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-totals` | named by another container: model/core/services.staff-evaluation.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.create` | named by another container: model/core/services.staff-evaluation-line.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.delete` | named by another container: model/core/services.staff-evaluation.json, module/core/services.json |
-| services.staff-evaluation-line | actions | `services.staff-evaluation-line.edit` | named by another container: model/core/services.staff-evaluation-line.json |
+| services.staff-evaluation-line | sources | `services.staff-evaluation-line.staff-evaluation-totals` | no definition names it |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.create` | no definition names it |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.delete` | named by another container: module/core/services.json |
+| services.staff-evaluation-line | actions | `services.staff-evaluation-line.edit` | no definition names it |
 | services.staff-evaluation | sources | `services.staff-evaluation.total-staff-evaluations` | named by another container: screen/core/services.general-dashboard.json |
-| services.taxi-leg | actions | `services.taxi-leg.create` | named by another container: model/core/services.taxi-leg.json |
-| services.taxi-leg | actions | `services.taxi-leg.delete` | named by another container: model/core/services.taxi-request.json, module/core/services.json |
-| services.taxi-leg | actions | `services.taxi-leg.edit` | named by another container: model/core/services.taxi-leg.json |
+| services.taxi-leg | actions | `services.taxi-leg.create` | no definition names it |
+| services.taxi-leg | actions | `services.taxi-leg.delete` | named by another container: module/core/services.json |
+| services.taxi-leg | actions | `services.taxi-leg.edit` | no definition names it |
 | services.taxi-request | sources | `services.taxi-request.total-taxi-requests` | named by another container: screen/core/services.travel-dashboard.json |
 | services.travel-cost-line | sources | `services.travel-cost-line.total-travel-cost` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-by-kind` | named by another container: screen/core/services.travel-dashboard.json |
-| services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-claim-total` | named by another container: model/core/services.travel-cost-claim.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.create` | named by another container: model/core/services.travel-cost-line.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.delete` | named by another container: model/core/services.travel-cost-claim.json, module/core/services.json |
-| services.travel-cost-line | actions | `services.travel-cost-line.edit` | named by another container: model/core/services.travel-cost-line.json |
+| services.travel-cost-line | sources | `services.travel-cost-line.travel-cost-claim-total` | no definition names it |
+| services.travel-cost-line | actions | `services.travel-cost-line.create` | no definition names it |
+| services.travel-cost-line | actions | `services.travel-cost-line.delete` | named by another container: module/core/services.json |
+| services.travel-cost-line | actions | `services.travel-cost-line.edit` | no definition names it |
 | services.vehicle-request | sources | `services.vehicle-request.total-vehicle-requests` | named by another container: screen/core/services.report.json, screen/core/services.travel-dashboard.json |
 | services.vehicle-request | sources | `services.vehicle-request.vehicle-requests-by-answer` | named by another container: screen/core/services.travel-dashboard.json |
 | services.vehicle-request | sources | `services.vehicle-request.vehicle-requests-by-type` | named by another container: screen/core/services.travel-dashboard.json |
-| services.vehicle-request | actions | `services.vehicle-request.allocate` | named by another container: model/core/services.vehicle-request.json |
+| services.vehicle-request | actions | `services.vehicle-request.allocate` | no definition names it |
 | supply.code | sources | `supply-code-bottleneck-options` | named by another container: form supply-expediting-report |
 | supply.code | sources | `supply-code-committee-decision-options` | named by another container: form supply-award |
 | supply.code | sources | `supply-code-evaluation-kind-options` | named by another container: form supply-supplier-evaluation |
@@ -798,15 +689,19 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | supply.purchase-route | sources | `supply-stats-routes-by-level` | named by another container: page supply-dashboard |
 | supply.supplier-evaluation | sources | `supply-stats-evaluations` | named by another container: page supply-dashboard |
 | supply.supplier-evaluation | sources | `supply-stats-evaluations-by-level` | named by another container: page supply-dashboard |
-| survey.answer | sources | `survey.answer.response-score` | named by another container: model/core/survey.response.json |
-| survey.answer | sources | `survey.answer.results-by-campaign` | named by another container: model/core/survey.questionnaire.json, screen/core/survey.results.json |
-| survey.answer | sources | `survey.answer.results-by-group` | named by another container: model/core/survey.campaign.json |
-| survey.answer | sources | `survey.answer.results-by-question` | named by another container: model/core/survey.campaign.json |
-| survey.answer | sources | `survey.answer.results-overall` | named by another container: model/core/survey.campaign.json |
-| survey.answer | actions | `survey.answer.save-back` | named by another container: model/core/survey.answer.json |
-| survey.question | actions | `survey.question.save-back` | named by another container: model/core/survey.question.json |
+| survey.answer | sources | `survey.answer.response-score` | no definition names it |
+| survey.answer | sources | `survey.answer.results-by-campaign` | named by another container: screen/core/survey.results.json |
+| survey.answer | sources | `survey.answer.results-by-group` | no definition names it |
+| survey.answer | sources | `survey.answer.results-by-question` | no definition names it |
+| survey.answer | sources | `survey.answer.results-overall` | no definition names it |
+| survey.answer | actions | `survey.answer.save-back` | no definition names it |
+| survey.question | actions | `survey.question.save-back` | no definition names it |
 | survey.response | sources | `survey.response.by-campaign` | named by another container: screen/core/survey.results.json |
+| tasks.item | sources | `tm-assignee-key-options-opts` | named by another container: form tm-all-bulk-assign, form tm-bulk-assign |
+| tasks.item | sources | `tm-status-options-opts` | named by another container: form tm-all-bulk-status, form tm-bulk-status |
+| tasks.item | sources | `task-open-count` | named by another container: page my-work |
 | tasks.item | actions | `tm-bulk-move` | named by another container: action tm-all-bulk-archive, action tm-all-bulk-assign, action tm-all-bulk-sprint and 5 more |
+| tasks.item | actions | `task-add-meeting-item` | named by another container: form meeting-add-action-item |
 | tasks.member | sources | `task-admin-members` | named by another container: page task-admin-space |
 | tasks.sprint | sources | `task-backlog-sprints` | named by another container: page task-backlog |
 | tasks.sprint | sources | `tm-sprint-options-opts` | named by another container: form tm-create-item |
@@ -822,24 +717,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | vdr.comment | actions | `vdr-comment-action` | named by another container: form vdr-comment-action |
 | vdr.comment | actions | `vdr-comment-pin` | named by another container: page vdr-details |
 | vdr.item | sources | `vdr-list` | named by another container: action vdr-export, page vdr |
-| vdr.item | sources | `vdr-dashboard` | named by another container: page vdr |
-| vdr.item | sources | `vdr-vendors-at-risk` | named by another container: page vdr |
-| vdr.item | sources | `vdr-head` | named by another container: page vdr-details |
 | vdr.item | sources | `widget-vdrsummary` | named by another container: source home-widget-values |
 | vdr.item | sources | `equipment-vdr` | named by another container: page equipment-passport |
-| vdr.item | actions | `vdr-create` | named by another container: form vdr-create |
-| vdr.item | actions | `vdr-update-details` | named by another container: form vdr-update-details |
 | vdr.item | actions | `vdr-intake-create` | named by another container: action intake-route |
-| vdr.item | actions | `vdr-deactivate` | named by another container: form vdr-deactivate |
 | vdr.item | actions | `vdr-export` | named by another container: module/core/core.json, page vdr |
-| vdr.item | actions | `vdr-submit-review` | named by another container: form vdr-submit-review |
-| vdr.item | actions | `vdr-discipline-approve` | named by another container: form vdr-discipline-approve |
-| vdr.item | actions | `vdr-discipline-comment` | named by another container: form vdr-discipline-comment |
-| vdr.item | actions | `vdr-discipline-reject` | named by another container: form vdr-discipline-reject |
-| vdr.item | actions | `vdr-lead-review` | named by another container: form vdr-lead-review |
-| vdr.item | actions | `vdr-return-to-vendor` | named by another container: form vdr-return-to-vendor |
-| vdr.item | actions | `vdr-hold` | named by another container: form vdr-hold |
-| vdr.item | actions | `vdr-release-hold` | named by another container: form vdr-release-hold |
 | vdr.submission | sources | `vdr-submissions` | named by another container: page vdr-details |
 | vdr.submission | sources | `vdr-files` | named by another container: page vdr-details |
 | vdr.submission | sources | `vdr-preview` | named by another container: page vdr-details |

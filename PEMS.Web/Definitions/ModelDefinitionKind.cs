@@ -152,7 +152,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
         // SCRUM-1260: the save rules, the global search and the daily reminders of the model, checked as a record type's against the model's own slugs
         var parsed = ModelRecords.Parse("model", "draft", root);
-        RecordRules.Validate(root["rules"], parsed, errors);
+        RecordRules.Validate(ParameterSettings.WithChoices(root["rules"], parsed.Fields), parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
         RecordFollows.Validate(root["follows"], parsed, catalog ?? PlatformCatalog.Value, errors);   // SCRUM-1130

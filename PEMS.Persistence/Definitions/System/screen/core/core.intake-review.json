@@ -12,21 +12,11 @@
     "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "intake-review",
-      "origin": {
-        "kind": "page",
-        "key": "intake-review"
-      }
-    },
+    "screen": { "module": "core", "slug": "intake-review", "origin": { "kind": "page", "key": "intake-review" } },
     "pages": {
       "intake-review": {
         "version": 1,
-        "title": {
-          "en": "Review an intake file",
-          "fa": "بررسی فایل دریافتی"
-        },
+        "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
         "description": {
           "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
           "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
@@ -43,178 +33,32 @@
                 "inputs": {
                   "id": "intake-record",
                   "fields": [
-                    {
-                      "key": "fileName",
-                      "label": {
-                        "en": "File",
-                        "fa": "فایل"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "project",
-                      "label": {
-                        "en": "Project",
-                        "fa": "پروژه"
-                      }
-                    },
-                    {
-                      "key": "aiStatus",
-                      "label": {
-                        "en": "AI status",
-                        "fa": "وضعیت هوش مصنوعی"
-                      }
-                    },
-                    {
-                      "key": "aiError",
-                      "label": {
-                        "en": "AI error",
-                        "fa": "خطای هوش مصنوعی"
-                      },
-                      "wide": true
-                    },
-                    {
-                      "key": "stage",
-                      "label": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      }
-                    },
-                    {
-                      "key": "routedModule",
-                      "label": {
-                        "en": "Routed to",
-                        "fa": "مسیریابی به"
-                      }
-                    },
-                    {
-                      "key": "confidence",
-                      "label": {
-                        "en": "Confidence",
-                        "fa": "اطمینان"
-                      }
-                    },
-                    {
-                      "key": "confidenceLevel",
-                      "label": {
-                        "en": "Confidence level",
-                        "fa": "سطح اطمینان"
-                      }
-                    },
-                    {
-                      "key": "suggestedModule",
-                      "label": {
-                        "en": "Suggested module",
-                        "fa": "ماژول پیشنهادی"
-                      }
-                    },
-                    {
-                      "key": "category",
-                      "label": {
-                        "en": "Predicted category",
-                        "fa": "دسته‌ی پیش‌بینی‌شده"
-                      }
-                    },
-                    {
-                      "key": "documentType",
-                      "label": {
-                        "en": "Predicted document type",
-                        "fa": "نوع مدرک پیش‌بینی‌شده"
-                      }
-                    },
-                    {
-                      "key": "discipline",
-                      "label": {
-                        "en": "Predicted discipline",
-                        "fa": "دیسیپلین پیش‌بینی‌شده"
-                      }
-                    },
-                    {
-                      "key": "projectHint",
-                      "label": {
-                        "en": "Project hint",
-                        "fa": "اشاره‌ی پروژه"
-                      }
-                    },
-                    {
-                      "key": "area",
-                      "label": {
-                        "en": "Area",
-                        "fa": "منطقه"
-                      }
-                    },
-                    {
-                      "key": "unit",
-                      "label": {
-                        "en": "Unit",
-                        "fa": "یونیت"
-                      }
-                    },
-                    {
-                      "key": "system",
-                      "label": {
-                        "en": "System",
-                        "fa": "سیستم"
-                      }
-                    },
-                    {
-                      "key": "subsystem",
-                      "label": {
-                        "en": "Subsystem",
-                        "fa": "زیرسیستم"
-                      }
-                    },
-                    {
-                      "key": "equipmentTag",
-                      "label": {
-                        "en": "Equipment tag",
-                        "fa": "تگ تجهیز"
-                      }
-                    },
-                    {
-                      "key": "revision",
-                      "label": {
-                        "en": "Revision",
-                        "fa": "بازنگری"
-                      }
-                    },
-                    {
-                      "key": "issuePurpose",
-                      "label": {
-                        "en": "Issue purpose",
-                        "fa": "هدف صدور"
-                      }
-                    },
-                    {
-                      "key": "vendor",
-                      "label": {
-                        "en": "Vendor",
-                        "fa": "فروشنده"
-                      }
-                    },
-                    {
-                      "key": "mrNumber",
-                      "label": {
-                        "en": "MR number",
-                        "fa": "شماره MR"
-                      }
-                    },
-                    {
-                      "key": "reviewStatus",
-                      "label": {
-                        "en": "Review status",
-                        "fa": "وضعیت بررسی"
-                      }
-                    }
+                    { "key": "fileName", "label": { "en": "File", "fa": "فایل" }, "wide": true },
+                    { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
+                    { "key": "aiStatusText", "label": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
+                    { "key": "aiError", "label": { "en": "AI error", "fa": "خطای هوش مصنوعی" }, "wide": true },
+                    { "key": "stageText", "label": { "en": "Stage", "fa": "مرحله" } },
+                    { "key": "routedModuleText", "label": { "en": "Routed to", "fa": "مسیریابی به" } },
+                    { "key": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" } },
+                    { "key": "confidenceLevelText", "label": { "en": "Confidence level", "fa": "سطح اطمینان" } },
+                    { "key": "suggestedModuleText", "label": { "en": "Suggested module", "fa": "ماژول پیشنهادی" } },
+                    { "key": "category", "label": { "en": "Predicted category", "fa": "دسته‌ی پیش‌بینی‌شده" } },
+                    { "key": "documentType", "label": { "en": "Predicted document type", "fa": "نوع مدرک پیش‌بینی‌شده" } },
+                    { "key": "discipline", "label": { "en": "Predicted discipline", "fa": "دیسیپلین پیش‌بینی‌شده" } },
+                    { "key": "projectHint", "label": { "en": "Project hint", "fa": "اشاره‌ی پروژه" } },
+                    { "key": "area", "label": { "en": "Area", "fa": "منطقه" } },
+                    { "key": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
+                    { "key": "system", "label": { "en": "System", "fa": "سیستم" } },
+                    { "key": "subsystem", "label": { "en": "Subsystem", "fa": "زیرسیستم" } },
+                    { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
+                    { "key": "revision", "label": { "en": "Revision", "fa": "بازنگری" } },
+                    { "key": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" } },
+                    { "key": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                    { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } },
+                    { "key": "reviewStatusText", "label": { "en": "Review status", "fa": "وضعیت بررسی" } }
                   ]
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/intake-detail",
-                    "idField": "attachmentId",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId", "id": "{{params.id}}" } }
               },
               {
                 "id": "actions",
@@ -225,27 +69,10 @@
                     {
                       "type": "link",
                       "href": "/f/intake-route?attachmentId={{params.id}}",
-                      "text": {
-                        "en": "Confirm or correct, then route",
-                        "fa": "تأیید یا اصلاح و مسیریابی"
-                      }
+                      "text": { "en": "Confirm or correct, then route", "fa": "تأیید یا اصلاح و مسیریابی" }
                     },
-                    {
-                      "type": "link",
-                      "href": "/f/intake-reject?attachmentId={{params.id}}",
-                      "text": {
-                        "en": "Reject this file",
-                        "fa": "رد این فایل"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/intake",
-                      "text": {
-                        "en": "Back to the queue",
-                        "fa": "بازگشت به صف"
-                      }
-                    }
+                    { "type": "link", "href": "/f/intake-reject?attachmentId={{params.id}}", "text": { "en": "Reject this file", "fa": "رد این فایل" } },
+                    { "type": "link", "href": "/p/intake", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
                   ]
                 }
               }
@@ -257,157 +84,47 @@
     "forms": {
       "intake-reject": {
         "version": 1,
-        "title": {
-          "en": "Reject an intake file",
-          "fa": "رد فایل دریافتی"
-        },
-        "description": {
-          "en": "Reject an intake file",
-          "fa": "رد فایل دریافتی"
-        },
+        "title": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
+        "description": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
         "payload": {
           "id": "intake-reject",
-          "title": {
-            "en": "Reject an intake file",
-            "fa": "رد فایل دریافتی"
-          },
-          "submitLabel": {
-            "en": "Reject",
-            "fa": "رد"
-          },
+          "title": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
+          "submitLabel": { "en": "Reject", "fa": "رد" },
           "actionKey": "intake-reject",
           "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "columns": 1,
-          "fields": [
-            {
-              "name": "attachmentId",
-              "label": {
-                "en": "File id",
-                "fa": "شناسه‌ی فایل"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
+          "fields": [{ "name": "attachmentId", "label": { "en": "File id", "fa": "شناسه‌ی فایل" }, "kind": "number", "required": true }]
         }
       },
       "intake-route": {
         "version": 1,
-        "title": {
-          "en": "Confirm and route",
-          "fa": "تأیید و مسیریابی"
-        },
-        "description": {
-          "en": "Confirm and route",
-          "fa": "تأیید و مسیریابی"
-        },
+        "title": { "en": "Confirm and route", "fa": "تأیید و مسیریابی" },
+        "description": { "en": "Confirm and route", "fa": "تأیید و مسیریابی" },
         "payload": {
           "id": "intake-route",
-          "title": {
-            "en": "Confirm and route",
-            "fa": "تأیید و مسیریابی"
-          },
-          "submitLabel": {
-            "en": "Confirm and route",
-            "fa": "تأیید و مسیریابی"
-          },
+          "title": { "en": "Confirm and route", "fa": "تأیید و مسیریابی" },
+          "submitLabel": { "en": "Confirm and route", "fa": "تأیید و مسیریابی" },
           "actionKey": "intake-route",
           "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "columns": 2,
           "fields": [
-            {
-              "name": "attachmentId",
-              "label": {
-                "en": "File id",
-                "fa": "شناسه‌ی فایل"
-              },
-              "kind": "number",
-              "required": true
-            },
+            { "name": "attachmentId", "label": { "en": "File id", "fa": "شناسه‌ی فایل" }, "kind": "number", "required": true },
             {
               "name": "targetModule",
-              "label": {
-                "en": "Target module",
-                "fa": "ماژول مقصد"
-              },
+              "label": { "en": "Target module", "fa": "ماژول مقصد" },
               "kind": "select",
               "required": true,
               "optionsFrom": "ai.routing-rule.target-module.options"
             },
-            {
-              "name": "category",
-              "label": {
-                "en": "Category",
-                "fa": "دسته"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "documentType",
-              "label": {
-                "en": "Document type",
-                "fa": "نوع مدرک"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "projectId",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "kind": "select",
-              "optionsFrom": "report-projects"
-            },
-            {
-              "name": "disciplineCode",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "kind": "select",
-              "optionsFrom": "intake-disciplines"
-            },
-            {
-              "name": "area",
-              "label": {
-                "en": "Area",
-                "fa": "منطقه"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "revisionNo",
-              "label": {
-                "en": "Revision",
-                "fa": "بازنگری"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "issuePurpose",
-              "label": {
-                "en": "Issue purpose",
-                "fa": "هدف صدور"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "vendorName",
-              "label": {
-                "en": "Vendor",
-                "fa": "فروشنده"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "mrNumber",
-              "label": {
-                "en": "MR number",
-                "fa": "شماره MR"
-              },
-              "kind": "text"
-            }
+            { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "kind": "text" },
+            { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "text" },
+            { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "optionsFrom": "report-projects" },
+            { "name": "disciplineCode", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "intake-disciplines" },
+            { "name": "area", "label": { "en": "Area", "fa": "منطقه" }, "kind": "text" },
+            { "name": "revisionNo", "label": { "en": "Revision", "fa": "بازنگری" }, "kind": "text" },
+            { "name": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "kind": "text" },
+            { "name": "vendorName", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "text" },
+            { "name": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" }, "kind": "text" }
           ]
         }
       }
@@ -415,32 +132,20 @@
     "sources": {
       "intake-detail": {
         "version": 1,
-        "title": {
-          "en": "Intake file",
-          "fa": "فایل دریافت"
-        },
-        "description": {
-          "en": "Intake file",
-          "fa": "فایل دریافت"
-        },
+        "title": { "en": "Intake file", "fa": "فایل دریافت" },
+        "description": { "en": "Intake file", "fa": "فایل دریافت" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "intake-file",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "stages": [
               {
                 "join": {
                   "source": "intake-classification",
-                  "args": {
-                    "id": "row:id"
-                  },
-                  "match": {
-                    "id": "file"
-                  },
+                  "args": { "id": "row:id" },
+                  "match": { "id": "file" },
                   "columns": {
                     "category": "category",
                     "documentType": "document-type",
@@ -470,6 +175,16 @@
                 }
               },
               {
+                "texts": {
+                  "aiStatusText": { "of": "ai-status", "texts": "ai.file.ai-status" },
+                  "stageText": { "of": "intake-stage", "texts": "ai.file.intake-stage" },
+                  "confidenceLevelText": { "of": "confidenceLevel", "texts": "ai.classification.confidence-level" },
+                  "reviewStatusText": { "of": "reviewStatus", "texts": "ai.classification.review-status" },
+                  "suggestedModuleText": { "of": "suggestedModule", "texts": "ai.routing-rule.target-module" },
+                  "routedModuleText": { "of": "routed-module", "texts": "ai.routing-rule.target-module" }
+                }
+              },
+              {
                 "select": {
                   "attachmentId": "id",
                   "fileName": "file-name",
@@ -494,7 +209,13 @@
                   "confidence": "confidence",
                   "confidenceLevel": "confidenceLevel",
                   "suggestedModule": "suggestedModule",
-                  "reviewStatus": "reviewStatus"
+                  "reviewStatus": "reviewStatus",
+                  "aiStatusText": "aiStatusText",
+                  "stageText": "stageText",
+                  "confidenceLevelText": "confidenceLevelText",
+                  "reviewStatusText": "reviewStatusText",
+                  "suggestedModuleText": "suggestedModuleText",
+                  "routedModuleText": "routedModuleText"
                 }
               }
             ]
@@ -503,77 +224,29 @@
       },
       "intake-disciplines": {
         "version": 1,
-        "title": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "organization.discipline", "value": "code", "label": "name", "byGrant": true }
-        }
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "description": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "organization.discipline", "value": "code", "label": "name", "byGrant": true } }
       },
       "intake-file": {
         "version": 1,
-        "title": {
-          "en": "File of the intake queue",
-          "fa": "فایل صف دریافت"
-        },
-        "description": {
-          "en": "File of the intake queue",
-          "fa": "فایل صف دریافت"
-        },
+        "title": { "en": "File of the intake queue", "fa": "فایل صف دریافت" },
+        "description": { "en": "File of the intake queue", "fa": "فایل صف دریافت" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "ai.file",
-            "fields": [
-              "id",
-              "file-name",
-              "project",
-              "ai-status",
-              "ai-error",
-              "intake-stage",
-              "routed-module"
-            ],
-            "where": {
-              "$all": [
-                {
-                  "id": "param:id"
-                },
-                {
-                  "intake-stage": {
-                    "null": false
-                  }
-                }
-              ]
-            },
-            "lookups": [
-              {
-                "name": "projectName",
-                "field": "project",
-                "label": "ProjectName",
-                "labelAccess": "grid"
-              }
-            ]
+            "fields": ["id", "file-name", "project", "ai-status", "ai-error", "intake-stage", "routed-module"],
+            "where": { "$all": [{ "id": "param:id" }, { "intake-stage": { "null": false } }] },
+            "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }]
           }
         }
       },
       "intake-classification": {
         "version": 1,
-        "title": {
-          "en": "Latest AI classification of a file",
-          "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل"
-        },
-        "description": {
-          "en": "Latest AI classification of a file",
-          "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل"
-        },
+        "title": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },
+        "description": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -600,274 +273,119 @@
               "unit",
               "vendor-name"
             ],
-            "where": {
-              "file": "param:id"
-            },
-            "sort": [
-              "-id"
-            ],
+            "where": { "file": "param:id" },
+            "sort": ["-id"],
             "limit": 1
           }
         }
       },
       "intake-summary": {
         "version": 1,
-        "title": {
-          "en": "Summary of an intake file",
-          "fa": "خلاصه فایل دریافتی"
-        },
-        "description": {
-          "en": "Summary of an intake file",
-          "fa": "خلاصه فایل دریافتی"
-        },
+        "title": { "en": "Summary of an intake file", "fa": "خلاصه فایل دریافتی" },
+        "description": { "en": "Summary of an intake file", "fa": "خلاصه فایل دریافتی" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "parameters": {
-            "recordType": "ai.file",
-            "fields": [
-              "id",
-              "ai-summary"
-            ],
-            "where": {
-              "id": "param:id",
-              "intake-stage": {
-                "null": false
-              }
-            }
-          }
+          "parameters": { "recordType": "ai.file", "fields": ["id", "ai-summary"], "where": { "id": "param:id", "intake-stage": { "null": false } } }
         }
       },
       "intake-project-documents": {
         "version": 1,
-        "title": {
-          "en": "Documents of a project",
-          "fa": "مدارک پروژه"
-        },
-        "description": {
-          "en": "Documents of a project",
-          "fa": "مدارک پروژه"
-        },
+        "title": { "en": "Documents of a project", "fa": "مدارک پروژه" },
+        "description": { "en": "Documents of a project", "fa": "مدارک پروژه" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "parameters": {
-            "recordType": "documents.item",
-            "fields": [
-              "id",
-              "document-no"
-            ],
-            "where": {
-              "project": "param:project",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ]
-          }
+          "parameters": { "recordType": "documents.item", "fields": ["id", "document-no"], "where": { "project": "param:project", "is-active": true }, "sort": ["id"] }
         }
       },
       "intake-project-vendor-documents": {
         "version": 1,
-        "title": {
-          "en": "Vendor documents of a project",
-          "fa": "مدارک فروشنده پروژه"
-        },
-        "description": {
-          "en": "Vendor documents of a project",
-          "fa": "مدارک فروشنده پروژه"
-        },
+        "title": { "en": "Vendor documents of a project", "fa": "مدارک فروشنده پروژه" },
+        "description": { "en": "Vendor documents of a project", "fa": "مدارک فروشنده پروژه" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "parameters": {
-            "recordType": "vdr.item",
-            "fields": [
-              "id",
-              "document-number"
-            ],
-            "where": {
-              "project": "param:project",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ]
-          }
+          "parameters": { "recordType": "vdr.item", "fields": ["id", "document-number"], "where": { "project": "param:project", "is-active": true }, "sort": ["id"] }
         }
       },
       "intake-project-equipment": {
         "version": 1,
-        "title": {
-          "en": "Equipment of a project",
-          "fa": "تجهیزات پروژه"
-        },
-        "description": {
-          "en": "Equipment of a project",
-          "fa": "تجهیزات پروژه"
-        },
+        "title": { "en": "Equipment of a project", "fa": "تجهیزات پروژه" },
+        "description": { "en": "Equipment of a project", "fa": "تجهیزات پروژه" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "fields": [
-              "id",
-              "tag-number"
-            ],
-            "where": {
-              "project": "param:project",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ]
-          }
+          "parameters": { "recordType": "assets.equipment", "fields": ["id", "tag-number"], "where": { "project": "param:project", "is-active": true }, "sort": ["id"] }
         }
       },
       "intake-named-documents": {
         "version": 1,
-        "title": {
-          "en": "Documents the summary names",
-          "fa": "مدارکی که خلاصه نام می‌برد"
-        },
-        "description": {
-          "en": "Documents the summary names",
-          "fa": "مدارکی که خلاصه نام می‌برد"
-        },
+        "title": { "en": "Documents the summary names", "fa": "مدارکی که خلاصه نام می‌برد" },
+        "description": { "en": "Documents the summary names", "fa": "مدارکی که خلاصه نام می‌برد" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "intake-summary",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "maxRows": 50000,
             "stages": [
+              { "where": "not isEmpty(row['ai-summary'])" },
               {
-                "where": "not isEmpty(row['ai-summary'])"
+                "join": { "source": "intake-project-documents", "args": { "project": "param:project" }, "many": true, "columns": { "target": "id", "number": "document-no" } }
               },
-              {
-                "join": {
-                  "source": "intake-project-documents",
-                  "args": {
-                    "project": "param:project"
-                  },
-                  "many": true,
-                  "columns": {
-                    "target": "id",
-                    "number": "document-no"
-                  }
-                }
-              },
-              {
-                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
-              },
-              {
-                "compute": {
-                  "type": "'Document'",
-                  "confidence": "0.6"
-                }
-              }
+              { "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))" },
+              { "compute": { "type": "'Document'", "confidence": "0.6" } }
             ]
           }
         }
       },
       "intake-named-vendor-documents": {
         "version": 1,
-        "title": {
-          "en": "Vendor documents the summary names",
-          "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد"
-        },
-        "description": {
-          "en": "Vendor documents the summary names",
-          "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد"
-        },
+        "title": { "en": "Vendor documents the summary names", "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد" },
+        "description": { "en": "Vendor documents the summary names", "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "intake-summary",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "maxRows": 50000,
             "stages": [
-              {
-                "where": "not isEmpty(row['ai-summary'])"
-              },
+              { "where": "not isEmpty(row['ai-summary'])" },
               {
                 "join": {
                   "source": "intake-project-vendor-documents",
-                  "args": {
-                    "project": "param:project"
-                  },
+                  "args": { "project": "param:project" },
                   "many": true,
-                  "columns": {
-                    "target": "id",
-                    "number": "document-number"
-                  }
+                  "columns": { "target": "id", "number": "document-number" }
                 }
               },
-              {
-                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
-              },
-              {
-                "compute": {
-                  "type": "'Document'",
-                  "confidence": "0.6"
-                }
-              }
+              { "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))" },
+              { "compute": { "type": "'Document'", "confidence": "0.6" } }
             ]
           }
         }
       },
       "intake-named-equipment": {
         "version": 1,
-        "title": {
-          "en": "Equipment the summary names",
-          "fa": "تجهیزاتی که خلاصه نام می‌برد"
-        },
-        "description": {
-          "en": "Equipment the summary names",
-          "fa": "تجهیزاتی که خلاصه نام می‌برد"
-        },
+        "title": { "en": "Equipment the summary names", "fa": "تجهیزاتی که خلاصه نام می‌برد" },
+        "description": { "en": "Equipment the summary names", "fa": "تجهیزاتی که خلاصه نام می‌برد" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "intake-summary",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "maxRows": 50000,
             "stages": [
+              { "where": "not isEmpty(row['ai-summary'])" },
               {
-                "where": "not isEmpty(row['ai-summary'])"
+                "join": { "source": "intake-project-equipment", "args": { "project": "param:project" }, "many": true, "columns": { "target": "id", "number": "tag-number" } }
               },
-              {
-                "join": {
-                  "source": "intake-project-equipment",
-                  "args": {
-                    "project": "param:project"
-                  },
-                  "many": true,
-                  "columns": {
-                    "target": "id",
-                    "number": "tag-number"
-                  }
-                }
-              },
-              {
-                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
-              },
-              {
-                "compute": {
-                  "type": "'Equipment'",
-                  "confidence": "0.7"
-                }
-              }
+              { "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))" },
+              { "compute": { "type": "'Equipment'", "confidence": "0.7" } }
             ]
           }
         }
@@ -876,14 +394,8 @@
     "actions": {
       "intake-reject": {
         "version": 1,
-        "title": {
-          "en": "Reject an intake file",
-          "fa": "رد فایل دریافتی"
-        },
-        "description": {
-          "en": "Reject an intake file",
-          "fa": "رد فایل دریافتی"
-        },
+        "title": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
+        "description": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -895,80 +407,37 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "ai.file",
-                  "match": {
-                    "id": "id"
-                  },
-                  "missing": {
-                    "en": "The file is not in the intake queue.",
-                    "fa": "فایل در صف دریافت نیست."
-                  },
-                  "where": {
-                    "intake-stage": {
-                      "null": false
-                    }
-                  }
+                  "match": { "id": "id" },
+                  "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
+                  "where": { "intake-stage": { "null": false } }
                 },
-                "values": {
-                  "id": "field:attachmentId"
-                }
+                "values": { "id": "field:attachmentId" }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.file",
-                  "where": {
-                    "id": "param:id"
-                  },
-                  "set": {
-                    "intake-stage": "'Rejected'"
-                  }
-                },
-                "values": {
-                  "id": "field:attachmentId"
-                }
+                "parameters": { "recordType": "ai.file", "where": { "id": "param:id" }, "set": { "intake-stage": "'Rejected'" } },
+                "values": { "id": "field:attachmentId" }
               },
               {
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "ai.classification",
-                  "where": {
-                    "file": "param:id",
-                    "review-status": "Draft"
-                  },
-                  "set": {
-                    "review-status": "'Rejected'",
-                    "reviewed-by": "values.user",
-                    "reviewed-at": "now()"
-                  },
-                  "first": {
-                    "order": "id",
-                    "desc": true
-                  }
+                  "where": { "file": "param:id", "review-status": "Draft" },
+                  "set": { "review-status": "'Rejected'", "reviewed-by": "values.user", "reviewed-at": "now()" },
+                  "first": { "order": "id", "desc": true }
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "user": "context:userId"
-                }
+                "values": { "id": "field:attachmentId", "user": "context:userId" }
               }
             ]
           },
-          "success": {
-            "en": "The file was rejected and removed from the queue.",
-            "fa": "فایل رد و از صف حذف شد."
-          },
+          "success": { "en": "The file was rejected and removed from the queue.", "fa": "فایل رد و از صف حذف شد." },
           "redirect": "/p/intake"
         }
       },
       "intake-route": {
         "version": 1,
-        "title": {
-          "en": "Route an intake file",
-          "fa": "مسیریابی فایل دریافتی"
-        },
-        "description": {
-          "en": "Route an intake file",
-          "fa": "مسیریابی فایل دریافتی"
-        },
+        "title": { "en": "Route an intake file", "fa": "مسیریابی فایل دریافتی" },
+        "description": { "en": "Route an intake file", "fa": "مسیریابی فایل دریافتی" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -980,49 +449,23 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "ai.file",
-                  "match": {
-                    "id": "id"
-                  },
-                  "missing": {
-                    "en": "The file is not in the intake queue.",
-                    "fa": "فایل در صف دریافت نیست."
-                  },
-                  "where": {
-                    "intake-stage": {
-                      "null": false
-                    }
-                  }
+                  "match": { "id": "id" },
+                  "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
+                  "where": { "intake-stage": { "null": false } }
                 },
-                "values": {
-                  "id": "field:attachmentId"
-                }
+                "values": { "id": "field:attachmentId" }
               },
               {
                 "as": "c",
                 "handler": "values.compute",
                 "parameters": {
                   "refuse": [
-                    {
-                      "when": "isEmpty(values.targetModule)",
-                      "message": {
-                        "en": "Choose the target module.",
-                        "fa": "ماژول مقصد را انتخاب کنید."
-                      }
-                    },
+                    { "when": "isEmpty(values.targetModule)", "message": { "en": "Choose the target module.", "fa": "ماژول مقصد را انتخاب کنید." } },
                     {
                       "when": "not isEmpty(values.routed)",
-                      "message": {
-                        "en": "The file already has a record in its module.",
-                        "fa": "این فایل از قبل در ماژول خود رکورد دارد."
-                      }
+                      "message": { "en": "The file already has a record in its module.", "fa": "این فایل از قبل در ماژول خود رکورد دارد." }
                     },
-                    {
-                      "when": "isEmpty(values.projectId) and isEmpty(values.own)",
-                      "message": {
-                        "en": "The project is not known.",
-                        "fa": "پروژه مشخص نیست."
-                      }
-                    }
+                    { "when": "isEmpty(values.projectId) and isEmpty(values.own)", "message": { "en": "The project is not known.", "fa": "پروژه مشخص نیست." } }
                   ],
                   "values": {
                     "project": "isEmpty(values.projectId) ? values.own : values.projectId",
@@ -1048,22 +491,8 @@
                 "as": "d",
                 "handler": "record.read",
                 "when": "not isEmpty(values.disciplineCode)",
-                "parameters": {
-                  "recordType": "organization.discipline",
-                  "match": {
-                    "code": "code"
-                  },
-                  "where": {
-                    "code": {
-                      "null": false
-                    }
-                  },
-                  "allRows": true,
-                  "optional": true
-                },
-                "values": {
-                  "code": "field:disciplineCode"
-                }
+                "parameters": { "recordType": "organization.discipline", "match": { "code": "code" }, "where": { "code": { "null": false } }, "allRows": true, "optional": true },
+                "values": { "code": "field:disciplineCode" }
               },
               {
                 "as": "doc",
@@ -1081,13 +510,7 @@
                     "rev": "revision-no",
                     "purpose": "issue-purpose"
                   },
-                  "defaults": {
-                    "document-kind": "Engineering",
-                    "status": "Draft",
-                    "ai-stage": "Classified",
-                    "frozen": false,
-                    "on-hold": false
-                  }
+                  "defaults": { "document-kind": "Engineering", "status": "Draft", "ai-stage": "Classified", "frozen": false, "on-hold": false }
                 },
                 "values": {
                   "project": "step:c.project",
@@ -1104,10 +527,7 @@
                 "as": "vdr",
                 "handler": "action.run",
                 "when": "values.targetModule == 'VDR'",
-                "parameters": {
-                  "action": "vdr-intake-create",
-                  "askWhenRun": true
-                },
+                "parameters": { "action": "vdr-intake-create", "askWhenRun": true },
                 "values": {
                   "projectId": "step:c.project",
                   "vendorName": "step:c.by",
@@ -1121,60 +541,29 @@
               {
                 "as": "m",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc"
-                  }
-                },
-                "values": {
-                  "doc": "step:doc.id",
-                  "vdr": "step:vdr.item.id"
-                }
+                "parameters": { "values": { "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc" } },
+                "values": { "doc": "step:doc.id", "vdr": "step:vdr.item.id" }
               },
               {
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "ai.file",
-                  "where": {
-                    "id": "param:id"
-                  },
-                  "set": {
-                    "routed-module": "values.targetModule",
-                    "routed-id": "values.made",
-                    "intake-stage": "'Routed'"
-                  }
+                  "where": { "id": "param:id" },
+                  "set": { "routed-module": "values.targetModule", "routed-id": "values.made", "intake-stage": "'Routed'" }
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "targetModule": "field:targetModule",
-                  "made": "step:m.made"
-                }
+                "values": { "id": "field:attachmentId", "targetModule": "field:targetModule", "made": "step:m.made" }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.file",
-                  "where": {
-                    "id": "param:id"
-                  },
-                  "set": {
-                    "document": "values.doc"
-                  }
-                },
-                "values": {
-                  "id": "field:attachmentId",
-                  "doc": "step:doc.id"
-                },
+                "parameters": { "recordType": "ai.file", "where": { "id": "param:id" }, "set": { "document": "values.doc" } },
+                "values": { "id": "field:attachmentId", "doc": "step:doc.id" },
                 "when": "not isEmpty(steps.doc.id)"
               },
               {
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "ai.classification",
-                  "where": {
-                    "file": "param:id",
-                    "review-status": "Draft"
-                  },
+                  "where": { "file": "param:id", "review-status": "Draft" },
                   "set": {
                     "review-status": "'Approved'",
                     "target-module": "values.targetModule",
@@ -1182,17 +571,9 @@
                     "reviewed-by": "values.user",
                     "reviewed-at": "now()"
                   },
-                  "first": {
-                    "order": "id",
-                    "desc": true
-                  }
+                  "first": { "order": "id", "desc": true }
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "targetModule": "field:targetModule",
-                  "doc": "step:doc.id",
-                  "user": "context:userId"
-                }
+                "values": { "id": "field:attachmentId", "targetModule": "field:targetModule", "doc": "step:doc.id", "user": "context:userId" }
               },
               {
                 "handler": "record.create-rows",
@@ -1200,10 +581,7 @@
                 "parameters": {
                   "recordType": "reliability.engineering-relationship",
                   "source": "intake-named-documents",
-                  "args": {
-                    "id": "param:id",
-                    "project": "param:project"
-                  },
+                  "args": { "id": "param:id", "project": "param:project" },
                   "maxRows": 2000,
                   "values": {
                     "source-type": "'Document'",
@@ -1217,11 +595,7 @@
                   },
                   "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "project": "step:c.project",
-                  "made": "step:m.made"
-                }
+                "values": { "id": "field:attachmentId", "project": "step:c.project", "made": "step:m.made" }
               },
               {
                 "handler": "record.create-rows",
@@ -1229,10 +603,7 @@
                 "parameters": {
                   "recordType": "reliability.engineering-relationship",
                   "source": "intake-named-vendor-documents",
-                  "args": {
-                    "id": "param:id",
-                    "project": "param:project"
-                  },
+                  "args": { "id": "param:id", "project": "param:project" },
                   "maxRows": 2000,
                   "values": {
                     "source-type": "'Document'",
@@ -1246,11 +617,7 @@
                   },
                   "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "project": "step:c.project",
-                  "made": "step:m.made"
-                }
+                "values": { "id": "field:attachmentId", "project": "step:c.project", "made": "step:m.made" }
               },
               {
                 "handler": "record.create-rows",
@@ -1258,10 +625,7 @@
                 "parameters": {
                   "recordType": "reliability.engineering-relationship",
                   "source": "intake-named-equipment",
-                  "args": {
-                    "id": "param:id",
-                    "project": "param:project"
-                  },
+                  "args": { "id": "param:id", "project": "param:project" },
                   "maxRows": 2000,
                   "values": {
                     "source-type": "'Document'",
@@ -1275,18 +639,11 @@
                   },
                   "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "project": "step:c.project",
-                  "made": "step:m.made"
-                }
+                "values": { "id": "field:attachmentId", "project": "step:c.project", "made": "step:m.made" }
               }
             ]
           },
-          "success": {
-            "en": "The file was routed.",
-            "fa": "فایل مسیریابی شد."
-          },
+          "success": { "en": "The file was routed.", "fa": "فایل مسیریابی شد." },
           "redirect": "/p/intake"
         }
       }

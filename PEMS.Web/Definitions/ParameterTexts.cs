@@ -36,8 +36,22 @@ public sealed partial class ParameterSettings
     public static JsonNode WithTexts(JsonNode node, Func<string, JsonObject?> texts)
     {
         var text = NamedTexts().Replace(node.ToJsonString(PemsJson.Options), m => $"\"texts\":{texts(m.Groups["field"].Value)?.ToJsonString(PemsJson.Options) ?? "null"}");
-        return JsonNode.Parse(NamedChoices().Replace(text, m => $"[{string.Join(", ", (texts(m.Groups["field"].Value) ?? []).Select(v => $"'{Word(v.Key)}'"))}]"))!;
+        return JsonNode.Parse(NamedChoices().Replace(text, m => Listed((texts(m.Groups["field"].Value) ?? []).Select(v => v.Key))))!;
     }
+
+    /// <summary>
+    /// SCRUM-1427: the <paramref name="rules"/> of a model with <c>choices['shop.order.kind']</c> of its own fields replaced by their values, so a rule holds no list of its own. A field without choices stays
+    /// as it is written and fails the check of the expression; <paramref name="model"/> is left out where the model has no key yet (the check of a draft). Pure.
+    /// </summary>
+    public static JsonNode? WithChoices(JsonNode? rules, IReadOnlyList<RecordField> fields, string? model = null)
+        => rules is null ? null : JsonNode.Parse(NamedChoices().Replace(rules.ToJsonString(PemsJson.Options), m =>
+        {
+            var named = m.Groups["field"].Value.Split('.');
+            var choices = model is null || model == $"{named[0]}.{named[1]}" ? fields.FirstOrDefault(f => f.Name == named[2])?.Choices : null;
+            return choices is { Count: > 0 } ? Listed(choices.Select(c => c.Value)) : m.Value;
+        }));
+
+    private static string Listed(IEnumerable<string> values) => $"[{string.Join(", ", values.Select(v => $"'{Word(v)}'"))}]";
 
     /// <summary>A value inside the quotes of an expression that itself stands in JSON.</summary>
     private static string Word(string value) => JsonValue.Create(value.Replace("\\", "\\\\").Replace("'", "\\'")).ToJsonString(PemsJson.Options)[1..^1];

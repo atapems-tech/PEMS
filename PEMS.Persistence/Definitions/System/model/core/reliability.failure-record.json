@@ -286,78 +286,6 @@
           }
         }
       },
-      "reliability-data-quality": {
-        "title": { "en": "Reliability data quality", "fa": "کیفیت داده قابلیت اطمینان" },
-        "permission": "Reliability.View",
-        "parts": {
-          "content": [
-            {
-              "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
-            },
-            {
-              "id": "quality",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "quality",
-                "url": "/d/rel-data-quality",
-                "idField": "totalActiveEquipment",
-                "columns": [
-                  { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 130, "type": "number" },
-                  { "key": "equipmentWithFailureHistory", "header": { "en": "With failure history", "fa": "دارای سابقه خرابی" }, "width": 150, "type": "number" },
-                  { "key": "totalFailureRecords", "header": { "en": "Failure records", "fa": "رکورد خرابی" }, "width": 120, "type": "number" },
-                  { "key": "failureRecordsWithoutFailureMode", "header": { "en": "No failure mode", "fa": "بدون حالت خرابی" }, "width": 130, "type": "number" },
-                  { "key": "failureRecordsWithoutFailureCause", "header": { "en": "No cause", "fa": "بدون علت" }, "width": 100, "type": "number" },
-                  { "key": "failureRecordsWithoutDowntimeHours", "header": { "en": "No downtime", "fa": "بدون توقف" }, "width": 110, "type": "number" },
-                  { "key": "failureRecordsWithInvalidDate", "header": { "en": "Invalid date", "fa": "تاریخ نامعتبر" }, "width": 110, "type": "number" },
-                  {
-                    "key": "failureRecordsLinkedToWorkOrderMissingDuration",
-                    "header": { "en": "Work order without duration", "fa": "دستور کار بدون مدت" },
-                    "width": 170,
-                    "type": "number"
-                  },
-                  { "key": "failureRecordsWithNegativeDuration", "header": { "en": "Negative duration", "fa": "مدت منفی" }, "width": 110, "type": "number" },
-                  {
-                    "key": "equipmentReliabilityCoveragePercent",
-                    "header": { "en": "Reliability coverage (%)", "fa": "پوشش قابلیت اطمینان" },
-                    "width": 170,
-                    "type": "number"
-                  },
-                  { "key": "failureTaxonomyCoveragePercent", "header": { "en": "Taxonomy coverage (%)", "fa": "پوشش طبقه‌بندی خرابی" }, "width": 170, "type": "number" },
-                  { "key": "repairDataCoveragePercent", "header": { "en": "Repair data coverage (%)", "fa": "پوشش داده تعمیر" }, "width": 170, "type": "number" },
-                  { "key": "totalWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "width": 100, "type": "number" },
-                  { "key": "workOrdersMissingWorkOrderType", "header": { "en": "Missing type", "fa": "بدون نوع" }, "width": 100, "type": "number" },
-                  { "key": "completedOrClosedWorkOrders", "header": { "en": "Completed or closed", "fa": "تکمیل/بسته" }, "width": 130, "type": "number" },
-                  { "key": "workOrdersMissingCompletionDate", "header": { "en": "Missing completion date", "fa": "بدون تاریخ تکمیل" }, "width": 150, "type": "number" },
-                  { "key": "equipmentWithCriticality", "header": { "en": "With criticality", "fa": "دارای بحرانی‌بودن" }, "width": 140, "type": "number" },
-                  { "key": "equipmentWithMaintenanceStrategy", "header": { "en": "With strategy", "fa": "دارای استراتژی" }, "width": 130, "type": "number" },
-                  { "key": "equipmentWithMaintenancePlan", "header": { "en": "With plan", "fa": "دارای برنامه" }, "width": 110, "type": "number" },
-                  { "key": "maintenanceTypeCompletenessPercent", "header": { "en": "Type completeness (%)", "fa": "کامل‌بودن نوع" }, "width": 150, "type": "number" },
-                  { "key": "workOrderCompletionCoveragePercent", "header": { "en": "Completion coverage (%)", "fa": "پوشش تکمیل" }, "width": 150, "type": "number" },
-                  { "key": "criticalityCoveragePercent", "header": { "en": "Criticality coverage (%)", "fa": "پوشش بحرانی‌بودن" }, "width": 160, "type": "number" },
-                  { "key": "maintenanceStrategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی" }, "width": 150, "type": "number" },
-                  { "key": "maintenancePlanCoveragePercent", "header": { "en": "Plan coverage (%)", "fa": "پوشش برنامه" }, "width": 140, "type": "number" }
-                ]
-              }
-            }
-          ]
-        }
-      },
       "reliability-equipment-profile": {
         "title": { "en": "Equipment intelligence", "fa": "هوشمندی تجهیز" },
         "permission": "Reliability.View",
@@ -491,7 +419,7 @@
                     "anyLinkedJobPlanRequiresPermit": "row.permits > 0",
                     "anyLinkedJobPlanRequiresLOTO": "row.lotos > 0",
                     "isBadActor": "row.failureCount > 0",
-                    "weibullDataStatus": "if(row.failures >= 5 and row.intervals >= 4, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
+                    "weibullDataStatus": "if(row.failures >= settings['reliability.settings']['weibull-failures-min'] and row.intervals >= settings['reliability.settings']['weibull-intervals-min'], if(row.intervals >= settings['reliability.settings']['weibull-intervals-ready'], 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
                     "conditionMonitoringStatus": "if(row.conditionReadings > 0, 'PARTIAL', 'NOT_READY')"
                   }
                 }
@@ -507,12 +435,7 @@
           "equipment-tags": {
             "title": { "en": "Tags of the equipment", "fa": "تگ تجهیزها" },
             "provider": "record",
-            "parameters": {
-              "recordType": "assets.equipment",
-              "permission": "Reliability.View",
-              "fields": ["tag-number"],
-              "as": { "tagNumber": "tag-number", "equipmentId": "id" }
-            }
+            "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "fields": ["tag-number"], "as": { "tagNumber": "tag-number", "equipmentId": "id" } }
           },
           "condition-equipment-readings": {
             "title": { "en": "Readings per equipment", "fa": "قرائت‌های هر تجهیز" },
@@ -691,9 +614,85 @@
             "stages": [{ "sort": ["failureDate"] }]
           }
         }
+      }
+    },
+    "views": {
+      "reliability-data-quality": {
+        "title": { "en": "Reliability data quality", "fa": "کیفیت داده قابلیت اطمینان" },
+        "layout": "detail-page",
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                ]
+              }
+            },
+            {
+              "id": "quality",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "quality",
+                "url": "/d/rel-data-quality",
+                "idField": "totalActiveEquipment",
+                "columns": [
+                  { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 130, "type": "number" },
+                  { "key": "equipmentWithFailureHistory", "header": { "en": "With failure history", "fa": "دارای سابقه خرابی" }, "width": 150, "type": "number" },
+                  { "key": "totalFailureRecords", "header": { "en": "Failure records", "fa": "رکورد خرابی" }, "width": 120, "type": "number" },
+                  { "key": "failureRecordsWithoutFailureMode", "header": { "en": "No failure mode", "fa": "بدون حالت خرابی" }, "width": 130, "type": "number" },
+                  { "key": "failureRecordsWithoutFailureCause", "header": { "en": "No cause", "fa": "بدون علت" }, "width": 100, "type": "number" },
+                  { "key": "failureRecordsWithoutDowntimeHours", "header": { "en": "No downtime", "fa": "بدون توقف" }, "width": 110, "type": "number" },
+                  { "key": "failureRecordsWithInvalidDate", "header": { "en": "Invalid date", "fa": "تاریخ نامعتبر" }, "width": 110, "type": "number" },
+                  {
+                    "key": "failureRecordsLinkedToWorkOrderMissingDuration",
+                    "header": { "en": "Work order without duration", "fa": "دستور کار بدون مدت" },
+                    "width": 170,
+                    "type": "number"
+                  },
+                  { "key": "failureRecordsWithNegativeDuration", "header": { "en": "Negative duration", "fa": "مدت منفی" }, "width": 110, "type": "number" },
+                  {
+                    "key": "equipmentReliabilityCoveragePercent",
+                    "header": { "en": "Reliability coverage (%)", "fa": "پوشش قابلیت اطمینان" },
+                    "width": 170,
+                    "type": "number"
+                  },
+                  { "key": "failureTaxonomyCoveragePercent", "header": { "en": "Taxonomy coverage (%)", "fa": "پوشش طبقه‌بندی خرابی" }, "width": 170, "type": "number" },
+                  { "key": "repairDataCoveragePercent", "header": { "en": "Repair data coverage (%)", "fa": "پوشش داده تعمیر" }, "width": 170, "type": "number" },
+                  { "key": "totalWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "width": 100, "type": "number" },
+                  { "key": "workOrdersMissingWorkOrderType", "header": { "en": "Missing type", "fa": "بدون نوع" }, "width": 100, "type": "number" },
+                  { "key": "completedOrClosedWorkOrders", "header": { "en": "Completed or closed", "fa": "تکمیل/بسته" }, "width": 130, "type": "number" },
+                  { "key": "workOrdersMissingCompletionDate", "header": { "en": "Missing completion date", "fa": "بدون تاریخ تکمیل" }, "width": 150, "type": "number" },
+                  { "key": "equipmentWithCriticality", "header": { "en": "With criticality", "fa": "دارای بحرانی‌بودن" }, "width": 140, "type": "number" },
+                  { "key": "equipmentWithMaintenanceStrategy", "header": { "en": "With strategy", "fa": "دارای استراتژی" }, "width": 130, "type": "number" },
+                  { "key": "equipmentWithMaintenancePlan", "header": { "en": "With plan", "fa": "دارای برنامه" }, "width": 110, "type": "number" },
+                  { "key": "maintenanceTypeCompletenessPercent", "header": { "en": "Type completeness (%)", "fa": "کامل‌بودن نوع" }, "width": 150, "type": "number" },
+                  { "key": "workOrderCompletionCoveragePercent", "header": { "en": "Completion coverage (%)", "fa": "پوشش تکمیل" }, "width": 150, "type": "number" },
+                  { "key": "criticalityCoveragePercent", "header": { "en": "Criticality coverage (%)", "fa": "پوشش بحرانی‌بودن" }, "width": 160, "type": "number" },
+                  { "key": "maintenanceStrategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی" }, "width": 150, "type": "number" },
+                  { "key": "maintenancePlanCoveragePercent", "header": { "en": "Plan coverage (%)", "fa": "پوشش برنامه" }, "width": 140, "type": "number" }
+                ]
+              }
+            }
+          ]
+        }
       },
       "reliability-intelligence": {
         "title": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" },
+        "layout": "detail-page",
         "permission": "Reliability.View",
         "parts": {
           "content": [
@@ -925,7 +924,7 @@
         },
         "reads": {
           "rel-effectiveness": {
-            "title": { "en": "Maintenance of the last 90 days against the 90 days before", "fa": "نگهداری ۹۰ روز گذشته در برابر ۹۰ روز پیش از آن" },
+            "title": { "fa": "نگهداری بازه‌ی گذشته در برابر بازه‌ی پیش از آن", "en": "Maintenance of the last window against the window before" },
             "permission": "Reliability.View",
             "provider": "rows-pipeline",
             "source": "failure-steps",
@@ -935,12 +934,31 @@
                 "group": {
                   "by": [],
                   "measures": {
-                    "currentPeriodFailureCount": { "calc": "count", "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()" },
-                    "priorPeriodFailureCount": { "calc": "count", "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)" },
-                    "currentPeriodDowntimeHours": { "calc": "sum", "of": "downtimeHours", "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()" },
-                    "priorPeriodDowntimeHours": { "calc": "sum", "of": "downtimeHours", "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)" },
-                    "currentPeriodAverageMTTRHours": { "calc": "avg", "of": "repairHours", "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()" },
-                    "priorPeriodAverageMTTRHours": { "calc": "avg", "of": "repairHours", "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)" }
+                    "currentPeriodFailureCount": { "calc": "count", "when": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" },
+                    "priorPeriodFailureCount": {
+                      "calc": "count",
+                      "when": "row.failureDate >= addHours(now(), -48 * settings['reliability.settings']['window-days']) and row.failureDate < addHours(now(), -24 * settings['reliability.settings']['window-days'])"
+                    },
+                    "currentPeriodDowntimeHours": {
+                      "calc": "sum",
+                      "of": "downtimeHours",
+                      "when": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()"
+                    },
+                    "priorPeriodDowntimeHours": {
+                      "calc": "sum",
+                      "of": "downtimeHours",
+                      "when": "row.failureDate >= addHours(now(), -48 * settings['reliability.settings']['window-days']) and row.failureDate < addHours(now(), -24 * settings['reliability.settings']['window-days'])"
+                    },
+                    "currentPeriodAverageMTTRHours": {
+                      "calc": "avg",
+                      "of": "repairHours",
+                      "when": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()"
+                    },
+                    "priorPeriodAverageMTTRHours": {
+                      "calc": "avg",
+                      "of": "repairHours",
+                      "when": "row.failureDate >= addHours(now(), -48 * settings['reliability.settings']['window-days']) and row.failureDate < addHours(now(), -24 * settings['reliability.settings']['window-days'])"
+                    }
                   }
                 }
               },
@@ -954,33 +972,38 @@
               },
               {
                 "compute": {
-                  "windowDays": "90",
-                  "failureFrequencyTrend": "if(isEmpty(row.currentPeriodFailureCount) or isEmpty(row.priorPeriodFailureCount), 'INSUFFICIENT_DATA', if(row.priorPeriodFailureCount == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100) < 10, 'STABLE', if(row.currentPeriodFailureCount > row.priorPeriodFailureCount, 'WORSENING', 'IMPROVING'))))",
-                  "mttrTrend": "if(isEmpty(row.currentPeriodAverageMTTRHours) or isEmpty(row.priorPeriodAverageMTTRHours), 'INSUFFICIENT_DATA', if(row.priorPeriodAverageMTTRHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100) < 10, 'STABLE', if(row.currentPeriodAverageMTTRHours > row.priorPeriodAverageMTTRHours, 'WORSENING', 'IMPROVING'))))",
-                  "downtimeTrend": "if(isEmpty(row.currentPeriodDowntimeHours) or isEmpty(row.priorPeriodDowntimeHours), 'INSUFFICIENT_DATA', if(row.priorPeriodDowntimeHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100) < 10, 'STABLE', if(row.currentPeriodDowntimeHours > row.priorPeriodDowntimeHours, 'WORSENING', 'IMPROVING'))))"
+                  "windowDays": "settings['reliability.settings']['window-days']",
+                  "failureFrequencyTrend": "if(isEmpty(row.currentPeriodFailureCount) or isEmpty(row.priorPeriodFailureCount), 'INSUFFICIENT_DATA', if(row.priorPeriodFailureCount == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodFailureCount > row.priorPeriodFailureCount, 'WORSENING', 'IMPROVING'))))",
+                  "mttrTrend": "if(isEmpty(row.currentPeriodAverageMTTRHours) or isEmpty(row.priorPeriodAverageMTTRHours), 'INSUFFICIENT_DATA', if(row.priorPeriodAverageMTTRHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodAverageMTTRHours > row.priorPeriodAverageMTTRHours, 'WORSENING', 'IMPROVING'))))",
+                  "downtimeTrend": "if(isEmpty(row.currentPeriodDowntimeHours) or isEmpty(row.priorPeriodDowntimeHours), 'INSUFFICIENT_DATA', if(row.priorPeriodDowntimeHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodDowntimeHours > row.priorPeriodDowntimeHours, 'WORSENING', 'IMPROVING'))))"
                 }
               }
             ]
           },
           "recent-repeat-total": {
-            "title": { "en": "Repeat failures of the last 90 days", "fa": "خرابی‌های تکراری ۹۰ روز گذشته" },
+            "title": { "fa": "خرابی‌های تکراری بازه‌ی گذشته", "en": "Repeat failures of the last window" },
             "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
-              { "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()" },
+              { "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" },
               { "compute": { "key": "if(not isEmpty(row.modeName), row.modeName, text(row.failureMode))" } },
               { "group": { "by": ["equipmentId", "key"], "measures": { "times": { "calc": "count" } } } },
-              { "group": { "by": [], "measures": { "repeatFailureGroupCount": { "calc": "count", "when": "row.times >= 2" } } } }
+              {
+                "group": {
+                  "by": [],
+                  "measures": { "repeatFailureGroupCount": { "calc": "count", "when": "row.times >= settings['reliability.settings']['repeat-failures-min']" } }
+                }
+              }
             ]
           },
           "recent-pm-total": {
-            "title": { "en": "Compliance of the last 90 days", "fa": "انطباق ۹۰ روز گذشته" },
+            "title": { "fa": "انطباق بازه‌ی گذشته", "en": "Compliance of the last window" },
             "provider": "rows-pipeline",
             "source": "pm-work-states",
             "maxRows": 50000,
             "stages": [
-              { "where": "not isEmpty(row.dueDate) and row.dueDate >= addHours(now(), -2160) and row.dueDate <= now()" },
+              { "where": "not isEmpty(row.dueDate) and row.dueDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.dueDate <= now()" },
               {
                 "group": {
                   "by": [],
@@ -1000,12 +1023,12 @@
             ]
           },
           "recent-kind-total": {
-            "title": { "en": "Kinds of work of the last 90 days", "fa": "نوع کارهای ۹۰ روز گذشته" },
+            "title": { "fa": "نوع کارهای بازه‌ی گذشته", "en": "Kinds of work of the last window" },
             "provider": "rows-pipeline",
             "source": "work-order-kinds",
             "maxRows": 50000,
             "stages": [
-              { "where": "row.createdDate >= addHours(now(), -2160) and row.createdDate <= now()" },
+              { "where": "row.createdDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.createdDate <= now()" },
               {
                 "group": {
                   "by": [],
@@ -1026,261 +1049,9 @@
           }
         }
       },
-      "reliability-ram": {
-        "title": { "en": "RAM and Weibull", "fa": "RAM و وایبول" },
-        "permission": "Reliability.View",
-        "parts": {
-          "content": [
-            {
-              "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-simulation?id={{params.id}}", "text": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" } },
-                  { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }
-                ]
-              }
-            },
-            {
-              "id": "ram",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "ram",
-                "url": "/d/rel-ram?f.id={{params.id|url}}",
-                "idField": "tagNumber",
-                "columns": [
-                  { "key": "tagNumber", "width": 130 },
-                  { "key": "reliabilityDataStatus", "header": { "en": "Reliability data", "fa": "داده قابلیت اطمینان" }, "width": 150 },
-                  { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
-                  { "key": "failureRateLambdaPerHour", "header": { "en": "Failure rate (1/h)", "fa": "نرخ خرابی" }, "width": 140, "type": "number" },
-                  { "key": "failureSampleSize", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
-                  { "key": "maintainabilityDataStatus", "header": { "en": "Maintainability data", "fa": "داده تعمیرپذیری" }, "width": 160 },
-                  { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
-                  { "key": "inherentAvailabilityDataStatus", "header": { "en": "Inherent availability data", "fa": "داده دسترس‌پذیری ذاتی" }, "width": 190 },
-                  { "key": "inherentAvailabilityPercent", "header": { "en": "Inherent availability (%)", "fa": "دسترس‌پذیری ذاتی" }, "width": 160, "type": "number" },
-                  { "key": "operationalAvailabilityDataStatus", "header": { "en": "Operational availability data", "fa": "داده دسترس‌پذیری عملیاتی" }, "width": 200 },
-                  {
-                    "key": "operationalAvailabilityPercent",
-                    "header": { "en": "Operational availability (%)", "fa": "دسترس‌پذیری عملیاتی" },
-                    "width": 170,
-                    "type": "number"
-                  },
-                  { "key": "totalDowntimeHoursConsidered", "header": { "en": "Downtime considered (h)", "fa": "توقف لحاظ‌شده" }, "width": 160, "type": "number" },
-                  { "key": "calendarWindowHoursConsidered", "header": { "en": "Window (h)", "fa": "پنجره" }, "width": 100, "type": "number" },
-                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 220 }
-                ]
-              }
-            },
-            {
-              "id": "weibull",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "weibull",
-                "url": "/d/rel-weibull?f.id={{params.id|url}}",
-                "idField": "tagNumber",
-                "columns": [
-                  { "key": "tagNumber", "width": 130 },
-                  { "key": "sampleSize", "header": { "en": "Sample", "fa": "نمونه" }, "width": 90, "type": "number" },
-                  { "key": "requiredMinimumSample", "header": { "en": "Required sample", "fa": "نمونه لازم" }, "width": 120, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
-                  { "key": "reason", "width": 240 },
-                  { "key": "beta", "header": { "en": "Beta", "fa": "بتا" }, "width": 90, "type": "number" },
-                  { "key": "eta", "header": { "en": "Eta", "fa": "اتا" }, "width": 90, "type": "number" },
-                  { "key": "betaInterpretation", "header": { "en": "Interpretation", "fa": "تفسیر" }, "width": 220 },
-                  { "key": "rSquared", "header": { "en": "R squared", "fa": "R²" }, "width": 90, "type": "number" },
-                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 220 },
-                  { "key": "methodologyVersion", "header": { "en": "Method", "fa": "روش" }, "width": 120 }
-                ]
-              }
-            }
-          ]
-        },
-        "reads": {
-          "rel-ram": {
-            "title": { "en": "Reliability, maintainability and availability of one equipment", "fa": "قابلیت اطمینان، تعمیرپذیری و دسترس‌پذیری یک تجهیز" },
-            "permission": "Reliability.View",
-            "provider": "rows-pipeline",
-            "source": "equipment-one",
-            "args": { "id": "param:id" },
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "equipmentId": "row.id" } },
-              {
-                "join": {
-                  "source": "equipment-failure-totals",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": {
-                    "failureCount": "failureCount",
-                    "firstFailureDate": "firstFailureDate",
-                    "lastFailureDate": "lastFailureDate",
-                    "totalDowntimeHours": "totalDowntimeHours",
-                    "mttrHours": "mttrHours",
-                    "mtbfHours": "mtbfHours",
-                    "availabilityPercent": "availabilityPercent"
-                  },
-                  "args": { "equipmentId": "param:id" }
-                }
-              },
-              {
-                "compute": {
-                  "failureSampleSize": "coalesce(row.failureCount, 0)",
-                  "now": "now()",
-                  "sinceFirst": { "calc": "hours", "from": "firstFailureDate", "to": "now" },
-                  "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
-                  "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
-                  "inherentAvailabilityPercent": "row.availabilityPercent",
-                  "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
-                  "totalDowntimeHoursConsidered": "if(row.inWindow, row.totalDowntimeHours, null)",
-                  "operationalAvailabilityPercent": "if(row.inWindow, max(0, 100 * (1 - row.totalDowntimeHours / row.sinceFirst)), null)",
-                  "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
-                  "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
-                  "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
-                  "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
-                  "provenance": "'CALCULATED'"
-                }
-              }
-            ]
-          },
-          "rel-weibull": {
-            "title": { "en": "Weibull fit of one equipment", "fa": "برازش وایبل یک تجهیز" },
-            "permission": "Reliability.View",
-            "provider": "rows-pipeline",
-            "source": "equipment-one",
-            "args": { "id": "param:id" },
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "equipmentId": "row.id" } },
-              {
-                "join": {
-                  "source": "weibull-fit",
-                  "columns": { "failures": "failures", "intervals": "intervals", "fitBeta": "beta", "fitEta": "eta", "fitRSquared": "rSquared" },
-                  "args": { "equipmentId": "param:id" }
-                }
-              },
-              {
-                "compute": {
-                  "requiredMinimumSample": "5",
-                  "enough": "row.failures >= 5 and row.intervals >= 4",
-                  "sampleSize": "if(row.failures < 5, max(0, row.failures - 1), row.intervals)",
-                  "dataStatus": "if(row.enough, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
-                  "beta": "if(row.enough, row.fitBeta, null)",
-                  "eta": "if(row.enough, row.fitEta, null)",
-                  "rSquared": "if(row.enough, row.fitRSquared, null)",
-                  "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < 0.9, 'Decreasing failure rate (infant mortality / early-life pattern)', if(row.beta <= 1.1, 'Approximately constant failure rate (random failures)', 'Increasing failure rate (wear-out pattern)'))), null)",
-                  "reason": "if(row.failures < 5, 'حداقل 5 رکورد خرابی واقعی برای برازش Weibull لازم است (فعلاً ' + text(row.failures) + ' رکورد موجود است).', if(row.intervals < 4, 'پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر (' + text(row.intervals) + ') کمتر از حداقل لازم است.', if(row.intervals < 7, 'نمونه کوچک است (' + text(row.intervals) + ' فاصله) - پارامترها را فقط جهت‌نما در نظر بگیرید، نه قطعی.', null)))",
-                  "provenance": "'CALCULATED'",
-                  "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'"
-                }
-              }
-            ]
-          }
-        }
-      },
-      "reliability-simulation": {
-        "title": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" },
-        "permission": "Reliability.View",
-        "parts": {
-          "content": [
-            {
-              "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "sim-filters",
-                "resetUrl": "/p/reliability-simulation?id={{params.id}}",
-                "fields": [
-                  { "name": "id", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text", "value": "{{params.id}}" },
-                  { "name": "iterations", "label": { "en": "Iterations", "fa": "تعداد تکرار" }, "kind": "text", "value": "{{params.iterations}}" },
-                  { "name": "horizonHours", "label": { "en": "Horizon (hours)", "fa": "افق (ساعت)" }, "kind": "text", "value": "{{params.horizonHours}}" }
-                ]
-              }
-            },
-            {
-              "id": "simulation",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "simulation",
-                "url": "/d/rel-simulation?f.id={{params.id|url}}&f.iterations={{params.iterations|url}}&f.horizonHours={{params.horizonHours|url}}",
-                "idField": "equipmentId",
-                "columns": [
-                  { "key": "equipmentId", "header": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "width": 110, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
-                  { "key": "reason", "width": 240 },
-                  { "key": "iterations", "header": { "en": "Iterations", "fa": "تکرار" }, "width": 100, "type": "number" },
-                  { "key": "simulatedHorizonHours", "header": { "en": "Horizon (h)", "fa": "افق" }, "width": 100, "type": "number" },
-                  { "key": "meanAvailabilityPercent", "header": { "en": "Mean availability (%)", "fa": "میانگین دسترس‌پذیری" }, "width": 160, "type": "number" },
-                  { "key": "p10AvailabilityPercent", "header": { "en": "P10 (%)", "fa": "P10" }, "width": 90, "type": "number" },
-                  { "key": "p90AvailabilityPercent", "header": { "en": "P90 (%)", "fa": "P90" }, "width": 90, "type": "number" },
-                  { "key": "meanDowntimeHours", "header": { "en": "Mean downtime (h)", "fa": "میانگین توقف" }, "width": 140, "type": "number" },
-                  { "key": "meanFailureCount", "header": { "en": "Mean failures", "fa": "میانگین خرابی" }, "width": 120, "type": "number" },
-                  { "key": "inputBeta", "header": { "en": "Beta", "fa": "بتا" }, "width": 80, "type": "number" },
-                  { "key": "inputEta", "header": { "en": "Eta", "fa": "اتا" }, "width": 80, "type": "number" },
-                  { "key": "inputMTTRHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 90, "type": "number" },
-                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
-                  { "key": "methodologyNote", "header": { "en": "Method", "fa": "روش" }, "width": 260 }
-                ]
-              }
-            }
-          ]
-        },
-        "reads": {
-          "rel-simulation": {
-            "title": { "en": "Simulated availability of one equipment", "fa": "دسترس‌پذیری شبیه‌سازی‌شده‌ی یک تجهیز" },
-            "permission": "Reliability.View",
-            "provider": "rows-pipeline",
-            "source": "rel-weibull",
-            "args": { "id": "param:id" },
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "rel-ram", "match": { "equipmentId": "equipmentId" }, "columns": { "mttr": "mttrHours" }, "args": { "id": "param:id" } } },
-              {
-                "compute": {
-                  "iterations": "if(isEmpty(param.iterations), 1000, number(param.iterations))",
-                  "simulatedHorizonHours": "if(isEmpty(param.horizonHours), 8760, number(param.horizonHours))",
-                  "fitted": "row.dataStatus != 'INSUFFICIENT_DATA' and not isEmpty(row.beta) and not isEmpty(row.eta)",
-                  "repair": "not isEmpty(row.mttr) and coalesce(row.mttr, 0) > 0",
-                  "ready": "row.fitted and row.repair",
-                  "why": "row.reason",
-                  "inputBeta": "if(row.ready, row.beta, null)",
-                  "inputEta": "if(row.ready, row.eta, null)",
-                  "inputMTTRHours": "if(row.ready, row.mttr, null)",
-                  "seed": "row.equipmentId * 397 + row.iterations"
-                }
-              },
-              {
-                "simulate": {
-                  "shape": "inputBeta",
-                  "scale": "inputEta",
-                  "repairMean": "inputMTTRHours",
-                  "horizon": "simulatedHorizonHours",
-                  "runs": "iterations",
-                  "seed": "seed",
-                  "columns": {
-                    "meanAvailabilityPercent": "availability",
-                    "p10AvailabilityPercent": "availabilityP10",
-                    "p90AvailabilityPercent": "availabilityP90",
-                    "meanDowntimeHours": "downtime",
-                    "meanFailureCount": "stops"
-                  }
-                }
-              },
-              {
-                "compute": {
-                  "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
-                  "reason": "if(row.ready, null, if(row.fitted, 'MTTR واقعی هنوز از داده‌ی کافی محاسبه نشده - شبیه‌سازی بدون آن معنادار نیست.', 'پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - ' + if(isEmpty(row.why), 'داده‌ی خرابی کافی نیست.', row.why)))",
-                  "provenance": "'SIMULATED'",
-                  "methodologyNote": "'زمان بین خرابی از Weibull(β,η) برازش‌شده و زمان تعمیر از توزیع نمایی با میانگین MTTR واقعی نمونه‌برداری می‌شود - یک ساده‌سازی مستندشده، نه ادعای یک توزیع تعمیر واقعی اندازه‌گیری‌شده.'"
-                }
-              }
-            ]
-          }
-        }
-      },
       "reliability": {
         "title": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" },
+        "layout": "detail-page",
         "permission": "Reliability.View",
         "parts": {
           "content": [
@@ -1491,6 +1262,321 @@
               { "group": { "by": ["periodLabel"], "measures": { "failureCount": { "calc": "count" }, "totalDowntimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
               { "compute": { "periodStart": "row.periodLabel + '-01'" } },
               { "sort": ["periodLabel"] }
+            ]
+          }
+        }
+      },
+      "reliability-ram": {
+        "title": { "en": "RAM and Weibull", "fa": "RAM و وایبول" },
+        "layout": "detail-page",
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/reliability-simulation?id={{params.id}}", "text": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" } },
+                  { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }
+                ]
+              }
+            },
+            {
+              "id": "ram",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "ram",
+                "url": "/d/rel-ram?f.id={{params.id|url}}",
+                "idField": "tagNumber",
+                "columns": [
+                  { "key": "tagNumber", "width": 130 },
+                  { "key": "reliabilityDataStatus", "header": { "en": "Reliability data", "fa": "داده قابلیت اطمینان" }, "width": 150 },
+                  { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
+                  { "key": "failureRateLambdaPerHour", "header": { "en": "Failure rate (1/h)", "fa": "نرخ خرابی" }, "width": 140, "type": "number" },
+                  { "key": "failureSampleSize", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+                  { "key": "maintainabilityDataStatus", "header": { "en": "Maintainability data", "fa": "داده تعمیرپذیری" }, "width": 160 },
+                  { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
+                  { "key": "inherentAvailabilityDataStatus", "header": { "en": "Inherent availability data", "fa": "داده دسترس‌پذیری ذاتی" }, "width": 190 },
+                  { "key": "inherentAvailabilityPercent", "header": { "en": "Inherent availability (%)", "fa": "دسترس‌پذیری ذاتی" }, "width": 160, "type": "number" },
+                  { "key": "operationalAvailabilityDataStatus", "header": { "en": "Operational availability data", "fa": "داده دسترس‌پذیری عملیاتی" }, "width": 200 },
+                  {
+                    "key": "operationalAvailabilityPercent",
+                    "header": { "en": "Operational availability (%)", "fa": "دسترس‌پذیری عملیاتی" },
+                    "width": 170,
+                    "type": "number"
+                  },
+                  { "key": "totalDowntimeHoursConsidered", "header": { "en": "Downtime considered (h)", "fa": "توقف لحاظ‌شده" }, "width": 160, "type": "number" },
+                  { "key": "calendarWindowHoursConsidered", "header": { "en": "Window (h)", "fa": "پنجره" }, "width": 100, "type": "number" },
+                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 220 }
+                ]
+              }
+            },
+            {
+              "id": "weibull",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "weibull",
+                "url": "/d/rel-weibull?f.id={{params.id|url}}",
+                "idField": "tagNumber",
+                "columns": [
+                  { "key": "tagNumber", "width": 130 },
+                  { "key": "sampleSize", "header": { "en": "Sample", "fa": "نمونه" }, "width": 90, "type": "number" },
+                  { "key": "requiredMinimumSample", "header": { "en": "Required sample", "fa": "نمونه لازم" }, "width": 120, "type": "number" },
+                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "key": "reason", "width": 240 },
+                  { "key": "beta", "header": { "en": "Beta", "fa": "بتا" }, "width": 90, "type": "number" },
+                  { "key": "eta", "header": { "en": "Eta", "fa": "اتا" }, "width": 90, "type": "number" },
+                  { "key": "betaInterpretation", "header": { "en": "Interpretation", "fa": "تفسیر" }, "width": 220 },
+                  { "key": "rSquared", "header": { "en": "R squared", "fa": "R²" }, "width": 90, "type": "number" },
+                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 220 },
+                  { "key": "methodologyVersion", "header": { "en": "Method", "fa": "روش" }, "width": 120 }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "rel-ram": {
+            "title": { "en": "Reliability, maintainability and availability of one equipment", "fa": "قابلیت اطمینان، تعمیرپذیری و دسترس‌پذیری یک تجهیز" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "equipment-one",
+            "args": { "id": "param:id" },
+            "maxRows": 50000,
+            "stages": [
+              { "compute": { "equipmentId": "row.id" } },
+              {
+                "join": {
+                  "source": "equipment-failure-totals",
+                  "match": { "equipmentId": "equipmentId" },
+                  "columns": {
+                    "failureCount": "failureCount",
+                    "firstFailureDate": "firstFailureDate",
+                    "lastFailureDate": "lastFailureDate",
+                    "totalDowntimeHours": "totalDowntimeHours",
+                    "mttrHours": "mttrHours",
+                    "mtbfHours": "mtbfHours",
+                    "availabilityPercent": "availabilityPercent"
+                  },
+                  "args": { "equipmentId": "param:id" }
+                }
+              },
+              {
+                "compute": {
+                  "failureSampleSize": "coalesce(row.failureCount, 0)",
+                  "now": "now()",
+                  "sinceFirst": { "calc": "hours", "from": "firstFailureDate", "to": "now" },
+                  "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
+                  "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
+                  "inherentAvailabilityPercent": "row.availabilityPercent",
+                  "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
+                  "totalDowntimeHoursConsidered": "if(row.inWindow, row.totalDowntimeHours, null)",
+                  "operationalAvailabilityPercent": "if(row.inWindow, max(0, 100 * (1 - row.totalDowntimeHours / row.sinceFirst)), null)",
+                  "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
+                  "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
+                  "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
+                  "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
+                  "provenance": "'CALCULATED'"
+                }
+              }
+            ]
+          },
+          "rel-weibull": {
+            "title": { "en": "Weibull fit of one equipment", "fa": "برازش وایبل یک تجهیز" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "equipment-one",
+            "args": { "id": "param:id" },
+            "maxRows": 50000,
+            "stages": [
+              { "compute": { "equipmentId": "row.id" } },
+              {
+                "join": {
+                  "source": "weibull-fit",
+                  "columns": { "failures": "failures", "intervals": "intervals", "fitBeta": "beta", "fitEta": "eta", "fitRSquared": "rSquared" },
+                  "args": { "equipmentId": "param:id" }
+                }
+              },
+              {
+                "compute": {
+                  "requiredMinimumSample": "settings['reliability.settings']['weibull-failures-min']",
+                  "enough": "row.failures >= settings['reliability.settings']['weibull-failures-min'] and row.intervals >= settings['reliability.settings']['weibull-intervals-min']",
+                  "sampleSize": "if(row.failures < settings['reliability.settings']['weibull-failures-min'], max(0, row.failures - 1), row.intervals)",
+                  "dataStatus": "if(row.enough, if(row.intervals >= settings['reliability.settings']['weibull-intervals-ready'], 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
+                  "beta": "if(row.enough, row.fitBeta, null)",
+                  "eta": "if(row.enough, row.fitEta, null)",
+                  "rSquared": "if(row.enough, row.fitRSquared, null)",
+                  "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < settings['reliability.settings']['weibull-early-below'], 'early', if(row.beta <= settings['reliability.settings']['weibull-wear-above'], 'random', 'wear'))), null)",
+                  "reason": "if(row.failures < settings['reliability.settings']['weibull-failures-min'], 'failures', if(row.intervals < settings['reliability.settings']['weibull-intervals-min'], 'intervals', if(row.intervals < settings['reliability.settings']['weibull-intervals-ready'], 'small', null)))",
+                  "provenance": "'CALCULATED'",
+                  "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'",
+                  "requiredIntervals": "settings['reliability.settings']['weibull-intervals-min']"
+                }
+              },
+              {
+                "texts": {
+                  "betaInterpretation": {
+                    "of": "betaInterpretation",
+                    "texts": {
+                      "early": { "fa": "نرخ خرابی کاهنده (خرابی زودرس / ابتدای عمر)", "en": "Decreasing failure rate (infant mortality / early-life pattern)" },
+                      "random": { "fa": "نرخ خرابی تقریباً ثابت (خرابی تصادفی)", "en": "Approximately constant failure rate (random failures)" },
+                      "wear": { "fa": "نرخ خرابی افزاینده (الگوی فرسودگی)", "en": "Increasing failure rate (wear-out pattern)" }
+                    }
+                  },
+                  "reason": {
+                    "of": "reason",
+                    "texts": {
+                      "failures": {
+                        "fa": "حداقل {requiredMinimumSample} رکورد خرابی واقعی برای برازش Weibull لازم است (فعلاً {failures} رکورد موجود است).",
+                        "en": "A Weibull fit needs at least {requiredMinimumSample} real failure records ({failures} so far)."
+                      },
+                      "intervals": {
+                        "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم است.",
+                        "en": "Without the invalid intervals (same or reversed dates), the valid intervals ({intervals}) are fewer than the {requiredIntervals} needed."
+                      },
+                      "small": {
+                        "fa": "نمونه کوچک است ({intervals} فاصله) - پارامترها را فقط جهت‌نما در نظر بگیرید، نه قطعی.",
+                        "en": "The sample is small ({intervals} intervals): treat the parameters as indicative only."
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "reliability-simulation": {
+        "title": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" },
+        "layout": "detail-page",
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "sim-filters",
+                "resetUrl": "/p/reliability-simulation?id={{params.id}}",
+                "fields": [
+                  { "name": "id", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text", "value": "{{params.id}}" },
+                  { "name": "iterations", "label": { "en": "Iterations", "fa": "تعداد تکرار" }, "kind": "text", "value": "{{params.iterations}}" },
+                  { "name": "horizonHours", "label": { "en": "Horizon (hours)", "fa": "افق (ساعت)" }, "kind": "text", "value": "{{params.horizonHours}}" }
+                ]
+              }
+            },
+            {
+              "id": "simulation",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 150, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "simulation",
+                "url": "/d/rel-simulation?f.id={{params.id|url}}&f.iterations={{params.iterations|url}}&f.horizonHours={{params.horizonHours|url}}",
+                "idField": "equipmentId",
+                "columns": [
+                  { "key": "equipmentId", "header": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "width": 110, "type": "number" },
+                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "key": "reason", "width": 240 },
+                  { "key": "iterations", "header": { "en": "Iterations", "fa": "تکرار" }, "width": 100, "type": "number" },
+                  { "key": "simulatedHorizonHours", "header": { "en": "Horizon (h)", "fa": "افق" }, "width": 100, "type": "number" },
+                  { "key": "meanAvailabilityPercent", "header": { "en": "Mean availability (%)", "fa": "میانگین دسترس‌پذیری" }, "width": 160, "type": "number" },
+                  { "key": "p10AvailabilityPercent", "header": { "en": "P10 (%)", "fa": "P10" }, "width": 90, "type": "number" },
+                  { "key": "p90AvailabilityPercent", "header": { "en": "P90 (%)", "fa": "P90" }, "width": 90, "type": "number" },
+                  { "key": "meanDowntimeHours", "header": { "en": "Mean downtime (h)", "fa": "میانگین توقف" }, "width": 140, "type": "number" },
+                  { "key": "meanFailureCount", "header": { "en": "Mean failures", "fa": "میانگین خرابی" }, "width": 120, "type": "number" },
+                  { "key": "inputBeta", "header": { "en": "Beta", "fa": "بتا" }, "width": 80, "type": "number" },
+                  { "key": "inputEta", "header": { "en": "Eta", "fa": "اتا" }, "width": 80, "type": "number" },
+                  { "key": "inputMTTRHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 90, "type": "number" },
+                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
+                  { "key": "methodologyNote", "header": { "en": "Method", "fa": "روش" }, "width": 260 }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "rel-simulation": {
+            "title": { "en": "Simulated availability of one equipment", "fa": "دسترس‌پذیری شبیه‌سازی‌شده‌ی یک تجهیز" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "rel-weibull",
+            "args": { "id": "param:id" },
+            "maxRows": 50000,
+            "stages": [
+              { "join": { "source": "rel-ram", "match": { "equipmentId": "equipmentId" }, "columns": { "mttr": "mttrHours" }, "args": { "id": "param:id" } } },
+              {
+                "compute": {
+                  "iterations": "if(isEmpty(param.iterations), 1000, number(param.iterations))",
+                  "simulatedHorizonHours": "if(isEmpty(param.horizonHours), 8760, number(param.horizonHours))",
+                  "fitted": "row.dataStatus != 'INSUFFICIENT_DATA' and not isEmpty(row.beta) and not isEmpty(row.eta)",
+                  "repair": "not isEmpty(row.mttr) and coalesce(row.mttr, 0) > 0",
+                  "ready": "row.fitted and row.repair",
+                  "why": "row.reason",
+                  "inputBeta": "if(row.ready, row.beta, null)",
+                  "inputEta": "if(row.ready, row.eta, null)",
+                  "inputMTTRHours": "if(row.ready, row.mttr, null)",
+                  "seed": "row.equipmentId * 397 + row.iterations"
+                }
+              },
+              {
+                "simulate": {
+                  "shape": "inputBeta",
+                  "scale": "inputEta",
+                  "repairMean": "inputMTTRHours",
+                  "horizon": "simulatedHorizonHours",
+                  "runs": "iterations",
+                  "seed": "seed",
+                  "columns": {
+                    "meanAvailabilityPercent": "availability",
+                    "p10AvailabilityPercent": "availabilityP10",
+                    "p90AvailabilityPercent": "availabilityP90",
+                    "meanDowntimeHours": "downtime",
+                    "meanFailureCount": "stops"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
+                  "reason": "if(row.ready, null, if(row.fitted, 'repair', if(isEmpty(row.why), 'nothing', 'fit')))",
+                  "provenance": "'SIMULATED'",
+                  "methodologyNote": "'method'"
+                }
+              },
+              {
+                "texts": {
+                  "reason": {
+                    "of": "reason",
+                    "texts": {
+                      "repair": {
+                        "fa": "MTTR واقعی هنوز از داده‌ی کافی محاسبه نشده - شبیه‌سازی بدون آن معنادار نیست.",
+                        "en": "The real MTTR is not worked out from enough data yet; a simulation has no meaning without it."
+                      },
+                      "nothing": {
+                        "fa": "پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - داده‌ی خرابی کافی نیست.",
+                        "en": "The Weibull parameters (β/η) are not fitted from real data yet - there is not enough failure data."
+                      },
+                      "fit": {
+                        "fa": "پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - {why}",
+                        "en": "The Weibull parameters (β/η) are not fitted from real data yet - {why}"
+                      }
+                    }
+                  },
+                  "methodologyNote": {
+                    "of": "methodologyNote",
+                    "texts": {
+                      "method": {
+                        "fa": "زمان بین خرابی از Weibull(β,η) برازش‌شده و زمان تعمیر از توزیع نمایی با میانگین MTTR واقعی نمونه‌برداری می‌شود - یک ساده‌سازی مستندشده، نه ادعای یک توزیع تعمیر واقعی اندازه‌گیری‌شده.",
+                        "en": "The time between failures is drawn from the fitted Weibull(β,η) and the repair time from an exponential distribution with the real mean MTTR: a documented simplification, not a claim of a measured repair distribution."
+                      }
+                    }
+                  }
+                }
+              }
             ]
           }
         }
@@ -1871,8 +1957,8 @@
       },
       "equipment-repeat-modes": {
         "version": 1,
-        "title": { "en": "Failure modes that came back within 90 days, per equipment", "fa": "مدهای خرابی که ظرف ۹۰ روز بازگشته‌اند، به تفکیک تجهیز" },
-        "description": { "en": "Failure modes that came back within 90 days, per equipment", "fa": "مدهای خرابی که ظرف ۹۰ روز بازگشته‌اند، به تفکیک تجهیز" },
+        "title": { "fa": "مدهای خرابی بازگشته در فاصله‌ی تعیین‌شده، به تفکیک تجهیز", "en": "Failure modes that came back within the set gap, per equipment" },
+        "description": { "fa": "مدهای خرابی بازگشته در فاصله‌ی تعیین‌شده، به تفکیک تجهیز", "en": "Failure modes that came back within the set gap, per equipment" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -1883,7 +1969,10 @@
               { "window": { "by": ["equipmentId", "failureMode"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
               { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
               {
-                "group": { "by": ["equipmentId", "failureMode"], "measures": { "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= 90" } } }
+                "group": {
+                  "by": ["equipmentId", "failureMode"],
+                  "measures": { "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" } }
+                }
               },
               { "where": "row.close > 0" },
               { "group": { "by": ["equipmentId"], "measures": { "repeatFailureCount": { "calc": "count" } } } }
@@ -1959,8 +2048,8 @@
       },
       "failure-repeats": {
         "version": 1,
-        "title": { "en": "Failures that came back within 90 days", "fa": "خرابی‌هایی که ظرف ۹۰ روز بازگشته‌اند" },
-        "description": { "en": "Failures that came back within 90 days", "fa": "خرابی‌هایی که ظرف ۹۰ روز بازگشته‌اند" },
+        "title": { "fa": "خرابی‌های بازگشته در فاصله‌ی تعیین‌شده", "en": "Failures that came back within the set gap" },
+        "description": { "fa": "خرابی‌های بازگشته در فاصله‌ی تعیین‌شده", "en": "Failures that came back within the set gap" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
@@ -1983,12 +2072,12 @@
                     "occurrenceCount": { "calc": "count" },
                     "firstOccurrence": { "calc": "min", "of": "failureDate" },
                     "lastOccurrence": { "calc": "max", "of": "failureDate" },
-                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= 90" }
+                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
                   }
                 }
               },
               { "where": "row.close > 0" },
-              { "compute": { "windowDays": "90" } },
+              { "compute": { "windowDays": "settings['reliability.settings']['repeat-gap-days']" } },
               { "sort": ["-occurrenceCount", "-lastOccurrence"] }
             ]
           }
@@ -2265,8 +2354,29 @@
                 "compute": {
                   "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
                   "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-                  "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < 5, 'PARTIAL', 'READY')))",
-                  "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter).', if(row.determined == 0, 'All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date.', if(row.determined < 5, 'Only ' + text(row.determined) + ' Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only.', null)))"
+                  "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
+                  "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'none', if(row.determined == 0, 'open', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'few', null)))"
+                }
+              },
+              {
+                "texts": {
+                  "dataStatusReason": {
+                    "of": "dataStatusReason",
+                    "texts": {
+                      "none": {
+                        "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است).",
+                        "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter)."
+                      },
+                      "open": {
+                        "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند.",
+                        "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date."
+                      },
+                      "few": {
+                        "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید.",
+                        "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only."
+                      }
+                    }
+                  }
                 }
               }
             ]

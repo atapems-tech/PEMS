@@ -1916,10 +1916,13 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **The names of choices and statuses in the rows of a source or an action** are `"texts": "m.x.f"` where a map of value to text may stand (a `computed` column, `rows-pipeline` `texts`; SCRUM-1426): the titles of
   the choices by the word they are kept as, or of the statuses of the flow by slug and stored word, retired ones too, in the reader's language (`m.x.f.stored`: the word the table keeps for a status). A badge over such a column takes its colour from the raw one: `"toneField": "status"`.
 - **Whether a value is one of the choices** an expression of a source or an action asks with `values.kind in choices['m.x.f']`, not with a list of its own, so a choice added to the model is accepted too.
+  A rule of a model asks it the same way, for the fields of its own model (SCRUM-1427, `ParameterSettings.WithChoices`).
 - **A text an effect of a flow stores** (a subject, a note) stands in both languages in `texts` of the `create-record` or `update-records` effect and is read as `step.texts.name`, in the language of the user who
   takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
   A name may stand for the choices of a field: `"result": { "texts": "shop.order.result" }`, then `step.texts.result[record.result]` is the title of the value the record holds.
   In an action the same is `texts` of `values.compute`.
+- **Stages several `rows-pipeline` sources share** (SCRUM-1427, `ParameterStages.cs`): `"stages": [ { "union": { ... } }, { "stages": "relationship-links" } ]` runs the stages (not the rows) of that source in this place, so an ending that many lists have alike stands once. A shared list holds no shared list itself. Used by the lists of `core.relationship-explorer` and of `reliability.criticality-assessment`.
+- **A `file-analysis` source that takes its `setup` from another** reads the settings and named texts that setup names, too (SCRUM-1427).
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
 - **`choices` on a `number` or `decimal` field** (SCRUM-1425) are the levels a form offers, each with a number as its `value`; offered and not enforced, `min` and `max` still hold.
 - **A formula writes the title of a choice** with `choices.kind.fa` or `choices['source-kind'].en` (SCRUM-1425); a word that is none of the choices gives an empty text. No formula repeats the titles.

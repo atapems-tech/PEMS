@@ -68,7 +68,7 @@
         "save": {
           "title": { "en": "Add a task type", "fa": "افزودن نوع وظیفه" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
           "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "icon": "icon", "isSubtask": "is-subtask" },
           "deny": [
@@ -98,7 +98,7 @@
         "save": {
           "title": { "en": "Enable or disable a task type", "fa": "فعال یا غیرفعال‌کردن نوع وظیفه" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [
             {
               "as": "type",
