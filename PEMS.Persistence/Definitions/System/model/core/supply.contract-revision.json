@@ -33,30 +33,16 @@
       }
     },
     "fields": [
-      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "revision-no", "type": "number", "title": { "en": "No", "fa": "شماره" }, "default": { "next": { "scope": ["contract"] } } },
       { "slug": "change-type", "type": "text", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
       { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" }, "precision": 18, "scale": 2 },
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" }, "precision": 18, "scale": 2 },
       { "slug": "reason", "type": "text", "multiline": true },
       { "slug": "change-description", "type": "text", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
-      {
-        "slug": "requested-by",
-        "title": { "en": "Requested by", "fa": "درخواست‌کننده" },
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
-      {
-        "slug": "approved-by",
-        "title": { "en": "Approved by", "fa": "تأییدکننده" },
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
       { "slug": "status", "type": "text", "maxLength": 30, "default": "Pending" }
     ],

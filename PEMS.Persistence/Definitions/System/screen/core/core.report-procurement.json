@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "report-procurement", "origin": { "kind": "page", "key": "report-procurement" } },
     "pages": {
       "report-procurement": {
-        "title": { "en": "Procurement report", "fa": "گزارش تدارکات" },
-        "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
         "parts": {
           "content": [
             {

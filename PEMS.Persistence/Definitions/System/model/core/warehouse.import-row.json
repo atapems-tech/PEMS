@@ -41,7 +41,7 @@
         "labelWith": "model"
       },
       { "slug": "match-status", "type": "text", "title": { "en": "Match", "fa": "تطبیق" }, "maxLength": 30 },
-      { "slug": "review-status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بررسی" }, "maxLength": 30 }
+      { "slug": "review-status", "type": "text", "maxLength": 30 }
     ],
     "access": {
       "everyone": ["read"],

@@ -384,11 +384,6 @@
     },
     "pages": {
       "executive-dashboard": {
-        "title": { "en": "Executive Dashboard", "fa": "داشبورد مدیریتی" },
-        "description": {
-          "en": "The management dashboard: the Bklit dashboards bundle mounted by the script-island component (page definition)",
-          "fa": "داشبورد مدیریتی: بسته داشبوردها که با کامپوننت script-island سوار می‌شود (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {

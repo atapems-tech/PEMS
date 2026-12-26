@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "level", "type": "number", "title": { "en": "Level", "fa": "سطح" }, "required": true },
-      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "normalize": ["trim", "upper"] },
+      { "slug": "level", "type": "number", "required": true },
+      { "slug": "currency", "type": "text", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "min-amount", "type": "decimal", "title": { "en": "From", "fa": "از مبلغ" }, "precision": 18, "scale": 2, "required": true },
       { "slug": "max-amount", "type": "decimal", "title": { "en": "To", "fa": "تا مبلغ" }, "precision": 18, "scale": 2 },
       { "slug": "approver-role", "type": "text", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "maxLength": 100, "normalize": ["trim"] },

@@ -39,8 +39,6 @@
     },
     "list": {
       "erm-event": {
-        "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
-        "description": { "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.", "en": "Reported events with consequence, loss and lesson learned." },
         "columns": [
           { "key": "code", "header": null },
           "occurredOn",

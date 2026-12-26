@@ -33,7 +33,7 @@
         ]
       },
       { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "type": "text", "maxLength": 200, "required": true },
       { "slug": "time-from", "type": "text", "title": { "fa": "از ساعت", "en": "Time from" }, "maxLength": 5 },
       { "slug": "time-to", "type": "text", "title": { "fa": "تا ساعت", "en": "Time to" }, "maxLength": 5 },
       { "slug": "note", "type": "text", "maxLength": 400 }

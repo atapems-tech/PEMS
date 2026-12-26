@@ -10,8 +10,6 @@
     "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": { "en": "Crews", "fa": "خدمه" }, "icon": "bi-people-fill" },
     "pages": {
       "crews": {
-        "title": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
         "parts": {
           "content": [
             { "id": "actions", "blocks": [{ "type": "link", "href": "/f/crew-create", "text": { "en": "New crew", "fa": "گروه جدید" } }] },

@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "mechanical-equipment-passport", "origin": { "kind": "page", "key": "mechanical-equipment-passport" } },
     "pages": {
       "mechanical-equipment-passport": {
-        "title": { "en": "Mechanical equipment passport", "fa": "شناسنامه تجهیز مکانیکی" },
         "parts": {
           "content": [
             {
@@ -23,8 +22,8 @@
                   { "key": "subType", "label": { "en": "Sub-class", "fa": "زیررده" } },
                   { "key": "equipmentTag", "label": { "en": "Equipment record", "fa": "رکورد تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
                   "isActive",
-                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
-                  { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
+                  "manufacturer",
+                  "model",
                   { "key": "material", "label": { "en": "Material", "fa": "جنس" } },
                   { "key": "designPressure", "label": { "en": "Design pressure", "fa": "فشار طراحی" } },
                   { "key": "designTemperature", "label": { "en": "Design temperature", "fa": "دمای طراحی" } },

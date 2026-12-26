@@ -24,11 +24,6 @@
     },
     "pages": {
       "definition-studio": {
-        "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" },
-        "description": {
-          "en": "How an administrator changes forms, pages and menus without a build, with the tools (SCRUM-1221)",
-          "fa": "روش تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره، همراه با ابزارها (SCRUM-1221)"
-        },
         "parts": {
           "content": [
             {

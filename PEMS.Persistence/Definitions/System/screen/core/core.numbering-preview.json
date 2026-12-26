@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "numbering-preview", "origin": { "kind": "page", "key": "numbering-preview" } },
     "pages": {
       "numbering-preview": {
-        "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
-        "description": { "en": "Numbering preview (page definition)", "fa": "پیش‌نمایش شماره‌گذاری (تعریف صفحه)" },
         "width": 200,
         "columns": [
           { "key": "documentType", "header": { "en": "Document type (type it)", "fa": "نوع سند" } },
@@ -27,7 +25,6 @@
     },
     "sources": {
       "numbering-preview-rows": {
-        "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
         "description": { "en": "Preview rows", "fa": "ردیف‌های پیش‌نمایش" },
         "provider": "operation",
         "model": "Numbering",

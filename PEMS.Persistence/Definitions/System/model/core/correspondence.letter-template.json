@@ -23,10 +23,10 @@
     "fields": [
       { "slug": "name", "type": "text", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
       { "slug": "letter-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300, "normalize": ["trim"] },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
+      { "slug": "subject", "type": "text", "required": true, "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "body", "type": "text", "multiline": true, "sanitize": "rich-text" },
       { "slug": "priority", "type": "text", "required": true, "maxLength": 20 },
-      { "slug": "confidentiality", "type": "text", "title": { "fa": "محرمانگی", "en": "Confidentiality" }, "required": true, "maxLength": 30 }
+      { "slug": "confidentiality", "type": "text", "required": true, "maxLength": 30 }
     ],
     "rules": {
       "validation": [
@@ -283,8 +283,8 @@
                   "type",
                   "priority",
                   "confidentiality",
-                  { "key": "subjectText", "label": { "en": "Subject", "fa": "موضوع" }, "wide": true },
-                  { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
+                  { "key": "subjectText", "wide": true },
+                  { "key": "bodyText", "type": "html", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/letter-template-preview", "idField": "id", "id": "{{params.id}}" } }

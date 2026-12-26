@@ -33,7 +33,6 @@
     },
     "list": {
       "corp-strategy-stakeholder": {
-        "title": { "fa": "ذی‌نفع", "en": "Stakeholder" },
         "description": { "fa": "فهرست ذی‌نفع (تعریف صفحه)", "en": "Stakeholder list (page definition)" },
         "columns": ["stakeholderGroupName", "title", { "key": "titleFa", "header": null }, "isKey", { "key": "priority", "header": null }, { "key": "isActive", "width": 90 }],
         "width": 160,

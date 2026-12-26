@@ -15,7 +15,7 @@
     },
     "fields": [
       { "slug": "suggestion", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km.suggestion" },
-      { "slug": "criterion", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "km.criterion" },
+      { "slug": "criterion", "type": "lookup", "required": true, "target": "km.criterion" },
       {
         "slug": "score",
         "type": "number",
@@ -24,7 +24,7 @@
         "min": 0,
         "max": 32
       },
-      { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
+      { "slug": "comment", "type": "text", "maxLength": 500 }
     ],
     "rules": {
       "validation": [

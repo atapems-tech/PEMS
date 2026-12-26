@@ -34,7 +34,7 @@
         ]
       },
       { "slug": "rating", "type": "number", "title": { "fa": "امتیاز (۱ ضعیف تا ۴ عالی)", "en": "Rating (1 poor to 4 excellent)" }, "min": 1, "max": 4 },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
+      { "slug": "remarks", "type": "text", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "form": {

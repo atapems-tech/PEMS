@@ -18,7 +18,7 @@
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [{ "slug": "role", "type": "lookup", "title": { "en": "Role", "fa": "نقش" }, "target": "core.role", "required": true }],
+    "fields": [{ "slug": "role", "type": "lookup", "target": "core.role", "required": true }],
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
   }
 }

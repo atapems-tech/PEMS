@@ -41,14 +41,7 @@
       { "slug": "start-date", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-date", "type": "datetime", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "status", "type": "status" },
-      {
-        "slug": "work-center",
-        "type": "lookup",
-        "title": { "fa": "مرکز کار", "en": "Work center" },
-        "target": "entity:ProductionWorkCenter",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "work-center", "type": "lookup", "target": "entity:ProductionWorkCenter", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       {
         "slug": "operator",
@@ -58,10 +51,10 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "shift", "type": "lookup", "title": { "fa": "شیفت", "en": "Shift" }, "target": "entity:ShiftDefinition", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true },
+      { "slug": "shift", "type": "lookup", "target": "entity:ShiftDefinition", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true },
       { "slug": "hold-reason", "type": "text", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 },
-      { "slug": "cancellation-reason", "type": "text", "title": { "fa": "دلیل لغو", "en": "Cancellation reason" }, "maxLength": 1000 }
+      { "slug": "cancellation-reason", "type": "text", "maxLength": 1000 }
     ],
     "rules": {
       "validation": [

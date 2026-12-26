@@ -32,7 +32,7 @@
       }
     },
     "fields": [
-      { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument", "required": true },
+      { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "required": true },
       { "slug": "calibration-date", "type": "datetime", "title": { "fa": "تاریخ کالیبراسیون", "en": "Calibration date" }, "required": true },
       {
         "slug": "calibration-type",
@@ -48,7 +48,6 @@
       {
         "slug": "result",
         "type": "choice",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "choices": [{ "slug": "pass", "value": "Pass" }, { "slug": "fail", "value": "Fail" }, { "slug": "adjusted", "value": "Adjusted" }],
         "required": true
       },
@@ -62,7 +61,7 @@
       },
       { "slug": "certificate-no", "type": "text", "title": { "fa": "شماره گواهی", "en": "Certificate no" }, "maxLength": 200 },
       { "slug": "next-due", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 2000, "multiline": true }
+      { "slug": "remarks", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {

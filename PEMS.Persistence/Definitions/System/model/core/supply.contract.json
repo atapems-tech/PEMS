@@ -70,19 +70,12 @@
       { "slug": "scope-of-work", "type": "text", "title": { "en": "Scope of work", "fa": "شرح کار" }, "multiline": true },
       { "slug": "contract-value", "type": "decimal", "title": { "en": "Contract value", "fa": "ارزش قرارداد" }, "precision": 18, "scale": 2 },
       { "slug": "current-value", "type": "decimal", "title": { "en": "Current value", "fa": "ارزش جاری" }, "precision": 18, "scale": 2 },
-      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
+      { "slug": "currency", "type": "text", "maxLength": 10, "default": "USD" },
       { "slug": "start-date", "type": "datetime", "title": { "en": "Start", "fa": "شروع" } },
       { "slug": "end-date", "type": "datetime", "title": { "en": "End", "fa": "پایان" } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      {
-        "slug": "approved-by",
-        "title": { "en": "Approved by", "fa": "تأییدکننده" },
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "signed-date", "type": "datetime", "title": { "en": "Signed", "fa": "تاریخ امضا" } },
       {
         "slug": "signed-by",
@@ -433,7 +426,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
+          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
           {
             "name": "disciplineRole",
             "kind": "select",
@@ -451,7 +444,6 @@
           {
             "name": "decision",
             "kind": "select",
-            "label": { "en": "Decision", "fa": "تصمیم" },
             "required": true,
             "options": [{ "value": "Approved", "label": { "en": "Approved", "fa": "تأیید" } }, { "value": "Rejected", "label": { "en": "Rejected", "fa": "رد" } }]
           },
@@ -631,7 +623,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
+          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
           { "name": "contractRevisionId", "kind": "number", "label": { "en": "Revision id", "fa": "شناسه‌ی بازنگری" }, "required": true }
         ]
       },

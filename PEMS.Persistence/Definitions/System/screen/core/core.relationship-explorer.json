@@ -10,7 +10,6 @@
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
-        "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
         "parts": {
           "content": [
             {
@@ -130,11 +129,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -159,11 +158,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -188,11 +187,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -217,11 +216,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -246,11 +245,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -275,11 +274,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -304,11 +303,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
                 ],
                 "density": "compact"
@@ -325,11 +324,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -354,11 +353,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
                 ],
                 "density": "compact"
@@ -375,11 +374,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
                 ],
                 "density": "compact"
@@ -396,11 +395,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -425,11 +424,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -454,11 +453,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -483,11 +482,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
                 ],
                 "density": "compact"
@@ -504,11 +503,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
                 ],
                 "density": "compact"
@@ -525,11 +524,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -554,11 +553,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",
@@ -583,11 +582,11 @@
                 "columns": [
                   { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                  { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                  { "field": "relationshipText", "width": 130 },
                   { "key": "priority", "width": 90 },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
                   {
                     "key": "_actions",

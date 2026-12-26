@@ -21,9 +21,9 @@
       }
     },
     "fields": [
-      { "slug": "user", "type": "number", "title": { "en": "User", "fa": "کاربر" } },
+      { "slug": "user", "type": "number" },
       { "slug": "title", "type": "text" },
-      { "slug": "message", "type": "text", "title": { "en": "Message", "fa": "پیام" } },
+      { "slug": "message", "type": "text" },
       { "slug": "link", "type": "text", "title": { "en": "Address", "fa": "نشانی" } }
     ],
     "access": {

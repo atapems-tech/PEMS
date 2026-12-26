@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
+      { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag", "required": true }
     ],
     "access": {

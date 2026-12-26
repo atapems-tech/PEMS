@@ -10,7 +10,6 @@
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
-        "title": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
         "parts": {
           "content": [
             {
@@ -60,8 +59,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "sender", "width": 200 },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 120, "type": "date" }
                 ],
                 "density": "compact"
@@ -77,8 +76,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "key": "sender", "width": 200, "header": { "en": "Sender", "fa": "فرستنده" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "sender", "width": 200 },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 120, "type": "date" },
                   { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
                 ],
@@ -528,7 +527,7 @@
             ]
           },
           { "name": "projectId", "kind": "select", "optionsFrom": "dcc-incoming-projects-opts" },
-          { "name": "contractId", "kind": "select", "label": { "en": "Contract", "fa": "قرارداد" }, "searchSource": "Contract" },
+          { "name": "contractId", "kind": "select", "searchSource": "Contract" },
           { "name": "senderReference", "label": { "en": "Sender reference number", "fa": "شماره ارجاع فرستنده" } },
           {
             "name": "receiptChannel",
@@ -543,11 +542,11 @@
               { "value": "Hand", "label": { "en": "Hand delivery", "fa": "تحویل دستی" } }
             ]
           },
-          { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "required": true, "span": 2, "maxLength": 300 },
+          { "name": "subject", "required": true, "span": 2, "maxLength": 300 },
           { "name": "documentDate", "kind": "date", "label": { "en": "Letter date", "fa": "تاریخ نامه" } },
           { "name": "receivedDate", "kind": "date", "label": { "en": "Received date", "fa": "تاریخ دریافت" } },
           { "name": "priority", "kind": "select", "default": "Normal", "optionsFrom": "correspondence.letter.priority.options" },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" } },
+          "category",
           {
             "name": "confidentialityLevel",
             "kind": "select",
@@ -567,7 +566,7 @@
             "searchSource": "Letter",
             "helpText": { "en": "Search the letter this one answers.", "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید." }
           },
-          { "name": "summary", "kind": "textArea", "label": { "en": "Summary", "fa": "خلاصه" }, "span": 2 },
+          { "name": "summary", "kind": "textArea", "span": 2 },
           { "name": "responseRequired", "kind": "switch", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" } },
           {
             "name": "responseDueDate",

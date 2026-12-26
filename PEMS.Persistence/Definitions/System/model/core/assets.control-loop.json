@@ -24,7 +24,7 @@
       { "slug": "process-area", "type": "text", "title": { "fa": "ناحیه فرآیند", "en": "Process area" }, "maxLength": 200 },
       { "slug": "controller-type", "type": "text", "title": { "fa": "نوع کنترلر", "en": "Controller type" }, "maxLength": 200 },
       { "slug": "controller-system", "type": "text", "title": { "fa": "سیستم کنترلر", "en": "Controller system" }, "maxLength": 200 },
-      { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument" }
+      { "slug": "instrument", "type": "lookup", "target": "assets.instrument" }
     ],
     "rules": {
       "validation": [

@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "code", "type": "text", "maxLength": 60, "required": true, "unique": true },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
+      { "slug": "name-fa", "type": "text", "maxLength": 100 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
       { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
       { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }

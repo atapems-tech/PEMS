@@ -30,7 +30,6 @@
       {
         "slug": "result",
         "type": "choice",
-        "title": { "fa": "نتیجه", "en": "Result" },
         "choices": [
           { "slug": "acceptable", "value": "Acceptable", "title": { "fa": "قابل قبول", "en": "Acceptable" } },
           { "slug": "reject", "value": "Reject", "title": { "fa": "رد", "en": "Reject" } },

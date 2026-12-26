@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "material-item-details", "origin": { "kind": "page", "key": "material-item-details" } },
     "pages": {
       "material-item-details": {
-        "title": { "en": "Material", "fa": "ماده" },
-        "description": {
-          "en": "One material with its stock lines, recent transactions and import sources (page definition)",
-          "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -33,14 +28,14 @@
                   "disciplineName",
                   { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
                   "vendorName",
-                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
+                  "manufacturer",
                   { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" } },
-                  { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
-                  { "key": "size", "label": { "en": "Size", "fa": "اندازه" } },
+                  "model",
+                  "size",
                   { "key": "materialGrade", "label": { "en": "Grade", "fa": "گرید" } },
                   { "key": "specification", "label": { "en": "Specification", "fa": "مشخصات" }, "wide": true },
                   { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "type": "bool" },
-                  { "key": "isCritical", "label": { "en": "Critical", "fa": "بحرانی" }, "type": "bool" },
+                  { "key": "isCritical", "type": "bool" },
                   "isActive"
                 ]
               },

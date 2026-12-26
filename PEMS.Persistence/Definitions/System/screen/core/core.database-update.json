@@ -17,8 +17,6 @@
     },
     "pages": {
       "database-update": {
-        "title": { "en": "Database update", "fa": "به‌روزرسانی پایگاه داده" },
-        "description": { "en": "Database update runs (page definition)", "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -46,7 +44,7 @@
                 "id": "database-update-status",
                 "fields": [
                   { "key": "state", "label": { "en": "State", "fa": "وضعیت" } },
-                  { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" } },
+                  "summary",
                   { "key": "appliedMigrationCount", "label": { "en": "Migrations applied", "fa": "Migration های اعمال‌شده" } },
                   { "key": "knownMigrationCount", "label": { "en": "Migrations in this application", "fa": "Migration های این نسخه" } },
                   { "key": "lastAppliedMigration", "label": { "en": "Last applied", "fa": "آخرین مورد اعمال‌شده" } },

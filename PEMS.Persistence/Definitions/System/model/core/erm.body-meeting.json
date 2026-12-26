@@ -30,11 +30,6 @@
     },
     "list": {
       "erm-body-meeting": {
-        "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
-        "description": {
-          "fa": "جلسات کمیته یا کارگروه ریسک (جلسه‌ی پلتفرم) با تصمیم‌های گرفته‌شده درباره‌ی ریسک.",
-          "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
-        },
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],
         "width": 140,
         "buttons": ["edit", "toggle"],

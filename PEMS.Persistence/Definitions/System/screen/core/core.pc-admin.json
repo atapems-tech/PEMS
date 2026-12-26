@@ -13,11 +13,6 @@
     "menu": { "in": "proc.sub.warehouse", "order": 90, "key": "proc.wh.partcatalogue.admin", "icon": "bi-sliders" },
     "pages": {
       "pc-admin": {
-        "title": { "en": "Part Catalogue Administration", "fa": "مدیریت کاتالوگ قطعه" },
-        "description": {
-          "en": "Reference imports, sections, workflow steps, responsibilities and settings of the part catalogue (page definition)",
-          "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -193,10 +188,10 @@
                 "url": "/d/pc-admin-findings",
                 "idField": "code",
                 "columns": [
-                  { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 100 },
+                  { "field": "severity", "width": 100 },
                   { "key": "code", "width": 160 },
                   { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 160 },
-                  { "key": "message", "header": { "en": "Message", "fa": "پیام" }, "width": 480 }
+                  { "field": "message", "width": 480 }
                 ],
                 "texts": { "empty": { "en": "No configuration problems detected.", "fa": "مشکلی در پیکربندی یافت نشد." } }
               }
@@ -305,8 +300,8 @@
         "fields": [
           {
             "name": "kind",
-            "kind": "select",
             "label": { "en": "Reference", "fa": "مرجع" },
+            "kind": "select",
             "required": true,
             "options": [
               { "value": "TechnicalClass", "label": { "en": "Technical classes", "fa": "کلاس‌های فنی" } },
@@ -318,8 +313,8 @@
           },
           {
             "name": "file",
-            "kind": "file",
             "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" },
+            "kind": "file",
             "required": true,
             "helpText": {
               "en": "Upload an IFS .xlsx file. Rows are matched by code: new rows are added, existing rows updated; nothing is deleted.",

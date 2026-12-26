@@ -22,11 +22,11 @@
       { "slug": "project-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
       { "slug": "client-name", "type": "text", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
       { "slug": "status", "type": "text", "multiline": true, "default": "Planning" },
-      { "slug": "end-date", "type": "datetime", "title": { "en": "End date", "fa": "تاریخ پایان" } },
+      { "slug": "end-date", "type": "datetime" },
       { "slug": "job-number", "type": "text", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
       { "slug": "location", "type": "text", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
       { "slug": "plant-code", "type": "text", "title": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "multiline": true },
-      { "slug": "start-date", "type": "datetime", "title": { "en": "Start date", "fa": "تاریخ شروع" } },
+      { "slug": "start-date", "type": "datetime" },
       { "slug": "unit-code", "type": "text", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },

@@ -70,10 +70,10 @@
     "texts": { "type": "object", "additionalProperties": { "type": "string" } },
     "member": {
       "type": "object",
-      "required": [ "title", "payload" ],
+      "required": [ "payload" ],
       "properties": {
         "version": { "type": "integer", "description": { "en": "The member's own version, a whole number above 0.", "fa": "نسخه خود این عضو، عدد صحیح بزرگ‌تر از صفر." } },
-        "title": { "$ref": "#/definitions/texts", "description": { "en": "The title of the held definition in fa and en.", "fa": "عنوان تعریف نگه‌داشته‌شده به فارسی و انگلیسی." } },
+        "title": { "$ref": "#/definitions/texts", "description": { "en": "The title of the held definition in fa and en; without it, that of the container.", "fa": "عنوان تعریف نگه‌داشته‌شده به فارسی و انگلیسی؛ اگر نباشد، عنوان دربرگیرنده آن." } },
         "description": { "$ref": "#/definitions/texts" },
         "payload": { "type": "object", "description": { "en": "The held definition itself; the editor opens it under its own kind and key.", "fa": "خود تعریف نگه‌داشته‌شده؛ ویرایشگر آن را با نوع و کلید خودش باز می‌کند." } },
         "appKey": { "type": "string" }

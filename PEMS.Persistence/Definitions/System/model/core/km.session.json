@@ -58,7 +58,6 @@
     "list": {
       "page": "/p/km-sessions",
       "km-sessions": {
-        "title": { "fa": "جلسه‌های تسهیم دانش", "en": "Knowledge-sharing sessions" },
         "description": {
           "fa": "جلسه‌های تسهیم دانش (مدیریت دانش)، هر یک روی یک جلسه‌ی موجود.",
           "en": "Knowledge-sharing sessions (knowledge management), each over an existing meeting."

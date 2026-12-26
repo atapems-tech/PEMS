@@ -50,8 +50,8 @@
       { "slug": "allow-read", "type": "bool", "title": { "en": "Reading allowed", "fa": "اجازه خواندن" } },
       { "slug": "allow-write", "type": "bool", "title": { "en": "Writing allowed", "fa": "اجازه نوشتن" } },
       { "slug": "allow-delete", "type": "bool", "title": { "en": "Deleting allowed", "fa": "اجازه حذف" } },
-      { "slug": "is-enabled", "type": "bool", "title": { "en": "Enabled", "fa": "فعال" } },
-      { "slug": "is-default", "type": "bool", "title": { "en": "Default", "fa": "پیش‌فرض" } },
+      { "slug": "is-enabled", "type": "bool" },
+      { "slug": "is-default", "type": "bool" },
       { "slug": "last-health-status", "type": "text", "title": { "en": "Last check", "fa": "آخرین بررسی" }, "multiline": true, "required": true },
       { "slug": "last-health-check-at", "type": "datetime", "title": { "en": "Last checked at", "fa": "زمان آخرین بررسی" } }
     ],

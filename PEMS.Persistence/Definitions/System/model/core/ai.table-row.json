@@ -61,9 +61,9 @@
       { "slug": "io-address", "type": "text", "title": { "en": "IO address", "fa": "آدرس IO" } },
       { "slug": "dcs-tag-no", "type": "text", "title": { "en": "DCS tag", "fa": "تگ DCS" } },
       { "slug": "loop-no", "type": "text", "title": { "en": "Loop", "fa": "لوپ" } },
-      { "slug": "system", "type": "text", "title": { "en": "System", "fa": "سیستم" } },
+      { "slug": "system", "type": "text" },
       { "slug": "signal-class", "type": "text", "title": { "en": "Signal class", "fa": "رده سیگنال" } },
-      { "slug": "remarks", "type": "text", "title": { "en": "Remarks", "fa": "ملاحظات" } },
+      { "slug": "remarks", "type": "text" },
       { "slug": "raw-extra", "type": "text", "title": { "en": "Other columns", "fa": "ستون‌های دیگر" } },
       { "slug": "spare", "type": "bool", "title": { "en": "Spare", "fa": "یدک" } },
       {

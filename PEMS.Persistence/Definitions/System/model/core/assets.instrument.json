@@ -69,7 +69,7 @@
       { "slug": "unit", "type": "text" },
       { "slug": "signal-type", "type": "text", "title": { "fa": "نوع سیگنال", "en": "Signal type" } },
       { "slug": "loop-number", "type": "text", "title": { "fa": "شماره حلقه", "en": "Loop number" } },
-      { "slug": "system", "type": "text", "title": { "fa": "سیستم", "en": "System" } },
+      { "slug": "system", "type": "text" },
       { "slug": "signal-class", "type": "text", "title": { "fa": "کلاس سیگنال", "en": "Signal class" } },
       { "slug": "process-variable", "type": "text", "title": { "fa": "متغیر فرآیندی", "en": "Process variable" } },
       { "slug": "accuracy", "type": "text", "title": { "fa": "دقت", "en": "Accuracy" } },
@@ -519,16 +519,16 @@
           ]
         },
         "fields": [
-          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
+          { "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true },
           { "name": "calibrationDate", "kind": "date", "label": { "en": "Date", "fa": "تاریخ" }, "required": true },
           { "name": "calibrationType", "kind": "select", "label": { "en": "Type", "fa": "نوع" }, "optionsFrom": "assets.calibration.calibration-type.options" },
           { "name": "standardReference", "label": { "en": "Standard reference", "fa": "مرجع استاندارد" }, "maxLength": 200 },
           { "name": "asFound", "label": { "en": "As found", "fa": "As found" }, "maxLength": 200 },
           { "name": "asLeft", "label": { "en": "As left", "fa": "As left" }, "maxLength": 200 },
-          { "name": "result", "kind": "select", "label": { "en": "Result", "fa": "نتیجه" }, "required": true, "optionsFrom": "assets.calibration.result.options" },
+          { "name": "result", "kind": "select", "required": true, "optionsFrom": "assets.calibration.result.options" },
           { "name": "technicianEmployeeId", "kind": "select", "label": { "en": "Technician", "fa": "تکنسین" }, "optionsFrom": "team-employees", "searched": true },
           { "name": "certificateNo", "label": { "en": "Certificate no.", "fa": "شماره گواهی" }, "maxLength": 200 },
-          { "name": "remarks", "label": { "en": "Remarks", "fa": "ملاحظات" }, "maxLength": 200 }
+          { "name": "remarks", "maxLength": 200 }
         ]
       }
     },

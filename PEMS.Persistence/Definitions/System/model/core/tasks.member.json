@@ -27,14 +27,12 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "employee",
-        "title": { "fa": "کارمند", "en": "Employee" },
         "required": true,
         "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
       },
       {
         "slug": "role",
         "type": "text",
-        "title": { "fa": "نقش", "en": "Role" },
         "maxLength": 20,
         "choices": [
           { "slug": "member", "value": "Member", "title": { "fa": "عضو", "en": "Member" } },

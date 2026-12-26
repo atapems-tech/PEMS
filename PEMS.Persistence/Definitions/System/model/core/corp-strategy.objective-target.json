@@ -25,7 +25,6 @@
     },
     "list": {
       "corp-strategy-objective-target": {
-        "title": { "fa": "هدف سالانه", "en": "Yearly target" },
         "description": { "fa": "فهرست هدف سالانه (تعریف صفحه)", "en": "Yearly target list (page definition)" },
         "columns": ["objectiveName", "planYear", "target", { "key": "isActive", "width": 90 }],
         "width": 160,

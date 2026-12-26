@@ -184,7 +184,7 @@
           { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات فنی", "en": "Specification" } }
         ]
       },
-      { "slug": "area", "type": "text", "title": { "fa": "ناحیه", "en": "Area" }, "maxLength": 200 },
+      { "slug": "area", "type": "text", "maxLength": 200 },
       { "slug": "revision-no", "type": "text", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
       { "slug": "status", "type": "text", "maxLength": 50 },
       { "slug": "comment-status", "type": "text", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50 },
@@ -221,14 +221,7 @@
         "labelWith": "model"
       },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      {
-        "slug": "contract",
-        "type": "lookup",
-        "title": { "en": "Contract", "fa": "قرارداد" },
-        "target": "entity:Contract",
-        "targetLabel": "ContractNo",
-        "labelWith": "model"
-      },
+      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "ContractNo", "labelWith": "model" },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approval date", "fa": "تاریخ تأیید" } },
       {
@@ -250,7 +243,7 @@
         "labelWith": "model"
       },
       { "slug": "unfreeze-reason", "type": "text", "title": { "en": "Unfreeze reason", "fa": "دلیل رفع انجماد" } },
-      { "slug": "prepared-by-name", "type": "text", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
+      { "slug": "prepared-by-name", "type": "text" },
       {
         "slug": "prepared-by",
         "type": "lookup",
@@ -269,7 +262,7 @@
         "labelWith": "model"
       },
       { "slug": "checked-date", "type": "datetime", "title": { "en": "Checked on", "fa": "تاریخ بررسی" } },
-      { "slug": "approved-by-name", "type": "text", "title": { "en": "Approved by", "fa": "تأییدکننده" } },
+      { "slug": "approved-by-name", "type": "text" },
       {
         "slug": "approved-by",
         "type": "lookup",
@@ -604,7 +597,7 @@
                 "id": "eng-docs-filters",
                 "resetUrl": "/p/eng-docs",
                 "fields": [
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
+                  { "name": "search", "kind": "text", "value": "{{params.search}}" },
                   { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   {
                     "name": "status",
@@ -625,7 +618,7 @@
                       { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }
                     ]
                   },
-                  { "name": "area", "label": { "en": "Area", "fa": "ناحیه" }, "kind": "text", "value": "{{params.area}}" }
+                  { "name": "area", "kind": "text", "value": "{{params.area}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "disciplineId", "source": "/d/eng-docs-disciplines", "valueField": "disciplineId", "labelField": "name" }] }
@@ -644,7 +637,7 @@
                   { "key": "pending", "width": 110, "type": "number", "header": { "en": "Pending", "fa": "در انتظار" }, "href": "/p/eng-docs?status=Submitted" },
                   { "key": "rejected", "width": 110, "type": "number", "href": "/p/eng-docs?status=Rejected", "header": { "en": "Rejected", "fa": "ردشده" } },
                   { "field": "frozen", "width": 110, "type": "number", "href": "/p/eng-docs?status=Frozen" },
-                  { "key": "overdue", "width": 110, "type": "number", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "href": "/p/eng-docs?status=Overdue" }
+                  { "field": "overdue", "width": 110, "type": "number", "href": "/p/eng-docs?status=Overdue" }
                 ]
               }
             },
@@ -984,8 +977,8 @@
           "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "parameters": { "recordType": "vdr.comment" } }]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "actionStatus",
             "kind": "select",
@@ -1052,19 +1045,19 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "pageNumber", "kind": "number", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true },
           { "name": "pinX", "label": { "en": "Pin x", "fa": "x" }, "hidden": true },
           { "name": "pinY", "label": { "en": "Pin y", "fa": "y" }, "hidden": true },
-          { "name": "raisedByName", "label": { "en": "Raised by", "fa": "ثبت‌کننده" } },
-          { "name": "category", "kind": "select", "label": { "en": "Category", "fa": "دسته" }, "optionsFrom": "vdr.comment.comment-category.options" },
-          { "name": "severity", "kind": "select", "label": { "en": "Severity", "fa": "شدت" }, "optionsFrom": "vdr.comment.comment-severity.options" },
+          "raisedByName",
+          { "name": "category", "kind": "select", "optionsFrom": "vdr.comment.comment-category.options" },
+          { "name": "severity", "kind": "select", "optionsFrom": "vdr.comment.comment-severity.options" },
           { "name": "sheet", "label": { "en": "Sheet", "fa": "برگه" } },
           { "name": "zone", "label": { "en": "Zone", "fa": "ناحیه" } },
-          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" } },
-          { "name": "commentText", "kind": "textArea", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "span": 2, "rows": 3 },
+          "reference",
+          { "name": "commentText", "kind": "textArea", "required": true, "span": 2, "rows": 3 },
           { "name": "requiredAction", "label": { "en": "Required action", "fa": "اقدام لازم" } },
-          { "name": "dueDate", "kind": "date", "label": { "en": "Due date", "fa": "سررسید" } },
+          { "name": "dueDate", "kind": "date" },
           {
             "name": "marksRevisionRequired",
             "kind": "checkbox",
@@ -1120,12 +1113,12 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "responseText",
-            "kind": "textArea",
             "label": { "en": "Reply", "fa": "پاسخ" },
+            "kind": "textArea",
             "helpText": { "en": "Write your reply or attach a response file.", "fa": "پاسخ خود را بنویسید یا فایل پاسخ را پیوست کنید." }
           },
           { "name": "replyAttachment", "kind": "file", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "upload": { "maxMb": 25 } }
@@ -1286,9 +1279,9 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "decision", "label": { "en": "Decision", "fa": "تصمیم" }, "required": true, "hidden": true, "default": "Approve" },
-          { "name": "comment", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea" }
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "decision", "required": true, "hidden": true, "default": "Approve" },
+          { "name": "comment", "kind": "textArea" }
         ]
       },
       "eng-doc-idc-comment": {
@@ -1296,24 +1289,24 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Approve with comments", "fa": "تأیید با نظر" },
         "actionKey": "eng-doc-idc-respond",
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "decision", "label": { "en": "Decision", "fa": "تصمیم" }, "required": true, "hidden": true, "default": "Comment" },
-          { "name": "comment", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea", "required": true }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "decision", "required": true, "hidden": true, "default": "Comment" },
+          { "name": "comment", "kind": "textArea", "required": true }
+        ]
       },
       "eng-doc-idc-reject": {
         "title": { "en": "Revision required", "fa": "نیاز به ویرایش" },
         "openIn": "dialog",
         "submitLabel": { "en": "Revision required", "fa": "نیاز به ویرایش" },
         "actionKey": "eng-doc-idc-respond",
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "decision", "label": { "en": "Decision", "fa": "تصمیم" }, "required": true, "hidden": true, "default": "Reject" },
-          { "name": "comment", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea", "required": true }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "decision", "required": true, "hidden": true, "default": "Reject" },
+          { "name": "comment", "kind": "textArea", "required": true }
+        ]
       },
       "eng-doc-issue": {
         "title": { "en": "Issue the document", "fa": "صدور مدرک" },
@@ -1425,13 +1418,23 @@
             }
           ]
         },
+        "reads": {
+          "eng-doc-departments-opts": {
+            "title": { "en": "Departments", "fa": "واحدها" },
+            "permission": "EngineeringDocuments.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.department",
+            "label": "name"
+          }
+        },
         "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" } },
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          "issuePurpose",
           {
             "name": "deliveryUnitType",
-            "label": { "en": "Delivery unit", "fa": "واحد تحویل" },
             "kind": "radio",
+            "label": { "en": "Delivery unit", "fa": "واحد تحویل" },
             "required": true,
             "default": "InternalDCC",
             "options": [
@@ -1443,8 +1446,8 @@
           },
           {
             "name": "deliveryDepartmentId",
-            "label": { "en": "Internal department", "fa": "واحد داخلی" },
             "kind": "select",
+            "label": { "en": "Internal department", "fa": "واحد داخلی" },
             "optionsFrom": "eng-doc-departments-opts",
             "visible": "values.deliveryUnitType == 'InternalDepartment'"
           },
@@ -1456,19 +1459,9 @@
           },
           { "name": "letterNumber", "label": { "en": "Letter number", "fa": "شماره نامه" } },
           { "name": "letterSubject", "label": { "en": "Letter subject", "fa": "موضوع نامه" }, "span": 2, "requiredWhen": "values.deliveryUnitType == 'External'" },
-          { "name": "letterBody", "label": { "en": "Letter body (optional)", "fa": "متن نامه (اختیاری)" }, "kind": "textArea", "span": 2 },
+          { "name": "letterBody", "kind": "textArea", "label": { "en": "Letter body (optional)", "fa": "متن نامه (اختیاری)" }, "span": 2 },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "span": 2 }
-        ],
-        "reads": {
-          "eng-doc-departments-opts": {
-            "title": { "en": "Departments", "fa": "واحدها" },
-            "permission": "EngineeringDocuments.View",
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "organization.department",
-            "label": "name"
-          }
-        }
+        ]
       },
       "eng-doc-release-hold": {
         "title": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
@@ -1610,7 +1603,7 @@
               "fa": "دیسیپلین‌هایی که باید این مدرک را در مرحله IDC بازبینی کنند انتخاب کنید."
             }
           },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "توضیح" }, "rows": 3 }
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "rows": 3 }
         ]
       },
       "eng-doc-unfreeze": {
@@ -1726,12 +1719,12 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true, "upload": { "maxMb": 25 } },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "file", "kind": "file", "required": true, "upload": { "maxMb": 25 } },
           {
             "name": "revisionId",
-            "kind": "select",
             "label": { "en": "Revision (optional: leave blank for a document-level attachment)", "fa": "ویرایش (اختیاری: خالی یعنی پیوست سطح مدرک)" },
+            "kind": "select",
             "optionsFrom": "eng-doc-form-revisions-opts",
             "searched": true,
             "optionsArgs": { "documentId": "documentId" }
@@ -1778,7 +1771,7 @@
                   { "key": "projectName", "section": { "en": "Identification", "fa": "شناسایی" } },
                   { "key": "disciplineName", "section": { "en": "Identification", "fa": "شناسایی" } },
                   { "key": "area", "section": { "en": "Identification", "fa": "شناسایی" } },
-                  { "key": "created", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date", "section": { "en": "Identification", "fa": "شناسایی" } },
+                  { "key": "created", "type": "date", "section": { "en": "Identification", "fa": "شناسایی" } },
                   { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "section": { "en": "Identification", "fa": "شناسایی" } },
                   {
                     "key": "pidOf",
@@ -1790,7 +1783,6 @@
                   { "key": "purposeText", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "section": { "en": "Engineering & approval", "fa": "مهندسی و تأیید" } },
                   {
                     "key": "preparedBy",
-                    "label": { "en": "Prepared by", "fa": "تهیه‌کننده" },
                     "section": { "en": "Engineering & approval", "fa": "مهندسی و تأیید" },
                     "emptyText": { "en": "Not set", "fa": "تعیین نشده" },
                     "emptyHref": "/f/eng-doc-edit?id={{id}}",
@@ -1810,7 +1802,7 @@
                     "type": "image",
                     "section": { "en": "Engineering & approval", "fa": "مهندسی و تأیید" }
                   },
-                  { "key": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" }, "section": { "en": "Engineering & approval", "fa": "مهندسی و تأیید" } },
+                  { "key": "approvedBy", "section": { "en": "Engineering & approval", "fa": "مهندسی و تأیید" } },
                   {
                     "key": "approvedSignature",
                     "label": { "en": "Approver signature", "fa": "امضای تأییدکننده" },
@@ -1895,9 +1887,9 @@
                 "columns": [
                   { "key": "fileName", "width": 280, "header": { "en": "File Name", "fa": "نام فایل" } },
                   { "key": "revisionNo", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "role", "width": 130, "header": { "en": "Role", "fa": "نقش" } },
+                  { "field": "role", "width": 130 },
                   { "key": "officialText", "width": 90, "header": { "en": "Official", "fa": "رسمی" } },
-                  { "key": "size", "width": 90, "header": { "en": "Size", "fa": "اندازه" } },
+                  { "field": "size", "width": 90 },
                   { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
                   { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
                   { "key": "verified", "width": 140, "header": { "en": "Verified", "fa": "تأییدشده" } },
@@ -1946,13 +1938,13 @@
                 "url": "/d/eng-doc-revisions?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
+                  { "field": "revision", "width": 90 },
                   { "key": "statusText", "width": 120, "header": { "en": "Revision status", "fa": "وضعیت ویرایش" } },
                   { "field": "reasonText", "width": 160 },
                   { "key": "createdBy", "width": 140, "header": { "en": "Created By", "fa": "ایجادکننده" } },
-                  { "key": "reviewerName", "width": 140, "header": { "en": "Reviewer", "fa": "بازبین" } },
+                  { "field": "reviewerName", "width": 140 },
                   { "key": "approvedBy", "width": 140, "header": { "en": "Approved By", "fa": "تأییدکننده" } },
-                  { "key": "created", "width": 110, "type": "date", "header": { "en": "Created", "fa": "ایجاد" } },
+                  { "field": "created", "width": 110, "type": "date" },
                   { "key": "issued", "width": 110, "type": "date", "header": { "en": "Issued", "fa": "صادرشده" } },
                   { "key": "effective", "width": 110, "type": "date", "header": { "en": "Effective", "fa": "مؤثر از" } },
                   { "key": "supersedes", "width": 100, "header": { "en": "Supersedes", "fa": "جایگزین" } },
@@ -1981,8 +1973,8 @@
                   { "key": "status", "width": 120 },
                   { "key": "date", "width": 110, "type": "date" },
                   { "key": "sent", "width": 110, "type": "date", "header": { "en": "Sent", "fa": "ارسال‌شده" } },
-                  { "key": "purposeText", "width": 120, "header": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } }
+                  { "field": "purposeText", "width": 120 },
+                  { "field": "revision", "width": 90 }
                 ],
                 "density": "compact"
               },
@@ -2002,16 +1994,16 @@
                 "idField": "id",
                 "columns": [
                   { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
-                  { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
-                  { "key": "severity", "width": 100, "header": { "en": "Severity", "fa": "شدت" } },
-                  { "key": "location", "width": 140, "header": { "en": "Location", "fa": "مکان" } },
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "field": "category", "width": 120 },
+                  { "field": "severity", "width": 100 },
+                  { "field": "location", "width": 140 },
+                  { "field": "comment", "width": 320 },
                   { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
                   { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                   { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                   { "key": "status", "width": 150 },
                   { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت ویرایش" } },
-                  { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
+                  { "field": "response", "width": 260 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -2077,9 +2069,9 @@
                   { "key": "title", "width": 140, "header": { "en": "Action", "fa": "اقدام" } },
                   { "key": "from", "width": 140, "header": { "en": "From", "fa": "از" } },
                   { "key": "to", "width": 140, "header": { "en": "To", "fa": "به" } },
-                  { "key": "decision", "width": 120, "header": { "en": "Decision", "fa": "تصمیم" } },
-                  { "key": "by", "width": 160, "header": { "en": "By", "fa": "توسط" } },
-                  { "key": "comment", "width": 300, "header": { "en": "Comment", "fa": "نظر" } }
+                  { "field": "decision", "width": 120 },
+                  { "field": "by", "width": 160 },
+                  { "field": "comment", "width": 300 }
                 ],
                 "density": "compact"
               },
@@ -2100,7 +2092,7 @@
                 "columns": [
                   { "key": "reason", "width": 240 },
                   { "key": "held", "width": 130, "type": "datetime", "header": { "en": "Held", "fa": "نگه‌داشته" } },
-                  { "key": "by", "width": 140, "header": { "en": "By", "fa": "توسط" } },
+                  { "field": "by", "width": 140 },
                   { "key": "discipline", "width": 140 },
                   { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
                   { "key": "releasedBy", "width": 140, "header": { "en": "Released By", "fa": "آزادکننده" } },
@@ -2125,7 +2117,7 @@
                 "columns": [
                   { "field": "disciplineName", "width": 200 },
                   { "key": "status", "width": 120 },
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "field": "comment", "width": 320 },
                   { "key": "respondedBy", "width": 160, "header": { "en": "Responded By", "fa": "پاسخ‌دهنده" } },
                   { "key": "responded", "width": 140, "type": "date", "header": { "en": "Responded", "fa": "پاسخ‌داده‌شده" } }
                 ],
@@ -2148,7 +2140,7 @@
                 "columns": [
                   { "field": "typeText", "width": 100 },
                   { "key": "number", "width": 150 },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 110, "type": "date" },
                   { "field": "statusText", "width": 110 },
                   {

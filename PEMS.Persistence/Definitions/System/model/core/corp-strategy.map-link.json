@@ -33,7 +33,6 @@
     },
     "list": {
       "corp-strategy-map-link": {
-        "title": { "fa": "پیوند نقشه‌ی استراتژی", "en": "Strategy map link" },
         "description": { "fa": "فهرست پیوند نقشه‌ی استراتژی (تعریف صفحه)", "en": "Strategy map link list (page definition)" },
         "columns": ["fromObjectiveName", "toObjectiveName", { "key": "isActive", "width": 90 }],
         "width": 160,

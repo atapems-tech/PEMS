@@ -51,22 +51,15 @@
       }
     },
     "fields": [
-      { "slug": "document", "type": "lookup", "title": { "en": "Document", "fa": "مدرک" }, "target": "documents.item", "required": true },
+      { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
       { "slug": "revision-no", "type": "text", "title": { "en": "Revision", "fa": "بازنگری" } },
       { "slug": "status", "type": "text" },
-      { "slug": "issue-purpose", "type": "text", "title": { "en": "Issue purpose", "fa": "هدف صدور" } },
+      { "slug": "issue-purpose", "type": "text" },
       { "slug": "revision-date", "type": "datetime", "title": { "en": "Revision date", "fa": "تاریخ بازنگری" } },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "comment", "type": "text", "title": { "en": "Comment", "fa": "توضیح" } },
       { "slug": "previous-revision-no", "type": "text", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
-      {
-        "slug": "prepared-by",
-        "type": "lookup",
-        "title": { "en": "Prepared by", "fa": "تهیه‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "prepared-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       {
         "slug": "checked-by",
         "type": "lookup",
@@ -75,14 +68,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "en": "Approved by", "fa": "تأییدکننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       {
         "slug": "reason",
         "type": "text",
@@ -97,14 +83,7 @@
       },
       { "slug": "change-description", "type": "text", "title": { "en": "What changed", "fa": "شرح تغییر" } },
       { "slug": "vendor-comment", "type": "text", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
-      {
-        "slug": "reviewer",
-        "type": "lookup",
-        "title": { "en": "Reviewer", "fa": "بازبین" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       {
         "slug": "created-by-employee",
         "type": "lookup",
@@ -145,7 +124,7 @@
               "inputs": {
                 "id": "document-revisions-filters",
                 "resetUrl": "/p/document-revisions",
-                "fields": [{ "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "select", "value": "{{params.documentId}}", "options": [] }]
+                "fields": [{ "name": "documentId", "kind": "select", "value": "{{params.documentId}}", "options": [] }]
               },
               "bindings": {
                 "filterOptions": [{ "field": "documentId", "source": "/d/document-revisions-documents-filter", "valueField": "value", "labelField": "label", "searched": true }]
@@ -164,7 +143,7 @@
                   { "key": "revisionNo", "header": { "en": "Revision", "fa": "Revision" }, "width": 90 },
                   { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
                   { "field": "statusText", "width": 110 },
-                  { "key": "issuePurposeText", "header": { "en": "Issue purpose", "fa": "هدف صدور" }, "width": 160 },
+                  { "field": "issuePurposeText", "width": 160 },
                   { "key": "revisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
                   { "field": "preparedBy", "width": 150 },
                   { "field": "checkedBy", "width": 150 },

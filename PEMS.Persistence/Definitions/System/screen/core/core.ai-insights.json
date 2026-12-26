@@ -17,8 +17,6 @@
     },
     "pages": {
       "ai-insights": {
-        "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
-        "description": { "en": "Recurring NCR patterns and the root cause of document delays (page definition)", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -89,7 +87,7 @@
                 "url": "/d/ai-insights-delay-discipline",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]
@@ -105,7 +103,7 @@
                 "url": "/d/ai-insights-delay-stage",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]
@@ -121,7 +119,7 @@
                 "url": "/d/ai-insights-delay-vendor",
                 "idField": "groupName",
                 "columns": [
-                  { "key": "groupName", "header": { "en": "Group", "fa": "گروه" }, "width": 220 },
+                  { "field": "groupName", "width": 220 },
                   { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
                   { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
                 ]

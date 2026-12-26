@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "irn-details", "origin": { "kind": "page", "key": "irn-details" } },
     "pages": {
       "irn-details": {
-        "title": { "en": "Incoming receipt", "fa": "رسید ورودی" },
-        "description": {
-          "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines (page definition)",
-          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -32,7 +27,7 @@
                   { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
                   { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
                   { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
-                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "wide": true }
+                  { "key": "notes", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/irn-detail", "idField": "id", "id": "{{params.id}}" } }

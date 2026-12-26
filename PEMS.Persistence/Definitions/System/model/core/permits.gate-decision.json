@@ -28,9 +28,9 @@
         "labelWith": "model",
         "default": "$employee"
       },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" } },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" } },
-      { "slug": "result", "type": "text", "title": { "fa": "نتیجه", "en": "Result" }, "required": true },
+      { "slug": "from-status", "type": "text" },
+      { "slug": "to-status", "type": "text" },
+      { "slug": "result", "type": "text", "required": true },
       { "slug": "reasons", "type": "text", "title": { "fa": "دلیل‌ها", "en": "Reasons" }, "multiline": true },
       { "slug": "is-override", "type": "bool", "title": { "fa": "عبور اضطراری", "en": "Emergency override" } },
       { "slug": "override-reason", "type": "text", "title": { "fa": "دلیل عبور اضطراری", "en": "Override reason" }, "multiline": true },

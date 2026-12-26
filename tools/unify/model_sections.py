@@ -443,8 +443,22 @@ def gives_screen(payload: dict, section: str, key: str) -> bool:
     return section != "views" and key.startswith(f"{head.get('module')}.{head.get('slug')}.")
 
 
+def titled(doc: dict) -> dict:
+    """The container with the title of every page, source and action that has none: that of the container, a page with its description too (SectionedDefinition.TextsIn)."""
+    def texts(section, e):
+        if not isinstance(e, dict) or "title" in e or TABLE in e:
+            return e
+        about = e.get("description") or (doc["title"] if section in HELD and section != "pages" else doc.get("description"))
+        return {**e, "title": doc["title"], "description": about}
+    payload = doc["payload"]
+    filled = {s: {k: e if gives_screen(payload, s, k) else texts(s, e) for k, e in payload[s].items()} for s in (*PAGES, *HELD) if s != "forms" and isinstance(payload.get(s), dict)
+              and (s in HELD or doc["kind"] == "model")}
+    return {**doc, "payload": {**payload, **filled}} if "title" in doc else doc
+
+
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
     """Every old document the sections give: (member section, key, entry, pointer of the section entry)."""
+    doc = titled(doc)
     m = Model(key, doc)
     out = held(m, doc)
     if doc["kind"] != "model":

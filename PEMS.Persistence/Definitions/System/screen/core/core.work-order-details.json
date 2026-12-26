@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "work-order-details", "origin": { "kind": "page", "key": "work-order-details" } },
     "pages": {
       "work-order-details": {
-        "title": { "en": "Work order details", "fa": "جزئیات دستورکار" },
         "parts": {
           "header": [
             {
@@ -69,7 +68,7 @@
                   { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
                   { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
                   { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
-                  { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "sortable": false, "filterable": false },
+                  { "field": "version", "width": 90, "sortable": false, "filterable": false },
                   { "key": "warnings", "header": { "en": "Workflow warnings", "fa": "هشدارهای گردش‌کار" }, "width": 320, "sortable": false, "filterable": false }
                 ]
               },
@@ -86,7 +85,7 @@
                 "columns": [
                   { "key": "label", "width": 220, "header": { "en": "Action", "fa": "اقدام" } },
                   { "key": "target", "width": 200, "header": { "en": "To stage", "fa": "به مرحله" } },
-                  { "key": "allowed", "width": 90, "type": "bool", "header": { "en": "Allowed", "fa": "مجاز" } },
+                  { "field": "allowed", "width": 90, "type": "bool" },
                   { "key": "deniedReason", "width": 320, "header": { "en": "Why not", "fa": "دلیل عدم امکان" } },
                   {
                     "key": "_actions",
@@ -156,7 +155,7 @@
                   { "key": "title", "width": 180, "header": { "en": "Action", "fa": "اقدام" } },
                   { "key": "detail", "width": 260, "header": { "en": "From → to", "fa": "از ← به" } },
                   { "key": "actor", "width": 180, "header": { "en": "By", "fa": "توسط" } },
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } }
+                  { "field": "comment", "width": 320 }
                 ],
                 "density": "compact"
               }
@@ -186,7 +185,7 @@
                 "url": "/d/work-order-materials?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
+                  { "field": "material", "width": 280 },
                   { "key": "requiredQuantity", "width": 110, "type": "number", "header": { "en": "Required Quantity", "fa": "مقدار لازم" } },
                   { "key": "supplyCode", "width": 140, "header": { "en": "Supply Code", "fa": "کد تأمین" } },
                   { "key": "sourced", "width": 120, "header": { "en": "Sourced", "fa": "تأمین‌شده" } },

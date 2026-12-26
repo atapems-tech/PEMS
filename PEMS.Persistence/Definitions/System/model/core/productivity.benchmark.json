@@ -38,7 +38,7 @@
           { "slug": "award-data", "title": { "en": "Award data", "fa": "داده‌ی جایزه" } }
         ]
       },
-      { "slug": "subject", "type": "text", "title": { "en": "Subject", "fa": "موضوع" }, "maxLength": 300, "required": true },
+      { "slug": "subject", "type": "text", "maxLength": 300, "required": true },
       {
         "slug": "criterion",
         "type": "choice",

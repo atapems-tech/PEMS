@@ -80,7 +80,7 @@
       },
       { "slug": "version-number", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version number" }, "default": 1 },
       { "slug": "status", "type": "text", "required": true, "maxLength": 20, "default": "Draft" },
-      { "slug": "failure-mode", "type": "lookup", "title": { "fa": "حالت خرابی", "en": "Failure mode" }, "target": "entity:FailureMode", "targetLabel": "Name" },
+      { "slug": "failure-mode", "type": "lookup", "target": "entity:FailureMode", "targetLabel": "Name" },
       {
         "slug": "recommended-trigger-type",
         "type": "text",
@@ -92,11 +92,11 @@
       { "slug": "default-interval-days", "type": "number", "title": { "fa": "بازه‌ی پیش‌فرض (روز)", "en": "Default interval (days)" } },
       { "slug": "inspection-interval-days", "type": "number", "title": { "fa": "بازه‌ی بازرسی (روز)", "en": "Inspection interval (days)" } },
       { "slug": "title", "type": "text", "maxLength": 200 },
-      { "slug": "equipment-class", "type": "lookup", "title": { "fa": "کلاس تجهیز", "en": "Equipment class" }, "target": "entity:EquipmentClass", "targetLabel": "Name" },
+      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name" },
       { "slug": "equipment", "type": "lookup", "title": { "fa": "تگ قدیمی", "en": "Legacy tag" }, "target": "entity:Equipment", "targetLabel": "TagNumber" },
       { "slug": "failure-mode-code", "type": "text", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
       { "slug": "functional-failure", "type": "text", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
-      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
+      { "slug": "failure-effect", "type": "text", "maxLength": 500 },
       {
         "slug": "consequence-category",
         "type": "text",
@@ -111,7 +111,7 @@
         "maxLength": 50
       },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "fa": "خرابی پنهان", "en": "Hidden failure" }, "default": false },
-      { "slug": "justification", "type": "text", "title": { "fa": "توجیه", "en": "Justification" }, "multiline": true },
+      { "slug": "justification", "type": "text", "multiline": true },
       {
         "slug": "frequency",
         "type": "text",
@@ -145,7 +145,6 @@
       {
         "slug": "source",
         "type": "text",
-        "title": { "fa": "منبع", "en": "Source" },
         "choices": [
           { "slug": "oem", "value": "OEM" },
           { "slug": "rcm-study", "value": "RcmStudy" },
@@ -168,8 +167,8 @@
       { "slug": "type-ref", "type": "lookup", "title": { "en": "Strategy type (catalogue)", "fa": "نوع استراتژی (کاتالوگ)" }, "target": "maintenance.strategy-type" },
       { "slug": "condition-point", "type": "lookup", "title": { "en": "Monitoring point", "fa": "نقطه‌ی پایش" }, "target": "reliability.condition-point" },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
-      { "slug": "start-date", "type": "datetime", "title": { "fa": "تاریخ شروع", "en": "Start date" } },
-      { "slug": "failure-cause", "type": "lookup", "title": { "fa": "علت خرابی", "en": "Failure cause" }, "target": "entity:FailureCause", "targetLabel": "Name" },
+      { "slug": "start-date", "type": "datetime" },
+      { "slug": "failure-cause", "type": "lookup", "target": "entity:FailureCause", "targetLabel": "Name" },
       { "slug": "required-skills", "type": "text", "title": { "fa": "مهارت‌های لازم", "en": "Required skills" }, "maxLength": 500 },
       { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت برآوردی", "en": "Estimated hours" }, "precision": 9, "scale": 2 },
       { "slug": "author-employee", "type": "lookup", "title": { "fa": "نویسنده", "en": "Author" }, "target": "entity:Employee", "targetLabel": "PersonnelCode" },

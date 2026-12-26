@@ -19,7 +19,7 @@
       }
     },
     "fields": [
-      { "slug": "target-name", "type": "text", "title": { "en": "Target", "fa": "هدف" }, "required": true },
+      { "slug": "target-name", "type": "text", "required": true },
       { "slug": "algorithm", "type": "text", "title": { "en": "Algorithm", "fa": "الگوریتم" } },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "training-data-status", "type": "text", "title": { "en": "Training data", "fa": "داده‌ی آموزش" } },

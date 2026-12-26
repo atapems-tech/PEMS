@@ -20,11 +20,6 @@
     },
     "pages": {
       "pc-report": {
-        "title": { "en": "Part Catalogue Reports", "fa": "گزارش‌های کاتالوگ قطعه" },
-        "description": {
-          "en": "Pipeline, people, activity and equipment of the part catalogue requests, with the workbook (page definition)",
-          "fa": "خط لوله، افراد، فعالیت و تجهیزات درخواست‌های کاتالوگ قطعه، با فایل اکسل (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -50,7 +45,7 @@
                   },
                   { "name": "from", "label": { "en": "From (custom)", "fa": "از (دلخواه)" }, "kind": "date", "value": "{{params.from}}" },
                   { "name": "to", "label": { "en": "To (custom)", "fa": "تا (دلخواه)" }, "kind": "date", "value": "{{params.to}}" },
-                  { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "select", "value": "{{params.sectionId}}", "options": [] },
+                  { "name": "sectionId", "kind": "select", "value": "{{params.sectionId}}", "options": [] },
                   { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
                   { "name": "status", "kind": "text", "value": "{{params.status}}" },
                   { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "value": "{{params.employeeId}}", "options": [] },
@@ -272,7 +267,7 @@
                 "idField": "month",
                 "columns": [
                   { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 140 },
-                  { "key": "created", "header": { "en": "Created", "fa": "ایجاد" }, "width": 100, "type": "number" },
+                  { "field": "created", "width": 100, "type": "number" },
                   { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل" }, "width": 100, "type": "number" }
                 ]
               },
@@ -293,7 +288,7 @@
                 "idField": "employeeId",
                 "columns": [
                   { "key": "employeeName", "header": { "en": "Person", "fa": "فرد" }, "width": 220 },
-                  { "key": "created", "header": { "en": "Created", "fa": "ایجاد" }, "width": 90, "type": "number" },
+                  { "field": "created", "width": 90, "type": "number" },
                   { "key": "submitted", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 90, "type": "number" },
                   { "key": "approved", "header": { "en": "Approved", "fa": "تأیید" }, "width": 90, "type": "number" },
                   { "key": "returned", "header": { "en": "Returned", "fa": "بازگشت" }, "width": 90, "type": "number" },
@@ -326,13 +321,13 @@
                 "columns": [
                   { "key": "date", "width": 140, "type": "date" },
                   { "key": "employeeName", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
-                  { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 120 },
+                  { "field": "action", "width": 120 },
                   { "key": "stepKey", "header": { "en": "Step", "fa": "مرحله" }, "width": 120 },
                   { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
                   { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
                   { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },
                   { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
-                  { "key": "technicalClass", "header": { "en": "Technical class", "fa": "کلاس فنی" }, "width": 160 },
+                  { "field": "technicalClass", "width": 160 },
                   { "key": "status", "width": 120 }
                 ]
               },
@@ -352,7 +347,7 @@
                 "url": "/d/pc-report-equipment?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
                 "idField": "equipmentKey",
                 "columns": [
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 140 },
+                  { "field": "tag", "width": 140 },
                   { "key": "name", "width": 220 },
                   { "key": "inRegister", "header": { "en": "In the register", "fa": "در رجیستر" }, "width": 110, "type": "bool" },
                   { "key": "requests", "header": { "en": "Requests", "fa": "درخواست‌ها" }, "width": 100, "type": "number" },
@@ -382,10 +377,10 @@
                   { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
                   { "key": "status", "width": 110 },
                   { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
-                  { "key": "manufacturerName", "header": { "en": "Manufacturer", "fa": "سازنده" }, "width": 160 },
+                  { "field": "manufacturerName", "width": 160 },
                   { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },
-                  { "key": "technicalClass", "header": { "en": "Technical class", "fa": "کلاس فنی" }, "width": 160 },
-                  { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 90, "type": "bool" },
+                  { "field": "technicalClass", "width": 160 },
+                  { "field": "isCritical", "width": 90, "type": "bool" },
                   { "key": "isRegistered", "header": { "en": "Registered", "fa": "ثبت‌شده" }, "width": 100, "type": "bool" }
                 ]
               },

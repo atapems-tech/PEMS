@@ -27,7 +27,6 @@
     "list": {
       "page": "/p/km-rejection-reason-list",
       "km-rejection-reason-list": {
-        "title": { "fa": "دلایل رد پیشنهاد", "en": "Suggestion rejection reasons" },
         "description": { "fa": "دلایل رد پیشنهاد (مدیریت دانش).", "en": "Suggestion rejection reasons (knowledge management)." },
         "columns": [{ "key": "code", "width": 150, "header": null }, { "key": "title", "width": 220, "header": null }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-rejection-reason/{id}" }, { "key": "toggle", "url": "/a/km-rejection-reason-toggle" }],

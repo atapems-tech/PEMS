@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "work-orders-mine", "origin": { "kind": "page", "key": "work-orders-mine" } },
     "pages": {
       "work-orders-mine": {
-        "title": { "en": "My work orders", "fa": "دستورکارهای من" },
         "parts": {
           "content": [
             {

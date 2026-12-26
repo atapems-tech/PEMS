@@ -139,8 +139,8 @@
                   { "key": "project", "width": 140 },
                   { "field": "from", "width": 110 },
                   { "field": "to", "width": 140 },
-                  { "key": "purpose", "width": 140, "header": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "items", "width": 80, "type": "number", "header": { "en": "Items", "fa": "اقلام" } },
+                  { "field": "purpose", "width": 140 },
+                  { "field": "items", "width": 80, "type": "number" },
                   { "key": "status", "width": 170 },
                   { "key": "responseOverdue", "hidden": true, "width": 130, "type": "bool", "header": { "en": "Response Overdue", "fa": "پاسخ عقب‌افتاده" } },
                   { "key": "date", "width": 120, "type": "date" },
@@ -396,14 +396,7 @@
           { "field": "project-id", "name": "projectId", "optionsFrom": "transmittal-projects-opts" },
           { "field": "from-party", "name": "from", "maxLength": null },
           { "name": "to", "label": { "en": "To (or add recipients below)", "fa": "به (یا گیرندگان را در پایین بنویسید)" } },
-          {
-            "field": "purpose-code",
-            "name": "purpose",
-            "kind": "select",
-            "default": "For Information",
-            "optionsFrom": "documents.item.issue-purpose.options",
-            "maxLength": null
-          },
+          { "name": "purpose", "kind": "select", "required": true, "default": "For Information", "optionsFrom": "documents.item.issue-purpose.options" },
           { "field": "response-required" },
           { "field": "description", "kind": "textArea" },
           {
@@ -590,8 +583,8 @@
                   "project",
                   { "key": "from", "label": { "en": "From", "fa": "از" } },
                   { "key": "to", "label": { "en": "To", "fa": "به" } },
-                  { "key": "purpose", "label": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "created", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" },
+                  "purpose",
+                  { "key": "created", "type": "date" },
                   { "key": "sent", "label": { "en": "Sent", "fa": "ارسال" }, "type": "date" },
                   "description",
                   { "key": "reissuedFrom", "label": { "en": "Reissued from", "fa": "صدور مجدد از" }, "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}" },
@@ -650,9 +643,9 @@
                 "columns": [
                   { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
                   { "key": "title", "width": 300 },
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "file", "width": 260, "header": { "en": "File", "fa": "فایل" } },
-                  { "key": "remarks", "width": 240, "header": { "en": "Remarks", "fa": "ملاحظات" } }
+                  { "field": "revision", "width": 90 },
+                  { "field": "file", "width": 260 },
+                  { "field": "remarks", "width": 240 }
                 ],
                 "density": "compact"
               }

@@ -54,16 +54,16 @@
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "manufacturer", "type": "text", "title": { "fa": "سازنده", "en": "Manufacturer" }, "multiline": true },
+      { "slug": "manufacturer", "type": "text", "multiline": true },
       { "slug": "manufacturer-part-number", "type": "text", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
       { "slug": "specification", "type": "text", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "multiline": true },
-      { "slug": "size", "type": "text", "title": { "fa": "اندازه", "en": "Size" }, "multiline": true },
+      { "slug": "model", "type": "text", "multiline": true },
+      { "slug": "size", "type": "text", "multiline": true },
       { "slug": "material-grade", "type": "text", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
       { "slug": "is-serialized", "type": "bool", "title": { "fa": "سریال‌دار", "en": "Serialized" } },
       { "slug": "is-batch-controlled", "type": "bool", "title": { "fa": "کنترل بچ", "en": "Batch controlled" } },
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
-      { "slug": "is-critical", "type": "bool", "title": { "fa": "بحرانی", "en": "Critical" } }
+      { "slug": "is-critical", "type": "bool" }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

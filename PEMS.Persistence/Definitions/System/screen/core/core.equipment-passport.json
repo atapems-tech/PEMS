@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "equipment-passport", "origin": { "kind": "page", "key": "equipment-passport" } },
     "pages": {
       "equipment-passport": {
-        "title": { "en": "Digital equipment passport", "fa": "شناسنامه دیجیتال تجهیز" },
         "parts": {
           "content": [
             {
@@ -117,7 +116,7 @@
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
                   { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
                   { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "priority", "width": 100 }
                 ],
@@ -165,7 +164,7 @@
                 "idField": "conditionMonitoringPointId",
                 "columns": [
                   { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "field": "tag", "width": 130 },
                   { "key": "lastValue", "header": { "en": "Last value", "fa": "آخرین مقدار" }, "width": 110, "type": "number" },
                   { "key": "lastReadingDate", "header": { "en": "Last reading", "fa": "آخرین قرائت" }, "width": 120, "type": "date" },
                   { "key": "lastReadingEvaluationStatus", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 110 },
@@ -392,7 +391,7 @@
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
                   { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
                   { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "priority", "width": 100 }
                 ],
@@ -414,7 +413,7 @@
                   { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
                   { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
                   { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                  { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                  { "field": "isConfirmed", "width": 100, "type": "bool" },
                   { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "priority", "width": 100 }
                 ],
@@ -477,7 +476,7 @@
                   { "key": "code", "width": 110 },
                   { "key": "name", "width": 240 },
                   { "key": "maintenanceGroupName", "header": { "en": "Group", "fa": "گروه" }, "width": 150 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 120 }
+                  { "field": "source", "width": 120 }
                 ],
                 "density": "compact"
               },
@@ -496,7 +495,7 @@
                   { "key": "name", "width": 240 },
                   { "key": "triggerType", "header": { "en": "Trigger", "fa": "محرک" }, "width": 110 },
                   { "key": "intervalDays", "header": { "en": "Interval (days)", "fa": "بازه (روز)" }, "width": 110, "type": "number" },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 120 }
+                  { "field": "source", "width": 120 }
                 ],
                 "density": "compact"
               },
@@ -510,7 +509,7 @@
                 "title": { "en": "Applicable failure modes", "fa": "حالت‌های خرابی قابل اعمال" },
                 "url": "/d/equipment-intel-failure-modes?f.id={{params.id|url}}",
                 "idField": "id",
-                "columns": [{ "key": "code", "width": 110 }, { "key": "name", "width": 240 }, { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 120 }],
+                "columns": [{ "key": "code", "width": 110 }, { "key": "name", "width": 240 }, { "field": "source", "width": 120 }],
                 "density": "compact"
               },
               "tab": { "key": "classification", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "icon": "bi-diagram-3-fill", "showCount": false, "countInTab": false }
@@ -523,7 +522,7 @@
                 "title": { "en": "Standard references", "fa": "مراجع استاندارد" },
                 "url": "/d/equipment-intel-standard-refs?f.id={{params.id|url}}",
                 "idField": "id",
-                "columns": [{ "key": "name", "width": 240 }, { "key": "code", "width": 110 }, { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 120 }],
+                "columns": [{ "key": "name", "width": 240 }, { "key": "code", "width": 110 }, { "field": "source", "width": 120 }],
                 "density": "compact"
               },
               "tab": { "key": "classification", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "icon": "bi-diagram-3-fill", "showCount": false, "countInTab": false }

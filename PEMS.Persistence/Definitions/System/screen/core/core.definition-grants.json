@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "definition-grants", "origin": { "kind": "page", "key": "definition-grants" } },
     "pages": {
       "definition-grants": {
-        "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
-        "description": { "en": "Open or close a definition for a role without a deploy", "fa": "باز یا بستن تعریف برای نقش" },
         "buttons": [{ "key": "remove", "method": "post", "url": "/a/definition-grant-delete", "confirm": { "en": "Remove this grant?", "fa": "این مجوز حذف شود؟" } }],
         "buttonsWidth": 120,
         "columns": [
@@ -29,7 +27,6 @@
     },
     "sources": {
       "definition-grants-grid": {
-        "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
         "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
         "permission": "Definitions.View",
         "recordType": "core.definition-grant",

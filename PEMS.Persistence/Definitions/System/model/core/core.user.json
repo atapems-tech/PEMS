@@ -21,7 +21,7 @@
     "fields": [
       { "slug": "user-name", "type": "text", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "type": "text", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
-      { "slug": "employee-id", "type": "number", "title": { "en": "Employee", "fa": "کارمند" } }
+      { "slug": "employee-id", "type": "number" }
     ],
     "access": {
       "everyone": ["read"],
@@ -115,16 +115,10 @@
         "fields": [
           { "field": "user-name" },
           { "field": "full-name", "kind": "text", "maxLength": 200, "span": null },
-          { "name": "email", "label": { "en": "Email", "fa": "ایمیل" }, "maxLength": 256, "required": true },
+          { "name": "email", "maxLength": 256, "required": true },
           { "name": "password", "kind": "password" },
           { "name": "isActive", "kind": "switch" },
-          {
-            "name": "roles",
-            "kind": "checkboxMatrix",
-            "label": { "en": "Roles", "fa": "نقش‌ها" },
-            "optionsFrom": "users-roles",
-            "columns": [{ "value": "Member", "label": { "en": "Member", "fa": "عضو" } }]
-          },
+          { "name": "roles", "kind": "checkboxMatrix", "optionsFrom": "users-roles", "columns": [{ "value": "Member", "label": { "en": "Member", "fa": "عضو" } }] },
           {
             "name": "existingEmployeeId",
             "kind": "select",
@@ -134,8 +128,8 @@
           },
           {
             "name": "departmentId",
-            "kind": "select",
             "label": { "en": "Department (to create an employee when none is chosen)", "fa": "دپارتمان (برای ساخت کارمند در صورت انتخاب نشدن کارمند)" },
+            "kind": "select",
             "optionsFrom": "organization-departments"
           },
           {
@@ -146,8 +140,8 @@
           },
           {
             "name": "positionId",
-            "kind": "select",
             "label": { "en": "Position (to create an employee)", "fa": "سمت (برای ساخت کارمند)" },
+            "kind": "select",
             "optionsFrom": "organization-positions-options",
             "searched": true
           }

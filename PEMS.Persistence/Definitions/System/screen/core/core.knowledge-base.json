@@ -17,8 +17,6 @@
     },
     "pages": {
       "knowledge-base": {
-        "title": { "en": "Knowledge base semantic search", "fa": "جستجوی معنایی پایگاه دانش" },
-        "description": { "en": "Semantic search over the AI summaries of the system (page definition)", "fa": "جستجوی معنایی روی خلاصه‌های هوش مصنوعی سیستم (تعریف صفحه)" },
         "columns": [
           { "key": "similarityScore", "header": { "en": "Relevance", "fa": "ارتباط" }, "width": 120, "type": "number" },
           { "key": "sourceType", "header": { "en": "Source", "fa": "منبع" }, "width": 180 },

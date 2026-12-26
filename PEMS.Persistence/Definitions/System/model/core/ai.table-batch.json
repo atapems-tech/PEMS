@@ -19,9 +19,9 @@
       }
     },
     "fields": [
-      { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
+      { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
       { "slug": "file-name", "type": "text", "title": { "en": "File name", "fa": "نام فایل" } },
-      { "slug": "method", "type": "text", "title": { "en": "Method", "fa": "روش" }, "default": "Deterministic" },
+      { "slug": "method", "type": "text", "default": "Deterministic" },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" }, "default": 0 },
       {
         "slug": "staged-by",
@@ -301,7 +301,7 @@
                 "idField": "tableExtractionRowId",
                 "selectable": true,
                 "columns": [
-                  { "key": "tag", "width": 140, "header": { "en": "Tag", "fa": "تگ" } },
+                  { "field": "tag", "width": 140 },
                   { "key": "description", "width": 260, "header": { "en": "Description", "fa": "شرح" } },
                   { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
                   { "key": "cableNo", "width": 110, "header": { "en": "Cable No", "fa": "شماره کابل" } },

@@ -10,7 +10,6 @@
     "menu": { "in": "sec.cmms", "order": 190, "key": "cmms.reliability", "title": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "icon": "bi-graph-up-arrow" },
     "pages": {
       "reliability-dashboard": {
-        "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
         "parts": {
           "content": [
             {
@@ -147,7 +146,7 @@
                   { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                   { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
                   { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "field": "dataStatus", "width": 120 },
                   { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
                 ]
               }
@@ -182,7 +181,7 @@
                   { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
                   { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                   { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 }
+                  { "field": "dataStatus", "width": 120 }
                 ]
               }
             },

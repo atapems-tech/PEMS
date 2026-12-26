@@ -36,7 +36,6 @@
     },
     "list": {
       "corp-strategy-body-member": {
-        "title": { "fa": "عضو نهاد", "en": "Body member" },
         "description": { "fa": "فهرست عضو نهاد (تعریف صفحه)", "en": "Body member list (page definition)" },
         "columns": ["bodyName", "post", "postFa", "bodyRole", "bodyRoleFa", { "key": "isActive", "width": 90 }],
         "width": 160,

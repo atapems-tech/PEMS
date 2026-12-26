@@ -56,7 +56,6 @@
       {
         "slug": "kind",
         "type": "text",
-        "title": { "fa": "نوع", "en": "Kind" },
         "required": true,
         "maxLength": 40,
         "twin": "kind-fa",
@@ -171,7 +170,6 @@
       {
         "slug": "decision",
         "type": "text",
-        "title": { "fa": "تصمیم", "en": "Decision" },
         "maxLength": 40,
         "twin": "decision-fa",
         "choices": [
@@ -181,7 +179,7 @@
         ]
       },
       { "slug": "decision-fa", "type": "text", "maxLength": 60, "title": { "fa": "تصمیم (فارسی)", "en": "Decision (Persian)" }, "formula": "choices.decision.fa" },
-      { "slug": "rejection-reason", "type": "lookup", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "target": "km.rejection-reason" },
+      { "slug": "rejection-reason", "type": "lookup", "target": "km.rejection-reason" },
       { "slug": "implementer", "type": "user", "title": { "fa": "مجری (نام کاربری)", "en": "Implementer (user name)" } },
       { "slug": "follow-up-member", "type": "user", "title": { "fa": "عضو پیگیری (نام کاربری)", "en": "Follow-up member (user name)" } },
       { "slug": "due-date", "type": "date", "title": { "fa": "سررسید اجرا", "en": "Implementation due" } },
@@ -388,7 +386,6 @@
     },
     "detail": {
       "km-suggestion-view": {
-        "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
         "description": { "fa": "جزئیات پیشنهاد یا انتقاد همراه با ردیف‌های آن.", "en": "Details of a suggestion or critique with its rows." },
         "parts": {
           "content": [
@@ -423,7 +420,7 @@
                   { "key": "horizon-saving", "label": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" }, "type": null },
                   { "key": "saving-score", "type": null },
                   "decision",
-                  { "key": "rejectionReasonLabel", "label": { "fa": "دلیل رد", "en": "Rejection reason" } },
+                  "rejectionReasonLabel",
                   "implementer",
                   "follow-up-member",
                   { "key": "due-date", "type": null },
@@ -462,9 +459,9 @@
                 "url": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "criterionLabel", "header": { "fa": "معیار", "en": "Criterion" }, "width": 200 },
+                  { "field": "criterionLabel", "width": 200 },
                   { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 },
+                  { "field": "comment", "width": 150 },
                   {
                     "key": "_actions",
                     "type": "actions",

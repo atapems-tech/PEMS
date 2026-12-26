@@ -1150,7 +1150,6 @@
     },
     "sources": {
       "staged-import-review-batch": {
-        "title": { "fa": "دسته‌ی ایمپورت مرحله‌ای", "en": "Staged import batch" },
         "description": {
           "fa": "یک دسته‌ی ایمپورت مرحله‌ای با شمارنده‌ها و وضعیت آن، برای صفحه‌ی بازبینی عمومی ایمپورت.",
           "en": "A staged import batch with its counters and status, for the generic import review page."

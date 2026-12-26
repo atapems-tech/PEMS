@@ -26,7 +26,6 @@
     "access": { "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"], "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "routing-confidence": {
-        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
         "description": { "en": "AI confidence thresholds list (page definition)", "fa": "فهرست آستانه‌های اطمینان هوش مصنوعی (تعریف صفحه)" },
         "columns": ["highThreshold", "mediumThreshold", { "key": "modifiedDate", "header": { "en": "Modified", "fa": "آخرین تغییر" }, "width": 170 }],
         "width": 160,

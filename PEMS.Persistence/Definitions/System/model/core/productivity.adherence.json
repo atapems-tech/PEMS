@@ -19,9 +19,9 @@
     },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
-      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "period", "type": "text", "maxLength": 20, "required": true },
       { "slug": "score-pct", "type": "decimal", "title": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
-      { "slug": "method", "type": "text", "title": { "en": "Method", "fa": "روش" }, "maxLength": 200 },
+      { "slug": "method", "type": "text", "maxLength": 200 },
       { "slug": "survey-ref", "type": "text", "title": { "en": "Survey reference", "fa": "ارجاع نظرسنجی" }, "maxLength": 60 }
     ],
     "list": {

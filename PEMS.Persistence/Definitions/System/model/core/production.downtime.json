@@ -25,7 +25,6 @@
       {
         "slug": "work-center",
         "type": "lookup",
-        "title": { "fa": "مرکز کار", "en": "Work center" },
         "target": "entity:ProductionWorkCenter",
         "targetLabel": "Code",
         "required": true,

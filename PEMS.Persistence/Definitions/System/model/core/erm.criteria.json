@@ -39,11 +39,6 @@
     },
     "list": {
       "erm-criteria": {
-        "title": { "fa": "معیارهای ریسک", "en": "Risk criteria" },
-        "description": {
-          "fa": "آستانه‌های امتیاز یک نسخه از معیارها؛ مقیاس‌ها در روش مرجع آمده است.",
-          "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
-        },
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status", "header": null }],
         "width": 140,
         "buttons": ["edit", "toggle"],

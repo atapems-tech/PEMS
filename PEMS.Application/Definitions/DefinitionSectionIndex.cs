@@ -65,8 +65,9 @@ public sealed class DefinitionSectionIndex
                 var appKey = d.AppKey ?? row.AppKey;
                 var id = (appKey, d.Kind, d.Key);
                 if (held.ContainsKey(id) || ownRows?.Contains(id) == true) continue;
-                var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), d.TitleJson ?? row.TitleJson) { Module = modules.ModuleOf(row.Kind, row.Key) };
-                held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, d.Own ? row.DescriptionJson : d.DescriptionJson);
+                var (title, description) = d.TextsIn(row.TitleJson, row.DescriptionJson);
+                var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), title) { Module = modules.ModuleOf(row.Kind, row.Key) };
+                held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description);
             }
         }
         return new DefinitionSectionIndex(held, containers);

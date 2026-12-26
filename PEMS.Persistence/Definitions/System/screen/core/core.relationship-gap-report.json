@@ -9,21 +9,20 @@
     "screen": { "module": "core", "slug": "relationship-gap-report", "origin": { "kind": "page", "key": "relationship-gap-report" } },
     "pages": {
       "relationship-gap-report": {
-        "title": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
         "buttons": [{ "key": "explore", "label": { "en": "Explore", "fa": "کاوش" }, "url": "/p/relationship-explorer?kind=equipment&id={id}" }],
         "buttonsWidth": 120,
         "width": 90,
         "columns": [
           { "key": "tagNumber", "width": 140 },
           { "key": "name", "width": 220 },
-          { "key": "area", "header": { "en": "Area", "fa": "ناحیه" }, "width": 110 },
-          { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 130 },
+          { "key": "area", "width": 110, "header": { "en": "Area", "fa": "ناحیه" } },
+          { "key": "disciplineName", "width": 130, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "key": "hasDocuments", "header": { "en": "Documents", "fa": "مدارک" }, "type": "bool" },
           { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "VDR" }, "type": "bool" },
           { "key": "hasMR", "header": { "en": "MR", "fa": "MR" }, "type": "bool" },
           { "key": "hasWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "type": "bool" }
         ],
-        "args": { "id": "relationship-gaps", "url": "/d/relationship-gap-items", "idField": "equipmentId", "viewsKey": "relationship-gaps" },
+        "args": { "url": "/d/relationship-gap-items", "viewsKey": "relationship-gaps", "id": "relationship-gaps", "idField": "equipmentId" },
         "layout": "list-page"
       }
     },

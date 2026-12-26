@@ -74,7 +74,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "contract", "type": "number", "title": { "fa": "قرارداد", "en": "Contract" } }
+      { "slug": "contract", "type": "number" }
     ],
     "rules": {
       "validation": [
@@ -417,7 +417,7 @@
             }
           ]
         },
-        "fields": [{ "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true }]
+        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }]
       },
       "tender-create-contract": {
         "title": { "en": "Create the contract draft from the winning bid", "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده" },
@@ -535,10 +535,10 @@
           ]
         },
         "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
           { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true },
-          { "name": "startDate", "kind": "date", "label": { "en": "Start date", "fa": "تاریخ شروع" } },
-          { "name": "endDate", "kind": "date", "label": { "en": "End date", "fa": "تاریخ پایان" } }
+          { "name": "startDate", "kind": "date" },
+          { "name": "endDate", "kind": "date" }
         ]
       },
       "tender-open-for-bidding": {
@@ -574,7 +574,7 @@
             }
           ]
         },
-        "fields": [{ "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true }]
+        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }]
       },
       "tender-raise-clarification": {
         "columns": 1,
@@ -633,7 +633,7 @@
           ]
         },
         "fields": [
-          { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
           { "name": "type", "kind": "select", "optionsFrom": "core.procurement-communication.type.options", "required": true },
           {
             "name": "vendorId",
@@ -642,14 +642,13 @@
             "optionsFrom": "tender-vendor-options",
             "searched": true
           },
-          { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "maxLength": 300, "required": true },
-          { "name": "body", "kind": "textArea", "label": { "en": "Question", "fa": "پرسش" }, "maxLength": 4000, "required": true }
+          { "name": "subject", "maxLength": 300, "required": true },
+          { "name": "body", "label": { "en": "Question", "fa": "پرسش" }, "kind": "textArea", "maxLength": 4000, "required": true }
         ]
       }
     },
     "sources": {
       "tender-head": {
-        "title": { "fa": "مناقصه", "en": "Tender" },
         "permission": "Tender.View",
         "fields": ["id", "tender-number", "title", "tender-status", "response-deadline", "requires-vendor-qualification", "contract", "package", "awarded-bid"],
         "where": { "id": "param:id" },

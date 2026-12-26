@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "mr-details", "origin": { "kind": "page", "key": "mr-details" } },
     "pages": {
       "mr-details": {
-        "title": { "en": "MR details", "fa": "جزئیات MR" },
-        "description": {
-          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order (page definition)",
-          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -87,7 +82,7 @@
                 "columns": [
                   { "key": "type", "width": 100 },
                   { "key": "number", "width": 150, "header": { "en": "Letter no", "fa": "شماره نامه" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "subject", "width": 320 },
                   { "key": "date", "width": 110, "type": "date" },
                   { "key": "status", "width": 110 },
                   {

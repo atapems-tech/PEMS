@@ -40,7 +40,7 @@
         "targetLabel": "Code",
         "labelWith": "model"
       },
-      { "slug": "tender", "type": "lookup", "title": { "en": "Tender", "fa": "مناقصه" }, "target": "core.tender" },
+      { "slug": "tender", "type": "lookup", "target": "core.tender" },
       { "slug": "inspection-plan", "type": "lookup", "title": { "en": "Inspection test plan", "fa": "طرح بازرسی" }, "target": "quality.itp" },
       { "slug": "inspection-released-at", "type": "datetime", "title": { "en": "Released", "fa": "آزادسازی" } }
     ],

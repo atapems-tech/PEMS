@@ -17,7 +17,6 @@
     },
     "pages": {
       "designer-menu": {
-        "title": { "en": "Menu designer: items (open it with ?ref=appKey:kind:key)", "fa": "طراح منو: آیتم‌ها" },
         "buttons": [
           { "key": "up", "method": "post", "url": "/a/designer-move-up" },
           { "key": "down", "method": "post", "url": "/a/designer-move-down" },

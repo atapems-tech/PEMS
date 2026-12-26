@@ -19,8 +19,8 @@
     },
     "fields": [
       { "slug": "simops-conflict", "type": "lookup", "title": { "fa": "تعارض SIMOPS", "en": "Simops conflict" }, "target": "permits.simops-conflict", "required": true },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" } },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" }, "required": true },
+      { "slug": "from-status", "type": "text" },
+      { "slug": "to-status", "type": "text", "required": true },
       {
         "slug": "changed-by",
         "type": "lookup",

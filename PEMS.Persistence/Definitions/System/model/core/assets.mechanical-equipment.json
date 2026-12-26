@@ -46,8 +46,8 @@
       { "slug": "operating-pressure", "type": "decimal", "title": { "fa": "فشار عملیاتی", "en": "Operating pressure" }, "precision": 18, "scale": 4 },
       { "slug": "operating-temperature", "type": "decimal", "title": { "fa": "دمای عملیاتی", "en": "Operating temperature" }, "precision": 18, "scale": 4 },
       { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
-      { "slug": "manufacturer", "type": "text", "title": { "fa": "سازنده", "en": "Manufacturer" }, "maxLength": 200 },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 200 },
+      { "slug": "manufacturer", "type": "text", "maxLength": 200 },
+      { "slug": "model", "type": "text", "maxLength": 200 },
       { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },

@@ -106,7 +106,7 @@ public sealed class ModelSectionsTests
         Same(ModelFieldLines.Text("وضعیت", "Status"), StandardTexts.Of("status"));
         foreach (var (name, same) in new[] { ("statusText", "status"), ("project-id", "project"), ("title-fa", "titleFa"), ("sort_order", "sortOrder") })
             Same(StandardTexts.Of(same), StandardTexts.Of(name));
-        foreach (var name in new[] { "size", "Id", "", null }) Assert.Null(StandardTexts.Of(name));
+        foreach (var name in new[] { "caliber", "Id", "", null }) Assert.Null(StandardTexts.Of(name));
         foreach (var name in new[] { "status", "titleFa", "equipment", "sortOrder" })   // the grid heads a column with the same text
         {
             var header = PEMS.UI.Abstractions.DefaultTexts.ColumnHeader(name, null)!.Texts;
@@ -218,7 +218,7 @@ public sealed class ModelSectionsTests
             change(payload);
             Assert.Contains(DefinitionSections.Expand(DefinitionSections.Model, Key, payload).Problems, p => p.Pointer == pointer && p.Code == code);
         }
-        Told("/list/shop-order", "wrong-type", p => ((JsonObject)p["list"]!["shop-order"]!).Remove("title"));
+        Told("/list/shop-order", "wrong-type", p => p["list"]!["shop-order"]!["title"] = "Orders");
         Told("/list/shop-order", "wrong-type", p => p["list"]!["shop-order"]!["columns"] = "code");
         Told("/list/shop-order", "wrong-type", p => p["list"]!["shop-order"]!["rows"]!["lookups"]!["unitName"] = "unitId");
         Told("/form", "wrong-type", p => p["form"] = 1);

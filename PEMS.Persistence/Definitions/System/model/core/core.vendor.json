@@ -44,7 +44,7 @@
       { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
       { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
       { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
-      { "slug": "risk-level", "type": "text", "title": { "fa": "سطح ریسک", "en": "Risk level" }, "maxLength": 50, "default": "Unknown" },
+      { "slug": "risk-level", "type": "text", "maxLength": 50, "default": "Unknown" },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی ریسک", "en": "Risk assessed" } },
       { "slug": "qualification-status", "type": "text", "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" }, "maxLength": 50, "default": "NotQualified" },
@@ -340,7 +340,7 @@
             "required": true,
             "optionsFrom": "core.vendor-qualification.new-status.options"
           },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
+          { "name": "category", "maxLength": 100 },
           { "field": "qualification-effective-date", "name": "effectiveDate" },
           { "field": "qualification-expiry-date", "name": "expiryDate" },
           { "field": "qualification-evidence-reference", "name": "evidenceReference", "kind": "text", "maxLength": 300 },

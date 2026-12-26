@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "navigation-visibility", "origin": { "kind": "page", "key": "navigation-visibility" } },
     "pages": {
       "navigation-visibility": {
-        "title": { "en": "Navigation visibility", "fa": "نمایش ناوبری" },
-        "description": { "en": "Roles whose navigation can be overridden (page definition)", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است (تعریف صفحه)" },
         "parts": {
           "content": [
             {

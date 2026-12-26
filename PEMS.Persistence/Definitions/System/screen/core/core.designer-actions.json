@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "designer-actions", "origin": { "kind": "page", "key": "designer-actions" } },
     "pages": {
       "designer-actions": {
-        "title": { "en": "Action designer: operations", "fa": "طراح کنش: عملیات‌ها" },
-        "description": { "en": "Every operation an action can run, with its permission and arguments", "fa": "همه عملیات‌ها" },
         "columns": [
           { "key": "ref", "header": { "en": "Operation", "fa": "عملیات" }, "width": 300 },
           { "key": "permission", "header": { "en": "Permission", "fa": "مجوز" }, "width": 220 },

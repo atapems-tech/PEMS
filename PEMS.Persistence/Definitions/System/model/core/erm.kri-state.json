@@ -17,7 +17,7 @@
       { "slug": "code", "type": "text", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {

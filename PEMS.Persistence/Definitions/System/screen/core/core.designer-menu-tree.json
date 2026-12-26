@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "designer-menu-tree", "origin": { "kind": "page", "key": "designer-menu-tree" } },
     "pages": {
       "designer-menu-tree": {
-        "title": { "en": "Menu tree", "fa": "درخت منو" },
-        "description": { "en": "The items of a menu as a tree with move, re-parent and remove", "fa": "درخت آیتم‌های منو" },
         "parts": {
           "header": [
             {
@@ -105,7 +103,6 @@
     "sources": {
       "menu-tree-grid": {
         "version": 1,
-        "title": { "en": "Menu tree", "fa": "درخت منو" },
         "description": { "en": "The items of a menu as an indented tree", "fa": "آیتم‌های منو به‌صورت درخت" },
         "payload": { "kind": "grid", "provider": "menu-tree", "permission": "Definitions.View", "parameters": {} }
       }

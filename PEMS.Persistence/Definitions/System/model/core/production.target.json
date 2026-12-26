@@ -36,7 +36,6 @@
       {
         "slug": "work-center",
         "type": "lookup",
-        "title": { "fa": "مرکز کار", "en": "Work center" },
         "target": "entity:ProductionWorkCenter",
         "targetLabel": "Code",
         "required": true,
@@ -46,7 +45,6 @@
       {
         "slug": "shift",
         "type": "lookup",
-        "title": { "fa": "شیفت", "en": "Shift" },
         "target": "entity:ShiftDefinition",
         "targetLabel": "Code",
         "labelWith": "model",

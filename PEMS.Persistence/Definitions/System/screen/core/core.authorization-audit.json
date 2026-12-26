@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.monitoring", "order": 20, "key": "admin.authaudit", "title": { "en": "Authorization Audit", "fa": "گزارش مجوزدهی" }, "icon": "bi-journal-check" },
     "pages": {
       "authorization-audit": {
-        "title": { "en": "Authorization audit", "fa": "ممیزی دسترسی" },
-        "description": { "en": "Authorization audit list (page definition)", "fa": "فهرست ممیزی دسترسی (تعریف صفحه)" },
         "width": 170,
         "columns": [
           { "key": "authorizationAuditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
@@ -36,13 +34,13 @@
             "fields": [
               { "key": "authorizationAuditLogId", "label": { "en": "Id", "fa": "شناسه" }, "type": "number" },
               { "key": "timestamp", "label": { "en": "When", "fa": "زمان" }, "type": "datetime" },
-              { "key": "user", "label": { "en": "User", "fa": "کاربر" } },
-              { "key": "resourceName", "label": { "en": "Resource", "fa": "منبع" } },
+              "user",
+              "resourceName",
               { "key": "actionName", "label": { "en": "Action", "fa": "عملیات" } },
               { "key": "resourceId", "label": { "en": "Resource id", "fa": "شناسه‌ی منبع" } },
-              { "key": "decision", "label": { "en": "Decision", "fa": "تصمیم" } },
+              "decision",
               "reason",
-              { "key": "ipAddress", "label": { "en": "IP address", "fa": "نشانی IP" } }
+              "ipAddress"
             ],
             "backUrl": "/p/authorization-audit",
             "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }

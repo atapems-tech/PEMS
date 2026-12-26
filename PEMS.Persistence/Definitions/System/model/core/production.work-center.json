@@ -58,7 +58,7 @@
               "inputs": {
                 "id": "production-work-center-filters",
                 "resetUrl": "/p/production-work-centers",
-                "fields": [{ "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }]
+                "fields": [{ "name": "search", "kind": "text", "value": "{{params.search}}" }]
               }
             },
             {

@@ -30,15 +30,7 @@
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "role",
-        "type": "lookup",
-        "title": { "en": "Role", "fa": "نقش" },
-        "target": "entity:MaintenanceRole",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "تاریخ عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "تاریخ خروج" } }
     ],

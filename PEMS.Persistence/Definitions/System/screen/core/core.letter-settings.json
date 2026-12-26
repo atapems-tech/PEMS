@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "letter-settings", "origin": { "kind": "page", "key": "letter-settings" } },
     "pages": {
       "letter-settings": {
-        "title": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
-        "description": { "en": "Personal display preferences and keyboard shortcuts for correspondence", "fa": "تنظیمات شخصی نمایش و میانبرهای صفحه‌کلید در بخش مکاتبات" },
         "parts": {
           "side": [
             {

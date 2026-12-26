@@ -29,7 +29,6 @@
       {
         "slug": "method",
         "type": "text",
-        "title": { "fa": "روش", "en": "Method" },
         "required": true,
         "maxLength": 40,
         "twin": "method-fa",
@@ -43,7 +42,7 @@
         ]
       },
       { "slug": "method-fa", "type": "text", "maxLength": 60, "title": { "fa": "روش (فارسی)", "en": "Method (Persian)" }, "formula": "choices.method.fa" },
-      { "slug": "due-date", "type": "date", "title": { "fa": "سررسید", "en": "Due date" }, "required": true },
+      { "slug": "due-date", "type": "date", "required": true },
       {
         "slug": "learning-check",
         "type": "text",

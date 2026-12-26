@@ -31,15 +31,7 @@
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "receiving-date", "type": "datetime", "title": { "fa": "تاریخ دریافت", "en": "Receiving date" }, "required": true, "default": "$now" },
-      {
-        "slug": "warehouse",
-        "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "warehouse", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model", "required": true },
       {
         "slug": "purchase-order",
         "type": "lookup",
@@ -58,7 +50,7 @@
         "required": true,
         "default": "$employee"
       },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "type": "text", "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -244,14 +236,13 @@
           {
             "name": "decision",
             "kind": "select",
-            "label": { "en": "Decision", "fa": "تصمیم" },
             "required": true,
             "options": [
               { "value": "approve", "label": { "en": "Approve (post the accepted quantity to stock)", "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)" } },
               { "value": "reject", "label": { "en": "Reject (back for re-inspection)", "fa": "رد (بازگشت برای بازرسی مجدد)" } }
             ]
           },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "maxLength": 1000 }
         ]
       },
       "irn-cancel": {

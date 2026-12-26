@@ -17,8 +17,6 @@
     },
     "pages": {
       "chat-assistant": {
-        "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفتگوی مهندسی" },
-        "description": { "en": "Ask about the real data of the system (page definition)", "fa": "پرسش درباره داده‌های واقعی سیستم (تعریف صفحه)" },
         "parts": {
           "content": [
             {

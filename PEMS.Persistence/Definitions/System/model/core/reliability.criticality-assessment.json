@@ -48,8 +48,8 @@
       { "slug": "framework-version", "type": "text", "title": { "en": "Framework", "fa": "چارچوب" }, "maxLength": 50, "default": "PEMS-CRIT-1.0" },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "assessment-date", "type": "datetime", "title": { "en": "Assessment date", "fa": "تاریخ ارزیابی" } },
-      { "slug": "prepared-by", "type": "text", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "maxLength": 200 },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "prepared-by", "type": "text", "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved at", "fa": "تاریخ تایید" } },
       { "slug": "superseded-by", "type": "lookup", "title": { "en": "Replaced by", "fa": "جایگزین‌شده با" }, "target": "reliability.criticality-assessment" },
@@ -95,7 +95,7 @@
                       { "value": "SUPERSEDED", "label": { "en": "Superseded", "fa": "جایگزین‌شده" } }
                     ]
                   },
-                  { "name": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.equipmentClass}}" }
+                  { "name": "equipmentClass", "kind": "select", "value": "{{params.equipmentClass}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "equipmentClass", "source": "/d/equipment-class-filter", "valueField": "label", "labelField": "label" }] },
@@ -122,8 +122,8 @@
                   { "key": "frameworkVersion", "header": { "en": "Framework", "fa": "چارچوب" }, "width": 110 },
                   { "field": "statusText", "width": 130 },
                   { "key": "proposedClass", "header": { "en": "Proposed class", "fa": "کلاس پیشنهادی" }, "width": 130 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 150 },
-                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 150 },
+                  { "field": "preparedBy", "width": 150 },
+                  { "field": "approvedBy", "width": 150 },
                   { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
                   {
                     "key": "_actions",
@@ -331,7 +331,7 @@
             "optionsFrom": "reliability.criticality-evidence.source-type.options"
           },
           { "name": "sourceIdentifier", "label": { "en": "Source identifier", "fa": "شناسه‌ی منبع" }, "maxLength": 200 },
-          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
+          { "name": "reference", "maxLength": 200 },
           { "name": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "required": true, "maxLength": 2000 }
         ]
       },
@@ -688,9 +688,9 @@
                   "statusText",
                   { "key": "frameworkVersion", "label": { "en": "Framework", "fa": "چارچوب" } },
                   { "key": "assessmentDate", "label": { "en": "Assessment date", "fa": "تاریخ ارزیابی" }, "type": "date" },
-                  { "key": "preparedBy", "label": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
-                  { "key": "reviewedBy", "label": { "en": "Reviewed by", "fa": "بازبین" } },
-                  { "key": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
+                  "preparedBy",
+                  "reviewedBy",
+                  "approvedBy",
                   { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
                   { "key": "reasonForChange", "label": { "en": "Reason for change", "fa": "دلیل تغییر" }, "wide": true }
                 ]
@@ -736,7 +736,7 @@
                 "columns": [
                   { "key": "sourceTypeText", "header": { "en": "Source type", "fa": "نوع منبع" }, "width": 140 },
                   { "key": "sourceIdentifier", "header": { "en": "Identifier", "fa": "شناسه" }, "width": 160 },
-                  { "key": "reference", "header": { "en": "Reference", "fa": "مرجع" }, "width": 160 },
+                  { "field": "reference", "width": 160 },
                   { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 320 },
                   { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 140 },
                   { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" }
@@ -756,8 +756,8 @@
                 "columns": [
                   { "field": "statusText", "width": 130 },
                   { "key": "proposedClass", "header": { "en": "Proposed", "fa": "پیشنهادی" }, "width": 110 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 150 },
-                  { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 150 },
+                  { "field": "preparedBy", "width": 150 },
+                  { "field": "approvedBy", "width": 150 },
                   { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
                   {
                     "key": "_actions",

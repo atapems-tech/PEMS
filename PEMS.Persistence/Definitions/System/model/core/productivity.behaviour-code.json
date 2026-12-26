@@ -22,7 +22,7 @@
       { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
       { "slug": "statement", "type": "text", "title": { "en": "Behaviour", "fa": "رفتار" }, "maxLength": 500, "required": true },
       { "slug": "statement-fa", "type": "text", "title": { "en": "Behaviour (Persian)", "fa": "رفتار (فارسی)" }, "maxLength": 500 },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
+      { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "list": {

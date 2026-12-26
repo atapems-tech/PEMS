@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "tender-details", "origin": { "kind": "page", "key": "tender-details" } },
     "pages": {
       "tender-details": {
-        "title": { "en": "Tender", "fa": "مناقصه" },
-        "description": {
-          "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
-          "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
-        },
         "version": 2,
         "parts": {
           "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/tenders" } }],
