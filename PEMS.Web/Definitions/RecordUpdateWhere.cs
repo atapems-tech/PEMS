@@ -51,8 +51,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         else foreach (var (name, node) in set)
         {
             if (!RecordSql.IsName(name)) errors.InvalidName("/set/" + name, "set names fields of the record.");
-            if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.WrongType("/set/" + name, "A set value is an expression over values and row.");
-            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new("/set/" + name, error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(node, "/set/" + name, Roots, "A set value is an expression over values and row.");
         }
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !IsYesNo(d))))
             errors.WrongType("/first", "first is { order: field, desc: true or false }: only the first matched row in that order changes.");
@@ -81,8 +80,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
-            ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
+            ["values"] = values.AsRoot(),
+            ["row"] = RecordPosting.Shown(row),
             [RecordRowFind.Found] = found ?? new Dictionary<string, object?>(StringComparer.Ordinal),
         }, DateTime.Now);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -160,8 +159,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
             // SCRUM-1350: the row a find gives for this row, then the refusals over it, before the change
-            var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
-            var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
+            var posted = invocation.Values.AsRoot();
+            var shown = RecordPosting.Shown(current);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return RecordRefusals.NotSetUp();
             if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))

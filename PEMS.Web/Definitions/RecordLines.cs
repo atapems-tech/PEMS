@@ -47,13 +47,11 @@ public static class RecordLines
             errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
         foreach (var (field, expression) in values)
         {
-            if (!RecordSql.IsName(field) || EntityJson.Str(expression) is not { Length: > 0 and <= 2000 } text) errors.WrongType($"{at}/values/{field}", "A value is a field of the child model to an expression over line and found.");
-            else if (!ExpressionCompiler.TryCompile(text, out _, out var error, Roots)) errors.Add(new($"{at}/values/{field}", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(RecordSql.IsName(field) ? expression : null, $"{at}/values/{field}", Roots, "A value is a field of the child model to an expression over line and found.");
         }
         if (lines["skip"] is { } skip)
         {
-            if (EntityJson.Str(skip) is not { Length: > 0 and <= 2000 } text) errors.WrongType(at + "/skip", "skip is an expression over line and found.");
-            else if (!ExpressionCompiler.TryCompile(text, out _, out var error, Roots)) errors.Add(new(at + "/skip", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(skip, at + "/skip", Roots, "skip is an expression over line and found.");
         }
     }
 

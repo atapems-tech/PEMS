@@ -49,8 +49,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
         void Expression(JsonNode? node, string at)
         {
-            if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over record, facts, user and case is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+            errors.ExpectExpression(node, at, Roots, "An expression over record, facts, user and case is expected.", int.MaxValue);
         }
         void Text(JsonNode? node, string at)
         {
@@ -198,7 +197,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
     /// <summary>A row as the expressions read it: a date with its time as text, and a status or choice of an adopted table also as the table keeps it.</summary>
     private static Dictionary<string, object?> Shown(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
-        var shown = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
+        var shown = RecordPosting.Shown(row);
         foreach (var field in type.Fields.Where(f => f.Type is "status" or "choice")) shown[field.Name + ".stored"] = shown.GetValueOrDefault(field.Name) is { } value ? ModelAdoptions.WriteColumn(type, field.Name, value).Value : null;
         return shown;
     }

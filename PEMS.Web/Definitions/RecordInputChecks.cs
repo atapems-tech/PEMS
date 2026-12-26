@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
@@ -14,6 +15,15 @@ internal static class RecordInputChecks
     public static void ExpectKnown(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs inputs, string at, string what)
     {
         foreach (var name in inputs.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
+    }
+
+    /// <summary>The value is an expression over <paramref name="roots"/> of at most <paramref name="most"/> characters; <paramref name="message"/> refuses any other value. True when it is one.</summary>
+    public static bool ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, string at, IReadOnlyCollection<string> roots, string message, int most = 2000)
+    {
+        if (EntityJson.Str(node) is not { Length: > 0 } source || source.Length > most) { errors.WrongType(at, message); return false; }
+        if (ExpressionCompiler.TryCompile(source, out _, out var problem, roots)) return true;
+        errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        return false;
     }
 
     /// <summary>The value is a condition on the fields of a record, when it is given.</summary>

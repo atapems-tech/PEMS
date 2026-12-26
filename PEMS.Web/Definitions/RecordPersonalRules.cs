@@ -54,17 +54,15 @@ public static class RecordPersonalRules
 
     private static void CheckWhen(JsonNode when, string at, List<DefinitionFieldError> errors)
     {
-        if (KindChecks.Str(when) is not { Length: > 0 and <= 4000 } source) errors.WrongType(at, "when is an expression over row, record, user and lookups.");
-        else if (!ExpressionCompiler.TryCompile(source, out _, out var error, Roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+        errors.ExpectExpression(when, at, Roots, "when is an expression over row, record, user and lookups.", 4000);
     }
 
     /// <summary>Whether an expression over the rule, the record, the owner and the rule's looked-up rows holds (no expression: yes; SCRUM-1417: one that cannot be worked out throws).</summary>
     public static bool Holds(string? when, IReadOnlyDictionary<string, object?> rule, IReadOnlyDictionary<string, object?> record, FlowUser owner, IReadOnlyDictionary<string, object?> lookups, DateTime now)
     {
         if (when is null) return true;
-        static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
         return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
-        { ["row"] = Shown(rule), ["record"] = Shown(record), ["user"] = owner.Root(), ["lookups"] = lookups }, now));
+        { ["row"] = RecordPosting.Shown(rule), ["record"] = RecordPosting.Shown(record), ["user"] = owner.Root(), ["lookups"] = lookups }, now));
     }
 
     /// <summary>Runs the rules of everybody the record reaches. <paramref name="effect"/> runs one flow effect for a rule, as its owner.</summary>

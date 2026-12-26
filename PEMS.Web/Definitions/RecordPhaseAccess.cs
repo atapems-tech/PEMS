@@ -555,7 +555,7 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
     {
         var p = invocation.Parameters!;
         if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var recordId)) return Passed();   // nothing to write the row on
-        var values = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var values = invocation.Values.AsRoot();
         var plan = new PhaseGuardPlan(EntityJson.Str(p["recordType"])!, recordId, EntityJson.Str(p["part"])!, PhaseGuard.LogWord(p),
             invocation.Values.GetValueOrDefault("reason"), invocation.Values.GetValueOrDefault("recordRef"), EntityJson.Str(p["audit"]), Status: invocation.Values.GetValueOrDefault("status"));
         await PhaseGuard.RecordAsync(services, plan, await CallerAsync(services, invocation, ct), values, null, PhaseGuard.Fill(EntityJson.Str(p["before"]), values));

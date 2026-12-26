@@ -273,9 +273,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
 
     public static void CheckExpression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= MaxExpression } expression)
-            errors.WrongType(at, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.");
-        else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+        errors.ExpectExpression(node, at, roots, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.", MaxExpression);
     }
 
     private static bool IsEntityWhere(JsonNode node) => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue

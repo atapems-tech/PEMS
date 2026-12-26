@@ -175,7 +175,7 @@ public static class RecordAllocations
         public Dictionary<string, object?> Context(Dictionary<string, object?>? line, Dictionary<string, object?>? allocation, Dictionary<string, object?>? balance, decimal? quantity) => new(StringComparer.Ordinal)
         {
             ["record"] = Record, ["line"] = line, ["allocation"] = allocation, ["balance"] = balance, ["user"] = User, ["quantity"] = quantity,
-            ["posted"] = Invocation.Values.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),
+            ["posted"] = Invocation.Values.AsRoot(),
         };
 
         public ActionOutcome Refuse(string key, params (string Name, object? Value)[] fill)

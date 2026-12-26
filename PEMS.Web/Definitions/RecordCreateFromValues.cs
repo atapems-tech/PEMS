@@ -35,8 +35,7 @@ public static class RecordCreateFromValues
             else foreach (var (name, expression) in values)
             {
                 if (!RecordSql.IsName(name)) errors.InvalidName($"/{Values}/{name}", "values names fields of the child record.");
-                if (EntityJson.Str(expression) is not { Length: > 0 and <= 2000 } text) errors.WrongType($"/{Values}/{name}", "A value is an expression over source and values.");
-                else if (!ExpressionCompiler.TryCompile(text, out _, out var problem, Roots)) errors.Add(new($"/{Values}/{name}", problem!.Code, "Def_Err_Expression", problem.Message));
+                errors.ExpectExpression(expression, $"/{Values}/{name}", Roots, "A value is an expression over source and values.");
             }
         }
         if (parameters[Empty] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/" + Empty, errors);
@@ -69,8 +68,8 @@ public static class RecordCreateFromValues
         if (parameters[Values] is not JsonObject worked) return null;
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["source"] = source.ToDictionary(s => s.Key, s => RecordValues.Shown(s.Value), StringComparer.Ordinal),
-            ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
+            ["source"] = RecordPosting.Shown(source),
+            ["values"] = values.AsRoot(),
         }, now);
         foreach (var (name, expression) in worked)
         {

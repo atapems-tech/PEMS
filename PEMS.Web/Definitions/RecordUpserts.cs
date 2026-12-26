@@ -49,8 +49,7 @@ public static class RecordUpserts
         if (parameters["existsMessage"] is { } message) { if (!hasKey) errors.WrongType("/existsMessage", "existsMessage goes with key."); else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
         if (parameters["remove"] is { } remove)
         {
-            if (!hasKey || EntityJson.Str(remove) is not { Length: > 0 and <= 2000 } expression) errors.WrongType("/remove", "remove is an expression over the posted values, with key.");
-            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new("/remove", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(hasKey ? remove : null, "/remove", Roots, "remove is an expression over the posted values, with key.");
         }
     }
 
@@ -98,7 +97,7 @@ public static class RecordUpserts
         try
         {
             return ExpressionCompiler.Compile(remove, Roots).EvaluateCondition(new ExpressionContext(
-                new Dictionary<string, object?> { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal) }, DateTime.Now));
+                new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, DateTime.Now));
         }
         catch (ExpressionException) { return false; }
     }
@@ -306,7 +305,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick) return RecordRefusals.NotSetUp();
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
             if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa)
-                return ActionOutcome.Refused(RefusalTexts.Fill(Msg(en, fa), invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
+                return ActionOutcome.Refused(RefusalTexts.Fill(Msg(en, fa), invocation.Values.AsRoot()));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
         }
         else
         {

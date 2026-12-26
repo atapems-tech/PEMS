@@ -99,8 +99,7 @@ public static class RecordPosting
 
     private static void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.WrongType(at, "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + ".");
-        else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+        errors.ExpectExpression(node, at, roots, "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + ".");
     }
 
     private static void Expressions(JsonObject map, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
@@ -251,7 +250,7 @@ public static class RecordPosting
         var head = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = shownRecord,
-            ["posted"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
+            ["posted"] = invocation.Values.AsRoot(),
             ["user"] = user.Root(),
         };
         var hidden = new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal);   // SCRUM-1383: what a refusal may not show
@@ -405,13 +404,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
         return errors;
     }
 
-    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        if (EntityJson.Str(invocation.Parameters?["recordType"]) is not { } key) return true;
-        using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
-        return type is not null && await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
-    }
+    public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, invocation, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

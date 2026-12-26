@@ -126,13 +126,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
 
     // ---- the run
 
-    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        if (EntityJson.Str(invocation.Parameters?["recordType"]) is not { } key) return true;
-        using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
-        return type is not null && await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
-    }
+    public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, invocation, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -143,7 +137,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return RecordRefusals.NotAllowed();
         var db = services.GetRequiredService<PEMSDbContext>();
         var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, RecordSets.Texts(spec), ct);
-        var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var posted = invocation.Values.AsRoot();
         var head = new Dictionary<string, object?>(StringComparer.Ordinal) { ["posted"] = posted, ["user"] = user.Root() };
         var permissions = await RecordSets.PermissionsAsync(services, spec, invocation.Roles, ct);
         var run = new Run(services, db, type, spec, invocation, head, permissions, ct);

@@ -48,8 +48,7 @@ public static class RecordNotify
         errors.Expect(effect["exceptActor"], IsYesNo, at + "/exceptActor", "exceptActor is true or false.");
         if (effect["when"] is { } when)
         {
-            if (EntityJson.Str(when) is not { Length: > 0 and <= 2000 } expression) errors.WrongType(at + "/when", "when is an expression over row and values.");
-            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/when", error!.Code, "Def_Err_Expression", error.Message));
+            errors.ExpectExpression(when, at + "/when", Roots, "when is an expression over row and values.");
         }
         if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about))) errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");   // SCRUM-1080
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
@@ -75,8 +74,7 @@ public static class RecordNotify
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
         if (EntityJson.Str(effect["when"]) is not { } when) return true;
-        static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?>? row) => (row ?? new Dictionary<string, object?>()).ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
-        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = Shown(before), ["values"] = Shown(after) }, now));
+        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = RecordPosting.Shown(before), ["values"] = RecordPosting.Shown(after) }, now));
     }
 
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>

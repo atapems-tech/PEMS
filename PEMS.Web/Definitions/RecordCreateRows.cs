@@ -43,8 +43,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         RowsInBatches.Check(parameters, errors);
         void Expression(JsonNode? node, string at)
         {
-            if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.WrongType(at, "An expression over row and values is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+            errors.ExpectExpression(node, at, Roots, "An expression over row and values is expected.", 4000);
         }
         if (parameters["where"] is { } where) Expression(where, "/where");
         if (parameters["values"] is not JsonObject { Count: > 0 } values) errors.Required("/values", "values maps a field of the record to an expression over row and values.");
@@ -76,10 +75,10 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         IReadOnlyDictionary<string, string?> values, string? userName, DateTime now)
     {
         var records = new List<Dictionary<string, object?>>();
-        var given = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var given = values.AsRoot();
         foreach (var row in rows)
         {
-            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, now);
+            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row), ["values"] = given }, now);
             try
             {
                 if (EntityJson.Str(parameters["where"]) is { } where && !ExpressionCompiler.Compile(where, Roots).EvaluateCondition(context)) continue;

@@ -93,6 +93,6 @@ public static class RecordReadPick
                 rows[field.Name] = await RecordRules.ListAsync(db, type, field, Matched(type, p, p["where"] as JsonObject, invocation.Values, invocation.Roles, invocation.UserName, parameters)!, parameters, ct);
             }
         return ActionOutcome.Refused(RefusalTexts.Fill(message, new Dictionary<string, object?>(StringComparer.Ordinal)
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["rows"] = rows }, "values"));
+            { ["values"] = invocation.Values.AsRoot(), ["rows"] = rows }, "values"));
     }
 }

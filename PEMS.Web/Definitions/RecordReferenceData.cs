@@ -177,7 +177,7 @@ public static class RecordReferenceDataApplier
     private static IReadOnlyDictionary<string, string?> Clean(RecordType type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer, IReadOnlyDictionary<string, string?> values)
     {
         if (sanitizer is null || !type.Fields.Any(f => f.Sanitize == "rich-text")) return values;
-        var bag = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        var bag = values.AsRoot();
         FieldNormalize.Sanitize(sanitizer, type, bag);
         return new SortedDictionary<string, string?>(bag.ToDictionary(v => v.Key, v => v.Value as string, StringComparer.Ordinal), StringComparer.Ordinal);
     }

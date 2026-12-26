@@ -89,6 +89,15 @@ public static class RecordAccess
         return (await ReadGateAsync(scope.ServiceProvider, parameters, roles, ct)).May;
     }
 
+    /// <summary>Whether the caller of an action may read the type it names; an action that names none is open here, its run refuses it.</summary>
+    public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (EntityJson.Str(invocation.Parameters?["recordType"]) is not { } key) return true;
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
+        return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
+    }
+
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or (SCRUM-1258) <c>model</c> for a model of the redesign.</summary>
     internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
 }
@@ -400,6 +409,9 @@ internal static class RecordRequests
 {
     /// <summary>A parameter of the definition as JSON; null when there is none.</summary>
     public static JsonNode? Json(this IReadOnlyDictionary<string, string?> parameters, string key) => parameters.GetValueOrDefault(key) is { } text ? JsonNode.Parse(text) : null;
+
+    /// <summary>Texts by name as the root of an expression ("values", "posted").</summary>
+    public static Dictionary<string, object?> AsRoot(this IReadOnlyDictionary<string, string?> texts) => texts.ToDictionary(t => t.Key, t => (object?)t.Value, StringComparer.Ordinal);
 
     /// <summary>The value of the url equality filter of that name ("f.id=7").</summary>
     public static string? Filtered(this GridDataRequest request, string name)

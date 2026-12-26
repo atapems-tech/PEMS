@@ -53,8 +53,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
             {
                 RecordFields.CheckNames(values.Select(v => v.Key), "/values", errors);
                 foreach (var (field, node) in values)
-                    if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType("/values/" + field, "An expression over row is expected.");
-                    else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new("/values/" + field, problem!.Code, "Def_Err_Expression", problem.Message));
+                    errors.ExpectExpression(node, "/values/" + field, Roots, "An expression over row is expected.", int.MaxValue);
             }
         }
         if (parameters["existing"] is { } existing && EntityJson.Str(existing) is not ("update" or "fill" or "keep")) errors.WrongType("/existing", "existing is \"update\", \"fill\" or \"keep\".");
