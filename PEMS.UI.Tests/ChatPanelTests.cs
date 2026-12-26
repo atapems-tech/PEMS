@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
 using PEMS.UI.Manifest;
@@ -26,8 +27,11 @@ public sealed class ChatPanelTests
         if (section is null) return null;
         foreach (var container in new[] { "model", "flow", "screen", "module" }.Select(k => Path.Combine(package, k)).Where(Directory.Exists))
             foreach (var file in Directory.EnumerateFiles(container, "*.json", SearchOption.AllDirectories))
-                if (System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))?["payload"]?[section] is System.Text.Json.Nodes.JsonObject held && held[key] is System.Text.Json.Nodes.JsonObject entry)
+            {
+                var payload = JsonNode.Parse(File.ReadAllText(file))?["payload"];
+                if ((payload?[section]?[key] ?? (kind == "action" ? payload?["form"]?[key]?["save"] : null)) is JsonObject entry)   // SCRUM-1328: a form of a model holds the action it saves with
                     return entry.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            }
         return null;
     }
 

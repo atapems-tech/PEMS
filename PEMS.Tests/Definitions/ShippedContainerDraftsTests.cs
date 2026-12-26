@@ -148,29 +148,29 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Equal(world.Package.Count, checkedCount);
     }
 
-    private static JsonObject Payload(JsonObject container, string section, string key) => (JsonObject)container[section]![key]!["payload"]!;
+    private static JsonObject Payload(JsonObject container, string section, string key) => (JsonObject)container[section]![key]!;   // the shipped members stand short, without a payload of their own (SCRUM-1429)
 
     [Fact]
     public async Task A_broken_member_is_refused_at_its_own_place_in_each_container_kind()
     {
-        var (_, screen) = await CheckAsync("screen", "core.storage-providers", c => Payload(c, "forms", "storage-providers")["nonsense"] = true);
-        Assert.Contains(screen, b => b.Contains("/forms/storage-providers/payload/nonsense", StringComparison.Ordinal));
+        var (_, screen) = await CheckAsync("screen", "core.numbering", c => Payload(c, "forms", "numbering-edit")["nonsense"] = true);
+        Assert.Contains(screen, b => b.Contains("/forms/numbering-edit", StringComparison.Ordinal) && b.Contains("nonsense", StringComparison.Ordinal));
 
-        var (_, layout) = await CheckAsync("screen", "core.storage-providers", c => Payload(c, "pages", "storage-providers")["layout"] = "no-such-layout");
+        var (_, layout) = await CheckAsync("screen", "core.numbering", c => Payload(c, "pages", "numbering")["layout"] = "no-such-layout");
         Assert.Contains(layout, b => b.Contains("no-such-layout", StringComparison.Ordinal));
 
-        var (_, source) = await CheckAsync("screen", "core.storage-providers", c => c["forms"]!["storage-providers"]!["payload"]!["fields"]!.AsArray()
+        var (_, source) = await CheckAsync("screen", "core.numbering", c => Payload(c, "forms", "numbering-edit")["fields"]!.AsArray()
             .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"no-such-source"}""")));
         Assert.Contains(source, b => b.Contains("/references/data-source/no-such-source", StringComparison.Ordinal));
 
-        var (_, section) = await CheckAsync("screen", "core.storage-providers", c => c["nonsense"] = new JsonObject());
+        var (_, section) = await CheckAsync("screen", "core.numbering", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 
         var (_, model) = await CheckAsync("model", "admin.change-set", c => c["fields"]![0]!["type"] = "no-such-type");
         Assert.Contains(model, b => b.Contains("/fields/0/type", StringComparison.Ordinal));
 
-        var (_, module) = await CheckAsync("module", "warehouse", c => Payload(c, "forms", "warehouses-create-with-location")["nonsense"] = true);
-        Assert.Contains(module, b => b.Contains("/forms/warehouses-create-with-location/payload/nonsense", StringComparison.Ordinal));
+        var (_, module) = await CheckAsync("module", "warehouse", c => c["forms"] = JsonNode.Parse("""{"warehouse-extra":{"title":{"en":"Extra","fa":"اضافه"},"fields":[{"name":"extra","label":{"en":"Extra","fa":"اضافه"}}],"nonsense":true}}"""));
+        Assert.Contains(module, b => b.Contains("/forms/warehouse-extra", StringComparison.Ordinal) && b.Contains("nonsense", StringComparison.Ordinal));
 
         var e = world.NewEditor();
         var flow = world.Package.First(p => p.Kind == "flow" && JsonNode.Parse(p.PayloadJson)!["transitions"] is JsonArray { Count: > 0 });
@@ -204,15 +204,15 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     }
 
     [Theory]
-    [InlineData("module", "warehouse", "warehouses-create-with-location")]
-    [InlineData("screen", "core.storage-providers", "storage-providers")]
-    public async Task A_flat_document_never_replaces_a_container_that_has_no_document_of_its_own(string kind, string key, string form)
+    [InlineData("module", "warehouse", "sources", "data-source", "irn-vendors")]
+    [InlineData("screen", "core.numbering", "forms", "form", "numbering-edit")]
+    public async Task A_flat_document_never_replaces_a_container_that_has_no_document_of_its_own(string kind, string key, string section, string of, string member)
     {
         var shipped = world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson;
         Assert.Null(DefinitionSections.FlatOf(kind, key, shipped));
         // a valid flat document of the kind: the own document of another shipped container
         var flat = kind == "module" ? """{"enabled":true}""" : world.Package.Where(p => p.Kind == kind).Select(p => DefinitionSections.FlatOf(p.Kind, p.Key, p.PayloadJson)).First(f => f is not null)!;
-        Assert.Contains(DefinitionMembers.Removed(kind, key, shipped, flat), d => (d.Kind, d.Key) == ("form", form));   // what it would take out is said
+        Assert.Contains(DefinitionMembers.Removed(kind, key, shipped, flat), d => (d.Kind, d.Key) == (of, member));   // what it would take out is said
 
         async Task RefusedAsync(ShippedPackageWorld.Editor e, int id, long revision)
         {
@@ -223,13 +223,13 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             Assert.Equal(found, Assert.Single((await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Errors!));
             var blocked = (await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item(kind, key)])).Findings.Where(f => f.Severity == ChangeSetSeverities.Blocked).ToList();
             Assert.Contains(blocked, f => f.Section == ChangeSetSections.Validation && f.Message.Fa == found.MessageFa);
-            Assert.Contains(blocked, f => f.Message.En.StartsWith($"/forms/{form}:", StringComparison.Ordinal));
-            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = "form:" + form }).Build();
+            Assert.Contains(blocked, f => f.Message.En.StartsWith($"/{section}/{member}:", StringComparison.Ordinal));
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = $"{of}:{member}" }).Build();
             var guard = new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance);
-            Assert.Equal(TwoPersonPublish.Message, await guard.SecondApproverAsync(id, ShippedPackageWorld.User));   // the protected form it would take out waits too
+            Assert.Equal(TwoPersonPublish.Message, await guard.SecondApproverAsync(id, ShippedPackageWorld.User));   // the protected member it would take out waits too
             Assert.NotEqual(PublishStages.Published, (await guard.PublishAsync(id, revision, "someone-else", acknowledge: true)).Stage);
             Assert.False((await new DefinitionWorkbench(e.Definitions, e.Impact).PublishAsync($"core:{kind}:{key}", ShippedPackageWorld.User)).Success);
-            Assert.NotNull(await e.Store.GetPublishedAsync("form", form));
+            Assert.NotNull(await e.Store.GetPublishedAsync(of, member));
             await ShippedPackageWorld.DiscardAsync(e, id);
         }
 
@@ -260,8 +260,8 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     [Fact]
     public async Task A_shipped_form_cannot_be_taken_over_by_another_container()
     {
-        JsonObject Held(string kind, string key, string form) => DefinitionSections.Expand(kind, key, (JsonObject)JsonNode.Parse(world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson)!)
-            .Definitions.Single(d => (d.Kind, d.Key) == ("form", form)).Entry();
+        JsonObject Held(string kind, string key, string form, string of = "form") => DefinitionSections.Expand(kind, key, (JsonObject)JsonNode.Parse(world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson)!)
+            .Definitions.Single(d => (d.Kind, d.Key) == (of, form)).Entry();
         var e = world.NewEditor();
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "module", "ai", c =>
         {
@@ -277,14 +277,16 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
 
         // it may move, when the same set takes it out of its place
         var set = world.NewEditor();
-        var (there, _) = await ShippedPackageWorld.OpenAsync(set, "screen", "core.storage-providers", c => ((JsonObject)c["forms"]!).Remove("storage-providers"));
+        var (there, _) = await ShippedPackageWorld.OpenAsync(set, "screen", "core.numbering", c => ((JsonObject)c["forms"]!).Remove("numbering-edit"));
         var (here, _) = await ShippedPackageWorld.OpenAsync(set, "module", "ai", c =>
         {
             if (c["forms"] is not JsonObject forms) c["forms"] = forms = new JsonObject();
-            forms["storage-providers"] = Held("screen", "core.storage-providers", "storage-providers");
+            forms["numbering-edit"] = Held("screen", "core.numbering", "numbering-edit");
+            if (c["actions"] is not JsonObject actions) c["actions"] = actions = new JsonObject();
+            actions["numbering-edit"] = Held("screen", "core.numbering", "numbering-edit", "action");   // what it saves with stands in the form, and moves with it
         });
         Assert.NotEmpty(Blocked((await set.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai")])).Findings));
-        Assert.Empty(Blocked((await set.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai"), ShippedPackageWorld.Item("screen", "core.storage-providers")])).Findings));
+        Assert.Empty(Blocked((await set.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai"), ShippedPackageWorld.Item("screen", "core.numbering")])).Findings));
         await ShippedPackageWorld.DiscardAsync(set, there, here);
     }
 
@@ -292,12 +294,12 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task What_a_draft_takes_out_is_refused_while_it_is_used_and_told_when_it_is_not()
     {
         // the grid source of the page, taken out: the container's own page still names it
-        var (_, own) = await CheckAsync("screen", "core.storage-providers", c => ((JsonObject)c["sources"]!).Remove("storage-providers-grid"));
-        Assert.Contains(own, b => b.Contains("storage-providers-grid", StringComparison.Ordinal));
+        var (_, own) = await CheckAsync("screen", "core.numbering", c => ((JsonObject)c["sources"]!).Remove("numbering-schemes-rows"));
+        Assert.Contains(own, b => b.Contains("numbering-schemes-rows", StringComparison.Ordinal));
 
         // its stored values would have no place
-        var (form, _) = await CheckAsync("screen", "core.storage-providers", c => ((JsonObject)c["forms"]!).Remove("storage-providers"));
-        var finding = Assert.Single(form.Findings, f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.StartsWith("/forms/storage-providers:", StringComparison.Ordinal));
+        var (form, _) = await CheckAsync("screen", "core.numbering", c => ((JsonObject)c["forms"]!).Remove("numbering-edit"));
+        var finding = form.Findings.First(f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.StartsWith("/forms/numbering-edit:", StringComparison.Ordinal));
         Assert.NotEqual(finding.Message.En, finding.Message.Fa);
         Assert.Contains("فرم", finding.Message.Fa, StringComparison.Ordinal);
 
@@ -338,9 +340,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
         const string recordType = "staged-import-batch", action = recordType + "-toggle";
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
-        var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.storage-providers");
+        var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.numbering");
         var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
-        asking["forms"]!["storage-providers"]!["payload"]!["modes"]!["create"]!["actionKey"] = action;
+        Payload(asking, "forms", "numbering-edit").Remove("save");
+        Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
         var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
@@ -357,22 +360,22 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         static JsonObject Source() => (JsonObject)JsonNode.Parse("""
             {"version":1,"title":{"en":"Extra","fa":"اضافه"},"payload":{"kind":"static","items":[{"value":"1","label":{"en":"One","fa":"یک"}}]}}
             """)!;
-        static void Field(JsonObject c) => ((JsonArray)c["forms"]!["storage-providers"]!["payload"]!["fields"]!)
-            .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"storage-providers-extra"}"""));
-        var (_, alone) = await CheckAsync("screen", "core.storage-providers", Field);
-        Assert.Contains(alone, b => b.Contains("storage-providers-extra", StringComparison.Ordinal));
-        var (_, together) = await CheckAsync("screen", "core.storage-providers", c => { Field(c); ((JsonObject)c["sources"]!)["storage-providers-extra"] = Source(); });
+        static void Field(JsonObject c) => ((JsonArray)Payload(c, "forms", "numbering-edit")["fields"]!)
+            .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"numbering-extra"}"""));
+        var (_, alone) = await CheckAsync("screen", "core.numbering", Field);
+        Assert.Contains(alone, b => b.Contains("numbering-extra", StringComparison.Ordinal));
+        var (_, together) = await CheckAsync("screen", "core.numbering", c => { Field(c); ((JsonObject)c["sources"]!)["numbering-extra"] = Source(); });
         Assert.Empty(together);
 
         var e = world.NewEditor();
-        var (first, _) = await ShippedPackageWorld.OpenAsync(e, "screen", "core.storage-providers", Field);
+        var (first, _) = await ShippedPackageWorld.OpenAsync(e, "screen", "core.numbering", Field);
         var (second, _) = await ShippedPackageWorld.OpenAsync(e, "module", "supply", c =>
         {
             if (c["sources"] is not JsonObject sources) c["sources"] = sources = new JsonObject();
-            sources["storage-providers-extra"] = Source();
+            sources["numbering-extra"] = Source();
         });
-        Assert.NotEmpty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("screen", "core.storage-providers")])).Findings));   // the other draft is not in this set
-        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("screen", "core.storage-providers"), ShippedPackageWorld.Item("module", "supply")])).Findings));
+        Assert.NotEmpty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("screen", "core.numbering")])).Findings));   // the other draft is not in this set
+        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("screen", "core.numbering"), ShippedPackageWorld.Item("module", "supply")])).Findings));
         await ShippedPackageWorld.DiscardAsync(e, first, second);
     }
 
@@ -410,7 +413,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.storage-providers") })
+        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.numbering") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);
@@ -422,12 +425,12 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     [Fact]
     public async Task A_protected_member_waits_for_a_second_person_only_when_the_draft_changes_it()
     {
-        static void Label(JsonObject c) => Payload(c, "forms", "storage-providers")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };
-        var item = ShippedPackageWorld.Item("screen", "core.storage-providers");
+        static void Label(JsonObject c) => Payload(c, "forms", "numbering-edit")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "pattern")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };
+        var item = ShippedPackageWorld.Item("screen", "core.numbering");
         async Task<(ChangeSetOutcome? Set, string? Guard)> Ask(string setting, string actor)
         {
             var e = world.NewEditor(setting);
-            var (id, _) = await ShippedPackageWorld.OpenAsync(e, "screen", "core.storage-providers", Label);
+            var (id, _) = await ShippedPackageWorld.OpenAsync(e, "screen", "core.numbering", Label);
             var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = setting }).Build();
             var guard = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).SecondApproverAsync(id, actor);
             var set = await e.Sets.SecondPersonAsync([item], actor);
@@ -435,15 +438,15 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             return (set, guard);
         }
 
-        var (refused, reason) = await Ask("form:storage-providers", ShippedPackageWorld.User);
+        var (refused, reason) = await Ask("form:numbering-edit", ShippedPackageWorld.User);
         Assert.False(refused!.Ok);
-        Assert.Contains("form storage-providers", refused.Message.En, StringComparison.Ordinal);
+        Assert.Contains("form numbering-edit", refused.Message.En, StringComparison.Ordinal);
         Assert.NotEqual(refused.Message.En, refused.Message.Fa);
         Assert.Equal(TwoPersonPublish.Message, reason);
-        Assert.Equal((null, null), await Ask("form:storage-providers", "someone-else"));
-        Assert.Equal((null, null), await Ask("page:storage-providers", ShippedPackageWorld.User));       // the page is protected, the draft does not touch it
+        Assert.Equal((null, null), await Ask("form:numbering-edit", "someone-else"));
+        Assert.Equal((null, null), await Ask("page:numbering", ShippedPackageWorld.User));       // the page is protected, the draft does not touch it
         Assert.Equal((null, null), await Ask("", ShippedPackageWorld.User));
-        var (screenSet, screenGuard) = await Ask("screen:core.storage-providers", ShippedPackageWorld.User);
+        var (screenSet, screenGuard) = await Ask("screen:core.numbering", ShippedPackageWorld.User);
         Assert.Null(screenSet);                                                                   // a screen itself has no second person in a change set, as before
         Assert.Equal(TwoPersonPublish.Message, screenGuard);
     }
@@ -460,11 +463,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.NotNull(await e.Store.GetPublishedAsync("model", "erm.appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not
-        static void Label(JsonObject c) => Payload(c, "forms", "storage-providers")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };
-        var protect = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = "form:storage-providers" }).Build();
+        static void Label(JsonObject c) => Payload(c, "forms", "numbering-edit")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "pattern")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };
+        var protect = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = "form:numbering-edit" }).Build();
         var screen = world.NewEditor();
-        var (draft, _) = await ShippedPackageWorld.OpenAsync(screen, "screen", "core.storage-providers", Label);
-        var refused = await new DefinitionWorkbench(screen.Definitions, screen.Impact, protect).PublishAsync("core:screen:core.storage-providers", ShippedPackageWorld.User);
+        var (draft, _) = await ShippedPackageWorld.OpenAsync(screen, "screen", "core.numbering", Label);
+        var refused = await new DefinitionWorkbench(screen.Definitions, screen.Impact, protect).PublishAsync("core:screen:core.numbering", ShippedPackageWorld.User);
         Assert.Equal((false, TwoPersonPublish.Message), (refused.Success, refused.Error));
         await ShippedPackageWorld.DiscardAsync(screen, draft);
     }

@@ -3,10 +3,7 @@
   "key": "part-catalogue.request-approval",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تصمیم درخواست",
-    "en": "Request decision"
-  },
+  "title": { "fa": "تصمیم درخواست", "en": "Request decision" },
   "description": {
     "fa": "تاریخچه‌ی تصمیم‌های یک درخواست کاتالوگ قطعه؛ گردش‌کار آن را می‌نویسد، روی جدول PartCatalogueRequestApprovals.",
     "en": "The history of decisions of a part catalogue request, written by its flow, on the table PartCatalogueRequestApprovals."
@@ -17,16 +14,8 @@
       "adopt": {
         "entity": "PartCatalogueRequestApproval",
         "table": { "name": "PartCatalogueRequestApprovals", "key": "RequestApprovalId" },
-        "columns": {
-          "request": "PartCatalogueRequestId",
-          "step-key": "StepKey",
-          "action": "Action",
-          "actor": "ActorEmployeeId",
-          "comment": "Comment",
-          "from-status": "FromStatus",
-          "to-status": "ToStatus",
-          "action-date": "ActionDate"
-        },
+        "same": ["step-key", "action", "comment", "from-status", "to-status", "action-date"],
+        "columns": { "request": "PartCatalogueRequestId", "actor": "ActorEmployeeId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

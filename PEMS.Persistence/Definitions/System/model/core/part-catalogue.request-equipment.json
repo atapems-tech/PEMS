@@ -3,10 +3,7 @@
   "key": "part-catalogue.request-equipment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تجهیز درخواست",
-    "en": "Request equipment"
-  },
+  "title": { "fa": "تجهیز درخواست", "en": "Request equipment" },
   "description": {
     "fa": "تجهیزهای یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestEquipment.",
     "en": "The equipment lines of a part catalogue request, on the table PartCatalogueRequestEquipment."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "PartCatalogueRequestEquipment",
         "table": { "name": "PartCatalogueRequestEquipment", "key": "RequestEquipmentId" },
-        "columns": { "request": "PartCatalogueRequestId", "equipment": "EquipmentId", "equipment-text": "EquipmentText", "installed-quantity": "InstalledQuantity" },
+        "same": ["equipment", "equipment-text", "installed-quantity"],
+        "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -106,14 +104,7 @@
             "title": { "en": "Remove the equipment line", "fa": "حذف خط تجهیز" },
             "permission": "PartCatalogue.Create",
             "success": { "en": "Removed.", "fa": "حذف شد." },
-            "steps": [
-              {
-                "as": "gone",
-                "handler": "record.delete",
-                "parameters": { "recordType": "part-catalogue.request-equipment", "gate": "edit" },
-                "values": { "id": "field:id" }
-              }
-            ]
+            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "gate": "edit" }, "values": { "id": "field:id" } }]
           }
         }
       }
@@ -158,24 +149,20 @@
             {
               "as": "line",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "part-catalogue.request-equipment",
-                "gate": "create",
-                "map": { "request": "request", "equipment": "equipment", "text": "equipment-text", "quantity": "installed-quantity" }
-              },
+              "parameters": { "gate": "create", "map": { "request": "request", "equipment": "equipment", "text": "equipment-text", "quantity": "installed-quantity" } },
               "values": { "id": "literal:", "request": "field:id", "equipment": "step:v.equipment", "text": "step:v.text", "quantity": "step:v.quantity" }
             }
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Request", "fa": "درخواست" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "equipmentId", "label": { "en": "Equipment", "fa": "تجهیز" }, "kind": "select", "searchSource": "Equipment" },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "equipment", "searchSource": "Equipment" },
           {
             "name": "equipmentText",
             "label": { "en": "Or equipment as text", "fa": "یا تجهیز به صورت متن" },
             "helpText": { "en": "For a new equipment enter the equipment name as text.", "fa": "برای تجهیز جدید نام تجهیز را به‌صورت متن وارد کنید." }
           },
-          { "name": "installedQuantity", "label": { "en": "Installed quantity", "fa": "تعداد نصب‌شده" }, "kind": "number", "step": "any" }
+          { "field": "installed-quantity", "step": "any" }
         ]
       }
     }

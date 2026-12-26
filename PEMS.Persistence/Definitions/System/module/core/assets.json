@@ -3,19 +3,13 @@
   "key": "assets",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Assets",
-    "fa": "دارایی‌ها"
-  },
+  "title": { "en": "Assets", "fa": "دارایی‌ها" },
   "description": {
     "en": "The definitions of assets, moved from the shared definitions of the platform by their old keys.",
     "fa": "تعریف‌های دارایی‌ها، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "assets",
-      "enabled": true
-    },
+    "module": { "slug": "assets", "enabled": true },
     "contents": {
       "models": [
         "assets.alarm",
@@ -37,21 +31,12 @@
         "assets.settings",
         "assets.static-equipment"
       ],
-      "screens": [
-        "core.asset-details",
-        "core.efla",
-        "core.equipment-passport",
-        "core.instrument-passport",
-        "core.mechanical-equipment-passport"
-      ]
+      "screens": ["core.asset-details", "core.efla", "core.equipment-passport", "core.instrument-passport", "core.mechanical-equipment-passport"]
     },
     "permissions": {
       "assets-defaults": {
         "version": 1,
-        "title": {
-          "en": "Assets default access",
-          "fa": "دسترسی پیش‌فرض دارایی‌ها"
-        },
+        "title": { "en": "Assets default access", "fa": "دسترسی پیش‌فرض دارایی‌ها" },
         "description": {
           "en": "The default rows of the permission matrix of the equipment, functional location, equipment import, location import and location assignment modules. Added only for a role that has no row of that module.",
           "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های تجهیز، محل عملکردی، ورود تجهیزات، ورود محل‌ها و تخصیص محل. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود."
@@ -59,141 +44,38 @@
         "payload": {
           "module": "Assets",
           "matrix": [
-            {
-              "role": "MaintenanceEngineer",
-              "module": "Equipment",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "FunctionalLocation",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "FunctionalLocation",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "FunctionalLocation",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "DisciplineEngineer",
-              "module": "FunctionalLocation"
-            },
-            {
-              "role": "Viewer",
-              "module": "FunctionalLocation"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "EquipmentImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "EquipmentImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "EquipmentImport"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "EquipmentFunctionalLocationAssignment",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "EquipmentFunctionalLocationAssignment",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "EquipmentFunctionalLocationAssignment"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "FunctionalLocationImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "FunctionalLocationImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "FunctionalLocationImport"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "Inspection",
-              "only": "new-module",
-              "create": true
-            },
-            {
-              "role": "QAManager",
-              "module": "Inspection",
-              "only": "new-module",
-              "create": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "Inspection",
-              "only": "new-module",
-              "create": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "Inspection",
-              "only": "new-module",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "Inspection",
-              "only": "new-module"
-            }
+            { "role": "MaintenanceEngineer", "module": "Equipment", "create": true, "edit": true },
+            { "role": "EngineeringManager", "module": "FunctionalLocation", "create": true, "edit": true },
+            { "role": "EngineeringSupervisor", "module": "FunctionalLocation", "create": true, "edit": true },
+            { "role": "MaintenanceEngineer", "module": "FunctionalLocation", "create": true, "edit": true },
+            { "role": "DisciplineEngineer", "module": "FunctionalLocation" },
+            { "role": "Viewer", "module": "FunctionalLocation" },
+            { "role": "MaintenanceEngineer", "module": "EquipmentImport", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "EquipmentImport", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "EquipmentImport" },
+            { "role": "MaintenanceEngineer", "module": "EquipmentFunctionalLocationAssignment", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "EquipmentFunctionalLocationAssignment", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "EquipmentFunctionalLocationAssignment" },
+            { "role": "MaintenanceEngineer", "module": "FunctionalLocationImport", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "FunctionalLocationImport", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "FunctionalLocationImport" },
+            { "role": "MaintenanceEngineer", "module": "Inspection", "only": "new-module", "create": true },
+            { "role": "QAManager", "module": "Inspection", "only": "new-module", "create": true },
+            { "role": "EngineeringSupervisor", "module": "Inspection", "only": "new-module", "create": true, "approve": true },
+            { "role": "EngineeringManager", "module": "Inspection", "only": "new-module", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "Inspection", "only": "new-module" }
           ]
         }
       },
       "assets-entities": {
         "version": 1,
-        "title": {
-          "en": "Entities of the module: who reads and writes which fields",
-          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
-        },
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Assets",
           "entities": {
             "Equipment": {
               "key": "EquipmentId",
-              "permissions": {
-                "read": "Equipment.View"
-              },
+              "permissions": { "read": "Equipment.View" },
               "fields": {
                 "TagNumber": "read",
                 "Name": "read",
@@ -222,93 +104,18 @@
               "grants": [
                 {
                   "permission": "Relationship.View",
-                  "fields": [
-                    "TagNumber",
-                    "Name",
-                    "Area",
-                    "IsActive",
-                    "ProjectId",
-                    "DisciplineId",
-                    "RelatedMRId",
-                    "MRNumberRaw",
-                    "PONumberRaw"
-                  ]
+                  "fields": ["TagNumber", "Name", "Area", "IsActive", "ProjectId", "DisciplineId", "RelatedMRId", "MRNumberRaw", "PONumberRaw"]
                 },
-                {
-                  "permission": "WorkOrder.View",
-                  "fields": [
-                    "TagNumber",
-                    "Description"
-                  ]
-                },
-                {
-                  "permission": "Production.View",
-                  "fields": [
-                    "TagNumber",
-                    "Name",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "DisciplineWorkspace.View",
-                  "fields": [
-                    "DisciplineId",
-                    "ProjectId",
-                    "TagNumber",
-                    "Name",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "MaintenancePlan.View",
-                  "fields": [
-                    "TagNumber",
-                    "Name"
-                  ]
-                },
-                {
-                  "permission": "CriticalityAssessment.View",
-                  "fields": [
-                    "TagNumber",
-                    "IsActive",
-                    "EquipmentClassId"
-                  ]
-                },
-                {
-                  "permission": "EquipmentCriticality.View",
-                  "fields": [
-                    "TagNumber",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "CMFinding.View",
-                  "fields": [
-                    "TagNumber"
-                  ]
-                },
-                {
-                  "permission": "RCMFMEA.View",
-                  "fields": [
-                    "TagNumber",
-                    "Name",
-                    "IsActive",
-                    "EquipmentClassId"
-                  ]
-                },
-                {
-                  "permission": "Inspection.View",
-                  "fields": [
-                    "TagNumber"
-                  ]
-                },
-                {
-                  "permission": "MaintenanceMasterData.View",
-                  "fields": [
-                    "EquipmentClassId",
-                    "IsActive"
-                  ]
-                }
+                { "permission": "WorkOrder.View", "fields": ["TagNumber", "Description"] },
+                { "permission": "Production.View", "fields": ["TagNumber", "Name", "IsActive"] },
+                { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive"] },
+                { "permission": "MaintenancePlan.View", "fields": ["TagNumber", "Name"] },
+                { "permission": "CriticalityAssessment.View", "fields": ["TagNumber", "IsActive", "EquipmentClassId"] },
+                { "permission": "EquipmentCriticality.View", "fields": ["TagNumber", "IsActive"] },
+                { "permission": "CMFinding.View", "fields": ["TagNumber"] },
+                { "permission": "RCMFMEA.View", "fields": ["TagNumber", "Name", "IsActive", "EquipmentClassId"] },
+                { "permission": "Inspection.View", "fields": ["TagNumber"] },
+                { "permission": "MaintenanceMasterData.View", "fields": ["EquipmentClassId", "IsActive"] }
               ]
             },
             "MechanicalEquipment": {
@@ -329,20 +136,8 @@
                 "CreatedDate": "read"
               }
             },
-            "RotatingEquipment": {
-              "key": "RotatingEquipmentId",
-              "fields": {
-                "MechanicalEquipmentId": "read",
-                "IsActive": "read"
-              }
-            },
-            "StaticEquipment": {
-              "key": "StaticEquipmentId",
-              "fields": {
-                "MechanicalEquipmentId": "read",
-                "IsActive": "read"
-              }
-            },
+            "RotatingEquipment": { "key": "RotatingEquipmentId", "fields": { "MechanicalEquipmentId": "read", "IsActive": "read" } },
+            "StaticEquipment": { "key": "StaticEquipmentId", "fields": { "MechanicalEquipmentId": "read", "IsActive": "read" } },
             "Instrument": {
               "key": "InstrumentId",
               "fields": {
@@ -400,9 +195,7 @@
             },
             "FunctionalLocation": {
               "key": "FunctionalLocationId",
-              "permissions": {
-                "read": "FunctionalLocation.View"
-              },
+              "permissions": { "read": "FunctionalLocation.View" },
               "fields": {
                 "Code": "read",
                 "Name": "read",
@@ -414,23 +207,11 @@
                 "IsActive": "read",
                 "CreatedDate": "read"
               },
-              "grants": [
-                {
-                  "permission": "Production.View",
-                  "fields": [
-                    "Code",
-                    "Name"
-                  ]
-                }
-              ]
+              "grants": [{ "permission": "Production.View", "fields": ["Code", "Name"] }]
             },
             "EquipmentClass": {
               "key": "EquipmentClassId",
-              "permissions": {
-                "read": "MaintenanceMasterData.View",
-                "create": "MaintenanceMasterData.Create",
-                "edit": "MaintenanceMasterData.Edit"
-              },
+              "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
               "fields": {
                 "Code": "read-write",
                 "Name": "read-write",
@@ -443,29 +224,9 @@
                 "CreatedDate": "read-write"
               },
               "grants": [
-                {
-                  "permission": "JobPlan.View",
-                  "fields": [
-                    "Code",
-                    "Name",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "MaintenanceStrategy.View",
-                  "fields": [
-                    "Code",
-                    "Name",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "CriticalityAssessment.View",
-                  "fields": [
-                    "Name",
-                    "IsActive"
-                  ]
-                }
+                { "permission": "JobPlan.View", "fields": ["Code", "Name", "IsActive"] },
+                { "permission": "MaintenanceStrategy.View", "fields": ["Code", "Name", "IsActive"] },
+                { "permission": "CriticalityAssessment.View", "fields": ["Name", "IsActive"] }
               ]
             },
             "Alarm": {
@@ -546,9 +307,7 @@
             },
             "EquipmentCriticality": {
               "key": "EquipmentCriticalityId",
-              "permissions": {
-                "read": "EquipmentCriticality.View"
-              },
+              "permissions": { "read": "EquipmentCriticality.View" },
               "fields": {
                 "EquipmentId": "read",
                 "CriticalityClass": "read",
@@ -563,9 +322,7 @@
             },
             "InspectionRecord": {
               "key": "InspectionRecordId",
-              "permissions": {
-                "read": "Inspection.View"
-              },
+              "permissions": { "read": "Inspection.View" },
               "fields": {
                 "EquipmentId": "read",
                 "InspectionType": "read",
@@ -582,492 +339,41 @@
                 "Result": "read",
                 "IsActive": "read"
               },
-              "grants": [
-                {
-                  "permission": "CMFinding.Create",
-                  "fields": [
-                    "EquipmentId",
-                    "InspectionDate",
-                    "Condition",
-                    "Result"
-                  ]
-                }
-              ]
+              "grants": [{ "permission": "CMFinding.Create", "fields": ["EquipmentId", "InspectionDate", "Condition", "Result"] }]
             }
           }
-        }
-      }
-    },
-    "forms": {
-      "equipment": {
-        "version": 1,
-        "title": {
-          "en": "New equipment",
-          "fa": "تجهیز جدید"
-        },
-        "description": {
-          "en": "New equipment / Edit equipment (one form, create and edit modes)",
-          "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "equipment",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment ID",
-                "fa": "شناسه تجهیز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "tagNumber",
-              "label": {
-                "en": "Tag number",
-                "fa": "شماره تگ"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 100
-            },
-            {
-              "name": "name",
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "equipmentType",
-              "kind": "text",
-              "required": true,
-              "maxLength": 100
-            },
-            {
-              "name": "status",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "kind": "select",
-              "optionsFrom": "assets.equipment.status.options"
-            },
-            {
-              "name": "projectId",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "equipment-project-options"
-            },
-            {
-              "name": "disciplineId",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "equipment-discipline-options"
-            },
-            {
-              "name": "manufacturer",
-              "label": {
-                "en": "Manufacturer",
-                "fa": "سازنده"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "model",
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "serialNumber",
-              "label": {
-                "en": "Serial number",
-                "fa": "شماره سریال"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "area",
-              "label": {
-                "en": "Area / Unit",
-                "fa": "ناحیه / واحد"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "pidNumber",
-              "label": {
-                "en": "P&ID number",
-                "fa": "شماره P&ID"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "functionalLocationId",
-              "label": {
-                "en": "Functional location",
-                "fa": "محل عملکردی"
-              },
-              "kind": "select",
-              "optionsFrom": "asset-location-options",
-              "searched": true
-            },
-            {
-              "name": "parentEquipmentId",
-              "label": {
-                "en": "Parent equipment",
-                "fa": "تجهیز والد"
-              },
-              "kind": "select",
-              "optionsFrom": "equipment-options",
-              "searched": true
-            },
-            {
-              "name": "installationDate",
-              "label": {
-                "en": "Installation date",
-                "fa": "تاریخ نصب"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            }
-          ],
-          "modes": {
-            "create": {
-              "openIn": "dialog",
-              "title": {
-                "en": "New equipment",
-                "fa": "تجهیز جدید"
-              },
-              "actionKey": "equipment-create",
-              "fields": {
-                "equipmentId": null,
-                "tagNumber": {},
-                "name": {
-                  "label": {
-                    "en": "Name",
-                    "fa": "نام"
-                  }
-                },
-                "equipmentType": {
-                  "label": {
-                    "en": "Type",
-                    "fa": "نوع"
-                  }
-                },
-                "status": null,
-                "projectId": {},
-                "disciplineId": {},
-                "area": null,
-                "pidNumber": null,
-                "functionalLocationId": null,
-                "parentEquipmentId": null,
-                "installationDate": null
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit equipment",
-                "fa": "ویرایش تجهیز"
-              },
-              "submitLabel": {
-                "en": "Save changes",
-                "fa": "ذخیره تغییرات"
-              },
-              "actionKey": "equipment-edit",
-              "load": {
-                "source": "equipment-for-edit",
-                "args": {
-                  "id": "param:id"
-                }
-              },
-              "fields": {
-                "tagNumber": {
-                  "messages": {
-                    "required": {
-                      "en": "Tag number is required.",
-                      "fa": "شماره تگ الزامی است."
-                    }
-                  }
-                },
-                "name": {
-                  "label": {
-                    "en": "Name",
-                    "fa": "نام تجهیز"
-                  },
-                  "messages": {
-                    "required": {
-                      "en": "Name is required.",
-                      "fa": "نام تجهیز الزامی است."
-                    }
-                  }
-                },
-                "equipmentType": {
-                  "label": {
-                    "en": "Equipment type",
-                    "fa": "نوع تجهیز"
-                  },
-                  "messages": {
-                    "required": {
-                      "en": "Equipment type is required.",
-                      "fa": "نوع تجهیز الزامی است."
-                    }
-                  }
-                },
-                "projectId": {
-                  "messages": {
-                    "required": {
-                      "en": "Project is required.",
-                      "fa": "پروژه الزامی است."
-                    }
-                  }
-                },
-                "disciplineId": {
-                  "messages": {
-                    "required": {
-                      "en": "Discipline is required.",
-                      "fa": "دیسیپلین الزامی است."
-                    }
-                  }
-                },
-                "serialNumber": null,
-                "description": {
-                  "span": 2
-                }
-              }
-            }
-          }
-        }
-      },
-      "instrument-import": {
-        "version": 1,
-        "title": {
-          "en": "Import instruments",
-          "fa": "ایمپورت ابزار دقیق"
-        },
-        "description": {
-          "en": "Import instruments",
-          "fa": "ایمپورت ابزار دقیق"
-        },
-        "payload": {
-          "id": "instrument-import",
-          "title": {
-            "en": "Import instruments (xlsx: tag, type, loop, system, ..., calibration interval)",
-            "fa": "ایمپورت ابزار دقیق (xlsx: تگ، نوع، حلقه، سیستم، ...، بازه کالیبراسیون)"
-          },
-          "openIn": "dialog",
-          "submitLabel": {
-            "en": "Import",
-            "fa": "ایمپورت"
-          },
-          "actionKey": "instrument-import",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "file",
-              "label": {
-                "en": "Spreadsheet",
-                "fa": "صفحه‌گسترده"
-              },
-              "kind": "file",
-              "required": true
-            }
-          ]
         }
       }
     },
     "sources": {
       "equipment-discipline-options": {
-        "version": 1,
-        "title": {
-          "en": "Equipment DisciplineOptions",
-          "fa": "تجهیز DisciplineOptions"
-        },
-        "description": {
-          "en": "Equipment DisciplineOptions",
-          "fa": "تجهیز DisciplineOptions"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "organization.discipline",
-            "label": "name",
-            "model": "assets.equipment",
-            "field": "discipline"
-          }
-        }
+        "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.discipline",
+        "label": "name",
+        "model": "assets.equipment",
+        "field": "discipline"
       },
       "equipment-options": {
-        "version": 1,
-        "title": {
-          "en": "Equipment options",
-          "fa": "گزینه‌های تجهیز"
-        },
-        "description": {
-          "en": "Equipment options",
-          "fa": "گزینه‌های تجهیز"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "byGrant": true,
-            "label": "tag-number",
-            "activeOnly": false
-          }
-        }
+        "title": { "en": "Equipment options", "fa": "گزینه‌های تجهیز" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "assets.equipment",
+        "byGrant": true,
+        "label": "tag-number",
+        "activeOnly": false
       },
       "equipment-project-options": {
-        "version": 1,
-        "title": {
-          "en": "Equipment ProjectOptions",
-          "fa": "تجهیز ProjectOptions"
-        },
-        "description": {
-          "en": "Equipment ProjectOptions",
-          "fa": "تجهیز ProjectOptions"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "core.project",
-            "label": "project-name",
-            "model": "assets.equipment",
-            "field": "project"
-          }
-        }
+        "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.project",
+        "label": "project-name",
+        "model": "assets.equipment",
+        "field": "project"
       }
     },
-    "actions": {
-      "equipment-create": {
-        "version": 1,
-        "title": {
-          "en": "Create equipment",
-          "fa": "ایجاد تجهیز"
-        },
-        "description": {
-          "en": "Create equipment",
-          "fa": "ایجاد تجهیز"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "Equipment.Create",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "map": {
-              "tagNumber": "tag-number",
-              "name": "name",
-              "equipmentType": "equipment-type",
-              "projectId": "project",
-              "disciplineId": "discipline",
-              "manufacturer": "manufacturer",
-              "model": "model",
-              "serialNumber": "serial-number",
-              "description": "description"
-            },
-            "required": [
-              "tag-number",
-              "name",
-              "equipment-type",
-              "project",
-              "discipline"
-            ],
-            "defaults": {
-              "status": "Active"
-            }
-          },
-          "success": {
-            "en": "Equipment created.",
-            "fa": "تجهیز ایجاد شد."
-          },
-          "redirect": "/p/equipments"
-        }
-      },
-      "instrument-import": {
-        "version": 1,
-        "title": {
-          "en": "Import instruments",
-          "fa": "ایمپورت ابزار دقیق"
-        },
-        "description": {
-          "en": "Import instruments",
-          "fa": "ایمپورت ابزار دقیق"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.import",
-          "parameters": {
-            "recordType": "assets.instrument",
-            "gate": "import",
-            "file": "file",
-            "maxFileMb": 20,
-            "maxRows": 100000,
-            "columns": [
-              "equipment",
-              "instrument-type",
-              "loop-number",
-              "system",
-              "-",
-              "-",
-              "calibration-interval"
-            ],
-            "key": "equipment",
-            "existing": "fill",
-            "lookups": {
-              "equipment": {
-                "name": "TagNumber"
-              }
-            }
-          },
-          "success": {
-            "en": "Import finished.",
-            "fa": "ایمپورت تمام شد."
-          },
-          "redirect": "/p/import-center"
-        }
-      }
-    },
-    "settings": {
-      "paletteActions": [
-        {
-          "url": "/Equipment/Create",
-          "icon": "bi-gear",
-          "title": {
-            "en": "New equipment",
-            "fa": "تجهیز جدید"
-          },
-          "permission": "Equipment.Create"
-        }
-      ]
-    }
+    "settings": { "paletteActions": [{ "url": "/Equipment/Create", "icon": "bi-gear", "title": { "en": "New equipment", "fa": "تجهیز جدید" }, "permission": "Equipment.Create" }] }
   }
 }

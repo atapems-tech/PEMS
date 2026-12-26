@@ -189,8 +189,7 @@ public sealed class FormEngineRenderTests
         Assert.DoesNotContain("insertAdjacentHTML", js);
         Assert.DoesNotMatch("https?://", js);
         Assert.Contains("URL.revokeObjectURL", js);
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
-            Assert.Contains("pems-form-panels.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+        Assert.Contains("pems-form-panels.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml")));
     }
 
     [Fact]
@@ -221,8 +220,7 @@ public sealed class FormEngineRenderTests
         Assert.DoesNotContain("insertAdjacentHTML", js);
         Assert.DoesNotMatch("https?://", js);
         Assert.Contains("join(' | ')", js);
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
-            Assert.Contains("pems-item-rows.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+        Assert.Contains("pems-item-rows.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml")));
     }
 
     [Fact]
@@ -268,8 +266,7 @@ public sealed class FormEngineRenderTests
         Assert.DoesNotMatch("https?://", js);
         Assert.Contains("href.indexOf('/d/') === 0", js);
         Assert.Contains("if (mine !== seq) return;", js);   // a late answer for older text is dropped
-        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
-            Assert.Contains("pems-field-watch.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+        Assert.Contains("pems-field-watch.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml")));
     }
 
     [Fact]

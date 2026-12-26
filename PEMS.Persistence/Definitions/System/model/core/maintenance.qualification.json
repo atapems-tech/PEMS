@@ -3,21 +3,15 @@
   "key": "maintenance.qualification",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Qualification",
-    "fa": "صلاحیت"
-  },
-  "description": {
-    "en": "The qualifications a job may ask of a person, on the Qualifications table.",
-    "fa": "صلاحیت‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Qualifications."
-  },
+  "title": { "en": "Qualification", "fa": "صلاحیت" },
+  "description": { "en": "The qualifications a job may ask of a person, on the Qualifications table.", "fa": "صلاحیت‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Qualifications." },
   "payload": {
     "model": { "module": "maintenance", "slug": "qualification", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Qualifications", "key": "QualificationId" },
+        "same": ["name", "discipline", "description"],
         "write": true,
-        "columns": { "name": "Name", "discipline": "DisciplineId", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -129,10 +123,11 @@
             }
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "skills-discipline-id-options" },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+          { "field": "name", "maxLength": 100 },
+          { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
         ]
       },
       "mmd-create-qualification": {
@@ -148,12 +143,12 @@
           "required": ["name"],
           "unique": [{ "fields": ["name"], "message": { "en": "A qualification with the same name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }]
         },
+        "columns": 1,
         "fields": [
-          { "name": "name", "maxLength": 500 },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "mmd-disciplines-choices" },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-toggle-qualification-active": {
         "title": { "en": "Activate or deactivate qualification", "fa": "فعال یا غیرفعال کردن صلاحیت" },

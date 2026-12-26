@@ -3,10 +3,7 @@
   "key": "core.inventory-master-data",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Inventory Master Data",
-    "fa": "اطلاعات پایه موجودی"
-  },
+  "title": { "en": "Inventory Master Data", "fa": "اطلاعات پایه موجودی" },
   "description": {
     "en": "Units of measure, material categories, warehouses and storage locations (page definition)",
     "fa": "واحدها، دسته‌بندی مواد، انبارها و محل‌های نگهداری (تعریف صفحه)"
@@ -16,63 +13,50 @@
     "menu": { "in": "proc.sub.warehouse", "order": 70, "key": "proc.wh.masterdata", "title": { "en": "Master Data", "fa": "داده‌های پایه" }, "icon": "bi-collection" },
     "pages": {
       "inventory-master-data": {
-        "version": 1,
         "title": { "en": "Inventory Master Data", "fa": "اطلاعات پایه موجودی" },
         "description": {
           "en": "Units of measure, material categories, warehouses and storage locations (page definition)",
           "fa": "واحدها، دسته‌بندی مواد، انبارها و محل‌های نگهداری (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "inventory-master-data",
-          "regions": {
-            "content": [
-              {
-                "id": "new-categories",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "new-categories",
-                  "blocks": [{ "type": "link", "href": "/f/material-categories", "text": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" } }]
-                },
-                "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true, "showCount": true }
-              },
-              {
-                "id": "g-categories",
-                "component": "def:material-categories-grid",
-                "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true }
-              },
-              {
-                "id": "new-uoms",
-                "component": "content-blocks",
-                "inputs": { "id": "new-uoms", "blocks": [{ "type": "link", "href": "/f/uoms", "text": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" } }] },
-                "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers", "showCount": true }
-              },
-              {
-                "id": "g-uoms",
-                "component": "def:uoms-grid",
-                "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers" }
-              },
-              {
-                "id": "new-warehouses",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "new-warehouses",
-                  "blocks": [
-                    { "type": "link", "href": "/f/warehouses", "text": { "en": "New warehouse", "fa": "انبار جدید" } },
-                    { "type": "link", "href": "/p/storage-locations", "text": { "en": "Storage locations", "fa": "محل‌های نگهداری" } }
-                  ]
-                },
-                "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building", "showCount": true }
-              },
-              {
-                "id": "g-warehouses",
-                "component": "def:warehouses-grid",
-                "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" }
-              }
-            ]
-          },
-          "permission": "InventoryMasterData.View"
-        }
+        "parts": {
+          "content": [
+            {
+              "id": "new-categories",
+              "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true, "showCount": true },
+              "blocks": [{ "type": "link", "href": "/f/material-categories", "text": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" } }]
+            },
+            {
+              "id": "g-categories",
+              "component": "def:material-categories-grid",
+              "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true }
+            },
+            {
+              "id": "new-uoms",
+              "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers", "showCount": true },
+              "blocks": [{ "type": "link", "href": "/f/uoms", "text": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" } }]
+            },
+            {
+              "id": "g-uoms",
+              "component": "def:uoms-grid",
+              "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers" }
+            },
+            {
+              "id": "new-warehouses",
+              "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building", "showCount": true },
+              "blocks": [
+                { "type": "link", "href": "/f/warehouses", "text": { "en": "New warehouse", "fa": "انبار جدید" } },
+                { "type": "link", "href": "/p/storage-locations", "text": { "en": "Storage locations", "fa": "محل‌های نگهداری" } }
+              ]
+            },
+            {
+              "id": "g-warehouses",
+              "component": "def:warehouses-grid",
+              "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" }
+            }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "InventoryMasterData.View"
       }
     }
   }

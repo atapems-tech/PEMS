@@ -16,9 +16,24 @@
       { "slug": "weekly-days", "type": "number", "title": { "fa": "هفتگی (روز)", "en": "Weekly (days)" }, "required": true, "min": 1, "max": 3660, "default": 7 },
       { "slug": "monthly-days", "type": "number", "title": { "fa": "ماهانه (روز)", "en": "Monthly (days)" }, "required": true, "min": 1, "max": 3660, "default": 30 },
       { "slug": "quarterly-days", "type": "number", "title": { "fa": "فصلی (روز)", "en": "Quarterly (days)" }, "required": true, "min": 1, "max": 3660, "default": 91 },
-      { "slug": "semi-annual-days", "type": "number", "title": { "fa": "شش‌ماهه (روز)", "en": "Semi-annual (days)" }, "required": true, "min": 1, "max": 3660, "default": 182 },
+      {
+        "slug": "semi-annual-days",
+        "type": "number",
+        "title": { "fa": "شش‌ماهه (روز)", "en": "Semi-annual (days)" },
+        "required": true,
+        "min": 1,
+        "max": 3660,
+        "default": 182
+      },
       { "slug": "yearly-days", "type": "number", "title": { "fa": "سالانه (روز)", "en": "Yearly (days)" }, "required": true, "min": 1, "max": 3660, "default": 365 },
-      { "slug": "ready-from-plans", "type": "number", "title": { "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده", "en": "Data is ready from (determined plans)" }, "required": true, "min": 1, "default": 5 }
+      {
+        "slug": "ready-from-plans",
+        "type": "number",
+        "title": { "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده", "en": "Data is ready from (determined plans)" },
+        "required": true,
+        "min": 1,
+        "default": 5
+      }
     ]
   }
 }

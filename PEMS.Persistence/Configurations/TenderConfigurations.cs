@@ -62,24 +62,6 @@ public class BidEvaluationConfiguration : IEntityTypeConfiguration<BidEvaluation
     }
 }
 
-public class BidNegotiationConfiguration : IEntityTypeConfiguration<BidNegotiation>
-{
-    public void Configure(EntityTypeBuilder<BidNegotiation> builder)
-    {
-        builder.HasOne(x => x.Bid)
-            .WithMany(x => x.Negotiations)
-            .HasForeignKey(x => x.BidId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Restrict(x => x.ApprovedBy);
-
-        builder.Property(x => x.PreviousValue).HasPrecision(18, 2);
-        builder.Property(x => x.NegotiatedValue).HasPrecision(18, 2);
-
-        builder.HasIndex(x => new { x.BidId, x.RoundNo }).IsUnique();
-    }
-}
-
 public class ContractNTPConfiguration : IEntityTypeConfiguration<ContractNTP>
 {
     public void Configure(EntityTypeBuilder<ContractNTP> builder)

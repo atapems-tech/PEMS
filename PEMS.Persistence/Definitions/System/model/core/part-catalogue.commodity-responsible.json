@@ -3,10 +3,7 @@
   "key": "part-catalogue.commodity-responsible",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مسئول گروه کالا",
-    "en": "Commodity responsible"
-  },
+  "title": { "fa": "مسئول گروه کالا", "en": "Commodity responsible" },
   "description": {
     "fa": "سمت یا کارمند مسئول هر گروه کالا برای یک مسئولیت، روی جدول CommodityGroupResponsibles.",
     "en": "The position or employee responsible for a commodity group under a responsibility, on the table CommodityGroupResponsibles."
@@ -17,15 +14,7 @@
       "adopt": {
         "entity": "CommodityGroupResponsible",
         "table": { "name": "CommodityGroupResponsibles", "key": "CommodityGroupResponsibleId" },
-        "columns": {
-          "responsibility-key": "ResponsibilityKey",
-          "commodity-group": "CommodityGroupId",
-          "position": "PositionId",
-          "employee": "EmployeeId",
-          "priority": "Priority",
-          "valid-from": "ValidFrom",
-          "valid-to": "ValidTo"
-        },
+        "same": ["responsibility-key", "commodity-group", "position", "employee", "priority", "valid-from", "valid-to"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       },
@@ -160,39 +149,25 @@
             {
               "as": "responsible",
               "handler": "record.save",
+              "writes": ["responsibility-key", "commodity-group", "position", "priority"],
               "parameters": {
                 "recordType": "part-catalogue.commodity-responsible",
                 "key": ["responsibility-key", "commodity-group", "position", "employee"],
                 "onExisting": "update",
-                "map": {
-                  "responsibilityKey": "responsibility-key",
-                  "commodityGroupId": "commodity-group",
-                  "positionId": "position",
-                  "employeeId": "employee",
-                  "priority": "priority",
-                  "isActive": "is-active"
-                }
+                "map": { "employeeId": "employee", "isActive": "is-active" }
               },
-              "values": {
-                "id": "literal:",
-                "responsibilityKey": "field:responsibilityKey",
-                "commodityGroupId": "field:commodityGroupId",
-                "positionId": "field:positionId",
-                "employeeId": "field:responsibleEmployeeId",
-                "priority": "field:priority",
-                "isActive": "literal:true"
-              }
+              "values": { "id": "literal:", "employeeId": "field:responsibleEmployeeId", "isActive": "literal:true" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "responsibilityKey", "label": { "en": "Responsibility key", "fa": "کلید مسئولیت" }, "required": true, "maxLength": 100 },
-          { "name": "commodityGroupId", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number", "required": true },
-          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "kind": "number" },
-          { "name": "responsibleEmployeeId", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number" },
+          { "field": "responsibility-key" },
+          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null },
+          { "field": "position", "kind": "number", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "optionsFrom": null },
+          { "name": "responsibleEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
           "priority"
-        ],
-        "columns": 1
+        ]
       },
       "pc-admin-remove-commodity-responsible": {
         "title": { "en": "Remove a commodity responsible", "fa": "حذف مسئول گروه کالا" },

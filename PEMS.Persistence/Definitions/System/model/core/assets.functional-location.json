@@ -3,10 +3,7 @@
   "key": "assets.functional-location",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Functional location",
-    "fa": "محل عملکردی"
-  },
+  "title": { "en": "Functional location", "fa": "محل عملکردی" },
   "description": {
     "en": "The functional location tree on the FunctionalLocations table: the list with the parent code, the path from the root and the counts of equipment and assets, and the location choices labelled by their path are data.",
     "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations: فهرست با کد والد، مسیر از ریشه و شمار تجهیزها و دارایی‌ها، و گزینه‌های محل با برچسب مسیر در تعریف است."
@@ -17,8 +14,8 @@
     "storage": {
       "adopt": {
         "entity": "FunctionalLocation",
+        "same": ["code", "name", "plant", "area", "unit", "parent", "description"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "plant": "Plant", "area": "Area", "unit": "Unit", "parent": "ParentId", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -126,11 +123,11 @@
         "fields": [
           "code",
           "name",
-          { "name": "parentId", "label": { "en": "Parent", "fa": "والد" }, "kind": "select", "optionsFrom": "asset-location-options", "searched": true },
-          { "name": "plant", "label": { "en": "Plant", "fa": "واحد" } },
+          { "field": "parent", "optionsFrom": "asset-location-options", "searched": true },
+          { "field": "plant", "label": { "en": "Plant", "fa": "واحد" } },
           "area",
-          { "name": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
-          { "name": "description", "kind": "textArea", "span": null }
+          { "field": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
+          { "field": "description", "kind": "textArea", "span": null }
         ]
       }
     },
@@ -169,10 +166,12 @@
     },
     "sources": {
       "asset-location-options": {
-        "version": 1,
         "title": { "en": "asset location options", "fa": "asset location options" },
-        "description": { "en": "asset location options", "fa": "asset location options" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "assets.functional-location", "value": "id", "label": "code", "path": true } }
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "code",
+        "path": true
       }
     }
   }

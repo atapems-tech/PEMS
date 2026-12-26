@@ -3,31 +3,15 @@
   "key": "assets.io-point",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "IO point",
-    "fa": "نقطه‌ی IO"
-  },
-  "description": {
-    "en": "An input or output point of an instrument (table IOPoints).",
-    "fa": "یک نقطه‌ی ورودی یا خروجی ابزار دقیق (جدول IOPoints)."
-  },
+  "title": { "en": "IO point", "fa": "نقطه‌ی IO" },
+  "description": { "en": "An input or output point of an instrument (table IOPoints).", "fa": "یک نقطه‌ی ورودی یا خروجی ابزار دقیق (جدول IOPoints)." },
   "payload": {
     "model": { "module": "assets", "slug": "io-point", "titleField": "tag-number" },
     "storage": {
       "adopt": {
         "table": { "name": "IOPoints", "key": "IOPointId" },
-        "columns": {
-          "instrument": "InstrumentId",
-          "tag-number": "TagNumber",
-          "io-type": { "column": "IOType", "empty": "" },
-          "channel": "Channel",
-          "address": "Address",
-          "description": "Description",
-          "plc-name": "PLCName",
-          "rack": "Rack",
-          "signal-type": "SignalType",
-          "slot": "Slot"
-        },
+        "same": ["instrument", "tag-number", "channel", "address", "description", "rack", "signal-type", "slot"],
+        "columns": { "io-type": { "column": "IOType", "empty": "" }, "plc-name": "PLCName" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

@@ -442,7 +442,6 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);
 
 
 
-builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 
 
 // طبق بخش ۵.۲ همان سند: آپلود واقعی مدارک فروشنده روی FTP Server (بدون بخش ایمیل - طبق تصمیم کاربر، اپلیکیشن آفلاین است)

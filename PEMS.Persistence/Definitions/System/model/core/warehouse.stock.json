@@ -3,10 +3,7 @@
   "key": "warehouse.stock",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "موجودی",
-    "en": "Stock"
-  },
+  "title": { "fa": "موجودی", "en": "Stock" },
   "description": {
     "fa": "ردیف موجودی یک متریال در یک انبار و یک محل نگهداری روی جدول MaterialStocks: مقدار موجود و رزروشده و آستانه‌ها. حرکت‌های موجودی صفحه‌ی متریال (دریافت، تعدیل به مقدار شمارش‌شده، انتقال) ثبت مقدار (record.post) هستند و هر کدام یک ردیف حرکت می‌نویسند.",
     "en": "The balance row of a material in a warehouse and a storage location, on the table MaterialStocks: on-hand and reserved quantities and the thresholds. The stock movements of the material page (receive, adjust to a counted quantity, transfer) are quantity postings (record.post) with a movement row each."
@@ -16,19 +13,19 @@
     "storage": {
       "adopt": {
         "entity": "MaterialStock",
+        "same": [
+          "material-item",
+          "warehouse",
+          "storage-location",
+          "on-hand-quantity",
+          "reserved-quantity",
+          "minimum-quantity",
+          "maximum-quantity",
+          "reorder-point",
+          "reorder-quantity",
+          "last-updated"
+        ],
         "write": true,
-        "columns": {
-          "material-item": "MaterialItemId",
-          "warehouse": "WarehouseId",
-          "storage-location": "StorageLocationId",
-          "on-hand-quantity": "OnHandQuantity",
-          "reserved-quantity": "ReservedQuantity",
-          "minimum-quantity": "MinimumQuantity",
-          "maximum-quantity": "MaximumQuantity",
-          "reorder-point": "ReorderPoint",
-          "reorder-quantity": "ReorderQuantity",
-          "last-updated": "LastUpdated"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -196,12 +193,6 @@
           ],
           "recordType": null
         },
-        "fields": [
-          { "name": "materialItemId", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number", "required": true },
-          { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "required": true, "optionsFrom": "material-item-warehouses" },
-          { "name": "quantity", "label": { "en": "Quantity", "fa": "مقدار" }, "kind": "number", "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
-        ],
         "reads": {
           "material-item-warehouses": {
             "title": { "en": "Warehouses", "fa": "انبارها" },
@@ -211,7 +202,13 @@
             "permission": "MaterialItem.View",
             "label": "code"
           }
-        }
+        },
+        "fields": [
+          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
+          { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
+          { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+        ]
       },
       "material-stock-adjust": {
         "title": { "en": "Adjust stock", "fa": "اصلاح موجودی" },
@@ -263,9 +260,9 @@
           "recordType": null
         },
         "fields": [
-          { "name": "materialItemId", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number", "required": true },
-          { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "required": true, "optionsFrom": "material-item-warehouses" },
-          { "name": "newOnHandQuantity", "label": { "en": "New on-hand quantity", "fa": "موجودی جدید" }, "kind": "number", "required": true },
+          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
+          { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
+          { "name": "newOnHandQuantity", "kind": "number", "label": { "en": "New on-hand quantity", "fa": "موجودی جدید" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
         ]
       },
@@ -344,16 +341,16 @@
           "recordType": null
         },
         "fields": [
-          { "name": "materialItemId", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number", "required": true },
+          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
           {
             "name": "fromWarehouseId",
-            "label": { "en": "From warehouse", "fa": "از انبار" },
             "kind": "select",
+            "label": { "en": "From warehouse", "fa": "از انبار" },
             "required": true,
             "optionsFrom": "material-item-warehouses"
           },
-          { "name": "toWarehouseId", "label": { "en": "To warehouse", "fa": "به انبار" }, "kind": "select", "required": true, "optionsFrom": "material-item-warehouses" },
-          { "name": "quantity", "label": { "en": "Quantity", "fa": "مقدار" }, "kind": "number", "required": true },
+          { "name": "toWarehouseId", "kind": "select", "label": { "en": "To warehouse", "fa": "به انبار" }, "required": true, "optionsFrom": "material-item-warehouses" },
+          { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
         ]
       }

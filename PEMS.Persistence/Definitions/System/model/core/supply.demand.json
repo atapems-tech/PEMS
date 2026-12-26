@@ -3,10 +3,7 @@
   "key": "supply.demand",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Procurement demand",
-    "fa": "تقاضای خرید"
-  },
+  "title": { "en": "Procurement demand", "fa": "تقاضای خرید" },
   "description": {
     "en": "A demand of the buyer's queue (table ProcurementDemands): raised by a stock shortage, a work-order direct purchase or an issued requisition; the buyer adds it to a requisition, accepts the requisition or dismisses it.",
     "fa": "یک مورد کارتابل تدارکات (جدول ProcurementDemands): از کسری موجودی، خرید مستقیم دستور کار یا MR ارسال‌شده؛ کارشناس خرید آن را به MR می‌افزاید، MR را می‌پذیرد یا رد می‌کند."
@@ -18,28 +15,20 @@
       "adopt": {
         "entity": "ProcurementDemand",
         "table": { "name": "ProcurementDemands", "key": "ProcurementDemandId" },
-        "write": true,
+        "same": ["source-type", "description", "quantity", "status", "raised-at", "material-item", "work-order", "decision-reason", "decided-at"],
         "columns": {
-          "source-type": "SourceType",
           "source-requisition": "SourceId",
           "source-row": "SourceId",
           "requisition": "MaterialRequisitionId",
-          "description": "Description",
-          "quantity": "Quantity",
           "project": "ProjectId",
-          "status": "Status",
-          "raised-at": "RaisedAt",
           "raised-by-employee": "RaisedByEmployeeId",
           "raised-by-user": "RaisedByUserName",
-          "material-item": "MaterialItemId",
           "uom-id": "UomId",
           "warehouse-id": "WarehouseId",
-          "work-order": "WorkOrderId",
-          "decision-reason": "DecisionReason",
-          "decided-at": "DecidedAt",
           "decided-by-employee": "DecidedByEmployeeId",
           "decided-by-user": "DecidedByUserName"
         },
+        "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -193,7 +182,7 @@
           "success": { "en": "Accepted into procurement.", "fa": "در تدارکات پذیرفته شد." },
           "redirect": "/p/pre-procurement-details?id={id}",
           "steps": [
-            { "as": "d", "handler": "record.read", "parameters": { "recordType": "supply.demand" }, "values": { "id": "field:id" } },
+            { "as": "d", "handler": "record.read", "values": { "id": "field:id" } },
             {
               "as": "c",
               "handler": "values.compute",
@@ -213,7 +202,6 @@
               "as": "decision",
               "handler": "record.update",
               "parameters": {
-                "recordType": "supply.demand",
                 "gate": "decide",
                 "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user" }
               },
@@ -227,8 +215,8 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true }]
       },
       "pre-procurement-convert-existing": {
         "title": { "en": "Add to a Draft requisition", "fa": "افزودن به MR پیش‌نویس" },
@@ -238,7 +226,7 @@
           "success": { "en": "The demand was added to the requisition.", "fa": "مورد به MR افزوده شد." },
           "redirect": "/p/pre-procurement-details?id={id}",
           "steps": [
-            { "as": "d", "handler": "record.read", "parameters": { "recordType": "supply.demand" }, "values": { "id": "field:id" } },
+            { "as": "d", "handler": "record.read", "values": { "id": "field:id" } },
             {
               "as": "c",
               "handler": "values.compute",
@@ -324,7 +312,6 @@
               "as": "decision",
               "handler": "record.update",
               "parameters": {
-                "recordType": "supply.demand",
                 "gate": "decide",
                 "map": {
                   "status": "status",
@@ -351,17 +338,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "kind": "number", "required": true },
-          {
-            "name": "existingMrId",
-            "label": { "en": "Draft requisition", "fa": "MR پیش‌نویس" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "pre-procurement-draft-requisitions",
-            "searched": true
-          }
-        ],
         "columns": 1,
         "reads": {
           "pre-procurement-draft-requisitions": {
@@ -376,7 +352,18 @@
             "order": "-id",
             "where": { "state": "draft", "is-active": true }
           }
-        }
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          {
+            "name": "existingMrId",
+            "kind": "select",
+            "label": { "en": "Draft requisition", "fa": "MR پیش‌نویس" },
+            "required": true,
+            "optionsFrom": "pre-procurement-draft-requisitions",
+            "searched": true
+          }
+        ]
       },
       "pre-procurement-convert-new": {
         "title": { "en": "Add to a new requisition", "fa": "افزودن به MR جدید" },
@@ -386,7 +373,7 @@
           "success": { "en": "The demand was added to a new requisition.", "fa": "مورد به MR جدید افزوده شد." },
           "redirect": "/p/pre-procurement-details?id={id}",
           "steps": [
-            { "as": "d", "handler": "record.read", "parameters": { "recordType": "supply.demand" }, "values": { "id": "field:id" } },
+            { "as": "d", "handler": "record.read", "values": { "id": "field:id" } },
             {
               "as": "c",
               "handler": "values.compute",
@@ -465,7 +452,6 @@
               "as": "decision",
               "handler": "record.update",
               "parameters": {
-                "recordType": "supply.demand",
                 "gate": "decide",
                 "map": {
                   "status": "status",
@@ -492,14 +478,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "kind": "number", "required": true },
-          { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
-          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
-          { "name": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "kind": "date" },
-          "description"
-        ],
         "reads": {
           "pre-procurement-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -522,7 +500,15 @@
             "label": "{project-code} - {project-name}",
             "order": "project-code"
           }
-        }
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
+          { "field": "project", "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
+          { "name": "disciplineId", "kind": "select", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "required": true, "optionsFrom": "pre-procurement-disciplines" },
+          { "name": "requiredDate", "kind": "date", "label": { "en": "Required date", "fa": "تاریخ نیاز" } },
+          "description"
+        ]
       },
       "pre-procurement-dismiss": {
         "title": { "en": "Dismiss or return a demand", "fa": "رد یا برگشت تقاضا" },
@@ -533,7 +519,7 @@
           "success": { "en": "The demand was dismissed.", "fa": "مورد رد شد." },
           "redirect": "/p/pre-procurement-details?id={id}",
           "steps": [
-            { "as": "d", "handler": "record.read", "parameters": { "recordType": "supply.demand" }, "values": { "id": "field:id" } },
+            { "as": "d", "handler": "record.read", "values": { "id": "field:id" } },
             {
               "as": "c",
               "handler": "values.compute",
@@ -555,7 +541,6 @@
               "as": "decision",
               "handler": "record.update",
               "parameters": {
-                "recordType": "supply.demand",
                 "gate": "decide",
                 "map": {
                   "status": "status",
@@ -596,11 +581,11 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "kind": "number", "required": true },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          { "name": "reason", "kind": "textArea", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "required": true, "maxLength": 500 }
+        ]
       }
     },
     "detail": {

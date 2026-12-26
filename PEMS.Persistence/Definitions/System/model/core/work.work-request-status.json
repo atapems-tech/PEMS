@@ -3,10 +3,7 @@
   "key": "work.work-request-status",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Work request status change",
-    "fa": "تغییر وضعیت درخواست کار"
-  },
+  "title": { "en": "Work request status change", "fa": "تغییر وضعیت درخواست کار" },
   "description": {
     "fa": "تاریخچه‌ی وضعیت درخواست کار روی جدول WorkRequestStatusHistories؛ هر گام گردش‌کار یک ردیف می‌نویسد.",
     "en": "The status history of a work request on the WorkRequestStatusHistories table; each step of the flow writes a row."
@@ -16,14 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" },
-        "columns": {
-          "work-request": "WorkRequestId",
-          "from-status": "FromStatus",
-          "to-status": "ToStatus",
-          "changed-by": "ChangedById",
-          "changed-date": "ChangedDate",
-          "reason": "Reason"
-        },
+        "same": ["work-request", "from-status", "to-status", "changed-by", "changed-date", "reason"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

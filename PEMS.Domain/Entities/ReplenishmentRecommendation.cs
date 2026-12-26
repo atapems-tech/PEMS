@@ -107,54 +107,5 @@ public class ReplenishmentRecommendation : BaseEntity
     public DateTime? ClosedAt { get; set; }
     public string? ClosedReason { get; set; }
 
-    public ICollection<ReplenishmentRecommendationSource> Sources { get; set; } = new List<ReplenishmentRecommendationSource>();
-    public ICollection<ReplenishmentRecommendationHistory> History { get; set; } = new List<ReplenishmentRecommendationHistory>();
 }
 
-/// <summary>
-/// منبع تقاضای یک Revision از توصیه. عمداً بدون FK به StoreRequisitionLine/WorkOrderMaterial (ارجاع نرم + ایندکس): خط WorkOrderMaterial در
-/// ویرایش طرح WO حذف می‌شود و FK نباید جریان‌های موجود را مسدود کند. دقیقاً یکی از دو شناسه مقدار دارد (CHECK).
-/// </summary>
-public class ReplenishmentRecommendationSource
-{
-    public int ReplenishmentRecommendationSourceId { get; set; }
-
-    public int ReplenishmentRecommendationId { get; set; }
-    public ReplenishmentRecommendation? Recommendation { get; set; }
-
-    public int Revision { get; set; }
-
-    /// <summary>1 = StoreRequisitionLine، 2 = WorkOrderMaterial (DemandSourceType)</summary>
-    public int SourceType { get; set; }
-    public int? StoreRequisitionLineId { get; set; }
-    public int? WorkOrderMaterialId { get; set; }
-
-    public decimal GrossRemainingQuantity { get; set; }
-    public decimal CoveredByReservation { get; set; }
-    public decimal UnreservedQuantity { get; set; }
-}
-
-/// <summary>تاریخچه‌ی فقط‌افزودنی (هرگز ویرایش/حذف نمی‌شود): هر ایجاد، تغییر مادی، رد، بازگشایی، بسته شدن و تغییر قطعی‌بودن.</summary>
-public class ReplenishmentRecommendationHistory
-{
-    public int ReplenishmentRecommendationHistoryId { get; set; }
-
-    public int ReplenishmentRecommendationId { get; set; }
-    public ReplenishmentRecommendation? Recommendation { get; set; }
-
-    public int Revision { get; set; }
-    public string Action { get; set; } = string.Empty;
-    public string? FromStatus { get; set; }
-    public string ToStatus { get; set; } = string.Empty;
-
-    public decimal ShortageQuantity { get; set; }
-    public decimal UsableQuantity { get; set; }
-    public decimal UnreservedDemand { get; set; }
-    public string? InputFingerprint { get; set; }
-
-    public int? RunId { get; set; }
-    /// <summary>null = اقدام سیستمی (محاسبه)</summary>
-    public int? ActorEmployeeId { get; set; }
-    public string? Note { get; set; }
-    public DateTime OccurredAt { get; set; } = DateTime.Now;
-}

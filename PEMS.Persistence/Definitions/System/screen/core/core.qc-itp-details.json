@@ -3,189 +3,60 @@
   "key": "core.qc-itp-details",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "ITP details",
-    "fa": "جزئیات ITP"
-  },
-  "description": {
-    "en": "ITP details",
-    "fa": "جزئیات ITP"
-  },
+  "title": { "en": "ITP details", "fa": "جزئیات ITP" },
+  "description": { "en": "ITP details", "fa": "جزئیات ITP" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "qc-itp-details",
-      "origin": {
-        "kind": "page",
-        "key": "qc-itp-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "qc-itp-details", "origin": { "kind": "page", "key": "qc-itp-details" } },
     "pages": {
       "qc-itp-details": {
-        "version": 1,
-        "title": {
-          "en": "ITP details",
-          "fa": "جزئیات ITP"
-        },
-        "description": {
-          "en": "ITP details",
-          "fa": "جزئیات ITP"
-        },
-        "payload": {
-          "layout": "detail-page",
-          "route": "qc-itp-details",
-          "permission": "Inspection.View",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "itp-record",
-                  "fields": [
-                    {
-                      "key": "itpNumber",
-                      "label": {
-                        "en": "ITP",
-                        "fa": "ITP"
-                      }
-                    },
-                    {
-                      "key": "title",
-                      "label": {
-                        "en": "Title",
-                        "fa": "عنوان"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "revision",
-                      "label": {
-                        "en": "Revision",
-                        "fa": "ویرایش"
-                      }
-                    },
-                    {
-                      "key": "discipline",
-                      "label": {
-                        "en": "Discipline",
-                        "fa": "دیسیپلین"
-                      }
-                    },
-                    {
-                      "key": "equipment",
-                      "label": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      }
-                    },
-                    {
-                      "key": "package",
-                      "label": {
-                        "en": "Procurement package",
-                        "fa": "پکیج"
-                      },
-                      "hrefTemplate": "/p/procurement-package-details?id={{packageId}}"
-                    },
-                    {
-                      "key": "contract",
-                      "label": {
-                        "en": "Contract",
-                        "fa": "قرارداد"
-                      },
-                      "hrefTemplate": "/p/contract-details?id={{contractId}}"
-                    },
-                    {
-                      "key": "referenceCodeStandard",
-                      "label": {
-                        "en": "Reference code / standard",
-                        "fa": "کد / استاندارد مرجع"
-                      }
-                    },
-                    {
-                      "key": "approvedDate",
-                      "label": {
-                        "en": "Approved",
-                        "fa": "تأیید"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "description",
-                      "label": {
-                        "en": "Description",
-                        "fa": "توضیحات"
-                      },
-                      "wide": true
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/qc-itp-head",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
+        "title": { "en": "ITP details", "fa": "جزئیات ITP" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "itp-record",
+                "fields": [
+                  { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
+                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "revision", "label": { "en": "Revision", "fa": "ویرایش" } },
+                  { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
+                  { "key": "contract", "label": { "en": "Contract", "fa": "قرارداد" }, "hrefTemplate": "/p/contract-details?id={{contractId}}" },
+                  { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
+                  { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+                ]
               },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/qc-itp-approve?id={{params.id}}",
-                      "text": {
-                        "en": "Approve and activate",
-                        "fa": "تأیید و فعال‌سازی"
-                      },
-                      "showWhen": "record.canApprove == true"
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
-                      "text": {
-                        "en": "Add a line item",
-                        "fa": "افزودن ردیف"
-                      },
-                      "permission": "Inspection.Create"
-                    },
-                    {
-                      "type": "link",
-                      "href": "/p/qc-itps",
-                      "text": {
-                        "en": "Back to the list",
-                        "fa": "بازگشت به فهرست"
-                      }
-                    }
-                  ]
+              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } },
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/qc-itp-approve?id={{params.id}}",
+                  "text": { "en": "Approve and activate", "fa": "تأیید و فعال‌سازی" },
+                  "showWhen": "record.canApprove == true"
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/qc-itp-head",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
-              },
-              {
-                "id": "lines",
-                "component": "def:qc-itp-line-items",
-                "inputs": {
-                  "asked": "?f.id={{params.id|url}}"
-                }
-              }
-            ]
-          }
-        }
+                {
+                  "type": "link",
+                  "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
+                  "text": { "en": "Add a line item", "fa": "افزودن ردیف" },
+                  "permission": "Inspection.Create"
+                },
+                { "type": "link", "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "lines", "component": "def:qc-itp-line-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "Inspection.View"
       }
     }
   }

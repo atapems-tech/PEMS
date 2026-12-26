@@ -46,12 +46,8 @@ internal static class ContextModel
 
         model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
             .HasOne(x => x.Attachment).WithMany(x => x.ExtractedTags).HasForeignKey(x => x.AttachmentId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<AIExtractedSpecification>().Restrict(x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
-            .HasOne(x => x.Attachment).WithMany(x => x.ExtractedSpecifications).HasForeignKey(x => x.AttachmentId).OnDelete(DeleteBehavior.Cascade);
         model.Entity<AIDocumentClassification>().Restrict(x => x.Attachment).Precision(5, 4, x => x.ConfidenceScore)
             .HasOne(x => x.Document).WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<DocumentTagLink>().Restrict(x => x.EquipmentTag).Precision(5, 4, x => x.Confidence)
-            .HasOne(x => x.Document).WithMany(x => x.TagLinks).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
         model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence)
             .HasOne(x => x.Document).WithMany(x => x.Attachments).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
 
@@ -63,9 +59,6 @@ internal static class ContextModel
             .HasOne(x => x.Document).WithMany(x => x.Workflows).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
 
         model.Entity<DisciplineTask>().Restrict(x => x.Discipline, x => x.Project, x => x.ResponsibleEmployee);
-        model.Entity<ManufacturerDataBook>().Restrict(x => x.Equipment, x => x.Vendor, x => x.Po, x => x.Project);
-        model.Entity<MDBDocument>().Restrict(x => x.Document)
-            .HasOne(x => x.MDB).WithMany(x => x.Documents).HasForeignKey(x => x.MDBId).OnDelete(DeleteBehavior.Cascade);
     }
 
     /// <summary>A code is used once, and a target has one active code at most: the database refuses a second one also in a race. A replaced code stays, so its chain (both ways) refuses a delete.</summary>
@@ -95,10 +88,6 @@ internal static class ContextModel
 
         model.Entity<Alarm>().Precision(18, 3, x => x.SetPoint);
         model.Entity<Cable>().Precision(18, 3, x => x.Length);
-        model.Entity<ElectricalEquipment>().Precision(18, 3, x => x.PowerKW, x => x.RatedCurrent, x => x.Voltage);
-        model.Entity<EquipmentDatasheet>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.OperatingPressure, x => x.OperatingTemperature);
-        model.Entity<PipingLine>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature);
-        model.Entity<PipeSpecification>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature);
     }
 
     /// <summary>A request, an order and a plan name other records only where they apply; none of them goes while it is named.</summary>
@@ -118,21 +107,15 @@ internal static class ContextModel
         var employee = model.Entity<Employee>();
         employee.HasOne(x => x.VendorRef).WithMany().HasForeignKey(x => x.VendorId).OnDelete(DeleteBehavior.Restrict);
         employee.Property(x => x.PersonnelType).HasDefaultValue("Internal");
-        model.Entity<EmployeeAreaScope>().Restrict(x => x.Employee);
     }
 
     private static void Permits(ModelBuilder model)
     {
         model.Entity<Permit>().Restrict(x => x.Equipment, x => x.FunctionalLocation, x => x.WorkOrder,
             x => x.RequestedByEmployee, x => x.PermitIssuerEmployee, x => x.PermitReceiverEmployee);
-        model.Entity<PermitStatusHistory>().Restrict(x => x.Permit, x => x.ChangedBy);
-        model.Entity<PermitApprovalCompetencyRequirement>().Restrict(x => x.RequiredCertification, x => x.RequiredQualification);
-        model.Entity<ExecutionGateDecision>().Restrict(x => x.Permit, x => x.ActorEmployee);
 
         // these two belong to the user who signed in, not to an employee
         model.Entity<WebAuthnCredential>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
-        model.Entity<PermitApprovalAuditRecord>().Restrict(x => x.Permit, x => x.CredentialReference)
-            .HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 
     /// <summary>What stands next to a permit: isolation points, gas tests, conflicts of two permits, and the handover of a shift.</summary>
@@ -140,15 +123,12 @@ internal static class ContextModel
     {
         model.Entity<IsolationPoint>().Restrict(x => x.Permit, x => x.Equipment, x => x.Asset, x => x.FunctionalLocation,
             x => x.IsolatedByEmployee, x => x.VerifiedByEmployee, x => x.DeisolatedByEmployee);
-        model.Entity<IsolationStatusHistory>().Restrict(x => x.IsolationPoint, x => x.ChangedBy);
 
         model.Entity<GasTest>().Restrict(x => x.Permit, x => x.Equipment, x => x.FunctionalLocation, x => x.TesterEmployee);
         model.Entity<GasReading>().HasOne(x => x.GasTest).WithMany(x => x.Readings).HasForeignKey(x => x.GasTestId).OnDelete(DeleteBehavior.Restrict);
-        model.Entity<GasTestStatusHistory>().Restrict(x => x.GasTest, x => x.ChangedBy);
 
         model.Entity<SimopsConflict>().Restrict(x => x.PermitA, x => x.PermitB,
             x => x.RaisedByEmployee, x => x.AssessedByEmployee, x => x.ResolvedByEmployee, x => x.AcceptedByEmployee);
-        model.Entity<SimopsConflictStatusHistory>().Restrict(x => x.SimopsConflict, x => x.ChangedBy);
 
         model.Entity<ShiftHandover>().Restrict(x => x.OutgoingEmployee, x => x.IncomingEmployee);
         model.Entity<ShiftHandoverItem>().HasOne(x => x.ShiftHandover).WithMany(x => x.Items).HasForeignKey(x => x.ShiftHandoverId).OnDelete(DeleteBehavior.Restrict);

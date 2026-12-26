@@ -3,10 +3,7 @@
   "key": "core.avl-version",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نسخه‌ی AVL صنعت نفت و گاز",
-    "en": "Oil & Gas AVL version"
-  },
+  "title": { "fa": "نسخه‌ی AVL صنعت نفت و گاز", "en": "Oil & Gas AVL version" },
   "description": {
     "fa": "ثبت نسخه‌ها و ویرایش‌های رسمی فهرست تأمین‌کنندگان مجاز (مانند NIPC، NIOC، MOP) همراه با فایل PDF مرجع و هش ممیزی.",
     "en": "Official Approved Vendor List editions (e.g. NIPC, NIOC, MOP) with immutable source PDF evidence and audit checksum."
@@ -158,11 +155,11 @@
           }
         },
         "fields": [
-          { "name": "authority", "label": null },
+          { "field": "authority", "label": null },
           "list-type",
-          { "name": "edition", "label": null },
+          { "field": "edition", "label": null },
           "effective-date",
-          { "name": "status", "maxLength": null },
+          "status",
           "source-url",
           { "name": "source-sha256", "span": 2, "label": null },
           { "name": "source-pdf", "label": { "fa": "فایل PDF مرجع رسمی", "en": "Official source PDF evidence" }, "kind": "file", "span": 2 },

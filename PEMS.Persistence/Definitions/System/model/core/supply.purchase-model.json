@@ -3,10 +3,7 @@
   "key": "supply.purchase-model",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مدل خرید",
-    "en": "Purchase model"
-  },
+  "title": { "fa": "مدل خرید", "en": "Purchase model" },
   "payload": {
     "model": {
       "module": "supply",

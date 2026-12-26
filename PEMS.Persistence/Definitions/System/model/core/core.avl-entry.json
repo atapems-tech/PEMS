@@ -3,10 +3,7 @@
   "key": "core.avl-entry",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)",
-    "en": "Approved Vendor List (AVL) entry"
-  },
+  "title": { "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) entry" },
   "description": {
     "fa": "یک سازنده یا تأمین‌کننده‌ی مجاز در یک نسخه‌ی مشخص AVL با دیسیپلین، کد و نام گروه تجهیز، کشور مبدأ و ارجاع صفحه/ردیف منبع.",
     "en": "One approved manufacturer or supplier entry linked to an AVL version with discipline, equipment group, origin and source page/row."

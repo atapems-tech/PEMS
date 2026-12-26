@@ -3,10 +3,7 @@
   "key": "supply.contract-revision",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract revision",
-    "fa": "بازنگری قرارداد"
-  },
+  "title": { "en": "Contract revision", "fa": "بازنگری قرارداد" },
   "description": {
     "en": "A requested change of the value of a signed or effective contract; the value in force changes only when the change is approved.",
     "fa": "درخواست تغییر ارزش قراردادِ امضاشده یا اثربخش؛ ارزش جاری فقط با تأیید تغییر عوض می‌شود."
@@ -17,21 +14,21 @@
       "adopt": {
         "entity": "ContractRevision",
         "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
+        "same": [
+          "contract",
+          "revision-no",
+          "change-type",
+          "previous-value",
+          "new-value",
+          "reason",
+          "change-description",
+          "requested-by",
+          "requested-date",
+          "approved-by",
+          "approved-date",
+          "status"
+        ],
         "write": true,
-        "columns": {
-          "contract": "ContractId",
-          "revision-no": "RevisionNo",
-          "change-type": "ChangeType",
-          "previous-value": "PreviousValue",
-          "new-value": "NewValue",
-          "reason": "Reason",
-          "change-description": "ChangeDescription",
-          "requested-by": "RequestedById",
-          "requested-date": "RequestedDate",
-          "approved-by": "ApprovedById",
-          "approved-date": "ApprovedDate",
-          "status": "Status"
-        },
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
     },
@@ -117,6 +114,67 @@
             "approvedDate": "approved-date"
           }
         }
+      }
+    },
+    "form": {
+      "contract-request-revision": {
+        "columns": 1,
+        "title": { "en": "Request a revision", "fa": "درخواست بازنگری" },
+        "submitLabel": { "en": "Request", "fa": "درخواست" },
+        "save": {
+          "title": { "en": "Request contract value change", "fa": "درخواست تغییر ارزش قرارداد" },
+          "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
+          "redirect": "/Contract/Details/{contractId}",
+          "steps": [
+            {
+              "as": "c",
+              "handler": "record.read",
+              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
+              "values": { "contractId": "field:contractId" }
+            },
+            {
+              "as": "state",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "!(values.state in ['signed', 'effective'])",
+                    "message": {
+                      "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
+                      "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
+                    }
+                  }
+                ],
+                "values": { "ok": "'true'" }
+              },
+              "values": { "state": "step:c.state" }
+            },
+            {
+              "as": "revision",
+              "handler": "record.create",
+              "writes": ["change-type", "new-value", "reason", "change-description", "contract"],
+              "parameters": {
+                "gate": "request",
+                "defaults": { "requested-date": "$now", "status": "Pending" },
+                "map": { "previousValue": "previous-value", "requestedById": "requested-by" }
+              },
+              "values": { "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
+            },
+            {
+              "as": "event",
+              "handler": "access.record",
+              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Requested a contract revision" },
+              "values": { "resourceId": "field:contractId" }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "contract", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "optionsFrom": null },
+          { "field": "change-type", "required": true },
+          { "field": "new-value", "label": { "en": "New value", "fa": "مبلغ جدید" } },
+          { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },
+          { "field": "change-description", "kind": "text", "maxLength": 4000, "span": null }
+        ]
       }
     }
   }

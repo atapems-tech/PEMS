@@ -3,290 +3,29 @@
   "key": "barcode",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Barcode",
-    "fa": "بارکد"
-  },
+  "title": { "en": "Barcode", "fa": "بارکد" },
   "description": {
     "en": "The definitions of barcode, moved from the shared definitions of the platform by their old keys.",
     "fa": "تعریف‌های بارکد، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "barcode"
-    },
+    "module": { "slug": "barcode" },
     "permissions": {
       "barcode-defaults": {
         "version": 1,
-        "title": {
-          "en": "Default access of barcodes",
-          "fa": "دسترسی پیش‌فرض بارکد"
-        },
+        "title": { "en": "Default access of barcodes", "fa": "دسترسی پیش‌فرض بارکد" },
         "payload": {
           "module": "Barcode",
           "matrix": [
-            {
-              "role": "MaintenanceEngineer",
-              "module": "Barcode",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "Barcode",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "Barcode"
-            },
-            {
-              "role": "WH.Manager",
-              "module": "Barcode",
-              "only": "new-role"
-            },
-            {
-              "role": "WH.Storekeeper",
-              "module": "Barcode",
-              "only": "new-role",
-              "create": true
-            }
+            { "role": "MaintenanceEngineer", "module": "Barcode", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "Barcode", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "Barcode" },
+            { "role": "WH.Manager", "module": "Barcode", "only": "new-role" },
+            { "role": "WH.Storekeeper", "module": "Barcode", "only": "new-role", "create": true }
           ]
         }
       }
     },
-    "contents": {
-      "models": [
-        "barcode.identity"
-      ],
-      "screens": [
-        "core.barcode-bulk"
-      ]
-    },
-    "forms": {
-      "barcode-disable": {
-        "version": 1,
-        "title": {
-          "en": "Disable a barcode",
-          "fa": "غیرفعال کردن بارکد"
-        },
-        "description": {
-          "en": "Disable a barcode",
-          "fa": "غیرفعال کردن بارکد"
-        },
-        "payload": {
-          "id": "barcode-disable",
-          "title": {
-            "en": "Disable a barcode",
-            "fa": "غیرفعال کردن بارکد"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "barcode-disable",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Barcode id",
-                "fa": "شناسه‌ی بارکد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      },
-      "barcode-generate": {
-        "version": 1,
-        "title": {
-          "en": "Generate a barcode",
-          "fa": "ساخت بارکد"
-        },
-        "description": {
-          "en": "Generate a barcode",
-          "fa": "ساخت بارکد"
-        },
-        "payload": {
-          "id": "barcode-generate",
-          "title": {
-            "en": "Generate a barcode",
-            "fa": "ساخت بارکد"
-          },
-          "submitLabel": {
-            "en": "Generate",
-            "fa": "ساخت"
-          },
-          "actionKey": "barcode-generate",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "targetType",
-              "label": {
-                "en": "Target type",
-                "fa": "نوع هدف"
-              },
-              "kind": "text",
-              "required": true
-            },
-            {
-              "name": "targetId",
-              "label": {
-                "en": "Target id",
-                "fa": "شناسه‌ی هدف"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "symbology",
-              "label": {
-                "en": "Symbology",
-                "fa": "نوع بارکد"
-              },
-              "kind": "select",
-              "optionsFrom": "barcode.identity.symbology.options"
-            }
-          ]
-        }
-      },
-      "barcode-print": {
-        "version": 1,
-        "title": {
-          "en": "Print the label",
-          "fa": "چاپ برچسب"
-        },
-        "description": {
-          "en": "Print the label",
-          "fa": "چاپ برچسب"
-        },
-        "payload": {
-          "id": "barcode-print",
-          "title": {
-            "en": "Print the label",
-            "fa": "چاپ برچسب"
-          },
-          "submitLabel": {
-            "en": "Record the print and download",
-            "fa": "ثبت چاپ و دریافت"
-          },
-          "actionKey": "barcode-print",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Barcode id",
-                "fa": "شناسه‌ی بارکد"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "barcode-replace": {
-        "version": 1,
-        "title": {
-          "en": "Replace a barcode",
-          "fa": "جایگزینی بارکد"
-        },
-        "description": {
-          "en": "Replace a barcode",
-          "fa": "جایگزینی بارکد"
-        },
-        "payload": {
-          "id": "barcode-replace",
-          "title": {
-            "en": "Replace a barcode",
-            "fa": "جایگزینی بارکد"
-          },
-          "submitLabel": {
-            "en": "Replace",
-            "fa": "جایگزینی"
-          },
-          "actionKey": "barcode-replace",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Barcode id",
-                "fa": "شناسه‌ی بارکد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "symbology",
-              "label": {
-                "en": "Symbology",
-                "fa": "نوع بارکد"
-              },
-              "kind": "select",
-              "optionsFrom": "barcode.identity.symbology.options"
-            }
-          ]
-        }
-      },
-      "barcode-revoke": {
-        "version": 1,
-        "title": {
-          "en": "Revoke a barcode (never reactivated)",
-          "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
-        },
-        "description": {
-          "en": "Revoke a barcode (never reactivated)",
-          "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
-        },
-        "payload": {
-          "id": "barcode-revoke",
-          "title": {
-            "en": "Revoke a barcode (never reactivated)",
-            "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "barcode-revoke",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Barcode id",
-                "fa": "شناسه‌ی بارکد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      }
-    }
+    "contents": { "models": ["barcode.identity"], "screens": ["core.barcode-bulk"] }
   }
 }

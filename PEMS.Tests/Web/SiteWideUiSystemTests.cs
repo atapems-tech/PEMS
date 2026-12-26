@@ -47,14 +47,6 @@ public class SiteWideUiSystemTests
     }
 
     [Fact]
-    public void AdminHero_DoesNotDuplicateTitleOrDecorate()
-    {
-        var css = Web("wwwroot", "css", "administration-design-system.css");
-        Assert.DoesNotContain("linear-gradient(135deg,#fff", css);
-        Assert.DoesNotContain("admin-hero h2", css); // duplicate headings are removed from the markup, not hidden
-    }
-
-    [Fact]
     public void NewKeys_ExistInBothLanguages()
     {
         static Dictionary<string, string> Load(string f) => XDocument.Load(f).Root!.Elements("data")

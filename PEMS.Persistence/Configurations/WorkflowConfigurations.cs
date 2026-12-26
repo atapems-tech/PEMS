@@ -206,23 +206,6 @@ public class WorkflowBindingConfiguration : IEntityTypeConfiguration<WorkflowBin
     }
 }
 
-public class WorkflowConfigAuditConfiguration : IEntityTypeConfiguration<WorkflowConfigAudit>
-{
-    public void Configure(EntityTypeBuilder<WorkflowConfigAudit> builder)
-    {
-        builder.ToTable("WorkflowConfigAudits");
-        builder.HasKey(x => x.WorkflowConfigAuditId);
-
-        builder.Property(x => x.Action).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.ActorName).HasMaxLength(200);
-        builder.Property(x => x.PreviousState).HasMaxLength(2000);
-        builder.Property(x => x.CurrentState).HasMaxLength(2000);
-
-        builder.HasIndex(x => new { x.WorkflowDefinitionId, x.Timestamp });
-        builder.HasIndex(x => x.WorkflowVersionId);
-    }
-}
-
 public class WorkflowInstanceStageCandidateConfiguration : IEntityTypeConfiguration<WorkflowInstanceStageCandidate>
 {
     public void Configure(EntityTypeBuilder<WorkflowInstanceStageCandidate> builder)

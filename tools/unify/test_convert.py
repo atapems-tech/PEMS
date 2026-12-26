@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert as cv   # noqa: E402
 import model_sections as ms   # noqa: E402
 import readable   # noqa: E402
+import shorten   # noqa: E402
 
 T = lambda en, fa: {"en": en, "fa": fa}   # noqa: E731
 
@@ -369,6 +370,14 @@ class ConvertTests(unittest.TestCase):
         model = example["model"]
         gives = {f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(model["key"], model)}
         self.assertEqual(gives, example["gives"])
+        for container in example["short"]:   # SCRUM-1429: short members, a form that names the fields it fills, and the columns with the name of their field
+            self.assertEqual({f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(container["key"], container)}, container["gives"])
+            if "columns" in container:
+                self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
+            long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns")})
+            short = shorten.shorten(long, readable.users({"x": long}))
+            self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")
+            self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
         old = copy.deepcopy(model)
         old["payload"] = {k: v for k, v in old["payload"].items() if k not in ms.SECTIONS}
         for name, member in example["gives"].items():

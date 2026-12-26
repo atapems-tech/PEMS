@@ -108,14 +108,14 @@ public sealed class EveryModelEditedTests
         {
             var made = DefinitionSections.Expand(kind, key, await StoredAsync()).Definitions.Where(d => d.Kind is "form" or "action")
                 .Select(d => (d.Kind, d.Key, Payload: (JsonObject)JsonNode.Parse(d.PayloadJson)!)).ToList();
-            foreach (var form in made.Where(d => d.Kind == "form" && d.Payload["fields"] is JsonArray asked && asked.Any(f => (string?)f!["name"] == "trial-word")))
+            foreach (var form in made.Where(d => d.Kind == "form" && d.Payload["fields"] is JsonArray asked && asked.Any(f => (string?)f!["name"] is "trial-word" or "trialWord")))
                 foreach (var action in (form.Payload["modes"] as JsonObject ?? new JsonObject { ["own"] = form.Payload.DeepClone() }).Select(m => (string?)(m.Value as JsonObject)?["actionKey"]).OfType<string>())
                 {
                     var written = made.FirstOrDefault(d => d.Kind == "action" && d.Key == action).Payload;
                     var parameters = written?["parameters"]?.ToJsonString() ?? "";
-                    var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? parameters.Contains("\"trial-word\":\"trial-word\"", StringComparison.Ordinal)
+                    var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? Regex.IsMatch(parameters, "\"(trial-word|trialWord)\":\"trial-word\"")
                         : (written is null || (string?)written["kind"] == ActionConventions.Kind) && ActionConventions.TryParse(action, out var _, out var _);
-                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
+                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\":\\{[^{}]*\"trial-word\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
                     if (saved) Done.Add("form saves"); else Refused.Add($"{kind} {key}, form {form.Key}: {action} does not save the new field: {parameters}");
                 }
         }
@@ -162,7 +162,7 @@ public sealed class EveryModelEditedTests
             var key = Path.GetFileNameWithoutExtension(file);
             var db = new DefinitionTestWorld().NewContext();
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())));
-            var payload = ShippedDefinitions.ContainerPayload(kind, key);
+            var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
             if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (kind == "flow" ? "workflow" : kind)) is not { } shown) continue;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
             if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }

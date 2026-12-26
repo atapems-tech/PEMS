@@ -3,10 +3,7 @@
   "key": "core.staged-import-row",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف ایمپورت مرحله‌ای",
-    "en": "Staged import row"
-  },
+  "title": { "fa": "ردیف ایمپورت مرحله‌ای", "en": "Staged import row" },
   "description": {
     "fa": "یک ردیف خوانده‌شده از فایل ورودی با وضعیت اعتبارسنجی، تشخیص تکراری و تصمیم پذیرش یا حذف پیش از ثبت نهایی.",
     "en": "One staged row from an import file with validation result, duplicate classification and include/exclude review decision."
@@ -84,40 +81,15 @@
         "parts": {
           "content": [
             {
-              "id": "t-file",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "فایل منبع", "en": "Source file" }, "icon": "bi-file-earmark-spreadsheet" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "fileName" } } }
-            },
-            {
-              "id": "t-status",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "وضعیت دسته", "en": "Batch status" }, "icon": "bi-flag" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "status" } } }
-            },
-            {
-              "id": "t-valid",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "معتبر", "en": "Valid" }, "icon": "bi-check-circle" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "validRows" } } }
-            },
-            {
-              "id": "t-invalid",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "نامعتبر", "en": "Invalid" }, "icon": "bi-exclamation-triangle" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "invalidRows" } } }
-            },
-            {
-              "id": "t-dup",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "تکراری", "en": "Duplicates" }, "icon": "bi-files" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "duplicateRows" } } }
-            },
-            {
-              "id": "t-committed",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "ثبت‌شده", "en": "Committed" }, "icon": "bi-check2-all" },
-              "bindings": { "record": { "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}", "first": true, "map": { "value": "committedRows" } } }
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "tiles": [
+                { "id": "t-file", "value": "fileName", "label": { "fa": "فایل منبع", "en": "Source file" }, "icon": "bi-file-earmark-spreadsheet" },
+                { "id": "t-status", "value": "status", "label": { "fa": "وضعیت دسته", "en": "Batch status" }, "icon": "bi-flag" },
+                { "id": "t-valid", "value": "validRows", "label": { "fa": "معتبر", "en": "Valid" }, "icon": "bi-check-circle" },
+                { "id": "t-invalid", "value": "invalidRows", "label": { "fa": "نامعتبر", "en": "Invalid" }, "icon": "bi-exclamation-triangle" },
+                { "id": "t-dup", "value": "duplicateRows", "label": { "fa": "تکراری", "en": "Duplicates" }, "icon": "bi-files" },
+                { "id": "t-committed", "value": "committedRows", "label": { "fa": "ثبت‌شده", "en": "Committed" }, "icon": "bi-check2-all" }
+              ]
             },
             {
               "id": "actions",
@@ -386,25 +358,18 @@
     },
     "sources": {
       "staged-import-group-counts": {
-        "version": 1,
         "title": { "fa": "شمار ردیف‌های وابسته‌ی ایمپورت", "en": "Import related row counts" },
         "description": {
           "fa": "شمار ردیف‌های وابسته‌ی جدید، تغییریافته و بدون تغییر یک دسته‌ی ایمپورت، برای پروفایلی که tally دارد.",
           "en": "How many related rows of an import batch are new, changed or unchanged, for a profile with tally."
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "filterable": ["batchId"],
-            "measures": [
-              { "name": "newRows", "fn": "count", "where": { "groupKey": "new" } },
-              { "name": "changedRows", "fn": "count", "where": { "groupKey": "changed" } },
-              { "name": "sameRows", "fn": "count", "where": { "groupKey": "same" } }
-            ]
-          }
-        }
+        "provider": "record-aggregate",
+        "filterable": ["batchId"],
+        "measures": [
+          { "name": "newRows", "fn": "count", "where": { "groupKey": "new" } },
+          { "name": "changedRows", "fn": "count", "where": { "groupKey": "changed" } },
+          { "name": "sameRows", "fn": "count", "where": { "groupKey": "same" } }
+        ]
       }
     }
   }

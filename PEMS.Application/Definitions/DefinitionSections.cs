@@ -157,7 +157,7 @@ public static class DefinitionSections
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
         if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
-        if (kind == Model) found.AddRange(ModelArrangements.Read(payload, problems));   // SCRUM-1328, SCRUM-1424: the pages, forms, screens, sources and actions of list, detail, views and form
+        found.AddRange(ModelArrangements.Read(payload, problems));   // SCRUM-1328, SCRUM-1424: the pages, forms, screens, sources and actions of list, detail, views and form; SCRUM-1429: the short members
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
@@ -166,6 +166,7 @@ public static class DefinitionSections
             {
                 var at = PlaceOf(section, oldKey);
                 if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An old key is not empty.")); continue; }
+                if (ModelSections.IsShort(section, value)) continue;   // SCRUM-1429: read by ModelSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
                 if (entry["title"] is not JsonObject title) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is required as a text in fa and en (the old definition's title).")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
@@ -228,6 +229,7 @@ public static class DefinitionSections
             }
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
             if (value is not null) flat[prop] = value.DeepClone();
+            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())

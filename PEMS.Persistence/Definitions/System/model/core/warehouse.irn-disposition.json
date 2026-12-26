@@ -3,10 +3,7 @@
   "key": "warehouse.irn-disposition",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ثبت Disposition رسید ورودی",
-    "en": "Incoming receipt disposition"
-  },
+  "title": { "fa": "ثبت Disposition رسید ورودی", "en": "Incoming receipt disposition" },
   "description": {
     "fa": "ثبت‌های Disposition یک رسید ورودی روی جدول IrnDispositionRecords، فقط برای خواندن.",
     "en": "The disposition records of a goods receipt on the table IrnDispositionRecords, read only."
@@ -17,15 +14,9 @@
       "adopt": {
         "entity": "IrnDispositionRecord",
         "table": { "name": "IrnDispositionRecords", "key": "IrnDispositionRecordId" },
+        "same": ["dispositioned-by", "dispositioned-date", "overall-result", "notes", "workflow-outcome"],
+        "columns": { "irn": "IrnReceiptId" },
         "write": true,
-        "columns": {
-          "irn": "IrnReceiptId",
-          "dispositioned-by": "DispositionedById",
-          "dispositioned-date": "DispositionedDate",
-          "overall-result": "OverallResult",
-          "notes": "Notes",
-          "workflow-outcome": "WorkflowOutcome"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },

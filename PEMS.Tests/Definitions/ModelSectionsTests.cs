@@ -50,6 +50,69 @@ public sealed class ModelSectionsTests
         Assert.Contains(container.Definitions, d => d is { Kind: "action", Key: "shop-order-edit", Made: false });   // a member stands beside the entries
     }
 
+    private static (string Kind, string Key, JsonObject Payload, JsonObject Gives) Short(int at)
+        => (Example["short"]![at]!["kind"]!.GetValue<string>(), Example["short"]![at]!["key"]!.GetValue<string>(), (JsonObject)Example["short"]![at]!["payload"]!.DeepClone(), (JsonObject)Example["short"]![at]!["gives"]!);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void A_short_member_of_any_container_gives_the_document_it_stands_for(int at)   // SCRUM-1429
+    {
+        var (kind, key, payload, gives) = Short(at);
+        var container = DefinitionSections.Expand(kind, key, payload);
+        Assert.Empty(container.Problems);
+        foreach (var (name, expected) in gives)
+        {
+            var made = Assert.Single(container.Definitions, d => d.Made && DefinitionSections.MemberSection(d.Kind) + " " + d.Key == name);
+            var entry = made.Entry();
+            entry["at"] = made.Pointer;
+            Same(expected, entry);
+        }
+        Assert.Equal(gives.Count, container.Definitions.Count(d => d.Made));
+    }
+
+    [Fact]
+    public void The_columns_with_the_name_of_their_field_are_served_by_name()   // SCRUM-1429
+    {
+        var (kind, key, payload, _) = Short(0);
+        var adopt = JsonNode.Parse(DefinitionSections.Head(kind, key, payload)!.PayloadJson)!["adopt"]!;
+        Same(Example["short"]![0]!["columns"], adopt["columns"]);
+        Assert.Null(adopt["same"]);
+    }
+
+    [Fact]
+    public void An_edit_of_a_short_member_writes_it_out_in_its_place_and_leaves_the_others()   // SCRUM-1429
+    {
+        var (kind, key, payload, _) = Short(1);
+        string? Change(string of, string name, Action<JsonObject> change) => DefinitionSections.Edit(kind, key, payload, of, name, document => { change(document); return null; });
+        Assert.Null(Change("form", "item-close", d => d["columns"] = 1));
+        Assert.Equal(1, payload["forms"]!["item-close"]!["payload"]!["columns"]!.GetValue<int>());
+        Assert.NotNull(payload["actions"]!["item-close"]!["payload"]);   // what the form saves with stands beside it now
+        Assert.Null(payload["actions"]!["item-print"]!["payload"]);      // the others stay short
+        Assert.Null(Change("page", "item-details", d => d["permission"] = "Shop.Edit"));
+        Assert.Equal(["item-close", "item-print"], ((JsonObject)payload["actions"]!).Select(a => a.Key).Order());
+        Assert.Empty(DefinitionSections.Expand(kind, key, payload).Problems);
+    }
+
+    [Fact]
+    public void A_customer_keeps_a_changed_member_when_the_product_starts_to_write_it_short()   // SCRUM-1429
+    {
+        var (kind, key, now, _) = Short(1);
+        var before = PEMS.Tests.TestSupport.ShippedDefinitions.Lengthened(kind, key, (JsonObject)now.DeepClone());
+        var customer = (JsonObject)before.DeepClone();
+        customer["forms"]!["item-close"]!["payload"]!["columns"] = 1;
+        var upgraded = (JsonObject)JsonNode.Parse(DefinitionMembers.Upgrade(kind, key, before, customer, now)!.PayloadJson)!;
+        Assert.Empty(DefinitionSections.Expand(kind, key, upgraded).Problems);
+        Assert.Equal(1, upgraded["forms"]!["item-close"]!["payload"]!["columns"]!.GetValue<int>());
+        Assert.Null(upgraded["pages"]!["item-details"]!["payload"]);
+
+        customer = (JsonObject)now.DeepClone();   // the customer edits the short form itself, and takes the print action away
+        customer["forms"]!["item-close"]!["columns"] = 1;
+        customer.Remove("actions");   // it was the only one there
+        upgraded = (JsonObject)JsonNode.Parse(DefinitionMembers.Upgrade(kind, key, now, customer, now)!.PayloadJson)!;
+        Same(customer, upgraded);
+    }
+
     [Fact]
     public void An_edit_by_an_old_key_changes_that_definition_only()
     {

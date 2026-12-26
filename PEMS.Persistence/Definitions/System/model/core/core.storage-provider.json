@@ -3,69 +3,191 @@
   "key": "core.storage-provider",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Storage provider",
-    "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-  },
+  "title": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" },
   "description": {
     "en": "Where files are kept, on the StorageProviders table; read only, never the password.",
     "fa": "جایی که فایل‌ها نگه داشته می‌شود، روی جدول StorageProviders؛ فقط خواندنی و هرگز گذرواژه."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "storage-provider",
-      "titleField": "name"
-    },
+    "model": { "module": "core", "slug": "storage-provider", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "StorageProviders", "key": "StorageProviderId" },
+        "same": [
+          "name",
+          "code",
+          "provider-type",
+          "host",
+          "port",
+          "username",
+          "root-path",
+          "base-url",
+          "use-ssl",
+          "use-passive-mode",
+          "allow-read",
+          "allow-write",
+          "allow-delete",
+          "is-enabled",
+          "is-default",
+          "last-health-status",
+          "last-health-check-at"
+        ],
         "write": false,
-        "columns": {
-          "name": "Name",
-          "code": "Code",
-          "provider-type": "ProviderType",
-          "host": "Host",
-          "port": "Port",
-          "username": "Username",
-          "root-path": "RootPath",
-          "base-url": "BaseUrl",
-          "use-ssl": "UseSsl",
-          "use-passive-mode": "UsePassiveMode",
-          "allow-read": "AllowRead",
-          "allow-write": "AllowWrite",
-          "allow-delete": "AllowDelete",
-          "is-enabled": "IsEnabled",
-          "is-default": "IsDefault",
-          "last-health-status": "LastHealthStatus",
-          "last-health-check-at": "LastHealthCheckAt"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "multiline": true, "required": true },
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "multiline": true, "required": true },
-      { "slug": "provider-type", "type": "text", "title": {"en": "Type", "fa": "نوع"}, "multiline": true, "required": true },
-      { "slug": "host", "type": "text", "title": {"en": "Host", "fa": "میزبان"}, "multiline": true },
-      { "slug": "port", "type": "number", "title": {"en": "Port", "fa": "درگاه"} },
-      { "slug": "username", "type": "text", "title": {"en": "User name", "fa": "نام کاربری"}, "multiline": true },
-      { "slug": "root-path", "type": "text", "title": {"en": "Root path", "fa": "مسیر ریشه"}, "multiline": true, "required": true },
-      { "slug": "base-url", "type": "text", "title": {"en": "Address", "fa": "نشانی"}, "multiline": true },
-      { "slug": "use-ssl", "type": "bool", "title": {"en": "Secure connection", "fa": "اتصال امن"} },
-      { "slug": "use-passive-mode", "type": "bool", "title": {"en": "Passive mode", "fa": "حالت غیرفعال FTP"} },
-      { "slug": "allow-read", "type": "bool", "title": {"en": "Reading allowed", "fa": "اجازه خواندن"} },
-      { "slug": "allow-write", "type": "bool", "title": {"en": "Writing allowed", "fa": "اجازه نوشتن"} },
-      { "slug": "allow-delete", "type": "bool", "title": {"en": "Deleting allowed", "fa": "اجازه حذف"} },
-      { "slug": "is-enabled", "type": "bool", "title": {"en": "Enabled", "fa": "فعال"} },
-      { "slug": "is-default", "type": "bool", "title": {"en": "Default", "fa": "پیش‌فرض"} },
-      { "slug": "last-health-status", "type": "text", "title": {"en": "Last check", "fa": "آخرین بررسی"}, "multiline": true, "required": true },
-      { "slug": "last-health-check-at", "type": "datetime", "title": {"en": "Last checked at", "fa": "زمان آخرین بررسی"} }
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "provider-type", "type": "text", "title": { "en": "Type", "fa": "نوع" }, "multiline": true, "required": true },
+      { "slug": "host", "type": "text", "title": { "en": "Host", "fa": "میزبان" }, "multiline": true },
+      { "slug": "port", "type": "number", "title": { "en": "Port", "fa": "درگاه" } },
+      { "slug": "username", "type": "text", "title": { "en": "User name", "fa": "نام کاربری" }, "multiline": true },
+      { "slug": "root-path", "type": "text", "title": { "en": "Root path", "fa": "مسیر ریشه" }, "multiline": true, "required": true },
+      { "slug": "base-url", "type": "text", "title": { "en": "Address", "fa": "نشانی" }, "multiline": true },
+      { "slug": "use-ssl", "type": "bool", "title": { "en": "Secure connection", "fa": "اتصال امن" } },
+      { "slug": "use-passive-mode", "type": "bool", "title": { "en": "Passive mode", "fa": "حالت غیرفعال FTP" } },
+      { "slug": "allow-read", "type": "bool", "title": { "en": "Reading allowed", "fa": "اجازه خواندن" } },
+      { "slug": "allow-write", "type": "bool", "title": { "en": "Writing allowed", "fa": "اجازه نوشتن" } },
+      { "slug": "allow-delete", "type": "bool", "title": { "en": "Deleting allowed", "fa": "اجازه حذف" } },
+      { "slug": "is-enabled", "type": "bool", "title": { "en": "Enabled", "fa": "فعال" } },
+      { "slug": "is-default", "type": "bool", "title": { "en": "Default", "fa": "پیش‌فرض" } },
+      { "slug": "last-health-status", "type": "text", "title": { "en": "Last check", "fa": "آخرین بررسی" }, "multiline": true, "required": true },
+      { "slug": "last-health-check-at", "type": "datetime", "title": { "en": "Last checked at", "fa": "زمان آخرین بررسی" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "fixed": { "read": ["SystemAdmin"] }
+    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } },
+    "form": {
+      "storage-providers": {
+        "warnOnLeave": true,
+        "name": { "en": "Create storage provider", "fa": "ایجاد ارائه‌دهنده‌ی ذخیره‌سازی" },
+        "description": {
+          "en": "Create storage provider / Edit storage provider (one form, create and edit modes)",
+          "fa": "ایجاد ارائه‌دهنده‌ی ذخیره‌سازی / ویرایش ارائه‌دهنده‌ی ذخیره‌سازی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "create": {
+          "title": { "en": "New storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": { "usePassiveMode": null, "allowRead": null, "allowWrite": null, "allowDelete": null, "isEnabled": null },
+          "pageTitle": { "en": "Create storage provider", "fa": "ایجاد ارائه‌دهنده‌ی ذخیره‌سازی" },
+          "save": {
+            "success": { "en": "Storage provider created.", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی ایجاد شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "Create",
+            "args": {
+              "request": {
+                "Name": "field:name",
+                "Code": "field:code",
+                "ProviderType": "field:providerType",
+                "Host": "field:host",
+                "Port": "field:port",
+                "Username": "field:username",
+                "Password": "field:password",
+                "RootPath": "field:rootPath",
+                "BaseUrl": "field:baseUrl",
+                "UseSsl": "field:useSsl",
+                "UsePassiveMode": "literal:true",
+                "AllowRead": "literal:true",
+                "AllowWrite": "literal:true",
+                "AllowDelete": "literal:true",
+                "IsEnabled": "literal:true"
+              },
+              "createdBy": "context:userName"
+            }
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit storage provider", "fa": "ویرایش ارائه‌دهنده‌ی ذخیره‌سازی" },
+          "save": {
+            "title": { "en": "Edit storage provider", "fa": "ویرایش ارائه‌دهنده‌ی ذخیره‌سازی" },
+            "success": { "en": "Storage provider saved.", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی ذخیره شد." },
+            "redirect": "/p/storage-providers",
+            "handler": "operation.invoke",
+            "model": "StorageProvider",
+            "action": "Update",
+            "args": {
+              "id": "field:id",
+              "request": {
+                "Name": "field:name",
+                "Code": "field:code",
+                "ProviderType": "field:providerType",
+                "Host": "field:host",
+                "Port": "field:port",
+                "Username": "field:username",
+                "Password": "field:password",
+                "RootPath": "field:rootPath",
+                "BaseUrl": "field:baseUrl",
+                "UseSsl": "field:useSsl",
+                "UsePassiveMode": "field:usePassiveMode",
+                "AllowRead": "field:allowRead",
+                "AllowWrite": "field:allowWrite",
+                "AllowDelete": "field:allowDelete",
+                "IsEnabled": "field:isEnabled"
+              },
+              "modifiedBy": "context:userName"
+            },
+            "load": {
+              "recordType": "core.storage-provider",
+              "map": {
+                "name": "name",
+                "code": "code",
+                "providerType": "provider-type",
+                "host": "host",
+                "port": "port",
+                "username": "username",
+                "rootPath": "root-path",
+                "baseUrl": "base-url",
+                "useSsl": "use-ssl",
+                "usePassiveMode": "use-passive-mode",
+                "allowRead": "allow-read",
+                "allowWrite": "allow-write",
+                "allowDelete": "allow-delete",
+                "isEnabled": "is-enabled"
+              }
+            }
+          }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "name", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "code", "label": { "en": "Code (unique, used in routing)", "fa": "کد (یکتا، برای مسیریابی)" }, "kind": "text", "maxLength": 50, "span": null },
+          {
+            "field": "provider-type",
+            "kind": "select",
+            "label": { "en": "Provider type", "fa": "نوع ارائه‌دهنده" },
+            "options": [
+              { "value": "Local", "label": { "en": "Local", "fa": "Local" } },
+              { "value": "NetworkShare", "label": { "en": "NetworkShare", "fa": "NetworkShare" } },
+              { "value": "Ftp", "label": { "en": "Ftp", "fa": "Ftp" } },
+              { "value": "Sftp", "label": { "en": "Sftp", "fa": "Sftp" } }
+            ],
+            "span": null
+          },
+          { "field": "host", "kind": "text", "maxLength": 300, "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']", "span": null },
+          { "field": "port", "min": 1, "max": 65535, "visible": "values.providerType in ['Ftp', 'Sftp']" },
+          { "field": "username", "kind": "text", "maxLength": 200, "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']", "span": null },
+          {
+            "name": "password",
+            "kind": "password",
+            "label": { "en": "Password (blank keeps the current one)", "fa": "گذرواژه (خالی = بدون تغییر)" },
+            "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
+          },
+          {
+            "field": "root-path",
+            "kind": "text",
+            "label": { "en": "Root path (local folder, UNC path or server-side root)", "fa": "مسیر ریشه (پوشه‌ی محلی، مسیر UNC یا ریشه‌ی سرور)" },
+            "maxLength": 500
+          },
+          { "field": "base-url", "kind": "text", "label": { "en": "Base URL (optional)", "fa": "نشانی پایه (اختیاری)" }, "maxLength": 500, "span": null },
+          { "field": "use-ssl", "kind": "switch", "label": { "en": "Use SSL/TLS", "fa": "استفاده از SSL/TLS" }, "visible": "values.providerType == 'Ftp'" },
+          { "field": "use-passive-mode", "kind": "switch", "label": { "en": "Passive mode", "fa": "حالت Passive" }, "visible": "values.providerType == 'Ftp'" },
+          { "field": "allow-read", "kind": "switch", "label": { "en": "Allow read", "fa": "اجازه‌ی خواندن" } },
+          { "field": "allow-write", "kind": "switch", "label": { "en": "Allow write", "fa": "اجازه‌ی نوشتن" } },
+          { "field": "allow-delete", "kind": "switch", "label": { "en": "Allow delete", "fa": "اجازه‌ی حذف" } },
+          { "field": "is-enabled", "kind": "switch" }
+        ]
+      }
     }
   }
 }

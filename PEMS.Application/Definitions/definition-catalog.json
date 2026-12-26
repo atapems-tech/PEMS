@@ -42,6 +42,7 @@
       "options": { "type": "array", "description": { "en": "For a select: its choices, each a value and its label in fa and en.", "fa": "برای select: گزینه‌ها، هرکدام یک value و label آن به فارسی و انگلیسی." } }
     } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
+      "field": { "type": "string", "of": "fields", "description": { "en": "The slug of the field of the model it fills, when the form gives it a name of its own (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نامک فیلدی از مدل که پر می‌کند، وقتی فرم نام خودش را به آن می‌دهد (issueDate برای issue-date و supplierId برای ارجاع supplier)." } },
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
       "kind": { "type": "string", "enum": [ "text", "textArea", "number", "date", "select", "checkbox", "file", "richText", "password", "money", "time", "radio", "switch", "tags", "checkboxMatrix", "dateTime", "multiSelect" ], "description": { "en": "The input: text, textArea, number, date, select, checkbox and so on; left out, as the field says.", "fa": "ورودی: text، textArea، number، date، select، checkbox و مانند آن؛ بدون آن، همان که فیلد می‌گوید." } },
@@ -79,6 +80,10 @@
       }
     },
     "members": { "type": "object", "additionalProperties": { "$ref": "#/definitions/member" } },
+    "pageMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.page" } },
+    "formMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.form" } },
+    "sourceMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.source" } },
+    "actionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.action" } },
     "effects": { "type": "array", "items": { "$ref": "#/inputs/flow.effect" } }
   },
   "kinds": {
@@ -103,7 +108,7 @@
           "type": "object",
           "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
           "properties": {
-            "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
+            "adopt": { "$ref": "#/inputs/model.adopt.columns", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
             "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of the values there are: field to { from, values }.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهای موجود: فیلد به ‎{ from, values }‎." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
             "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
@@ -177,10 +182,10 @@
         "link": { "type": "object", "description": { "en": "The page of a record by document type: a type name or kind:<Kind> to { address }.", "fa": "صفحه رکورد بر پایه نوع سند: نام نوع یا kind:<Kind> به { address }." },
           "additionalProperties": { "type": "object", "properties": { "address": { "type": "string", "description": { "en": "A local address with {id}.", "fa": "نشانی محلی با {id}." } } } } },
         "palette": { "type": "array", "description": { "en": "The command palette actions of the model: url, icon, title, permission.", "fa": "کنش‌های پالت فرمان مدل: url، icon، title، permission." }, "items": { "$ref": "#/inputs/model.palette.action" } },
-        "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
-        "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
-        "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources this model owns, by key.", "fa": "منبع‌های داده این مدل، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } },
+        "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "The data sources this model owns, by key.", "fa": "منبع‌های داده این مدل، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } },
         "components": { "$ref": "#/definitions/members", "description": { "en": "The tables of this model that pages show, by key.", "fa": "جدول‌های این مدل که صفحه‌ها نشان می‌دهند، به تفکیک کلید." } }
       }
     },
@@ -210,10 +215,10 @@
             "origin": { "type": "object" }
           } },
         "menu": { "$ref": "#/inputs/menu.place", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." } },
-        "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
-        "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
-        "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions of the screen, by key.", "fa": "کنش‌های صفحه، به تفکیک کلید." } },
+        "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "The actions of the screen, by key.", "fa": "کنش‌های صفحه، به تفکیک کلید." } },
         "components": { "$ref": "#/definitions/members", "description": { "en": "The components of the screen that pages show, by key.", "fa": "مؤلفه‌های این صفحه که صفحه‌ها نشان می‌دهند، به تفکیک کلید." } }
       }
     },
@@ -238,10 +243,10 @@
         "settings": { "$ref": "#/inputs/module.settings", "description": { "en": "The settings groups of the module, read by the shell and the engines.", "fa": "گروه‌های تنظیمات ماژول که پوسته و موتورها می‌خوانند." } },
         "routes": { "$ref": "#/definitions/members", "description": { "en": "Route tables and legacy redirects, by key.", "fa": "جدول‌های مسیر و تغییر مسیرهای قدیمی، به تفکیک کلید." } },
         "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped reference data that belongs to no single model, by key.", "fa": "داده مرجع عرضه‌شده‌ای که به یک مدل تنها تعلق ندارد، به تفکیک کلید." } },
-        "pages": { "$ref": "#/definitions/members", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
-        "forms": { "$ref": "#/definitions/members", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
-        "sources": { "$ref": "#/definitions/members", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
-        "actions": { "$ref": "#/definitions/members", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } },
+        "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } },
         "components": { "$ref": "#/definitions/members", "description": { "en": "Components shared across the module, by key.", "fa": "مؤلفه‌های مشترک ماژول، به تفکیک کلید." } }
       }
     }
@@ -642,6 +647,9 @@
       "base": { "description": { "en": "The entity the adopted table inherits from.", "fa": "موجودیتی که جدول پذیرفته‌شده از آن ارث می‌برد." } },
       "table": { "type": "object", "description": { "en": "The table: its name, key and schema.", "fa": "جدول: نام، کلید و شِمای آن." } }
     } },
+    "model.adopt.columns": { "type": "object", "include": [ "model.adopt" ], "description": { "en": "An adopted table as a model names it.", "fa": "جدول پذیرفته‌شده، آن‌گونه که مدل نام می‌برد." }, "properties": {
+      "same": { "type": "array", "description": { "en": "The fields whose column has the name of the field (OrderDate of order-date, SupplierId of the lookup supplier); columns names only the others.", "fa": "فیلدهایی که ستونشان نام خود فیلد را دارد (OrderDate برای order-date و SupplierId برای ارجاع supplier)؛ columns فقط بقیه را نام می‌برد." } }
+    } },
     "model.adopt.sideRow": { "type": "object", "description": { "en": "The inputs of model.adopt.sideRow.", "fa": "ورودی‌های model.adopt.sideRow." }, "properties": {
       "child": { "description": { "en": "The child entity or table a side row is in.", "fa": "موجودیت یا جدول فرزندی که ردیف جانبی در آن است." } },
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
@@ -721,7 +729,13 @@
       "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
     } },
     "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
-      "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } }
+      "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } },
+      "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." } },
+      "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
+      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } }
+    } },
+    "model.part.tile": { "type": "object", "include": [ "page.instance" ], "description": { "en": "One figure; any other property is an input of the tile (label, icon, href).", "fa": "یک عدد؛ هر ویژگی دیگر ورودی کاشی است (label، icon، href)." }, "properties": {
+      "value": { "type": "string", "description": { "en": "The field of the row it shows.", "fa": "فیلدی از ردیف که نشان می‌دهد." } }
     } },
     "form": { "type": "object", "description": { "en": "How a form looks.", "fa": "ظاهر یک فرم." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } },
@@ -750,10 +764,27 @@
       "rows": { "$ref": "#/inputs/model.rows", "description": { "en": "The source of the rows; its key is {key}-grid when it has none.", "fa": "منبع ردیف‌ها؛ بدون کلید، کلید آن ‎{key}-grid است." } },
       "reads": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.rows" }, "description": { "en": "The other sources only this entry reads, by key.", "fa": "منبع‌های دیگری که فقط همین بخش می‌خواند، به تفکیک کلید." } },
       "actions": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.action" }, "description": { "en": "The actions only this entry runs, by key.", "fa": "کنش‌هایی که فقط همین بخش اجرا می‌کند، به تفکیک کلید." } },
-      "fields": { "type": "array", "short": "name", "items": { "$ref": "#/definitions/formField" }, "description": { "en": "The fields of the form: a field name, or an object with what differs from the field.", "fa": "فیلدهای فرم: نام یک فیلد، یا شیئی با آنچه با فیلد فرق دارد." } },
+      "fields": { "type": "array", "short": "name", "items": { "$ref": "#/definitions/formField" }, "description": { "en": "The fields of the form: a field name, or an object with what differs from the field; field names the field of the model that a line fills under a name of its own.", "fa": "فیلدهای فرم: نام یک فیلد، یا شیئی با آنچه با فیلد فرق دارد؛ field فیلدی از مدل را می‌گوید که این خط با نامی دیگر پر می‌کند." } },
+      "requiredText": { "$ref": "#/definitions/texts", "description": { "en": "What the form says of a required field that is empty, {label} being its label; a field may say its own.", "fa": "آنچه فرم درباره فیلد الزامیِ خالی می‌گوید؛ {label} برچسب آن است و هر فیلد می‌تواند متن خودش را داشته باشد." } },
       "save": { "$ref": "#/inputs/model.action", "description": { "en": "The action the form saves with; its key is the key of the form.", "fa": "کنشی که فرم با آن ذخیره می‌شود؛ کلید آن همان کلید فرم است." } },
       "create": { "type": "object", "description": { "en": "What the form is for a new record: its heading, its button, its save.", "fa": "فرم برای رکورد تازه: سرعنوان، دکمه و save آن." } },
       "edit": { "type": "object", "description": { "en": "What the form is for an existing record: its heading, its button, its save.", "fa": "فرم برای رکورد موجود: سرعنوان، دکمه و save آن." } }
+    } },
+    "member.page": { "type": "object", "include": [ "model.page" ], "description": { "en": "A page held by its container, written short or as a whole document (payload).", "fa": "صفحه‌ای که در این تعریف نگه داشته می‌شود، کوتاه یا به شکل سند کامل (payload)." }, "properties": {
+      "payload": { "type": "object", "description": { "en": "The whole document, when the entry is not written short: then only version, title, description and appKey stand beside it.", "fa": "کل سند، وقتی این بخش کوتاه نوشته نشده است: آنگاه فقط version، title، description و appKey کنار آن می‌آیند." } },
+      "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app; it has a payload.", "fa": "برنامه تعریفی که برای برنامه دیگری نگه داشته شده است؛ چنین تعریفی payload دارد." } }
+    } },
+    "member.form": { "type": "object", "include": [ "model.form" ], "description": { "en": "A form held by its container, written short or as a whole document (payload).", "fa": "فرمی که در این تعریف نگه داشته می‌شود، کوتاه یا به شکل سند کامل (payload)." }, "properties": {
+      "payload": { "type": "object", "description": { "en": "The whole document, when the entry is not written short: then only version, title, description and appKey stand beside it.", "fa": "کل سند، وقتی این بخش کوتاه نوشته نشده است: آنگاه فقط version، title، description و appKey کنار آن می‌آیند." } },
+      "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app; it has a payload.", "fa": "برنامه تعریفی که برای برنامه دیگری نگه داشته شده است؛ چنین تعریفی payload دارد." } }
+    } },
+    "member.source": { "type": "object", "include": [ "model.rows" ], "description": { "en": "A data source held by its container, written short or as a whole document (payload).", "fa": "منبع داده‌ای که در این تعریف نگه داشته می‌شود، کوتاه یا به شکل سند کامل (payload)." }, "properties": {
+      "payload": { "type": "object", "description": { "en": "The whole document, when the entry is not written short: then only version, title, description and appKey stand beside it.", "fa": "کل سند، وقتی این بخش کوتاه نوشته نشده است: آنگاه فقط version، title، description و appKey کنار آن می‌آیند." } },
+      "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app; it has a payload.", "fa": "برنامه تعریفی که برای برنامه دیگری نگه داشته شده است؛ چنین تعریفی payload دارد." } }
+    } },
+    "member.action": { "type": "object", "include": [ "model.action" ], "description": { "en": "An action held by its container, written short or as a whole document (payload).", "fa": "کنشی که در این تعریف نگه داشته می‌شود، کوتاه یا به شکل سند کامل (payload)." }, "properties": {
+      "payload": { "type": "object", "description": { "en": "The whole document, when the entry is not written short: then only version, title, description and appKey stand beside it.", "fa": "کل سند، وقتی این بخش کوتاه نوشته نشده است: آنگاه فقط version، title، description و appKey کنار آن می‌آیند." } },
+      "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app; it has a payload.", "fa": "برنامه تعریفی که برای برنامه دیگری نگه داشته شده است؛ چنین تعریفی payload دارد." } }
     } },
     "model.arrangement": { "type": "object", "description": { "en": "What an entry under the key of its own model (shop.order.list) says besides: it arranges the screens at /shop/order.", "fa": "آنچه بخشی با کلید مدل خودش (shop.order.list) افزون بر آن می‌گوید: صفحه‌های نشانی ‎/shop/order را می‌چیند." }, "properties": {
       "purpose": { "type": "string", "description": { "en": "What the screen is for when it is not what its section holds, such as custom.", "fa": "کاربرد صفحه، وقتی همان بخش خودش نیست، مانند custom." } },

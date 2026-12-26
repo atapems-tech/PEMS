@@ -3,30 +3,15 @@
   "key": "assets.alarm",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "آلارم",
-    "en": "Alarm"
-  },
-  "description": {
-    "fa": "آلارم یک ابزار روی جدول Alarms.",
-    "en": "The alarm of an instrument on the Alarms table."
-  },
+  "title": { "fa": "آلارم", "en": "Alarm" },
+  "description": { "fa": "آلارم یک ابزار روی جدول Alarms.", "en": "The alarm of an instrument on the Alarms table." },
   "payload": {
     "model": { "module": "assets", "slug": "alarm", "titleField": "alarm-tag" },
     "storage": {
       "adopt": {
         "entity": "Alarm",
+        "same": ["instrument", "alarm-tag", "alarm-type", "priority", "set-point", "unit", "description", "action"],
         "write": true,
-        "columns": {
-          "instrument": "InstrumentId",
-          "alarm-tag": "AlarmTag",
-          "alarm-type": "AlarmType",
-          "priority": "Priority",
-          "set-point": "SetPoint",
-          "unit": "Unit",
-          "description": "Description",
-          "action": "Action"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -103,32 +88,37 @@
           { "name": "tripSignal", "label": { "en": "Trip signal", "fa": "سیگنال تریپ" }, "maxLength": 200 },
           { "name": "description", "kind": "textArea", "span": null }
         ]
-      }
-    },
-    "actions": {
+      },
       "instrument-add-alarm": {
-        "version": 1,
-        "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
-        "description": { "en": "Add alarm", "fa": "ثبت آلارم" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "assets.alarm",
-            "map": {
-              "instrumentId": "instrument",
-              "alarmTag": "alarm-tag",
-              "alarmType": "alarm-type",
-              "priority": "priority",
-              "setPoint": "set-point",
-              "unit": "unit",
-              "description": "description",
-              "action": "action"
-            }
-          },
+        "title": { "en": "Add an alarm", "fa": "ثبت آلارم" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
           "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
+          "redirect": "/p/instrument-passport?id={instrumentId}",
+          "handler": "record.create",
+          "map": {
+            "instrumentId": "instrument",
+            "alarmTag": "alarm-tag",
+            "alarmType": "alarm-type",
+            "priority": "priority",
+            "setPoint": "set-point",
+            "unit": "unit",
+            "description": "description",
+            "action": "action"
+          }
+        },
+        "fields": [
+          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "optionsFrom": null },
+          { "field": "alarm-tag" },
+          { "field": "alarm-type" },
+          "priority",
+          { "field": "set-point" },
+          "unit",
+          { "field": "action", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "description", "kind": "textArea", "span": null }
+        ]
       }
     }
   }

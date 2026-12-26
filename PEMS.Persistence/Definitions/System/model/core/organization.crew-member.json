@@ -3,10 +3,7 @@
   "key": "organization.crew-member",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Crew member",
-    "fa": "عضو گروه کاری"
-  },
+  "title": { "en": "Crew member", "fa": "عضو گروه کاری" },
   "description": {
     "en": "A person in a crew with a role; one row per crew and person, ended with a left date and switched on again on a new join.",
     "fa": "یک فرد در گروه کاری با نقش؛ برای هر گروه و فرد یک ردیف که با تاریخ خروج پایان می‌یابد و با عضویت دوباره فعال می‌شود."
@@ -17,7 +14,7 @@
       "adopt": {
         "entity": "CrewMember",
         "table": { "name": "CrewMembers", "key": "CrewMemberId" },
-        "columns": { "crew": "CrewId", "employee": "EmployeeId", "role": "RoleId", "joined-date": "JoinedDate", "left-date": "LeftDate" },
+        "same": ["crew", "employee", "role", "joined-date", "left-date"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -130,11 +127,11 @@
             {
               "as": "member",
               "handler": "record.save",
+              "writes": ["crew", "employee", "role"],
               "parameters": {
                 "recordType": "organization.crew-member",
                 "key": ["crew", "employee"],
                 "onExisting": "update",
-                "map": { "crewId": "crew", "employeeIdToAdd": "employee", "roleId": "role", "isActive": "is-active" },
                 "deny": [
                   {
                     "when": "values.crewActive == 'false'",
@@ -144,17 +141,10 @@
                     "when": "number(values.active) > 0",
                     "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این Crew است." }
                   }
-                ]
+                ],
+                "map": { "isActive": "is-active" }
               },
-              "values": {
-                "id": "literal:",
-                "crewId": "field:crewId",
-                "employeeIdToAdd": "field:employeeIdToAdd",
-                "roleId": "field:roleId",
-                "isActive": "literal:true",
-                "crewActive": "step:crew.is-active",
-                "active": "step:m.active"
-              }
+              "values": { "id": "literal:", "isActive": "literal:true", "crewActive": "step:crew.is-active", "active": "step:m.active" }
             },
             {
               "as": "joined",
@@ -173,11 +163,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "crewId", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "kind": "number", "required": true },
-          { "name": "employeeIdToAdd", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "required": true, "optionsFrom": "crew-employees", "searched": true },
-          { "name": "roleId", "label": { "en": "Role", "fa": "نقش" }, "kind": "select", "required": true, "optionsFrom": "crew-roles" }
-        ],
         "columns": 1,
         "reads": {
           "crew-employees": {
@@ -194,7 +179,12 @@
             "recordType": "maintenance.role",
             "label": "name"
           }
-        }
+        },
+        "fields": [
+          { "field": "crew", "kind": "number", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "optionsFrom": null },
+          { "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true },
+          { "field": "role", "optionsFrom": "crew-roles" }
+        ]
       },
       "crew-remove-member": {
         "title": { "en": "Remove a crew member", "fa": "خروج عضو" },
@@ -205,7 +195,7 @@
           "redirect": "/p/crews",
           "transaction": false,
           "steps": [
-            { "as": "member", "handler": "record.read", "parameters": { "recordType": "organization.crew-member" }, "values": { "id": "field:crewMemberId" } },
+            { "as": "member", "handler": "record.read", "values": { "id": "field:crewMemberId" } },
             { "as": "crew", "handler": "record.read", "parameters": { "recordType": "organization.crew" }, "values": { "id": "step:member.crew" } },
             {
               "handler": "phase.check",
@@ -232,8 +222,8 @@
             }
           ]
         },
-        "fields": [{ "name": "crewMemberId", "label": { "en": "Member id", "fa": "شناسه‌ی عضو" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "crewMemberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه‌ی عضو" }, "required": true }]
       }
     }
   }

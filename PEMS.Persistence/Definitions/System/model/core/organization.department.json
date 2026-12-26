@@ -3,22 +3,17 @@
   "key": "organization.department",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Department",
-    "fa": "واحد سازمانی"
-  },
-  "description": {
-    "en": "The departments of the organization, on the Departments table.",
-    "fa": "واحدهای سازمان، روی جدول Departments."
-  },
+  "title": { "en": "Department", "fa": "واحد سازمانی" },
+  "description": { "en": "The departments of the organization, on the Departments table.", "fa": "واحدهای سازمان، روی جدول Departments." },
   "payload": {
     "model": { "module": "organization", "slug": "department", "titleField": "name" },
     "menu": { "in": "admin.sub.org", "order": 10, "key": "admin.departments", "icon": "bi-building" },
     "storage": {
       "adopt": {
         "table": { "name": "Departments", "key": "DepartmentId" },
+        "same": ["name", "description"],
+        "columns": { "code": { "column": "Code", "empty": "" } },
         "write": true,
-        "columns": { "code": { "column": "Code", "empty": "" }, "name": "Name", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

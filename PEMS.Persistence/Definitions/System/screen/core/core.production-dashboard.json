@@ -3,10 +3,7 @@
   "key": "core.production-dashboard",
   "appKey": "core",
   "version": 2,
-  "title": {
-    "en": "Production Dashboard",
-    "fa": "داشبورد تولید"
-  },
+  "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
   "description": {
     "en": "Active orders and runs, today's output and loss, the latest batches (page definition)",
     "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
@@ -16,174 +13,124 @@
     "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
     "pages": {
       "production-dashboard": {
-        "version": 1,
         "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
         "description": {
           "en": "Active orders and runs, today's output and loss, the latest batches (page definition)",
           "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "production-dashboard",
-          "regions": {
-            "content": [
-              {
-                "id": "k-orders",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "icon": "bi-clipboard-data" },
-                "bindings": { "record": { "source": "/d/production-open-order-count", "first": true, "map": { "value": "activeOrderCount" } } }
-              },
-              {
-                "id": "k-released",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "Released orders", "fa": "سفارش‌های Release" }, "icon": "bi-send-check" },
-                "bindings": { "record": { "source": "/d/production-released-order-count", "first": true, "map": { "value": "releasedOrderCount" } } }
-              },
-              {
-                "id": "k-runs",
-                "component": "kpi-tile",
-                "settings": { "tone": "success" },
-                "inputs": { "label": { "en": "Active runs", "fa": "اجراهای فعال" }, "icon": "bi-play-circle" },
-                "bindings": { "record": { "source": "/d/production-active-run-count", "first": true, "map": { "value": "activeRunCount" } } }
-              },
-              {
-                "id": "k-held",
-                "component": "kpi-tile",
-                "settings": { "tone": "warning" },
-                "inputs": { "label": { "en": "Held runs", "fa": "اجراهای معلق" }, "icon": "bi-pause-circle" },
-                "bindings": { "record": { "source": "/d/production-held-run-count", "first": true, "map": { "value": "heldRunCount" } } }
-              },
-              {
-                "id": "k-out",
-                "component": "kpi-tile",
-                "inputs": { "label": { "en": "Today's output", "fa": "خروجی امروز" }, "icon": "bi-box-seam" },
-                "bindings": { "record": { "source": "/d/production-output-today", "first": true, "map": { "value": "todaysOutputQuantity" } } }
-              },
-              {
-                "id": "k-loss",
-                "component": "kpi-tile",
-                "settings": { "tone": "danger" },
-                "inputs": { "label": { "en": "Today's loss", "fa": "افت امروز" }, "icon": "bi-exclamation-triangle" },
-                "bindings": { "record": { "source": "/d/production-loss-today", "first": true, "map": { "value": "todaysLossQuantity" } } }
-              },
-              {
-                "id": "nav",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "nav",
-                  "blocks": [
-                    { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
-                    { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
-                    { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                    { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
-                    { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                    { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
-                    { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
-                  ]
-                }
-              },
-              {
-                "id": "h-orders",
-                "component": "content-blocks",
-                "inputs": { "id": "h-orders", "blocks": [{ "type": "heading", "text": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "level": 3 }] }
-              },
-              { "id": "orders", "component": "def:production-active-orders" },
-              {
-                "id": "h-batches",
-                "component": "content-blocks",
-                "inputs": { "id": "h-batches", "blocks": [{ "type": "heading", "text": { "en": "Recent batches", "fa": "بچ‌های اخیر" }, "level": 3 }] }
-              },
-              { "id": "batches", "component": "def:production-recent-batches" },
-              {
-                "id": "h-losses",
-                "component": "content-blocks",
-                "inputs": { "id": "h-losses", "blocks": [{ "type": "heading", "text": { "en": "Recent losses", "fa": "افت‌های اخیر" }, "level": 3 }] }
-              },
-              { "id": "losses", "component": "def:production-recent-losses" }
-            ]
-          },
-          "permission": "Production.View"
-        }
+        "parts": {
+          "content": [
+            {
+              "id": "k-orders",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "icon": "bi-clipboard-data" },
+              "bindings": { "record": { "source": "/d/production-open-order-count", "first": true, "map": { "value": "activeOrderCount" } } }
+            },
+            {
+              "id": "k-released",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Released orders", "fa": "سفارش‌های Release" }, "icon": "bi-send-check" },
+              "bindings": { "record": { "source": "/d/production-released-order-count", "first": true, "map": { "value": "releasedOrderCount" } } }
+            },
+            {
+              "id": "k-runs",
+              "component": "kpi-tile",
+              "settings": { "tone": "success" },
+              "inputs": { "label": { "en": "Active runs", "fa": "اجراهای فعال" }, "icon": "bi-play-circle" },
+              "bindings": { "record": { "source": "/d/production-active-run-count", "first": true, "map": { "value": "activeRunCount" } } }
+            },
+            {
+              "id": "k-held",
+              "component": "kpi-tile",
+              "settings": { "tone": "warning" },
+              "inputs": { "label": { "en": "Held runs", "fa": "اجراهای معلق" }, "icon": "bi-pause-circle" },
+              "bindings": { "record": { "source": "/d/production-held-run-count", "first": true, "map": { "value": "heldRunCount" } } }
+            },
+            {
+              "id": "k-out",
+              "component": "kpi-tile",
+              "inputs": { "label": { "en": "Today's output", "fa": "خروجی امروز" }, "icon": "bi-box-seam" },
+              "bindings": { "record": { "source": "/d/production-output-today", "first": true, "map": { "value": "todaysOutputQuantity" } } }
+            },
+            {
+              "id": "k-loss",
+              "component": "kpi-tile",
+              "settings": { "tone": "danger" },
+              "inputs": { "label": { "en": "Today's loss", "fa": "افت امروز" }, "icon": "bi-exclamation-triangle" },
+              "bindings": { "record": { "source": "/d/production-loss-today", "first": true, "map": { "value": "todaysLossQuantity" } } }
+            },
+            {
+              "id": "nav",
+              "blocks": [
+                { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
+                { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
+              ]
+            },
+            { "id": "h-orders", "blocks": [{ "type": "heading", "text": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "level": 3 }] },
+            { "id": "orders", "component": "def:production-active-orders" },
+            { "id": "h-batches", "blocks": [{ "type": "heading", "text": { "en": "Recent batches", "fa": "بچ‌های اخیر" }, "level": 3 }] },
+            { "id": "batches", "component": "def:production-recent-batches" },
+            { "id": "h-losses", "blocks": [{ "type": "heading", "text": { "en": "Recent losses", "fa": "افت‌های اخیر" }, "level": 3 }] },
+            { "id": "losses", "component": "def:production-recent-losses" }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "Production.View"
       }
     },
     "sources": {
       "production-open-order-count": {
-        "version": 1,
         "title": { "fa": "سفارش‌های باز", "en": "Open orders" },
-        "description": { "fa": "سفارش‌های باز", "en": "Open orders" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.order",
-            "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
-            "measures": [{ "name": "activeOrderCount", "fn": "count" }]
-          }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.order",
+        "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
+        "measures": [{ "name": "activeOrderCount", "fn": "count" }]
       },
       "production-released-order-count": {
-        "version": 1,
         "title": { "fa": "سفارش‌های Release‌شده", "en": "Released orders" },
-        "description": { "fa": "سفارش‌های Release‌شده", "en": "Released orders" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": { "recordType": "production.order", "where": { "is-active": true, "status": "released" }, "measures": [{ "name": "releasedOrderCount", "fn": "count" }] }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.order",
+        "where": { "is-active": true, "status": "released" },
+        "measures": [{ "name": "releasedOrderCount", "fn": "count" }]
       },
       "production-active-run-count": {
-        "version": 1,
         "title": { "fa": "اجراهای فعال", "en": "Active runs" },
-        "description": { "fa": "اجراهای فعال", "en": "Active runs" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": { "recordType": "production.run", "where": { "status": { "in": ["in-progress", "paused"] } }, "measures": [{ "name": "activeRunCount", "fn": "count" }] }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.run",
+        "where": { "status": { "in": ["in-progress", "paused"] } },
+        "measures": [{ "name": "activeRunCount", "fn": "count" }]
       },
       "production-held-run-count": {
-        "version": 1,
         "title": { "fa": "اجراهای معلق", "en": "Held runs" },
-        "description": { "fa": "اجراهای معلق", "en": "Held runs" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": { "recordType": "production.run", "where": { "status": "on-hold" }, "measures": [{ "name": "heldRunCount", "fn": "count" }] }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.run",
+        "where": { "status": "on-hold" },
+        "measures": [{ "name": "heldRunCount", "fn": "count" }]
       },
       "production-output-today": {
-        "version": 1,
         "title": { "fa": "خروجی امروز", "en": "Today's output" },
-        "description": { "fa": "خروجی امروز", "en": "Today's output" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.output",
-            "where": { "transaction-date": { "gte": "$today" } },
-            "measures": [{ "name": "todaysOutputQuantity", "fn": "sum", "field": "quantity" }]
-          }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.output",
+        "where": { "transaction-date": { "gte": "$today" } },
+        "measures": [{ "name": "todaysOutputQuantity", "fn": "sum", "field": "quantity" }]
       },
       "production-loss-today": {
-        "version": 1,
         "title": { "fa": "افت امروز", "en": "Today's loss" },
-        "description": { "fa": "افت امروز", "en": "Today's loss" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Production.View",
-          "parameters": {
-            "recordType": "production.loss",
-            "where": { "transaction-date": { "gte": "$today" } },
-            "measures": [{ "name": "todaysLossQuantity", "fn": "sum", "field": "quantity" }]
-          }
-        }
+        "permission": "Production.View",
+        "provider": "record-aggregate",
+        "recordType": "production.loss",
+        "where": { "transaction-date": { "gte": "$today" } },
+        "measures": [{ "name": "todaysLossQuantity", "fn": "sum", "field": "quantity" }]
       }
     }
   }

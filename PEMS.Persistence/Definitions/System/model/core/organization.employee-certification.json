@@ -3,29 +3,15 @@
   "key": "organization.employee-certification",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گواهینامه کارمند",
-    "en": "Employee certification"
-  },
-  "description": {
-    "fa": "گواهینامه یک کارمند با شماره، صادرکننده، تاریخ صدور و انقضا.",
-    "en": "A certification of an employee with its number, issuer, issue date and expiry."
-  },
+  "title": { "fa": "گواهینامه کارمند", "en": "Employee certification" },
+  "description": { "fa": "گواهینامه یک کارمند با شماره، صادرکننده، تاریخ صدور و انقضا.", "en": "A certification of an employee with its number, issuer, issue date and expiry." },
   "payload": {
     "model": { "module": "organization", "slug": "employee-certification" },
     "storage": {
       "adopt": {
         "entity": "EmployeeCertification",
         "table": { "name": "EmployeeCertifications", "key": "EmployeeCertificationId" },
-        "columns": {
-          "employee": "EmployeeId",
-          "certification": "CertificationId",
-          "certificate-number": "CertificateNumber",
-          "issuer": "Issuer",
-          "issue-date": "IssueDate",
-          "expiry-date": "ExpiryDate",
-          "evidence-document-path": "EvidenceDocumentPath"
-        },
+        "same": ["employee", "certification", "certificate-number", "issuer", "issue-date", "expiry-date", "evidence-document-path"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -101,14 +87,13 @@
                 "as": "row",
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "organization.employee-certification",
-                  "map": { "isActive": "is-active" },
                   "deny": [
                     {
                       "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
                       "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
                     }
-                  ]
+                  ],
+                  "map": { "isActive": "is-active" }
                 },
                 "values": { "id": "field:id", "isActive": "literal:false" }
               }
@@ -131,69 +116,36 @@
             {
               "as": "certification",
               "handler": "record.create",
+              "writes": ["employee", "certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
               "parameters": {
-                "recordType": "organization.employee-certification",
-                "map": {
-                  "employeeId": "employee",
-                  "certificationId": "certification",
-                  "certificateNumber": "certificate-number",
-                  "issuer": "issuer",
-                  "issueDate": "issue-date",
-                  "expiryDate": "expiry-date"
-                },
                 "deny": [
                   {
                     "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
                     "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
                   }
                 ]
-              },
-              "values": {
-                "employeeId": "field:employeeId",
-                "certificationId": "field:certificationId",
-                "certificateNumber": "field:certificateNumber",
-                "issuer": "field:issuer",
-                "issueDate": "field:issueDate",
-                "expiryDate": "field:expiryDate"
               }
             }
           ]
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          {
-            "name": "employeeId",
-            "label": { "en": "Employee id", "fa": "شناسه کارمند" },
-            "kind": "number",
-            "required": true,
-            "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
-          },
-          {
-            "name": "certificationId",
-            "label": { "en": "Certification", "fa": "گواهینامه" },
-            "kind": "select",
-            "optionsFrom": "employee-certification-choices",
-            "required": true,
-            "messages": { "required": { "en": "Certification is required.", "fa": "گواهینامه الزامی است." } }
-          },
-          { "name": "certificateNumber", "label": { "en": "Certificate number", "fa": "شماره گواهی" }, "maxLength": 100 },
-          { "name": "issuer", "maxLength": 200 },
-          {
-            "name": "issueDate",
-            "label": { "en": "Issue date", "fa": "تاریخ صدور" },
-            "kind": "date",
-            "required": true,
-            "messages": { "required": { "en": "Issue date is required.", "fa": "تاریخ صدور الزامی است." } }
-          },
-          { "name": "expiryDate", "label": { "en": "Expiry date", "fa": "تاریخ انقضا" }, "kind": "date" }
+          { "field": "employee", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" } },
+          { "field": "certification", "optionsFrom": "employee-certification-choices" },
+          { "field": "certificate-number", "label": { "en": "Certificate number", "fa": "شماره گواهی" }, "maxLength": 100 },
+          { "field": "issuer", "maxLength": 200 },
+          { "field": "issue-date" },
+          { "field": "expiry-date" }
         ]
       }
     },
     "sources": {
       "employee-certification-choices": {
-        "version": 1,
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "description": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.certification", "label": "name" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.certification",
+        "label": "name"
       }
     }
   }

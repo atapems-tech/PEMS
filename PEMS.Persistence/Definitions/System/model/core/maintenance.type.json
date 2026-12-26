@@ -3,10 +3,7 @@
   "key": "maintenance.type",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Maintenance type",
-    "fa": "نوع نگهداری"
-  },
+  "title": { "en": "Maintenance type", "fa": "نوع نگهداری" },
   "description": {
     "en": "The kinds of maintenance work (preventive, corrective and others), on the MaintenanceTypes table.",
     "fa": "انواع کار نگهداری (پیشگیرانه، اصلاحی و مانند آن)، روی جدول MaintenanceTypes."
@@ -16,8 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" },
+        "same": ["code", "name", "name-fa", "description", "is-system-default", "display-order"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "name-fa": "NameFa", "description": "Description", "is-system-default": "IsSystemDefault", "display-order": "DisplayOrder" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -81,13 +78,13 @@
           "required": ["code", "name"],
           "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }]
         },
+        "columns": 1,
         "fields": [
-          { "name": "code", "maxLength": 500 },
-          { "name": "name", "maxLength": 500 },
-          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "code", "maxLength": 500 },
+          { "field": "name", "maxLength": 500 },
+          { "field": "name-fa", "maxLength": 500 },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-toggle-maintenance-type-active": {
         "title": { "en": "Activate or deactivate maintenance type", "fa": "فعال یا غیرفعال کردن نوع تعمیرات" },

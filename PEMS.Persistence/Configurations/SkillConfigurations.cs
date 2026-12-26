@@ -18,22 +18,6 @@ public class SkillConfiguration : IEntityTypeConfiguration<Skill>
     }
 }
 
-// طبق بخش ۱۷ سند: جلوگیری از تخصیص تکراری فعال، با اجازه‌ی Reactivate بعد از غیرفعال شدن
-public class EmployeeSkillConfiguration : IEntityTypeConfiguration<EmployeeSkill>
-{
-    public void Configure(EntityTypeBuilder<EmployeeSkill> builder)
-    {
-        builder.ToTable("EmployeeSkills");
-        builder.HasKey(x => x.EmployeeSkillId);
-
-        builder.HasIndex(x => new { x.EmployeeId, x.SkillId, x.IsActive })
-            .IsUnique()
-            .HasFilter("[IsActive] = 1");
-
-        builder.Restrict(x => x.Employee, x => x.Skill);
-    }
-}
-
 public class RequiredSkillConfiguration : IEntityTypeConfiguration<RequiredSkill>
 {
     public void Configure(EntityTypeBuilder<RequiredSkill> builder)

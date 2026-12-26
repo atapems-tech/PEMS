@@ -4,33 +4,6 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class LetterUserStateConfiguration : IEntityTypeConfiguration<LetterUserState>
-{
-    public void Configure(EntityTypeBuilder<LetterUserState> builder)
-    {
-        builder.HasIndex(x => new { x.LetterId, x.ApplicationUserId }).IsUnique();
-        builder.HasIndex(x => new { x.ApplicationUserId, x.IsTrashed });
-        builder.HasOne(x => x.Letter).WithMany().HasForeignKey(x => x.LetterId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
-public class LetterDelegationConfiguration : IEntityTypeConfiguration<LetterDelegation>
-{
-    public void Configure(EntityTypeBuilder<LetterDelegation> builder)
-    {
-        builder.HasIndex(x => new { x.DelegatorUserId, x.IsActive });
-        builder.HasIndex(x => new { x.DelegateUserId, x.IsActive });
-    }
-}
-
-public class LetterRoutingRuleConfiguration : IEntityTypeConfiguration<LetterRoutingRule>
-{
-    public void Configure(EntityTypeBuilder<LetterRoutingRule> builder)
-    {
-        builder.HasIndex(x => new { x.OwnerUserId, x.IsActive, x.SortOrder });
-    }
-}
-
 public class LetterContactGroupConfiguration : IEntityTypeConfiguration<LetterContactGroup>
 {
     public void Configure(EntityTypeBuilder<LetterContactGroup> builder)
@@ -46,15 +19,6 @@ public class LetterContactGroupMemberConfiguration : IEntityTypeConfiguration<Le
     {
         builder.Restrict(x => x.Employee, x => x.CorrespondentParty);
         builder.HasIndex(x => new { x.LetterContactGroupId, x.EmployeeId, x.CorrespondentPartyId }).IsUnique();
-    }
-}
-
-public class LetterReminderConfiguration : IEntityTypeConfiguration<LetterReminder>
-{
-    public void Configure(EntityTypeBuilder<LetterReminder> builder)
-    {
-        builder.HasIndex(x => new { x.OwnerUserId, x.IsDone, x.RemindAt });
-        builder.HasOne(x => x.Letter).WithMany().HasForeignKey(x => x.LetterId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

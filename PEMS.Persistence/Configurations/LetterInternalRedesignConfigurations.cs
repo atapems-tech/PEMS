@@ -14,15 +14,6 @@ public class LetterApprovalStepConfiguration : IEntityTypeConfiguration<LetterAp
     }
 }
 
-public class LetterVersionConfiguration : IEntityTypeConfiguration<LetterVersion>
-{
-    public void Configure(EntityTypeBuilder<LetterVersion> builder)
-    {
-        builder.HasOne(x => x.Letter).WithMany().HasForeignKey(x => x.LetterId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(x => new { x.LetterId, x.VersionNo }).IsUnique();
-    }
-}
-
 public class LetterViewLogConfiguration : IEntityTypeConfiguration<LetterViewLog>
 {
     public void Configure(EntityTypeBuilder<LetterViewLog> builder)
@@ -32,10 +23,3 @@ public class LetterViewLogConfiguration : IEntityTypeConfiguration<LetterViewLog
     }
 }
 
-public class LetterNumberSequenceConfiguration : IEntityTypeConfiguration<LetterNumberSequence>
-{
-    public void Configure(EntityTypeBuilder<LetterNumberSequence> builder)
-    {
-        builder.HasIndex(x => new { x.Scope, x.Year }).IsUnique();
-    }
-}

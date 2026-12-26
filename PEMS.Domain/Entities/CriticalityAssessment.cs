@@ -60,30 +60,5 @@ public class CriticalityAssessment : BaseEntity
     public bool IsActive { get; set; } = true;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<CriticalityAssessmentEvidence> Evidence { get; set; } = new List<CriticalityAssessmentEvidence>();
 }
 
-/// <summary>
-/// طبق بند ۱۲: شواهد ساختاریافته که یک ارزیابی را قابل‌ردیابی می‌کنند - هرگز جعل نمی‌شوند، فقط
-/// به داده‌ی واقعیِ از قبل موجود در PEMS (یا مدرک مهندسی بیرونی با شماره‌ی مرجع) اشاره می‌کنند.
-/// طبق ممیزی: هیچ الگوی عمومیِ «EntityType+EntityId» در این پروژه (به‌جز AuditLog، که مخصوص
-/// چارچوب Audit است) وجود ندارد - این‌جا از همان قرارداد FK صریح باقی پروژه (مثل
-/// DocumentComment.DocumentId) پیروی می‌شود؛ SourceIdentifier/Reference متن آزاد برای اشاره
-/// به مدرک/تجهیز/کلاس مرتبط است (نه یک FK چندریختی جدید).
-/// </summary>
-public class CriticalityAssessmentEvidence
-{
-    public int CriticalityAssessmentEvidenceId { get; set; }
-
-    public int CriticalityAssessmentId { get; set; }
-    public CriticalityAssessment? CriticalityAssessment { get; set; }
-
-    // Equipment, EquipmentClass, EngineeringDocument, PID, Datasheet, ProjectRecord, FailureTaxonomy, MaintenanceRecord, Other
-    public string SourceType { get; set; } = "Other";
-    public string? SourceIdentifier { get; set; }
-    public string? Reference { get; set; }
-    public string Description { get; set; } = string.Empty;
-
-    public string? CreatedBy { get; set; }
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
-}

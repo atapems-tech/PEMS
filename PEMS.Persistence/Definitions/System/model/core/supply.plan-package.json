@@ -3,10 +3,7 @@
   "key": "supply.plan-package",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بسته‌ی برنامه‌ی تأمین",
-    "en": "Plan package"
-  },
+  "title": { "fa": "بسته‌ی برنامه‌ی تأمین", "en": "Plan package" },
   "payload": {
     "model": {
       "module": "supply",

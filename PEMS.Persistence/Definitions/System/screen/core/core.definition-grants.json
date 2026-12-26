@@ -3,314 +3,51 @@
   "key": "core.definition-grants",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Role grants of definitions",
-    "fa": "مجوزهای نقش برای تعریف‌ها"
-  },
-  "description": {
-    "en": "Open or close a definition for a role without a deploy",
-    "fa": "باز یا بستن تعریف برای نقش"
-  },
+  "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
+  "description": { "en": "Open or close a definition for a role without a deploy", "fa": "باز یا بستن تعریف برای نقش" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "definition-grants",
-      "origin": {
-        "kind": "page",
-        "key": "definition-grants"
-      }
-    },
+    "screen": { "module": "core", "slug": "definition-grants", "origin": { "kind": "page", "key": "definition-grants" } },
     "pages": {
       "definition-grants": {
-        "version": 1,
-        "title": {
-          "en": "Role grants of definitions",
-          "fa": "مجوزهای نقش برای تعریف‌ها"
-        },
-        "description": {
-          "en": "Open or close a definition for a role without a deploy",
-          "fa": "باز یا بستن تعریف برای نقش"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "definition-grants",
-          "permission": "Definitions.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/definition-grants-grid",
-            "idField": "DefinitionGrantId",
-            "newUrl": "/f/definition-grant-create",
-            "newLabel": {
-              "en": "Grant a role",
-              "fa": "مجوز برای نقش"
-            },
-            "columns": [
-              {
-                "key": "Kind",
-                "header": {
-                  "en": "Kind",
-                  "fa": "نوع"
-                },
-                "width": 110
-              },
-              {
-                "key": "DefinitionKey",
-                "header": {
-                  "en": "Definition",
-                  "fa": "تعریف"
-                },
-                "width": 260
-              },
-              {
-                "key": "RoleName",
-                "header": {
-                  "en": "Role",
-                  "fa": "نقش"
-                },
-                "width": 200
-              },
-              {
-                "key": "Effect",
-                "header": {
-                  "en": "Effect",
-                  "fa": "اثر"
-                },
-                "width": 90
-              },
-              {
-                "key": "Reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
-                "width": 300
-              },
-              {
-                "key": "CreatedBy",
-                "header": {
-                  "en": "By",
-                  "fa": "توسط"
-                },
-                "width": 140
-              },
-              {
-                "key": "CreatedDate",
-                "header": {
-                  "en": "Created",
-                  "fa": "ایجاد"
-                },
-                "width": 160,
-                "type": "datetime"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 120,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "remove",
-                    "url": "/a/definition-grant-delete",
-                    "method": "post",
-                    "confirm": {
-                      "en": "Remove this grant?",
-                      "fa": "این مجوز حذف شود؟"
-                    }
-                  }
-                ]
-              }
-            ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
-        }
-      }
-    },
-    "forms": {
-      "definition-grant-create": {
-        "version": 1,
-        "title": {
-          "en": "Grant a role",
-          "fa": "مجوز برای نقش"
-        },
-        "description": {
-          "en": "Opens or closes a definition for a role without a deploy; audited",
-          "fa": "Opens or closes a definition for a role without a deploy; audited"
-        },
-        "payload": {
-          "id": "definition-grant-create",
-          "title": {
-            "en": "Grant a role",
-            "fa": "مجوز برای نقش"
-          },
-          "submitLabel": {
-            "en": "Save the grant",
-            "fa": "ذخیره مجوز"
-          },
-          "actionKey": "definition-grant-create",
-          "permission": "Definitions.Approve",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "kind",
-              "label": {
-                "en": "Kind (page, form, action or data-source)",
-                "fa": "نوع"
-              },
-              "kind": "text",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Kind (page, form, action or data-source) is required.",
-                  "fa": "نوع الزامی است."
-                }
-              },
-              "maxLength": 40
-            },
-            {
-              "name": "definitionKey",
-              "label": {
-                "en": "Definition key",
-                "fa": "کلید تعریف"
-              },
-              "kind": "text",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Definition key is required.",
-                  "fa": "کلید تعریف الزامی است."
-                }
-              },
-              "maxLength": 120
-            },
-            {
-              "name": "roleName",
-              "label": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "kind": "text",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Role is required.",
-                  "fa": "نقش الزامی است."
-                }
-              },
-              "maxLength": 256
-            },
-            {
-              "name": "effect",
-              "label": {
-                "en": "Effect (allow or deny; a deny always wins)",
-                "fa": "اثر (allow یا deny؛ deny همیشه برنده است)"
-              },
-              "kind": "text",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Effect (allow or deny; a deny always wins) is required.",
-                  "fa": "اثر (allow یا deny؛ deny همیشه برنده است) الزامی است."
-                }
-              },
-              "maxLength": 10
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500,
-              "span": 2
-            }
-          ]
-        }
+        "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
+        "description": { "en": "Open or close a definition for a role without a deploy", "fa": "باز یا بستن تعریف برای نقش" },
+        "buttons": [{ "key": "remove", "method": "post", "url": "/a/definition-grant-delete", "confirm": { "en": "Remove this grant?", "fa": "این مجوز حذف شود؟" } }],
+        "buttonsWidth": 120,
+        "columns": [
+          { "key": "Kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 110 },
+          { "key": "DefinitionKey", "header": { "en": "Definition", "fa": "تعریف" }, "width": 260 },
+          { "key": "RoleName", "header": { "en": "Role", "fa": "نقش" }, "width": 200 },
+          { "key": "Effect", "header": { "en": "Effect", "fa": "اثر" }, "width": 90 },
+          { "key": "Reason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 300 },
+          { "key": "CreatedBy", "header": { "en": "By", "fa": "توسط" }, "width": 140 },
+          { "key": "CreatedDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" }
+        ],
+        "args": { "idField": "DefinitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
+        "layout": "list-page",
+        "permission": "Definitions.View"
       }
     },
     "sources": {
       "definition-grants-grid": {
-        "version": 1,
-        "title": {
-          "en": "Role grants of definitions",
-          "fa": "مجوزهای نقش برای تعریف‌ها"
-        },
-        "description": {
-          "en": "Which role may or may not open which definition",
-          "fa": "کدام نقش کدام تعریف را باز کند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Definitions.View",
-          "parameters": {
-            "recordType": "core.definition-grant",
-            "fields": ["kind", "definition-key", "role-name", "effect", "reason", "granted-by", "created-at"],
-            "as": { "definitionKey": "definition-key", "roleName": "role-name", "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
-            "search": ["definition-key", "role-name"],
-            "sort": ["-created-at"]
-          }
-        }
+        "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
+        "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
+        "permission": "Definitions.View",
+        "recordType": "core.definition-grant",
+        "fields": ["kind", "definition-key", "role-name", "effect", "reason", "granted-by", "created-at"],
+        "as": { "definitionKey": "definition-key", "roleName": "role-name", "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
+        "search": ["definition-key", "role-name"],
+        "sort": ["-created-at"]
       }
     },
     "actions": {
-      "definition-grant-create": {
-        "version": 1,
-        "title": {
-          "en": "Grant a role",
-          "fa": "مجوز برای نقش"
-        },
-        "description": {
-          "en": "Creates a grant",
-          "fa": "ایجاد مجوز"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "Definitions.Approve",
-          "parameters": {
-            "recordType": "core.definition-grant",
-            "map": { "kind": "kind", "definitionKey": "definition-key", "roleName": "role-name", "effect": "effect", "reason": "reason" },
-            "required": ["kind", "definition-key", "role-name", "effect"],
-            "unique": [
-              {
-                "fields": ["kind", "definition-key", "role-name"],
-                "message": { "en": "This role already has a grant for this definition.", "fa": "این نقش برای این تعریف مجوز دارد." }
-              }
-            ]
-          },
-          "success": {
-            "en": "The grant was saved.",
-            "fa": "مجوز ذخیره شد."
-          },
-          "redirect": "/p/definition-grants"
-        }
-      },
       "definition-grant-delete": {
-        "version": 1,
-        "title": {
-          "en": "Remove a grant",
-          "fa": "حذف مجوز"
-        },
-        "description": {
-          "en": "Removes a grant",
-          "fa": "حذف مجوز"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.delete",
-          "permission": "Definitions.Approve",
-          "parameters": { "recordType": "core.definition-grant" },
-          "success": {
-            "en": "The grant was removed.",
-            "fa": "مجوز حذف شد."
-          },
-          "redirect": "/p/definition-grants"
-        }
+        "title": { "en": "Remove a grant", "fa": "حذف مجوز" },
+        "description": { "en": "Removes a grant", "fa": "حذف مجوز" },
+        "permission": "Definitions.Approve",
+        "success": { "en": "The grant was removed.", "fa": "مجوز حذف شد." },
+        "redirect": "/p/definition-grants",
+        "handler": "record.delete",
+        "recordType": "core.definition-grant"
       }
     }
   }

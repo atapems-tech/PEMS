@@ -3,10 +3,7 @@
   "key": "maintenance.strategy-history",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تاریخچه‌ی استراتژی نگهداری",
-    "en": "Maintenance strategy history"
-  },
+  "title": { "fa": "تاریخچه‌ی استراتژی نگهداری", "en": "Maintenance strategy history" },
   "description": {
     "fa": "تاریخچه‌ی استراتژی نگهداری روی جدول MaintenanceStrategyHistories: هر گام یک نسخه و تخصیص‌های آن، با انجام‌دهنده و فیلدهای تغییرکرده.",
     "en": "The history of a maintenance strategy on the MaintenanceStrategyHistories table: every step of a version and of its assignments, with the actor and the changed fields."
@@ -16,19 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceStrategyHistories", "key": "MaintenanceStrategyHistoryId" },
-        "columns": {
-          "strategy": "MaintenanceStrategyId",
-          "assignment": "MaintenanceStrategyAssignmentId",
-          "version-number": "VersionNumber",
-          "action": "Action",
-          "from-status": "FromStatus",
-          "to-status": "ToStatus",
-          "changes-summary": "ChangesSummary",
-          "comment": "Comment",
-          "actor-name": "ActorName",
-          "timestamp": "Timestamp",
-          "actor-employee": "ActorEmployeeId"
-        },
+        "same": ["version-number", "action", "from-status", "to-status", "changes-summary", "comment", "actor-name", "timestamp", "actor-employee"],
+        "columns": { "strategy": "MaintenanceStrategyId", "assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -156,7 +142,6 @@
             {
               "handler": "record.create",
               "parameters": {
-                "recordType": "maintenance.strategy-history",
                 "map": {
                   "strategyKey": "strategy",
                   "version": "version-number",
@@ -178,9 +163,9 @@
           ]
         },
         "fields": [
-          { "name": "assignmentId", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
-          { "name": "strategyId", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
+          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
+          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       },
       "strategy-override-reject": {
@@ -255,7 +240,6 @@
             {
               "handler": "record.create",
               "parameters": {
-                "recordType": "maintenance.strategy-history",
                 "map": {
                   "strategyKey": "strategy",
                   "version": "version-number",
@@ -277,9 +261,9 @@
           ]
         },
         "fields": [
-          { "name": "assignmentId", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
-          { "name": "strategyId", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
+          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
+          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       },
       "strategy-override-request": {
@@ -372,7 +356,6 @@
             {
               "handler": "record.create",
               "parameters": {
-                "recordType": "maintenance.strategy-history",
                 "map": {
                   "strategyKey": "strategy",
                   "version": "version-number",
@@ -394,14 +377,14 @@
           ]
         },
         "fields": [
-          { "name": "assignmentId", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
-          { "name": "strategyId", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          { "name": "overrideIntervalDays", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "kind": "number", "min": 1 },
-          { "name": "overrideTaskNote", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "kind": "textarea", "maxLength": 1000, "span": 2 },
+          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
+          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
+          { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
           {
             "name": "overrideJustification",
-            "label": { "en": "Justification", "fa": "توجیه" },
             "kind": "textarea",
+            "label": { "en": "Justification", "fa": "توجیه" },
             "maxLength": 1000,
             "span": 2,
             "required": true,
@@ -456,7 +439,6 @@
             {
               "handler": "record.create",
               "parameters": {
-                "recordType": "maintenance.strategy-history",
                 "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status", "note": "comment" }
               },
               "values": {
@@ -471,8 +453,8 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
+          { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
+          { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       },
       "strategy-unassign": {
@@ -530,7 +512,6 @@
             {
               "handler": "record.create",
               "parameters": {
-                "recordType": "maintenance.strategy-history",
                 "map": {
                   "strategyKey": "strategy",
                   "version": "version-number",
@@ -552,9 +533,9 @@
           ]
         },
         "fields": [
-          { "name": "assignmentId", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
-          { "name": "strategyId", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "required": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
+          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
+          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       }
     }

@@ -3,10 +3,7 @@
   "key": "assets.control-loop",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "حلقه کنترل",
-    "en": "Control loop"
-  },
+  "title": { "fa": "حلقه کنترل", "en": "Control loop" },
   "description": {
     "fa": "حلقه‌ی کنترل روی جدول ControlLoops؛ هر ابزار حداکثر یک حلقه‌ی فعال دارد (شمارش قاعده، دومی را رد می‌کند).",
     "en": "The control loop on the ControlLoops table; an instrument has at most one active loop (a rule count refuses a second)."
@@ -16,15 +13,8 @@
     "storage": {
       "adopt": {
         "entity": "ControlLoop",
+        "same": ["loop-number", "description", "process-area", "controller-type", "controller-system", "instrument"],
         "write": true,
-        "columns": {
-          "loop-number": "LoopNumber",
-          "description": "Description",
-          "process-area": "ProcessArea",
-          "controller-type": "ControllerType",
-          "controller-system": "ControllerSystem",
-          "instrument": "InstrumentId"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -78,29 +68,34 @@
         }
       }
     },
-    "actions": {
+    "form": {
       "instrument-assign-control-loop": {
-        "version": 1,
-        "title": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
-        "description": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "assets.control-loop",
-            "map": {
-              "instrumentId": "instrument",
-              "loopNumber": "loop-number",
-              "description": "description",
-              "processArea": "process-area",
-              "controllerType": "controller-type",
-              "controllerSystem": "controller-system"
-            },
-            "required": ["instrument"]
-          },
+        "title": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" },
+        "submitLabel": { "en": "Assign", "fa": "تخصیص" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
           "success": { "en": "Control loop recorded.", "fa": "Control Loop ثبت شد." },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
+          "redirect": "/p/instrument-passport?id={instrumentId}",
+          "handler": "record.create",
+          "map": {
+            "instrumentId": "instrument",
+            "loopNumber": "loop-number",
+            "description": "description",
+            "processArea": "process-area",
+            "controllerType": "controller-type",
+            "controllerSystem": "controller-system"
+          },
+          "required": ["instrument"]
+        },
+        "fields": [
+          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true, "optionsFrom": null },
+          { "field": "loop-number" },
+          "description",
+          { "field": "process-area" },
+          { "field": "controller-type" },
+          { "field": "controller-system" }
+        ]
       }
     }
   }

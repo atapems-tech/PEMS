@@ -29,7 +29,7 @@ public sealed class ListsAndFormsShippedTests
     [Fact]
     public void The_completion_form_asks_for_the_failure_only_when_the_kind_of_work_has_one()
     {
-        var form = At("module", "work", "forms/work-order-complete/payload");
+        var form = ShippedDefinitions.Payload("form", "work-order-complete");
         Assert.Equal("work-order-head", (string)form["load"]!["source"]!);
         Assert.Equal("work-order-type", (string)ShippedDefinitions.Payload("data-source", "work-order-head")["parameters"]!["as"]!["typeCode"]!);
         foreach (var name in new[] { "failureModeCode", "failureCauseCode", "rootCause", "downtimeHours", "failureEffect", "correctiveAction" })

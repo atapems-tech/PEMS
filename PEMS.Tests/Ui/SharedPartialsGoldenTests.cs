@@ -46,10 +46,6 @@ public class SharedPartialsGoldenTests
 
     // The _KpiCard partial is retired (SCRUM-337 KpiTile K2); its markup is now the kpi-tile component (KpiTileComponentTests).
 
-    [Fact]
-    public async Task LoadingOverlay_RendersTheSameMarkup() =>
-        AssertGolden("loading-overlay", await RenderAsync("~/Views/Shared/_PemsLoadingOverlay.cshtml", null));
-
     // B12 (SCRUM-1165): the _Pagination and _PageHeader adapters and the PEMS.UI partials behind them had no caller left (lists use the
     // pager component, pages the page hero); they and their golden files are gone.
     private static async Task<string> InCultureAsync(string culture, Func<Task<string>> render)

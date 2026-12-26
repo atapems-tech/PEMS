@@ -3,10 +3,7 @@
   "key": "part-catalogue.request-attribute",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ویژگی درخواست",
-    "en": "Request attribute"
-  },
+  "title": { "fa": "ویژگی درخواست", "en": "Request attribute" },
   "description": {
     "fa": "ویژگی‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestAttributes.",
     "en": "The attributes of a part catalogue request, on the table PartCatalogueRequestAttributes."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "PartCatalogueRequestAttribute",
         "table": { "name": "PartCatalogueRequestAttributes", "key": "RequestAttributeId" },
-        "columns": { "request": "PartCatalogueRequestId", "name": "Name", "value": "Value", "sort-order": "SortOrder" },
+        "same": ["name", "value", "sort-order"],
+        "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

@@ -3,10 +3,7 @@
   "key": "assets.static-equipment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تجهیز ثابت",
-    "en": "Static equipment"
-  },
+  "title": { "fa": "تجهیز ثابت", "en": "Static equipment" },
   "description": {
     "fa": "زیررده‌ی ثابت یک تجهیز مکانیکی روی جدول StaticEquipments: یک ردیف برای هر تجهیز مکانیکی؛ تا وقتی زیررده‌ی دوار دارد پذیرفته نمی‌شود.",
     "en": "The static sub-class of a mechanical equipment on the StaticEquipments table: one row per mechanical equipment, refused while it has the rotating sub-class."
@@ -16,18 +13,8 @@
     "storage": {
       "adopt": {
         "entity": "StaticEquipment",
+        "same": ["mechanical-equipment", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
         "write": true,
-        "columns": {
-          "mechanical-equipment": "MechanicalEquipmentId",
-          "equipment-type": "EquipmentType",
-          "volume": "Volume",
-          "design-pressure": "DesignPressure",
-          "design-temperature": "DesignTemperature",
-          "material": "Material",
-          "orientation": "Orientation",
-          "code-standard": "CodeStandard",
-          "description": "Description"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -111,15 +98,15 @@
           }
         },
         "fields": [
-          { "name": "mechanicalEquipmentId", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" }, "kind": "number" },
-          { "name": "equipmentType", "label": { "en": "Type", "fa": "نوع" }, "required": true, "maxLength": 100 },
+          { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
+          { "field": "equipment-type" },
           "volume",
-          { "name": "designPressure", "label": { "en": "Design pressure", "fa": "فشار طراحی" }, "kind": "number" },
-          { "name": "designTemperature", "label": { "en": "Design temperature", "fa": "دمای طراحی" }, "kind": "number" },
+          { "field": "design-pressure" },
+          { "field": "design-temperature" },
           "material",
           "orientation",
-          { "name": "codeStandard", "label": { "en": "Code / standard", "fa": "کد / استاندارد" }, "maxLength": 200 },
-          { "name": "description", "kind": "textArea", "span": null }
+          { "field": "code-standard" },
+          { "field": "description", "kind": "textArea", "span": null }
         ]
       }
     }

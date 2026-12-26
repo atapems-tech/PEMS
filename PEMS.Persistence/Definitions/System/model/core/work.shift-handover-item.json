@@ -3,22 +3,17 @@
   "key": "work.shift-handover-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مورد تحویل شیفت",
-    "en": "Item of a shift handover"
-  },
-  "description": {
-    "en": "The items of a shift handover: what each one points to.",
-    "fa": "اقلام یک تحویل شیفت: هرکدام به چه چیزی اشاره دارد."
-  },
+  "title": { "fa": "مورد تحویل شیفت", "en": "Item of a shift handover" },
+  "description": { "en": "The items of a shift handover: what each one points to.", "fa": "اقلام یک تحویل شیفت: هرکدام به چه چیزی اشاره دارد." },
   "payload": {
     "model": { "module": "work", "slug": "shift-handover-item", "titleField": "description" },
     "storage": {
       "adopt": {
         "entity": "ShiftHandoverItem",
         "table": { "name": "ShiftHandoverItems", "key": "ShiftHandoverItemId" },
+        "same": ["item-type", "reference-type", "description"],
+        "columns": { "handover": "ShiftHandoverId", "reference": "ReferenceId" },
         "write": true,
-        "columns": { "handover": "ShiftHandoverId", "item-type": "ItemType", "reference-type": "ReferenceType", "reference": "ReferenceId", "description": "Description" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

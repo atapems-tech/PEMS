@@ -3,42 +3,19 @@
   "key": "help",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Help",
-    "fa": "راهنما"
-  },
+  "title": { "en": "Help", "fa": "راهنما" },
   "description": {
     "fa": "مرکز راهنما: دسته‌ها، مقاله‌ها (با مراجع استاندارد) و تصاویر، مقاله‌های همراه محصول و نویسندگان راهنما.",
     "en": "The Help Center: its categories, articles (with the standard references) and visuals, the shipped articles, and who writes the help."
   },
   "payload": {
-    "module": {
-      "slug": "help",
-      "enabled": true,
-      "origin": {
-        "kind": "module",
-        "key": "help",
-        "props": [
-          "enabled",
-          "settings"
-        ]
-      }
-    },
-    "contents": {
-      "models": [
-        "help.article",
-        "help.category",
-        "help.visual"
-      ]
-    },
-    "menu": { "title": {"en": "Help", "fa": "راهنما"}, "icon": "bi-life-preserver", "order": 990, "hidden": true },
+    "module": { "slug": "help", "enabled": true, "origin": { "kind": "module", "key": "help", "props": ["enabled", "settings"] } },
+    "contents": { "models": ["help.article", "help.category", "help.visual"] },
+    "menu": { "title": { "en": "Help", "fa": "راهنما" }, "icon": "bi-life-preserver", "order": 990, "hidden": true },
     "permissions": {
       "help-access": {
         "version": 1,
-        "title": {
-          "fa": "نویسندگان راهنما",
-          "en": "Help writers"
-        },
+        "title": { "fa": "نویسندگان راهنما", "en": "Help writers" },
         "description": {
           "fa": "نویسندگان راهنما: نقش‌هایی که پیش‌تر آن را مدیریت می‌کردند (SystemAdmin و EngineeringManager).",
           "en": "Who writes the help: the roles that administered it before (SystemAdmin, EngineeringManager)."
@@ -46,34 +23,10 @@
         "payload": {
           "module": "Help",
           "grants": [
-            {
-              "permission": "help.article.write",
-              "roles": [
-                "SystemAdmin",
-                "EngineeringManager"
-              ]
-            },
-            {
-              "permission": "help.article.delete",
-              "roles": [
-                "SystemAdmin",
-                "EngineeringManager"
-              ]
-            },
-            {
-              "permission": "help.visual.write",
-              "roles": [
-                "SystemAdmin",
-                "EngineeringManager"
-              ]
-            },
-            {
-              "permission": "help.visual.delete",
-              "roles": [
-                "SystemAdmin",
-                "EngineeringManager"
-              ]
-            }
+            { "permission": "help.article.write", "roles": ["SystemAdmin", "EngineeringManager"] },
+            { "permission": "help.article.delete", "roles": ["SystemAdmin", "EngineeringManager"] },
+            { "permission": "help.visual.write", "roles": ["SystemAdmin", "EngineeringManager"] },
+            { "permission": "help.visual.delete", "roles": ["SystemAdmin", "EngineeringManager"] }
           ]
         }
       }
@@ -86,92 +39,35 @@
         "icon": "bi-life-preserver",
         "buttonIcon": "bi-question-circle",
         "texts": {
-          "title": {
-            "fa": "راهنما",
-            "en": "Help"
-          },
-          "label": {
-            "fa": "راهنما",
-            "en": "Help"
-          },
-          "hint": {
-            "fa": "راهنمای این صفحه",
-            "en": "Help for this page"
-          },
-          "noContent": {
-            "fa": "هنوز محتوای راهنمایی برای این صفحه ثبت نشده.",
-            "en": "No Help content yet for this page."
-          },
-          "browse": {
-            "fa": "مرور مرکز راهنما",
-            "en": "Browse Help Center"
-          },
-          "diagram": {
-            "fa": "مشاهده‌ی نمودار در مقاله‌ی کامل",
-            "en": "View diagram in full article"
-          },
-          "related": {
-            "fa": "مرتبط",
-            "en": "Related"
-          },
-          "open": {
-            "fa": "باز کردن مقاله‌ی کامل",
-            "en": "Open full article"
-          },
-          "error": {
-            "fa": "بارگذاری محتوای راهنما ممکن نشد.",
-            "en": "Could not load Help content."
-          }
+          "title": { "fa": "راهنما", "en": "Help" },
+          "label": { "fa": "راهنما", "en": "Help" },
+          "hint": { "fa": "راهنمای این صفحه", "en": "Help for this page" },
+          "noContent": { "fa": "هنوز محتوای راهنمایی برای این صفحه ثبت نشده.", "en": "No Help content yet for this page." },
+          "browse": { "fa": "مرور مرکز راهنما", "en": "Browse Help Center" },
+          "diagram": { "fa": "مشاهده‌ی نمودار در مقاله‌ی کامل", "en": "View diagram in full article" },
+          "related": { "fa": "مرتبط", "en": "Related" },
+          "open": { "fa": "باز کردن مقاله‌ی کامل", "en": "Open full article" },
+          "error": { "fa": "بارگذاری محتوای راهنما ممکن نشد.", "en": "Could not load Help content." }
         }
       },
-      "topbarLinks": [
-        {
-          "url": "/p/help",
-          "icon": "bi-question-circle",
-          "title": {
-            "fa": "مرکز راهنما",
-            "en": "Help Center"
-          }
-        }
-      ]
+      "topbarLinks": [{ "url": "/p/help", "icon": "bi-question-circle", "title": { "fa": "مرکز راهنما", "en": "Help Center" } }]
     },
     "routes": {
       "help-old-addresses": {
         "version": 1,
-        "title": {
-          "fa": "نشانی‌های قدیمی راهنما",
-          "en": "Old Help addresses"
-        },
+        "title": { "fa": "نشانی‌های قدیمی راهنما", "en": "Old Help addresses" },
         "description": {
           "fa": "نشانی‌های قدیمی مرکز راهنما و مدیریت آن، هر کدام به صفحه‌ی خود.",
           "en": "The old addresses of the Help Center and its administration, each sent to its page."
         },
         "payload": {
           "routes": [
-            {
-              "pattern": "Admin/Help/{*rest}",
-              "target": "/p/help-admin"
-            },
-            {
-              "pattern": "Admin/Help/History/{*rest}",
-              "target": "/p/help-history"
-            },
-            {
-              "pattern": "Admin/Help/StandardMatrix/{*rest}",
-              "target": "/p/help-standards"
-            },
-            {
-              "pattern": "Help/Article",
-              "target": "/p/help-article-view"
-            },
-            {
-              "pattern": "Help/Article/{code}",
-              "target": "/p/help-article-view?code={code}"
-            },
-            {
-              "pattern": "Help/Category/{id}",
-              "target": "/p/help?categoryId={id}"
-            }
+            { "pattern": "Admin/Help/{*rest}", "target": "/p/help-admin" },
+            { "pattern": "Admin/Help/History/{*rest}", "target": "/p/help-history" },
+            { "pattern": "Admin/Help/StandardMatrix/{*rest}", "target": "/p/help-standards" },
+            { "pattern": "Help/Article", "target": "/p/help-article-view" },
+            { "pattern": "Help/Article/{code}", "target": "/p/help-article-view?code={code}" },
+            { "pattern": "Help/Category/{id}", "target": "/p/help?categoryId={id}" }
           ]
         }
       }
@@ -179,32 +75,19 @@
     "seed": {
       "help-administration": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مدیریت سامانه",
-          "en": "Help articles: Administration"
-        },
+        "title": { "fa": "راهنمای مدیریت سامانه", "en": "Help articles: Administration" },
         "payload": {
           "list": "help-administration",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "administration",
-              "values": {
-                "name": "Administration",
-                "name-fa": "مدیریت سامانه",
-                "icon": "bi-shield-lock",
-                "display-order": 4
-              }
+              "values": { "name": "Administration", "name-fa": "مدیریت سامانه", "icon": "bi-shield-lock", "display-order": 4 }
             }
           ],
           "legacy": {
@@ -224,9 +107,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -294,11 +175,7 @@
                 "keywords": "organization,position,parent position,direct manager,superior manager,team supervisor,organization resolution required",
                 "keywords-fa": "سازمان,سمت,سمت مافوق,مدیر مستقیم,مدیر ارشد,سرپرست تیم,نیازمند تکمیل ساختار سازمانی"
               },
-              "links": {
-                "related": [
-                  "employee-profile-overview"
-                ]
-              }
+              "links": { "related": ["employee-profile-overview"] }
             },
             {
               "key": "workflow-management",
@@ -316,12 +193,7 @@
                 "keywords": "workflow,administration,designer,status,transition,draft,publish",
                 "keywords-fa": "گردش‌کار,مدیریت,طراح,وضعیت,گذار,پیش‌نویس,انتشار"
               },
-              "links": {
-                "related": [
-                  "work-order-lifecycle",
-                  "work-request-workflow"
-                ]
-              }
+              "links": { "related": ["work-order-lifecycle", "work-request-workflow"] }
             },
             {
               "key": "departments-overview",
@@ -339,11 +211,7 @@
                 "keywords": "department,organization,hierarchy",
                 "keywords-fa": "دپارتمان,سازمان,سلسله مراتب"
               },
-              "links": {
-                "related": [
-                  "employee-profile-overview"
-                ]
-              }
+              "links": { "related": ["employee-profile-overview"] }
             },
             {
               "key": "admin-users-overview",
@@ -361,12 +229,7 @@
                 "keywords": "users,user administration,login accounts",
                 "keywords-fa": "کاربران,مدیریت کاربران,حساب ورود"
               },
-              "links": {
-                "related": [
-                  "users-roles-permissions-overview",
-                  "employee-profile-overview"
-                ]
-              }
+              "links": { "related": ["users-roles-permissions-overview", "employee-profile-overview"] }
             },
             {
               "key": "admin-roles-overview",
@@ -384,13 +247,7 @@
                 "keywords": "roles,role administration,system roles",
                 "keywords-fa": "نقش‌ها,مدیریت نقش,نقش سیستمی"
               },
-              "links": {
-                "related": [
-                  "users-roles-permissions-overview",
-                  "admin-users-overview",
-                  "admin-permission-matrix-overview"
-                ]
-              }
+              "links": { "related": ["users-roles-permissions-overview", "admin-users-overview", "admin-permission-matrix-overview"] }
             },
             {
               "key": "admin-permission-matrix-overview",
@@ -408,12 +265,7 @@
                 "keywords": "permission matrix,permissions,access control",
                 "keywords-fa": "ماتریس مجوز,مجوزها,کنترل دسترسی"
               },
-              "links": {
-                "related": [
-                  "users-roles-permissions-overview",
-                  "admin-roles-overview"
-                ]
-              }
+              "links": { "related": ["users-roles-permissions-overview", "admin-roles-overview"] }
             },
             {
               "key": "admin-audit-log-page",
@@ -431,45 +283,22 @@
                 "keywords": "audit log screen,filter audit log",
                 "keywords-fa": "صفحه گزارش ممیزی,فیلتر ممیزی"
               },
-              "links": {
-                "related": [
-                  "audit-trail-overview"
-                ]
-              }
+              "links": { "related": ["audit-trail-overview"] }
             }
           ]
         }
       },
       "help-cmms": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای نگهداری و تعمیرات",
-          "en": "Help articles: CMMS"
-        },
+        "title": { "fa": "راهنمای نگهداری و تعمیرات", "en": "Help articles: CMMS" },
         "payload": {
           "list": "help-cmms",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
-          "ensure": [
-            {
-              "recordType": "help.category",
-              "key": "cmms",
-              "values": {
-                "name": "CMMS",
-                "name-fa": "نگهداری و تعمیرات",
-                "icon": "bi-tools",
-                "display-order": 2
-              }
-            }
-          ],
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
+          "ensure": [{ "recordType": "help.category", "key": "cmms", "values": { "name": "CMMS", "name-fa": "نگهداری و تعمیرات", "icon": "bi-tools", "display-order": 2 } }],
           "legacy": {
             "list": "help-article",
             "names": {
@@ -487,9 +316,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -507,12 +334,7 @@
                 "keywords": "cmms,maintenance,overview",
                 "keywords-fa": "cmms,نگهداری و تعمیرات,معرفی"
               },
-              "links": {
-                "related": [
-                  "functional-location-vs-equipment",
-                  "work-request-vs-work-order"
-                ]
-              }
+              "links": { "related": ["functional-location-vs-equipment", "work-request-vs-work-order"] }
             },
             {
               "key": "functional-location-vs-equipment",
@@ -530,12 +352,7 @@
                 "keywords": "functional location,equipment,asset",
                 "keywords-fa": "موقعیت فنی,تجهیز,دارایی"
               },
-              "links": {
-                "related": [
-                  "cmms-overview",
-                  "concept-functional-location"
-                ]
-              }
+              "links": { "related": ["cmms-overview", "concept-functional-location"] }
             },
             {
               "key": "work-request-vs-work-order",
@@ -553,11 +370,7 @@
                 "keywords": "work request,work order,maintenance planning",
                 "keywords-fa": "درخواست کار,دستور کار,برنامه‌ریزی نگهداری"
               },
-              "links": {
-                "related": [
-                  "cmms-overview"
-                ]
-              }
+              "links": { "related": ["cmms-overview"] }
             },
             {
               "key": "maintenance-strategy-overview",
@@ -575,15 +388,7 @@
                 "keywords": "maintenance strategy,preventive maintenance,trigger",
                 "keywords-fa": "استراتژی نگهداری,نگهداری پیشگیرانه,محرک"
               },
-              "links": {
-                "related": [
-                  "cmms-overview",
-                  "concept-rcm",
-                  "standard-iso-14224",
-                  "standard-sae-ja1011",
-                  "reliability-overview"
-                ]
-              }
+              "links": { "related": ["cmms-overview", "concept-rcm", "standard-iso-14224", "standard-sae-ja1011", "reliability-overview"] }
             },
             {
               "key": "work-request-workflow",
@@ -601,11 +406,7 @@
                 "keywords": "work request,workflow,approval,timeline",
                 "keywords-fa": "درخواست کار,گردش‌کار,تأیید,نوار مراحل"
               },
-              "links": {
-                "related": [
-                  "work-request-vs-work-order"
-                ]
-              }
+              "links": { "related": ["work-request-vs-work-order"] }
             },
             {
               "key": "equipment-register-overview",
@@ -623,12 +424,7 @@
                 "keywords": "equipment,equipment register,equipment list",
                 "keywords-fa": "تجهیز,رجیستر تجهیزات,فهرست تجهیزات"
               },
-              "links": {
-                "related": [
-                  "functional-location-vs-equipment",
-                  "equipment-passport"
-                ]
-              }
+              "links": { "related": ["functional-location-vs-equipment", "equipment-passport"] }
             },
             {
               "key": "work-order-lifecycle",
@@ -646,12 +442,7 @@
                 "keywords": "work order,lifecycle,workflow,separation of duties,originating discipline",
                 "keywords-fa": "دستور کار,چرخه‌عمر,گردش‌کار,تفکیک وظایف,دیسیپلین مبدأ"
               },
-              "links": {
-                "related": [
-                  "work-request-workflow",
-                  "work-request-vs-work-order"
-                ]
-              }
+              "links": { "related": ["work-request-workflow", "work-request-vs-work-order"] }
             },
             {
               "key": "equipment-passport",
@@ -669,12 +460,7 @@
                 "keywords": "equipment passport,digital passport,equipment details",
                 "keywords-fa": "شناسنامه تجهیز,پاسپورت دیجیتال,جزئیات تجهیز"
               },
-              "links": {
-                "related": [
-                  "equipment-register-overview",
-                  "maintenance-strategy-overview"
-                ]
-              }
+              "links": { "related": ["equipment-register-overview", "maintenance-strategy-overview"] }
             },
             {
               "key": "work-orders-list",
@@ -692,11 +478,7 @@
                 "keywords": "work orders,work order list,assigned to me",
                 "keywords-fa": "دستور کار,فهرست دستور کار,تخصیص به من"
               },
-              "links": {
-                "related": [
-                  "work-request-vs-work-order"
-                ]
-              }
+              "links": { "related": ["work-request-vs-work-order"] }
             },
             {
               "key": "work-order-details",
@@ -714,14 +496,7 @@
                 "keywords": "work order details,iso 14224,failure mode,downtime",
                 "keywords-fa": "جزئیات دستور کار,iso 14224,حالت خرابی,زمان توقف"
               },
-              "links": {
-                "related": [
-                  "work-orders-list",
-                  "work-request-vs-work-order",
-                  "standard-iso-14224",
-                  "concept-maintenance-strategy"
-                ]
-              }
+              "links": { "related": ["work-orders-list", "work-request-vs-work-order", "standard-iso-14224", "concept-maintenance-strategy"] }
             },
             {
               "key": "maintenance-plans-overview",
@@ -739,11 +514,7 @@
                 "keywords": "maintenance plan,pm schedule,next due date",
                 "keywords-fa": "برنامه نگهداری,زمان‌بندی pm,تاریخ سررسید"
               },
-              "links": {
-                "related": [
-                  "maintenance-strategy-overview"
-                ]
-              }
+              "links": { "related": ["maintenance-strategy-overview"] }
             },
             {
               "key": "material-requisitions-overview",
@@ -778,12 +549,7 @@
                 "keywords": "permit,permit to work,isolation,loto,lockout tagout",
                 "keywords-fa": "مجوز کار,ایزوله سازی,قفل گذاری و برچسب گذاری"
               },
-              "links": {
-                "related": [
-                  "concept-permit-to-work",
-                  "concept-isolation-loto"
-                ]
-              }
+              "links": { "related": ["concept-permit-to-work", "concept-isolation-loto"] }
             },
             {
               "key": "material-items-overview",
@@ -801,11 +567,7 @@
                 "keywords": "material master,inventory,spare parts,low stock",
                 "keywords-fa": "شناسنامه مواد,موجودی,قطعات یدکی,موجودی کم"
               },
-              "links": {
-                "related": [
-                  "material-requisitions-overview"
-                ]
-              }
+              "links": { "related": ["material-requisitions-overview"] }
             },
             {
               "key": "inspections-overview",
@@ -840,12 +602,7 @@
                 "keywords": "qc,qa,itp,ncr,inspection and test plan",
                 "keywords-fa": "qc,qa,itp,ncr,برنامه بازرسی و آزمون"
               },
-              "links": {
-                "related": [
-                  "ncr-critical-approval-workflow",
-                  "standard-iso-9001"
-                ]
-              }
+              "links": { "related": ["ncr-critical-approval-workflow", "standard-iso-9001"] }
             },
             {
               "key": "ncr-critical-approval-workflow",
@@ -862,12 +619,7 @@
                 "keywords": "ncr,non-conformance,disposition,critical,qa approval",
                 "keywords-fa": "ncr,عدم انطباق,disposition,بحرانی,تایید qa"
               },
-              "links": {
-                "related": [
-                  "qc-qa-overview",
-                  "standard-iso-9001"
-                ]
-              }
+              "links": { "related": ["qc-qa-overview", "standard-iso-9001"] }
             },
             {
               "key": "permit-details",
@@ -885,11 +637,7 @@
                 "keywords": "permit,isolation,loto,gas test,webauthn,simops",
                 "keywords-fa": "مجوز کار,ایزوله سازی,loto,تست گاز,webauthn,simops"
               },
-              "links": {
-                "related": [
-                  "permits-overview"
-                ]
-              }
+              "links": { "related": ["permits-overview"] }
             },
             {
               "key": "criticality-assessment-overview",
@@ -907,13 +655,7 @@
                 "keywords": "criticality,criticality assessment,safety score,class a,class b,class c",
                 "keywords-fa": "بحرانی بودن,ارزیابی بحرانی بودن,امتیاز ایمنی,کلاس a,کلاس b,کلاس c"
               },
-              "links": {
-                "related": [
-                  "equipment-register-overview",
-                  "standard-iso-55001",
-                  "reliability-overview"
-                ]
-              }
+              "links": { "related": ["equipment-register-overview", "standard-iso-55001", "reliability-overview"] }
             },
             {
               "key": "rcm-fmea-overview",
@@ -931,15 +673,7 @@
                 "keywords": "rcm,fmea,fmeca,risk priority number,reliability centered maintenance",
                 "keywords-fa": "rcm,fmea,fmeca,عدد اولویت ریسک,نگهداری متمرکز بر قابلیت اطمینان"
               },
-              "links": {
-                "related": [
-                  "maintenance-strategy-overview",
-                  "standard-iso-14224",
-                  "standard-sae-ja1011",
-                  "standard-sae-ja1012",
-                  "reliability-overview"
-                ]
-              }
+              "links": { "related": ["maintenance-strategy-overview", "standard-iso-14224", "standard-sae-ja1011", "standard-sae-ja1012", "reliability-overview"] }
             },
             {
               "key": "instrument-passport",
@@ -957,12 +691,7 @@
                 "keywords": "instrument,calibration,alarm,cause and effect,control loop",
                 "keywords-fa": "ابزار دقیق,کالیبراسیون,آلارم,علت و اثر,حلقه کنترل"
               },
-              "links": {
-                "related": [
-                  "standard-iec-61508",
-                  "standard-iec-61511"
-                ]
-              }
+              "links": { "related": ["standard-iec-61508", "standard-iec-61511"] }
             },
             {
               "key": "spare-parts-overview",
@@ -997,11 +726,7 @@
                 "keywords": "job plan,work template,maintenance plan",
                 "keywords-fa": "برنامه کار,قالب کار,برنامه نگهداری"
               },
-              "links": {
-                "related": [
-                  "maintenance-plans-overview"
-                ]
-              }
+              "links": { "related": ["maintenance-plans-overview"] }
             },
             {
               "key": "store-requisitions-overview",
@@ -1019,11 +744,7 @@
                 "keywords": "store requisition,reserve,issue,inventory transaction",
                 "keywords-fa": "درخواست انبار,رزرو,صدور,تراکنش موجودی"
               },
-              "links": {
-                "related": [
-                  "material-items-overview"
-                ]
-              }
+              "links": { "related": ["material-items-overview"] }
             },
             {
               "key": "import-batches-overview",
@@ -1058,13 +779,7 @@
                 "keywords": "reliability,mtbf,mttr,availability,bad actor,failure record",
                 "keywords-fa": "قابلیت اطمینان,mtbf,mttr,availability,bad actor,رکورد خرابی"
               },
-              "links": {
-                "related": [
-                  "rcm-fmea-overview",
-                  "criticality-assessment-overview",
-                  "maintenance-strategy-overview"
-                ]
-              }
+              "links": { "related": ["rcm-fmea-overview", "criticality-assessment-overview", "maintenance-strategy-overview"] }
             },
             {
               "key": "irn-receiving-and-disposition",
@@ -1082,43 +797,26 @@
                 "keywords": "irn,incoming receipt,disposition,accepted,rejected,hold,received not available,qa approval",
                 "keywords-fa": "irn,رسید دریافت,disposition,پذیرفته,رد شده,بلوکه,دریافت نه در دسترس,تایید qa"
               },
-              "links": {
-                "related": [
-                  "material-items-overview"
-                ]
-              }
+              "links": { "related": ["material-items-overview"] }
             }
           ]
         }
       },
       "help-concepts": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مفاهیم و واژه‌نامه",
-          "en": "Help articles: Concepts & Glossary"
-        },
+        "title": { "fa": "راهنمای مفاهیم و واژه‌نامه", "en": "Help articles: Concepts & Glossary" },
         "payload": {
           "list": "help-concepts",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "concepts",
-              "values": {
-                "name": "Concepts & Glossary",
-                "name-fa": "مفاهیم و واژه‌نامه",
-                "icon": "bi-book",
-                "display-order": 6
-              }
+              "values": { "name": "Concepts & Glossary", "name-fa": "مفاهیم و واژه‌نامه", "icon": "bi-book", "display-order": 6 }
             }
           ],
           "legacy": {
@@ -1138,9 +836,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -1158,12 +854,7 @@
                 "keywords": "idc,inter-discipline check,discipline review",
                 "keywords-fa": "idc,بازبینی بین دیسیپلینی"
               },
-              "links": {
-                "related": [
-                  "document-workflow",
-                  "idc-inter-discipline-check"
-                ]
-              }
+              "links": { "related": ["document-workflow", "idc-inter-discipline-check"] }
             },
             {
               "key": "concept-mdr",
@@ -1180,11 +871,7 @@
                 "keywords": "mdr,master document register,document control",
                 "keywords-fa": "mdr,ثبت اصلی مدارک"
               },
-              "links": {
-                "related": [
-                  "import-batches-overview"
-                ]
-              }
+              "links": { "related": ["import-batches-overview"] }
             },
             {
               "key": "concept-vdr",
@@ -1201,12 +888,7 @@
                 "keywords": "vdr,vendor document register,vendor review",
                 "keywords-fa": "vdr,رجیستر مدارک وندور"
               },
-              "links": {
-                "related": [
-                  "vdr-overview",
-                  "vendors-overview"
-                ]
-              }
+              "links": { "related": ["vdr-overview", "vendors-overview"] }
             },
             {
               "key": "concept-document-revision",
@@ -1223,12 +905,7 @@
                 "keywords": "document revision,revision history,baseline",
                 "keywords-fa": "بازنگری مدرک,تاریخچه بازنگری"
               },
-              "links": {
-                "related": [
-                  "document-revisions-overview",
-                  "document-workflow"
-                ]
-              }
+              "links": { "related": ["document-revisions-overview", "document-workflow"] }
             },
             {
               "key": "concept-transmittal",
@@ -1245,11 +922,7 @@
                 "keywords": "transmittal,cover letter,document transmission",
                 "keywords-fa": "ترنسمیتال,ارسال مدرک"
               },
-              "links": {
-                "related": [
-                  "transmittals-overview"
-                ]
-              }
+              "links": { "related": ["transmittals-overview"] }
             },
             {
               "key": "concept-moc",
@@ -1266,11 +939,7 @@
                 "keywords": "moc,management of change,risk level",
                 "keywords-fa": "moc,مدیریت تغییر"
               },
-              "links": {
-                "related": [
-                  "moc-overview"
-                ]
-              }
+              "links": { "related": ["moc-overview"] }
             },
             {
               "key": "concept-ncr",
@@ -1287,12 +956,7 @@
                 "keywords": "ncr,non-conformance,disposition,iso 9001",
                 "keywords-fa": "ncr,عدم انطباق,disposition"
               },
-              "links": {
-                "related": [
-                  "ncr-critical-approval-workflow",
-                  "qc-qa-overview"
-                ]
-              }
+              "links": { "related": ["ncr-critical-approval-workflow", "qc-qa-overview"] }
             },
             {
               "key": "concept-technical-query",
@@ -1309,11 +973,7 @@
                 "keywords": "tq,tsr,rfi,technical query,request for information",
                 "keywords-fa": "tq,tsr,rfi,پرسش فنی"
               },
-              "links": {
-                "related": [
-                  "technical-query-overview"
-                ]
-              }
+              "links": { "related": ["technical-query-overview"] }
             },
             {
               "key": "concept-fmea",
@@ -1330,11 +990,7 @@
                 "keywords": "fmea,fmeca,risk priority number,rpn,failure mode",
                 "keywords-fa": "fmea,fmeca,عدد اولویت ریسک"
               },
-              "links": {
-                "related": [
-                  "rcm-fmea-overview"
-                ]
-              }
+              "links": { "related": ["rcm-fmea-overview"] }
             },
             {
               "key": "concept-rcm",
@@ -1351,12 +1007,7 @@
                 "keywords": "rcm,reliability centered maintenance,maintenance decision",
                 "keywords-fa": "rcm,نگهداری متمرکز بر قابلیت اطمینان"
               },
-              "links": {
-                "related": [
-                  "rcm-fmea-overview",
-                  "concept-fmea"
-                ]
-              }
+              "links": { "related": ["rcm-fmea-overview", "concept-fmea"] }
             },
             {
               "key": "concept-criticality",
@@ -1373,11 +1024,7 @@
                 "keywords": "criticality,criticality class,risk ranking",
                 "keywords-fa": "بحرانی بودن,کلاس بحرانی بودن"
               },
-              "links": {
-                "related": [
-                  "criticality-assessment-overview"
-                ]
-              }
+              "links": { "related": ["criticality-assessment-overview"] }
             },
             {
               "key": "concept-permit-to-work",
@@ -1394,11 +1041,7 @@
                 "keywords": "permit to work,ptw,hot work,confined space",
                 "keywords-fa": "مجوز کار,permit to work"
               },
-              "links": {
-                "related": [
-                  "permit-details"
-                ]
-              }
+              "links": { "related": ["permit-details"] }
             },
             {
               "key": "concept-isolation-loto",
@@ -1415,11 +1058,7 @@
                 "keywords": "loto,lock out tag out,isolation point",
                 "keywords-fa": "loto,ایزوله سازی"
               },
-              "links": {
-                "related": [
-                  "permit-details"
-                ]
-              }
+              "links": { "related": ["permit-details"] }
             },
             {
               "key": "concept-functional-location",
@@ -1436,11 +1075,7 @@
                 "keywords": "functional location,fl,plant structure",
                 "keywords-fa": "موقعیت فنی"
               },
-              "links": {
-                "related": [
-                  "functional-location-vs-equipment"
-                ]
-              }
+              "links": { "related": ["functional-location-vs-equipment"] }
             },
             {
               "key": "concept-maintenance-strategy",
@@ -1457,12 +1092,7 @@
                 "keywords": "maintenance strategy,preventive maintenance,trigger",
                 "keywords-fa": "استراتژی نگهداری"
               },
-              "links": {
-                "related": [
-                  "maintenance-strategy-overview",
-                  "rcm-fmea-overview"
-                ]
-              }
+              "links": { "related": ["maintenance-strategy-overview", "rcm-fmea-overview"] }
             },
             {
               "key": "concept-mtbf-mttr-availability",
@@ -1479,11 +1109,7 @@
                 "keywords": "mtbf,mttr,availability,inherent availability,reliability metrics",
                 "keywords-fa": "mtbf,mttr,availability,معیارهای قابلیت اطمینان"
               },
-              "links": {
-                "related": [
-                  "reliability-overview"
-                ]
-              }
+              "links": { "related": ["reliability-overview"] }
             },
             {
               "key": "concept-bad-actor",
@@ -1500,43 +1126,26 @@
                 "keywords": "bad actor,repeat failure,failure ranking",
                 "keywords-fa": "bad actor,خرابی تکراری,رتبه بندی خرابی"
               },
-              "links": {
-                "related": [
-                  "reliability-overview"
-                ]
-              }
+              "links": { "related": ["reliability-overview"] }
             }
           ]
         }
       },
       "help-disciplines": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای راهنمای دیسیپلین‌ها",
-          "en": "Help articles: Discipline Guides"
-        },
+        "title": { "fa": "راهنمای راهنمای دیسیپلین‌ها", "en": "Help articles: Discipline Guides" },
         "payload": {
           "list": "help-disciplines",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "disciplines",
-              "values": {
-                "name": "Discipline Guides",
-                "name-fa": "راهنمای دیسیپلین‌ها",
-                "icon": "bi-diagram-2",
-                "display-order": 8
-              }
+              "values": { "name": "Discipline Guides", "name-fa": "راهنمای دیسیپلین‌ها", "icon": "bi-diagram-2", "display-order": 8 }
             }
           ],
           "legacy": {
@@ -1556,9 +1165,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -1576,12 +1183,7 @@
                 "keywords": "instrumentation,control,sil,calibration,alarm",
                 "keywords-fa": "ابزار دقیق,کنترل,sil"
               },
-              "links": {
-                "related": [
-                  "instrument-passport",
-                  "concept-isolation-loto"
-                ]
-              }
+              "links": { "related": ["instrument-passport", "concept-isolation-loto"] }
             },
             {
               "key": "discipline-reliability-maintenance",
@@ -1598,13 +1200,7 @@
                 "keywords": "reliability,maintenance,rcm,fmea,criticality",
                 "keywords-fa": "قابلیت اطمینان,نگهداری,rcm,fmea"
               },
-              "links": {
-                "related": [
-                  "rcm-fmea-overview",
-                  "criticality-assessment-overview",
-                  "concept-maintenance-strategy"
-                ]
-              }
+              "links": { "related": ["rcm-fmea-overview", "criticality-assessment-overview", "concept-maintenance-strategy"] }
             },
             {
               "key": "discipline-quality",
@@ -1621,12 +1217,7 @@
                 "keywords": "quality,itp,ncr,iso 9001",
                 "keywords-fa": "کیفیت,itp,ncr"
               },
-              "links": {
-                "related": [
-                  "qc-qa-overview",
-                  "ncr-critical-approval-workflow"
-                ]
-              }
+              "links": { "related": ["qc-qa-overview", "ncr-critical-approval-workflow"] }
             },
             {
               "key": "discipline-safety-permit",
@@ -1643,44 +1234,26 @@
                 "keywords": "safety,permit to work,loto,gas test,simops",
                 "keywords-fa": "ایمنی,مجوز کار,loto,تست گاز"
               },
-              "links": {
-                "related": [
-                  "permit-details",
-                  "concept-isolation-loto"
-                ]
-              }
+              "links": { "related": ["permit-details", "concept-isolation-loto"] }
             }
           ]
         }
       },
       "help-engineering": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مهندسی",
-          "en": "Help articles: Engineering"
-        },
+        "title": { "fa": "راهنمای مهندسی", "en": "Help articles: Engineering" },
         "payload": {
           "list": "help-engineering",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "engineering",
-              "values": {
-                "name": "Engineering",
-                "name-fa": "مهندسی",
-                "icon": "bi-file-earmark-text",
-                "display-order": 1
-              }
+              "values": { "name": "Engineering", "name-fa": "مهندسی", "icon": "bi-file-earmark-text", "display-order": 1 }
             }
           ],
           "legacy": {
@@ -1700,9 +1273,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -1720,13 +1291,7 @@
                 "keywords": "engineering,module,overview,document lifecycle",
                 "keywords-fa": "مهندسی,ماژول,معرفی,چرخه عمر مدرک"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-overview",
-                  "document-workflow",
-                  "idc-inter-discipline-check"
-                ]
-              }
+              "links": { "related": ["engineering-documents-overview", "document-workflow", "idc-inter-discipline-check"] }
             },
             {
               "key": "engineering-documents-overview",
@@ -1744,12 +1309,7 @@
                 "keywords": "document register,engineering documents,index,list",
                 "keywords-fa": "رجیستر مدارک,مدارک مهندسی,فهرست"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-details",
-                  "document-workflow"
-                ]
-              }
+              "links": { "related": ["engineering-documents-details", "document-workflow"] }
             },
             {
               "key": "engineering-documents-details",
@@ -1767,13 +1327,7 @@
                 "keywords": "document details,workflow buttons,idc review,tabs",
                 "keywords-fa": "جزئیات مدرک,دکمه‌های گردش‌کار,بازبینی idc,تب‌ها"
               },
-              "links": {
-                "related": [
-                  "document-workflow",
-                  "idc-inter-discipline-check",
-                  "document-revision-concept"
-                ]
-              }
+              "links": { "related": ["document-workflow", "idc-inter-discipline-check", "document-revision-concept"] }
             },
             {
               "key": "document-revision-concept",
@@ -1791,11 +1345,7 @@
                 "keywords": "revision,document revision,supersede",
                 "keywords-fa": "ویرایش,ریویژن,جایگزینی"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-details"
-                ]
-              }
+              "links": { "related": ["engineering-documents-details"] }
             },
             {
               "key": "document-workflow",
@@ -1812,13 +1362,7 @@
                 "keywords": "workflow,document status,check,approval,issue,reject",
                 "keywords-fa": "گردش کار,وضعیت مدرک,چک,تایید,ابلاغ,رد"
               },
-              "links": {
-                "related": [
-                  "idc-inter-discipline-check",
-                  "engineering-documents-details",
-                  "concept-document-revision"
-                ]
-              }
+              "links": { "related": ["idc-inter-discipline-check", "engineering-documents-details", "concept-document-revision"] }
             },
             {
               "key": "idc-inter-discipline-check",
@@ -1835,12 +1379,7 @@
                 "keywords": "idc,inter-discipline check,discipline review,revision required",
                 "keywords-fa": "idc,بازبینی بین دیسیپلینی,بازبینی دیسیپلین,نیازمند اصلاح"
               },
-              "links": {
-                "related": [
-                  "document-workflow",
-                  "engineering-documents-details"
-                ]
-              }
+              "links": { "related": ["document-workflow", "engineering-documents-details"] }
             },
             {
               "key": "document-register-overview",
@@ -1858,11 +1397,7 @@
                 "keywords": "document register,register",
                 "keywords-fa": "رجیستر مدارک,رجیستر"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-overview"
-                ]
-              }
+              "links": { "related": ["engineering-documents-overview"] }
             },
             {
               "key": "transmittals-overview",
@@ -1880,11 +1415,7 @@
                 "keywords": "transmittal,document transmittal,for information",
                 "keywords-fa": "نامه ارسال مدارک,ترانسمیتال,برای اطلاع"
               },
-              "links": {
-                "related": [
-                  "document-workflow"
-                ]
-              }
+              "links": { "related": ["document-workflow"] }
             },
             {
               "key": "vdr-overview",
@@ -1902,11 +1433,7 @@
                 "keywords": "vdr,vendor document register,vendor submission",
                 "keywords-fa": "vdr,رجیستر مدارک فروشنده,ارسال فروشنده"
               },
-              "links": {
-                "related": [
-                  "document-register-overview"
-                ]
-              }
+              "links": { "related": ["document-register-overview"] }
             },
             {
               "key": "moc-overview",
@@ -1924,11 +1451,7 @@
                 "keywords": "moc,management of change,risk assessment,senior approval",
                 "keywords-fa": "moc,مدیریت تغییر,ارزیابی ریسک,تایید ارشد"
               },
-              "links": {
-                "related": [
-                  "document-workflow"
-                ]
-              }
+              "links": { "related": ["document-workflow"] }
             },
             {
               "key": "technical-query-overview",
@@ -1946,11 +1469,7 @@
                 "keywords": "tq,tsr,rfi,technical query,reopen",
                 "keywords-fa": "tq,tsr,rfi,پرسش فنی,بازگشایی"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-overview"
-                ]
-              }
+              "links": { "related": ["engineering-documents-overview"] }
             },
             {
               "key": "correspondence-overview",
@@ -1985,11 +1504,7 @@
                 "keywords": "contract,vendor,scope of work",
                 "keywords-fa": "قرارداد,وندور,محدوده کار"
               },
-              "links": {
-                "related": [
-                  "vendors-overview"
-                ]
-              }
+              "links": { "related": ["vendors-overview"] }
             },
             {
               "key": "vendors-overview",
@@ -2007,12 +1522,7 @@
                 "keywords": "vendor,risk score,vdr,resubmission",
                 "keywords-fa": "وندور,امتیاز ریسک,vdr,اصلاح دوباره"
               },
-              "links": {
-                "related": [
-                  "vdr-overview",
-                  "contracts-overview"
-                ]
-              }
+              "links": { "related": ["vdr-overview", "contracts-overview"] }
             },
             {
               "key": "document-revisions-overview",
@@ -2030,12 +1540,7 @@
                 "keywords": "revision,document revision,history",
                 "keywords-fa": "بازنگری,بازنگری مدرک,تاریخچه"
               },
-              "links": {
-                "related": [
-                  "document-workflow",
-                  "concept-document-revision"
-                ]
-              }
+              "links": { "related": ["document-workflow", "concept-document-revision"] }
             },
             {
               "key": "tender-and-contract-finalization",
@@ -2053,46 +1558,22 @@
                 "keywords": "tender,bid,evaluation,negotiation,winner selection,contract,ntp,kick-off,vendor qualification,completed,terminated,inspection,itp,procurement origin",
                 "keywords-fa": "مناقصه,پیشنهاد,ارزیابی,مذاکره,انتخاب برنده,قرارداد,ntp,kick-off,صلاحیت فروشنده,تکمیل,فسخ,بازرسی,itp,خاستگاه تدارکات"
               },
-              "links": {
-                "related": [
-                  "contracts-overview",
-                  "vendors-overview"
-                ]
-              }
+              "links": { "related": ["contracts-overview", "vendors-overview"] }
             }
           ]
         }
       },
       "help-general": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای عمومی",
-          "en": "Help articles: General"
-        },
+        "title": { "fa": "راهنمای عمومی", "en": "Help articles: General" },
         "payload": {
           "list": "help-general",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
-          "ensure": [
-            {
-              "recordType": "help.category",
-              "key": "general",
-              "values": {
-                "name": "General",
-                "name-fa": "عمومی",
-                "icon": "bi-info-circle",
-                "display-order": 0
-              }
-            }
-          ],
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
+          "ensure": [{ "recordType": "help.category", "key": "general", "values": { "name": "General", "name-fa": "عمومی", "icon": "bi-info-circle", "display-order": 0 } }],
           "legacy": {
             "list": "help-article",
             "names": {
@@ -2110,9 +1591,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -2130,11 +1609,7 @@
                 "keywords": "welcome,pems,introduction,help",
                 "keywords-fa": "خوش آمدید,پمز,معرفی,راهنما"
               },
-              "links": {
-                "related": [
-                  "getting-started"
-                ]
-              }
+              "links": { "related": ["getting-started"] }
             },
             {
               "key": "getting-started",
@@ -2151,12 +1626,7 @@
                 "keywords": "navigation,sidebar,topbar,getting started",
                 "keywords-fa": "پیمایش,منو,نوار بالا,شروع کار"
               },
-              "links": {
-                "related": [
-                  "welcome-to-pems",
-                  "help-center-usage"
-                ]
-              }
+              "links": { "related": ["welcome-to-pems", "help-center-usage"] }
             },
             {
               "key": "help-center-usage",
@@ -2173,11 +1643,7 @@
                 "keywords": "help center,search,contextual help,ask ai",
                 "keywords-fa": "مرکز راهنما,جستجو,راهنمای زمینه‌ای,پرسش از هوش مصنوعی"
               },
-              "links": {
-                "related": [
-                  "welcome-to-pems"
-                ]
-              }
+              "links": { "related": ["welcome-to-pems"] }
             },
             {
               "key": "ui-conventions",
@@ -2194,43 +1660,26 @@
                 "keywords": "layout,status,colors,search,filters,sidebar,rtl",
                 "keywords-fa": "چیدمان,وضعیت,رنگ,جستجو,فیلتر,نوار کناری"
               },
-              "links": {
-                "related": [
-                  "help-center-usage"
-                ]
-              }
+              "links": { "related": ["help-center-usage"] }
             }
           ]
         }
       },
       "help-operations": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای عملیات و تولید",
-          "en": "Help articles: Operations & Production"
-        },
+        "title": { "fa": "راهنمای عملیات و تولید", "en": "Help articles: Operations & Production" },
         "payload": {
           "list": "help-operations",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "operations",
-              "values": {
-                "name": "Operations & Production",
-                "name-fa": "عملیات و تولید",
-                "icon": "bi-diagram-3",
-                "display-order": 3
-              }
+              "values": { "name": "Operations & Production", "name-fa": "عملیات و تولید", "icon": "bi-diagram-3", "display-order": 3 }
             }
           ],
           "legacy": {
@@ -2250,9 +1699,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -2277,32 +1724,19 @@
       },
       "help-standards": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مرجع استانداردها",
-          "en": "Help articles: Standards Reference"
-        },
+        "title": { "fa": "راهنمای مرجع استانداردها", "en": "Help articles: Standards Reference" },
         "payload": {
           "list": "help-standards",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "standards",
-              "values": {
-                "name": "Standards Reference",
-                "name-fa": "مرجع استانداردها",
-                "icon": "bi-award",
-                "display-order": 7
-              }
+              "values": { "name": "Standards Reference", "name-fa": "مرجع استانداردها", "icon": "bi-award", "display-order": 7 }
             }
           ],
           "legacy": {
@@ -2322,9 +1756,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -2352,12 +1784,7 @@
                 "std-implementation": "ConceptuallyMapped",
                 "std-evidence": "PEMS.Domain/Entities/RcmFmea.cs (FailureMode/FailureCause/FailureMechanism/FailureEffect taxonomy); CLAUDE.md documents WorkOrder as \"aligned with ISO 14224\" (FailureModeCode/FailureCauseCode/RootCause)"
               },
-              "links": {
-                "related": [
-                  "concept-criticality",
-                  "rcm-fmea-overview"
-                ]
-              }
+              "links": { "related": ["concept-criticality", "rcm-fmea-overview"] }
             },
             {
               "key": "standard-sae-ja1011",
@@ -2384,12 +1811,7 @@
                 "std-implementation": "ConceptuallyMapped",
                 "std-evidence": "PEMS.Persistence/Definitions/System/model/core/reliability.rcm-analysis.json; PEMS.Domain/Entities/RcmFmea.cs (RCMAnalysis/RCMDecision)"
               },
-              "links": {
-                "related": [
-                  "concept-rcm",
-                  "rcm-fmea-overview"
-                ]
-              }
+              "links": { "related": ["concept-rcm", "rcm-fmea-overview"] }
             },
             {
               "key": "standard-sae-ja1012",
@@ -2415,11 +1837,7 @@
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "NotVerified"
               },
-              "links": {
-                "related": [
-                  "standard-sae-ja1011"
-                ]
-              }
+              "links": { "related": ["standard-sae-ja1011"] }
             },
             {
               "key": "standard-iso-55001",
@@ -2445,11 +1863,7 @@
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "NotImplemented"
               },
-              "links": {
-                "related": [
-                  "concept-criticality"
-                ]
-              }
+              "links": { "related": ["concept-criticality"] }
             },
             {
               "key": "standard-iso-9001",
@@ -2476,12 +1890,7 @@
                 "std-implementation": "ConceptuallyMapped",
                 "std-evidence": "PEMS.Persistence/Definitions/System/flow/core/quality.ncr.json (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
               },
-              "links": {
-                "related": [
-                  "concept-ncr",
-                  "discipline-quality"
-                ]
-              }
+              "links": { "related": ["concept-ncr", "discipline-quality"] }
             },
             {
               "key": "standard-api-510",
@@ -2507,11 +1916,7 @@
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "NotImplemented"
               },
-              "links": {
-                "related": [
-                  "discipline-instrumentation-control"
-                ]
-              }
+              "links": { "related": ["discipline-instrumentation-control"] }
             },
             {
               "key": "standard-iec-61508",
@@ -2538,11 +1943,7 @@
                 "std-implementation": "PartiallyRelated",
                 "std-evidence": "PEMS.Web/Controllers/InstrumentController.cs (instrument.SIL = form.SIL)"
               },
-              "links": {
-                "related": [
-                  "discipline-instrumentation-control"
-                ]
-              }
+              "links": { "related": ["discipline-instrumentation-control"] }
             },
             {
               "key": "standard-iec-61511",
@@ -2568,44 +1969,26 @@
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "NotImplemented"
               },
-              "links": {
-                "related": [
-                  "standard-iec-61508",
-                  "discipline-instrumentation-control"
-                ]
-              }
+              "links": { "related": ["standard-iec-61508", "discipline-instrumentation-control"] }
             }
           ]
         }
       },
       "help-troubleshooting": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای رفع اشکال",
-          "en": "Help articles: Troubleshooting"
-        },
+        "title": { "fa": "راهنمای رفع اشکال", "en": "Help articles: Troubleshooting" },
         "payload": {
           "list": "help-troubleshooting",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "troubleshooting",
-              "values": {
-                "name": "Troubleshooting",
-                "name-fa": "رفع اشکال",
-                "icon": "bi-life-preserver",
-                "display-order": 5
-              }
+              "values": { "name": "Troubleshooting", "name-fa": "رفع اشکال", "icon": "bi-life-preserver", "display-order": 5 }
             }
           ],
           "legacy": {
@@ -2625,9 +2008,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -2645,12 +2026,7 @@
                 "keywords": "cannot approve,action missing,permission denied,segregation of duties",
                 "keywords-fa": "امکان تایید نیست,دکمه وجود ندارد,دسترسی رد شد,تفکیک وظایف"
               },
-              "links": {
-                "related": [
-                  "engineering-documents-details",
-                  "users-roles-permissions-overview"
-                ]
-              }
+              "links": { "related": ["engineering-documents-details", "users-roles-permissions-overview"] }
             },
             {
               "key": "required-field-validation-errors",
@@ -2683,43 +2059,26 @@
                 "keywords": "search,no results,empty search",
                 "keywords-fa": "جستجو,بدون نتیجه,جستجوی خالی"
               },
-              "links": {
-                "related": [
-                  "help-center-usage"
-                ]
-              }
+              "links": { "related": ["help-center-usage"] }
             }
           ]
         }
       },
       "procurement-help": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای تدارکات و تأمین",
-          "en": "Help articles: Procurement and supply"
-        },
+        "title": { "fa": "راهنمای تدارکات و تأمین", "en": "Help articles: Procurement and supply" },
         "payload": {
           "list": "procurement-help",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "procurement",
-              "values": {
-                "name": "Procurement and supply",
-                "name-fa": "تدارکات و تأمین",
-                "icon": "bi-patch-check",
-                "display-order": 900
-              }
+              "values": { "name": "Procurement and supply", "name-fa": "تدارکات و تأمین", "icon": "bi-patch-check", "display-order": 900 }
             }
           ],
           "legacy": {
@@ -2739,9 +2098,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -2766,22 +2123,13 @@
       },
       "help-visuals": {
         "version": 1,
-        "title": {
-          "fa": "تصویرهای راهنما",
-          "en": "Help visuals"
-        },
+        "title": { "fa": "تصویرهای راهنما", "en": "Help visuals" },
         "payload": {
           "list": "help-visuals",
           "owner": "platform",
           "recordType": "help.visual",
-          "addMissing": [
-            "article",
-            "visual-type",
-            "caption"
-          ],
-          "defaults": {
-            "is-published": "true"
-          },
+          "addMissing": ["article", "visual-type", "caption"],
+          "defaults": { "is-published": "true" },
           "rows": [
             {
               "key": "functional-location-vs-equipment.0",

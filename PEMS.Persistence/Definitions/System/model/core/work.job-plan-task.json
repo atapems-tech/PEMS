@@ -3,20 +3,14 @@
   "key": "work.job-plan-task",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Job plan task",
-    "fa": "وظیفه‌ی طرح کار"
-  },
-  "description": {
-    "en": "The tasks of a job plan, copied to a work order made from it.",
-    "fa": "وظیفه‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند."
-  },
+  "title": { "en": "Job plan task", "fa": "وظیفه‌ی طرح کار" },
+  "description": { "en": "The tasks of a job plan, copied to a work order made from it.", "fa": "وظیفه‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند." },
   "payload": {
     "model": { "module": "work", "slug": "job-plan-task", "titleField": "title" },
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceTasks", "key": "MaintenanceTaskId" },
-        "columns": { "job-plan": "JobPlanId", "task-number": "TaskNumber", "title": "Title", "description": "Description", "estimated-duration-minutes": "EstimatedDurationMinutes" },
+        "same": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -91,14 +85,14 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
-          { "name": "taskNumber", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" }, "kind": "number", "required": true },
-          { "name": "title", "kind": "text", "maxLength": 200, "span": null },
-          { "name": "description", "kind": "text", "maxLength": 2000, "span": null },
-          { "name": "estimatedDurationMinutes", "label": { "en": "Minutes", "fa": "دقیقه" }, "kind": "number" }
-        ],
-        "columns": 1
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" } },
+          { "field": "title", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "description", "kind": "text", "maxLength": 2000, "span": null },
+          { "field": "estimated-duration-minutes" }
+        ]
       }
     }
   }

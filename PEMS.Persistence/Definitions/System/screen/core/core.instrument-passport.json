@@ -3,185 +3,95 @@
   "key": "core.instrument-passport",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Instrument passport",
-    "fa": "شناسنامه ابزار دقیق"
-  },
-  "description": {
-    "en": "Instrument passport",
-    "fa": "شناسنامه ابزار دقیق"
-  },
+  "title": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
+  "description": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
   "payload": {
     "screen": { "module": "core", "slug": "instrument-passport", "origin": { "kind": "page", "key": "instrument-passport" } },
     "pages": {
       "instrument-passport": {
-        "version": 1,
         "title": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
-        "description": { "en": "Instrument passport", "fa": "شناسنامه ابزار دقیق" },
-        "payload": {
-          "layout": "detail-page",
-          "route": "instrument-passport",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "instrument-record",
-                  "fields": [
-                    { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
-                    { "key": "instrumentType", "label": { "en": "Type", "fa": "نوع" } },
-                    { "key": "currentStatus", "label": { "en": "Status", "fa": "وضعیت" } },
-                    { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" },
-                    { "key": "loopNumber", "label": { "en": "Loop", "fa": "حلقه" } },
-                    { "key": "system", "label": { "en": "System", "fa": "سیستم" } },
-                    { "key": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" } },
-                    { "key": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" } },
-                    { "key": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" } },
-                    { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
-                    { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
-                    { "key": "accuracy", "label": { "en": "Accuracy", "fa": "دقت" } },
-                    { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
-                    { "key": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } },
-                    { "key": "lastCalibrationDate", "label": { "en": "Last calibration", "fa": "آخرین کالیبراسیون" }, "type": "date" },
-                    { "key": "nextCalibrationDue", "label": { "en": "Next due", "fa": "سررسید بعدی" }, "type": "date" },
-                    { "key": "latestMaintenanceDate", "label": { "en": "Latest maintenance", "fa": "آخرین نگهداری" }, "type": "date" },
-                    { "key": "latestMaintenance", "label": { "en": "Latest maintenance work", "fa": "آخرین کار نگهداری" }, "wide": true },
-                    { "key": "equipmentName", "label": { "en": "Equipment name", "fa": "نام تجهیز" } },
-                    { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
-                    { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
-                    { "key": "outputSignal", "label": { "en": "Output signal", "fa": "سیگنال خروجی" } },
-                    { "key": "powerSupply", "label": { "en": "Power supply", "fa": "تغذیه" } },
-                    { "key": "communication", "label": { "en": "Communication", "fa": "ارتباط" } },
-                    { "key": "ipRating", "label": { "en": "IP rating", "fa": "درجه IP" } },
-                    { "key": "processConnection", "label": { "en": "Process connection", "fa": "اتصال فرآیندی" } },
-                    { "key": "electricalConnection", "label": { "en": "Electrical connection", "fa": "اتصال الکتریکی" } },
-                    { "key": "hazardousArea", "label": { "en": "Hazardous area", "fa": "منطقه خطرناک" } },
-                    { "key": "exProtection", "label": { "en": "Ex protection", "fa": "حفاظت Ex" } },
-                    { "key": "zone", "label": { "en": "Zone", "fa": "زون" } },
-                    { "key": "gasGroup", "label": { "en": "Gas group", "fa": "گروه گاز" } },
-                    { "key": "tempClass", "label": { "en": "Temperature class", "fa": "کلاس دما" } },
-                    { "key": "failAction", "label": { "en": "Fail action", "fa": "عملکرد در خرابی" } },
-                    { "key": "sil", "label": { "en": "SIL", "fa": "SIL" } },
-                    { "key": "setpoints", "label": { "en": "Alarm / trip setpoint", "fa": "نقطه تنظیم هشدار / تریپ" } },
-                    { "key": "junctionBox", "label": { "en": "Junction box", "fa": "جعبه تقسیم" } },
-                    { "key": "marshallingCabinet", "label": { "en": "Marshalling cabinet", "fa": "تابلو مارشالینگ" } },
-                    { "key": "cableNumber", "label": { "en": "Cable number", "fa": "شماره کابل" } },
-                    { "key": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" } },
-                    { "key": "ioCardChannel", "label": { "en": "I/O card / channel", "fa": "کارت / کانال I/O" } },
-                    { "key": "systemCabinet", "label": { "en": "System cabinet", "fa": "تابلو سیستم" } },
-                    { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
-                  ]
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "instrument-record",
+                "fields": [
+                  { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
+                  { "key": "instrumentType", "label": { "en": "Type", "fa": "نوع" } },
+                  { "key": "currentStatus", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "isActive",
+                  { "key": "loopNumber", "label": { "en": "Loop", "fa": "حلقه" } },
+                  { "key": "system", "label": { "en": "System", "fa": "سیستم" } },
+                  { "key": "signalClass", "label": { "en": "Signal class", "fa": "کلاس سیگنال" } },
+                  { "key": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" } },
+                  { "key": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" } },
+                  { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
+                  { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
+                  { "key": "accuracy", "label": { "en": "Accuracy", "fa": "دقت" } },
+                  { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
+                  { "key": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } },
+                  { "key": "lastCalibrationDate", "label": { "en": "Last calibration", "fa": "آخرین کالیبراسیون" }, "type": "date" },
+                  { "key": "nextCalibrationDue", "label": { "en": "Next due", "fa": "سررسید بعدی" }, "type": "date" },
+                  { "key": "latestMaintenanceDate", "label": { "en": "Latest maintenance", "fa": "آخرین نگهداری" }, "type": "date" },
+                  { "key": "latestMaintenance", "label": { "en": "Latest maintenance work", "fa": "آخرین کار نگهداری" }, "wide": true },
+                  { "key": "equipmentName", "label": { "en": "Equipment name", "fa": "نام تجهیز" } },
+                  { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
+                  { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
+                  { "key": "outputSignal", "label": { "en": "Output signal", "fa": "سیگنال خروجی" } },
+                  { "key": "powerSupply", "label": { "en": "Power supply", "fa": "تغذیه" } },
+                  { "key": "communication", "label": { "en": "Communication", "fa": "ارتباط" } },
+                  { "key": "ipRating", "label": { "en": "IP rating", "fa": "درجه IP" } },
+                  { "key": "processConnection", "label": { "en": "Process connection", "fa": "اتصال فرآیندی" } },
+                  { "key": "electricalConnection", "label": { "en": "Electrical connection", "fa": "اتصال الکتریکی" } },
+                  { "key": "hazardousArea", "label": { "en": "Hazardous area", "fa": "منطقه خطرناک" } },
+                  { "key": "exProtection", "label": { "en": "Ex protection", "fa": "حفاظت Ex" } },
+                  { "key": "zone", "label": { "en": "Zone", "fa": "زون" } },
+                  { "key": "gasGroup", "label": { "en": "Gas group", "fa": "گروه گاز" } },
+                  { "key": "tempClass", "label": { "en": "Temperature class", "fa": "کلاس دما" } },
+                  { "key": "failAction", "label": { "en": "Fail action", "fa": "عملکرد در خرابی" } },
+                  { "key": "sil", "label": { "en": "SIL", "fa": "SIL" } },
+                  { "key": "setpoints", "label": { "en": "Alarm / trip setpoint", "fa": "نقطه تنظیم هشدار / تریپ" } },
+                  { "key": "junctionBox", "label": { "en": "Junction box", "fa": "جعبه تقسیم" } },
+                  { "key": "marshallingCabinet", "label": { "en": "Marshalling cabinet", "fa": "تابلو مارشالینگ" } },
+                  { "key": "cableNumber", "label": { "en": "Cable number", "fa": "شماره کابل" } },
+                  { "key": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" } },
+                  { "key": "ioCardChannel", "label": { "en": "I/O card / channel", "fa": "کارت / کانال I/O" } },
+                  { "key": "systemCabinet", "label": { "en": "System cabinet", "fa": "تابلو سیستم" } },
+                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                ]
+              },
+              "bindings": { "record": { "source": "/d/instrument-head", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
+                { "type": "link", "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "type": "link", "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
+                { "type": "link", "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
+                {
+                  "type": "link",
+                  "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}",
+                  "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" }
                 },
-                "bindings": { "record": { "source": "/d/instrument-head", "idField": "id", "id": "{{params.id}}" } }
-              },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
-                    { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                    { "type": "link", "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
-                    {
-                      "type": "link",
-                      "href": "/f/instrument-add-calibration?instrumentId={{params.id}}",
-                      "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" }
-                    },
-                    { "type": "link", "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
-                    {
-                      "type": "link",
-                      "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}",
-                      "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
-                      "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }
-                    },
-                    { "type": "link", "href": "/p/instruments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                  ]
-                }
-              },
-              { "id": "calibrations", "component": "def:instrument-calibrations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-              { "id": "alarms", "component": "def:instrument-alarms", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
-              { "id": "cause-effects", "component": "def:instrument-cause-effects", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-              { "id": "control-loop", "component": "def:instrument-control-loop", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
-              { "id": "io-points", "component": "def:instrument-io-points", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } }
-            ]
-          }
-        }
-      }
-    },
-    "forms": {
-      "instrument-add-alarm": {
-        "version": 1,
-        "title": { "en": "Add an alarm", "fa": "ثبت آلارم" },
-        "description": { "en": "Add an alarm", "fa": "ثبت آلارم" },
-        "payload": {
-          "id": "instrument-add-alarm",
-          "title": { "en": "Add an alarm", "fa": "ثبت آلارم" },
-          "submitLabel": { "en": "Add", "fa": "افزودن" },
-          "actionKey": "instrument-add-alarm",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            { "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true },
-            { "name": "alarmTag", "label": { "en": "Alarm tag", "fa": "تگ آلارم" }, "kind": "text", "required": true, "maxLength": 100 },
-            { "name": "alarmType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "required": true, "optionsFrom": "assets.alarm.alarm-type.options" },
-            { "name": "priority", "label": { "en": "Priority", "fa": "اولویت" }, "kind": "select", "required": true, "optionsFrom": "assets.alarm.priority.options" },
-            { "name": "setPoint", "label": { "en": "Set point", "fa": "نقطه تنظیم" }, "kind": "number" },
-            { "name": "unit", "label": { "en": "Unit", "fa": "واحد" }, "kind": "text", "maxLength": 50 },
-            { "name": "action", "label": { "en": "Action", "fa": "اقدام" }, "kind": "text", "maxLength": 200 },
-            { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 2000 }
+                {
+                  "type": "link",
+                  "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
+                  "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }
+                },
+                { "type": "link", "href": "/p/instruments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "calibrations", "component": "def:instrument-calibrations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "alarms", "component": "def:instrument-alarms", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
+            { "id": "cause-effects", "component": "def:instrument-cause-effects", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "control-loop", "component": "def:instrument-control-loop", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
+            { "id": "io-points", "component": "def:instrument-io-points", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } }
           ]
-        }
-      },
-      "instrument-add-calibration": {
-        "version": 1,
-        "title": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" },
-        "description": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" },
-        "payload": {
-          "id": "instrument-add-calibration",
-          "title": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" },
-          "submitLabel": { "en": "Record", "fa": "ثبت" },
-          "actionKey": "instrument-add-calibration",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            { "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true },
-            { "name": "calibrationDate", "label": { "en": "Date", "fa": "تاریخ" }, "kind": "date", "required": true },
-            { "name": "calibrationType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "optionsFrom": "assets.calibration.calibration-type.options" },
-            { "name": "standardReference", "label": { "en": "Standard reference", "fa": "مرجع استاندارد" }, "kind": "text", "maxLength": 200 },
-            { "name": "asFound", "label": { "en": "As found", "fa": "As found" }, "kind": "text", "maxLength": 200 },
-            { "name": "asLeft", "label": { "en": "As left", "fa": "As left" }, "kind": "text", "maxLength": 200 },
-            { "name": "result", "label": { "en": "Result", "fa": "نتیجه" }, "kind": "select", "required": true, "optionsFrom": "assets.calibration.result.options" },
-            { "name": "technicianEmployeeId", "label": { "en": "Technician", "fa": "تکنسین" }, "kind": "select", "optionsFrom": "team-employees", "searched": true },
-            { "name": "certificateNo", "label": { "en": "Certificate no.", "fa": "شماره گواهی" }, "kind": "text", "maxLength": 200 },
-            { "name": "remarks", "label": { "en": "Remarks", "fa": "ملاحظات" }, "kind": "text", "maxLength": 200 }
-          ]
-        }
-      },
-      "instrument-assign-control-loop": {
-        "version": 1,
-        "title": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" },
-        "description": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" },
-        "payload": {
-          "id": "instrument-assign-control-loop",
-          "title": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" },
-          "submitLabel": { "en": "Assign", "fa": "تخصیص" },
-          "actionKey": "instrument-assign-control-loop",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            { "name": "instrumentId", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "kind": "number", "required": true },
-            { "name": "loopNumber", "label": { "en": "Loop number", "fa": "شماره حلقه" }, "kind": "text", "required": true, "maxLength": 100 },
-            { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "text", "maxLength": 200 },
-            { "name": "processArea", "label": { "en": "Process area", "fa": "ناحیه فرآیند" }, "kind": "text", "maxLength": 200 },
-            { "name": "controllerType", "label": { "en": "Controller type", "fa": "نوع کنترلر" }, "kind": "text", "maxLength": 200 },
-            { "name": "controllerSystem", "label": { "en": "Controller system", "fa": "سیستم کنترلر" }, "kind": "text", "maxLength": 200 }
-          ]
-        }
+        },
+        "layout": "detail-page"
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "organization.discipline",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline",
-    "fa": "دیسیپلین"
-  },
-  "description": {
-    "en": "An engineering discipline, on the Disciplines table.",
-    "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines."
-  },
+  "title": { "en": "Discipline", "fa": "دیسیپلین" },
+  "description": { "en": "An engineering discipline, on the Disciplines table.", "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines." },
   "payload": {
     "model": { "module": "organization", "slug": "discipline", "titleField": "name" },
     "menu": { "in": "admin.sub.org", "order": 30, "key": "admin.disciplines", "title": { "en": "Discipline Master Data", "fa": "داده‌ی پایه‌ی دیسیپلین" }, "icon": "bi-sliders" },
@@ -18,7 +12,7 @@
       "adopt": {
         "entity": "Discipline",
         "table": { "name": "Disciplines", "key": "DisciplineId" },
-        "columns": { "name": "Name", "code": "Code", "description": "Description", "import-aliases": "ImportAliases", "transmittal-code": "TransmittalCode" },
+        "same": ["name", "code", "description", "import-aliases", "transmittal-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -120,7 +114,7 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
                 "values": { "id": "field:id", "active": "literal:true" }
               }
             ]
@@ -133,7 +127,7 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
                 "values": { "id": "field:id", "active": "literal:false" }
               }
             ]
@@ -215,21 +209,16 @@
             }
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
+          { "field": "code", "kind": "text", "maxLength": 20, "span": null },
+          { "field": "name", "kind": "text", "maxLength": 150, "span": null },
+          { "field": "description", "kind": "textArea", "maxLength": 500 },
           {
-            "name": "code",
+            "field": "import-aliases",
             "kind": "text",
-            "maxLength": 20,
-            "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } },
-            "span": null
-          },
-          { "name": "name", "kind": "text", "maxLength": 150, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } }, "span": null },
-          { "name": "description", "kind": "textArea", "maxLength": 500 },
-          {
-            "name": "importAliases",
             "label": { "en": "Import aliases (comma separated)", "fa": "نام‌های مستعار ایمپورت (جداشده با ویرگول)" },
-            "maxLength": 500,
-            "span": 2
+            "maxLength": 500
           },
           { "name": "transmittalCode", "label": { "en": "Transmittal code (one letter)", "fa": "کد ترانسمیتال (یک حرف)" }, "maxLength": 1 }
         ]

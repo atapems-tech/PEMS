@@ -3,10 +3,7 @@
   "key": "core.vendor",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "فروشنده",
-    "en": "Vendor"
-  },
+  "title": { "fa": "فروشنده", "en": "Vendor" },
   "description": {
     "fa": "فروشندگان روی جدول Vendors: مشخصات پایه، ریسک و آخرین وضعیت صلاحیت؛ تغییر صلاحیت با ثبت یک ردیف تاریخچه.",
     "en": "The vendors on the table Vendors: master data, risk and the latest qualification; a qualification change writes one history row."
@@ -18,25 +15,25 @@
       "adopt": {
         "entity": "Vendor",
         "table": { "name": "Vendors", "key": "VendorId" },
+        "same": [
+          "name",
+          "vendor-code",
+          "country",
+          "contact-name",
+          "contact-email",
+          "contact-phone",
+          "risk-level",
+          "risk-score",
+          "risk-assessed-date",
+          "qualification-status",
+          "qualification-category",
+          "qualification-effective-date",
+          "qualification-expiry-date",
+          "qualification-evidence-reference",
+          "qualification-reviewed-by",
+          "qualification-notes"
+        ],
         "write": true,
-        "columns": {
-          "name": "Name",
-          "vendor-code": "VendorCode",
-          "country": "Country",
-          "contact-name": "ContactName",
-          "contact-email": "ContactEmail",
-          "contact-phone": "ContactPhone",
-          "risk-level": "RiskLevel",
-          "risk-score": "RiskScore",
-          "risk-assessed-date": "RiskAssessedDate",
-          "qualification-status": "QualificationStatus",
-          "qualification-category": "QualificationCategory",
-          "qualification-effective-date": "QualificationEffectiveDate",
-          "qualification-expiry-date": "QualificationExpiryDate",
-          "qualification-evidence-reference": "QualificationEvidenceReference",
-          "qualification-reviewed-by": "QualificationReviewedById",
-          "qualification-notes": "QualificationNotes"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -215,12 +212,12 @@
           }
         },
         "fields": [
-          { "name": "name", "kind": "text", "maxLength": 200 },
-          { "name": "vendorCode", "label": { "en": "Vendor code", "fa": "کد فروشنده" }, "maxLength": 50 },
-          { "name": "country", "kind": "text", "maxLength": 100, "span": null },
-          { "name": "contactName", "label": { "en": "Contact name", "fa": "نام رابط" }, "maxLength": 200 },
-          { "name": "contactEmail", "label": { "en": "Contact email", "fa": "ایمیل رابط" }, "maxLength": 200 },
-          { "name": "contactPhone", "label": { "en": "Contact phone", "fa": "تلفن رابط" }, "maxLength": 50 }
+          { "field": "name", "kind": "text", "maxLength": 200 },
+          { "field": "vendor-code", "kind": "text", "maxLength": 50, "span": null },
+          { "field": "country", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "contact-name", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "contact-email", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "contact-phone", "kind": "text", "maxLength": 50, "span": null }
         ]
       },
       "vendor-recalculate-risk": {
@@ -291,17 +288,75 @@
             {
               "as": "risk",
               "handler": "record.update",
-              "values": { "id": "field:id", "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" },
-              "parameters": {
-                "recordType": "core.vendor",
-                "permission": "Vendors.Edit",
-                "map": { "riskScore": "risk-score", "riskLevel": "risk-level", "riskAssessedDate": "risk-assessed-date" }
-              }
+              "parameters": { "permission": "Vendors.Edit", "map": { "riskScore": "risk-score", "riskLevel": "risk-level", "riskAssessedDate": "risk-assessed-date" } },
+              "values": { "id": "field:id", "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" }
             }
           ]
         },
-        "fields": [{ "name": "id", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "kind": "number", "required": true }],
-        "columns": 1
+        "columns": 1,
+        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "required": true }]
+      },
+      "vendor-qualification": {
+        "title": { "en": "Set the qualification", "fa": "ثبت صلاحیت" },
+        "save": {
+          "permission": "Vendors.Edit",
+          "success": { "fa": "صلاحیت ثبت شد.", "en": "The qualification was saved." },
+          "redirect": "/p/vendor-details?id={id}",
+          "steps": [
+            {
+              "as": "vendor",
+              "handler": "record.read",
+              "parameters": { "match": { "id": "id" }, "missing": { "fa": "فروشنده یافت نشد.", "en": "Vendor not found." } },
+              "values": { "id": "field:id" }
+            },
+            {
+              "as": "history",
+              "handler": "record.create",
+              "writes": ["new-status", "category", "effective-date", "expiry-date", "evidence-reference", "reason"],
+              "parameters": {
+                "recordType": "core.vendor-qualification",
+                "gate": "record",
+                "deny": [
+                  {
+                    "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'",
+                    "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
+                  },
+                  {
+                    "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)",
+                    "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
+                  }
+                ],
+                "map": { "vendorId": "vendor", "previousStatus": "previous-status", "changedBy": "changed-by", "changeDate": "change-date" }
+              },
+              "values": { "vendorId": "field:id", "previousStatus": "step:vendor.qualification-status", "changedBy": "context:employeeId", "changeDate": "literal:$now" }
+            },
+            {
+              "as": "set",
+              "handler": "record.update",
+              "writes": ["qualification-effective-date", "qualification-expiry-date", "qualification-evidence-reference"],
+              "parameters": {
+                "gate": "qualify",
+                "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" }
+              },
+              "values": { "id": "field:id", "newStatus": "field:newStatus", "category": "field:category", "reviewedBy": "context:employeeId", "reason": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "required": true },
+          {
+            "name": "newStatus",
+            "kind": "select",
+            "label": { "en": "New status", "fa": "وضعیت جدید" },
+            "required": true,
+            "optionsFrom": "core.vendor-qualification.new-status.options"
+          },
+          { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "maxLength": 100 },
+          { "field": "qualification-effective-date", "name": "effectiveDate" },
+          { "field": "qualification-expiry-date", "name": "expiryDate" },
+          { "field": "qualification-evidence-reference", "name": "evidenceReference", "kind": "text", "maxLength": 300 },
+          { "name": "reason", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "span": 2 }
+        ]
       }
     },
     "search": {
@@ -314,99 +369,6 @@
       "subLabel": ["country", "risk-level"],
       "url": "/Vendor/Details/{id}",
       "near": true
-    },
-    "actions": {
-      "vendor-qualification": {
-        "version": 1,
-        "title": { "fa": "ثبت صلاحیت", "en": "Set the qualification" },
-        "description": { "fa": "ثبت صلاحیت", "en": "Set the qualification" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Vendors.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "vendor",
-                "handler": "record.read",
-                "parameters": { "recordType": "core.vendor", "match": { "id": "id" }, "missing": { "fa": "فروشنده یافت نشد.", "en": "Vendor not found." } },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "history",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "core.vendor-qualification",
-                  "gate": "record",
-                  "map": {
-                    "vendorId": "vendor",
-                    "previousStatus": "previous-status",
-                    "newStatus": "new-status",
-                    "category": "category",
-                    "effectiveDate": "effective-date",
-                    "expiryDate": "expiry-date",
-                    "evidenceReference": "evidence-reference",
-                    "changedBy": "changed-by",
-                    "changeDate": "change-date",
-                    "reason": "reason"
-                  },
-                  "deny": [
-                    {
-                      "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'",
-                      "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
-                    },
-                    {
-                      "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)",
-                      "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
-                    }
-                  ]
-                },
-                "values": {
-                  "vendorId": "field:id",
-                  "previousStatus": "step:vendor.qualification-status",
-                  "newStatus": "field:newStatus",
-                  "category": "field:category",
-                  "effectiveDate": "field:effectiveDate",
-                  "expiryDate": "field:expiryDate",
-                  "evidenceReference": "field:evidenceReference",
-                  "changedBy": "context:employeeId",
-                  "changeDate": "literal:$now",
-                  "reason": "field:reason"
-                }
-              },
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.vendor",
-                  "gate": "qualify",
-                  "map": {
-                    "newStatus": "qualification-status",
-                    "category": "qualification-category",
-                    "effectiveDate": "qualification-effective-date",
-                    "expiryDate": "qualification-expiry-date",
-                    "evidenceReference": "qualification-evidence-reference",
-                    "reviewedBy": "qualification-reviewed-by",
-                    "reason": "qualification-notes"
-                  }
-                },
-                "values": {
-                  "id": "field:id",
-                  "newStatus": "field:newStatus",
-                  "category": "field:category",
-                  "effectiveDate": "field:effectiveDate",
-                  "expiryDate": "field:expiryDate",
-                  "evidenceReference": "field:evidenceReference",
-                  "reviewedBy": "context:employeeId",
-                  "reason": "field:reason"
-                }
-              }
-            ]
-          },
-          "success": { "fa": "صلاحیت ثبت شد.", "en": "The qualification was saved." },
-          "redirect": "/p/vendor-details?id={id}"
-        }
-      }
     }
   }
 }

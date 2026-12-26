@@ -8,7 +8,7 @@ namespace PEMS.Web.Controllers;
 /// ==============================================================================
 /// Endpoint واحد Global Search Framework (فاز A). این کنترلر عمداً از GlobalSearchController
 /// جداست - آن یکی یک صفحه‌ی کامل HTML نتایج جستجو است (/GlobalSearch?q=...)، این یکی یک
-/// API سبک JSON برای کامپوننت Autocomplete/Typeahead مشترک (pems-global-search.js) است که
+/// API سبک JSON برای کامپوننت Autocomplete/Typeahead مشترک (command palette) است که
 /// قراره جایگزین Dropdown های خام بشه. هیچ Controller دیگری در سیستم نباید Endpoint جستجوی
 /// مخصوص خودش بسازد؛ همه از همین یک مسیر با پارامتر type استفاده می‌کنند.
 /// ==============================================================================

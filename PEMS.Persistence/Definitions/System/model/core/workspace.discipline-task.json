@@ -3,43 +3,23 @@
   "key": "workspace.discipline-task",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Discipline task",
-    "fa": "وظیفه‌ی دیسیپلین"
-  },
-  "description": {
-    "en": "The tasks of a discipline in its workspace, on the DisciplineTasks table.",
-    "fa": "وظیفه‌های یک دیسیپلین در فضای کاری آن، روی جدول DisciplineTasks."
-  },
+  "title": { "en": "Discipline task", "fa": "وظیفه‌ی دیسیپلین" },
+  "description": { "en": "The tasks of a discipline in its workspace, on the DisciplineTasks table.", "fa": "وظیفه‌های یک دیسیپلین در فضای کاری آن، روی جدول DisciplineTasks." },
   "payload": {
-    "model": {
-      "module": "workspace",
-      "slug": "discipline-task",
-      "titleField": "title"
-    },
+    "model": { "module": "workspace", "slug": "discipline-task", "titleField": "title" },
     "storage": {
       "adopt": {
         "table": { "name": "DisciplineTasks", "key": "DisciplineTaskId" },
+        "same": ["discipline", "project", "title", "description", "type", "responsible-employee", "due-date", "status", "completed-date"],
         "write": true,
-        "columns": {
-          "discipline": "DisciplineId",
-          "project": "ProjectId",
-          "title": "Title",
-          "description": "Description",
-          "type": "Type",
-          "responsible-employee": "ResponsibleEmployeeId",
-          "due-date": "DueDate",
-          "status": "Status",
-          "completed-date": "CompletedDate"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline", "required": true },
-      { "slug": "project", "type": "lookup", "title": {"en": "Project", "fa": "پروژه"}, "target": "core.project" },
-      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "multiline": true, "required": true },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
+      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline", "required": true },
+      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "core.project" },
+      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "multiline": true, "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
       {
         "slug": "type",
         "type": "text",
@@ -52,16 +32,83 @@
         "multiline": true,
         "default": "Task"
       },
-      { "slug": "responsible-employee", "type": "lookup", "title": {"en": "Responsible", "fa": "مسئول"}, "target": "organization.employee" },
-      { "slug": "due-date", "type": "datetime", "title": {"en": "Due", "fa": "سررسید"} },
-      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "default": "Open" },
-      { "slug": "completed-date", "type": "datetime", "title": {"en": "Completed at", "fa": "زمان تکمیل"} }
+      { "slug": "responsible-employee", "type": "lookup", "title": { "en": "Responsible", "fa": "مسئول" }, "target": "organization.employee" },
+      { "slug": "due-date", "type": "datetime", "title": { "en": "Due", "fa": "سررسید" } },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Open" },
+      { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "DisciplineWorkspace.View"}] },
-      "gates": { "create": {"permission": "DisciplineWorkspace.Create"}, "edit": {"permission": "DisciplineWorkspace.Edit"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "DisciplineWorkspace.View" }] },
+      "gates": { "create": { "permission": "DisciplineWorkspace.Create" }, "edit": { "permission": "DisciplineWorkspace.Edit" } }
+    },
+    "list": {
+      "dw-tasks": {
+        "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
+        "table": "data-grid",
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "width": 120,
+        "columns": [
+          { "key": "type", "type": "badge", "header": null },
+          { "key": "title", "width": 260, "header": null },
+          { "key": "project", "width": 160, "header": null },
+          { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
+          { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "type": "date" },
+          { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" }, "header": null },
+          { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
+          {
+            "key": "_actions",
+            "header": { "en": "Status", "fa": "وضعیت" },
+            "type": "actions",
+            "width": 280,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post" },
+              { "key": "progress", "label": { "en": "In progress", "fa": "در جریان" }, "url": "/a/discipline-task-in-progress", "method": "post" },
+              { "key": "done", "label": { "en": "Completed", "fa": "تکمیل" }, "url": "/a/discipline-task-completed", "method": "post" }
+            ]
+          }
+        ],
+        "args": { "id": "tasks", "idField": "disciplineTaskId", "rowToneField": "overdue", "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] } }
+      }
+    },
+    "form": {
+      "discipline-task": {
+        "title": { "en": "Task", "fa": "وظیفه" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "name": { "en": "Add a task", "fa": "افزودن وظیفه" },
+        "description": { "en": "Add a task, activity or deliverable to a discipline workspace", "fa": "افزودن وظیفه، فعالیت یا خروجی به فضای کاری دیسیپلین" },
+        "actionKey": "discipline-task-add",
+        "save": {
+          "title": { "en": "Add a discipline task", "fa": "افزودن وظیفه دیسیپلین" },
+          "success": { "en": "Task added.", "fa": "وظیفه افزوده شد." },
+          "redirect": "/p/discipline-workspace?id={disciplineId}",
+          "handler": "record.create",
+          "gate": "create",
+          "map": {
+            "disciplineId": "discipline",
+            "title": "title",
+            "type": "type",
+            "projectId": "project",
+            "description": "description",
+            "responsibleEmployeeId": "responsible-employee",
+            "dueDate": "due-date"
+          },
+          "required": ["discipline", "title"]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
+          { "field": "type", "required": true },
+          { "field": "title", "kind": "text", "maxLength": 200 },
+          { "field": "description", "maxLength": 1000 },
+          { "field": "project", "optionsFrom": "report-projects" },
+          { "field": "responsible-employee", "optionsFrom": "team-employees", "searched": true },
+          { "field": "due-date", "kind": "date" }
+        ]
+      }
     }
   }
 }

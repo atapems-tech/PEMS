@@ -127,24 +127,3 @@ public class PartCatalogueTypeDesignation : BaseEntity
     public bool IsActive { get; set; } = true;
 }
 
-/// <summary>Section → Commodity Group1 مجاز (قابل‌ویرایش؛ بدون ردیف برای یک Section یعنی همه‌ی گروه‌ها).</summary>
-public class PartCatalogueSectionCommodityGroup : BaseEntity
-{
-    public int SectionCommodityGroupId { get; set; }
-    public int SectionId { get; set; }
-    public PartCatalogueSection? Section { get; set; }
-    public int CommodityGroupId { get; set; }
-    public PartCatalogueCommodityGroup? CommodityGroup { get; set; }
-    public bool NeedsConfirmation { get; set; }
-}
-
-/// <summary>Commodity Group1 → Group2 مجاز (بدون ردیف یعنی همه‌ی گروه‌ها).</summary>
-public class PartCatalogueCommodityGroupChild : BaseEntity
-{
-    public int CommodityGroupChildId { get; set; }
-    public int ParentGroupId { get; set; }
-    public PartCatalogueCommodityGroup? ParentGroup { get; set; }
-    public int ChildGroupId { get; set; }
-    public PartCatalogueCommodityGroup? ChildGroup { get; set; }
-    public bool NeedsConfirmation { get; set; }
-}

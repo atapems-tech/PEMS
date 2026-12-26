@@ -33,19 +33,3 @@ public class ProductionTargetConfiguration : IEntityTypeConfiguration<Production
     }
 }
 
-public class ProductionDowntimeEventConfiguration : IEntityTypeConfiguration<ProductionDowntimeEvent>
-{
-    public void Configure(EntityTypeBuilder<ProductionDowntimeEvent> builder)
-    {
-        builder.ToTable("ProductionDowntimeEvents");
-        builder.HasKey(x => x.ProductionDowntimeEventId);
-
-        builder.Property(x => x.CauseCategory).HasMaxLength(30).IsRequired();
-
-        builder.HasIndex(x => x.ProductionRunId);
-        builder.HasIndex(x => x.ProductionWorkCenterId);
-        builder.HasIndex(x => x.StartTime);
-
-        builder.Restrict(x => x.ProductionRun, x => x.ProductionWorkCenter, x => x.Equipment, x => x.SourceWorkRequest, x => x.SourceWorkOrder);
-    }
-}

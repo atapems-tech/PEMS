@@ -135,10 +135,6 @@ public class PartCatalogueRequest : BaseEntity
 
     public ICollection<PartCatalogueRequestEquipment> Equipment { get; set; } = new List<PartCatalogueRequestEquipment>();
     public ICollection<PartCatalogueRequestAttribute> Attributes { get; set; } = new List<PartCatalogueRequestAttribute>();
-    public ICollection<PartCatalogueRequestNote> Notes { get; set; } = new List<PartCatalogueRequestNote>();
-    public ICollection<PartCatalogueRequestAttachment> Attachments { get; set; } = new List<PartCatalogueRequestAttachment>();
-    public ICollection<PartCatalogueRequestStep> Steps { get; set; } = new List<PartCatalogueRequestStep>();
-    public ICollection<PartCatalogueRequestApproval> Approvals { get; set; } = new List<PartCatalogueRequestApproval>();
 }
 
 /// <summary>۴ - Equipment of parts: تجهیز + تعداد نصب‌شده (یا متن آزاد وقتی Is New Equipment).</summary>
@@ -164,72 +160,3 @@ public class PartCatalogueRequestAttribute : BaseEntity
     public int SortOrder { get; set; }
 }
 
-/// <summary>۳۴ - توضیحات: پاسخ درخواست‌دهنده به برگشت‌ها + یادداشت بازبین‌ها (نمایش گام و نویسنده).</summary>
-public class PartCatalogueRequestNote : BaseEntity
-{
-    public int RequestNoteId { get; set; }
-    public int PartCatalogueRequestId { get; set; }
-    public PartCatalogueRequest? Request { get; set; }
-    public string Text { get; set; } = string.Empty;
-    public int AuthorEmployeeId { get; set; }
-    public Employee? Author { get; set; }
-    public string? StepKey { get; set; }
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
-}
-
-/// <summary>۲۶ - Document Attachment (چندفایل). Kind: Document | Drawing | Support (مستندات تأیید Change).</summary>
-public class PartCatalogueRequestAttachment : BaseEntity
-{
-    public int RequestAttachmentId { get; set; }
-    public int PartCatalogueRequestId { get; set; }
-    public PartCatalogueRequest? Request { get; set; }
-    public string FileName { get; set; } = string.Empty;
-
-    /// <summary>کلید ذخیره‌سازی از IFileStorageService (نام فیزیکی GUID).</summary>
-    public string StorageKey { get; set; } = string.Empty;
-    public string? ContentType { get; set; }
-    public long FileSize { get; set; }
-    public string? FileHash { get; set; }
-    public string Kind { get; set; } = "Document";
-    public int UploadedByEmployeeId { get; set; }
-    public DateTime UploadedDate { get; set; } = DateTime.Now;
-    public bool IsActive { get; set; } = true;
-}
-
-/// <summary>مسیر برنامه‌ریزی‌شده‌ی همین درخواست (Snapshot هنگام Submit): هر گام فعال یا با دلیل Skip می‌شود.</summary>
-public class PartCatalogueRequestStep : BaseEntity
-{
-    public const string Pending = "Pending";
-    public const string Active = "Active";
-    public const string Approved = "Approved";
-    public const string Skipped = "Skipped";
-
-    public int RequestStepId { get; set; }
-    public int PartCatalogueRequestId { get; set; }
-    public PartCatalogueRequest? Request { get; set; }
-    public string StepKey { get; set; } = string.Empty;
-    public int StepOrder { get; set; }
-    public string Status { get; set; } = Pending;
-    public string? SkipReason { get; set; }
-
-    /// <summary>برای گام‌های مبتنی بر مدیر: شخصِ حل‌شده (مدیر مستقیم/مافوق).</summary>
-    public int? AssignedEmployeeId { get; set; }
-    public DateTime? ActivatedDate { get; set; }
-    public DateTime? DecidedDate { get; set; }
-}
-
-/// <summary>تاریخچه‌ی تصمیم‌ها (Append-only): Submit/Approve/Return/Cancel/Resubmit/Skip/RegisterPartNumber/AdminOverride.</summary>
-public class PartCatalogueRequestApproval : BaseEntity
-{
-    public int RequestApprovalId { get; set; }
-    public int PartCatalogueRequestId { get; set; }
-    public PartCatalogueRequest? Request { get; set; }
-    public string? StepKey { get; set; }
-    public string Action { get; set; } = string.Empty;
-    public int ActorEmployeeId { get; set; }
-    public Employee? Actor { get; set; }
-    public string? Comment { get; set; }
-    public string? FromStatus { get; set; }
-    public string? ToStatus { get; set; }
-    public DateTime ActionDate { get; set; } = DateTime.Now;
-}

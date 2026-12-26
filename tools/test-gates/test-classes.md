@@ -4,10 +4,10 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 346 | 2484 |
-| source-scan | 101 | 785 |
-| in-memory | 125 | 992 |
-| host | 3 | 9 |
+| free | 352 | 2562 |
+| source-scan | 98 | 737 |
+| in-memory | 125 | 994 |
+| host | 3 | 8 |
 | sql | 39 | 188 |
 
 | Tier | File | Classes | Tests |
@@ -78,14 +78,14 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/DefinitionServiceTests.cs | DefinitionServiceTests | 37 |
 | free | Definitions/DefinitionStudioTests.cs | DefinitionStudioTests | 14 |
 | free | Definitions/DefinitionsApiControllerTests.cs | DefinitionsApiControllerTests | 9 |
-| free | Definitions/DerivedDataSourcesTests.cs | DerivedDataSourcesTests | 3 |
+| free | Definitions/DerivedDataSourcesTests.cs | DerivedDataSourcesTests | 5 |
 | free | Definitions/DesignerEditorsTests.cs | DesignerEditorsTests | 5 |
 | free | Definitions/DesignerStudioPagesTests.cs | DesignerStudioPagesTests | 6 |
 | free | Definitions/DisciplineDefinitionsTests.cs | DisciplineDefinitionsTests | 2 |
 | free | Definitions/DisciplineWorkspaceShippedTests.cs | DisciplineWorkspaceShippedTests | 6 |
 | free | Definitions/DocumentIntelligenceShippedTests.cs | DocumentIntelligenceShippedTests | 11 |
 | free | Definitions/DraftPreviewTests.cs | DraftPreviewTests | 9 |
-| free | Definitions/EditableModelsShippedTests.cs |  | 4 |
+| free | Definitions/EditableModelsShippedTests.cs |  | 5 |
 | free | Definitions/EngineGapsWave2bTests.cs | EngineGapsWave2bTests | 11 |
 | free | Definitions/EngineGapsWave2cTests.cs | EngineGapsWave2cTests | 6 |
 | free | Definitions/EngineInputsSpecTests.cs | EngineInputsSpecTests | 3 |
@@ -101,7 +101,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/EveryTextEditedTests.cs |  | 1 |
 | free | Definitions/ExecutiveDashboardShippedTests.cs | ExecutiveDashboardShippedTests | 10 |
 | free | Definitions/FailureModeCatalogShippedTests.cs | FailureModeCatalogShippedTests | 11 |
-| free | Definitions/FieldChoicesTests.cs | FieldChoicesTests | 3 |
+| free | Definitions/FieldChoicesTests.cs | FieldChoicesTests | 5 |
 | free | Definitions/FieldInputsWave2Tests.cs | FieldInputsWave2Tests | 10 |
 | free | Definitions/FieldMaskTests.cs | FieldMaskTests | 1 |
 | free | Definitions/FiguresProviderTests.cs | FiguresProviderTests | 4 |
@@ -121,6 +121,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/FormLinksTests.cs | FormLinksTests | 6 |
 | free | Definitions/FormLoadDefinitionsTests.cs | FormLoadDefinitionsTests | 1 |
 | free | Definitions/FormModesTests.cs | FormModesTests | 8 |
+| free | Definitions/FormOldNamesTests.cs | FormOldNamesTests | 3 |
 | free | Definitions/FormPanelsTests.cs | FormPanelsTests | 6 |
 | free | Definitions/FormReloadFieldTests.cs | FormReloadFieldTests | 3 |
 | free | Definitions/GenericCapabilityTests.cs | GenericCapabilityTests | 1 |
@@ -140,15 +141,17 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/LegacyFlowChangesTests.cs | LegacyFlowChangesTests | 9 |
 | free | Definitions/LegacyStagesTests.cs | LegacyStagesTests | 3 |
 | free | Definitions/LetterDefinitionsTests.cs | LetterDefinitionsTests | 6 |
+| free | Definitions/LetterModelShippedTests.cs | LetterModelShippedTests | 10 |
 | free | Definitions/LetterReadsShippedTests.cs | LetterReadsShippedTests | 12 |
 | free | Definitions/LetterSideModelsShippedTests.cs | LetterSideModelsShippedTests | 15 |
 | free | Definitions/LetterTemplateShippedTests.cs | LetterTemplateShippedTests | 4 |
 | free | Definitions/ListsAndFormsShippedTests.cs | ListsAndFormsShippedTests | 12 |
+| free | Definitions/MaintenanceCalendarShippedTests.cs | MaintenanceCalendarShippedTests | 7 |
 | free | Definitions/MaintenanceCalendarSpanTests.cs | MaintenanceCalendarSpanTests | 1 |
 | free | Definitions/MaintenanceHistoryImportShippedTests.cs | MaintenanceHistoryImportShippedTests | 8 |
 | free | Definitions/MaterialRequisitionDefinitionTests.cs | MaterialRequisitionDefinitionTests | 12 |
 | free | Definitions/ModelAdoptionTests.cs | ModelAdoptionTests | 12 |
-| free | Definitions/ModelAggregateTests.cs | ModelAggregateTests | 3 |
+| free | Definitions/ModelAggregateTests.cs | ModelAggregateTests | 4 |
 | free | Definitions/ModelDefaultsTests.cs | ModelDefaultsTests | 24 |
 | free | Definitions/ModelEnginesTests.cs | ModelEnginesTests | 9 |
 | free | Definitions/ModelEntityLookupTests.cs | ModelEntityLookupTests | 7 |
@@ -205,6 +208,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/PageFilterChoicesTests.cs | PageFilterChoicesTests | 5 |
 | free | Definitions/PageRendererTests.cs | PageRendererTests | 15 |
 | free | Definitions/ParameterSettingsTests.cs | ParameterSettingsTests | 7 |
+| free | Definitions/ParameterStagesTests.cs | ParameterStagesTests | 3 |
+| free | Definitions/ParameterTextsTests.cs |  | 9 |
 | free | Definitions/PartCatalogueSettingsShippedTests.cs | PartCatalogueSettingsShippedTests | 5 |
 | free | Definitions/PdfLayoutRendererTests.cs | PdfLayoutRendererTests | 5 |
 | free | Definitions/PermitModelsShippedTests.cs | PermitModelsShippedTests | 14 |
@@ -265,13 +270,13 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordTypeModelLookupTests.cs | RecordTypeModelLookupTests | 3 |
 | free | Definitions/RecordTypeTests.cs | RecordTypeTests | 13 |
 | free | Definitions/RecordViewTests.cs | RecordViewTests | 22 |
-| free | Definitions/RecordWhereTests.cs | RecordWhereTests | 13 |
+| free | Definitions/RecordWhereTests.cs | RecordWhereTests | 14 |
 | free | Definitions/RecordWritesSqlTests.cs | RecordWritesSqlTests | 1 |
 | free | Definitions/RecordWritesTests.cs | RecordWritesTests | 6 |
 | free | Definitions/ReferenceDataTests.cs | ReferenceDataTests | 6 |
 | free | Definitions/RelationshipExplorerShippedTests.cs | RelationshipExplorerShippedTests | 10 |
 | free | Definitions/RelationshipShippedTests.cs | RelationshipShippedTests | 14 |
-| free | Definitions/ReliabilityShippedTests.cs | ReliabilityShippedTests | 12 |
+| free | Definitions/ReliabilityShippedTests.cs | ReliabilityShippedTests | 14 |
 | free | Definitions/ReplenishmentSendShippedTests.cs | ReplenishmentSendShippedTests | 3 |
 | free | Definitions/ReplenishmentShippedTests.cs | ReplenishmentShippedTests | 21 |
 | free | Definitions/RichTextFieldTests.cs | RichTextFieldTests | 10 |
@@ -327,6 +332,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/WorkOrderChildRowsShippedTests.cs | WorkOrderChildRowsShippedTests | 6 |
 | free | Definitions/WorkOrderMaterialRequestShippedTests.cs | WorkOrderMaterialRequestShippedTests | 6 |
 | free | Definitions/WorkOrderNumberSchemeTests.cs | WorkOrderNumberSchemeTests | 4 |
+| free | Definitions/WorkOrderPhaseAccessShippedTests.cs | WorkOrderPhaseAccessShippedMatrixTests, WorkOrderPhaseAccessShippedTests | 37 |
 | free | Definitions/WorkbookAndImportTests.cs | WorkbookAndImportTests | 12 |
 | free | Definitions/WorkflowDefinitionKindTests.cs | WorkflowDefinitionKindTests | 3 |
 | free | Definitions/WorkflowRowsTests.cs | WorkflowRowsTests | 4 |
@@ -360,7 +366,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Workflow/WorkflowComponentsTests.cs | WorkflowComponentsTests | 2 |
 | host | Api/OpenApiDocumentTests.cs | OpenApiDocumentTests | 3 |
 | host | Security/FileSecurityHttpTests.cs | FileSecurityHttpTests | 4 |
-| host | Ui/SharedPartialsGoldenTests.cs | SharedPartialsGoldenTests | 2 |
+| host | Ui/SharedPartialsGoldenTests.cs | SharedPartialsGoldenTests | 1 |
 | in-memory | Authorization/AIPipelineAuthorizationTests.cs | AIPipelineAuthorizationTests | 1 |
 | in-memory | Authorization/AccessControlParityTests.cs | AccessControlParityTests | 5 |
 | in-memory | Authorization/AccessControlScopeAndSoDTests.cs | AccessControlScopeAndSoDTests | 12 |
@@ -485,7 +491,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Security/SwitchedOffAccountTests.cs | SwitchedOffAccountTests | 2 |
 | in-memory | Web/DocumentLinksTests.cs | DocumentLinksTests | 4 |
 | in-memory | Web/DynamicSidebarTests.cs | DynamicSidebarTests | 10 |
-| in-memory | Web/MenuVisibilityTests.cs | MenuVisibilityTests | 7 |
+| in-memory | Web/MenuVisibilityTests.cs | MenuVisibilityTests | 9 |
 | source-scan | Common/JalaliDateTests.cs | JalaliDateTests | 3 |
 | source-scan | Definitions/AssetsInstrumentShippedTests.cs | AssetsInstrumentShippedTests | 14 |
 | source-scan | Definitions/AssetsLocationShippedTests.cs | AssetsLocationShippedTests | 13 |
@@ -507,19 +513,18 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/HelpSeedTests.cs | HelpSeedTests | 10 |
 | source-scan | Definitions/HomePagesShippedTests.cs | HomePagesShippedTests | 13 |
 | source-scan | Definitions/JobPlanModelShippedTests.cs | JobPlanModelShippedTests | 6 |
-| source-scan | Definitions/LetterModelShippedTests.cs | LetterModelShippedTests | 10 |
 | source-scan | Definitions/LostLinksShippedTests.cs | LostLinksShippedTests | 9 |
-| source-scan | Definitions/MaintenanceCalendarShippedTests.cs | MaintenanceCalendarShippedTests | 7 |
 | source-scan | Definitions/MocDefinitionTests.cs | MocDefinitionTests | 3 |
+| source-scan | Definitions/ModelArrangementsTests.cs | ModelArrangementsTests | 7 |
 | source-scan | Definitions/ModelBasisTests.cs | ModelBasisTests | 10 |
-| source-scan | Definitions/ModelSectionsTests.cs | ModelSectionsTests | 7 |
+| source-scan | Definitions/ModelSectionsTests.cs | ModelSectionsTests | 11 |
 | source-scan | Definitions/ModuleContentsShippedTests.cs | ModuleContentsShippedTests | 3 |
 | source-scan | Definitions/PartCatalogueAccessShippedTests.cs | PartCatalogueAccessShippedTests | 6 |
 | source-scan | Definitions/PartCatalogueDuplicatesShippedTests.cs | PartCatalogueDuplicatesShippedTests | 7 |
 | source-scan | Definitions/PartCatalogueLookupsShippedTests.cs | PartCatalogueLookupsShippedTests | 9 |
 | source-scan | Definitions/PartCatalogueRequestShippedTests.cs |  | 13 |
 | source-scan | Definitions/PipelineDiagnosticsTests.cs | PipelineDiagnosticsTests | 7 |
-| source-scan | Definitions/PipelinePermissionTests.cs | PipelinePermissionTests | 5 |
+| source-scan | Definitions/PipelinePermissionTests.cs | PipelinePermissionTests | 6 |
 | source-scan | Definitions/PurchaseOrderShippedTests.cs | PurchaseOrderShippedTests | 10 |
 | source-scan | Definitions/RecordIndexQueueTests.cs | RecordIndexQueueTests | 3 |
 | source-scan | Definitions/RecordNumbersTests.cs | RecordNumbersTests, W2Owner | 12 |
@@ -534,7 +539,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/TypedSearchTests.cs | TypedSearchTests | 12 |
 | source-scan | Definitions/VdrReportShippedTests.cs | VdrReportShippedTests | 9 |
 | source-scan | Definitions/Wave2gVdrTests.cs | Wave2gVdrTests | 2 |
-| source-scan | Definitions/WorkOrderPhaseAccessShippedTests.cs | WorkOrderPhaseAccessShippedMatrixTests, WorkOrderPhaseAccessShippedTests | 37 |
 | source-scan | Definitions/WorkRequestModelShippedTests.cs | WorkRequestModelShippedTests | 13 |
 | source-scan | Deployment/AccountSafetyOfMigrationsAndPipelinesTests.cs | AccountSafetyOfMigrationsAndPipelinesTests | 3 |
 | source-scan | Deployment/DeployWorkflowShellTests.cs | DeployWorkflowShellTests | 2 |
@@ -544,7 +548,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Deployment/OfflineAssetsTests.cs | OfflineAssetsTests | 3 |
 | source-scan | Engineering/VdrMoreActionsTests.cs | VdrMoreActionsTests | 1 |
 | source-scan | Expressions/ExpressionEngineTests.cs | ExpressionEngineTests | 11 |
-| source-scan | Expressions/ExpressionLinqTests.cs | ExpressionLinqTests, Row | 3 |
 | source-scan | Licensing/ActivationFlowTests.cs | ActivationFlowTests | 20 |
 | source-scan | Licensing/SealTests.cs | SealTests | 12 |
 | source-scan | Licensing/SurfaceAndPackageTests.cs | SurfaceAndPackageTests | 10 |
@@ -571,13 +574,13 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Web/NoBrowserPopupScriptTests.cs | NoBrowserPopupScriptTests | 2 |
 | source-scan | Web/NoNativeDateTimeInputTests.cs | NoNativeDateTimeInputTests | 1 |
 | source-scan | Web/PersianMessagesAndTitlesTests.cs | PersianMessagesAndTitlesTests | 13 |
-| source-scan | Web/PremiumGlassSystemTests.cs | PremiumGlassSystemTests | 11 |
+| source-scan | Web/PremiumGlassSystemTests.cs | PremiumGlassSystemTests | 9 |
 | source-scan | Web/ProjectAndVendorCreateValidationTests.cs | ProjectAndVendorCreateValidationTests | 3 |
 | source-scan | Web/SearchProviderUrlTests.cs | SearchProviderUrlTests | 2 |
 | source-scan | Web/SearchableSelectTests.cs | SearchableSelectTests | 4 |
 | source-scan | Web/ShellAccessibilityTests.cs | ShellAccessibilityTests | 7 |
 | source-scan | Web/SidebarActiveMarkerTests.cs | SidebarActiveMarkerTests | 3 |
-| source-scan | Web/SiteWideUiSystemTests.cs | SiteWideUiSystemTests | 6 |
+| source-scan | Web/SiteWideUiSystemTests.cs | SiteWideUiSystemTests | 5 |
 | source-scan | Web/SkeletonComponentTests.cs | SkeletonComponentTests | 9 |
 | source-scan | Web/StatGridAndModalTextsTests.cs | StatGridAndModalTextsTests | 2 |
 | source-scan | Web/StatusPageTests.cs | StatusPageTests | 3 |

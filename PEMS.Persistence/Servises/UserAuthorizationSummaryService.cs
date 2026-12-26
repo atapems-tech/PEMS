@@ -32,20 +32,15 @@ public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
             .OrderBy(p => p.ResourceName).ThenBy(p => p.ActionName)
             .ToListAsync();
 
-        var rows = new List<EffectivePermissionDto>(permissions.Count);
-        foreach (var p in permissions)
+        var decisions = await _accessControlService.AuthorizeForRolesAsync(roleList, permissions);
+        return permissions.Zip(decisions, (p, decision) => new EffectivePermissionDto
         {
-            var decision = await _accessControlService.AuthorizeForRolesAsync(roleList, p.ResourceName, p.ActionName);
-            rows.Add(new EffectivePermissionDto
-            {
-                ResourceName = p.ResourceName,
-                ActionName = p.ActionName,
-                Allowed = decision.Allowed,
-                IsDestructive = p.IsDestructive,
-                Detail = decision.Detail
-            });
-        }
-        return rows;
+            ResourceName = p.ResourceName,
+            ActionName = p.ActionName,
+            Allowed = decision.Allowed,
+            IsDestructive = p.IsDestructive,
+            Detail = decision.Detail
+        }).ToList();
     }
 
     public async Task<List<SoDExposureDto>> GetSoDExposureForRolesAsync(IEnumerable<string> roles)
@@ -61,32 +56,16 @@ public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
         if (activePolicies.Count == 0 || roleList.Length == 0)
             return new List<SoDExposureDto>();
 
-        // طبق مستندسازی: این‌جا عمداً فقط دو طرف سیاست‌های فعال بررسی می‌شود (نه هر ۲۰۰+
-        // Permission) - سبک‌تر از GetEffectivePermissionsForRolesAsync کامل، چون فقط چند مجوز
-        // مشخص لازم است، نه کل کاتالوگ.
-        var relevantPermissionIds = activePolicies
-            .SelectMany(p => new[] { p.PermissionAId, p.PermissionBId })
-            .Distinct()
-            .ToList();
-
-        var relevantPermissions = await _context.Permissions
-            .Where(p => relevantPermissionIds.Contains(p.PermissionId))
-            .ToListAsync();
-
-        var allowedByPermissionId = new Dictionary<int, bool>();
-        foreach (var permission in relevantPermissions)
-        {
-            var decision = await _accessControlService.AuthorizeForRolesAsync(roleList, permission.ResourceName, permission.ActionName);
-            allowedByPermissionId[permission.PermissionId] = decision.Allowed;
-        }
+        // فقط دو طرف سیاست‌های فعال بررسی می‌شود، نه کل کاتالوگ
+        var sides = activePolicies.SelectMany(p => new[] { p.PermissionA!, p.PermissionB! }).DistinctBy(p => p.PermissionId).ToList();
+        var held = sides.Zip(await _accessControlService.AuthorizeForRolesAsync(roleList, sides)).Where(x => x.Second.Allowed).Select(x => x.First.PermissionId).ToHashSet();
 
         return activePolicies.Select(policy => new SoDExposureDto
         {
             PermissionAName = policy.PermissionA!.Name,
             PermissionBName = policy.PermissionB!.Name,
             PolicyDescription = policy.Description,
-            UserHoldsBoth = allowedByPermissionId.GetValueOrDefault(policy.PermissionAId) &&
-                            allowedByPermissionId.GetValueOrDefault(policy.PermissionBId)
+            UserHoldsBoth = held.Contains(policy.PermissionAId) && held.Contains(policy.PermissionBId)
         }).ToList();
     }
 }

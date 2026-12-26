@@ -3,10 +3,7 @@
   "key": "maintenance.evaluation-profile",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Evaluation profile",
-    "fa": "پروفایل ارزیابی"
-  },
+  "title": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
   "description": {
     "en": "How a measured variable is judged for a class of equipment, on the EvaluationProfiles table.",
     "fa": "چگونگی ارزیابی یک متغیر اندازه‌گیری برای یک کلاس تجهیز، روی جدول EvaluationProfiles."
@@ -16,19 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" },
+        "same": ["code", "name", "name-fa", "standard-reference", "equipment-class", "variable-type", "operating-condition", "version", "effective-from", "effective-to"],
         "write": true,
-        "columns": {
-          "code": "Code",
-          "name": "Name",
-          "name-fa": "NameFa",
-          "standard-reference": "StandardReferenceId",
-          "equipment-class": "EquipmentClassId",
-          "variable-type": "VariableType",
-          "operating-condition": "OperatingCondition",
-          "version": "Version",
-          "effective-from": "EffectiveFrom",
-          "effective-to": "EffectiveTo"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -124,17 +110,17 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "code", "kind": "text", "maxLength": 500, "span": null },
-          { "name": "name", "kind": "text", "maxLength": 500, "span": null },
-          { "name": "nameFa", "label": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 500 },
-          { "name": "variableType", "label": { "en": "Variable type", "fa": "نوع متغیر" }, "required": true, "maxLength": 500 },
-          { "name": "standardReferenceId", "label": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "kind": "select", "optionsFrom": "mmd-standards-choices" },
-          { "name": "equipmentClassId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "optionsFrom": "mmd-equipment-classes-choices" },
-          { "name": "operatingCondition", "label": { "en": "Operating condition", "fa": "شرایط بهره‌برداری" }, "maxLength": 500 },
-          { "name": "effectiveFrom", "label": { "en": "Effective from", "fa": "تاریخ اثر" }, "maxLength": 500 }
-        ],
-        "columns": 1
+          { "field": "code", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "name", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "name-fa", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "variable-type", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "standard-reference", "optionsFrom": "mmd-standards-choices" },
+          { "field": "equipment-class", "optionsFrom": "mmd-equipment-classes-choices" },
+          { "field": "operating-condition", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "effective-from", "kind": "text", "maxLength": 500 }
+        ]
       },
       "mmd-toggle-evaluation-profile-active": {
         "title": { "en": "Activate or deactivate evaluation profile", "fa": "فعال یا غیرفعال کردن پروفایل ارزیابی" },
@@ -151,16 +137,18 @@
     },
     "sources": {
       "mmd-equipment-classes-choices": {
-        "version": 1,
         "title": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
-        "description": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "assets.equipment-class", "label": "name" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "assets.equipment-class",
+        "label": "name"
       },
       "mmd-standards-choices": {
-        "version": 1,
         "title": { "en": "Standards", "fa": "استانداردها" },
-        "description": { "en": "Standards", "fa": "استانداردها" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.standard-reference", "label": "code" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.standard-reference",
+        "label": "code"
       }
     }
   }

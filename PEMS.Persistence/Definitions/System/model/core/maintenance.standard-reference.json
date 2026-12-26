@@ -3,10 +3,7 @@
   "key": "maintenance.standard-reference",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Standard reference",
-    "fa": "مرجع استاندارد"
-  },
+  "title": { "en": "Standard reference", "fa": "مرجع استاندارد" },
   "description": {
     "en": "The standards the maintenance data refers to, on the StandardReferences table.",
     "fa": "استانداردهایی که داده‌های نگهداری به آن‌ها ارجاع می‌دهد، روی جدول StandardReferences."
@@ -16,22 +13,22 @@
     "storage": {
       "adopt": {
         "table": { "name": "StandardReferences", "key": "StandardReferenceId" },
+        "same": [
+          "code",
+          "organization",
+          "standard-number",
+          "title",
+          "title-fa",
+          "category",
+          "description",
+          "is-system-default",
+          "edition",
+          "published-date",
+          "effective-from",
+          "effective-to",
+          "status"
+        ],
         "write": true,
-        "columns": {
-          "code": "Code",
-          "organization": "Organization",
-          "standard-number": "StandardNumber",
-          "title": "Title",
-          "title-fa": "TitleFa",
-          "category": "Category",
-          "description": "Description",
-          "is-system-default": "IsSystemDefault",
-          "edition": "Edition",
-          "published-date": "PublishedDate",
-          "effective-from": "EffectiveFrom",
-          "effective-to": "EffectiveTo",
-          "status": "Status"
-        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -120,15 +117,15 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "code", "maxLength": 500 },
-          { "name": "organization", "maxLength": 500 },
-          { "name": "standardNumber", "label": { "en": "Standard number", "fa": "شماره استاندارد" }, "required": true, "maxLength": 500 },
-          { "name": "title", "maxLength": 500 },
-          { "name": "category", "maxLength": 500 },
-          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
-        ],
-        "columns": 1
+          { "field": "code", "maxLength": 500 },
+          { "field": "organization", "maxLength": 500 },
+          { "field": "standard-number", "maxLength": 500 },
+          { "field": "title", "maxLength": 500 },
+          { "field": "category", "maxLength": 500 },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       },
       "mmd-toggle-standard-reference-active": {
         "title": { "en": "Activate or deactivate standard reference", "fa": "فعال یا غیرفعال کردن استاندارد مرجع" },

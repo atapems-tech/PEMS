@@ -3,10 +3,7 @@
   "key": "supply.supplier-audit",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ممیزی تأمین‌کننده",
-    "en": "Supplier audit"
-  },
+  "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
   "payload": {
     "model": {
       "module": "supply",

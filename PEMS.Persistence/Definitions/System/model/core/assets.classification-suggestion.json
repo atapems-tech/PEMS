@@ -3,10 +3,7 @@
   "key": "assets.classification-suggestion",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Equipment classification suggestion",
-    "fa": "پیشنهاد طبقه‌بندی تجهیز"
-  },
+  "title": { "en": "Equipment classification suggestion", "fa": "پیشنهاد طبقه‌بندی تجهیز" },
   "description": {
     "en": "A likely equipment class a person accepts or rejects; it is never written on the equipment before that.",
     "fa": "کلاس محتمل یک تجهیز که یک نفر آن را می‌پذیرد یا رد می‌کند؛ پیش از آن هرگز روی تجهیز نوشته نمی‌شود."
@@ -17,18 +14,9 @@
       "adopt": {
         "entity": "EquipmentClassificationSuggestion",
         "table": { "name": "EquipmentClassificationSuggestions", "key": "EquipmentClassificationSuggestionId" },
+        "same": ["equipment", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "review-comment"],
+        "columns": { "suggested-class": "SuggestedEquipmentClassId" },
         "write": true,
-        "columns": {
-          "equipment": "EquipmentId",
-          "suggested-class": "SuggestedEquipmentClassId",
-          "confidence": "Confidence",
-          "source": "Source",
-          "reason": "Reason",
-          "status": "Status",
-          "reviewed-by": "ReviewedBy",
-          "reviewed-at": "ReviewedAt",
-          "review-comment": "ReviewComment"
-        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -88,6 +76,45 @@
           "lookups": { "tagNumber": "equipment.tag-number", "suggestedEquipmentClassName": "suggested-class.name" },
           "as": { "suggestionId": "id", "equipmentId": "equipment" }
         }
+      },
+      "classification-review-queue-queue": {
+        "title": { "en": "Classification review queue", "fa": "صف بازبینی طبقه‌بندی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 50, "height": 560 },
+        "buttons": [
+          {
+            "key": "accept",
+            "label": { "en": "Accept", "fa": "پذیرش" },
+            "url": "/a/classification-accept",
+            "method": "post",
+            "confirm": { "en": "Accept this classification and apply it?", "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟" },
+            "showWhen": "row.status == 'PENDING'"
+          },
+          {
+            "key": "reject",
+            "url": "/a/classification-reject",
+            "method": "post",
+            "confirm": { "en": "Reject this suggestion?", "fa": "این پیشنهاد رد شود؟" },
+            "showWhen": "row.status == 'PENDING'"
+          }
+        ],
+        "buttonsWidth": 220,
+        "width": 130,
+        "columns": [
+          "tagNumber",
+          { "key": "equipmentName", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 200 },
+          { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
+          "discipline",
+          { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
+          { "key": "confidence", "width": 100 },
+          { "key": "source", "width": 110 },
+          { "key": "reason", "width": 260, "header": null },
+          { "key": "status", "width": 100, "header": null },
+          { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
+          { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
+        ],
+        "args": { "id": "queue", "url": "/d/classification-review-queue", "idField": "id" }
       }
     },
     "detail": {
@@ -108,63 +135,12 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
+              ]
             },
-            {
-              "id": "queue",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "queue",
-                "url": "/d/classification-review-queue?f.status={{params.status|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "tagNumber", "width": 130 },
-                  { "key": "equipmentName", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 200 },
-                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
-                  { "key": "discipline", "width": 130 },
-                  { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
-                  { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 100 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 110 },
-                  { "key": "reason", "width": 260 },
-                  { "key": "status", "width": 100 },
-                  { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
-                  { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
-                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "accept",
-                        "label": { "en": "Accept", "fa": "پذیرش" },
-                        "url": "/a/classification-accept",
-                        "method": "post",
-                        "confirm": { "en": "Accept this classification and apply it?", "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/a/classification-reject",
-                        "method": "post",
-                        "confirm": { "en": "Reject this suggestion?", "fa": "این پیشنهاد رد شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
+            { "id": "queue", "component": "def:classification-review-queue-queue", "inputs": { "asked": "?f.status={{params.status|url}}" } }
           ]
         },
         "reads": {
@@ -194,7 +170,6 @@
                 "as": "s",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "assets.classification-suggestion",
                   "match": { "id": "id" },
                   "where": { "status": "PENDING" },
                   "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
@@ -218,85 +193,60 @@
     },
     "sources": {
       "classification-pending-count": {
-        "version": 1,
         "title": { "en": "Pending suggestions", "fa": "پیشنهادهای در انتظار" },
-        "description": { "en": "Pending suggestions", "fa": "پیشنهادهای در انتظار" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "MaintenanceMasterData.View",
-          "parameters": { "recordType": "assets.classification-suggestion", "where": { "status": "PENDING" }, "measures": [{ "name": "pending", "fn": "count" }] }
-        }
+        "permission": "MaintenanceMasterData.View",
+        "provider": "record-aggregate",
+        "where": { "status": "PENDING" },
+        "measures": [{ "name": "pending", "fn": "count" }]
       },
       "classification-pending-by-confidence": {
-        "version": 1,
         "title": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
-        "description": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "MaintenanceMasterData.View",
-          "parameters": {
-            "recordType": "assets.classification-suggestion",
-            "groupBy": ["confidence"],
-            "where": { "status": "PENDING" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          }
-        }
+        "permission": "MaintenanceMasterData.View",
+        "provider": "record-aggregate",
+        "groupBy": ["confidence"],
+        "where": { "status": "PENDING" },
+        "measures": [{ "name": "count", "fn": "count" }]
       }
     },
     "actions": {
       "classification-accept": {
-        "version": 1,
         "title": { "en": "Accept a classification suggestion", "fa": "پذیرش پیشنهاد طبقه‌بندی" },
-        "description": { "en": "Accept a classification suggestion", "fa": "پذیرش پیشنهاد طبقه‌بندی" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "MaintenanceMasterData.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "s",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.classification-suggestion",
-                  "match": { "id": "id" },
-                  "where": { "status": "PENDING" },
-                  "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
-                },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "equipment",
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "assets.equipment",
-                  "where": { "id": "param:equipment", "equipment-class": null },
-                  "set": {
-                    "equipment-class": "values.class",
-                    "classification-confidence": "values.confidence",
-                    "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'"
-                  }
-                },
-                "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
-              },
-              {
-                "as": "done",
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "assets.classification-suggestion",
-                  "where": { "id": "param:id", "status": "PENDING" },
-                  "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
-                },
-                "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
-              }
-            ]
+        "permission": "MaintenanceMasterData.Edit",
+        "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تایید و اعمال شد." },
+        "redirect": "/p/classification-review-queue",
+        "redirectBack": true,
+        "steps": [
+          {
+            "as": "s",
+            "handler": "record.read",
+            "parameters": {
+              "match": { "id": "id" },
+              "where": { "status": "PENDING" },
+              "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+            },
+            "values": { "id": "field:id" }
           },
-          "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تایید و اعمال شد." },
-          "redirect": "/p/classification-review-queue",
-          "redirectBack": true
-        }
+          {
+            "as": "equipment",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "where": { "id": "param:equipment", "equipment-class": null },
+              "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" }
+            },
+            "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
+          },
+          {
+            "as": "done",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "assets.classification-suggestion",
+              "where": { "id": "param:id", "status": "PENDING" },
+              "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" }
+            },
+            "values": { "id": "field:id", "comment": "field:comment", "reviewer": "context:userName" }
+          }
+        ]
       }
     }
   }

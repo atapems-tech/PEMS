@@ -3,10 +3,7 @@
   "key": "supply.mr-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "MR item",
-    "fa": "قلم MR"
-  },
+  "title": { "en": "MR item", "fa": "قلم MR" },
   "description": {
     "en": "One item line of a material requisition on the MaterialRequisitionItems table, with the registered part it names (a stock item or an approved catalogue part) and the procurement demand it came from.",
     "fa": "یک ردیف قلم درخواست خرید روی جدول MaterialRequisitionItems، با قطعه‌ی ثبت‌شده‌ی آن (قلم انبار یا قطعه‌ی تأییدشده‌ی کاتالوگ) و تقاضای خریدی که از آن آمده است."
@@ -17,18 +14,15 @@
       "adopt": {
         "entity": "MaterialRequisitionItem",
         "table": { "name": "MaterialRequisitionItems", "key": "MRItemId" },
-        "write": true,
+        "same": ["part-number", "quantity", "unit", "remarks"],
         "columns": {
           "requisition": "MRId",
           "description": "ItemDescription",
-          "part-number": "PartNumber",
           "material-item": "MaterialItemId",
           "catalogue-request": "PartCatalogueRequestId",
-          "demand": "ProcurementDemandId",
-          "quantity": "Quantity",
-          "unit": "Unit",
-          "remarks": "Remarks"
+          "demand": "ProcurementDemandId"
         },
+        "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

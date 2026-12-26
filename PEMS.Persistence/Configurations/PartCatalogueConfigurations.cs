@@ -130,47 +130,6 @@ public class PartCatalogueTypeDesignationConfiguration : IEntityTypeConfiguratio
     }
 }
 
-public class PartCatalogueSectionCommodityGroupConfiguration : IEntityTypeConfiguration<PartCatalogueSectionCommodityGroup>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueSectionCommodityGroup> b)
-    {
-        b.ToTable("PartCatalogueSectionCommodityGroups");
-        b.HasKey(x => x.SectionCommodityGroupId);
-        b.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
-        b.Restrict(x => x.CommodityGroup);
-        b.HasIndex(x => new { x.SectionId, x.CommodityGroupId }).IsUnique();
-    }
-}
-
-public class PartCatalogueCommodityGroupChildConfiguration : IEntityTypeConfiguration<PartCatalogueCommodityGroupChild>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueCommodityGroupChild> b)
-    {
-        b.ToTable("PartCatalogueCommodityGroupChildren");
-        b.HasKey(x => x.CommodityGroupChildId);
-        b.HasOne(x => x.ParentGroup).WithMany().HasForeignKey(x => x.ParentGroupId).OnDelete(DeleteBehavior.Cascade);
-        b.Restrict(x => x.ChildGroup);
-        b.HasIndex(x => new { x.ParentGroupId, x.ChildGroupId }).IsUnique();
-    }
-}
-
-public class PartCatalogueWorkflowStepConfiguration : IEntityTypeConfiguration<PartCatalogueWorkflowStep>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueWorkflowStep> b)
-    {
-        b.ToTable("PartCatalogueWorkflowSteps");
-        b.HasKey(x => x.WorkflowStepId);
-        b.Property(x => x.StepKey).HasMaxLength(50).IsRequired();
-        b.Property(x => x.NameEn).HasMaxLength(150).IsRequired();
-        b.Property(x => x.NameFa).HasMaxLength(150).IsRequired();
-        b.Property(x => x.Kind).HasMaxLength(20).IsRequired();
-        b.Property(x => x.ApproverSource).HasMaxLength(30).IsRequired();
-        b.Property(x => x.ConditionKey).HasMaxLength(40).IsRequired();
-        b.HasIndex(x => x.StepKey).IsUnique();
-        b.HasIndex(x => x.StepOrder);
-    }
-}
-
 public class PartCatalogueApproverAssignmentConfiguration : IEntityTypeConfiguration<PartCatalogueApproverAssignment>
 {
     public void Configure(EntityTypeBuilder<PartCatalogueApproverAssignment> b)
@@ -180,18 +139,6 @@ public class PartCatalogueApproverAssignmentConfiguration : IEntityTypeConfigura
         b.Property(x => x.StepKey).HasMaxLength(50).IsRequired();
         b.Restrict(x => x.Employee);
         b.HasIndex(x => new { x.StepKey, x.EmployeeId }).IsUnique();
-    }
-}
-
-public class PartCatalogueOrgLinkConfiguration : IEntityTypeConfiguration<PartCatalogueOrgLink>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueOrgLink> b)
-    {
-        b.ToTable("PartCatalogueOrgLinks");
-        b.HasKey(x => x.OrgLinkId);
-        b.Restrict(x => x.Employee);
-        b.HasOne(x => x.Manager).WithMany().HasForeignKey(x => x.ManagerEmployeeId).OnDelete(DeleteBehavior.Restrict);
-        b.HasIndex(x => x.EmployeeId).IsUnique();
     }
 }
 
@@ -269,69 +216,6 @@ public class PartCatalogueRequestAttributeConfiguration : IEntityTypeConfigurati
     }
 }
 
-public class PartCatalogueRequestNoteConfiguration : IEntityTypeConfiguration<PartCatalogueRequestNote>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestNote> b)
-    {
-        b.ToTable("PartCatalogueRequestNotes");
-        b.HasKey(x => x.RequestNoteId);
-        b.Property(x => x.Text).HasMaxLength(2000).IsRequired();
-        b.Property(x => x.StepKey).HasMaxLength(50);
-        b.HasOne(x => x.Request).WithMany(r => r.Notes).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Author).WithMany().HasForeignKey(x => x.AuthorEmployeeId).OnDelete(DeleteBehavior.Restrict);
-        b.HasIndex(x => x.PartCatalogueRequestId);
-    }
-}
-
-public class PartCatalogueRequestAttachmentConfiguration : IEntityTypeConfiguration<PartCatalogueRequestAttachment>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestAttachment> b)
-    {
-        b.ToTable("PartCatalogueRequestAttachments");
-        b.HasKey(x => x.RequestAttachmentId);
-        b.Property(x => x.FileName).HasMaxLength(260).IsRequired();
-        b.Property(x => x.StorageKey).HasMaxLength(300).IsRequired();
-        b.Property(x => x.ContentType).HasMaxLength(150);
-        b.Property(x => x.FileHash).HasMaxLength(100);
-        b.Property(x => x.Kind).HasMaxLength(20).IsRequired();
-        b.HasOne(x => x.Request).WithMany(r => r.Attachments).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasIndex(x => x.PartCatalogueRequestId);
-    }
-}
-
-public class PartCatalogueRequestStepConfiguration : IEntityTypeConfiguration<PartCatalogueRequestStep>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestStep> b)
-    {
-        b.ToTable("PartCatalogueRequestSteps");
-        b.HasKey(x => x.RequestStepId);
-        b.Property(x => x.StepKey).HasMaxLength(50).IsRequired();
-        b.Property(x => x.Status).HasMaxLength(20).IsRequired();
-        b.Property(x => x.SkipReason).HasMaxLength(200);
-        b.HasOne(x => x.Request).WithMany(r => r.Steps).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasIndex(x => new { x.PartCatalogueRequestId, x.StepOrder });
-        // صف «در انتظار اقدام من»: گام Active با گیرنده‌ی مشخص
-        b.HasIndex(x => new { x.Status, x.StepKey, x.AssignedEmployeeId });
-    }
-}
-
-public class PartCatalogueRequestApprovalConfiguration : IEntityTypeConfiguration<PartCatalogueRequestApproval>
-{
-    public void Configure(EntityTypeBuilder<PartCatalogueRequestApproval> b)
-    {
-        b.ToTable("PartCatalogueRequestApprovals");
-        b.HasKey(x => x.RequestApprovalId);
-        b.Property(x => x.StepKey).HasMaxLength(50);
-        b.Property(x => x.Action).HasMaxLength(30).IsRequired();
-        b.Property(x => x.Comment).HasMaxLength(2000);
-        b.Property(x => x.FromStatus).HasMaxLength(20);
-        b.Property(x => x.ToStatus).HasMaxLength(20);
-        b.HasOne(x => x.Request).WithMany(r => r.Approvals).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Actor).WithMany().HasForeignKey(x => x.ActorEmployeeId).OnDelete(DeleteBehavior.Restrict);
-        b.HasIndex(x => x.PartCatalogueRequestId);
-    }
-}
-
 public class WorkflowActorResponsibilityConfiguration : IEntityTypeConfiguration<WorkflowActorResponsibility>
 {
     public void Configure(EntityTypeBuilder<WorkflowActorResponsibility> b)
@@ -362,19 +246,6 @@ public class WorkflowActorResponsibilityPositionConfiguration : IEntityTypeConfi
         b.HasOne(x => x.Responsibility).WithMany(x => x.Positions).HasForeignKey(x => x.WorkflowActorResponsibilityId).OnDelete(DeleteBehavior.Cascade);
         b.Restrict(x => x.Position);
         b.HasIndex(x => new { x.WorkflowActorResponsibilityId, x.PositionId }).IsUnique();
-    }
-}
-
-public class CommodityGroupResponsibleConfiguration : IEntityTypeConfiguration<CommodityGroupResponsible>
-{
-    public void Configure(EntityTypeBuilder<CommodityGroupResponsible> b)
-    {
-        b.ToTable("CommodityGroupResponsibles");
-        b.HasKey(x => x.CommodityGroupResponsibleId);
-        b.Property(x => x.ResponsibilityKey).HasMaxLength(100).IsRequired();
-        b.Property(x => x.Notes).HasMaxLength(500);
-        b.Restrict(x => x.CommodityGroup, x => x.Position, x => x.Employee);
-        b.HasIndex(x => new { x.ResponsibilityKey, x.CommodityGroupId });
     }
 }
 

@@ -3,30 +3,17 @@
   "key": "production.loss",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "افت تولید",
-    "en": "Production loss"
-  },
-  "description": {
-    "fa": "افت‌های یک اجرا روی جدول ProductionLosses با دسته‌ی آن.",
-    "en": "The losses of a run on the ProductionLosses table with their category."
-  },
+  "title": { "fa": "افت تولید", "en": "Production loss" },
+  "description": { "fa": "افت‌های یک اجرا روی جدول ProductionLosses با دسته‌ی آن.", "en": "The losses of a run on the ProductionLosses table with their category." },
   "payload": {
     "model": { "module": "production", "slug": "loss", "titleField": "quantity" },
     "storage": {
       "adopt": {
         "entity": "ProductionLoss",
         "table": { "name": "ProductionLosses", "key": "ProductionLossId" },
+        "same": ["quantity", "uom", "employee", "transaction-date", "notes"],
+        "columns": { "run": "ProductionRunId", "category": "LossCategory" },
         "write": true,
-        "columns": {
-          "run": "ProductionRunId",
-          "quantity": "Quantity",
-          "uom": "UomId",
-          "category": "LossCategory",
-          "employee": "EmployeeId",
-          "transaction-date": "TransactionDate",
-          "notes": "Notes"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -183,7 +170,6 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "production.loss",
                 "gate": "create",
                 "map": { "productionRunId": "run", "quantity": "quantity", "uomId": "uom", "lossCategory": "category", "notes": "notes", "employeeId": "employee" }
               },
@@ -207,14 +193,14 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "productionRunId", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true },
+          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
           "quantity",
-          { "name": "uomId", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "production-uoms" },
-          { "name": "lossCategory", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "required": true, "optionsFrom": "production.loss.category.options" },
-          { "name": "notes", "kind": "text", "span": null }
-        ],
-        "columns": 1
+          { "field": "uom", "optionsFrom": "production-uoms" },
+          { "field": "category", "name": "lossCategory" },
+          { "field": "notes", "kind": "text", "span": null }
+        ]
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "help.category",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دسته‌ی راهنما",
-    "en": "Help category"
-  },
+  "title": { "fa": "دسته‌ی راهنما", "en": "Help category" },
   "description": {
     "fa": "دسته‌های مرکز راهنما روی جدول HelpCategories (فقط خواندنی): فیلتر مرکز راهنما و دسته‌ی هر مقاله.",
     "en": "The categories of the Help Center on the HelpCategories table (read only): the filter of the Help Center and the category of an article."
@@ -16,7 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpCategories", "key": "HelpCategoryId" },
-        "columns": { "code": "Code", "name": "NameEn", "name-fa": "NameFa", "icon": "IconCssClass", "display-order": "DisplayOrder" },
+        "same": ["code", "name-fa", "display-order"],
+        "columns": { "name": "NameEn", "icon": "IconCssClass" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -31,22 +29,13 @@
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "sources": {
       "help-categories": {
-        "version": 1,
         "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },
-        "description": { "en": "Help categories", "fa": "دسته‌های راهنما" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "help.category",
-            "fields": ["name", "display-order"],
-            "where": { "is-active": true },
-            "sort": ["display-order"],
-            "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
-            "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
-            "as": { "value": "id" }
-          }
-        }
+        "fields": ["name", "display-order"],
+        "where": { "is-active": true },
+        "sort": ["display-order"],
+        "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
+        "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
+        "as": { "value": "id" }
       }
     }
   }

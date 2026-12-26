@@ -3,10 +3,7 @@
   "key": "assets.equipment-criticality",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بحرانیت تجهیز",
-    "en": "Equipment criticality"
-  },
+  "title": { "fa": "بحرانیت تجهیز", "en": "Equipment criticality" },
   "description": {
     "en": "The published criticality class of an equipment on the EquipmentCriticalities table: one active row per equipment, written by the quick assessment and by an approved criticality assessment.",
     "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities: برای هر تجهیز یک ردیف فعال، که ارزیابی سریع و ارزیابی تاییدشده آن را می‌نویسند."
@@ -17,18 +14,10 @@
     "storage": {
       "adopt": {
         "table": { "name": "EquipmentCriticalities", "key": "EquipmentCriticalityId" },
-        "columns": {
-          "equipment": "EquipmentId",
-          "criticality-class": "CriticalityClass",
-          "risk-level": "RiskLevel",
-          "safety-impact": "SafetyImpact",
-          "production-impact": "ProductionImpact",
-          "environment-impact": "EnvironmentImpact",
-          "description": "Description"
-        },
+        "entity": "EquipmentCriticality",
+        "same": ["equipment", "criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", "description"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-        "write": true,
-        "entity": "EquipmentCriticality"
+        "write": true
       }
     },
     "fields": [
@@ -111,53 +100,20 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "assets.equipment-criticality",
-                "gate": "assess",
-                "map": {
-                  "equipment": "equipment",
-                  "criticalityClass": "criticality-class",
-                  "riskLevel": "risk-level",
-                  "safetyImpact": "safety-impact",
-                  "productionImpact": "production-impact",
-                  "environmentImpact": "environment-impact",
-                  "description": "description"
-                }
-              },
-              "values": {
-                "id": "literal:",
-                "equipment": "field:equipmentId",
-                "criticalityClass": "field:criticalityClass",
-                "riskLevel": "field:riskLevel",
-                "safetyImpact": "field:safetyImpact",
-                "productionImpact": "field:productionImpact",
-                "environmentImpact": "field:environmentImpact",
-                "description": "field:description"
-              }
+              "writes": ["criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", "description"],
+              "parameters": { "gate": "assess", "map": { "equipment": "equipment" } },
+              "values": { "id": "literal:", "equipment": "field:equipmentId" }
             }
           ]
         },
         "fields": [
-          {
-            "name": "equipmentId",
-            "label": { "en": "Equipment", "fa": "تجهیز" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "equipment-options",
-            "searched": true
-          },
-          {
-            "name": "criticalityClass",
-            "label": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "assets.equipment-criticality.criticality-class.options"
-          },
-          { "name": "riskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" }, "kind": "select", "optionsFrom": "assets.equipment-criticality.risk-level.options" },
-          { "name": "safetyImpact", "label": { "en": "Safety impact", "fa": "اثر ایمنی" }, "maxLength": 500 },
-          { "name": "productionImpact", "label": { "en": "Production impact", "fa": "اثر تولید" }, "maxLength": 500 },
-          { "name": "environmentImpact", "label": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "maxLength": 500 },
-          { "name": "description", "kind": "textArea", "maxLength": 2000, "span": null }
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "criticality-class", "label": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": null },
+          { "field": "risk-level", "maxLength": null },
+          { "field": "safety-impact", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "production-impact", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "environment-impact", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }
         ]
       }
     },
@@ -179,20 +135,16 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Equipment criticality classes (A = critical, B = important, C = normal) set the maintenance priority, following ISO 55000 / RCM.",
-                      "fa": "کلاس‌های بحرانی بودن تجهیز (A = بحرانی، B = مهم، C = عادی) اولویت نگهداری را بر پایه‌ی ISO 55000 / RCM تعیین می‌کنند."
-                    }
-                  },
-                  { "type": "link", "href": "/f/equipment-criticality-assess", "text": { "en": "Assess an equipment", "fa": "ارزیابی تجهیز" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Equipment criticality classes (A = critical, B = important, C = normal) set the maintenance priority, following ISO 55000 / RCM.",
+                    "fa": "کلاس‌های بحرانی بودن تجهیز (A = بحرانی، B = مهم، C = عادی) اولویت نگهداری را بر پایه‌ی ISO 55000 / RCM تعیین می‌کنند."
+                  }
+                },
+                { "type": "link", "href": "/f/equipment-criticality-assess", "text": { "en": "Assess an equipment", "fa": "ارزیابی تجهیز" } }
+              ]
             },
             {
               "id": "counts",

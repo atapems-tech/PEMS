@@ -3,10 +3,7 @@
   "key": "core.procurement-approval",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تصمیم تأیید بسته",
-    "en": "Package approval decision"
-  },
+  "title": { "fa": "تصمیم تأیید بسته", "en": "Package approval decision" },
   "description": {
     "fa": "تصمیم‌های تأیید یک بسته‌ی تدارکات روی جدول ProcurementApprovals؛ ردیف‌ها فقط افزوده می‌شوند.",
     "en": "The approval decisions of a procurement package, on the table ProcurementApprovals; rows are only added."
@@ -17,8 +14,9 @@
       "adopt": {
         "entity": "ProcurementApproval",
         "table": { "name": "ProcurementApprovals", "key": "ProcurementApprovalId" },
+        "same": ["approver-name", "decision", "comment", "approval-date"],
+        "columns": { "package": "ProcurementPackageId" },
         "write": true,
-        "columns": { "package": "ProcurementPackageId", "approver-name": "ApproverName", "decision": "Decision", "comment": "Comment", "approval-date": "ApprovalDate" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

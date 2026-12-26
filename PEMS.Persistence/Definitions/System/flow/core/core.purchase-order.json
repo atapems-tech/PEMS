@@ -3,10 +3,7 @@
   "key": "core.purchase-order",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Purchase order status",
-    "fa": "وضعیت سفارش خرید"
-  },
+  "title": { "en": "Purchase order status", "fa": "وضعیت سفارش خرید" },
   "description": {
     "en": "Draft, submitted, approved, issued. Submit checks the lines and stores the total and the route; the role of the route approves or returns it, the buyer takes back an order that has no valid route; an approved order is issued.",
     "fa": "پیش‌نویس، ارسال‌شده، تأییدشده، صادرشده. ارسال ردیف‌ها را کنترل و جمع و مسیر را ذخیره می‌کند؛ نقش مسیر تأیید یا برگشت می‌دهد، خریدار سفارشِ بدون مسیر معتبر را پس می‌گیرد؛ سفارش تأییدشده صادر می‌شود."
@@ -15,196 +12,56 @@
     "flow": {
       "slug": "purchase-order",
       "model": "purchase-order",
-      "origin": {
-        "kind": "workflow",
-        "key": "core.purchase-order",
-        "props": [
-          "slug",
-          "model",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "core.purchase-order", "props": ["slug", "model", "statuses", "transitions"] }
     },
     "statuses": [
-      {
-        "slug": "draft",
-        "title": {
-          "en": "Draft",
-          "fa": "Draft"
-        },
-        "initial": true
-      },
-      {
-        "slug": "submitted",
-        "title": {
-          "en": "Submitted",
-          "fa": "Submitted"
-        }
-      },
-      {
-        "slug": "approved",
-        "title": {
-          "en": "Approved",
-          "fa": "Approved"
-        }
-      },
-      {
-        "slug": "issued",
-        "title": {
-          "en": "Issued",
-          "fa": "Issued"
-        }
-      },
-      {
-        "slug": "closed",
-        "title": {
-          "en": "Closed",
-          "fa": "Closed"
-        },
-        "final": true
-      },
-      {
-        "slug": "cancelled",
-        "title": {
-          "en": "Cancelled",
-          "fa": "Cancelled"
-        },
-        "final": true
-      }
+      { "slug": "draft", "title": { "en": "Draft", "fa": "Draft" }, "initial": true },
+      { "slug": "submitted", "title": { "en": "Submitted", "fa": "Submitted" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "Approved" } },
+      { "slug": "issued", "title": { "en": "Issued", "fa": "Issued" } },
+      { "slug": "closed", "title": { "en": "Closed", "fa": "Closed" }, "final": true },
+      { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "Cancelled" }, "final": true }
     ],
     "transitions": [
       {
         "slug": "submit",
-        "title": {
-          "en": "Submit for approval",
-          "fa": "Submit for approval"
-        },
-        "from": [
-          "draft"
-        ],
+        "title": { "en": "Submit for approval", "fa": "Submit for approval" },
+        "from": ["draft"],
         "to": "submitted",
         "inbox": false,
         "gate": "edit",
         "guards": [
           {
             "when": "counts.lines == 0",
-            "message": {
-              "en": "A purchase order needs at least one line.",
-              "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد."
-            },
-            "counts": {
-              "lines": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                }
-              }
-            }
+            "message": { "en": "A purchase order needs at least one line.", "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد." },
+            "counts": { "lines": { "recordType": "core.po-line", "match": { "order": "id" } } }
           },
+          { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } },
           {
-            "when": "isEmpty(trim(coalesce(values.currency, '')))",
-            "message": {
-              "en": "Enter the currency.",
-              "fa": "ارز را وارد کنید."
+            "when": "counts.bad > 0",
+            "message": { "en": "The quantity must be greater than zero: line {counts.rows}.", "fa": "مقدار باید بیشتر از صفر باشد؛ ردیف {counts.rows}." },
+            "counts": {
+              "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "quantity": { "lte": 0 } } },
+              "rows": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "quantity": { "lte": 0 } }, "measure": "list", "of": "line-no" }
             }
           },
           {
             "when": "counts.bad > 0",
-            "message": {
-              "en": "The quantity must be greater than zero: line {counts.rows}.",
-              "fa": "مقدار باید بیشتر از صفر باشد؛ ردیف {counts.rows}."
-            },
+            "message": { "en": "The unit price cannot be negative: line {counts.rows}.", "fa": "قیمت واحد نمی‌تواند منفی باشد؛ ردیف {counts.rows}." },
             "counts": {
-              "bad": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "quantity": {
-                    "lte": 0
-                  }
-                }
-              },
-              "rows": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "quantity": {
-                    "lte": 0
-                  }
-                },
-                "measure": "list",
-                "of": "line-no"
-              }
+              "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "unit-price": { "lt": 0 } } },
+              "rows": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "unit-price": { "lt": 0 } }, "measure": "list", "of": "line-no" }
             }
           },
           {
             "when": "counts.bad > 0",
-            "message": {
-              "en": "The unit price cannot be negative: line {counts.rows}.",
-              "fa": "قیمت واحد نمی‌تواند منفی باشد؛ ردیف {counts.rows}."
-            },
+            "message": { "en": "A stock line needs a delivery warehouse: line {counts.rows}.", "fa": "ردیف انباری باید انبار تحویل داشته باشد؛ ردیف {counts.rows}." },
             "counts": {
-              "bad": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "unit-price": {
-                    "lt": 0
-                  }
-                }
-              },
+              "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "is-stock-line": true, "warehouse-id": { "null": true } } },
               "rows": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "unit-price": {
-                    "lt": 0
-                  }
-                },
-                "measure": "list",
-                "of": "line-no"
-              }
-            }
-          },
-          {
-            "when": "counts.bad > 0",
-            "message": {
-              "en": "A stock line needs a delivery warehouse: line {counts.rows}.",
-              "fa": "ردیف انباری باید انبار تحویل داشته باشد؛ ردیف {counts.rows}."
-            },
-            "counts": {
-              "bad": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "is-stock-line": true,
-                  "warehouse-id": {
-                    "null": true
-                  }
-                }
-              },
-              "rows": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "is-stock-line": true,
-                  "warehouse-id": {
-                    "null": true
-                  }
-                },
+                "match": { "order": "id" },
+                "where": { "is-stock-line": true, "warehouse-id": { "null": true } },
                 "measure": "list",
                 "of": "line-no"
               }
@@ -218,33 +75,11 @@
             },
             "settings": "core.procurement-settings",
             "counts": {
-              "bad": {
-                "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  }
-                }
-              },
+              "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } } },
               "rows": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  }
-                },
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } },
                 "measure": "list",
                 "of": "line-no"
               }
@@ -259,33 +94,13 @@
             "counts": {
               "bad": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "is-stock-line": true
-                }
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "is-stock-line": true }
               },
               "rows": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "is-stock-line": true
-                },
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "is-stock-line": true },
                 "measure": "list",
                 "of": "line-no"
               }
@@ -293,44 +108,17 @@
           },
           {
             "when": "counts.noGroup > 0",
-            "message": {
-              "en": "A line that is not catalogued needs a commodity group: line {counts.rows}.",
-              "fa": "ردیف کاتالوگ‌نشده گروه کالا لازم دارد؛ ردیف {counts.rows}."
-            },
+            "message": { "en": "A line that is not catalogued needs a commodity group: line {counts.rows}.", "fa": "ردیف کاتالوگ‌نشده گروه کالا لازم دارد؛ ردیف {counts.rows}." },
             "counts": {
               "noGroup": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "commodity-group-id": {
-                    "null": true
-                  }
-                }
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "commodity-group-id": { "null": true } }
               },
               "rows": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "commodity-group-id": {
-                    "null": true
-                  }
-                },
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "commodity-group-id": { "null": true } },
                 "measure": "list",
                 "of": "line-no"
               }
@@ -338,44 +126,17 @@
           },
           {
             "when": "counts.noReason > 0",
-            "message": {
-              "en": "A line that is not catalogued needs a reason: line {counts.rows}.",
-              "fa": "ردیف کاتالوگ‌نشده دلیل لازم دارد؛ ردیف {counts.rows}."
-            },
+            "message": { "en": "A line that is not catalogued needs a reason: line {counts.rows}.", "fa": "ردیف کاتالوگ‌نشده دلیل لازم دارد؛ ردیف {counts.rows}." },
             "counts": {
               "noReason": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "free-text-reason": {
-                    "null": true
-                  }
-                }
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "free-text-reason": { "null": true } }
               },
               "rows": {
                 "recordType": "core.po-line",
-                "match": {
-                  "order": "id"
-                },
-                "where": {
-                  "material-item": {
-                    "null": true
-                  },
-                  "catalogue-request": {
-                    "null": true
-                  },
-                  "free-text-reason": {
-                    "null": true
-                  }
-                },
+                "match": { "order": "id" },
+                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "free-text-reason": { "null": true } },
                 "measure": "list",
                 "of": "line-no"
               }
@@ -383,22 +144,12 @@
           }
         ],
         "effects": [
-          {
-            "kind": "set-field",
-            "field": "submitted-at",
-            "value": "now"
-          },
-          {
-            "kind": "set-field",
-            "field": "submitted-by",
-            "value": "user"
-          },
+          { "kind": "set-field", "field": "submitted-at", "value": "now" },
+          { "kind": "set-field", "field": "submitted-by", "value": "user" },
           {
             "kind": "update-records",
             "model": "core.purchase-order",
-            "match": {
-              "id": "id"
-            },
+            "match": { "id": "id" },
             "set": {
               "value": "number(posted.total)",
               "authority-rule": "isEmpty(posted.rule) ? null : number(posted.rule)",
@@ -412,95 +163,46 @@
       },
       {
         "slug": "approve",
-        "title": {
-          "en": "Approve",
-          "fa": "Approve"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "en": "Approve", "fa": "Approve" },
+        "from": ["submitted"],
         "to": "approved",
         "inbox": false,
         "condition": "!isEmpty(record['approver-role']) && hasRole(record['approver-role'])",
-        "effects": [
-          {
-            "kind": "set-field",
-            "field": "approved-at",
-            "value": "now"
-          },
-          {
-            "kind": "set-field",
-            "field": "approved-by",
-            "value": "user"
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "approved-at", "value": "now" }, { "kind": "set-field", "field": "approved-by", "value": "user" }]
       },
       {
         "slug": "reject",
-        "title": {
-          "en": "Return to draft",
-          "fa": "Return to draft"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "en": "Return to draft", "fa": "Return to draft" },
+        "from": ["submitted"],
         "to": "draft",
         "inbox": false,
         "condition": "!isEmpty(record['approver-role']) && hasRole(record['approver-role'])",
-        "effects": [
-          {
-            "kind": "set-field",
-            "field": "rejection-reason",
-            "value": "param:reason"
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:reason" }]
       },
       {
         "slug": "take-back",
-        "title": {
-          "en": "Take back to draft",
-          "fa": "Take back to draft"
-        },
-        "from": [
-          "submitted"
-        ],
+        "title": { "en": "Take back to draft", "fa": "Take back to draft" },
+        "from": ["submitted"],
         "to": "draft",
         "inbox": false,
         "gate": "edit",
-        "effects": [
-          {
-            "kind": "set-field",
-            "field": "rejection-reason",
-            "value": "param:reason"
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:reason" }]
       },
       {
         "slug": "issue",
-        "title": {
-          "en": "Issue",
-          "fa": "Issue"
-        },
-        "from": [
-          "approved"
-        ],
+        "title": { "en": "Issue", "fa": "Issue" },
+        "from": ["approved"],
         "to": "issued",
         "inbox": false,
         "gate": "approve",
         "guards": [
           {
             "when": "values['is-active'] != true",
-            "message": {
-              "en": "The purchase order is inactive and cannot be issued.",
-              "fa": "Purchase Order غیرفعال است و قابل صدور نیست."
-            }
+            "message": { "en": "The purchase order is inactive and cannot be issued.", "fa": "Purchase Order غیرفعال است و قابل صدور نیست." }
           },
           {
             "when": "isEmpty(trim(coalesce(values['po-number'], '')))",
-            "message": {
-              "en": "A purchase order without a number cannot be issued.",
-              "fa": "Purchase Order بدون شماره قابل صدور نیست."
-            }
+            "message": { "en": "A purchase order without a number cannot be issued.", "fa": "Purchase Order بدون شماره قابل صدور نیست." }
           }
         ]
       }

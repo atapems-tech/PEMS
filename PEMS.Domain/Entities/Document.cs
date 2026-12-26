@@ -99,5 +99,4 @@ public class Document : BaseEntity
 
 
     // فرزندان مشترک بین همه‌ی انواع مدرک
-    public ICollection<DocumentTagLink> TagLinks { get; set; } = new List<DocumentTagLink>();
 }

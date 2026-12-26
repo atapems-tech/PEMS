@@ -3,10 +3,7 @@
   "key": "warehouse.irn",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "رسید ورودی (IRN)",
-    "en": "Incoming receipt (IRN)"
-  },
+  "title": { "fa": "رسید ورودی (IRN)", "en": "Incoming receipt (IRN)" },
   "description": {
     "fa": "رسید ورودی (IRN) روی جدول IrnReceipts: فهرست، سربرگ صفحه‌ی جزئیات، ساخت پیش‌نویس با شماره و گام‌های چرخه (ارسال، لغو، Disposition، تصمیم QA، رفع تعلیق) که گردش warehouse.irn می‌برد.",
     "en": "The incoming receipt (IRN) over the table IrnReceipts: the list, the head of the details page, the creation of a Draft with its IRN number and the steps of its lifecycle (submit, cancel, disposition, QA decision, hold resolution), which the flow warehouse.irn runs."
@@ -18,20 +15,14 @@
       "adopt": {
         "entity": "IrnReceipt",
         "table": { "name": "IrnReceipts", "key": "IrnReceiptId" },
-        "write": true,
+        "same": ["irn-number", "vendor", "receiving-date", "warehouse", "purchase-order", "received-by", "notes"],
         "columns": {
-          "irn-number": "IrnNumber",
           "state": {
             "column": "Status",
             "values": { "draft": "Draft", "submitted": "Submitted", "pending-approval": "PendingApproval", "closed": "Closed", "cancelled": "Cancelled" }
-          },
-          "vendor": "VendorId",
-          "receiving-date": "ReceivingDate",
-          "warehouse": "WarehouseId",
-          "purchase-order": "PurchaseOrderId",
-          "received-by": "ReceivedById",
-          "notes": "Notes"
+          }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -154,14 +145,10 @@
             },
             {
               "id": "new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "new",
-                "blocks": [
-                  { "type": "link", "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
-                  { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
+                { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+              ]
             },
             { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
@@ -212,19 +199,6 @@
           "handler": "record.create",
           "map": { "vendorId": "vendor", "warehouseId": "warehouse", "receivingDate": "receiving-date", "purchaseOrderId": "purchase-order", "notes": "notes" }
         },
-        "fields": [
-          { "name": "vendorId", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "select", "required": true, "optionsFrom": "irn-vendors", "searched": true },
-          { "name": "warehouseId", "label": { "en": "Warehouse", "fa": "انبار" }, "kind": "select", "required": true, "optionsFrom": "irn-warehouses" },
-          { "name": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "kind": "date" },
-          {
-            "name": "purchaseOrderId",
-            "label": { "en": "Issued purchase order (optional)", "fa": "سفارش صادرشده (اختیاری)" },
-            "kind": "select",
-            "optionsFrom": "irn-purchase-orders",
-            "searched": true
-          },
-          { "name": "notes", "kind": "textArea", "maxLength": 1000 }
-        ],
         "reads": {
           "irn-warehouses": {
             "title": { "en": "Warehouses", "fa": "انبارها" },
@@ -235,309 +209,321 @@
             "recordType": "warehouse.warehouse",
             "label": "code"
           }
-        }
+        },
+        "fields": [
+          { "field": "vendor", "optionsFrom": "irn-vendors", "searched": true },
+          { "field": "warehouse", "optionsFrom": "irn-warehouses" },
+          { "field": "receiving-date", "kind": "date", "required": null },
+          {
+            "field": "purchase-order",
+            "label": { "en": "Issued purchase order (optional)", "fa": "سفارش صادرشده (اختیاری)" },
+            "optionsFrom": "irn-purchase-orders",
+            "searched": true
+          },
+          { "field": "notes", "kind": "textArea", "maxLength": 1000 }
+        ]
+      },
+      "irn-approve": {
+        "columns": 1,
+        "title": { "en": "QA decision on the disposition", "fa": "تصمیم QA درباره‌ی Disposition" },
+        "submitLabel": { "en": "Decide", "fa": "ثبت تصمیم" },
+        "save": {
+          "permission": "IRN.View",
+          "success": { "fa": "تصمیم QA ثبت شد.", "en": "The QA decision was recorded." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "field:decision", "comment": "field:comment" }
+            },
+            {
+              "as": "holds",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "open",
+                    "recordType": "warehouse.irn-line",
+                    "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
+                  }
+                ]
+              },
+              "values": { "id": "field:id" }
+            },
+            {
+              "when": "number(steps.holds.open) > 0",
+              "handler": "workflow.start",
+              "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution" },
+              "values": { "recordId": "field:id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          {
+            "name": "decision",
+            "kind": "select",
+            "label": { "en": "Decision", "fa": "تصمیم" },
+            "required": true,
+            "options": [
+              { "value": "approve", "label": { "en": "Approve (post the accepted quantity to stock)", "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)" } },
+              { "value": "reject", "label": { "en": "Reject (back for re-inspection)", "fa": "رد (بازگشت برای بازرسی مجدد)" } }
+            ]
+          },
+          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
+        ]
+      },
+      "irn-cancel": {
+        "columns": 1,
+        "title": { "en": "Cancel the IRN", "fa": "لغو IRN" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "save": {
+          "permission": "IRN.View",
+          "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+        ]
+      },
+      "irn-disposition": {
+        "columns": 1,
+        "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
+        "save": {
+          "permission": "IRN.View",
+          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition", "mode": "field:mode", "notes": "field:notes", "comment": "field:notes" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          {
+            "name": "mode",
+            "kind": "select",
+            "label": { "en": "Result", "fa": "نتیجه" },
+            "required": true,
+            "options": [
+              { "value": "AcceptAll", "label": { "en": "Accept everything", "fa": "پذیرش همه" } },
+              { "value": "RejectAll", "label": { "en": "Reject everything", "fa": "رد همه" } },
+              { "value": "HoldAll", "label": { "en": "Hold everything", "fa": "تعلیق همه" } }
+            ]
+          },
+          { "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }
+        ]
+      },
+      "irn-disposition-lines": {
+        "columns": 1,
+        "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
+        "save": {
+          "permission": "IRN.View",
+          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "when": "!isEmpty(values.lines)",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
+                    "message": {
+                      "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
+                      "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
+                    }
+                  }
+                ]
+              },
+              "values": { "lines": "field:lines" }
+            },
+            {
+              "when": "!isEmpty(values.lines)",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition-given", "lines": "field:lines" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:disposition-recorded", "notes": "field:notes", "comment": "field:notes" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          {
+            "name": "lines",
+            "kind": "textArea",
+            "label": {
+              "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
+              "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
+            },
+            "maxLength": 2000
+          },
+          { "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }
+        ]
+      },
+      "irn-submit": {
+        "columns": 1,
+        "title": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" },
+        "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "save": {
+          "permission": "IRN.View",
+          "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
+          "redirect": "/p/irn-details?id={id}",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "warehouse.irn" },
+              "values": { "id": "field:id", "transition": "literal:submit", "reason": "field:reason", "comment": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+        ]
       }
     },
     "sources": {
       "irn-detail": {
-        "version": 1,
         "title": { "fa": "رسید ورودی", "en": "Incoming receipt" },
-        "description": { "fa": "رسید ورودی", "en": "Incoming receipt" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "IRN.View",
-          "parameters": {
-            "recordType": "warehouse.irn",
-            "fields": [
-              "id",
-              "irn-number",
-              { "name": "state", "hidden": true },
-              "receiving-date",
-              "notes",
-              { "name": "vendor", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "purchase-order", "hidden": true },
-              { "name": "received-by", "hidden": true }
-            ],
-            "where": { "id": "param:id" },
-            "lookups": [
-              { "name": "vendorName", "field": "vendor", "label": "Name" },
-              { "name": "warehouseCode", "field": "warehouse", "label": "Code" },
-              { "name": "poNumber", "field": "purchase-order", "label": "PoNumber" },
-              { "name": "receivedBy", "field": "received-by", "label": "{FirstName} {LastName}" }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "Draft", "en": "Draft" },
-                  "submitted": { "fa": "Submitted", "en": "Submitted" },
-                  "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-                  "closed": { "fa": "Closed", "en": "Closed" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-                }
-              }
-            ],
-            "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+        "permission": "IRN.View",
+        "fields": [
+          "id",
+          "irn-number",
+          { "name": "state", "hidden": true },
+          "receiving-date",
+          "notes",
+          { "name": "vendor", "hidden": true },
+          { "name": "warehouse", "hidden": true },
+          { "name": "purchase-order", "hidden": true },
+          { "name": "received-by", "hidden": true }
+        ],
+        "where": { "id": "param:id" },
+        "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "poNumber": "purchase-order.PoNumber", "receivedBy": "received-by.{FirstName} {LastName}" },
+        "computed": [
+          {
+            "name": "status",
+            "expression": "row.state",
+            "texts": {
+              "draft": { "fa": "Draft", "en": "Draft" },
+              "submitted": { "fa": "Submitted", "en": "Submitted" },
+              "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
+              "closed": { "fa": "Closed", "en": "Closed" },
+              "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+            }
           }
-        }
+        ],
+        "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
       },
       "irn-purchase-orders": {
-        "version": 1,
         "title": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
-        "description": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "IRN.Create",
-          "parameters": { "recordType": "core.purchase-order", "label": "{po-number} - {vendor-id.Name}", "order": "-id", "where": { "state": "issued" } }
-        }
+        "permission": "IRN.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.purchase-order",
+        "label": "{po-number} - {vendor-id.Name}",
+        "order": "-id",
+        "where": { "state": "issued" }
       },
       "irn-stock-materials": {
-        "version": 1,
         "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "description": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "IRN.Create",
-          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } }
-        }
+        "permission": "IRN.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} - {description}",
+        "order": "material-code",
+        "where": { "is-stock-item": true }
       }
     },
     "actions": {
-      "irn-submit": {
-        "version": 1,
-        "title": { "fa": "ارسال برای بازرسی", "en": "Submit for inspection" },
-        "description": { "fa": "ارسال برای بازرسی", "en": "Submit for inspection" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "literal:submit", "reason": "field:reason", "comment": "field:reason" }
-              }
-            ]
-          },
-          "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-cancel": {
-        "version": 1,
-        "title": { "fa": "لغو IRN", "en": "Cancel the IRN" },
-        "description": { "fa": "لغو IRN", "en": "Cancel the IRN" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" }
-              }
-            ]
-          },
-          "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-disposition": {
-        "version": 1,
-        "title": { "fa": "ثبت Disposition همه‌ی اقلام", "en": "Record the disposition of every line" },
-        "description": { "fa": "ثبت Disposition همه‌ی اقلام", "en": "Record the disposition of every line" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "literal:disposition", "mode": "field:mode", "notes": "field:notes", "comment": "field:notes" }
-              }
-            ]
-          },
-          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
       "irn-disposition-line": {
-        "version": 1,
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
-        "description": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:disposition-line",
-                  "line": "field:lineId",
-                  "accepted": "field:accepted",
-                  "rejected": "field:rejected",
-                  "hold": "field:hold"
-                }
-              }
-            ]
-          },
-          "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-disposition-lines": {
-        "version": 1,
-        "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
-        "description": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "when": "!isEmpty(values.lines)",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
-                      "message": {
-                        "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
-                        "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
-                      }
-                    }
-                  ]
-                },
-                "values": { "lines": "field:lines" }
-              },
-              {
-                "when": "!isEmpty(values.lines)",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "literal:disposition-given", "lines": "field:lines" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "literal:disposition-recorded", "notes": "field:notes", "comment": "field:notes" }
-              }
-            ]
-          },
-          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-approve": {
-        "version": 1,
-        "title": { "fa": "تصمیم QA درباره‌ی Disposition", "en": "QA decision on the disposition" },
-        "description": { "fa": "تصمیم QA درباره‌ی Disposition", "en": "QA decision on the disposition" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": { "id": "field:id", "transition": "field:decision", "comment": "field:comment" }
-              },
-              {
-                "as": "holds",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "open",
-                      "recordType": "warehouse.irn-line",
-                      "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id" }
-              },
-              {
-                "when": "number(steps.holds.open) > 0",
-                "handler": "workflow.start",
-                "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution" },
-                "values": { "recordId": "field:id" }
-              }
-            ]
-          },
-          "success": { "fa": "تصمیم QA ثبت شد.", "en": "The QA decision was recorded." },
-          "redirect": "/p/irn-details?id={id}"
-        }
+        "permission": "IRN.View",
+        "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
+        "redirect": "/p/irn-details?id={id}",
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": { "recordType": "warehouse.irn" },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:disposition-line",
+              "line": "field:lineId",
+              "accepted": "field:accepted",
+              "rejected": "field:rejected",
+              "hold": "field:hold"
+            }
+          }
+        ]
       },
       "irn-resolve-hold": {
-        "version": 1,
         "title": { "fa": "رفع تعلیق", "en": "Resolve a hold" },
-        "description": { "fa": "رفع تعلیق", "en": "Resolve a hold" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn" },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:resolve-hold",
-                  "line": "field:lineId",
-                  "accepted": "field:accepted",
-                  "rejected": "field:rejected",
-                  "notes": "field:notes",
-                  "comment": "field:notes"
-                }
-              },
-              {
-                "as": "holds",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "open",
-                      "recordType": "warehouse.irn-line",
-                      "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id" }
-              },
-              {
-                "when": "number(steps.holds.open) == 0",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution", "idle": "skip", "unavailable": "skip" },
-                "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Hold resolved" }
-              }
-            ]
+        "permission": "IRN.View",
+        "success": { "fa": "تعلیق رفع شد.", "en": "The hold was resolved." },
+        "redirect": "/p/irn-details?id={id}",
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": { "recordType": "warehouse.irn" },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:resolve-hold",
+              "line": "field:lineId",
+              "accepted": "field:accepted",
+              "rejected": "field:rejected",
+              "notes": "field:notes",
+              "comment": "field:notes"
+            }
           },
-          "success": { "fa": "تعلیق رفع شد.", "en": "The hold was resolved." },
-          "redirect": "/p/irn-details?id={id}"
-        }
+          {
+            "as": "holds",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "open",
+                  "recordType": "warehouse.irn-line",
+                  "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
+                }
+              ]
+            },
+            "values": { "id": "field:id" }
+          },
+          {
+            "when": "number(steps.holds.open) == 0",
+            "handler": "workflow.transition",
+            "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution", "idle": "skip", "unavailable": "skip" },
+            "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Hold resolved" }
+          }
+        ]
       }
     }
   }

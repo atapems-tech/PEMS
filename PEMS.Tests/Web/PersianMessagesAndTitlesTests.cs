@@ -122,11 +122,9 @@ public class PersianMessagesAndTitlesTests
         Assert.Empty(titles.Select(t => t.File + ": " + t.Title));
     }
 
-    [Theory]
-    [InlineData("_AuthLayout.cshtml")]
-    [InlineData("_LayoutEmbed.cshtml")]
-    public void TheAuthAndEmbedLayouts_TranslateTheTitle(string layout)
-        => Assert.Contains("Localizer[ViewData[\"Title\"]!.ToString()!].Value) - PEMS</title>", Read("PEMS.Web", "Views", "Shared", layout));
+    [Fact]
+    public void TheAuthLayout_TranslatesTheTitle()
+        => Assert.Contains("Localizer[ViewData[\"Title\"]!.ToString()!].Value) - PEMS</title>", Read("PEMS.Web", "Views", "Shared", "_AuthLayout.cshtml"));
 
     [Fact]
     public void RecoveryPageTitles_HaveOneCompiledResourceKeyPerLanguage()

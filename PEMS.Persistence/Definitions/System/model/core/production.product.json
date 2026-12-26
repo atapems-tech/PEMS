@@ -3,21 +3,15 @@
   "key": "production.product",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Product",
-    "fa": "محصول"
-  },
-  "description": {
-    "en": "What the plant produces, on the ProductionProducts table.",
-    "fa": "آنچه کارخانه تولید می‌کند، روی جدول ProductionProducts."
-  },
+  "title": { "en": "Product", "fa": "محصول" },
+  "description": { "en": "What the plant produces, on the ProductionProducts table.", "fa": "آنچه کارخانه تولید می‌کند، روی جدول ProductionProducts." },
   "payload": {
     "model": { "module": "production", "slug": "product", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionProducts", "key": "ProductionProductId" },
+        "same": ["code", "name", "grade", "category", "default-unit", "notes"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "grade": "Grade", "category": "Category", "default-unit": "DefaultUnit", "notes": "Notes" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -82,16 +76,12 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/production-product-create", "text": { "en": "New product", "fa": "محصول جدید" } },
-                  { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                  { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/production-product-create", "text": { "en": "New product", "fa": "محصول جدید" } },
+                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+              ]
             },
             { "id": "products", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
           ]
@@ -122,7 +112,7 @@
           "required": ["code", "name"],
           "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }]
         },
-        "fields": ["code", "name", "grade", "category", { "name": "defaultUnit", "label": { "en": "Default unit", "fa": "واحد پیش‌فرض" }, "maxLength": 24 }, "notes"]
+        "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
       }
     }
   }

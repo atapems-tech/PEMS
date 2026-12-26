@@ -24,7 +24,6 @@
     var contextButtonIcon = (string?)contextSettings?["buttonIcon"];
     var contextTexts = new PEMS.UI.Components.ContextTexts((contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
         .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(("fa", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "fa")), ("en", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "en")))));
-    var isAdminArea = string.Equals(ViewContext.RouteData.Values["area"]?.ToString(), "Admin", StringComparison.OrdinalIgnoreCase);
 
     // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
     // هرگز با تعداد واقعی خوانده‌نشده در بارگذاری اولیه‌ی صفحه مقداردهی نمی‌شد.
@@ -72,7 +71,6 @@
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-date.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-org-chart.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-global-search.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pems-stage-diagram.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pems-data-grid.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
@@ -89,12 +87,6 @@
         <link rel="stylesheet" href="~/css/admin.rtl.css" asp-append-version="true" />
     }
 
-    @if (isAdminArea)
-    {
-        <link rel="stylesheet" href="~/css/admin-enterprise.css" asp-append-version="true" />
-        <link rel="stylesheet" href="~/css/administration-design-system.css" asp-append-version="true" />
-    }
-
     <link rel="stylesheet" href="~/PEMS.Web.styles.css" asp-append-version="true" />
     @* SCRUM-57: searchable selects on every page (Tom Select, vendored) *@
     <link rel="stylesheet" href="~/lib/tom-select/tom-select.bootstrap5.min.css" asp-append-version="true" />
@@ -108,7 +100,7 @@
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-rte.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="@(isAdminArea ? "admin-area" : "")" data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
+<body data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
       data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]" data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]" data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]" data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]" data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]" data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]" data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]" data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
       data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]" data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]" data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
       data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]" data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
@@ -236,16 +228,7 @@
         <script src="~/js/sidebar-badges.js" asp-append-version="true"></script>
         <main class="pems-content" id="pemsMainContent" tabindex="-1">
             @* هدر عمومی صفحه (عنوان + برچسب ماژول) حذف شده است: عنوان صفحه در تب مرورگر و منوی کناری می‌آید و صفحه‌ها فضای بیشتری برای کار دارند. *@
-            @if (isAdminArea)
-            {
-                <div class="admin-ui-surface">
-                    @RenderBody()
-                </div>
-            }
-            else
-            {
-                @RenderBody()
-            }
+            @RenderBody()
         </main>
     </div>
 
@@ -271,16 +254,12 @@
         <div id="liveToastArea"></div>
     </div>
 
-    <partial name="_PemsLoadingOverlay" />
-
     @* SCRUM-536: the script templates come before every script; pems-errors, sidebar search and the palette clone them as they load *@
-    <pems-script-templates set="global-search"></pems-script-templates>
     <pems-script-templates set="layout"></pems-script-templates>
     <pems-script-templates set="shell"></pems-script-templates>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/_content/PEMS.UI/pems-overlay.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-modal-fill.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-confirm.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-errors.js" asp-append-version="true"></script>
     <script src="~/lib/jalalidatepicker/jalalidatepicker.min.js" asp-append-version="true"></script>
@@ -315,14 +294,11 @@
     <script src="~/_content/PEMS.UI/pems-step-diagram.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-field-watch.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-slug.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-definition-client.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-upload.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-signature.js" asp-append-version="true"></script>
     <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
     <script src="~/js/webauthn.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-security-key.js" asp-append-version="true"></script>
-    <script src="~/js/pems-global-search.js" asp-append-version="true"></script>
-    <script src="~/js/pems-data-grid.js" asp-append-version="true"></script>
     <script src="~/js/pems-ui.js" asp-append-version="true"></script>
     <script src="~/js/pems-actions.js" asp-append-version="true"></script>
     <script src="~/js/pems-sidebar-search.js" asp-append-version="true"
@@ -334,7 +310,6 @@
             data-empty="@Localizer["Palette_Empty"]" data-loading="@Localizer["Palette_Loading"]" data-error="@Localizer["Palette_Error"]"
             data-keys="@Localizer["Palette_Keys"]" data-min-chars="@Localizer["Palette_MinChars"]" data-show-all="@Localizer["Palette_ShowAll"]"
             data-count="@Localizer["Palette_Count"]"></script>
-    <script src="~/js/pems-loading.js" asp-append-version="true"></script>
     <script src="~/lib/signalr/signalr-8.0.7.min.js"></script>
     <script src="~/js/notifications-hub.js" asp-append-version="true"></script>
 

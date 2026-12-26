@@ -12,8 +12,24 @@
     "model": { "module": "assets", "slug": "settings", "singleton": true },
     "menu": { "in": "admin.sub.settings", "order": 10 },
     "fields": [
-      { "slug": "calibration-soon-days", "type": "number", "title": { "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده", "en": "Calibration: due soon within (days)" }, "required": true, "min": 0, "max": 366, "default": 30 },
-      { "slug": "inspection-soon-days", "type": "number", "title": { "fa": "بازرسی: «به‌زودی» از چند روز مانده", "en": "Inspection: due soon within (days)" }, "required": true, "min": 0, "max": 366, "default": 30 }
+      {
+        "slug": "calibration-soon-days",
+        "type": "number",
+        "title": { "fa": "کالیبراسیون: «به‌زودی» از چند روز مانده", "en": "Calibration: due soon within (days)" },
+        "required": true,
+        "min": 0,
+        "max": 366,
+        "default": 30
+      },
+      {
+        "slug": "inspection-soon-days",
+        "type": "number",
+        "title": { "fa": "بازرسی: «به‌زودی» از چند روز مانده", "en": "Inspection: due soon within (days)" },
+        "required": true,
+        "min": 0,
+        "max": 366,
+        "default": 30
+      }
     ]
   }
 }

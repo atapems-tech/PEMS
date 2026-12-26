@@ -3,10 +3,7 @@
   "key": "core.shift-handover-details",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Shift handover",
-    "fa": "تحویل شیفت"
-  },
+  "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
   "description": {
     "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands (page definition)",
     "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
@@ -15,444 +12,65 @@
     "screen": { "module": "core", "slug": "shift-handover-details", "origin": { "kind": "page", "key": "shift-handover-details" } },
     "pages": {
       "shift-handover-details": {
-        "version": 1,
         "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
         "description": {
           "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands (page definition)",
           "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
         },
-        "payload": {
-          "layout": "detail-page",
-          "route": "shift-handover-details",
-          "regions": {
-            "content": [
-              {
-                "id": "record",
-                "component": "record-view",
-                "inputs": {
-                  "id": "shift-handover-record",
-                  "fields": [
-                    { "key": "shiftLabel", "label": { "en": "Shift", "fa": "شیفت" } },
-                    { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                    { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
-                    { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
-                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                    { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
-                    { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
-                    { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
-                    { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }
-                  ]
-                },
-                "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } }
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "shift-handover-record",
+                "fields": [
+                  { "key": "shiftLabel", "label": { "en": "Shift", "fa": "شیفت" } },
+                  { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
+                  { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
+                  { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
+                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                  { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
+                  { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
+                  { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }
+                ]
               },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
-                    { "type": "link", "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
-                    { "type": "link", "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
-                    { "type": "link", "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
-                    { "type": "link", "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                  ]
-                }
-              },
-              { "id": "items", "component": "def:shift-handover-items", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } },
-              { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
-            ]
-          },
-          "permission": "ShiftHandover.View"
-        }
-      }
-    },
-    "forms": {
-      "shift-handover-acknowledge": {
-        "version": 1,
-        "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
-        "description": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
-        "payload": {
-          "id": "shift-handover-acknowledge",
-          "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
-          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-          "actionKey": "shift-handover-acknowledge",
-          "columns": 1,
-          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
-        }
-      },
-      "shift-handover-complete": {
-        "version": 1,
-        "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
-        "description": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
-        "payload": {
-          "id": "shift-handover-complete",
-          "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
-          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-          "actionKey": "shift-handover-complete",
-          "columns": 1,
-          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
-        }
-      },
-      "shift-handover-prepare": {
-        "version": 1,
-        "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
-        "description": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
-        "payload": {
-          "id": "shift-handover-prepare",
-          "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
-          "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-          "actionKey": "shift-handover-prepare",
-          "columns": 1,
-          "fields": [{ "name": "id", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "kind": "number", "required": true }]
-        }
+              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "type": "link", "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
+                { "type": "link", "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
+                { "type": "link", "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
+                { "type": "link", "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "items", "component": "def:shift-handover-items", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } },
+            { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "ShiftHandover.View"
       }
     },
     "sources": {
       "shift-handover-head": {
-        "version": 1,
         "title": { "en": "Shift handover", "fa": "Shift handover" },
-        "description": { "en": "Shift handover", "fa": "Shift handover" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.shift-handover",
-            "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
-            "as": {
-              "outgoingEmployeeId": "outgoing-employee",
-              "incomingEmployeeId": "incoming-employee",
-              "shiftLabel": "shift-label",
-              "handoverDate": "handover-date",
-              "preparedDate": "prepared-date",
-              "acknowledgedDate": "acknowledged-date",
-              "completedDate": "completed-date",
-              "shiftHandoverId": "id"
-            },
-            "lookups": [
-              { "name": "outgoing", "field": "outgoing-employee", "label": "{first-name} {last-name}" },
-              { "name": "incoming", "field": "incoming-employee", "label": "{first-name} {last-name}" }
-            ]
-          }
-        }
-      }
-    },
-    "actions": {
-      "shift-handover-acknowledge": {
-        "version": 1,
-        "title": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
-        "description": { "en": "Acknowledge the handover", "fa": "تأیید تحویل" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "ShiftHandover.Acknowledge",
-          "parameters": {
-            "steps": [
-              {
-                "as": "before",
-                "handler": "record.read",
-                "parameters": { "recordType": "work.shift-handover", "permission": "ShiftHandover.Acknowledge" },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "at",
-                "handler": "values.compute",
-                "parameters": { "values": { "time": "isEmpty(values.held) ? now() : values.held" } },
-                "values": { "held": "step:before.acknowledged-date" }
-              },
-              {
-                "as": "upd",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "work.shift-handover",
-                  "permission": "ShiftHandover.Acknowledge",
-                  "map": { "status": "status", "at": "acknowledged-date" },
-                  "deny": [
-                    {
-                      "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)",
-                      "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
-                    },
-                    {
-                      "when": "row['status'] == 'Draft'",
-                      "message": { "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست.", "en": "The step from «Draft» to «Acknowledged» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Acknowledged'",
-                      "message": { "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Completed'",
-                      "message": { "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست.", "en": "The step from «Completed» to «Acknowledged» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] != 'Prepared'",
-                      "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
-              },
-              {
-                "as": "history",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "work.shift-handover-history",
-                  "gate": "acknowledge",
-                  "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-                },
-                "values": {
-                  "handoverId": "field:id",
-                  "to": "step:upd.status",
-                  "by": "context:employeeId",
-                  "reason": "literal:تایید دریافت توسط کارمند ورودی",
-                  "from": "step:before.status"
-                }
-              }
-            ]
-          },
-          "success": { "en": "The handover was acknowledged.", "fa": "تحویل شیفت تایید شد." },
-          "redirect": "/ShiftHandover/Details/{id}"
-        }
-      },
-      "shift-handover-complete": {
-        "version": 1,
-        "title": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
-        "description": { "en": "Complete the handover", "fa": "نهایی‌سازی تحویل" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "ShiftHandover.Complete",
-          "parameters": {
-            "steps": [
-              {
-                "as": "before",
-                "handler": "record.read",
-                "parameters": { "recordType": "work.shift-handover", "permission": "ShiftHandover.Complete" },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "at",
-                "handler": "values.compute",
-                "parameters": { "values": { "time": "isEmpty(values.held) ? now() : values.held" } },
-                "values": { "held": "step:before.completed-date" }
-              },
-              {
-                "as": "upd",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "work.shift-handover",
-                  "permission": "ShiftHandover.Complete",
-                  "map": { "status": "status", "at": "completed-date" },
-                  "deny": [
-                    {
-                      "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
-                      "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را نهایی کند.", "en": "Only the outgoing employee may complete this shift handover." }
-                    },
-                    {
-                      "when": "row['status'] == 'Draft'",
-                      "message": { "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست.", "en": "The step from «Draft» to «Completed» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Prepared'",
-                      "message": { "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست.", "en": "The step from «Prepared» to «Completed» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Completed'",
-                      "message": { "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست.", "en": "The step from «Completed» to «Completed» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] != 'Acknowledged'",
-                      "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
-              },
-              {
-                "as": "history",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "work.shift-handover-history",
-                  "gate": "complete",
-                  "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-                },
-                "values": {
-                  "handoverId": "field:id",
-                  "to": "step:upd.status",
-                  "by": "context:employeeId",
-                  "reason": "literal:بستن نهایی توسط کارمند خروجی",
-                  "from": "step:before.status"
-                }
-              }
-            ]
-          },
-          "success": { "en": "The handover is complete.", "fa": "تحویل شیفت نهایی شد." },
-          "redirect": "/ShiftHandover/Details/{id}"
-        }
-      },
-      "shift-handover-prepare": {
-        "version": 1,
-        "title": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
-        "description": { "en": "Prepare the handover", "fa": "آماده‌سازی تحویل" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "ShiftHandover.Prepare",
-          "parameters": {
-            "steps": [
-              {
-                "as": "before",
-                "handler": "record.read",
-                "parameters": { "recordType": "work.shift-handover", "permission": "ShiftHandover.Prepare" },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "at",
-                "handler": "values.compute",
-                "parameters": { "values": { "time": "isEmpty(values.held) ? now() : values.held" } },
-                "values": { "held": "step:before.prepared-date" }
-              },
-              {
-                "as": "upd",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "work.shift-handover",
-                  "permission": "ShiftHandover.Prepare",
-                  "map": { "status": "status", "at": "prepared-date" },
-                  "deny": [
-                    {
-                      "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
-                      "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را آماده کند.", "en": "Only the outgoing employee may prepare this shift handover." }
-                    },
-                    {
-                      "when": "row['status'] == 'Prepared'",
-                      "message": { "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست.", "en": "The step from «Prepared» to «Prepared» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Acknowledged'",
-                      "message": { "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست.", "en": "The step from «Acknowledged» to «Prepared» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] == 'Completed'",
-                      "message": { "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست.", "en": "The step from «Completed» to «Prepared» is not allowed." }
-                    },
-                    {
-                      "when": "row['status'] != 'Draft'",
-                      "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "status": "literal:Prepared", "employeeId": "context:employeeId", "at": "step:at.time" }
-              },
-              {
-                "as": "items",
-                "handler": "record.createMany",
-                "parameters": {
-                  "recordType": "work.shift-handover-item",
-                  "permission": "ShiftHandover.Prepare",
-                  "sources": [
-                    {
-                      "recordType": "permits.permit",
-                      "where": { "is-active": true, "state": { "in": ["issued", "active"] } },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "ActivePermit" },
-                        "reference-type": { "value": "Permit" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit-number} — {permit-type} — {title} — Status: {state.stored}" }
-                      }
-                    },
-                    {
-                      "recordType": "permits.permit",
-                      "where": { "is-active": true, "state": "suspended" },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "SuspendedPermit" },
-                        "reference-type": { "value": "Permit" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit-number} — {permit-type} — {title} — Suspended" }
-                      }
-                    },
-                    {
-                      "recordType": "work.work-order",
-                      "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "OpenWorkOrder" },
-                        "reference-type": { "value": "WorkOrder" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{work-order-number} — {work-order-type} — Status: {status}" }
-                      }
-                    },
-                    {
-                      "recordType": "permits.isolation-point",
-                      "where": { "is-active": true, "state": { "in": ["isolated", "verified"] } },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "ActiveIsolation" },
-                        "reference-type": { "value": "IsolationPoint" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}" }
-                      }
-                    },
-                    {
-                      "recordType": "permits.gas-test",
-                      "where": { "is-active": true, "state": "passed", "valid-until": { "gte": "$now" } },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "ValidGasTest" },
-                        "reference-type": { "value": "GasTest" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}" }
-                      }
-                    },
-                    {
-                      "recordType": "permits.permit",
-                      "where": { "is-active": true, "state": "under-review" },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "OpenApproval" },
-                        "reference-type": { "value": "Permit" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit-number} — در انتظار تایید" }
-                      }
-                    },
-                    {
-                      "recordType": "permits.simops-conflict",
-                      "where": { "is-active": true, "state": { "in": ["potential", "confirmed"] } },
-                      "map": {
-                        "handover": { "input": "id" },
-                        "item-type": { "value": "OutstandingHazard" },
-                        "reference-type": { "value": "SimopsConflict" },
-                        "reference": { "from": "id" },
-                        "description": { "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}" }
-                      }
-                    },
-                    { "lines": "notes", "map": { "handover": { "input": "id" }, "item-type": { "value": "OutstandingAction" }, "description": { "from": "line" } } }
-                  ]
-                },
-                "values": { "id": "field:id", "notes": "step:before.notes" }
-              },
-              {
-                "as": "history",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "work.shift-handover-history",
-                  "gate": "prepare",
-                  "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-                },
-                "values": {
-                  "handoverId": "field:id",
-                  "to": "step:upd.status",
-                  "by": "context:employeeId",
-                  "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات",
-                  "from": "step:before.status"
-                }
-              }
-            ]
-          },
-          "success": { "en": "The handover is prepared.", "fa": "تحویل شیفت آماده شد." },
-          "redirect": "/ShiftHandover/Details/{id}"
-        }
+        "recordType": "work.shift-handover",
+        "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
+        "as": {
+          "outgoingEmployeeId": "outgoing-employee",
+          "incomingEmployeeId": "incoming-employee",
+          "shiftLabel": "shift-label",
+          "handoverDate": "handover-date",
+          "preparedDate": "prepared-date",
+          "acknowledgedDate": "acknowledged-date",
+          "completedDate": "completed-date",
+          "shiftHandoverId": "id"
+        },
+        "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" }
       }
     }
   }

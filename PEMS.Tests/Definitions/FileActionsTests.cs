@@ -310,7 +310,7 @@ public sealed class FileActionsTests
     [Fact]
     public void No_shipped_csv_or_workbook_export_stops_at_a_number()
     {
-        var files = Directory.GetFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories).Select(f => JsonNode.Parse(System.IO.File.ReadAllText(f))?["payload"]?["actions"] as JsonObject).OfType<JsonObject>();
+        var files = ShippedDefinitions.Containers("model", "flow", "screen", "module").Select(c => c["actions"] as JsonObject).OfType<JsonObject>();
         var exports = files.SelectMany(a => a).Select(a => a.Value?["payload"]).Where(a => (string?)a?["handler"] == FileExportAction.HandlerKey).Select(a => a!["parameters"]!).ToList();
         Assert.NotEmpty(exports);
         Assert.All(exports, p => Assert.True((string?)p["format"] == "pdf" || p["maxRows"] is null, (string?)p["dataSource"]));

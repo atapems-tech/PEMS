@@ -3,38 +3,64 @@
   "key": "core.sod-policy",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Separation of duties rule",
-    "fa": "سیاست تفکیک وظایف"
-  },
-  "description": {
-    "en": "Two permissions one person may not hold together, on the SoDPolicies table.",
-    "fa": "دو مجوزی که یک نفر نباید با هم داشته باشد، روی جدول SoDPolicies."
-  },
+  "title": { "en": "Separation of duties rule", "fa": "سیاست تفکیک وظایف" },
+  "description": { "en": "Two permissions one person may not hold together, on the SoDPolicies table.", "fa": "دو مجوزی که یک نفر نباید با هم داشته باشد، روی جدول SoDPolicies." },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "sod-policy",
-      "titleField": "description"
-    },
+    "model": { "module": "core", "slug": "sod-policy", "titleField": "description" },
     "storage": {
       "adopt": {
         "entity": "SoDPolicy",
         "table": { "name": "SoDPolicies", "key": "SoDPolicyId" },
+        "same": ["permission-a", "permission-b", "description"],
         "write": true,
-        "columns": { "permission-a": "PermissionAId", "permission-b": "PermissionBId", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      { "slug": "permission-a", "type": "lookup", "title": {"en": "Permission A", "fa": "مجوز اول"}, "target": "core.permission", "required": true },
-      { "slug": "permission-b", "type": "lookup", "title": {"en": "Permission B", "fa": "مجوز دوم"}, "target": "core.permission", "required": true },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "maxLength": 500 }
+      { "slug": "permission-a", "type": "lookup", "title": { "en": "Permission A", "fa": "مجوز اول" }, "target": "core.permission", "required": true },
+      { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 500 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }
+    },
+    "form": {
+      "sod-policies-create": {
+        "title": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "name": { "en": "Create separation policy", "fa": "ایجاد سیاست تفکیک وظایف" },
+        "description": { "en": "Create a new separation policy", "fa": "ایجاد سیاست تفکیک وظایف جدید" },
+        "save": {
+          "success": { "en": "Separation policy created.", "fa": "سیاست تفکیک وظایف ایجاد شد." },
+          "redirect": "/p/sod-policies",
+          "handler": "record.create",
+          "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
+          "required": ["permission-a", "permission-b"],
+          "unique": [
+            {
+              "fields": ["permission-a", "permission-b"],
+              "symmetric": true,
+              "where": { "is-active": true },
+              "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
+            }
+          ],
+          "deny": [
+            {
+              "when": "values.permissionAId == values.permissionBId",
+              "message": { "en": "A permission cannot conflict with itself.", "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد." }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "field": "permission-a", "optionsFrom": "sod-policies-permission-aid-options" },
+          { "field": "permission-b", "optionsFrom": "sod-policies-permission-aid-options" },
+          { "field": "description", "kind": "textArea", "span": 2 }
+        ]
+      }
     }
   }
 }

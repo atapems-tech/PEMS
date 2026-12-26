@@ -3,21 +3,15 @@
   "key": "warehouse.warehouse",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Warehouse",
-    "fa": "انبار"
-  },
-  "description": {
-    "en": "The warehouses, on the Warehouses table.",
-    "fa": "انبارها، روی جدول Warehouses."
-  },
+  "title": { "en": "Warehouse", "fa": "انبار" },
+  "description": { "en": "The warehouses, on the Warehouses table.", "fa": "انبارها، روی جدول Warehouses." },
   "payload": {
     "model": { "module": "warehouse", "slug": "warehouse", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Warehouses", "key": "WarehouseId" },
+        "same": ["code", "name", "description"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -103,10 +97,54 @@
             }
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
+      },
+      "warehouses-create-with-location": {
+        "title": { "en": "New warehouse with a location", "fa": "انبار جدید با محل نگهداری" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "name": { "en": "Create warehouse with its first location", "fa": "ایجاد انبار با نخستین محل نگهداری" },
+        "description": { "en": "A new warehouse and its first storage location in one step", "fa": "انبار جدید و نخستین محل نگهداری آن در یک مرحله" },
+        "save": {
+          "description": {
+            "en": "Two writes in one transaction (action.steps): the warehouse, then its first storage location with the id of the new warehouse. A refusal of the second leaves the first unwritten (SCRUM-799).",
+            "fa": "دو نوشتن در یک تراکنش: انبار و سپس نخستین محل نگهداری آن. رد شدن مرحله دوم مرحله اول را نمی‌نویسد."
+          },
+          "success": { "en": "Warehouse and its first location created.", "fa": "انبار و نخستین محل نگهداری ایجاد شد." },
+          "redirect": "/p/warehouses",
+          "transaction": true,
+          "steps": [
+            {
+              "as": "warehouse",
+              "handler": "record.create",
+              "parameters": {
+                "gate": "create",
+                "required": ["code", "name"],
+                "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }],
+                "map": { "code": "code", "name": "name", "description": "description" }
+              }
+            },
+            {
+              "as": "location",
+              "handler": "record.create",
+              "values": { "warehouseId": "step:warehouse.id" },
+              "parameters": {
+                "recordType": "warehouse.storage-location",
+                "gate": "create",
+                "map": { "locationCode": "code", "locationName": "name", "warehouseId": "warehouse" },
+                "required": ["code", "name", "warehouse"]
+              }
+            }
+          ]
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
+          "code",
+          { "field": "name", "maxLength": 100 },
+          { "field": "description", "kind": "textArea", "maxLength": 500 },
+          { "name": "locationCode", "label": { "en": "Location code", "fa": "کد محل نگهداری" }, "maxLength": 30, "required": true },
+          { "name": "locationName", "label": { "en": "Location name", "fa": "نام محل نگهداری" }, "maxLength": 100, "required": true }
         ]
       }
     },
@@ -135,16 +173,11 @@
     },
     "actions": {
       "warehouses-toggle": {
-        "version": 1,
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.warehouse", "permission": "InventoryMasterData.Edit" },
-          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-          "redirect": "/p/warehouses"
-        }
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "redirect": "/p/warehouses",
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     }
   }

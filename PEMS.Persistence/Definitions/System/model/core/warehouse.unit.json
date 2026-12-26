@@ -3,21 +3,15 @@
   "key": "warehouse.unit",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Unit of measure",
-    "fa": "واحد سنجش"
-  },
-  "description": {
-    "en": "The units materials are counted in, on the MaterialUOMs table.",
-    "fa": "واحدهایی که کالاها با آن‌ها شمرده می‌شوند، روی جدول MaterialUOMs."
-  },
+  "title": { "en": "Unit of measure", "fa": "واحد سنجش" },
+  "description": { "en": "The units materials are counted in, on the MaterialUOMs table.", "fa": "واحدهایی که کالاها با آن‌ها شمرده می‌شوند، روی جدول MaterialUOMs." },
   "payload": {
     "model": { "module": "warehouse", "slug": "unit", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
+        "same": ["code", "name", "description", "conversion-factor"],
         "write": true,
-        "columns": { "code": "Code", "name": "Name", "description": "Description", "conversion-factor": "ConversionFactor" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -111,11 +105,8 @@
             }
           }
         },
-        "fields": [
-          { "name": "code", "maxLength": 30, "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
-          { "name": "name", "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
-        ]
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [{ "field": "code", "maxLength": 30 }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     },
     "detail": {
@@ -144,16 +135,11 @@
     },
     "actions": {
       "uoms-toggle": {
-        "version": 1,
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.unit", "permission": "InventoryMasterData.Edit" },
-          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-          "redirect": "/p/uoms"
-        }
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "redirect": "/p/uoms",
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     }
   }

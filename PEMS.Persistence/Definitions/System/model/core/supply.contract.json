@@ -3,10 +3,7 @@
   "key": "supply.contract",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Contract",
-    "fa": "قرارداد"
-  },
+  "title": { "en": "Contract", "fa": "قرارداد" },
   "description": {
     "en": "A contract with a vendor: its life cycle (review by the disciplines, final approval by the authority rules, signing, effect, completion, termination), value changes, notices to proceed and the kick-off meeting.",
     "fa": "قرارداد با یک فروشنده: چرخه‌ی عمر (بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار، امضا، اثربخشی، تکمیل، فسخ)، تغییر ارزش، NTP و جلسه‌ی Kick-off."
@@ -18,17 +15,28 @@
       "adopt": {
         "entity": "Contract",
         "table": { "name": "Contracts", "key": "ContractId" },
-        "write": true,
+        "same": [
+          "contract-no",
+          "project",
+          "vendor",
+          "scope-of-work",
+          "contract-value",
+          "current-value",
+          "currency",
+          "start-date",
+          "end-date",
+          "approved-date",
+          "approved-by",
+          "signed-date",
+          "signed-by",
+          "effective-date",
+          "criticality-class",
+          "requires-inspection",
+          "completed-date",
+          "terminated-date",
+          "termination-reason"
+        ],
         "columns": {
-          "contract-no": "ContractNo",
-          "project": "ProjectId",
-          "vendor": "VendorId",
-          "scope-of-work": "ScopeOfWork",
-          "contract-value": "ContractValue",
-          "current-value": "CurrentValue",
-          "currency": "Currency",
-          "start-date": "StartDate",
-          "end-date": "EndDate",
           "state": {
             "column": "Status",
             "values": {
@@ -42,18 +50,9 @@
               "rejected": "Rejected",
               "active": "Active"
             }
-          },
-          "approved-date": "ApprovedDate",
-          "approved-by": "ApprovedById",
-          "signed-date": "SignedDate",
-          "signed-by": "SignedById",
-          "effective-date": "EffectiveDate",
-          "criticality-class": "CriticalityClass",
-          "requires-inspection": "RequiresInspection",
-          "completed-date": "CompletedDate",
-          "terminated-date": "TerminatedDate",
-          "termination-reason": "TerminationReason"
+          }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
       }
     },
@@ -253,30 +252,9 @@
             {
               "as": "c",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.contract",
-                "gate": "create",
-                "map": {
-                  "contractNo": "contract-no",
-                  "projectId": "project",
-                  "vendorId": "vendor",
-                  "scope": "scope-of-work",
-                  "value": "contract-value",
-                  "startDate": "start-date",
-                  "endDate": "end-date",
-                  "requiresInspection": "requires-inspection"
-                }
-              },
-              "values": {
-                "contractNo": "field:contractNo",
-                "projectId": "field:projectId",
-                "vendorId": "field:vendorId",
-                "scope": "field:scope",
-                "value": "field:value",
-                "startDate": "field:startDate",
-                "endDate": "field:endDate",
-                "requiresInspection": "field:requiresInspection"
-              }
+              "writes": ["contract-no", "project", "vendor", "start-date", "end-date", "requires-inspection"],
+              "parameters": { "gate": "create", "map": { "scope": "scope-of-work", "value": "contract-value" } },
+              "values": { "scope": "field:scope", "value": "field:value" }
             },
             {
               "as": "event",
@@ -288,34 +266,22 @@
         },
         "fields": [
           {
-            "name": "contractNo",
+            "field": "contract-no",
             "label": { "en": "Contract number", "fa": "شماره قرارداد" },
-            "maxLength": 100,
-            "required": true,
             "messages": { "required": { "en": "The contract number is required.", "fa": "شماره قرارداد الزامی است." } }
           },
+          { "field": "project", "optionsFrom": "report-projects", "messages": { "required": { "en": "The project is required.", "fa": "پروژه الزامی است." } } },
           {
-            "name": "projectId",
-            "label": { "en": "Project", "fa": "پروژه" },
-            "kind": "select",
-            "optionsFrom": "report-projects",
-            "required": true,
-            "messages": { "required": { "en": "The project is required.", "fa": "پروژه الزامی است." } }
-          },
-          {
-            "name": "vendorId",
-            "label": { "en": "Vendor", "fa": "فروشنده" },
-            "kind": "select",
+            "field": "vendor",
             "optionsFrom": "irn-vendors",
             "searched": true,
-            "required": true,
             "messages": { "required": { "en": "The vendor is required.", "fa": "فروشنده الزامی است." } }
           },
-          { "name": "value", "label": { "en": "Value", "fa": "مبلغ" }, "kind": "number" },
-          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date" },
-          { "name": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "kind": "date" },
-          { "name": "scope", "label": { "en": "Scope of work", "fa": "محدوده‌ی کار" }, "kind": "textArea", "maxLength": 4000 },
-          { "name": "requiresInspection", "label": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "kind": "switch" }
+          { "name": "value", "kind": "number", "label": { "en": "Value", "fa": "مبلغ" } },
+          { "field": "start-date", "kind": "date", "label": { "en": "Start date", "fa": "تاریخ شروع" } },
+          { "field": "end-date", "kind": "date", "label": { "en": "End date", "fa": "تاریخ پایان" } },
+          { "name": "scope", "kind": "textArea", "label": { "en": "Scope of work", "fa": "محدوده‌ی کار" }, "maxLength": 4000 },
+          { "field": "requires-inspection", "kind": "switch" }
         ]
       },
       "contract-submit-for-review": {
@@ -441,10 +407,10 @@
             {
               "as": "decision",
               "handler": "record.update",
+              "writes": ["decision", "comment"],
               "parameters": {
                 "recordType": "supply.contract-review",
                 "gate": "decide",
-                "map": { "decision": "decision", "comment": "comment", "reviewDate": "review-date", "reviewerId": "reviewer" },
                 "deny": [
                   {
                     "when": "values.decision != 'Approved' and values.decision != 'Rejected'",
@@ -458,9 +424,10 @@
                     "when": "not ((row.discipline == 'Engineering' and hasRole('EngineeringManager')) or (row.discipline == 'TechnicalInspection' and hasRole('QAManager')) or (row.discipline == 'Legal' and hasRole('Legal')) or (row.discipline == 'Finance' and hasRole('Finance')) or (row.discipline == 'Procurement' and hasRole('ContractManager')) or (row.discipline == 'HSE' and hasRole('HSE')))",
                     "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
                   }
-                ]
+                ],
+                "map": { "reviewDate": "review-date", "reviewerId": "reviewer" }
               },
-              "values": { "id": "step:review.id", "decision": "field:decision", "comment": "field:comment", "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
+              "values": { "id": "step:review.id", "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
             },
             {
               "as": "vote",
@@ -489,12 +456,13 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
+          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
           {
             "name": "disciplineRole",
-            "label": { "en": "Discipline", "fa": "دیسیپلین" },
             "kind": "select",
+            "label": { "en": "Discipline", "fa": "دیسیپلین" },
             "required": true,
             "options": [
               { "value": "Engineering", "label": { "en": "Engineering", "fa": "مهندسی" } },
@@ -507,14 +475,13 @@
           },
           {
             "name": "decision",
-            "label": { "en": "Decision", "fa": "تصمیم" },
             "kind": "select",
+            "label": { "en": "Decision", "fa": "تصمیم" },
             "required": true,
             "options": [{ "value": "Approved", "label": { "en": "Approved", "fa": "تأیید" } }, { "value": "Rejected", "label": { "en": "Rejected", "fa": "رد" } }]
           },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }
-        ],
-        "columns": 1
+        ]
       },
       "contract-approve": {
         "title": { "en": "Approve", "fa": "تأیید" },
@@ -672,81 +639,6 @@
         ],
         "columns": 1
       },
-      "contract-request-revision": {
-        "title": { "en": "Request a revision", "fa": "درخواست بازنگری" },
-        "submitLabel": { "en": "Request", "fa": "درخواست" },
-        "save": {
-          "title": { "en": "Request contract value change", "fa": "درخواست تغییر ارزش قرارداد" },
-          "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
-          "redirect": "/Contract/Details/{contractId}",
-          "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
-            {
-              "as": "state",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
-                      "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:c.state" }
-            },
-            {
-              "as": "revision",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.contract-revision",
-                "gate": "request",
-                "map": {
-                  "contractId": "contract",
-                  "changeType": "change-type",
-                  "previousValue": "previous-value",
-                  "newValue": "new-value",
-                  "reason": "reason",
-                  "changeDescription": "change-description",
-                  "requestedById": "requested-by"
-                },
-                "defaults": { "requested-date": "$now", "status": "Pending" }
-              },
-              "values": {
-                "contractId": "field:contractId",
-                "changeType": "field:changeType",
-                "previousValue": "step:c.current-value",
-                "newValue": "field:newValue",
-                "reason": "field:reason",
-                "changeDescription": "field:changeDescription",
-                "requestedById": "context:employeeId"
-              }
-            },
-            {
-              "as": "event",
-              "handler": "access.record",
-              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Requested a contract revision" },
-              "values": { "resourceId": "field:contractId" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-          { "name": "changeType", "label": { "en": "Change type", "fa": "نوع تغییر" }, "required": true, "maxLength": 50 },
-          { "name": "newValue", "label": { "en": "New value", "fa": "مبلغ جدید" }, "kind": "number" },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 2000 },
-          { "name": "changeDescription", "label": { "en": "Change description", "fa": "شرح تغییر" }, "maxLength": 4000 }
-        ],
-        "columns": 1
-      },
       "contract-approve-revision": {
         "title": { "en": "Approve the revision", "fa": "تأیید بازنگری" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
@@ -802,67 +694,16 @@
             {
               "as": "value",
               "handler": "record.update",
-              "parameters": { "recordType": "supply.contract", "gate": "approve", "map": { "currentValue": "current-value" } },
+              "parameters": { "gate": "approve", "map": { "currentValue": "current-value" } },
               "values": { "id": "step:rev.contract", "currentValue": "step:rev.new-value" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-          { "name": "contractRevisionId", "label": { "en": "Revision id", "fa": "شناسه‌ی بازنگری" }, "kind": "number", "required": true }
-        ],
-        "columns": 1
-      },
-      "contract-issue-ntp": {
-        "title": { "en": "Issue the notice to proceed", "fa": "صدور ابلاغ شروع کار (NTP)" },
-        "submitLabel": { "en": "Issue", "fa": "صدور" },
-        "save": {
-          "title": { "en": "Issue the NTP", "fa": "صدور NTP" },
-          "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
-          "redirect": "/Contract/Details/{contractId}",
-          "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
-            {
-              "as": "state",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                      "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:c.state" }
-            },
-            {
-              "as": "ntp",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.contract-ntp",
-                "gate": "issue",
-                "map": { "contractId": "contract", "reference": "reference", "effectiveStartDate": "effective-start-date", "issuedById": "issued-by" },
-                "defaults": { "issued-date": "$now", "status": "Issued" }
-              },
-              "values": { "contractId": "field:contractId", "reference": "field:reference", "effectiveStartDate": "field:effectiveStartDate", "issuedById": "context:employeeId" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
-          { "name": "effectiveStartDate", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" }, "kind": "date" }
-        ],
-        "columns": 1
+          { "name": "contractId", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "required": true },
+          { "name": "contractRevisionId", "kind": "number", "label": { "en": "Revision id", "fa": "شناسه‌ی بازنگری" }, "required": true }
+        ]
       },
       "contract-schedule-kickoff": {
         "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه Kick-off" },

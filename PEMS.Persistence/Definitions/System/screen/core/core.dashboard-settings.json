@@ -3,650 +3,190 @@
   "key": "core.dashboard-settings",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Customize dashboard",
-    "fa": "سفارشی‌سازی داشبورد"
-  },
-  "description": {
-    "en": "Choose which widgets appear on your dashboard, their order and size (page definition)",
-    "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)"
-  },
+  "title": { "en": "Customize dashboard", "fa": "سفارشی‌سازی داشبورد" },
+  "description": { "en": "Choose which widgets appear on your dashboard, their order and size (page definition)", "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "dashboard-settings",
-      "origin": {
-        "kind": "page",
-        "key": "dashboard-settings"
-      }
-    },
+    "screen": { "module": "core", "slug": "dashboard-settings", "origin": { "kind": "page", "key": "dashboard-settings" } },
     "pages": {
       "dashboard-settings": {
-        "version": 1,
-        "title": {
-          "en": "Customize dashboard",
-          "fa": "سفارشی‌سازی داشبورد"
-        },
-        "description": {
-          "en": "Choose which widgets appear on your dashboard, their order and size (page definition)",
-          "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)"
-        },
-        "payload": {
-          "layout": "detail-page",
-          "route": "dashboard-settings",
-          "regions": {
-            "content": [
-              {
-                "id": "links",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "links",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/dashboard-widget",
-                      "text": {
-                        "en": "Change a widget",
-                        "fa": "تغییر یک ابزارک"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/",
-                      "text": {
-                        "en": "Back to dashboard",
-                        "fa": "بازگشت به داشبورد"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "reset",
-                "component": "action-button",
-                "settings": {
-                  "tone": "danger"
-                },
-                "inputs": {
-                  "action": "dashboard-reset",
-                  "label": {
-                    "en": "Reset to default",
-                    "fa": "بازگشت به پیش‌فرض"
-                  },
-                  "icon": "bi-arrow-counterclockwise"
-                }
-              },
-              {
-                "id": "layout",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 50,
-                  "height": 460,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "dashboard-layout",
-                  "url": "/d/dashboard-layout-grid",
-                  "idField": "widgetKey",
-                  "columns": [
-                    {
-                      "key": "name",
-                      "header": {
-                        "en": "Widget",
-                        "fa": "ابزارک"
-                      },
-                      "width": 320
-                    },
-                    {
-                      "key": "visible",
-                      "header": {
-                        "en": "Shown",
-                        "fa": "نمایش"
-                      },
-                      "width": 100
-                    },
-                    {
-                      "key": "displayOrder",
-                      "header": {
-                        "en": "Order",
-                        "fa": "ترتیب"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "size",
-                      "header": {
-                        "en": "Size",
-                        "fa": "اندازه"
-                      },
-                      "width": 120
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      }
-    },
-    "forms": {
-      "dashboard-widget": {
-        "version": 1,
-        "title": {
-          "en": "Change a dashboard widget",
-          "fa": "تغییر ابزارک داشبورد"
-        },
-        "description": {
-          "en": "Show or hide a widget and set its order and size",
-          "fa": "نمایش یا پنهان کردن ابزارک و تعیین ترتیب و اندازه"
-        },
-        "payload": {
-          "id": "dashboard-widget",
-          "title": {
-            "en": "Dashboard widget",
-            "fa": "ابزارک داشبورد"
-          },
-          "actionKey": "dashboard-widget-save",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Customize dashboard", "fa": "سفارشی‌سازی داشبورد" },
+        "description": { "en": "Choose which widgets appear on your dashboard, their order and size (page definition)", "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)" },
+        "parts": {
+          "content": [
             {
-              "name": "key",
-              "label": {
-                "en": "Widget",
-                "fa": "ابزارک"
-              },
-              "kind": "select",
-              "required": true,
-              "span": 2,
-              "optionsFrom": "dashboard-widget-options",
-              "messages": {
-                "required": {
-                  "en": "Widget is required.",
-                  "fa": "ابزارک الزامی است."
-                }
-              }
-            },
-            {
-              "name": "visible",
-              "label": {
-                "en": "Show",
-                "fa": "نمایش"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "true",
-                  "label": {
-                    "en": "Show",
-                    "fa": "نمایش"
-                  }
-                },
-                {
-                  "value": "false",
-                  "label": {
-                    "en": "Hide",
-                    "fa": "پنهان"
-                  }
-                }
+              "id": "links",
+              "blocks": [
+                { "type": "link", "href": "/f/dashboard-widget", "text": { "en": "Change a widget", "fa": "تغییر یک ابزارک" } },
+                { "type": "link", "href": "/", "text": { "en": "Back to dashboard", "fa": "بازگشت به داشبورد" } }
               ]
             },
             {
-              "name": "displayOrder",
-              "label": {
-                "en": "Order",
-                "fa": "ترتیب"
-              },
-              "kind": "number"
+              "id": "reset",
+              "component": "action-button",
+              "settings": { "tone": "danger" },
+              "inputs": { "action": "dashboard-reset", "label": { "en": "Reset to default", "fa": "بازگشت به پیش‌فرض" }, "icon": "bi-arrow-counterclockwise" }
             },
             {
-              "name": "size",
-              "label": {
-                "en": "Size",
-                "fa": "اندازه"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Small",
-                  "label": {
-                    "en": "Small",
-                    "fa": "کوچک"
-                  }
-                },
-                {
-                  "value": "Medium",
-                  "label": {
-                    "en": "Medium",
-                    "fa": "متوسط"
-                  }
-                },
-                {
-                  "value": "Large",
-                  "label": {
-                    "en": "Large",
-                    "fa": "بزرگ"
-                  }
-                }
-              ]
+              "id": "layout",
+              "component": "data-grid",
+              "settings": { "pageSize": 50, "height": 460, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "dashboard-layout",
+                "url": "/d/dashboard-layout-grid",
+                "idField": "widgetKey",
+                "columns": [
+                  { "key": "name", "header": { "en": "Widget", "fa": "ابزارک" }, "width": 320 },
+                  { "key": "visible", "header": { "en": "Shown", "fa": "نمایش" }, "width": 100 },
+                  { "key": "displayOrder", "header": { "en": "Order", "fa": "ترتیب" }, "width": 100, "type": "number" },
+                  { "key": "size", "header": { "en": "Size", "fa": "اندازه" }, "width": 120 }
+                ]
+              }
             }
           ]
-        }
+        },
+        "layout": "detail-page"
       }
     },
     "sources": {
       "dashboard-widgets": {
-        "version": 1,
-        "title": {
-          "en": "The widgets of the dashboard",
-          "fa": "ابزارک‌های داشبورد"
-        },
-        "description": {
-          "en": "Every widget with its name, its first place and whether a new user sees it",
-          "fa": "هر ابزارک با نام، جای نخست و نمایش برای کاربر تازه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "figures",
-          "parameters": {
-            "rows": [
-              {
-                "columns": {
-                  "widgetKey": "'PendingDocuments'",
-                  "name": {
-                    "en": "Pending Engineering Documents",
-                    "fa": "مدارک مهندسی در انتظار اقدام"
-                  },
-                  "place": "0",
-                  "starts": "true",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'MyReferrals'",
-                  "name": {
-                    "en": "My Correspondence Referrals",
-                    "fa": "ارجاعات مکاتبات من"
-                  },
-                  "place": "1",
-                  "starts": "true",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'OverdueLetters'",
-                  "name": {
-                    "en": "Overdue Correspondence",
-                    "fa": "مکاتبات سررسیدگذشته"
-                  },
-                  "place": "2",
-                  "starts": "true",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'RecentDocuments'",
-                  "name": {
-                    "en": "Recently Created Documents",
-                    "fa": "مدارک اخیراً ایجادشده"
-                  },
-                  "place": "3",
-                  "starts": "true",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'VDRSummary'",
-                  "name": {
-                    "en": "Vendor Document Register Summary",
-                    "fa": "خلاصه رجیستر مدارک فروشنده"
-                  },
-                  "place": "4",
-                  "starts": "false",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'IntakeSummary'",
-                  "name": {
-                    "en": "AI Intake Queue Summary",
-                    "fa": "خلاصه صف دریافت هوش مصنوعی"
-                  },
-                  "place": "5",
-                  "starts": "false",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'MyDisciplineTasks'",
-                  "name": {
-                    "en": "My Discipline Tasks",
-                    "fa": "کارهای دیسیپلین من"
-                  },
-                  "place": "6",
-                  "starts": "false",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              },
-              {
-                "columns": {
-                  "widgetKey": "'KnowledgeBaseShortcut'",
-                  "name": {
-                    "en": "Knowledge Base Quick Search",
-                    "fa": "جستجوی سریع پایگاه دانش"
-                  },
-                  "place": "7",
-                  "starts": "false",
-                  "yes": {
-                    "en": "Yes",
-                    "fa": "بله"
-                  },
-                  "no": {
-                    "en": "No",
-                    "fa": "خیر"
-                  }
-                }
-              }
-            ]
-          }
-        }
-      },
-      "dashboard-widgets-mine": {
-        "version": 1,
-        "title": {
-          "en": "My saved widgets",
-          "fa": "ابزارک‌های ذخیره‌شده من"
-        },
-        "description": {
-          "en": "What the signed-in user saved for the widgets",
-          "fa": "آنچه کاربر برای ابزارک‌ها ذخیره کرده است"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "workspace.dashboard-widget",
-            "fields": [
-              "id",
-              "widget-key",
-              "display-order",
-              "size",
-              "shown"
-            ],
-            "where": {
-              "owner": "$userId"
-            },
-            "sort": [
-              "display-order"
-            ],
-            "as": {
-              "widgetKey": "widget-key",
-              "displayOrder": "display-order"
+        "title": { "en": "The widgets of the dashboard", "fa": "ابزارک‌های داشبورد" },
+        "description": { "en": "Every widget with its name, its first place and whether a new user sees it", "fa": "هر ابزارک با نام، جای نخست و نمایش برای کاربر تازه" },
+        "provider": "figures",
+        "rows": [
+          {
+            "columns": {
+              "widgetKey": "'PendingDocuments'",
+              "name": { "en": "Pending Engineering Documents", "fa": "مدارک مهندسی در انتظار اقدام" },
+              "place": "0",
+              "starts": "true",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'MyReferrals'",
+              "name": { "en": "My Correspondence Referrals", "fa": "ارجاعات مکاتبات من" },
+              "place": "1",
+              "starts": "true",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'OverdueLetters'",
+              "name": { "en": "Overdue Correspondence", "fa": "مکاتبات سررسیدگذشته" },
+              "place": "2",
+              "starts": "true",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'RecentDocuments'",
+              "name": { "en": "Recently Created Documents", "fa": "مدارک اخیراً ایجادشده" },
+              "place": "3",
+              "starts": "true",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'VDRSummary'",
+              "name": { "en": "Vendor Document Register Summary", "fa": "خلاصه رجیستر مدارک فروشنده" },
+              "place": "4",
+              "starts": "false",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'IntakeSummary'",
+              "name": { "en": "AI Intake Queue Summary", "fa": "خلاصه صف دریافت هوش مصنوعی" },
+              "place": "5",
+              "starts": "false",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'MyDisciplineTasks'",
+              "name": { "en": "My Discipline Tasks", "fa": "کارهای دیسیپلین من" },
+              "place": "6",
+              "starts": "false",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
+            }
+          },
+          {
+            "columns": {
+              "widgetKey": "'KnowledgeBaseShortcut'",
+              "name": { "en": "Knowledge Base Quick Search", "fa": "جستجوی سریع پایگاه دانش" },
+              "place": "7",
+              "starts": "false",
+              "yes": { "en": "Yes", "fa": "بله" },
+              "no": { "en": "No", "fa": "خیر" }
             }
           }
-        }
+        ]
+      },
+      "dashboard-widgets-mine": {
+        "title": { "en": "My saved widgets", "fa": "ابزارک‌های ذخیره‌شده من" },
+        "description": { "en": "What the signed-in user saved for the widgets", "fa": "آنچه کاربر برای ابزارک‌ها ذخیره کرده است" },
+        "recordType": "workspace.dashboard-widget",
+        "fields": ["id", "widget-key", "display-order", "size", "shown"],
+        "where": { "owner": "$userId" },
+        "sort": ["display-order"],
+        "as": { "widgetKey": "widget-key", "displayOrder": "display-order" }
       },
       "dashboard-layout-grid": {
-        "version": 1,
-        "title": {
-          "en": "Dashboard widgets",
-          "fa": "ابزارک‌های داشبورد"
-        },
-        "description": {
-          "en": "The widgets as the signed-in user arranged them, else as they start",
-          "fa": "ابزارک‌ها به ترتیبی که کاربر چیده، وگرنه ترتیب آغازین"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "dashboard-widgets",
-            "stages": [
-              {
-                "join": {
-                  "source": "dashboard-widgets-mine",
-                  "match": {
-                    "widgetKey": "widgetKey"
-                  },
-                  "columns": {
-                    "saved": "id",
-                    "savedOrder": "displayOrder",
-                    "savedSize": "size",
-                    "savedShown": "shown"
-                  }
-                }
-              },
-              {
-                "compute": {
-                  "displayOrder": "if(isEmpty(row.saved), row.place, row.savedOrder)",
-                  "size": "if(isEmpty(row.saved), 'Medium', row.savedSize)",
-                  "isVisible": "if(isEmpty(row.saved), row.starts, row.savedShown)"
-                }
-              },
-              {
-                "compute": {
-                  "visible": "if(row.isVisible, row.yes, row.no)"
-                }
-              },
-              {
-                "sort": [
-                  "displayOrder"
-                ]
-              },
-              {
-                "select": {
-                  "widgetKey": "widgetKey",
-                  "name": "name",
-                  "visible": "visible",
-                  "isVisible": "isVisible",
-                  "displayOrder": "displayOrder",
-                  "size": "size"
-                }
-              }
-            ]
-          }
-        }
+        "title": { "en": "Dashboard widgets", "fa": "ابزارک‌های داشبورد" },
+        "description": { "en": "The widgets as the signed-in user arranged them, else as they start", "fa": "ابزارک‌ها به ترتیبی که کاربر چیده، وگرنه ترتیب آغازین" },
+        "provider": "rows-pipeline",
+        "source": "dashboard-widgets",
+        "stages": [
+          {
+            "join": {
+              "source": "dashboard-widgets-mine",
+              "match": { "widgetKey": "widgetKey" },
+              "columns": { "saved": "id", "savedOrder": "displayOrder", "savedSize": "size", "savedShown": "shown" }
+            }
+          },
+          {
+            "compute": {
+              "displayOrder": "if(isEmpty(row.saved), row.place, row.savedOrder)",
+              "size": "if(isEmpty(row.saved), 'Medium', row.savedSize)",
+              "isVisible": "if(isEmpty(row.saved), row.starts, row.savedShown)"
+            }
+          },
+          { "compute": { "visible": "if(row.isVisible, row.yes, row.no)" } },
+          { "sort": ["displayOrder"] },
+          { "select": { "widgetKey": "widgetKey", "name": "name", "visible": "visible", "isVisible": "isVisible", "displayOrder": "displayOrder", "size": "size" } }
+        ]
       },
       "dashboard-widget-options": {
-        "version": 1,
-        "title": {
-          "en": "Dashboard widget choices",
-          "fa": "ابزارک‌های داشبورد"
-        },
-        "description": {
-          "en": "Dashboard widget choices",
-          "fa": "ابزارک‌های داشبورد"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "rows-options",
-          "parameters": {
-            "source": "dashboard-widgets",
-            "value": "widgetKey",
-            "label": "{name}"
-          }
-        }
+        "title": { "en": "Dashboard widget choices", "fa": "ابزارک‌های داشبورد" },
+        "kind": "provider",
+        "provider": "rows-options",
+        "source": "dashboard-widgets",
+        "value": "widgetKey",
+        "label": "{name}"
       }
     },
     "actions": {
       "dashboard-reset": {
-        "version": 1,
-        "title": {
-          "en": "Reset the dashboard layout",
-          "fa": "بازنشانی چیدمان داشبورد"
-        },
-        "description": {
-          "en": "Reset the dashboard layout",
-          "fa": "بازنشانی چیدمان داشبورد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update-where",
-          "parameters": {
-            "recordType": "workspace.dashboard-widget",
-            "where": {
-              "owner": "$userId"
-            },
-            "delete": true
-          },
-          "success": {
-            "en": "The dashboard layout was reset.",
-            "fa": "چیدمان داشبورد بازنشانی شد."
-          },
-          "redirect": "/p/dashboard-settings"
-        }
-      },
-      "dashboard-widget-save": {
-        "version": 1,
-        "title": {
-          "en": "Save dashboard widget",
-          "fa": "ذخیره ابزارک داشبورد"
-        },
-        "description": {
-          "en": "Save dashboard widget",
-          "fa": "ذخیره ابزارک داشبورد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "now",
-                "handler": "rows.read",
-                "parameters": {
-                  "source": "dashboard-layout-grid",
-                  "args": {
-                    "widgetKey": "param:key"
-                  },
-                  "first": {
-                    "order": "displayOrder",
-                    "size": "size",
-                    "shown": "isVisible"
-                  }
-                },
-                "values": {
-                  "key": "field:key"
-                }
-              },
-              {
-                "as": "v",
-                "handler": "values.compute",
-                "values": {
-                  "found": "step:now.count",
-                  "order": "step:now.order",
-                  "size": "step:now.size",
-                  "shown": "step:now.shown",
-                  "newOrder": "field:displayOrder",
-                  "newSize": "field:size",
-                  "newShown": "field:visible"
-                },
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "number(values.found) != 1",
-                      "message": {
-                        "en": "Unknown widget.",
-                        "fa": "ابزارک ناشناخته است."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
-                    "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)",
-                    "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))"
-                  }
-                }
-              },
-              {
-                "handler": "record.save",
-                "parameters": {
-                  "recordType": "workspace.dashboard-widget",
-                  "key": [
-                    "owner",
-                    "widget-key"
-                  ],
-                  "onExisting": "update",
-                  "map": {
-                    "owner": "owner",
-                    "key": "widget-key",
-                    "order": "display-order",
-                    "size": "size",
-                    "shown": "shown"
-                  }
-                },
-                "values": {
-                  "owner": "context:userId",
-                  "key": "field:key",
-                  "order": "step:v.order",
-                  "size": "step:v.size",
-                  "shown": "step:v.shown"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Dashboard preferences saved.",
-            "fa": "تنظیمات داشبورد ذخیره شد."
-          },
-          "redirect": "/p/dashboard-settings"
-        }
+        "title": { "en": "Reset the dashboard layout", "fa": "بازنشانی چیدمان داشبورد" },
+        "success": { "en": "The dashboard layout was reset.", "fa": "چیدمان داشبورد بازنشانی شد." },
+        "redirect": "/p/dashboard-settings",
+        "handler": "record.update-where",
+        "recordType": "workspace.dashboard-widget",
+        "where": { "owner": "$userId" },
+        "delete": true
       }
     }
   }

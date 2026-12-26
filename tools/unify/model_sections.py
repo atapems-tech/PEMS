@@ -1,4 +1,5 @@
-"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a).
+"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). SCRUM-1429: a page, form, source or action
+in the member section of any container may be written the same short way (`HELD`): an entry without a `payload`.
 
 An entry of a section is one page or form under its address, written without what the fields of the model already say. `expand` gives the documents the engines read
 (the same rule as ModelSections.cs; tools/unify/readable.py writes the entries). Standard library only.
@@ -6,10 +7,12 @@ An entry of a section is one page or form under its address, written without wha
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
 FORM = "form"
+HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
 SECTIONS = [*PAGES, FORM]
 DETAILS = "-details"
 EXPORT = "file.export"
@@ -21,11 +24,14 @@ SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
     (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
     (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
 MODES = ("create", "edit")
+BLOCKS, TILES = "blocks", "tiles"   # a part that names no component: its texts and links, or the figures of one source
+ON_ROWS = {"record.create", "record.read", "record.update", "record.delete"}   # the handlers a step names no model for when they work on the rows of its own
 LIST = "list"   # the property of a part that shows the list of its entry: the component it is shown with
 LIST_PAGE = "def:entity-list"
 TITLED = "def:related-table"
 TABLE = "table"   # the property of a list that is no page: the component it is shown with, where a page names it (`def:<key>`)
 TABLES = "components"   # the member section of what such a list gives
+SAME = "same"
 ASKED = "asked"   # the one parameter of such a list: what the page asks of its rows, as the query of their address
 LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the settings of a table that says nothing else
 INPUTS = json.loads((Path(__file__).resolve().parents[2] / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
@@ -37,6 +43,7 @@ def inputs(key: str) -> set[str]:
 
 
 SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"), inputs("model.form") - inputs("form")   # what an entry says itself
+PART = inputs("page.instance")   # what a part of a page says itself; the rest of a tile is what it is given
 PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
 
@@ -65,13 +72,15 @@ class Model:
     def __init__(self, key: str, doc: dict):
         head = doc["payload"].get("model") or {}
         origin = head.get("origin") or {}
-        self.record = origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}" if head.get("module") and head.get("slug") else key
+        self.record = None if "model" not in doc["payload"] else origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}" if head.get("module") and head.get("slug") else key
         self.slugs = origin.get("kind") != "record-type"
         self.fields = {f.get("slug") or f.get("name"): f for f in doc["payload"].get("fields") or []}
         self.lists = doc["payload"].get("list") or {}
 
     def asked(self, provider: str | None) -> dict:
         """What a source over the rows of the model asks when it says nothing else: the model, and for its rows every field."""
+        if self.record is None:
+            return {}
         rows = {"recordType": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
         return rows | {"fields": [*self.fields, "is-active" if self.slugs else "isActive"]} if provider == "record" else rows
 
@@ -113,6 +122,21 @@ class Model:
                      "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
                      "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
 
+    def filled(self, slug: str) -> str:
+        """The name of the form field that fills a field of the model: a lookup is filled by an id."""
+        return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")
+
+    def form_line(self, written, required=None) -> dict:
+        """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own."""
+        if isinstance(written, dict) and "field" in written:
+            slug = written["field"]
+            out = over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != "field"})
+        else:
+            out = line(written, self.form_field, "name")
+        if required and out.get("required") is True and "messages" not in out and out.get("label"):
+            out["messages"] = {"required": {lang: text.replace("{label}", out["label"].get(lang, "")) for lang, text in required.items()}}
+        return out
+
     def button(self, name: str, key: str) -> dict:
         return {"open": {"url": f"/p/{key}{DETAILS}?id={{id}}", "method": "get"}, "edit": {"url": f"/f/{key}/{{id}}", "method": "get"},
                 "toggle": {"url": f"/a/{key}-toggle", "method": "post", "confirm": TEXTS["toggle"]},
@@ -153,7 +177,20 @@ def source(m: Model, entry: dict) -> dict:
     return payload
 
 
-def action(m: Model, entry: dict, names: dict | None = None) -> dict:
+def step(m: Model, s, filled: dict):
+    """A step on the rows of the model names no model; `writes` lists the fields of the model it writes from the form fields of the same name (`filled` where the form says another)."""
+    if not isinstance(s, dict):
+        return s
+    if m.record and s.get("handler") in ON_ROWS:
+        s = {**s, "parameters": over({"recordType": m.record}, s.get("parameters") or {})}
+    if "writes" not in s:
+        return s
+    names = {filled.get(slug) or m.filled(slug): slug for slug in s["writes"]}
+    return {**{k: v for k, v in s.items() if k != "writes"}, "parameters": {**(s.get("parameters") or {}), "map": {**names, **((s.get("parameters") or {}).get("map") or {})}},
+            "values": {**{n: "field:" + n for n in names}, **(s.get("values") or {})}}
+
+
+def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None = None) -> dict:
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in ACTION_OWN}
     payload = {k: v for k, v in entry.items() if k in ACTION}
     handler = entry.get("handler") or ("action.steps" if "steps" in parameters else None)
@@ -166,6 +203,8 @@ def action(m: Model, entry: dict, names: dict | None = None) -> dict:
         parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
     if isinstance(parameters.get("map"), list):
         parameters["map"] = {n: n for n in parameters["map"]}
+    if isinstance(parameters.get("steps"), list):
+        parameters["steps"] = [step(m, s, filled or {}) for s in parameters["steps"]]
     if parameters:
         payload["parameters"] = parameters
     return payload
@@ -205,8 +244,12 @@ def table(m: Model, key: str, e: dict) -> dict:
 
 def page(m: Model, section: str, key: str, e: dict) -> dict:
     own = details_of(key)
-    out = over({"layout": PAGES[section], "route": key}, {k: v for k, v in e.items() if k not in PAGE_OWN})
+    out = over({"layout": PAGES.get(section), "route": key}, {k: v for k, v in e.items() if k not in PAGE_OWN})
     names = m.names(key, e.get("rows"))
+    if "parts" in e:
+        e = {**e, "parts": whole_parts(e["parts"])}
+    if isinstance(block := e.get("details"), dict) and "payload" not in block:
+        out["details"] = {k: v for k, v in member(block, page(m, section, key + DETAILS, {k: v for k, v in block.items() if k != "version"}), None).items() if k != "version"}
     if "columns" in e:
         place = list_part(e.get("parts"))
         args = shown_as(m, key, e, names, place)
@@ -231,6 +274,19 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
 def parts_of(regions) -> list[dict]:
     """Every part of the regions of a page."""
     return [p for parts in regions.values() if isinstance(parts, list) for p in parts if isinstance(p, dict)] if isinstance(regions, dict) else []
+
+
+def whole_parts(regions):
+    """The regions with their short parts written out: `blocks` is a part of texts and links, `tiles` a row of figures of one source, each tile with the field its `value` shows."""
+    def parts(p):
+        if not isinstance(p, dict) or "component" in p or not (BLOCKS in p or TILES in p):
+            return [p]
+        if BLOCKS in p:
+            return [{**{k: v for k, v in p.items() if k != BLOCKS}, "component": "content-blocks", "inputs": {"id": p["id"], BLOCKS: p[BLOCKS]}}]
+        all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
+        return [{**all_of, **{k: v for k, v in tile.items() if k in PART}, "component": "kpi-tile", "inputs": {k: v for k, v in tile.items() if k not in PART and k != "value"},
+                 "bindings": {"record": {"source": p["source"], "first": True, "map": {"value": tile["value"]}}}} for tile in p[TILES]]
+    return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in regions.items()} if isinstance(regions, dict) else regions
 
 
 def list_part(regions) -> dict | None:
@@ -276,14 +332,28 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
         out["modes"] = {mode: save(e[mode], f"{key}-{mode}") if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
-    out["fields"] = [line(f, m.form_field, "name") for f in e["fields"]]
+    out["fields"] = [m.form_line(f, e.get("requiredText")) for f in e["fields"]]
+    filled = {f["field"]: d["name"] for f, d in zip(e["fields"], out["fields"]) if isinstance(f, dict) and "field" in f}
     title = e.get("name") or form_title(out)
-    return [("forms", key, member({**e, "title": title}, out, title)), *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows"))), title)) for k, a in saves), *attached(m, key, e, title)]
+    return [("forms", key, member({**e, "title": title}, out, title)), *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), filled), title)) for k, a in saves), *attached(m, key, e, title)]
 
 
 def form_title(payload: dict):
     modes = (payload.get("modes") or {}).values()
     return payload.get("title") or next((b["title"] for b in modes if isinstance(b, dict) and b.get("title")), None)
+
+
+def held(m: Model, doc: dict) -> list[tuple[str, str, dict, str]]:
+    """What the short entries of the member sections of a container give, as `expand`; an entry with a `payload` is a member as it is."""
+    out = []
+    for section in HELD:
+        for k, e in (doc["payload"].get(section) or {}).items():
+            if "payload" in e:
+                continue
+            given = form(m, k, e) if section == "forms" else [("pages", k, member(e, page(m, section, k, e), None)), *attached(m, k, e, e["title"])] if section == "pages" \
+                else [(section, k, member(e, source(m, e) if section == "sources" else action(m, e), None))]
+            out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
+    return out
 
 
 def gives_screen(payload: dict, section: str, key: str) -> bool:
@@ -294,7 +364,10 @@ def gives_screen(payload: dict, section: str, key: str) -> bool:
 
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
     """Every old document the sections give: (member section, key, entry, pointer of the section entry)."""
-    m, out = Model(key, doc), []
+    m = Model(key, doc)
+    out = held(m, doc)
+    if doc["kind"] != "model":
+        return out
     for section in SECTIONS:
         for k, e in (doc["payload"].get(section) or {}).items():
             if not isinstance(e, dict) or gives_screen(doc["payload"], section, k):
@@ -303,6 +376,21 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
             given = [made, *attached(m, k, e, e["title"])] if made else form(m, k, e)
             out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
     return out
+
+
+def column_of(field: dict | None, slug: str) -> str:
+    """The column of an adopted table that has the name of its field: OrderDate of order-date, and SupplierId of the lookup supplier."""
+    return "".join(w[:1].upper() + w[1:] for w in slug.split("-")) + ("Id" if (field or {}).get("type") == "lookup" else "")
+
+
+def whole_storage(payload: dict) -> dict:
+    """The sections of a model with every column its adoption names: `same` lists the fields whose column has their own name."""
+    adopt = (payload.get("storage") or {}).get("adopt")
+    if not isinstance(adopt, dict) or SAME not in adopt:
+        return payload
+    fields = {f.get("slug"): f for f in payload.get("fields") or []}
+    columns = {**{slug: column_of(fields.get(slug), slug) for slug in adopt[SAME]}, **(adopt.get("columns") or {})}
+    return {**payload, "storage": {**payload["storage"], "adopt": {**{k: v for k, v in adopt.items() if k != SAME}, "columns": columns}}}
 
 
 def pages_of(kind: str, payload: dict) -> list[str]:

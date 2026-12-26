@@ -212,7 +212,7 @@ public sealed class DefinitionSectionsTests : IDisposable
     [InlineData("model", "{ \"model\": {}, \"tables\": {} }", "/tables")]
     [InlineData("screen", "{ \"screen\": {}, \"routes\": {} }", "/routes")]
     [InlineData("model", "{ \"pages\": { \"a\": { \"payload\": {} } } }", "/pages/a/title")]
-    [InlineData("model", "{ \"pages\": { \"a\": { \"title\": { \"en\": \"A\", \"fa\": \"ا\" } } } }", "/pages/a")]
+    [InlineData("model", "{ \"pages\": { \"a\": 1 } }", "/pages/a")]
     [InlineData("model", "{ \"pages\": [] }", "/pages")]
     [InlineData("model", "{ \"pages\": { \"a\": { \"title\": { \"en\": \"A\", \"fa\": \"ا\" }, \"payload\": {}, \"version\": 0 } } }", "/pages/a/version")]
     [InlineData("screen", "{ \"screen\": {}, \"sources\": { \"s\": { \"title\": { \"en\": \"S\", \"fa\": \"س\" }, \"payload\": {}, \"owner\": \"x\" } } }", "/sources/s/owner")]

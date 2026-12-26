@@ -98,5 +98,4 @@ public class DocumentAttachment : IStoredFile
 
     public ICollection<AIExtractedTag> ExtractedTags { get; set; } = new List<AIExtractedTag>();
 
-    public ICollection<AIExtractedSpecification> ExtractedSpecifications { get; set; } = new List<AIExtractedSpecification>();
 }

@@ -160,7 +160,7 @@ def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None)
             out["record"] = [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in record]
         else:
             out["parts"] = ms.shown_parts(regions, lambda fields: [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
-    return out | without({"layout": ms.PAGES[section], "route": key}, p)
+    return out | without(ms.over({"layout": ms.PAGES.get(section), "route": key}, {}), p)
 
 
 def fold_form(m: ms.Model, key: str, old: dict, save_of) -> dict:
@@ -521,7 +521,7 @@ def written(node, room: int = 170, indent: str = "") -> str:
     if not isinstance(node, (dict, list)) or not node:
         return json.dumps(node, ensure_ascii=False)
     pairs = isinstance(node, dict)
-    if indent.count("  ") >= 2:   # the envelope and the sections are always open
+    if indent.count("  ") >= 2 or indent and pairs and {*node} <= {"fa", "en"}:   # the envelope and the sections are always open, a text is not
         items = [f"{json.dumps(k, ensure_ascii=False)}: {written(v, 10**9, '    ')}" for k, v in node.items()] if pairs else [written(v, 10**9, "    ") for v in node]
         line = ", ".join(items)
         if len(indent) + len(line) + 4 <= room:
@@ -575,8 +575,21 @@ def without_members(text: str, gone: set[tuple[str, str]]) -> str:
     return text
 
 
+def lengthened(doc: dict) -> dict:
+    """The container with its short members (shorten.py) written out as members."""
+    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole_storage(doc["payload"]).items()}
+    for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
+        payload.setdefault(section, {})[key] = member
+    return {**doc, "payload": {s: {k: v[k] for k in dict.fromkeys([*(doc["payload"].get(s) or {}), *v]) if k in v} if s in ms.HELD else v for s, v in payload.items()}}
+
+
 def load(ref: str | None = None) -> dict[str, dict]:
-    """The containers on disk, or at a git revision."""
+    """The containers on disk, or at a git revision, each member written out."""
+    return {path: lengthened(doc) for path, doc in files(ref).items()}
+
+
+def files(ref: str | None = None) -> dict[str, dict]:
+    """The containers as their files say."""
     if ref is None:
         return {path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()}
     names = [n for n in cv.git("ls-tree", "-r", "--name-only", ref, cv.DEFS).split("\n") if n.endswith(".json") and n[len(cv.DEFS) + 1:].split("/")[0] in cv.NEW_KINDS]

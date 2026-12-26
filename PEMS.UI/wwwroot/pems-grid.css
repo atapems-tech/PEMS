@@ -710,11 +710,6 @@
 }
 
 /* Top-right primary create button + generic modal popup for /f/* forms */
-.pems-grid__top-action {
-    display: flex;
-    justify-content: flex-end;
-    margin-block-end: 0.5rem;
-}
 .pems-grid__modal-backdrop {
     position: fixed;
     inset: 0;
@@ -974,15 +969,6 @@
 }
 
 /* Toolbar icon actions docked from #actions */
-.pems-grid__footer-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-}
 .pems-grid__footer-icon {
     display: inline-flex;
     align-items: center;

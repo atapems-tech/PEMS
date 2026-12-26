@@ -3,10 +3,7 @@
   "key": "warehouse.store-requisition-history",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تاریخچه‌ی وضعیت درخواست کالا",
-    "en": "Store requisition status history"
-  },
+  "title": { "fa": "تاریخچه‌ی وضعیت درخواست کالا", "en": "Store requisition status history" },
   "description": {
     "fa": "یک تغییر وضعیت درخواست کالا روی جدول StoreRequisitionStatusHistories که گام‌های گردش می‌نویسند.",
     "en": "One status change of a store requisition on the table StoreRequisitionStatusHistories, written by the steps of the flow."
@@ -17,16 +14,8 @@
       "adopt": {
         "entity": "StoreRequisitionStatusHistory",
         "table": { "name": "StoreRequisitionStatusHistories", "key": "StoreRequisitionStatusHistoryId" },
+        "same": ["store-requisition", "from-status", "to-status", "changed-by", "changed-date", "reason", "request-key"],
         "write": true,
-        "columns": {
-          "store-requisition": "StoreRequisitionId",
-          "from-status": "FromStatus",
-          "to-status": "ToStatus",
-          "changed-by": "ChangedById",
-          "changed-date": "ChangedDate",
-          "reason": "Reason",
-          "request-key": "RequestKey"
-        },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

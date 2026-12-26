@@ -3,116 +3,34 @@
   "key": "core.definition-sod",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Who may design and publish",
-    "fa": "چه کسی طراحی و منتشر می‌کند"
-  },
-  "description": {
-    "en": "The roles that hold the Definitions permissions and whether one person can both design and publish",
-    "fa": "نقش‌های دارای مجوز تعریف‌ها"
-  },
+  "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
+  "description": { "en": "The roles that hold the Definitions permissions and whether one person can both design and publish", "fa": "نقش‌های دارای مجوز تعریف‌ها" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "definition-sod",
-      "origin": {
-        "kind": "page",
-        "key": "definition-sod"
-      }
-    },
+    "screen": { "module": "core", "slug": "definition-sod", "origin": { "kind": "page", "key": "definition-sod" } },
     "pages": {
       "definition-sod": {
-        "version": 1,
-        "title": {
-          "en": "Who may design and publish",
-          "fa": "چه کسی طراحی و منتشر می‌کند"
-        },
-        "description": {
-          "en": "The roles that hold the Definitions permissions and whether one person can both design and publish",
-          "fa": "نقش‌های دارای مجوز تعریف‌ها"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "definition-sod",
-          "permission": "Definitions.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/definition-sod-grid",
-            "idField": "role",
-            "columns": [
-              {
-                "key": "role",
-                "header": {
-                  "en": "Role",
-                  "fa": "نقش"
-                },
-                "width": 220
-              },
-              {
-                "key": "view",
-                "header": {
-                  "en": "View",
-                  "fa": "مشاهده"
-                },
-                "width": 90
-              },
-              {
-                "key": "create",
-                "header": {
-                  "en": "Create",
-                  "fa": "ایجاد"
-                },
-                "width": 90
-              },
-              {
-                "key": "edit",
-                "header": {
-                  "en": "Edit",
-                  "fa": "ویرایش"
-                },
-                "width": 90
-              },
-              {
-                "key": "approve",
-                "header": {
-                  "en": "Approve (publish)",
-                  "fa": "تأیید (انتشار)"
-                },
-                "width": 140
-              },
-              {
-                "key": "separation",
-                "header": {
-                  "en": "Separation of duties",
-                  "fa": "تفکیک وظایف"
-                },
-                "width": 280
-              }
-            ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
-        }
+        "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
+        "description": { "en": "The roles that hold the Definitions permissions and whether one person can both design and publish", "fa": "نقش‌های دارای مجوز تعریف‌ها" },
+        "width": 90,
+        "columns": [
+          { "key": "role", "width": 220, "header": { "en": "Role", "fa": "نقش" } },
+          { "key": "view", "header": { "en": "View", "fa": "مشاهده" } },
+          { "key": "create", "header": { "en": "Create", "fa": "ایجاد" } },
+          { "key": "edit", "header": { "en": "Edit", "fa": "ویرایش" } },
+          { "key": "approve", "width": 140, "header": { "en": "Approve (publish)", "fa": "تأیید (انتشار)" } },
+          { "key": "separation", "width": 280, "header": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }
+        ],
+        "args": { "idField": "role", "viewsKey": null },
+        "layout": "list-page",
+        "permission": "Definitions.View"
       }
     },
     "sources": {
       "definition-sod-grid": {
         "version": 1,
-        "title": {
-          "en": "Who may design and publish",
-          "fa": "چه کسی طراحی و منتشر می‌کند"
-        },
-        "description": {
-          "en": "Roles with their Definitions permissions",
-          "fa": "نقش‌ها و مجوزهای تعریف‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "definition-sod",
-          "permission": "Definitions.View",
-          "parameters": {}
-        }
+        "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
+        "description": { "en": "Roles with their Definitions permissions", "fa": "نقش‌ها و مجوزهای تعریف‌ها" },
+        "payload": { "kind": "grid", "provider": "definition-sod", "permission": "Definitions.View", "parameters": {} }
       }
     }
   }

@@ -383,5 +383,264 @@
     "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "density": "compact", "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
     "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop-order", "fields": ["code", "unitId", "due", "amount", "note", "isActive"], "where": {"unitId": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
     "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"variant": "embedded", "pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
-  }
+  },
+  "short": [
+    {
+      "kind": "model",
+      "key": "shop.item",
+      "appKey": "core",
+      "version": 1,
+      "title": { "en": "Item", "fa": "کالا" },
+      "payload": {
+        "model": { "module": "shop", "slug": "item" },
+        "storage": { "adopt": { "entity": "Item", "same": ["item-code", "supplier"], "columns": { "note": "Remarks" }, "write": true } },
+        "fields": [
+          { "slug": "item-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
+          { "slug": "supplier", "type": "lookup", "title": { "en": "Supplier", "fa": "تامین‌کننده" }, "target": "shop.supplier", "required": true },
+          { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" }, "multiline": true }
+        ],
+        "form": {
+          "item-add": {
+            "title": { "en": "Add an item", "fa": "افزودن کالا" },
+            "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+            "fields": [
+              { "field": "item-code" },
+              { "field": "supplier", "messages": { "required": { "en": "Whose?", "fa": "از چه کسی؟" } } },
+              { "field": "note", "name": "remark", "span": null },
+              "other"
+            ],
+            "save": {
+              "title": { "en": "Add", "fa": "افزودن" },
+              "steps": [
+                {
+                  "handler": "record.create",
+                  "as": "item",
+                  "writes": ["item-code", "supplier", "note"],
+                  "parameters": { "gate": "create", "map": { "due": "due-on" } },
+                  "values": { "due": "now", "remark": "trim(field:remark)" }
+                },
+                { "handler": "record.read", "parameters": { "recordType": "shop.supplier", "id": "field:supplierId" } },
+                { "handler": "audit.write", "parameters": { "action": "Add" } }
+              ]
+            }
+          }
+        },
+        "sources": {
+          "item-options": { "title": { "en": "Items", "fa": "کالاها" }, "kind": "options", "provider": "record-options", "label": "item-code" },
+          "item-whole": { "version": 2, "title": { "en": "Whole", "fa": "کامل" }, "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.item" } } }
+        }
+      },
+      "gives": {
+        "sources item-options": {
+          "version": 1,
+          "title": { "en": "Items", "fa": "کالاها" },
+          "payload": { "kind": "options", "provider": "record-options", "parameters": { "recordType": "shop.item", "label": "item-code" } },
+          "description": { "en": "Items", "fa": "کالاها" },
+          "at": "/sources/item-options"
+        },
+        "forms item-add": {
+          "version": 1,
+          "title": { "en": "Add an item", "fa": "افزودن کالا" },
+          "payload": {
+            "id": "item-add",
+            "columns": 2,
+            "title": { "en": "Add an item", "fa": "افزودن کالا" },
+            "actionKey": "item-add",
+            "fields": [
+              {
+                "name": "itemCode",
+                "label": { "en": "Code", "fa": "کد" },
+                "kind": "text",
+                "required": true,
+                "maxLength": 40,
+                "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } }
+              },
+              {
+                "name": "supplierId",
+                "label": { "en": "Supplier", "fa": "تامین‌کننده" },
+                "kind": "select",
+                "optionsFrom": "shop.supplier.options",
+                "required": true,
+                "messages": { "required": { "en": "Whose?", "fa": "از چه کسی؟" } }
+              },
+              { "name": "remark", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textarea" },
+              { "name": "other", "kind": "text" }
+            ]
+          },
+          "description": { "en": "Add an item", "fa": "افزودن کالا" },
+          "at": "/form/item-add"
+        },
+        "actions item-add": {
+          "version": 1,
+          "title": { "en": "Add", "fa": "افزودن" },
+          "payload": {
+            "kind": "handler",
+            "handler": "action.steps",
+            "parameters": {
+              "steps": [
+                {
+                  "handler": "record.create",
+                  "as": "item",
+                  "parameters": { "recordType": "shop.item", "gate": "create", "map": { "itemCode": "item-code", "supplierId": "supplier", "remark": "note", "due": "due-on" } },
+                  "values": { "itemCode": "field:itemCode", "supplierId": "field:supplierId", "remark": "trim(field:remark)", "due": "now" }
+                },
+                { "handler": "record.read", "parameters": { "recordType": "shop.supplier", "id": "field:supplierId" } },
+                { "handler": "audit.write", "parameters": { "action": "Add" } }
+              ]
+            }
+          },
+          "description": { "en": "Add", "fa": "افزودن" },
+          "at": "/form/item-add"
+        }
+      },
+      "columns": { "item-code": "ItemCode", "supplier": "SupplierId", "note": "Remarks" }
+    },
+    {
+      "kind": "screen",
+      "key": "shop.item-details",
+      "appKey": "core",
+      "version": 1,
+      "title": { "en": "Item", "fa": "کالا" },
+      "payload": {
+        "screen": { "module": "shop", "slug": "item-details", "origin": { "kind": "page", "key": "item-details" } },
+        "pages": {
+          "item-details": {
+            "version": 3,
+            "title": { "en": "Item", "fa": "کالا" },
+            "description": { "en": "One item", "fa": "یک کالا" },
+            "layout": "detail-page",
+            "permission": "Shop.View",
+            "parts": {
+              "content": [
+                {
+                  "source": "/d/item?f.id={{params.id}}",
+                  "col": { "md": 3 },
+                  "tiles": [
+                    { "id": "code", "value": "code", "label": { "en": "Code", "fa": "کد" }, "icon": "bi-hash" },
+                    { "id": "state", "value": "state", "label": { "en": "State", "fa": "وضعیت" }, "visible": "isAdmin", "col": { "md": 6 } }
+                  ]
+                },
+                { "id": "back", "tab": "main", "blocks": [{ "type": "link", "href": "/p/items", "text": { "en": "Back", "fa": "بازگشت" } }] },
+                { "id": "item", "component": "record-view", "inputs": { "id": "item", "fields": ["name", { "key": "code", "label": { "en": "Code", "fa": "کد" } }] } }
+              ]
+            },
+            "details": {
+              "title": { "en": "More", "fa": "بیشتر" },
+              "parts": { "content": [{ "id": "more", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "More", "fa": "بیشتر" } }] }] }
+            }
+          }
+        },
+        "forms": {
+          "item-close": {
+            "title": { "en": "Close the item", "fa": "بستن کالا" },
+            "fields": [{ "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }],
+            "save": {
+              "permission": "Shop.Edit",
+              "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item", "id": "param:id" }, "values": { "closed": "true" } }]
+            }
+          }
+        },
+        "sources": { "item": { "title": { "en": "Item", "fa": "کالا" }, "parameters": { "recordType": "shop.item", "fields": ["item-code"] } } },
+        "actions": { "item-print": { "title": { "en": "Print", "fa": "چاپ" }, "handler": "file.export", "permission": "Shop.View", "format": "pdf", "columns": ["code"] } }
+      },
+      "gives": {
+        "pages item-details": {
+          "version": 3,
+          "title": { "en": "Item", "fa": "کالا" },
+          "payload": {
+            "layout": "detail-page",
+            "route": "item-details",
+            "permission": "Shop.View",
+            "details": {
+              "title": { "en": "More", "fa": "بیشتر" },
+              "payload": {
+                "route": "item-details-details",
+                "regions": {
+                  "content": [
+                    {
+                      "id": "more",
+                      "component": "content-blocks",
+                      "inputs": { "id": "more", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "More", "fa": "بیشتر" } }] }
+                    }
+                  ]
+                }
+              },
+              "description": { "en": "More", "fa": "بیشتر" }
+            },
+            "regions": {
+              "content": [
+                {
+                  "col": { "md": 3 },
+                  "id": "code",
+                  "component": "kpi-tile",
+                  "inputs": { "label": { "en": "Code", "fa": "کد" }, "icon": "bi-hash" },
+                  "bindings": { "record": { "source": "/d/item?f.id={{params.id}}", "first": true, "map": { "value": "code" } } }
+                },
+                {
+                  "col": { "md": 6 },
+                  "id": "state",
+                  "visible": "isAdmin",
+                  "component": "kpi-tile",
+                  "inputs": { "label": { "en": "State", "fa": "وضعیت" } },
+                  "bindings": { "record": { "source": "/d/item?f.id={{params.id}}", "first": true, "map": { "value": "state" } } }
+                },
+                {
+                  "id": "back",
+                  "tab": "main",
+                  "component": "content-blocks",
+                  "inputs": { "id": "back", "blocks": [{ "type": "link", "href": "/p/items", "text": { "en": "Back", "fa": "بازگشت" } }] }
+                },
+                {
+                  "id": "item",
+                  "component": "record-view",
+                  "inputs": { "id": "item", "fields": [{ "key": "name" }, { "key": "code", "label": { "en": "Code", "fa": "کد" } }] }
+                }
+              ]
+            }
+          },
+          "description": { "en": "One item", "fa": "یک کالا" },
+          "at": "/pages/item-details"
+        },
+        "forms item-close": {
+          "version": 1,
+          "title": { "en": "Close the item", "fa": "بستن کالا" },
+          "payload": {
+            "id": "item-close",
+            "columns": 2,
+            "title": { "en": "Close the item", "fa": "بستن کالا" },
+            "actionKey": "item-close",
+            "fields": [{ "name": "reason", "kind": "text", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }]
+          },
+          "description": { "en": "Close the item", "fa": "بستن کالا" },
+          "at": "/forms/item-close"
+        },
+        "actions item-close": {
+          "version": 1,
+          "title": { "en": "Close the item", "fa": "بستن کالا" },
+          "payload": {
+            "permission": "Shop.Edit",
+            "kind": "handler",
+            "handler": "action.steps",
+            "parameters": { "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item", "id": "param:id" }, "values": { "closed": "true" } }] }
+          },
+          "description": { "en": "Close the item", "fa": "بستن کالا" },
+          "at": "/forms/item-close"
+        },
+        "sources item": {
+          "version": 1,
+          "title": { "en": "Item", "fa": "کالا" },
+          "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.item", "fields": ["item-code"] } },
+          "description": { "en": "Item", "fa": "کالا" },
+          "at": "/sources/item"
+        },
+        "actions item-print": {
+          "version": 1,
+          "title": { "en": "Print", "fa": "چاپ" },
+          "payload": { "permission": "Shop.View", "kind": "handler", "handler": "file.export", "parameters": { "format": "pdf", "columns": [{ "field": "code" }] } },
+          "description": { "en": "Print", "fa": "چاپ" },
+          "at": "/actions/item-print"
+        }
+      }
+    }
+  ]
 }

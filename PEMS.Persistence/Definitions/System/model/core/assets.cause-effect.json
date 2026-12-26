@@ -3,10 +3,7 @@
   "key": "assets.cause-effect",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "علت و معلول",
-    "en": "Cause and effect"
-  },
+  "title": { "fa": "علت و معلول", "en": "Cause and effect" },
   "description": {
     "fa": "ردیف علت و معلول یک آلارم روی جدول CauseEffects؛ فهرست یک ابزار ردیف‌های فعال آلارم‌های فعال آن را نشان می‌دهد.",
     "en": "The cause and effect row of an alarm on the CauseEffects table; the list of an instrument shows the active rows of its active alarms."
@@ -16,8 +13,8 @@
     "storage": {
       "adopt": {
         "entity": "CauseEffect",
+        "same": ["alarm", "cause", "effect", "action-type", "trip-signal", "description"],
         "write": true,
-        "columns": { "alarm": "AlarmId", "cause": "Cause", "effect": "Effect", "action-type": "ActionType", "trip-signal": "TripSignal", "description": "Description" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -69,19 +66,11 @@
     },
     "actions": {
       "instrument-add-cause-effect": {
-        "version": 1,
         "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
-        "description": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "assets.cause-effect",
-            "map": { "alarmId": "alarm", "cause": "cause", "effect": "effect", "actionType": "action-type", "tripSignal": "trip-signal", "description": "description" }
-          },
-          "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
-          "redirect": "/p/instruments"
-        }
+        "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
+        "redirect": "/p/instruments",
+        "handler": "record.create",
+        "map": { "alarmId": "alarm", "cause": "cause", "effect": "effect", "actionType": "action-type", "tripSignal": "trip-signal", "description": "description" }
       }
     }
   }
