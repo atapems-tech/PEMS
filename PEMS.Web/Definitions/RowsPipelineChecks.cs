@@ -36,7 +36,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "sort": Columns(node, at, descending: true); return;
             case "limit": if (!IsRowCount(node)) errors.WrongType(at, $"limit is a whole number from 1 to {MaxRows}."); return;
             case "select": Renames(node, at); return;
-            case "stages": errors.Expect(node, n => Slug.IsValid(EntityJson.Str(n)), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
+            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
             case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
         }
@@ -142,7 +142,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
     /// <summary>The source a pipeline or a stage reads and the filters handed to it; a stage may also hand on a value of its rows.</summary>
     private void Source(JsonObject node, string at, bool stage)
     {
-        if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
+        if (!IsSlug(node["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         var ofAllRows = node["columns"] is not null && node["match"] is not null;
         bool Handed(JsonNode? value) => Str(value) is { } text
             && (IsSourceArg(text)

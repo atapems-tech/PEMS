@@ -44,14 +44,14 @@ public static class ModelFlowAuthority
     {
         if (node is not JsonObject a) { errors.WrongType(at, "authority is { model, where, order, range, equal, role, none, noMatch, notHolder }."); return; }
         KindChecks.UnknownProperties(a, at, Properties, errors);
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(a["model"]), out _, out _, out _)) errors.Required(at + "/model", "authority names the model of the rule rows as module.model (slugs).");
-        if (!Slug.IsValid(KindChecks.Str(a["role"]))) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
-        if (a["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
+        if (!IsModelName(a["model"])) errors.Required(at + "/model", "authority names the model of the rule rows as module.model (slugs).");
+        if (!IsSlug(a["role"])) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
+        if (a["order"] is { } order && !IsSlug(order)) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
         if (a["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.WrongType(at + "/where", RecordFilter.WhereShape);
         if (a["none"] is { } none && KindChecks.Str(none) is not ("allow" or "refuse")) errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
         foreach (var name in new[] { "noMatch", "notHolder" })
             if (a[name] is { } text && !KindChecks.IsText(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
-        if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)))))
+        if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !IsSlug(p.Value))))
             errors.WrongType(at + "/equal", "equal is an object of at most 5 pairs: a field of the rule row to a field of the record.");
         if (a["range"] is not { } rangeNode) return;
         if (rangeNode is not JsonObject range) { errors.WrongType(at + "/range", "range is { value, min, max }."); return; }
@@ -62,7 +62,7 @@ public static class ModelFlowAuthority
             catch (ExpressionException e) { errors.Add(new(at + "/range/value", "expression", "Def_Err_Expression", "The value is not a valid expression over record: " + e.Message)); }
         if (range["min"] is null && range["max"] is null) errors.Required(at + "/range", "A range names the min field, the max field or both of a rule row.");
         foreach (var name in new[] { "min", "max" })
-            if (range[name] is { } bound && !Slug.IsValid(KindChecks.Str(bound))) errors.InvalidName($"{at}/range/{name}", name + " is a number field of the rule rows.");
+            if (range[name] is { } bound && !IsSlug(bound)) errors.InvalidName($"{at}/range/{name}", name + " is a number field of the rule rows.");
     }
 
     /// <summary>The fields of a rule row the authority reads.</summary>

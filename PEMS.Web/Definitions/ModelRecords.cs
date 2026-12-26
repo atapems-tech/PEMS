@@ -127,7 +127,7 @@ public static class ModelRecords
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
             On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, type == "choice" ? EntityJson.Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
-            Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => Slug.IsValid(EntityJson.Str(c["slug"])))
+            Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
                 .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"])) { Value = EntityJson.Str(c["value"]) ?? EntityJson.Str(c["slug"])! }).ToList(),
             Searchable = text,
             // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
@@ -147,7 +147,7 @@ public static class ModelRecords
             Profile = file ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
             MaxFileMb = file ? RecordFiles.LimitOf(f) : null,
             Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
-            TwinField = text && Slug.IsValid(EntityJson.Str(f["twin"])) ? EntityJson.Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
+            TwinField = text && IsSlug(f["twin"]) ? EntityJson.Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
             // SCRUM-1250 (wave 2, batch B): P16 normalize and sanitize, P15 codec, P13 clamp and the next order number
             Normalize = text ? FieldNormalize.Parse(f["normalize"]) : null,
             Sanitize = text && EntityJson.Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
@@ -163,7 +163,7 @@ public static class ModelRecords
             TreeDepth = lookup && On(f["tree"]) ? WholeNumber(f["maxDepth"]) ?? RecordTrees.DefaultDepth : null,   // SCRUM-1302 (A11)
             // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); that the own fields exist is checked by Parse
             Filter = lookup && f["filter"] is JsonObject filter
-                ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
+                ? filter.Where(e => Slug.IsValid(e.Key) && IsSlug(e.Value) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
                     .ToDictionary(e => e.Key, e => EntityJson.Str(e.Value)!, StringComparer.Ordinal)
                 : null,
         };

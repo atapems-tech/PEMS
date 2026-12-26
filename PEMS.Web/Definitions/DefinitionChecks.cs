@@ -20,6 +20,24 @@ internal static class DefinitionChecks
     /// <summary>The objects of a list; none for a missing node, and an entry that is no object is left out.</summary>
     public static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
 
+    /// <summary>The objects of a list, each with its place; an entry that is no object is refused with <paramref name="message"/> when it is reached.</summary>
+    public static IEnumerable<(JsonObject Item, string At)> EachObject(this List<DefinitionFieldError> errors, JsonNode? list, string at, string message)
+    {
+        var i = 0;
+        foreach (var entry in list as JsonArray ?? [])
+        {
+            var place = $"{at}/{i++}";
+            if (entry is JsonObject item) yield return (item, place);
+            else errors.WrongType(place, message);
+        }
+    }
+
+    /// <summary>The value is a slug (the name of a field, a status, a step).</summary>
+    public static bool IsSlug(JsonNode? node) => Slug.IsValid(Str(node));
+
+    /// <summary>The value names a model: <c>module.model</c>.</summary>
+    public static bool IsModelName(JsonNode? node) => Slug.TryParseKey(SlugKinds.Model, Str(node), out _, out _, out _);
+
     /// <summary>True only for the value true; a missing value or another one is off.</summary>
     public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 

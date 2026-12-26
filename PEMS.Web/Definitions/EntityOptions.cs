@@ -84,7 +84,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
             errors.Add(NotReadable("/label", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}})."));
         if (parameters["active"] is { } active && entity.ClrType.GetProperty(EntityJson.Str(active) ?? "")?.PropertyType != typeof(bool)) errors.Add(new("/active", "not-bool", "Def_Err_Type", "parameters.active must be a bool property."));
         if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
-            || parameters[ModelParameter] is { } model && (!RecordSql.IsModelKey(EntityJson.Str(model) ?? "", out _, out _) || !Slug.IsValid(EntityJson.Str(parameters[FieldParameter]))))
+            || parameters[ModelParameter] is { } model && (!RecordSql.IsModelKey(EntityJson.Str(model) ?? "", out _, out _) || !IsSlug(parameters[FieldParameter])))
             errors.Add(Wrong("/" + ModelParameter, "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
         return errors;
     }

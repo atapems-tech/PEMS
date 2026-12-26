@@ -26,7 +26,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) { errors.Required("/sources", "sources is required."); return errors; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-union");
-        if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !Slug.IsValid(EntityJson.Str(s))))
+        if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !IsSlug(s)))
             errors.WrongType("/sources", $"sources is a list of 1 to {MaxSources} grid data source keys.");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(EntityJson.Str(n)))))
             errors.WrongType("/pass", $"pass is a list of 1 to {MaxPass} request parameter names handed on to every source.");

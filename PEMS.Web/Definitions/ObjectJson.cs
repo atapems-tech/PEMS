@@ -48,7 +48,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.");
         void Source(JsonNode? key, JsonNode? args, string at, string input)
         {
-            if (!Slug.IsValid(EntityJson.Str(key))) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
+            if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
             errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         }
         void Object(JsonNode? node, string at, int depth)

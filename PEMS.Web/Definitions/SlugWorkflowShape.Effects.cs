@@ -9,23 +9,21 @@ public static partial class SlugWorkflowShape
 {
     private static void Effects(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonArray effects) { errors.WrongType(at, "effects is a list."); return; }
-        for (var i = 0; i < effects.Count; i++)
+        if (node is not JsonArray) { errors.WrongType(at, "effects is a list."); return; }
+        foreach (var (effect, e) in errors.EachObject(node, at, "An effect is an object."))
         {
-            var e = $"{at}/{i}";
-            if (effects[i] is not JsonObject effect) { errors.WrongType(e, "An effect is an object."); continue; }
             KindChecks.UnknownProperties(effect, e, Effect, errors);
             EffectTexts.Check(effect, e, errors);   // SCRUM-1426
-            if (effect["when"] is { } only && KindChecks.Str(effect["kind"]) != "notify")   // SCRUM-1080
+            if (effect["when"] is { } only && Str(effect["kind"]) != "notify")   // SCRUM-1080
             {
-                if (KindChecks.Str(only) is not { Length: > 0 and <= 2000 } condition) errors.WrongType(e + "/when", "when is an expression over record, user, posted and step.");
+                if (Str(only) is not { Length: > 0 and <= 2000 } condition) errors.WrongType(e + "/when", "when is an expression over record, user, posted and step.");
                 else errors.CheckExpression(condition, WhenRoots, e + "/when");
             }
-            switch (KindChecks.Str(effect["kind"]))
+            switch (Str(effect["kind"]))
             {
                 case "set-field":
-                    if (!Slug.IsValid(KindChecks.Str(effect["field"]))) errors.Required(e + "/field", "A set-field effect names the field of the model by its slug.");
-                    if (effect["value"] is { } value && KindChecks.Str(value) is not { Length: <= 2000 }) errors.WrongType(e + "/value", "value is a text of at most 2000 characters.");
+                    if (!IsSlug(effect["field"])) errors.Required(e + "/field", "A set-field effect names the field of the model by its slug.");
+                    if (effect["value"] is { } value && Str(value) is not { Length: <= 2000 }) errors.WrongType(e + "/value", "value is a text of at most 2000 characters.");
                     break;
                 case "create-record":
                     CreateRecord(effect, e, errors);
@@ -63,11 +61,12 @@ public static partial class SlugWorkflowShape
 
     private static void CreateRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Required(e + "/model", "A create-record effect names the model as module.model (slugs).");
+        if (!IsModelName(effect["model"])) errors.Required(e + "/model", "A create-record effect names the model as module.model (slugs).");
         if (effect["values"] is { } values) Values(values, e + "/values", errors);
-        if (effect["key"] is { } key && !(key is JsonArray { Count: > 0 and <= 5 } keys && keys.All(k => Slug.IsValid(KindChecks.Str(k)) && effect["values"] is JsonObject given && given.ContainsKey(KindChecks.Str(k)!))))
-            errors.WrongType(e + "/key", "key is a list of 1 to 5 fields this effect gives a value to.");   // SCRUM-1069
-        if (effect["onExisting"] is { } existing && (KindChecks.Str(existing) != "keep" || effect["key"] is null)) errors.WrongType(e + "/onExisting", "onExisting is \"keep\", with a key: a row of the same key stays as it is.");   // SCRUM-1080
+        var given = effect["values"] as JsonObject;
+        errors.Expect(effect["key"], key => key is JsonArray { Count: > 0 and <= 5 } keys && keys.All(k => IsSlug(k) && given?.ContainsKey(Str(k)!) == true),
+            e + "/key", "key is a list of 1 to 5 fields this effect gives a value to.");   // SCRUM-1069
+        errors.Expect(effect["onExisting"], existing => Str(existing) == "keep" && effect["key"] is not null, e + "/onExisting", "onExisting is \"keep\", with a key: a row of the same key stays as it is.");   // SCRUM-1080
         if (effect["after"] is { } after)   // SCRUM-1080
         {
             var found = new List<DefinitionFieldError>();
@@ -77,12 +76,19 @@ public static partial class SlugWorkflowShape
         if (effect["each"] is { } each)   // SCRUM-1080
         {
             if (each is not JsonObject source || CatalogInputs.Of("flow.effect.each").Unknown(source).Any()) errors.WrongType(e + "/each", "each is { model, match, where }: one new record for each matched row.");
-            else UpdateRecords(new JsonObject { ["model"] = source["model"]?.DeepClone(), ["match"] = source["match"]?.DeepClone(), ["where"] = source["where"]?.DeepClone(), ["transition"] = "each" }, e + "/each", errors);
+            else
+            {
+                var matched = new JsonObject { ["transition"] = "each" };
+                foreach (var name in new[] { "model", "match", "where" }) matched[name] = source[name]?.DeepClone();
+                UpdateRecords(matched, e + "/each", errors);
+            }
         }
-        if (effect["lookups"] is { } lookups && !(lookups is JsonArray lookupList && lookupList.Count is > 0 and <= 5
-                && lookupList.All(l => l is JsonObject lo && Slug.IsValid(KindChecks.Str(lo["field"])) && RecordLookups.IsName(KindChecks.Str(lo["name"])) && KindChecks.Str(lo["label"]) is { Length: > 0 })))
-            errors.WrongType(e + "/lookups", "lookups is a list of 1 to 5 { name, field, label }: a name this record's values may read as record.name, the label of the row its lookup field points to.");   // SCRUM-1250 (wave 2d)
+        errors.Expect(effect["lookups"], lookups => lookups is JsonArray { Count: > 0 and <= 5 } list && list.All(IsNamedLookup), e + "/lookups",
+            "lookups is a list of 1 to 5 { name, field, label }: a name this record's values may read as record.name, the label of the row its lookup field points to.");   // SCRUM-1250 (wave 2d)
     }
+
+    private static bool IsNamedLookup(JsonNode? node)
+        => node is JsonObject lookup && IsSlug(lookup["field"]) && RecordLookups.IsName(Str(lookup["name"])) && Str(lookup["label"]) is { Length: > 0 };
 
     /// <summary>SCRUM-1304 (E1-B4): the <c>values</c> of create-record, the target's field slug to an expression over record and user (the fields are checked against the target by the keyed check).</summary>
     private static void Values(JsonNode node, string at, List<DefinitionFieldError> errors)
@@ -91,7 +97,7 @@ public static partial class SlugWorkflowShape
         foreach (var (slug, value) in values)
         {
             if (!Slug.IsValid(slug)) { errors.InvalidName($"{at}/{slug}", "A value names a field of the new record by its slug."); continue; }
-            if (KindChecks.Str(value) is not { Length: > 0 and <= 2000 } text) { errors.WrongType($"{at}/{slug}", "A value is an expression of at most 2000 characters."); continue; }
+            if (Str(value) is not { Length: > 0 and <= 2000 } text) { errors.WrongType($"{at}/{slug}", "A value is an expression of at most 2000 characters."); continue; }
             if (text.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal))   // SCRUM-1250 (wave 2b)
             {
                 if (text.Length == ModelFlows.PostedPrefix.Length || !text[ModelFlows.PostedPrefix.Length..].All(char.IsAsciiLetterOrDigit))
@@ -109,36 +115,35 @@ public static partial class SlugWorkflowShape
     /// </summary>
     private static void UpdateRecords(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Required(e + "/model", "An update-records effect names the model as module.model (slugs).");
+        if (!IsModelName(effect["model"])) errors.Required(e + "/model", "An update-records effect names the model as module.model (slugs).");
         static string? NameOf(string? value) => value?.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) == true ? value[ModelFlows.PostedPrefix.Length..] : value;
-        if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(NameOf(KindChecks.Str(p.Value))))))
+        if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(NameOf(Str(p.Value))))))
             errors.WrongType(e + "/match", "match is an object: a field of the matched model to a field of this record, both slugs; or to param:name, a value the step's request posts.");   // SCRUM-1250 (G4)
         if (effect["where"] is { } where && !RecordFilter.IsWhere(where)) errors.WrongType(e + "/where", RecordFilter.WhereShape);
         Flags(effect, e, errors, "exceptSelf");
-        if (effect["first"] is { } first)   // SCRUM-1250 (wave 2d): only the first matched row, in an order
-        {
-            if (first is not JsonObject firstOrder || firstOrder.Any(p => !CatalogInputs.Of("flow.effect.first").Contains(p.Key)) || !Slug.IsValid(KindChecks.Str(firstOrder["order"]))
-                || (firstOrder["desc"] is { } down && !(down is JsonValue dv && dv.TryGetValue<bool>(out _))))
-                errors.WrongType(e + "/first", "first is { order: a field of the matched model, desc: true or false }: only the first matched row is changed.");
-        }
+        // SCRUM-1250 (wave 2d): only the first matched row, in an order
+        errors.Expect(effect["first"], first => first is JsonObject order && !CatalogInputs.Of("flow.effect.first").Unknown(order).Any() && IsSlug(order["order"]) && (order["desc"] is null || IsYesNo(order["desc"])),
+            e + "/first", "first is { order: a field of the matched model, desc: true or false }: only the first matched row is changed.");
         var hasSet = effect["set"] is not null;
         var hasTransition = effect["transition"] is not null;
         if (hasSet == hasTransition) errors.Required(e + (hasSet ? "/transition" : "/set"), "An update-records effect has either set or transition, not both.");
         if (hasSet) Values(effect["set"]!, e + "/set", errors);
-        if (hasTransition && !Slug.IsValid(KindChecks.Str(effect["transition"]))) errors.InvalidName(e + "/transition", "transition is the slug of a step of the matched model's workflow.");
+        if (hasTransition && !IsSlug(effect["transition"])) errors.InvalidName(e + "/transition", "transition is the slug of a step of the matched model's workflow.");
     }
 
     /// <summary>SCRUM-1304 (E1-B9): clone-record, a copy of this record (<c>set</c> over the source, <c>link</c> back to it) with the child rows of <c>children</c> under the copy.</summary>
     private static void CloneRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
-        if (effect["link"] is { } link && !Slug.IsValid(KindChecks.Str(link))) errors.InvalidName(e + "/link", "link is the slug of this model's lookup to itself.");
+        if (effect["link"] is { } link && !IsSlug(link)) errors.InvalidName(e + "/link", "link is the slug of this model's lookup to itself.");
         if (effect["set"] is { } set) Values(set, e + "/set", errors);
         if (effect["children"] is not { } node) return;
         if (node is not JsonArray children || children.Count is 0 or > 5) { errors.WrongType(e + "/children", "children is a list of 1 to 5 { model, parent }."); return; }
         for (var c = 0; c < children.Count; c++)
-            if (children[c] is not JsonObject child || !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(child["model"]), out _, out _, out _) || !Slug.IsValid(KindChecks.Str(child["parent"])))
-                errors.WrongType($"{e}/children/{c}", "A child is { model, parent, skip? }: the model as module.model, its lookup to this model and the fields a copy leaves empty.");
-            else if (child["skip"] is { } skip && !(skip is JsonArray skipList && skipList.All(n => Slug.IsValid(KindChecks.Str(n)))))
-                errors.WrongType($"{e}/children/{c}/skip", "skip is a list of field slugs of the child model.");
+        {
+            var at = $"{e}/children/{c}";
+            if (children[c] is not JsonObject child || !IsModelName(child["model"]) || !IsSlug(child["parent"]))
+                errors.WrongType(at, "A child is { model, parent, skip? }: the model as module.model, its lookup to this model and the fields a copy leaves empty.");
+            else errors.Expect(child["skip"], skip => skip is JsonArray fields && fields.All(IsSlug), at + "/skip", "skip is a list of field slugs of the child model.");
+        }
     }
 }

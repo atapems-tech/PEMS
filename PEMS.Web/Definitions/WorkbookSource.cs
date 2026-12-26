@@ -47,7 +47,7 @@ public static class FileDatasets
     public static void Check(JsonObject spec, string at, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(spec, Properties, at, "a setting of a source dataset");
-        if (!Slug.IsValid(EntityJson.Str(spec["source"]))) errors.Required($"{at}/source", "source is the key of a grid data source.");
+        if (!IsSlug(spec["source"])) errors.Required($"{at}/source", "source is the key of a grid data source.");
         errors.Expect(spec["args"], args => IsSourceArgs(args) && args.AsObject().All(a => RecordSql.IsName(a.Key)), $"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         errors.Expect(spec["required"], IsYesNo, $"{at}/required", "required is true or false.");
     }

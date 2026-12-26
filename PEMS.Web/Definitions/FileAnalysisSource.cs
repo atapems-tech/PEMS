@@ -38,7 +38,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         errors.ExpectOnly(parameters, Properties, "", "a parameter of file-analysis");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         var shared = parameters["setup"] is not null;   // what is left out is given by the other source
-        if (shared && !Slug.IsValid(EntityJson.Str(parameters["setup"]))) errors.WrongType("/setup", "setup is the key of another file-analysis data source.");
+        if (shared && !IsSlug(parameters["setup"])) errors.WrongType("/setup", "setup is the key of another file-analysis data source.");
         if (!shared || parameters["source"] is not null) RowsReadStep.CheckSource(parameters, 1, errors);
         foreach (var name in new[] { "file", "name", "read", "part" })
             if (EntityJson.Str(parameters[name]) is not { Length: > 0 } && !(shared && name != "part" && parameters[name] is null)) errors.Required("/" + name, $"{name} is required.");

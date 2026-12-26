@@ -59,7 +59,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                     if (figure["source"] is not null) errors.WrongType(at, "A figure is read from a source or worked out with expr, not both.");
                     continue;
                 }
-                if (!Slug.IsValid(EntityJson.Str(figure["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
+                if (!IsSlug(figure["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
                 if (EntityJson.Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Required(at + "/column", "column is the column of the source the figure reads.");
                 errors.Expect(figure["args"], IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
                 if (figure["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 and <= 10 }) errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");

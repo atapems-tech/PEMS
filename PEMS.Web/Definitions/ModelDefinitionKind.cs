@@ -88,7 +88,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1302 (E1-A9 part a): or a platform entity of the catalog, entity:{Name}, labelled by one of its readable properties (targetLabel); the catalog is checked at start
         var toEntity = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(Str(f["target"]) ?? "");
         var toModel = type == "lookup" && !toEntity;
-        if (toModel && !Slug.TryParseKey(SlugKinds.Model, Str(f["target"]), out _, out _, out _))
+        if (toModel && !IsModelName(f["target"]))
             errors.Required(at + "/target", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد."));
         // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
@@ -119,7 +119,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         errors.Expect(f["targetLabel"], label => labelled && IsTargetLabel(Str(label), type), at + "/targetLabel",
             Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\"."));
         // SCRUM-1250 (wave 2, P6): the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
-        errors.Expect(f["twin"], twin => type == "text" && Str(twin) != slug && Slug.IsValid(Str(twin)) && Named(fields, Str(twin), IsTextWithoutTwin) is not null, at + "/twin",
+        errors.Expect(f["twin"], twin => type == "text" && Str(twin) != slug && IsSlug(twin) && Named(fields, Str(twin), IsTextWithoutTwin) is not null, at + "/twin",
             Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد."));
     }
 
@@ -234,7 +234,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1302 (A7): a model may adopt a catalog entity's dbo table
         if (root["adopt"] is not null)
         {
-            var named = fields.OfType<JsonObject>().Where(f => Slug.IsValid(Str(f["slug"]))).ToList();
+            var named = fields.OfType<JsonObject>().Where(f => IsSlug(f["slug"])).ToList();
             var targets = BySlug(named.Where(f => ModelReferences.TargetsOf(f) is not null), f => ModelReferences.TargetsOf(f)!);   // SCRUM-1302 (A8): the targets of a reference on two columns
             ModelAdoptions.Validate(root, BySlug(named, f => Str(f["type"])), entities, errors, targets);
         }
@@ -268,7 +268,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     {
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         if (root["titleField"] is { } title && !IsOneOf(title, known)) errors.UnknownField("/titleField", "titleField is the slug of a field.");
-        if (root["workflow"] is { } workflow && !Slug.IsValid(Str(workflow))) errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
+        if (root["workflow"] is { } workflow && !IsSlug(workflow)) errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } node) return;
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         for (var i = 0; i < indexes.Count; i++)

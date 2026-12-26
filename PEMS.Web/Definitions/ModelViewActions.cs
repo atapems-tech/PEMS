@@ -73,7 +73,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var mode = EntityJson.Str(parameters?["mode"]);
         if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane).");
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
-            if (parameters?[name] is { } node ? !Slug.IsValid(EntityJson.Str(node)) : needed)
+            if (parameters?[name] is { } node ? !IsSlug(node) : needed)
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
             errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");

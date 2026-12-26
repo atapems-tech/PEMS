@@ -71,8 +71,8 @@ public static class ModelFlowRouting
                 if (!FactName.IsMatch(name)) errors.InvalidName(at, "A fact name has letters, digits and -.");
                 if (node is not JsonObject fact) { errors.WrongType(at, "A fact is { field, lookup, none }."); continue; }
                 KindChecks.UnknownProperties(fact, at, FactProperties, errors);
-                if (!Slug.IsValid(EntityJson.Str(fact["field"]))) errors.Required(at + "/field", "field is the field that holds the value.");
-                if (fact["lookup"] is { } lookup && !Slug.IsValid(EntityJson.Str(lookup))) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
+                if (!IsSlug(fact["field"])) errors.Required(at + "/field", "field is the field that holds the value.");
+                if (fact["lookup"] is { } lookup && !IsSlug(lookup)) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
                 if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
             }
         }
@@ -90,7 +90,7 @@ public static class ModelFlowRouting
                 errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
             if (EntityJson.Names(r["states"]).Count == 0) errors.Required(at + "/route/states", "states lists the resolver's states that lead to otherwise.");
             if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
-            if (r["reason"] is { } reason && !Slug.IsValid(EntityJson.Str(reason))) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
+            if (r["reason"] is { } reason && !IsSlug(reason)) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
             if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
         }
     }

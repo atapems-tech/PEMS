@@ -37,7 +37,7 @@ public sealed class RowsJsonProvider : IDataSourceProvider
         var p = parameters ?? [];
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(p, Properties, "", "a parameter of rows-json");
-        if (!Slug.IsValid(EntityJson.Str(p["source"]))) errors.Required("/source", "source is the key of a grid data source.");
+        if (!IsSlug(p["source"])) errors.Required("/source", "source is the key of a grid data source.");
         if (p["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal) && !text.StartsWith("literal:", StringComparison.Ordinal))))
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         if (p["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) errors.WrongType("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");

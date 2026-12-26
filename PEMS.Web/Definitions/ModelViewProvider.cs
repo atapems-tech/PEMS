@@ -33,9 +33,9 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
             if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["model"]), out _, out _))
                 errors.Required("/model", "parameters.model is the address of the file model (module.model).");
             foreach (var name in new[] { "owner", "file" })
-                if (parameters?[name] is { } fileNode && !Slug.IsValid(EntityJson.Str(fileNode)))
+                if (parameters?[name] is { } fileNode && !IsSlug(fileNode))
                     errors.InvalidName("/" + name, $"parameters.{name} is a field slug of the file model.");
-            if (!Slug.IsValid(EntityJson.Str(parameters?["owner"]))) errors.Required("/owner", "parameters.owner is the reference field of the file model that names the record.");
+            if (!IsSlug(parameters?["owner"])) errors.Required("/owner", "parameters.owner is the reference field of the file model that names the record.");
         }
         if (EntityJson.Str(parameters?["view"]) is not { } view || !ScreenFields.ViewKinds.ContainsKey(view))
             errors.Required("/view", "parameters.view is one of " + string.Join(", ", ScreenFields.ViewKinds.Keys) + ".");
@@ -49,7 +49,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
             if (flags is not JsonObject flagSet) errors.WrongType("/flags", "parameters.flags is { overdue, conflict }.");
             else
             {
-                if (flagSet["overdue"] is { } overdue && !Slug.IsValid(EntityJson.Str(overdue)))
+                if (flagSet["overdue"] is { } overdue && !IsSlug(overdue))
                     errors.InvalidName("/flags/overdue", "flags.overdue is the slug of the field that says a row is overdue.");
                 if (flagSet["conflict"] is { } conflict && ConflictRule.Parse(conflict as JsonObject) is null)
                     errors.WrongType("/flags/conflict", "flags.conflict is { overlap, start, end, except }.");

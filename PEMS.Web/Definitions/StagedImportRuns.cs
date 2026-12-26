@@ -106,7 +106,7 @@ public static class StagedImportRuns
             const string at = "/commit/action";
             if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
             Unknown(run, ActionInputs, at);
-            if (!Slug.IsValid(EntityJson.Str(run["key"]))) errors.Required(at + "/key", "key is the key of an action.");
+            if (!IsSlug(run["key"])) errors.Required(at + "/key", "key is the key of an action.");
             if (!Names(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
             foreach (var name in new[] { "id", "done" }) if (run[name] is { } given && string.IsNullOrWhiteSpace(EntityJson.Str(given))) errors.WrongType(at + "/" + name, name + " names a value the action returns.");
             if (run["id"] is null && EntityJson.Str(p["commit"]!["mode"]) != StagedImportCommit.Group) errors.Required(at + "/id", "id names the returned value that is the record a row made.");

@@ -43,7 +43,7 @@ public sealed class RowsTreeProvider : IDataSourceProvider
     private static void CheckLevel(JsonObject level, string at, CatalogInputs allowed, int depth, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(level, allowed, at, "an input of rows-tree here");
-        if (!Slug.IsValid(EntityJson.Str(level["source"]))) errors.Required(at + "/source", "source is the key of a grid data source.");
+        if (!IsSlug(level["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         foreach (var name in new[] { "id", "parent", "children", "on" })
             if (level[name] is { } column && !IsName(column)) errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
         if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null)) errors.Required(at + "/id", "id is the column a parent or a list points to.");
